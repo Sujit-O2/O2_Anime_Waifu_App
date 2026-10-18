@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/launcher/android_bridge.dart';
-import 'package:anime_waifu/config/launcher_colors.dart';
 import 'premium_glass_card.dart';
 import 'launcher_widget_spacing.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
@@ -16,30 +15,41 @@ class SmartSearchWidget extends StatefulWidget {
 
 class _SmartSearchWidgetState extends State<SmartSearchWidget> {
   final _controller = TextEditingController();
-  List<String> _results = [];
+  List<InstalledApp> _results = [];
+  bool _searching = false;
 
-  void _search(String query) {
+  Future<void> _search(String query) async {
     if (query.trim().isEmpty) {
-      setState(() => _results = []);
+      setState(() {
+        _results = [];
+        _searching = false;
+      });
       return;
     }
     final lower = query.toLowerCase();
-    AndroidBridge.instance.getInstalledApps().then((apps) {
-      final installed = <String>[];
-      for (final app in apps) {
-        if (app.name.toLowerCase().contains(lower) ||
-            app.packageName.toLowerCase().contains(lower)) {
-          installed.add(app.name);
-          if (installed.length >= 5) break;
-        }
-      }
-      if (mounted) setState(() => _results = installed);
-    });
+    setState(() => _searching = true);
+    try {
+      final apps = await AndroidBridge.instance.getInstalledApps();
+      if (!mounted || _controller.text.trim().toLowerCase() != lower) return;
+      setState(() {
+        _results = apps
+            .where(
+              (app) =>
+                  app.name.toLowerCase().contains(lower) ||
+                  app.packageName.toLowerCase().contains(lower),
+            )
+            .take(5)
+            .toList();
+        _searching = false;
+      });
+    } catch (_) {
+      if (mounted) setState(() => _searching = false);
+    }
   }
 
-  void _openApp(String name) {
+  void _openApp(InstalledApp app) {
     HapticGate.run(HapticFeedback.lightImpact);
-    AndroidBridge.instance.openApp(name);
+    AndroidBridge.instance.openApp(app.packageName);
   }
 
   @override
@@ -100,11 +110,16 @@ class _SmartSearchWidgetState extends State<SmartSearchWidget> {
               ),
             ),
           ),
-          if (_results.isNotEmpty) ...[
+          if (_searching)
+            const Padding(
+              padding: EdgeInsets.all(12),
+              child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
+            )
+          else if (_results.isNotEmpty) ...[
             const SizedBox(height: LauncherWidgetSpacing.small),
             ..._results.map(
-              (r) => GestureDetector(
-                onTap: () => _openApp(r),
+              (app) => GestureDetector(
+                onTap: () => _openApp(app),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
                     horizontal: LauncherWidgetSpacing.medium,
@@ -118,11 +133,15 @@ class _SmartSearchWidgetState extends State<SmartSearchWidget> {
                         size: LauncherWidgetSpacing.iconMedium,
                       ),
                       const SizedBox(width: LauncherWidgetSpacing.small),
-                      Text(
-                        r,
-                        style: GoogleFonts.outfit(
-                          color: Colors.white.withValues(alpha: 0.7),
-                          fontSize: LauncherWidgetSpacing.fontMedium,
+                      Expanded(
+                        child: Text(
+                          app.name,
+                          style: GoogleFonts.outfit(
+                            color: Colors.white.withValues(alpha: 0.7),
+                            fontSize: LauncherWidgetSpacing.fontMedium,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
                     ],
@@ -131,50 +150,20 @@ class _SmartSearchWidgetState extends State<SmartSearchWidget> {
               ),
             ),
           ],
-          const SizedBox(height: LauncherWidgetSpacing.small),
-          Wrap(
-            spacing: LauncherWidgetSpacing.small,
-            runSpacing: LauncherWidgetSpacing.small,
-            children: [
-              _buildSuggestion('Weather'),
-              _buildSuggestion('News'),
-              _buildSuggestion('Crypto'),
-              _buildSuggestion('Music'),
-            ],
-          ),
+          if (_controller.text.trim().isNotEmpty &&
+              !_searching &&
+              _results.isEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: Text(
+                'No installed app matches that search.',
+                style: GoogleFonts.outfit(
+                  color: Colors.white.withValues(alpha: 0.45),
+                  fontSize: LauncherWidgetSpacing.fontSmall,
+                ),
+              ),
+            ),
         ],
-      ),
-    );
-  }
-
-  Widget _buildSuggestion(String label) {
-    return GestureDetector(
-      onTap: () {
-        _controller.text = label;
-        _search(label);
-      },
-      child: Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: LauncherWidgetSpacing.medium,
-          vertical: LauncherWidgetSpacing.tiny,
-        ),
-        decoration: BoxDecoration(
-          color: LauncherColors.cyan.withValues(alpha: 0.15),
-          borderRadius: BorderRadius.circular(
-            LauncherWidgetSpacing.radiusSmall,
-          ),
-          border: Border.all(
-            color: LauncherColors.cyan.withValues(alpha: 0.3),
-            width: 0.5,
-          ),
-        ),
-        child: Text(
-          label,
-          style: GoogleFonts.outfit(
-            color: Colors.white.withValues(alpha: 0.8),
-            fontSize: LauncherWidgetSpacing.fontSmall,
-          ),
-        ),
       ),
     );
   }

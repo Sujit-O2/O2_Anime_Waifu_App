@@ -81,6 +81,7 @@ class SettingsPage extends StatefulWidget {
 }
 
 class _SettingsPageState extends State<SettingsPage> {
+  final Set<String> _expandedSections = <String>{};
   SettingsProvider get _sp => context.read<SettingsProvider>();
   ChatProvider get _cp => context.read<ChatProvider>();
   VoiceProvider get _vp => context.read<VoiceProvider>();
@@ -3319,14 +3320,22 @@ class _SettingsPageState extends State<SettingsPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Padding(
-              padding: const EdgeInsets.only(
-                left: 6,
-                right: 8,
-                bottom: 7,
-                top: 2,
-              ),
-              child: Row(
+            GestureDetector(
+              onTap: () => setState(() {
+                if (_expandedSections.contains(title)) {
+                  _expandedSections.remove(title);
+                } else {
+                  _expandedSections.add(title);
+                }
+              }),
+              child: Padding(
+                padding: const EdgeInsets.only(
+                  left: 6,
+                  right: 8,
+                  bottom: 7,
+                  top: 2,
+                ),
+                child: Row(
                 children: [
                   Container(
                     width: 3,
@@ -3355,9 +3364,18 @@ class _SettingsPageState extends State<SettingsPage> {
                       ),
                     ),
                   ),
+                  Icon(
+                    _expandedSections.contains(title)
+                        ? Icons.expand_less_rounded
+                        : Icons.expand_more_rounded,
+                    color: tokens.textSoft,
+                    size: 18,
+                  ),
                 ],
               ),
             ),
+          ),
+          if (_expandedSections.contains(title))
             Container(
               decoration: BoxDecoration(
                 gradient: tokens.glassGradient,

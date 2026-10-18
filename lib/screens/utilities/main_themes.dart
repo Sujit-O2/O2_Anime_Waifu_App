@@ -354,7 +354,8 @@ class _ThemesPageState extends State<ThemesPage> {
     showDialog(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        backgroundColor: Colors.grey[900],
+        backgroundColor: const Color(0xFF12121A),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Text(
           'Create New Theme',
           style: GoogleFonts.outfit(color: Colors.white),
@@ -410,6 +411,46 @@ class _ThemesPageState extends State<ThemesPage> {
                     secondaryColorNotifier.value = c;
                     setState(() {});
                   }),
+                ),
+                const SizedBox(height: 12),
+                ValueListenableBuilder<Color>(
+                  valueListenable: primaryColorNotifier,
+                  builder: (_, pc, _) => ValueListenableBuilder<Color>(
+                    valueListenable: accentColorNotifier,
+                    builder: (_, ac, _) => ValueListenableBuilder<Color>(
+                      valueListenable: backgroundColorNotifier,
+                      builder: (_, bc, _) => ValueListenableBuilder<Color>(
+                        valueListenable: secondaryColorNotifier,
+                        builder: (_, sc, _) => Container(
+                          height: 72,
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              colors: [bc, sc.withValues(alpha: 0.6)],
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                            ),
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(
+                              color: pc.withValues(alpha: 0.6),
+                              width: 1.5,
+                            ),
+                          ),
+                          child: Center(
+                            child: Text(
+                              nameCtrl.text.trim().isEmpty
+                                  ? 'Preview'
+                                  : nameCtrl.text.trim(),
+                              style: GoogleFonts.outfit(
+                                color: pc,
+                                fontSize: 16,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -472,11 +513,19 @@ class _ThemesPageState extends State<ThemesPage> {
           onTap: () {
             final colors = [
               Colors.red,
+              Colors.pinkAccent,
+              Colors.deepPurpleAccent,
               Colors.blue,
+              Colors.cyanAccent,
+              Colors.tealAccent,
               Colors.green,
-              Colors.purple,
+              Colors.limeAccent,
+              Colors.amber,
               Colors.orange,
+              Colors.deepOrangeAccent,
               tokens.glowColor,
+              Colors.white,
+              Colors.black,
             ];
             int currentIndex = 0;
             for (int i = 0; i < colors.length; i++) {

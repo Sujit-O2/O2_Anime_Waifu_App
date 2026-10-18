@@ -908,12 +908,6 @@ class _ComprehensiveFeaturesHubState extends State<ComprehensiveFeaturesHub> {
       'Utilities',
     ),
     _Feature(
-      'Time Machine',
-      Icons.access_time_rounded,
-      AppRouter.timeMachine,
-      'Utilities',
-    ),
-    _Feature(
       'Virtual Gift Shop',
       Icons.card_giftcard_rounded,
       AppRouter.virtualGiftShop,
@@ -1226,18 +1220,6 @@ class _ComprehensiveFeaturesHubState extends State<ComprehensiveFeaturesHub> {
       'Achievement Manager',
       Icons.emoji_events_rounded,
       AppRouter.achievementManager,
-      'Utilities',
-    ),
-    _Feature(
-      'Discord Integration',
-      Icons.discord_rounded,
-      AppRouter.discordIntegration,
-      'Utilities',
-    ),
-    _Feature(
-      'Cloud Sync (Admin)',
-      Icons.cloud_sync_rounded,
-      AppRouter.adminCloudSync,
       'Utilities',
     ),
     _Feature(

@@ -224,10 +224,31 @@ class LauncherAiOrb extends StatelessWidget {
                         ),
                       ),
                     ),
-                    // Main orb body
-                    Container(
-                      width: orbSize,
-                      height: orbSize,
+                    // Rotating conic accent ring
+                    Transform.rotate(
+                      angle: rotation,
+                      child: Container(
+                        width: orbSize + 14,
+                        height: orbSize + 14,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          gradient: SweepGradient(
+                            colors: [
+                              LauncherColors.accent.withValues(alpha: 0.0),
+                              LauncherColors.accent.withValues(alpha: 0.55),
+                              LauncherColors.secondary.withValues(alpha: 0.45),
+                              LauncherColors.accent.withValues(alpha: 0.0),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                    // Main orb body (pulsing scale)
+                    Transform.scale(
+                      scale: 1.0 + pulse * 0.06,
+                      child: Container(
+                        width: orbSize,
+                        height: orbSize,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         gradient: RadialGradient(
@@ -289,6 +310,7 @@ class LauncherAiOrb extends StatelessWidget {
                           ),
                         ),
                       ),
+                    ),
                     ),
                   ],
                 ),

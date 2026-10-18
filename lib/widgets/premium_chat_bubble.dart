@@ -84,7 +84,6 @@ Future<File> _downloadMediaToFile(
 /// ═══════════════════════════════════════════════════════════════════════════
 
 class PremiumChatBubble extends StatefulWidget {
-  // TODO: Ensure AnimationControllers are disposed
 
   final ChatMessage message;
   final bool showTimestamp;
@@ -510,7 +509,6 @@ class _PremiumChatBubbleState extends State<PremiumChatBubble>
 /// existing placeholder footprint (200pt tall, card-coloured) so the bubble
 /// layout does not jump when an image fails.
 class _ImageLoadError extends StatelessWidget {
-  // TODO: Ensure AnimationControllers are disposed
 
   final VoidCallback onRetry;
 
@@ -569,7 +567,6 @@ class _ImageLoadError extends StatelessWidget {
 }
 
 class PremiumTypingIndicator extends StatefulWidget {
-  // TODO: Ensure AnimationControllers are disposed
 
   const PremiumTypingIndicator({super.key});
 
@@ -741,7 +738,6 @@ class _PremiumTypingIndicatorState extends State<PremiumTypingIndicator>
 }
 
 class QuickReplyChips extends StatefulWidget {
-  // TODO: Ensure AnimationControllers are disposed
 
   final List<String> replies;
   final Function(String) onReplyTap;
@@ -902,7 +898,6 @@ class _QuickReplyChipsState extends State<QuickReplyChips>
 // Inline Audio Player — shown inside chat bubble when audioUrl is set
 // ─────────────────────────────────────────────────────────────────────────────
 class _InlineAudioPlayer extends StatefulWidget {
-  // TODO: Ensure AnimationControllers are disposed
 
   final String url;
   const _InlineAudioPlayer({required this.url});
@@ -913,7 +908,6 @@ class _InlineAudioPlayer extends StatefulWidget {
 
 class _InlineAudioPlayerState extends State<_InlineAudioPlayer>
     with AutomaticKeepAliveClientMixin {
-  // TODO: Ensure AnimationControllers are disposed
 
   // L1: Shared player to prevent MediaPlayer instance limits on Android
   static final AudioPlayer _sharedPlayer = AudioPlayer();
@@ -1182,7 +1176,6 @@ class _InlineAudioPlayerState extends State<_InlineAudioPlayer>
 // Inline Video Player — shown inside chat bubble when videoUrl is set
 // ─────────────────────────────────────────────────────────────────────────────
 class _InlineVideoPlayer extends StatefulWidget {
-  // TODO: Ensure AnimationControllers are disposed
 
   final String url;
   const _InlineVideoPlayer({required this.url});
@@ -1192,7 +1185,6 @@ class _InlineVideoPlayer extends StatefulWidget {
 }
 
 class _InlineVideoPlayerState extends State<_InlineVideoPlayer> {
-  // TODO: Ensure AnimationControllers are disposed
 
   VideoPlayerController? _ctrl;
   bool _initialized = false;

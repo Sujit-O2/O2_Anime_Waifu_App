@@ -47,6 +47,87 @@ void main() {
   });
 
   test(
+    'selected relationship arc persists and changes relationship guidance',
+    () {
+      expect(profile.relationshipArc, CompanionRelationshipArc.gradual);
+
+      final chosen = profile.copyWith(
+        customTraits: const <String, dynamic>{
+          'relationship_arc': 'reflective',
+          'relationship_active_days': 8,
+        },
+      );
+      final restored = AICompanionProfile.fromMap(chosen.toMap());
+      final prompt = ProfileContextBuilder.buildSystemPrompt(restored);
+
+      expect(restored.relationshipArc, CompanionRelationshipArc.reflective);
+      expect(restored.relationshipStage, 'Close companions');
+      expect(
+        prompt,
+        contains('User-selected relationship arc: Thoughtful and reflective'),
+      );
+      expect(
+        prompt,
+        contains('occasionally reflecting on relevant shared moments'),
+      );
+    },
+  );
+
+  test('weekly growth recap is calculated only from recorded active dates', () {
+    final tracked = profile.copyWith(
+      customTraits: const <String, dynamic>{
+        'relationship_active_days': 6,
+        'relationship_active_dates': <String>[
+          '2026-06-01',
+          '2026-06-02',
+          '2026-06-05',
+          '2026-06-06',
+          '2026-06-07',
+          '2026-06-08',
+        ],
+      },
+    );
+
+    expect(
+      tracked.relationshipActiveDaysInLastWeek(now: DateTime(2026, 6, 10)),
+      4,
+    );
+    expect(
+      tracked.relationshipActiveDaysInPreviousWeek(now: DateTime(2026, 6, 10)),
+      2,
+    );
+    expect(
+      tracked.relationshipCurrentChatStreak(now: DateTime(2026, 6, 10)),
+      0,
+    );
+    expect(
+      tracked.relationshipWeeklyGrowthSummary(now: DateTime(2026, 6, 10)),
+      contains('2 more active days'),
+    );
+  });
+
+  test('weekly recap only mentions a streak supported by recent dates', () {
+    final tracked = profile.copyWith(
+      customTraits: const <String, dynamic>{
+        'relationship_active_dates': <String>[
+          '2026-06-08',
+          '2026-06-09',
+          '2026-06-10',
+        ],
+      },
+    );
+
+    expect(
+      tracked.relationshipWeeklyGrowthSummary(now: DateTime(2026, 6, 10)),
+      contains('3-day conversation streak'),
+    );
+    expect(
+      tracked.relationshipWeeklyGrowthSummary(now: DateTime(2026, 6, 10)),
+      isNot(contains('You missed')),
+    );
+  });
+
+  test(
     'shared conversation style keeps task system prompt and omits memories',
     () {
       final messages = <Map<String, dynamic>>[

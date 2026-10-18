@@ -110,6 +110,7 @@ flutter:
     - assets/template/
     - assets/sounds/
     - assets/data/
+    - assets/data/waifu_profiles.json
     # AO1: .env MUST NOT be bundled (extractable from APK/IPA).
     # Secrets arrive via --dart-define (see docs/SECURITY_DART_DEFINE_MIGRATION.md).
 

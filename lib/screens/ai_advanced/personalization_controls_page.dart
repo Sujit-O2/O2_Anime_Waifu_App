@@ -12,6 +12,8 @@ import 'package:anime_waifu/core/providers/persona_provider.dart';
 import 'package:anime_waifu/screens/ai_advanced/alter_ego_page.dart';
 import 'package:anime_waifu/screens/ai_advanced/persona_mix_page.dart';
 import 'package:anime_waifu/screens/ai_tools/ai_personality_modes_page.dart';
+import 'package:anime_waifu/screens/utilities/memory_explorer_page.dart'
+    show EditMemoryFactDialog;
 import 'package:anime_waifu/screens/utilities/personality_settings_page.dart';
 import 'package:anime_waifu/services/ai_personalization/alter_ego_service.dart';
 import 'package:anime_waifu/services/ai_personalization/personality_engine.dart';
@@ -208,6 +210,29 @@ class _PersonalizationControlsPageState
     } catch (e, st) {
       AppLogger.error('PersonalizationControls', 'delete fact failed', e, st);
       _warn('Could not delete that memory.');
+    }
+  }
+
+  /// Opens the same edit dialog the Memory Explorer uses, then writes the
+  /// change through [MemoryService.updateFact] so only this fact's value
+  /// moves (no semantic merge on an explicit edit).
+  Future<void> _editFact(String key) async {
+    final updated = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => EditMemoryFactDialog(
+        factKey: key,
+        initialValue: _facts[key] ?? '',
+      ),
+    );
+    if (updated == null) return;
+    try {
+      await MemoryService.updateFact(key, updated);
+      if (!mounted) return;
+      setState(() => _facts = Map<String, String>.from(_facts)..[key] = updated);
+      _say('Updated "$key".');
+    } catch (e, st) {
+      AppLogger.error('PersonalizationControls', 'update fact failed', e, st);
+      _warn('Could not update that memory.');
     }
   }
 
@@ -422,6 +447,7 @@ class _PersonalizationControlsPageState
                 _MemoryCard(
                   facts: _facts,
                   onDelete: _deleteFact,
+                  onEdit: _editFact,
                   onClearAll: _clearAllFacts,
                 ),
 
@@ -611,11 +637,16 @@ class _MemoryCard extends StatelessWidget {
   const _MemoryCard({
     required this.facts,
     required this.onDelete,
+    required this.onEdit,
     required this.onClearAll,
   });
 
   final Map<String, String> facts;
   final Future<void> Function(String key) onDelete;
+
+  /// Same edit dialog the Memory Explorer rows use, so a fact can be touched
+  /// up from the control screen too.
+  final Future<void> Function(String key) onEdit;
   final Future<void> Function() onClearAll;
 
   @override
@@ -704,6 +735,15 @@ class _MemoryCard extends StatelessWidget {
                             ),
                           ],
                         ),
+                      ),
+                      IconButton(
+                        tooltip: 'Edit "${fact.key}"',
+                        visualDensity: VisualDensity.compact,
+                        icon: const Icon(
+                          Icons.edit_outlined,
+                          size: 18,
+                        ),
+                        onPressed: () => onEdit(fact.key),
                       ),
                       IconButton(
                         tooltip: 'Forget "${fact.key}"',

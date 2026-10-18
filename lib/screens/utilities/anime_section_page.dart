@@ -46,6 +46,7 @@ class _AnimeSectionPageState extends State<AnimeSectionPage> {
   List<AnimeItem> _items = [];
   List<AnimeItem> _searchResults = [];
   Set<String> _favoriteIds = <String>{};
+  Map<String, int> _favoriteGenres = <String, int>{};
   bool _loading = true;
   bool _loadingSearch = false;
   bool _showPopular = false;
@@ -112,6 +113,12 @@ class _AnimeSectionPageState extends State<AnimeSectionPage> {
     if (!mounted) return;
     setState(() {
       _favoriteIds = watchlist.map((item) => item.id).toSet();
+      _favoriteGenres = WatchlistService.genrePreferences(watchlist);
+      _items = WatchlistService.rankByGenrePreferences<AnimeItem>(
+        items: _items,
+        genresOf: (anime) => anime.genres,
+        preferences: _favoriteGenres,
+      );
     });
   }
 
@@ -129,6 +136,11 @@ class _AnimeSectionPageState extends State<AnimeSectionPage> {
         AppLogger.debug('Auto', '[AnimeSection] _loadContent failed: $e');
       results = <AnimeItem>[];
     }
+    results = WatchlistService.rankByGenrePreferences<AnimeItem>(
+      items: results,
+      genresOf: (anime) => anime.genres,
+      preferences: _favoriteGenres,
+    );
     final dailyPick = results.isNotEmpty
         ? results[Random().nextInt(min(results.length, 6))]
         : null;
@@ -264,15 +276,15 @@ class _AnimeSectionPageState extends State<AnimeSectionPage> {
               title: anime.title,
               coverUrl: anime.coverUrl,
               type: 'anime',
+              genres: anime.genres,
             ),
           );
           if (mounted) {
-            setState(() {
-              _favoriteIds.add(anime.id);
-            });
+            await _loadFavorites();
           }
         },
       );
+      await _loadFavorites();
     } else {
       await WatchlistService.addAnime(
         WatchlistItem(
@@ -280,6 +292,7 @@ class _AnimeSectionPageState extends State<AnimeSectionPage> {
           title: anime.title,
           coverUrl: anime.coverUrl,
           type: 'anime',
+          genres: anime.genres,
         ),
       );
       if (!mounted) {
@@ -292,11 +305,10 @@ class _AnimeSectionPageState extends State<AnimeSectionPage> {
       showUndoSnackbar(context, 'Saved ${anime.title} to watchlist.', () async {
         await WatchlistService.removeAnime(anime.id);
         if (mounted) {
-          setState(() {
-            _favoriteIds.remove(anime.id);
-          });
+          await _loadFavorites();
         }
       });
+      await _loadFavorites();
     }
   }
 
@@ -612,6 +624,8 @@ class _AnimeSectionPageState extends State<AnimeSectionPage> {
                                   Text(
                                     isSearching
                                         ? 'Your search lane is active.'
+                                        : _favoriteGenres.isNotEmpty
+                                        ? 'Ranked around genres in your saved titles.'
                                         : '${_showPopular ? 'Popular' : 'Trending'} shelves are loaded and ready.',
                                     style: GoogleFonts.outfit(
                                       color: Colors.white,
@@ -1176,6 +1190,7 @@ class _AnimeDetailPageState extends State<_AnimeDetailPage> {
           title: widget.anime.title,
           coverUrl: widget.anime.coverUrl,
           type: 'anime',
+          genres: widget.anime.genres,
         ),
       );
     }

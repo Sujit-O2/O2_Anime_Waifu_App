@@ -1,7 +1,10 @@
 import 'package:anime_waifu/screens/chat/chat_home_page.dart'; // To access ChatHomePage
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/services/audio_voice/music_player_service.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
+import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:on_audio_query/on_audio_query.dart';
 
@@ -20,6 +23,10 @@ class _MusicPlayerPageState extends State<MusicPlayerPage>
   int _selectedTab = 0; // 0: Songs, 1: Folders
   String? _openFolderName;
   List<SongModel>? _openFolderSongs;
+  // A11Y-002: distinguishes "still loading the library" from "no music", so
+  // the empty state can announce honestly instead of prematurely.
+  bool _libraryLoading = true;
+  bool _libraryFailed = false;
 
   @override
   void initState() {
@@ -28,8 +35,20 @@ class _MusicPlayerPageState extends State<MusicPlayerPage>
       vsync: this,
       duration: const Duration(seconds: 8),
     )..repeat();
-    _service.init();
     _service.isPlaying.addListener(_onPlayState);
+    unawaited(
+      _service
+          .init()
+          .catchError((Object e, StackTrace st) {
+            // e.g. missing media plugin — the library can never load.
+            AppLogger.warn('MusicPlayerPage', 'Library load failed: $e', e, st);
+            setState(() => _libraryFailed = true);
+          })
+          .whenComplete(() {
+            if (!mounted) return;
+            setState(() => _libraryLoading = false);
+          }),
+    );
   }
 
   void _onPlayState() {
@@ -114,6 +133,7 @@ class _MusicPlayerPageState extends State<MusicPlayerPage>
                             color: Colors.white.withValues(alpha: 0.7),
                             size: 20,
                           ),
+                          tooltip: 'Back',
                           onPressed: () {
                             if (Navigator.canPop(context)) {
                               Navigator.pop(context);
@@ -148,6 +168,9 @@ class _MusicPlayerPageState extends State<MusicPlayerPage>
                             color: Colors.white.withValues(alpha: 0.7),
                             size: 22,
                           ),
+                          tooltip: _showList
+                              ? 'Show player'
+                              : 'Show music library',
                           onPressed: () =>
                               setState(() => _showList = !_showList),
                         ),
@@ -195,11 +218,13 @@ class _MusicPlayerPageState extends State<MusicPlayerPage>
         child: Column(
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: [
-            // Album art (animated vinyl)
+            // Album art (animated vinyl) — purely decorative; the song
+            // title below already carries the announcement.
             ValueListenableBuilder<SongModel?>(
               valueListenable: _service.currentSong,
               builder: (_, song, _) {
-                return RotationTransition(
+                return ExcludeSemantics(
+                  child: RotationTransition(
                   turns: _rotateCtrl,
                   child: Container(
                     width: 220,
@@ -234,8 +259,9 @@ class _MusicPlayerPageState extends State<MusicPlayerPage>
                           : _defaultArtwork(),
                     ),
                   ),
-                );
-              },
+                ),
+              );
+            },
             ),
 
             // Title + Artist
@@ -356,54 +382,67 @@ class _MusicPlayerPageState extends State<MusicPlayerPage>
                                 : Colors.white.withValues(alpha: 0.38),
                             size: 24,
                           ),
+                          tooltip: shuffle
+                              ? 'Turn shuffle off'
+                              : 'Turn shuffle on',
                           onPressed: _service.toggleShuffle,
                         ),
-                        _ctrlBtn(
+                        _ctrlBtnLabeled(
                           Icons.skip_previous_rounded,
                           36,
                           () => _service.skipPrevious(),
+                          'Previous song',
                         ),
                         ValueListenableBuilder<bool>(
                           valueListenable: _service.isPlaying,
-                          builder: (_, playing, _) => GestureDetector(
-                            onTap: () => _service.playPause(),
-                            child: Container(
-                              width: 72,
-                              height: 72,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                gradient: LinearGradient(
-                                  colors: [
-                                    tokens.tertiary,
-                                    const Color(0xFF3498DB),
-                                  ],
-                                  begin: Alignment.topLeft,
-                                  end: Alignment.bottomRight,
-                                ),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.purpleAccent.withValues(
-                                      alpha: 0.5,
+                          builder:
+                              (_, playing, _) => Semantics(
+                                // A11Y: the big play/pause orb is a plain
+                                // GestureDetector otherwise, so give it a
+                                // button role and a state-aware label.
+                                button: true,
+                                excludeSemantics: true,
+                                label: playing ? 'Pause' : 'Play',
+                                child: GestureDetector(
+                                  onTap: () => _service.playPause(),
+                                  child: Container(
+                                    width: 72,
+                                    height: 72,
+                                    decoration: BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      gradient: LinearGradient(
+                                        colors: [
+                                          tokens.tertiary,
+                                          const Color(0xFF3498DB),
+                                        ],
+                                        begin: Alignment.topLeft,
+                                        end: Alignment.bottomRight,
+                                      ),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: Colors.purpleAccent
+                                              .withValues(alpha: 0.5),
+                                          blurRadius: 20,
+                                          spreadRadius: 2,
+                                        ),
+                                      ],
                                     ),
-                                    blurRadius: 20,
-                                    spreadRadius: 2,
+                                    child: Icon(
+                                      playing
+                                          ? Icons.pause_rounded
+                                          : Icons.play_arrow_rounded,
+                                      color: Colors.white,
+                                      size: 36,
+                                    ),
                                   ),
-                                ],
+                                ),
                               ),
-                              child: Icon(
-                                playing
-                                    ? Icons.pause_rounded
-                                    : Icons.play_arrow_rounded,
-                                color: Colors.white,
-                                size: 36,
-                              ),
-                            ),
-                          ),
                         ),
-                        _ctrlBtn(
+                        _ctrlBtnLabeled(
                           Icons.skip_next_rounded,
                           36,
                           () => _service.skipNext(),
+                          'Next song',
                         ),
                         // Repeat
                         IconButton(
@@ -416,6 +455,9 @@ class _MusicPlayerPageState extends State<MusicPlayerPage>
                                 : Colors.white.withValues(alpha: 0.38),
                             size: 24,
                           ),
+                          tooltip: repeat
+                              ? 'Turn repeat off'
+                              : 'Turn repeat on',
                           onPressed: _service.toggleRepeat,
                         ),
                       ],
@@ -438,32 +480,46 @@ class _MusicPlayerPageState extends State<MusicPlayerPage>
         valueListenable: _service.songList,
         builder: (_, songs, _) {
           if (songs.isEmpty) {
-            return Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    Icons.music_off_rounded,
-                    color: Colors.white.withValues(alpha: 0.24),
-                    size: 48,
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    'No music found on device',
-                    style: GoogleFonts.outfit(
-                      color: Colors.white.withValues(alpha: 0.38),
-                      fontSize: 14,
+            // A11Y-002: the empty state is announced once it settles —
+            // no music found vs. the library failed to load.
+            final emptyLabel = _libraryLoading
+                ? 'Looking for music on your device'
+                : _libraryFailed
+                ? 'Could not load your music'
+                : 'No music found on device';
+            return Semantics(
+              liveRegion: true,
+              label: emptyLabel,
+              excludeSemantics: true,
+              child: Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    ExcludeSemantics(
+                      child: Icon(
+                        Icons.music_off_rounded,
+                        color: Colors.white.withValues(alpha: 0.24),
+                        size: 48,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Add some music files to your device',
-                    style: GoogleFonts.outfit(
-                      color: Colors.white.withValues(alpha: 0.24),
-                      fontSize: 12,
+                    const SizedBox(height: 16),
+                    Text(
+                      emptyLabel,
+                      style: GoogleFonts.outfit(
+                        color: Colors.white.withValues(alpha: 0.38),
+                        fontSize: 14,
+                      ),
                     ),
-                  ),
-                ],
+                    const SizedBox(height: 8),
+                    Text(
+                      'Add some music files to your device',
+                      style: GoogleFonts.outfit(
+                        color: Colors.white.withValues(alpha: 0.24),
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             );
           }
@@ -481,23 +537,25 @@ class _MusicPlayerPageState extends State<MusicPlayerPage>
                       _service.playSongAt(i);
                       setState(() => _showList = false);
                     },
-                    leading: SizedBox(
-                      width: 48,
-                      height: 48,
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(8),
-                        child: QueryArtworkWidget(
-                          id: song.id,
-                          type: ArtworkType.AUDIO,
-                          nullArtworkWidget: Container(
-                            color: Colors.white10,
-                            child: Icon(
-                              Icons.music_note_rounded,
-                              color: Colors.white.withValues(alpha: 0.30),
-                              size: 24,
+                    leading: ExcludeSemantics(
+                      child: SizedBox(
+                        width: 48,
+                        height: 48,
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(8),
+                          child: QueryArtworkWidget(
+                            id: song.id,
+                            type: ArtworkType.AUDIO,
+                            nullArtworkWidget: Container(
+                              color: Colors.white10,
+                              child: Icon(
+                                Icons.music_note_rounded,
+                                color: Colors.white.withValues(alpha: 0.30),
+                                size: 24,
+                              ),
                             ),
+                            artworkFit: BoxFit.cover,
                           ),
-                          artworkFit: BoxFit.cover,
                         ),
                       ),
                     ),
@@ -523,14 +581,19 @@ class _MusicPlayerPageState extends State<MusicPlayerPage>
                       ),
                     ),
                     trailing: isActive
-                        ? ValueListenableBuilder<bool>(
-                            valueListenable: _service.isPlaying,
-                            builder: (_, playing, _) => Icon(
-                              playing
-                                  ? Icons.equalizer_rounded
-                                  : Icons.pause_rounded,
-                              color: Colors.purpleAccent,
-                              size: 20,
+                        ? Semantics(
+                            // A11Y: the pulsing equalizer is a visual
+                            // "now playing" hint — give it an honest label.
+                            label: 'Now playing',
+                            child: ValueListenableBuilder<bool>(
+                              valueListenable: _service.isPlaying,
+                              builder: (_, playing, _) => Icon(
+                                playing
+                                    ? Icons.equalizer_rounded
+                                    : Icons.pause_rounded,
+                                color: Colors.purpleAccent,
+                                size: 20,
+                              ),
                             ),
                           )
                         : null,
@@ -575,33 +638,55 @@ class _MusicPlayerPageState extends State<MusicPlayerPage>
     );
   }
 
+  Widget _ctrlBtnLabeled(
+    IconData icon,
+    double size,
+    VoidCallback onTap,
+    String tooltip,
+  ) {
+    return IconButton(
+      icon: Icon(icon, color: Colors.white.withValues(alpha: 0.7), size: size),
+      tooltip: tooltip,
+      onPressed: onTap,
+    );
+  }
+
   Widget _tabBtn(String label, int index) {
     final active = _selectedTab == index;
-    return GestureDetector(
-      onTap: () => setState(() {
-        _selectedTab = index;
-        _openFolderName = null;
-        _openFolderSongs = null;
-      }),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        decoration: BoxDecoration(
-          color: active
-              ? Colors.purpleAccent
-              : Colors.white.withValues(alpha: 0.05),
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
+    // A11Y: tabs announce their active state.
+    return Semantics(
+      button: true,
+      selected: active,
+      excludeSemantics: true,
+      label: '$label tab',
+      child: GestureDetector(
+        onTap: () => setState(() {
+          _selectedTab = index;
+          _openFolderName = null;
+          _openFolderSongs = null;
+        }),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          decoration: BoxDecoration(
             color: active
                 ? Colors.purpleAccent
-                : Colors.white.withValues(alpha: 0.1),
+                : Colors.white.withValues(alpha: 0.05),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+              color: active
+                  ? Colors.purpleAccent
+                  : Colors.white.withValues(alpha: 0.1),
+            ),
           ),
-        ),
-        child: Text(
-          label,
-          style: GoogleFonts.outfit(
-            color: active ? Colors.black : Colors.white.withValues(alpha: 0.7),
-            fontSize: 12,
-            fontWeight: FontWeight.w700,
+          child: Text(
+            label,
+            style: GoogleFonts.outfit(
+              color: active
+                  ? Colors.black
+                  : Colors.white.withValues(alpha: 0.7),
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+            ),
           ),
         ),
       ),
@@ -614,11 +699,22 @@ class _MusicPlayerPageState extends State<MusicPlayerPage>
         valueListenable: _service.folders,
         builder: (_, folders, _) {
           if (folders.isEmpty) {
-            return Center(
-              child: Text(
-                'No folders found',
-                style: GoogleFonts.outfit(
-                  color: Colors.white.withValues(alpha: 0.24),
+            // A11Y-002: folders view settles to its own honest announcement.
+            final emptyLabel = _libraryLoading
+                ? 'Looking for music on your device'
+                : _libraryFailed
+                ? 'Could not load your music'
+                : 'No folders found';
+            return Semantics(
+              liveRegion: true,
+              label: emptyLabel,
+              excludeSemantics: true,
+              child: Center(
+                child: Text(
+                  emptyLabel,
+                  style: GoogleFonts.outfit(
+                    color: Colors.white.withValues(alpha: 0.24),
+                  ),
                 ),
               ),
             );
@@ -638,10 +734,12 @@ class _MusicPlayerPageState extends State<MusicPlayerPage>
                     _openFolderSongs = songs;
                   });
                 },
-                leading: const Icon(
-                  Icons.folder_rounded,
-                  color: Colors.amberAccent,
-                  size: 28,
+                leading: const ExcludeSemantics(
+                  child: Icon(
+                    Icons.folder_rounded,
+                    color: Colors.amberAccent,
+                    size: 28,
+                  ),
                 ),
                 title: Text(
                   folderName,
@@ -654,10 +752,12 @@ class _MusicPlayerPageState extends State<MusicPlayerPage>
                     fontSize: 11,
                   ),
                 ),
-                trailing: Icon(
-                  Icons.chevron_right_rounded,
-                  color: Colors.white.withValues(alpha: 0.24),
-                  size: 20,
+                trailing: ExcludeSemantics(
+                  child: Icon(
+                    Icons.chevron_right_rounded,
+                    color: Colors.white.withValues(alpha: 0.24),
+                    size: 20,
+                  ),
                 ),
               );
             },
@@ -675,15 +775,20 @@ class _MusicPlayerPageState extends State<MusicPlayerPage>
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
             child: Row(
               children: [
-                GestureDetector(
-                  onTap: () => setState(() {
-                    _openFolderName = null;
-                    _openFolderSongs = null;
-                  }),
-                  child: const Icon(
-                    Icons.arrow_back_ios_new_rounded,
-                    color: Colors.purpleAccent,
-                    size: 16,
+                Semantics(
+                  button: true,
+                  excludeSemantics: true,
+                  label: 'Back to folders',
+                  child: GestureDetector(
+                    onTap: () => setState(() {
+                      _openFolderName = null;
+                      _openFolderSongs = null;
+                    }),
+                    child: const Icon(
+                      Icons.arrow_back_ios_new_rounded,
+                      color: Colors.purpleAccent,
+                      size: 16,
+                    ),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -717,10 +822,12 @@ class _MusicPlayerPageState extends State<MusicPlayerPage>
                         _service.playSongAt(i, playlist: _openFolderSongs);
                         setState(() => _showList = false);
                       },
-                      leading: Icon(
-                        Icons.music_note_rounded,
-                        color: Colors.white.withValues(alpha: 0.24),
-                        size: 20,
+                      leading: ExcludeSemantics(
+                        child: Icon(
+                          Icons.music_note_rounded,
+                          color: Colors.white.withValues(alpha: 0.24),
+                          size: 20,
+                        ),
                       ),
                       title: Text(
                         song.title,
@@ -775,30 +882,37 @@ class MiniMusicPlayer extends StatelessWidget {
                 if (isMinimized) {
                   return Align(
                     alignment: Alignment.centerRight,
-                    child: GestureDetector(
-                      onTap: service.toggleMinimize,
-                      child: Container(
-                        margin: const EdgeInsets.only(right: 12, bottom: 6),
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF2D1B69),
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: Colors.purpleAccent.withValues(alpha: 0.5),
-                            width: 2,
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.purpleAccent.withValues(alpha: 0.4),
-                              blurRadius: 10,
-                              spreadRadius: 2,
+                    child: Semantics(
+                      // A11Y: the minimized orb is icon-only — its label states
+                      // the action, not the decoration.
+                      button: true,
+                      excludeSemantics: true,
+                      label: 'Open music player',
+                      child: GestureDetector(
+                        onTap: service.toggleMinimize,
+                        child: Container(
+                          margin: const EdgeInsets.only(right: 12, bottom: 6),
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF2D1B69),
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: Colors.purpleAccent.withValues(alpha: 0.5),
+                              width: 2,
                             ),
-                          ],
-                        ),
-                        child: const Icon(
-                          Icons.music_note_rounded,
-                          color: Colors.white,
-                          size: 24,
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.purpleAccent.withValues(alpha: 0.4),
+                                blurRadius: 10,
+                                spreadRadius: 2,
+                              ),
+                            ],
+                          ),
+                          child: const Icon(
+                            Icons.music_note_rounded,
+                            color: Colors.white,
+                            size: 24,
+                          ),
                         ),
                       ),
                     ),
@@ -809,9 +923,14 @@ class MiniMusicPlayer extends StatelessWidget {
                   key: const Key('mini_music_player_dismiss'),
                   direction: DismissDirection.horizontal,
                   onDismissed: (_) => service.hideMiniPlayer(),
-                  child: GestureDetector(
-                    onTap: onTap,
-                    child: Container(
+                  child: Semantics(
+                    // A11Y: the whole bar is one button that opens the full
+                    // player; the song title/artist texts stay announced.
+                    button: true,
+                    label: 'Open music player',
+                    child: GestureDetector(
+                      onTap: onTap,
+                      child: Container(
                       margin: const EdgeInsets.fromLTRB(12, 0, 12, 6),
                       padding: const EdgeInsets.symmetric(
                         horizontal: 12,
@@ -899,6 +1018,7 @@ class MiniMusicPlayer extends StatelessWidget {
                                       ),
                                       size: 20,
                                     ),
+                                    tooltip: 'Previous song',
                                     onPressed: service.skipPrevious,
                                     padding: EdgeInsets.zero,
                                     constraints: const BoxConstraints(),
@@ -912,6 +1032,7 @@ class MiniMusicPlayer extends StatelessWidget {
                                       color: Colors.purpleAccent,
                                       size: 26,
                                     ),
+                                    tooltip: playing ? 'Pause' : 'Play',
                                     onPressed: service.playPause,
                                     padding: EdgeInsets.zero,
                                     constraints: const BoxConstraints(),
@@ -925,6 +1046,7 @@ class MiniMusicPlayer extends StatelessWidget {
                                       ),
                                       size: 20,
                                     ),
+                                    tooltip: 'Next song',
                                     onPressed: service.skipNext,
                                     padding: EdgeInsets.zero,
                                     constraints: const BoxConstraints(),
@@ -937,6 +1059,7 @@ class MiniMusicPlayer extends StatelessWidget {
                                       ),
                                       size: 24,
                                     ),
+                                    tooltip: 'Minimize player',
                                     onPressed: service.toggleMinimize,
                                     padding: EdgeInsets.zero,
                                     constraints: const BoxConstraints(),
@@ -948,6 +1071,7 @@ class MiniMusicPlayer extends StatelessWidget {
                         ],
                       ),
                     ),
+                  ),
                   ),
                 );
               },

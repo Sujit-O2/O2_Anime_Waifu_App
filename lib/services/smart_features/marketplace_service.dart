@@ -1,3 +1,0 @@
-class MarketplaceService {
-  void loadItems() {}
-}

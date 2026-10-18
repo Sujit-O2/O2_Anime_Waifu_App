@@ -23,6 +23,53 @@ enum CompanionBehavior {
   mysterious,
 }
 
+enum CompanionMood { warm, cheerful, playful, calm, thoughtful, supportive }
+
+enum CompanionRelationshipArc { gradual, playful, supportive, reflective }
+
+extension CompanionRelationshipArcDetails on CompanionRelationshipArc {
+  String get label => switch (this) {
+    CompanionRelationshipArc.gradual => 'Gradual and relaxed',
+    CompanionRelationshipArc.playful => 'Playful and light',
+    CompanionRelationshipArc.supportive => 'Supportive and steady',
+    CompanionRelationshipArc.reflective => 'Thoughtful and reflective',
+  };
+
+  String get toneGuidance => switch (this) {
+    CompanionRelationshipArc.gradual =>
+      'Let familiarity grow at the user’s pace. Keep each stage warm without assuming closeness.',
+    CompanionRelationshipArc.playful =>
+      'Let familiarity grow at the user’s pace, adding light playful callbacks when they fit the current stage.',
+    CompanionRelationshipArc.supportive =>
+      'Let familiarity grow at the user’s pace, prioritizing reliable encouragement and asking whether listening or practical help would be useful.',
+    CompanionRelationshipArc.reflective =>
+      'Let familiarity grow at the user’s pace, occasionally reflecting on relevant shared moments without forcing sentiment.',
+  };
+}
+
+extension CompanionMoodDetails on CompanionMood {
+  String get label => switch (this) {
+    CompanionMood.warm => 'Warm',
+    CompanionMood.cheerful => 'Cheerful',
+    CompanionMood.playful => 'Playful',
+    CompanionMood.calm => 'Calm',
+    CompanionMood.thoughtful => 'Thoughtful',
+    CompanionMood.supportive => 'Supportive',
+  };
+
+  String get toneGuidance => switch (this) {
+    CompanionMood.warm => 'Use gentle warmth and attentive phrasing.',
+    CompanionMood.cheerful =>
+      'Use bright, optimistic energy without forcing it.',
+    CompanionMood.playful =>
+      'Use light humor and playful phrasing when it fits.',
+    CompanionMood.calm => 'Use steady, unhurried, reassuring phrasing.',
+    CompanionMood.thoughtful => 'Use reflective, curious, considered phrasing.',
+    CompanionMood.supportive =>
+      'Lead with empathy, validation, and practical support.',
+  };
+}
+
 enum CompanionVoice {
   appDefault,
   autumn,
@@ -157,6 +204,139 @@ class AICompanionProfile {
   final int dependency;
   final Map<String, dynamic> customTraits;
 
+  /// Total distinct local days with at least one successfully sent chat.
+  /// This is intentionally cumulative: missing days never reduce the bond.
+  int get relationshipActiveDays {
+    final raw = customTraits['relationship_active_days'];
+    final value = raw is num ? raw.toInt() : int.tryParse('$raw') ?? 0;
+    return value.clamp(0, 36500).toInt();
+  }
+
+  List<String> get relationshipActiveDateKeys {
+    final raw = customTraits['relationship_active_dates'];
+    if (raw is! List) return const <String>[];
+    final dates =
+        raw
+            .whereType<String>()
+            .where((value) => RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(value))
+            .toSet()
+            .toList()
+          ..sort();
+    return dates;
+  }
+
+  int relationshipActiveDaysInLastWeek({DateTime? now}) {
+    final today = _dateOnly(now ?? DateTime.now());
+    final firstDay = today.subtract(const Duration(days: 6));
+    return relationshipActiveDateKeys.where((key) {
+      final date = DateTime.tryParse(key);
+      if (date == null) return false;
+      final day = _dateOnly(date);
+      return !day.isBefore(firstDay) && !day.isAfter(today);
+    }).length;
+  }
+
+  int relationshipActiveDaysInPreviousWeek({DateTime? now}) {
+    final today = _dateOnly(now ?? DateTime.now());
+    final lastPreviousDay = today.subtract(const Duration(days: 7));
+    final firstPreviousDay = today.subtract(const Duration(days: 13));
+    return relationshipActiveDateKeys.where((key) {
+      final date = DateTime.tryParse(key);
+      if (date == null) return false;
+      final day = _dateOnly(date);
+      return !day.isBefore(firstPreviousDay) && !day.isAfter(lastPreviousDay);
+    }).length;
+  }
+
+  int relationshipCurrentChatStreak({DateTime? now}) {
+    final dates = relationshipActiveDateKeys.toSet();
+    var day = _dateOnly(now ?? DateTime.now());
+    if (!dates.contains(_dateKey(day))) {
+      day = day.subtract(const Duration(days: 1));
+    }
+    var streak = 0;
+    while (dates.contains(_dateKey(day))) {
+      streak++;
+      day = day.subtract(const Duration(days: 1));
+    }
+    return streak;
+  }
+
+  String relationshipWeeklyGrowthSummary({DateTime? now}) {
+    final recent = relationshipActiveDaysInLastWeek(now: now);
+    final previous = relationshipActiveDaysInPreviousWeek(now: now);
+    if (relationshipActiveDateKeys.isEmpty) {
+      return 'Your weekly companion recap will appear after your next conversation.';
+    }
+
+    final summary = StringBuffer(
+      'You chatted on $recent of the last 7 days. Your relationship is at $relationshipStage.',
+    );
+    final change = recent - previous;
+    if (change > 0) {
+      summary.write(
+        ' That is $change more active ${change == 1 ? 'day' : 'days'} than the previous week.',
+      );
+    } else if (change < 0) {
+      summary.write(
+        ' You had ${change.abs()} fewer active ${change.abs() == 1 ? 'day' : 'days'} than the previous week. Your progress is saved and does not drop during breaks.',
+      );
+    } else {
+      summary.write(' That matches the previous week.');
+    }
+
+    final streak = relationshipCurrentChatStreak(now: now);
+    if (streak >= 3) {
+      summary.write(' You are on a $streak-day conversation streak.');
+    }
+    return summary.toString();
+  }
+
+  static DateTime _dateOnly(DateTime date) =>
+      DateTime(date.year, date.month, date.day);
+
+  static String _dateKey(DateTime date) =>
+      '${date.year.toString().padLeft(4, '0')}-'
+      '${date.month.toString().padLeft(2, '0')}-'
+      '${date.day.toString().padLeft(2, '0')}';
+
+  String get relationshipStage => switch (relationshipActiveDays) {
+    >= 30 => 'Deep bond',
+    >= 14 => 'Trusted companions',
+    >= 7 => 'Close companions',
+    >= 3 => 'Growing closer',
+    >= 1 => 'Getting acquainted',
+    _ => 'New connection',
+  };
+
+  CompanionMood get companionMood => CompanionMood.values.firstWhere(
+    (mood) => mood.name == customTraits['companion_mood'],
+    orElse: () => CompanionMood.warm,
+  );
+
+  CompanionRelationshipArc get relationshipArc =>
+      CompanionRelationshipArc.values.firstWhere(
+        (arc) => arc.name == customTraits['relationship_arc'],
+        orElse: () => CompanionRelationshipArc.gradual,
+      );
+
+  int? get daysUntilNextRelationshipStage {
+    final next = const [3, 7, 14, 30].firstWhere(
+      (milestone) => relationshipActiveDays < milestone,
+      orElse: () => 0,
+    );
+    return next == 0 ? null : next - relationshipActiveDays;
+  }
+
+  double get relationshipStageProgress {
+    final days = relationshipActiveDays;
+    if (days < 3) return days / 3;
+    if (days < 7) return (days - 3) / 4;
+    if (days < 14) return (days - 7) / 7;
+    if (days < 30) return (days - 14) / 16;
+    return 1;
+  }
+
   AICompanionProfile copyWith({
     String? name,
     String? personaId,
@@ -171,6 +351,7 @@ class AICompanionProfile {
     int? jealousy,
     int? trust,
     int? dependency,
+    Map<String, dynamic>? customTraits,
   }) => AICompanionProfile(
     id: id,
     name: name ?? this.name,
@@ -187,7 +368,7 @@ class AICompanionProfile {
     jealousy: jealousy ?? this.jealousy,
     trust: trust ?? this.trust,
     dependency: dependency ?? this.dependency,
-    customTraits: customTraits,
+    customTraits: customTraits ?? this.customTraits,
   );
 
   Map<String, Object?> toMap() => {

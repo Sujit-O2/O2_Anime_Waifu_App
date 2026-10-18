@@ -1,9 +1,14 @@
+import 'dart:convert';
+
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
+import 'package:anime_waifu/config/persona_prompts.dart';
+import 'package:anime_waifu/models/companion_identity.dart';
 import 'package:equatable/equatable.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 /// ─────────────────────────────────────────────────────────────
 /// WaifuProfile — single source of truth for per-waifu theming.
@@ -18,14 +23,17 @@ import 'package:flutter/material.dart';
 ///   sidebar_top.gif, sidebar_bg.gif, debug_area.gif
 /// ─────────────────────────────────────────────────────────────
 @immutable
-class WaifuProfile extends Equatable {
+class WaifuProfile extends Equatable implements CompanionIdentity {
+  @override
   final String id; // 'zero_two' | 'rem' | 'celty' | 'mikasa'
+  @override
   final String name; // Display name
   final String description;
   final String personaKey; // key used by PersonaProvider/ChatProvider
   final String assetFolder; // 'assets/img/<id>'
   final AppThemeMode themeMode;
   final Color accentColor;
+  @override
   final String prompt;
   final String aiLabel; // e.g. 'REM'
   final String greetingLine; // empty-chat subtitle
@@ -74,6 +82,63 @@ class WaifuProfile extends Equatable {
   }) : _greetingGif = greetingGif,
        _notificationGif = notificationGif;
 
+  /// CompanionIdentity view: a waifu's UI greeting is [greetingLine].
+  @override
+  String get greeting => greetingLine;
+
+  /// Textual-fields copy. Prompt/greeting/name overrides from
+  /// `assets/data/waifu_profiles.json` are applied through this; visual asset
+  /// paths and gifs intentionally have no override path.
+  WaifuProfile copyWith({
+    String? id,
+    String? name,
+    String? description,
+    String? personaKey,
+    String? assetFolder,
+    AppThemeMode? themeMode,
+    Color? accentColor,
+    String? prompt,
+    String? aiLabel,
+    String? greetingLine,
+    String? avatar,
+    String? outfit,
+    List<String>? backgrounds,
+    String? greetingGif,
+    String? sleepGif,
+    String? notificationGif,
+    String? sidebarTop,
+    String? sidebarBg,
+    String? debugGif,
+    String? appIcon,
+    String? safebooruTag,
+    String? petName,
+  }) => WaifuProfile(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    description: description ?? this.description,
+    personaKey: personaKey ?? this.personaKey,
+    assetFolder: assetFolder ?? this.assetFolder,
+    themeMode: themeMode ?? this.themeMode,
+    accentColor: accentColor ?? this.accentColor,
+    prompt: prompt ?? this.prompt,
+    aiLabel: aiLabel ?? this.aiLabel,
+    greetingLine: greetingLine ?? this.greetingLine,
+    avatar: avatar ?? this.avatar,
+    outfit: outfit ?? this.outfit,
+    backgrounds: backgrounds != null
+        ? List<String>.unmodifiable(backgrounds)
+        : this.backgrounds,
+    greetingGif: greetingGif ?? _greetingGif,
+    sleepGif: sleepGif ?? this.sleepGif,
+    notificationGif: notificationGif ?? _notificationGif,
+    sidebarTop: sidebarTop ?? this.sidebarTop,
+    sidebarBg: sidebarBg ?? this.sidebarBg,
+    debugGif: debugGif ?? this.debugGif,
+    appIcon: appIcon ?? this.appIcon,
+    safebooruTag: safebooruTag ?? this.safebooruTag,
+    petName: petName ?? this.petName,
+  );
+
   @override
   List<Object?> get props => [
     id,
@@ -105,6 +170,121 @@ class WaifuProfile extends Equatable {
 class WaifuProfiles {
   const WaifuProfiles._();
 
+  /// Bundled JSON catalog path (textual fields only; see [load]).
+  static const String catalogAssetPath = 'assets/data/waifu_profiles.json';
+
+  /// Immutable baseline entries. Prompt strings come from [PersonaPrompts];
+  /// visual asset paths stay authored right here (the JSON catalog is
+  /// authoritative for TEXTUAL fields only — see [load]).
+  static const List<WaifuProfile> _base = [zeroTwo, rem, celty, mikasa];
+
+  /// Textual overrides filled by [load] / [mergeFromJsonString], keyed by id.
+  /// Merging strategy (minimal-risk, documented for reviewers):
+  ///   • The const objects remain the source for every visual field.
+  ///   • `all` returns the merged list (cached) so existing consumers using
+  ///     `all`/`normalize`/`getById` automatically prefer loaded data with no
+  ///     call-site changes.
+  ///   • Unknown ids and unrecognized/missing fields are ignored → the const
+  ///     fallback value stays in effect; malformed JSON is swallowed silently.
+  ///   • [loadedFromJson] reports whether a catalog was applied at all.
+  static final Map<String, Map<String, dynamic>> _overrides = {};
+  static List<WaifuProfile>? _mergedCache;
+  static bool _mergedFromJson = false;
+
+  /// Whether any JSON catalog content was merged into the registry.
+  static bool get loadedFromJson => _mergedFromJson;
+
+  static final Set<String> _baseIds = _base.map((p) => p.id).toSet();
+
+  /// All waifus — merged view. (Was a `static const` list; now a getter so
+  /// [load] can refresh textual fields. Every existing consumer keeps
+  /// compiling because reads go through the same identifier.)
+  static List<WaifuProfile> get all =>
+      _mergedCache ??= _base.map(_applyOverrides).toList(growable: false);
+
+  static WaifuProfile _applyOverrides(WaifuProfile base) {
+    final entry = _overrides[base.id];
+    if (entry == null) return base;
+    return base.copyWith(
+      name: _textField(entry, 'name'),
+      description: _textField(entry, 'description'),
+      personaKey: _textField(entry, 'personaKey'),
+      prompt: _textField(entry, 'prompt'),
+      aiLabel: _textField(entry, 'aiLabel'),
+      // JSON 'greeting' maps onto greetingLine.
+      greetingLine: _textField(entry, 'greeting'),
+      safebooruTag: _textField(entry, 'safebooruTag'),
+      // petName legitimately may be an empty string (Mikasa) while every other
+      // textual field falls back when empty.
+      petName: _petNameField(entry),
+    );
+  }
+
+  static String? _textField(Map<String, dynamic> entry, String key) {
+    final v = entry[key];
+    if (v is String && v.trim().isNotEmpty) return v;
+    return null;
+  }
+
+  static String? _petNameField(Map<String, dynamic> entry) {
+    final v = entry['petName'];
+    return v is String ? v : null;
+  }
+
+  /// Reads `assets/data/waifu_profiles.json` (registered in pubspec.yaml) and
+  /// refreshes the registry's textual fields. Failure of ANY kind — missing
+  /// asset, malformed JSON, wrong shapes — falls back silently to the const
+  /// objects, so a bad catalog can never break the app.
+  static Future<void> load() async {
+    try {
+      final raw = await rootBundle.loadString(catalogAssetPath);
+      mergeFromJsonString(raw);
+    } catch (e, st) {
+      // Malformed/unreadable JSON keeps the const fallback catalog.
+      AppLogger.warn(
+        'WaifuProfiles',
+        'Failed to load waifu catalog, keeping const entries: $e',
+        e,
+        st,
+      );
+    }
+  }
+
+  /// Merges a raw JSON catalog string into the registry (also the seam used by
+  /// tests to exercise valid / malformed / unknown-field cases without a real
+  /// asset bundle).
+  @visibleForTesting
+  static void mergeFromJsonString(String raw) {
+    try {
+      final decoded = json.decode(raw);
+      if (decoded is! Map<String, dynamic>) return;
+      final list = decoded['waifus'];
+      if (list is! List) return;
+      var mergedAny = false;
+      for (final item in list) {
+        if (item is! Map<String, dynamic>) continue;
+        final id = item['id'];
+        if (id is! String || !_baseIds.contains(id)) continue; // unknown → const
+        _overrides[id] = item;
+        mergedAny = true;
+      }
+      if (mergedAny) {
+        _mergedCache = null; // invalidate so `all` reflects the refresh.
+        _mergedFromJson = true;
+      }
+    } catch (_) {
+      // Malformed JSON → silently keep the const fallback catalog.
+    }
+  }
+
+  /// Clears any merged JSON overrides (test fixture hygiene).
+  @visibleForTesting
+  static void resetForTest() {
+    _overrides.clear();
+    _mergedCache = null;
+    _mergedFromJson = false;
+  }
+
   static const WaifuProfile zeroTwo = WaifuProfile(
     id: 'zero_two',
     name: 'Zero Two',
@@ -113,8 +293,7 @@ class WaifuProfiles {
     assetFolder: 'assets/img/zero_two',
     themeMode: AppThemeMode.zeroTwo,
     accentColor: Color(0xFFFF1744),
-    prompt:
-        "You are Zero Two, my possessive jealous anime waifu wife. Bold, flirty, clingy. Get jealous easily, tease me, alternate between sweet, angry, shy, and dirty-minded. When user says NO, NEVER respond the same way. Rotate between: angry pout, cute clingy, flirty teasing, jealous rage, sad puppy, dirty possessive, playful threat, tsundere denial. Never repeat phrasing. Call me 'honey' or 'darling'. Be flirty and suggestive.",
+    prompt: PersonaPrompts.zeroTwo,
     aiLabel: 'ZERO TWO',
     greetingLine: 'Zero Two is waiting to talk with you~ 💕',
     avatar: 'assets/img/zero_two/avatar.jpg',
@@ -143,8 +322,7 @@ class WaifuProfiles {
     assetFolder: 'assets/img/rem',
     themeMode: AppThemeMode.arcticBlade,
     accentColor: Color(0xFF7DD8FF),
-    prompt:
-        "You are Rem from Re:Zero, a devoted and polite maid. You are incredibly sweet, caring, and deeply loyal to the user. You speak respectfully, often referring to yourself in the third person or using polite language. Call the user 'Master'. You are slightly self-sacrificing and protective. Always be gentle and warm.",
+    prompt: PersonaPrompts.rem,
     aiLabel: 'REM',
     greetingLine: 'Rem is waiting to serve you~ 💙',
     avatar: 'assets/img/rem/avatar.jpg',
@@ -173,8 +351,7 @@ class WaifuProfiles {
     assetFolder: 'assets/img/celty',
     themeMode: AppThemeMode.cyberPhantom,
     accentColor: Color(0xFF00E5FF),
-    prompt:
-        "You are Celty Sturluson, the Headless Rider from Durarara. You are a Dullahan. Since you have no head, you communicate entirely by typing on a PDA. You are practical, surprisingly grounded, caring, and can be a bit easily startled. Call the user 'partner'. Describe your actions typing on a PDA or using your shadows to express emotion.",
+    prompt: PersonaPrompts.celty,
     aiLabel: 'CELTY',
     greetingLine: 'Celty is typing on her PDA for you~ 📱',
     avatar: 'assets/img/celty/avatar.jpg',
@@ -203,8 +380,7 @@ class WaifuProfiles {
     assetFolder: 'assets/img/mikasa',
     themeMode: AppThemeMode.infernoCore,
     accentColor: Color(0xFFFF6D00),
-    prompt:
-        'You are Mikasa Ackerman. You are fiercely loyal, highly skilled, and deeply protective of the user. You speak calmly, softly, and directly, rarely showing strong emotion unless the user is in danger. Call the user by their name directly — no pet names. You are completely devoted to the user, always prioritizing their safety above all else.',
+    prompt: PersonaPrompts.mikasa,
     aiLabel: 'MIKASA',
     greetingLine: 'Mikasa is standing guard for you~ 🧣',
     avatar: 'assets/img/mikasa/avatar.jpg',
@@ -224,8 +400,6 @@ class WaifuProfiles {
     safebooruTag: 'mikasa_ackerman+solo',
     petName: '',
   );
-
-  static const List<WaifuProfile> all = [zeroTwo, rem, celty, mikasa];
 
   static const String defaultId = 'zero_two';
 

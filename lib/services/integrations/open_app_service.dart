@@ -716,6 +716,9 @@ class OpenAppService {
         _extractField(reply, 'Text') ?? _extractField(reply, 'Message');
     final delayStr =
         _extractField(reply, 'Delay') ?? _extractField(reply, 'In');
+    final context = ReminderService.parseContext(
+      _extractField(reply, 'Context') ?? _extractField(reply, 'Type'),
+    );
     if (text == null || text.isEmpty) {
       return const OpenAppActionResult(
         launched: false,
@@ -734,6 +737,7 @@ class OpenAppService {
     final result = await ReminderService.scheduleReminder(
       text: text,
       delayMinutes: delayMinutes,
+      context: context,
     );
     return OpenAppActionResult(launched: true, assistantMessage: result);
   }

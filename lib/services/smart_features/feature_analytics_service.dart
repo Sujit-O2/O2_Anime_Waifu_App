@@ -1,3 +1,0 @@
-class FeatureAnalyticsService {
-  void logFeatureUse() {}
-}

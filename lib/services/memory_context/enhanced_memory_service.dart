@@ -39,6 +39,27 @@ class EnhancedMemoryService {
     }
   }
 
+  /// Overwrites the value of an existing fact, or creates it when the key has
+  /// no document yet (the doc lifetime can always have ended meanwhile).
+  ///
+  /// Same persistence path as [saveFact]: a full `set` with a fresh server
+  /// timestamp, which is what bumps the fact to the end of the
+  /// `savedAt`-ordered recall window.
+  Future<void> updateFact(String key, String value) async {
+    try {
+      final col = _col;
+      if (col == null) return;
+      await col.doc(_sanitize(key)).set({
+        'key': key,
+        'value': value,
+        'savedAt': FieldValue.serverTimestamp(),
+      });
+    } catch (e) {
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[EnhancedMemory] updateFact failed: $e');
+    }
+  }
+
   /// Recalls a specific fact by key. Returns null if not found.
   Future<String?> recallFact(String key) async {
     try {

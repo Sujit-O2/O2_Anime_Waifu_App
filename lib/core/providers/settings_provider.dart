@@ -1,5 +1,4 @@
 import 'package:anime_waifu/core/api_config.dart';
-import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'package:anime_waifu/core/prefs_keys.dart';
 import 'package:anime_waifu/core/platform/platform_info.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
@@ -21,7 +20,6 @@ import 'package:flutter/services.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/core/repositories/settings_repository.dart';
 
 import 'package:anime_waifu/utils/app_logger.dart';
@@ -38,7 +36,7 @@ import 'package:anime_waifu/utils/app_logger.dart';
 /// ─────────────────────────────────────────────────────────────────────────────
 class SettingsProvider extends ChangeNotifier {
   SettingsProvider({SettingsRepository? repository})
-      : _repository = repository ?? SettingsRepository();
+    : _repository = repository ?? SettingsRepository();
   // ── Pref keys ───────────────────────────────────────────────────────────
   static const String _showTimestampsPrefKey = 'show_msg_timestamps_v1';
   static const String _hapticFeedbackPrefKey = 'haptic_feedback_v1';
@@ -165,37 +163,24 @@ class SettingsProvider extends ChangeNotifier {
     'tasks': true,
     'countdown': true,
     'quick_settings': true,
-    'ai_quick_actions': true,
     'conversation_context': true,
-    'smart_home': false, // removed per request
     'wellness_dashboard': true,
     'music_player': true,
     'activity_rings': true,
-    'world_clock': true,
     'battery_tips': true,
     'quick_notes': true,
     'pomodoro': true,
     'daily_quote': true,
     'recent_apps': true,
     'magic_ball': true,
-    'system_stats': true,
-    'mini_calendar': true,
     'quick_contacts': true,
-    'upcoming_events': true,
-    'clock_face': true,
     'habit_tracker': true,
-    'weather_forecast': false, // de-duped: weather already in Date+Weather row
     'news_headlines': true,
-    'weather_card': false, // de-duped: shown in the Date+Weather row already
-    'focus_mode': true,
     'screen_time': true,
-    'date': true,
     'analytics_dashboard': true,
     'crypto_tracker': true,
     'ai_insights': true,
-    'system_monitor': true,
-    'notes': true,
-    'smart_search': true,
+    'smart_search': false,
     'expense_tracker': true,
   };
 
@@ -207,9 +192,7 @@ class SettingsProvider extends ChangeNotifier {
     'news_headlines': 'medium',
     'crypto_tracker': 'medium',
     'ai_insights': 'medium',
-    'system_monitor': 'medium',
     'expense_tracker': 'medium',
-    'focus_mode': 'medium',
     'screen_time': 'large',
   };
 
@@ -220,29 +203,20 @@ class SettingsProvider extends ChangeNotifier {
     'tasks',
     'countdown',
     'quick_settings',
-    'ai_quick_actions',
     'conversation_context',
-    'smart_home',
     'music_player',
     'activity_rings',
-    'world_clock',
     'battery_tips',
     'quick_notes',
     'pomodoro',
     'daily_quote',
     'recent_apps',
     'magic_ball',
-    'system_stats',
-    'mini_calendar',
     'quick_contacts',
-    'upcoming_events',
-    'clock_face',
     'habit_tracker',
     'news_headlines',
     'crypto_tracker',
     'ai_insights',
-    'system_monitor',
-    'notes',
     'smart_search',
     'expense_tracker',
   ];
@@ -1123,7 +1097,12 @@ class SettingsProvider extends ChangeNotifier {
 
   Future<void> pickImageFromGallery({required bool forChatImage}) async {
     try {
-      final picked = await _imagePicker.pickImage(source: ImageSource.gallery, imageQuality: 80, maxWidth: 1024, maxHeight: 1024);
+      final picked = await _imagePicker.pickImage(
+        source: ImageSource.gallery,
+        imageQuality: 80,
+        maxWidth: 1024,
+        maxHeight: 1024,
+      );
       if (picked == null) return;
 
       final path = picked.path.trim();

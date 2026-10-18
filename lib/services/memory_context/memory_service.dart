@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'package:connectivity_plus/connectivity_plus.dart';
 
@@ -43,10 +44,34 @@ class MemoryService {
   static final Map<String, DateTime> _lastAccessed = <String, DateTime>{};
   static bool _lruLoaded = false;
 
+  /// Prefs are only readable once [PrefsCache.ensureInitialized] ran. Bare
+  /// unit tests (e.g. the MemoryRepository suite) can skip that, so every
+  /// direct pref access here degrades to "no stored state" instead of
+  /// throwing — mirroring the silent no-op [PrefsCache] setters already have.
+  static String? _prefStringSafe(String key) {
+    try {
+      return PrefsCache.instance.getString(key);
+    } catch (e) {
+      AppLogger.debug(
+        _kTag,
+        'prefs not initialised — treating "$key" as empty: $e',
+      );
+      return null;
+    }
+  }
+
+  static void _prefSetStringSafe(String key, String value) {
+    try {
+      PrefsCache.instance.setString(key, value);
+    } catch (_) {
+      // PrefsCache not initialised: keep the in-memory state only.
+    }
+  }
+
   static void _loadLruIfNeeded() {
     if (_lruLoaded) return;
     _lruLoaded = true;
-    final str = PrefsCache.instance.getString('memory_lru_stamps');
+    final str = _prefStringSafe('memory_lru_stamps');
     if (str != null && str.isNotEmpty) {
       try {
         final decoded = jsonDecode(str) as Map<String, dynamic>;
@@ -58,8 +83,10 @@ class MemoryService {
   }
 
   static void _saveLru() {
-    final encoded = _lastAccessed.map((k, v) => MapEntry(k, v.toIso8601String()));
-    PrefsCache.instance.setString('memory_lru_stamps', jsonEncode(encoded));
+    final encoded = _lastAccessed.map(
+      (k, v) => MapEntry(k, v.toIso8601String()),
+    );
+    _prefSetStringSafe('memory_lru_stamps', jsonEncode(encoded));
   }
 
   /// Sentinel for facts with no recorded access history.
@@ -123,7 +150,7 @@ class MemoryService {
   static void _loadPendingIfNeeded() {
     if (_pendingLoaded) return;
     _pendingLoaded = true;
-    final str = PrefsCache.instance.getString('memory_pending_queue');
+    final str = _prefStringSafe('memory_pending_queue');
     if (str != null && str.isNotEmpty) {
       try {
         final decoded = jsonDecode(str) as Map<String, dynamic>;
@@ -135,7 +162,7 @@ class MemoryService {
   }
 
   static void _savePending() {
-    PrefsCache.instance.setString('memory_pending_queue', jsonEncode(_pendingFacts));
+    _prefSetStringSafe('memory_pending_queue', jsonEncode(_pendingFacts));
   }
 
   /// Upper bound so a long offline stretch can't grow the queue without end.
@@ -167,6 +194,9 @@ class MemoryService {
   /// exceptions, so the connectivity pre-check is what actually catches the
   /// offline case; the try/catch covers everything that still throws.
   static Future<bool> _tryWrite(Map<String, String> facts) async {
+    // Test seam: unit tests stand in for the Firestore round-trip here so the
+    // cap/LRU/pending-sync pipeline is exercisable without Firebase.
+    if (debugFactsWriter != null) return debugFactsWriter!(facts);
     if (!await _isOnline()) {
       AppLogger.debug(_kTag, 'offline — memory facts queued instead of saved');
       return false;
@@ -209,6 +239,10 @@ class MemoryService {
       _pendingFacts.clear();
       _savePending();
       AppLogger.debug(_kTag, 'flushed $flushed queued memory facts');
+    } catch (e, st) {
+      // Never surface a failed sync as an error to callers: the queue is kept
+      // intact and the next online save retries it.
+      AppLogger.warn(_kTag, 'pending memory flush failed: $e', e, st);
     } finally {
       _flushing = false;
     }
@@ -259,6 +293,9 @@ class MemoryService {
 
   /// Normalizes a fact: strips control/invisible characters, neutralizes
   /// prompt-injection phrasing, collapses whitespace and caps the length.
+  ///
+  /// [updateFact] reuses it unchanged, so an edit surfaces in the prompt with
+  /// exactly the same guarantees as a newly saved fact (I5).
   static String _sanitize(String raw) {
     var value = raw.replaceAll(_controlChars, ' ');
     value = value.replaceAll(_invisibleChars, '');
@@ -418,11 +455,43 @@ class MemoryService {
     return key;
   }
 
+  // ── Test-only seams (null in production) ──────────────────────────────────
+
+  /// **Test seams**, mirroring `MemoryTimelineService.debugSetNowOverride`:
+  /// unit tests install an in-memory fact store here so the save/update/
+  /// delete/cap/LRU pipeline is exercisable without Firebase. Production code
+  /// must leave both null — then every read hits [FirestoreService] exactly
+  /// as before.
+  ///
+  /// [debugFactsWriter] receives each candidate snapshot and reports whether
+  /// the write looked committed; returning `false` simulates write failure,
+  /// which is what routes facts into the offline pending-sync queue (I3).
+  static Future<Map<String, String>> Function()? debugFactsLoader;
+  static Future<bool> Function(Map<String, String> facts)? debugFactsWriter;
+
+  /// Drops all cached static state (LRU stamps, offline queue, write chain)
+  /// so one test cannot leak into the next. Stored prefs are untouched;
+  /// re-reading them is what resets those.
+  static void debugResetState() {
+    _lastAccessed.clear();
+    _lruLoaded = false;
+    _pendingFacts.clear();
+    _pendingLoaded = false;
+    _flushing = false;
+    _tokenCache.clear();
+    _saveQueue = Future<void>.value();
+  }
+
+  static bool get _useDebugStore =>
+      debugFactsLoader != null || debugFactsWriter != null;
+
   // ── Public API (unchanged signatures) ──────────────────────────────────────
 
   /// Reads the cloud fact map and reconciles the LRU access stamps with it.
   static Future<Map<String, String>> _loadStoredFacts() async {
-    final facts = await FirestoreService().loadMemoryFacts();
+    final facts = _useDebugStore
+        ? Map<String, String>.from(await debugFactsLoader!())
+        : await FirestoreService().loadMemoryFacts();
     _seedAccessTimes(facts);
     return facts;
   }
@@ -436,6 +505,53 @@ class MemoryService {
     final result = _saveQueue.then((_) => _saveFactInternal(key, value));
     _saveQueue = result.catchError((_) {});
     return result;
+  }
+
+  /// Overwrites the value of an existing fact.
+  ///
+  /// Editing is a *deliberate* write, so it gets a fresh LRU stamp — the
+  /// touched-up memory becomes the most recently used one instead of sitting
+  /// at the front of the eviction queue. Everything else mirrors [saveFact]'s
+  /// persistence path (sanitise, flush the offline queue, evict over the cap,
+  /// write or re-queue) with two differences on purpose:
+  ///  * it targets [key] in place — no semantic merge, so editing cannot
+  ///    silently move the text into another fact;
+  ///  * it does not re-unlock `first_memory_saved`.
+  static Future<void> updateFact(String key, String value) {
+    final result = _saveQueue.then((_) => _updateFactInternal(key, value));
+    _saveQueue = result.catchError((_) {});
+    return result;
+  }
+
+  static Future<void> _updateFactInternal(String key, String value) async {
+    final normalizedKey = _normalizeKey(key);
+    if (normalizedKey.isEmpty) {
+      AppLogger.warn(_kTag, 'ignored fact update with empty key');
+      return;
+    }
+    final sanitizedValue = _sanitize(value);
+    if (sanitizedValue.isEmpty) {
+      AppLogger.warn(_kTag, 'ignored fact update with empty value');
+      return;
+    }
+
+    // Push anything left over from an earlier offline save first (I3).
+    await flushPending();
+
+    final facts = await _loadStoredFacts();
+    if (!facts.containsKey(normalizedKey)) {
+      // Deleting the fact elsewhere between the render and this write would
+      // otherwise resurrect it out of nowhere.
+      AppLogger.debug(
+        _kTag,
+        'updateFact: unknown key "$normalizedKey", saving',
+      );
+    }
+    facts[normalizedKey] = sanitizedValue;
+    _touch(normalizedKey);
+    _evictLeastRecentlyUsed(facts, await _resolveMaxFacts());
+
+    if (!await _tryWrite(facts)) _queuePending(facts);
   }
 
   static Future<void> _saveFactInternal(String key, String value) async {
@@ -456,7 +572,14 @@ class MemoryService {
 
     if (!await _tryWrite(facts)) _queuePending(facts);
     // Achievement: first fact saved
-    await FirestoreService().unlockAchievement('first_memory_saved');
+    unawaited(
+      FirestoreService().unlockAchievement('first_memory_saved').catchError((
+        Object e,
+      ) {
+        AppLogger.debug(_kTag, 'achievement unlock failed: $e');
+        return false;
+      }),
+    );
   }
 
   /// Every fact, including writes still queued for sync.
@@ -469,6 +592,79 @@ class MemoryService {
     _loadPendingIfNeeded();
     facts.addAll(_pendingFacts);
     return facts;
+  }
+
+  /// Builds a local, factual reflection from user-saved memories. This is
+  /// deliberately deterministic and never sends private facts to an AI API.
+  static String buildMemoryReflection(Map<String, String> facts) {
+    final entries =
+        facts.entries
+            .where(
+              (entry) =>
+                  entry.key.trim().isNotEmpty && entry.value.trim().isNotEmpty,
+            )
+            .toList()
+          ..sort((a, b) => a.key.toLowerCase().compareTo(b.key.toLowerCase()));
+    if (entries.isEmpty) {
+      return 'Save a few memories to create a personal reflection here.';
+    }
+
+    final buffer = StringBuffer(
+      'These are details you chose to keep in view. Which still feel true, '
+      'and which would you like to update?\n\n',
+    );
+    for (final entry in entries.take(3)) {
+      final key = _sanitize(entry.key)
+          .split(RegExp(r'[_\s]+'))
+          .where((part) => part.isNotEmpty)
+          .map((part) => '${part[0].toUpperCase()}${part.substring(1)}')
+          .join(' ');
+      final value = _sanitize(entry.value);
+      final compactValue = value.length > 160
+          ? '${value.substring(0, 157)}…'
+          : value;
+      buffer.write('• $key: $compactValue\n');
+    }
+    if (entries.length > 3) {
+      buffer.write('\nShowing 3 of ${entries.length} saved memories.');
+    }
+    return buffer.toString().trim();
+  }
+
+  /// Builds a bounded, sanitized source for an explicitly requested AI recap.
+  /// Obvious credentials and direct contact/payment identifiers are omitted.
+  static String buildLifeRecapSource(
+    Map<String, String> facts, {
+    int maxFacts = 12,
+  }) {
+    final sensitiveKey = RegExp(
+      r'(password|passcode|secret|token|credential|api[_ -]?key|address|phone|email|bank|account|upi|card|ssn|diagnos|medication)',
+      caseSensitive: false,
+    );
+    final email = RegExp(r'\b[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}\b');
+    final phoneLike = RegExp(r'(?<!\w)\+?\d[\d ().-]{7,}\d(?!\w)');
+    final entries = facts.entries
+        .where((entry) {
+          final key = entry.key.trim();
+          final value = entry.value.trim();
+          return key.isNotEmpty &&
+              value.isNotEmpty &&
+              !sensitiveKey.hasMatch(key) &&
+              !email.hasMatch(value) &&
+              !phoneLike.hasMatch(value);
+        })
+        .take(maxFacts.clamp(1, 20).toInt());
+
+    final buffer = StringBuffer();
+    for (final entry in entries) {
+      final key = _sanitize(entry.key);
+      final value = _sanitize(entry.value);
+      final safeValue = value.length > 180
+          ? '${value.substring(0, 177)}…'
+          : value;
+      buffer.write('- $key: $safeValue\n');
+    }
+    return buffer.toString().trim();
   }
 
   static Future<String?> getFact(String key) async {
@@ -501,6 +697,7 @@ class MemoryService {
     return result.length > 4000 ? result.substring(0, 4000) : result;
   }
 
+  /// Wipes every fact — cloud snapshot, offline queue and LRU stamps.
   static Future<void> clearAll() async {
     _loadPendingIfNeeded();
     _pendingFacts.clear();
@@ -511,6 +708,11 @@ class MemoryService {
     await FirestoreService().clearMemoryFacts();
   }
 
+  /// Removes a fact everywhere it might live: cloud snapshot, LRU stamp and
+  /// any offline queue entry still holding it (I3).
+  ///
+  /// Writes even when the key is unknown so a stale local snapshot can still
+  /// delete a fact the cloud still has.
   static Future<void> deleteFact(String key) async {
     final normalizedKey = _normalizeKey(key);
     final facts = await _loadStoredFacts();
@@ -524,7 +726,13 @@ class MemoryService {
       _savePending();
     }
     try {
-      await FirestoreService().saveMemoryFacts(facts);
+      if (debugFactsWriter != null) {
+        // Same test seam as _tryWrite — deletions in unit tests go to the
+        // in-memory stand-in, they never touch Firebase.
+        await debugFactsWriter!(facts);
+      } else {
+        await FirestoreService().saveMemoryFacts(facts);
+      }
     } catch (e, st) {
       AppLogger.warn(
         _kTag,

@@ -180,6 +180,61 @@ class DailyGoalPlan {
     DailyGoal('outdoors', 'Spend 10 minutes outside', Icons.park_outlined),
   ];
 
+  /// Interest pool (P30): onboarding interests biasing the rotation, each
+  /// mapped to 1–2 goal templates. The bare labels are what onboarding
+  /// persists to [PrefsKeys.userInterests]; matching is case-insensitive on
+  /// the trimmed label so a future copy tweak cannot orphan a stored list.
+  static const Map<String, List<DailyGoal>> _interestGoals =
+      <String, List<DailyGoal>>{
+    'Anime & Manga': <DailyGoal>[
+      DailyGoal('anime', 'Watch an episode you love', Icons.tv_outlined),
+      DailyGoal(
+        'manga',
+        'Read a chapter of your current manga',
+        Icons.auto_stories_outlined,
+      ),
+    ],
+    'Music': <DailyGoal>[
+      DailyGoal('music', 'Listen to a playlist you love', Icons.music_note),
+    ],
+    'Gaming': <DailyGoal>[
+      DailyGoal(
+        'gaming',
+        'Play one round of a game you enjoy',
+        Icons.sports_esports_outlined,
+      ),
+    ],
+    'Reading': <DailyGoal>[
+      DailyGoal('reading', 'Read for 20 minutes', Icons.auto_stories_outlined),
+    ],
+    'Fitness': <DailyGoal>[
+      DailyGoal('fitness', 'Move your body for 20 minutes', Icons.directions_run),
+    ],
+    'Cooking': <DailyGoal>[
+      DailyGoal('cooking', 'Cook or prep one meal', Icons.restaurant_outlined),
+    ],
+    'Tech': <DailyGoal>[
+      DailyGoal(
+        'tech',
+        'Tinker with one small build or fix',
+        Icons.computer_outlined,
+      ),
+    ],
+    'Art': <DailyGoal>[
+      DailyGoal('art', 'Sketch or doodle for 15 minutes', Icons.palette_outlined),
+    ],
+    'Travel': <DailyGoal>[
+      DailyGoal(
+        'travel',
+        'Plan one step of your next trip',
+        Icons.flight_takeoff_outlined,
+      ),
+    ],
+    'Learning': <DailyGoal>[
+      DailyGoal('study', 'Finish one focused study block', Icons.menu_book_outlined),
+    ],
+  };
+
   /// The raw lifestyle selections that shaped today's list, for display.
   ///
   /// Returns the stored ids lowercased with non-letters stripped, matching the
@@ -202,19 +257,91 @@ class DailyGoalPlan {
   }
 
   /// Goals for [now]'s day, never empty and never longer than [maxGoals].
-  static List<DailyGoal> forDay(SharedPreferences prefs, {DateTime? now}) {
+  ///
+  /// Pool order (P19/P30): onboarding lifestyle goals first, then suggestions
+  /// derived from today's real wellness state ([wellness]), then the
+  /// interest-biased pool, and finally the fixed weekday rotation. [wellness]
+  /// defaults to reading what the wellness services actually persisted
+  /// ([WellnessSnapshot.fromPrefs]); tests pass a snapshot explicitly.
+  static List<DailyGoal> forDay(
+    SharedPreferences prefs, {
+    DateTime? now,
+    WellnessSnapshot? wellness,
+  }) {
     final day = now ?? DateTime.now();
+    final snapshot = wellness ?? WellnessSnapshot.fromPrefs(prefs, now: day);
     final goals = <DailyGoal>[];
     final seen = <String>{};
-    for (final goal in _rotated(_fromLifestyle(prefs), day)) {
+    for (final pool in <List<DailyGoal>>[
+      _rotated(_fromLifestyle(prefs), day),
+      _wellnessSuggestions(snapshot, day),
+      _rotated(_fromInterests(prefs), day),
+      _rotationForDay(day),
+    ]) {
+      for (final goal in pool) {
+        if (goals.length >= maxGoals) break;
+        if (seen.add(goal.id)) goals.add(goal);
+      }
       if (goals.length >= maxGoals) break;
-      if (seen.add(goal.id)) goals.add(goal);
-    }
-    for (final goal in _rotationForDay(day)) {
-      if (goals.length >= maxGoals) break;
-      if (seen.add(goal.id)) goals.add(goal);
     }
     return goals;
+  }
+
+  /// Suggestions derived from today's REAL wellness state (P19).
+  ///
+  /// Every condition is a function of the snapshot and [day]'s hour only, so
+  /// the output is deterministic within a day, and every suggestion is a goal
+  /// the user has a real, checkable reason to act on:
+  ///
+  /// * no hydration logged today → the water goal;
+  /// * nothing in the mood log today → log the mood;
+  /// * a bedtime known from sleep tracking → wind down toward it (evening);
+  /// * evening → a reflection moment before the day ends.
+  static List<DailyGoal> _wellnessSuggestions(
+    WellnessSnapshot wellness,
+    DateTime day,
+  ) {
+    final goals = <DailyGoal>[];
+    if (wellness.waterMlToday <= 0) {
+      goals.add(const DailyGoal(
+        'hydration',
+        'Drink 6 glasses of water',
+        Icons.water_drop_outlined,
+      ));
+    }
+    if (!wellness.moodLoggedToday) {
+      goals.add(const DailyGoal(
+        'log_mood',
+        'Log how today feels',
+        Icons.mood_outlined,
+      ));
+    }
+    final bedtime = wellness.bedtimeHour;
+    if (bedtime != null && day.hour >= 18) {
+      final label = _formatHour(bedtime);
+      goals.add(DailyGoal(
+        'bedtime',
+        'Wind down toward your usual ~$label bedtime',
+        Icons.bedtime_outlined,
+      ));
+    }
+    if (day.hour >= 18) {
+      goals.add(const DailyGoal(
+        'evening_reflection',
+        'Reflect on today for a minute',
+        Icons.nightlight_round,
+      ));
+    }
+    return goals;
+  }
+
+  /// `h` 0–23 → `'12 am' | '9 am' | '11 pm'` for the bedtime suggestion copy.
+  static String _formatHour(int hour) {
+    final h = hour % 24;
+    final period = h < 12 ? 'am' : 'pm';
+    var display = h % 12;
+    if (display == 0) display = 12;
+    return '$display $period';
   }
 
   /// Cycles a selection longer than [maxGoals] by weekday, so a big selection is
@@ -265,6 +392,40 @@ class DailyGoalPlan {
       }
     }
     return goals;
+  }
+
+  /// Daily goals derived from the interests the user picked during onboarding
+  /// (P30). Absent / malformed interests simply shrink to nothing — the fixed
+  /// rotation below keeps the plan non-empty regardless.
+  static List<DailyGoal> _fromInterests(SharedPreferences prefs) {
+    final goals = <DailyGoal>[];
+    for (final selection in interestSelections(prefs)) {
+      for (final entry in _interestGoals.entries) {
+        if (selection.toLowerCase() == entry.key.toLowerCase()) {
+          goals.addAll(entry.value);
+          break;
+        }
+      }
+    }
+    return goals;
+  }
+
+  /// The raw interest labels stored at onboarding ([PrefsKeys.userInterests]),
+  /// trimmed non-empty strings in stored order.
+  static Set<String> interestSelections(SharedPreferences prefs) {
+    final String? raw = prefs.getString(PrefsKeys.userInterests);
+    if (raw == null || raw.isEmpty) return const <String>{};
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! List) return const <String>{};
+      return decoded
+          .whereType<String>()
+          .map((value) => value.trim())
+          .where((value) => value.isNotEmpty)
+          .toSet();
+    } on FormatException {
+      return const <String>{};
+    }
   }
 }
 
@@ -491,5 +652,136 @@ abstract final class DailyGoalAwardLedger {
       awardedNow: <String>{goalId},
       pointsGranted: granted,
     );
+  }
+}
+
+/// Today's real wellness state, as [DailyGoalPlan] sees it (P19).
+///
+/// Everything here is read from the same SharedPreferences blobs the wellness
+/// services persist themselves (`SleepTrackingService` → `sleep_tracking_v1`,
+/// `HydrationNutritionService` → `hydration_nutrition_v1`, `MoodRepository` →
+/// `mood_entries`), so the plan derives from what actually happened and never
+/// invents a number it cannot see. Every field has a zero/default that means
+/// "no data" and the plan treats that honestly (nothing logged → a nudge).
+class WellnessSnapshot {
+  const WellnessSnapshot({
+    this.waterMlToday = 0,
+    this.moodLoggedToday = false,
+    this.bedtimeHour,
+  });
+
+  /// Millilitres logged by [HydrationNutritionService] so far today.
+  final int waterMlToday;
+
+  /// Whether [MoodRepository] holds any entry from today.
+  final bool moodLoggedToday;
+
+  /// Bedtime hour (0–23) as last recorded by [SleepTrackingService]'s data —
+  /// the start hour of the most recent sleep session. `null` when no session
+  /// has ever been recorded, in which case no bedtime goal is suggested
+  /// rather than inventing a generic one (ROUTINE-006's honesty rule).
+  final int? bedtimeHour;
+
+  /// Reads the wellness services' persisted state. Tolerant: absent, empty or
+  /// malformed blobs degrade to "no data", never to a crash.
+  static WellnessSnapshot fromPrefs(SharedPreferences prefs, {DateTime? now}) {
+    final day = now ?? DateTime.now();
+    return WellnessSnapshot(
+      waterMlToday: _todayWaterMl(prefs, day),
+      moodLoggedToday: _moodLoggedToday(prefs, day),
+      bedtimeHour: _bedtimeHour(prefs),
+    );
+  }
+
+  /// Literals kept in lock-step with the owning services' private storage
+  /// keys (`_storageKey`/`localKey`). If their value changes, update these.
+  static const String _hydrationKey = 'hydration_nutrition_v1';
+  static const String _moodKey = 'mood_entries';
+  static const String _sleepKey = 'sleep_tracking_v1';
+
+  static bool _isToday(int ms, DateTime day) {
+    final value = DateTime.fromMillisecondsSinceEpoch(ms);
+    return value.year == day.year &&
+        value.month == day.month &&
+        value.day == day.day;
+  }
+
+  static int _todayWaterMl(SharedPreferences prefs, DateTime day) {
+    try {
+      final raw = prefs.getString(_hydrationKey);
+      if (raw == null || raw.isEmpty) return 0;
+      final decoded = jsonDecode(raw);
+      if (decoded is! Map) return 0;
+      final logs = decoded['hydrationLogs'];
+      if (logs is! List) return 0;
+      var total = 0;
+      for (final log in logs) {
+        if (log is! Map) continue;
+        final timestamp = log['timestamp'];
+        final ms = switch (timestamp) {
+          final String iso => DateTime.tryParse(iso)?.millisecondsSinceEpoch,
+          final int m => m,
+          _ => null,
+        };
+        if (ms == null) continue;
+        if (_isToday(ms, day)) {
+          final amount = log['amountMl'];
+          if (amount is int && amount > 0) total += amount;
+        }
+      }
+      return total;
+    } on FormatException {
+      return 0;
+    }
+  }
+
+  static bool _moodLoggedToday(SharedPreferences prefs, DateTime day) {
+    try {
+      final raw = prefs.getString(_moodKey);
+      if (raw == null || raw.isEmpty) return false;
+      final decoded = jsonDecode(raw);
+      if (decoded is! List) return false;
+      for (final entry in decoded) {
+        if (entry is! Map) continue;
+        final time = entry['time'];
+        final ms = switch (time) {
+          final int m => m,
+          final num n => n.toInt(),
+          final String iso => DateTime.tryParse(iso)?.millisecondsSinceEpoch,
+          _ => null,
+        };
+        if (ms == null) continue;
+        if (_isToday(ms, day)) return true;
+      }
+      return false;
+    } on FormatException {
+      return false;
+    }
+  }
+
+  /// The start hour of the most recent recorded sleep session — the closest
+  /// thing to a bedtime target the service exposes today. Averaged windows
+  /// would compare 11:50 pm with 12:40 am and answer nonsense, so the single
+  /// most recent reading is used instead.
+  static int? _bedtimeHour(SharedPreferences prefs) {
+    try {
+      final raw = prefs.getString(_sleepKey);
+      if (raw == null || raw.isEmpty) return null;
+      final decoded = jsonDecode(raw);
+      if (decoded is! Map) return null;
+      final history = decoded['sleepHistory'];
+      if (history is! List || history.isEmpty) return null;
+      for (final session in history) {
+        if (session is! Map) continue;
+        final start = session['startTime'];
+        if (start is! String || start.isEmpty) continue;
+        final parsed = DateTime.tryParse(start);
+        if (parsed == null) continue;
+        return parsed.hour;
+      }
+      return null;
+    } on FormatException {
+      return null;
+    }
   }
 }

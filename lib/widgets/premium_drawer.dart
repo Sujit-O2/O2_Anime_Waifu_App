@@ -94,7 +94,6 @@ const Duration _kFooter = Duration(milliseconds: 800);
 const Duration _kSettle = Duration(milliseconds: 140);
 
 class PremiumDrawer extends StatefulWidget {
-  // TODO: Ensure _animCtrl and _pressCtrl are disposed
 
   final int currentIndex;
   final Function(int) onNavigate;
@@ -485,7 +484,6 @@ class _PremiumDrawerState extends State<PremiumDrawer>
 /// gradient still covers the padded area; the outer box keeps the border and the
 /// flat fill.
 class _DeferredGradient extends StatelessWidget {
-  // TODO: Ensure _animCtrl and _pressCtrl are disposed
 
   const _DeferredGradient({
     required this.gradient,
@@ -569,7 +567,6 @@ class _DeferredGradient extends StatelessWidget {
 // ─────────────────────────────────────────────────────────────────────────────
 
 class _ProfileHeader extends StatelessWidget {
-  // TODO: Ensure _animCtrl and _pressCtrl are disposed
 
   final String userName;
   final String userEmail;
@@ -694,7 +691,6 @@ class _ProfileHeader extends StatelessWidget {
 }
 
 class _AvatarWidget extends StatelessWidget {
-  // TODO: Ensure _animCtrl and _pressCtrl are disposed
 
   final String? avatarUrl;
   final Color primaryColor;
@@ -822,7 +818,6 @@ class _AvatarWidget extends StatelessWidget {
 }
 
 class _RelationshipBadge extends StatelessWidget {
-  // TODO: Ensure _animCtrl and _pressCtrl are disposed
 
   final String level;
 
@@ -882,7 +877,6 @@ class _RelationshipBadge extends StatelessWidget {
 // ─────────────────────────────────────────────────────────────────────────────
 
 class _StatsRow extends StatelessWidget {
-  // TODO: Ensure _animCtrl and _pressCtrl are disposed
 
   final int affectionPoints;
   final int streakDays;
@@ -939,7 +933,6 @@ class _StatsRow extends StatelessWidget {
 }
 
 class _StatCard extends StatelessWidget {
-  // TODO: Ensure _animCtrl and _pressCtrl are disposed
 
   const _StatCard({
     this.icon,
@@ -1022,7 +1015,6 @@ class _StatCard extends StatelessWidget {
 }
 
 class _NavSection extends StatelessWidget {
-  // TODO: Ensure _animCtrl and _pressCtrl are disposed
 
   final String title;
   final List<_NavItem> items;
@@ -1102,7 +1094,6 @@ class _NavItem {
 }
 
 class _NavItemWidget extends StatefulWidget {
-  // TODO: Ensure _animCtrl and _pressCtrl are disposed
 
   final _NavItem item;
   final bool isActive;
@@ -1337,7 +1328,6 @@ class _NavItemWidgetState extends State<_NavItemWidget>
 // ─────────────────────────────────────────────────────────────────────────────
 
 class _DrawerFooter extends StatelessWidget {
-  // TODO: Ensure _animCtrl and _pressCtrl are disposed
 
   final VoidCallback onAboutTap;
   final String appVersion;

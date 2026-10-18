@@ -22,6 +22,8 @@ class PersonalityEvolutionService {
 
   int _totalInteractions = 0;
   DateTime? _lastEvolution;
+  bool _initialized = false;
+  Future<void>? _initialization;
 
   // #299: history persisted via SQLite-backed LargeBlobStore (through
   // StorageMigration) with a SharedPreferences fallback for legacy values,
@@ -30,6 +32,21 @@ class PersonalityEvolutionService {
   static const int _maxHistory = 500;
 
   Future<void> initialize() async {
+    if (_initialized) return;
+    final pending = _initialization;
+    if (pending != null) return pending;
+    final future = _loadAndInitialize();
+    _initialization = future;
+    try {
+      await future;
+      _initialized = true;
+    } catch (_) {
+      _initialization = null;
+      rethrow;
+    }
+  }
+
+  Future<void> _loadAndInitialize() async {
     // AN1: move any legacy SharedPreferences payload to SQLite first, so
     // _loadData reads the migrated blob (prefs fallback preserved inside).
     await StorageMigration.migrateIfNeeded(_storageKey);
@@ -61,6 +78,7 @@ class PersonalityEvolutionService {
     required InteractionType type,
     required double emotionalIntensity,
   }) async {
+    await initialize();
     _totalInteractions++;
 
     final record = InteractionRecord(
@@ -79,6 +97,38 @@ class PersonalityEvolutionService {
     _analyzeBehaviorPatterns(userMessage, type);
     await _evolvePersonality();
     await _saveData();
+  }
+
+  /// Infers a broad conversation category from the user's actual message.
+  /// Distress cues take priority over question marks so supportive requests
+  /// are not reduced to a generic question category.
+  static InteractionType classifyInteraction(String message) {
+    final lower = message.toLowerCase().trim();
+    if (lower.isEmpty) return InteractionType.casual;
+    if (RegExp(
+      r'\b(sad|down|upset|hurt|anxious|worried|scared|afraid|frustrated)\b',
+    ).hasMatch(lower)) {
+      return InteractionType.supportive;
+    }
+    if (RegExp(r'\b(thank you|thanks|grateful|appreciate)\b').hasMatch(lower)) {
+      return InteractionType.gratitude;
+    }
+    if (RegExp(r'\b(love you|i love|adore you|miss you)\b').hasMatch(lower)) {
+      return InteractionType.romantic;
+    }
+    if (RegExp(r'\b(haha|lol|lmao|joke|funny)\b').hasMatch(lower)) {
+      return InteractionType.playful;
+    }
+    if (lower.endsWith('?') ||
+        RegExp(
+          r'^(what|why|how|when|where|who|can|could|would|should)\b',
+        ).hasMatch(lower)) {
+      return InteractionType.question;
+    }
+    if (RegExp(r'\b(serious|important|urgent|decision)\b').hasMatch(lower)) {
+      return InteractionType.serious;
+    }
+    return InteractionType.casual;
   }
 
   void _analyzeBehaviorPatterns(String message, InteractionType type) {
@@ -128,12 +178,16 @@ class PersonalityEvolutionService {
         (_behaviorPatterns['playful'] ?? 0) / _totalInteractions;
 
     if (humorRate > 0.3) {
-      await PersonalityEngine.instance.setTrait(playfulness: PersonalityEngine.instance.playfulness + 5.0);
+      await PersonalityEngine.instance.setTrait(
+        playfulness: PersonalityEngine.instance.playfulness + 5.0,
+      );
       _adjustTrait(EvolutionTrait.sassiness, 0.03);
     }
 
     if (romanticRate > 0.4) {
-      await PersonalityEngine.instance.setTrait(affection: PersonalityEngine.instance.affection + 5.0);
+      await PersonalityEngine.instance.setTrait(
+        affection: PersonalityEngine.instance.affection + 5.0,
+      );
       _adjustTrait(EvolutionTrait.vulnerability, 0.02);
     }
 
@@ -143,7 +197,9 @@ class PersonalityEvolutionService {
     }
 
     if (playfulRate > 0.25) {
-      await PersonalityEngine.instance.setTrait(playfulness: PersonalityEngine.instance.playfulness + 4.0);
+      await PersonalityEngine.instance.setTrait(
+        playfulness: PersonalityEngine.instance.playfulness + 4.0,
+      );
       _adjustTrait(EvolutionTrait.curiosity, 0.02);
     }
 
@@ -154,7 +210,9 @@ class PersonalityEvolutionService {
         ) /
         recentInteractions.length;
     if (avgEmotionalIntensity > 0.7) {
-      await PersonalityEngine.instance.setTrait(affection: PersonalityEngine.instance.affection + 3.0);
+      await PersonalityEngine.instance.setTrait(
+        affection: PersonalityEngine.instance.affection + 3.0,
+      );
       _adjustTrait(EvolutionTrait.empathy, 0.03);
     }
 
@@ -400,7 +458,7 @@ class EvolutionMilestone {
 enum EvolutionTrait {
   playfulness,
   affection,
-    confidence,
+  confidence,
   curiosity,
   protectiveness,
   sassiness,

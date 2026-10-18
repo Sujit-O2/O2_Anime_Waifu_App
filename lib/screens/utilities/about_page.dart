@@ -106,25 +106,51 @@ class _AboutPageState extends State<AboutPage> with WidgetsBindingObserver {
   }
 
   Widget _buildAboutPage() {
+    final backgroundAsset = WaifuProfiles.current.id == 'zero_two'
+        ? WaifuProfiles.current.sleepGif
+        : WaifuProfiles.current.sidebarBg;
     return Stack(
       children: [
         Positioned.fill(
-          child: Image.asset(
-            WaifuProfiles.current.id == 'zero_two'
-                ? WaifuProfiles.current.sleepGif
-                : WaifuProfiles.current.sidebarBg,
-            cacheWidth: fullBleedImageCacheWidth(context),
-            fit: BoxFit.cover,
-            alignment: Alignment.center,
-            filterQuality: FilterQuality.medium,
-            errorBuilder: (_, _, _) => const SizedBox.shrink(),
-          ),
-        ),
-        Positioned.fill(
-          child: ClipRect(
-            child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 2, sigmaY: 2),
-              child: Container(color: Colors.black.withValues(alpha: 0.12)),
+          child: ColoredBox(
+            color: const Color(0xFF090710),
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                // Fill any letterboxed space with a softened, enlarged copy.
+                // This keeps portrait and landscape character art from leaving
+                // hard bars or uncovered edges on different screen ratios.
+                RepaintBoundary(
+                  child: ClipRect(
+                    child: ImageFiltered(
+                      imageFilter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+                      child: Transform.scale(
+                        scale: 1.12,
+                        child: Opacity(
+                          opacity: 0.72,
+                          child: Image.asset(
+                            backgroundAsset,
+                            cacheWidth: 720,
+                            fit: BoxFit.cover,
+                            alignment: Alignment.center,
+                            errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                // Show the whole source image in front of the blurred fill.
+                // BoxFit.contain adapts to both tall and wide source artwork.
+                Image.asset(
+                  backgroundAsset,
+                  cacheWidth: fullBleedImageCacheWidth(context),
+                  fit: BoxFit.contain,
+                  alignment: Alignment.center,
+                  filterQuality: FilterQuality.medium,
+                  errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                ),
+              ],
             ),
           ),
         ),
@@ -135,9 +161,9 @@ class _AboutPageState extends State<AboutPage> with WidgetsBindingObserver {
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: [
-                  Colors.black.withValues(alpha: 0.20),
-                  Colors.black.withValues(alpha: 0.35),
-                  Colors.black.withValues(alpha: 0.50),
+                  Colors.black.withValues(alpha: 0.38),
+                  Colors.black.withValues(alpha: 0.48),
+                  Colors.black.withValues(alpha: 0.66),
                 ],
               ),
             ),

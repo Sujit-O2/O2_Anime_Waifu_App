@@ -130,7 +130,12 @@ class _CompanionProfileDetailPageState
 
   @override
   Widget build(BuildContext context) {
-    final profile = widget.profile;
+    final profiles = context.watch<CompanionProfileProvider>().profiles;
+    final profile = profiles.firstWhere(
+      (item) => item.id == widget.profile.id,
+      orElse: () => widget.profile,
+    );
+    final daysUntilNextStage = profile.daysUntilNextRelationshipStage;
     final waifu = WaifuProfiles.getById(profile.personaId);
     final accent = profile.theme.color;
     return Scaffold(
@@ -267,8 +272,100 @@ class _CompanionProfileDetailPageState
                   const SizedBox(height: 8),
                   Text('Created ${_date(profile.createdAt)}'),
                   Text('Last selected ${_date(profile.lastUsedAt)}'),
+                  const SizedBox(height: 12),
+                  Text(
+                    'Relationship · ${profile.relationshipStage}',
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    '${profile.relationshipActiveDays} active chat '
+                    '${profile.relationshipActiveDays == 1 ? 'day' : 'days'}',
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Grows through conversations over time. Progress never '
+                    'drops if you take a break.',
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                  const SizedBox(height: 12),
+                  LinearProgressIndicator(
+                    value: profile.relationshipStageProgress,
+                    semanticsLabel: 'Progress to next relationship stage',
+                    color: accent,
+                  ),
+                  if (daysUntilNextStage != null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 6),
+                      child: Text(
+                        'Next stage in $daysUntilNextStage active '
+                        '${daysUntilNextStage == 1 ? 'day' : 'days'}',
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    ),
+                  const SizedBox(height: 16),
+                  DropdownButtonFormField<CompanionMood>(
+                    initialValue: profile.companionMood,
+                    decoration: const InputDecoration(
+                      labelText: 'Companion mood',
+                      helperText: 'Sets the tone used in companion replies.',
+                    ),
+                    items: CompanionMood.values
+                        .map(
+                          (mood) => DropdownMenuItem(
+                            value: mood,
+                            child: Text(mood.label),
+                          ),
+                        )
+                        .toList(),
+                    onChanged: (mood) async {
+                      if (mood != null) {
+                        await context
+                            .read<CompanionProfileProvider>()
+                            .setCompanionMood(mood, profileId: profile.id);
+                      }
+                    },
+                  ),
+                  const SizedBox(height: 12),
+                  DropdownButtonFormField<CompanionRelationshipArc>(
+                    initialValue: profile.relationshipArc,
+                    decoration: const InputDecoration(
+                      labelText: 'Relationship arc',
+                      helperText:
+                          'Choose how your companion’s familiarity grows. Breaks never reduce progress.',
+                    ),
+                    items: CompanionRelationshipArc.values
+                        .map(
+                          (arc) => DropdownMenuItem(
+                            value: arc,
+                            child: Text(arc.label),
+                          ),
+                        )
+                        .toList(),
+                    onChanged: (arc) async {
+                      if (arc != null) {
+                        await context
+                            .read<CompanionProfileProvider>()
+                            .setRelationshipArc(arc, profileId: profile.id);
+                      }
+                    },
+                  ),
                 ],
               ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Card(
+            child: ListTile(
+              leading: CircleAvatar(
+                backgroundColor: accent.withValues(alpha: 0.14),
+                child: Icon(Icons.insights_rounded, color: accent),
+              ),
+              title: const Text('Your week together'),
+              subtitle: Text(profile.relationshipWeeklyGrowthSummary()),
+              isThreeLine: true,
             ),
           ),
           const SizedBox(height: 8),

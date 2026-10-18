@@ -201,7 +201,7 @@ class ChatBubbleRenderer extends StatelessWidget {
         ? (ThemeData.estimateBrightnessForColor(bubbleTone) == Brightness.dark
               ? Colors.white
               : Colors.black87)
-        : colors.onSurface;
+        : const Color(0xFFE9EDF5);
     final textColor = isError
         ? Colors.redAccent
         : onBubble.withValues(alpha: isGhost ? 0.84 : 1.0);

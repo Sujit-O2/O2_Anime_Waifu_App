@@ -99,128 +99,139 @@ class _MainDrawerState extends State<MainDrawer> {
   Widget navItem(String label, IconData icon, int navIdx, {int? badgeCount}) {
     final selected = widget.navIndex == navIdx;
 
-    return GestureDetector(
-      behavior: HitTestBehavior.translucent,
-      onTap: () {
-        HapticGate.run(HapticFeedback.lightImpact);
-        HapticGate.run(HapticFeedback.lightImpact);
-        widget.onNavChanged(navIdx);
-        Navigator.pop(context);
-      },
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 150),
-          curve: Curves.easeOut,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            gradient: selected
-                ? LinearGradient(
-                    colors: [
-                      primary.withValues(alpha: 0.2),
-                      primary.withValues(alpha: 0.08),
-                    ],
-                    begin: Alignment.centerLeft,
-                    end: Alignment.centerRight,
-                  )
-                : null,
-            border: selected
-                ? Border.all(color: primary.withValues(alpha: 0.3), width: 1)
-                : null,
-            boxShadow: selected
-                ? [
-                    BoxShadow(
-                      color: primary.withValues(alpha: 0.15),
-                      blurRadius: 20,
-                      offset: const Offset(0, 4),
-                    ),
-                  ]
-                : null,
-          ),
-          child: Material(
-            color: Colors.transparent,
-            child: InkWell(
+    return Semantics(
+      // A11Y: the whole row is one tappable label; the unread badge becomes a
+      // value instead of a stray child node.
+      button: true,
+      selected: selected,
+      label: label,
+      value: badgeCount != null && badgeCount > 0 ? '$badgeCount new' : null,
+      excludeSemantics: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.translucent,
+        onTap: () {
+          HapticGate.run(HapticFeedback.lightImpact);
+          HapticGate.run(HapticFeedback.lightImpact);
+          widget.onNavChanged(navIdx);
+          Navigator.pop(context);
+        },
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 150),
+            curve: Curves.easeOut,
+            decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(16),
-              splashColor: primary.withValues(alpha: 0.1),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 14,
-                ),
-                child: Row(
-                  children: [
-                    AnimatedContainer(
-                      duration: const Duration(milliseconds: 250),
-                      width: 40,
-                      height: 40,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(12),
-                        gradient: selected
-                            ? LinearGradient(
-                                colors: [
-                                  primary.withValues(alpha: 0.25),
-                                  primary.withValues(alpha: 0.1),
-                                ],
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                              )
-                            : LinearGradient(
-                                colors: [tokens.panelElevated, tokens.panel],
-                              ),
-                        boxShadow: selected
-                            ? [
-                                BoxShadow(
-                                  color: primary.withValues(alpha: 0.2),
-                                  blurRadius: 12,
-                                ),
-                              ]
-                            : null,
+              gradient: selected
+                  ? LinearGradient(
+                      colors: [
+                        primary.withValues(alpha: 0.2),
+                        primary.withValues(alpha: 0.08),
+                      ],
+                      begin: Alignment.centerLeft,
+                      end: Alignment.centerRight,
+                    )
+                  : null,
+              border: selected
+                  ? Border.all(color: primary.withValues(alpha: 0.3), width: 1)
+                  : null,
+              boxShadow: selected
+                  ? [
+                      BoxShadow(
+                        color: primary.withValues(alpha: 0.15),
+                        blurRadius: 20,
+                        offset: const Offset(0, 4),
                       ),
-                      child: Icon(
-                        icon,
-                        color: selected ? primary : tokens.textMuted,
-                        size: 20,
-                      ),
-                    ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Text(
-                        label,
-                        style: GoogleFonts.outfit(
-                          color: selected ? colors.onSurface : tokens.textSoft,
-                          fontSize: 14.5,
-                          fontWeight: selected
-                              ? FontWeight.w700
-                              : FontWeight.w500,
-                          letterSpacing: 0.3,
-                        ),
-                      ),
-                    ),
-                    if (badgeCount != null && badgeCount > 0)
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 5,
-                        ),
+                    ]
+                  : null,
+            ),
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(16),
+                splashColor: primary.withValues(alpha: 0.1),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 14,
+                  ),
+                  child: Row(
+                    children: [
+                      AnimatedContainer(
+                        duration: const Duration(milliseconds: 250),
+                        width: 40,
+                        height: 40,
                         decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(20),
-                          gradient: LinearGradient(
-                            colors: [
-                              primary.withValues(alpha: 0.3),
-                              primary.withValues(alpha: 0.15),
-                            ],
-                          ),
+                          borderRadius: BorderRadius.circular(12),
+                          gradient: selected
+                              ? LinearGradient(
+                                  colors: [
+                                    primary.withValues(alpha: 0.25),
+                                    primary.withValues(alpha: 0.1),
+                                  ],
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                )
+                              : LinearGradient(
+                                  colors: [tokens.panelElevated, tokens.panel],
+                                ),
+                          boxShadow: selected
+                              ? [
+                                  BoxShadow(
+                                    color: primary.withValues(alpha: 0.2),
+                                    blurRadius: 12,
+                                  ),
+                                ]
+                              : null,
                         ),
+                        child: Icon(
+                          icon,
+                          color: selected ? primary : tokens.textMuted,
+                          size: 20,
+                        ),
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
                         child: Text(
-                          '$badgeCount' /* TODO(i18n): extract string */,
+                          label,
                           style: GoogleFonts.outfit(
-                            fontSize: 11,
-                            color: colors.onSurface,
-                            fontWeight: FontWeight.w800,
+                            color: selected
+                                ? colors.onSurface
+                                : tokens.textSoft,
+                            fontSize: 14.5,
+                            fontWeight: selected
+                                ? FontWeight.w700
+                                : FontWeight.w500,
+                            letterSpacing: 0.3,
                           ),
                         ),
                       ),
-                  ],
+                      if (badgeCount != null && badgeCount > 0)
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 5,
+                          ),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(20),
+                            gradient: LinearGradient(
+                              colors: [
+                                primary.withValues(alpha: 0.3),
+                                primary.withValues(alpha: 0.15),
+                              ],
+                            ),
+                          ),
+                          child: Text(
+                            '$badgeCount' /* TODO(i18n): extract string */,
+                            style: GoogleFonts.outfit(
+                              fontSize: 11,
+                              color: colors.onSurface,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -237,113 +248,124 @@ class _MainDrawerState extends State<MainDrawer> {
     VoidCallback onTap, {
     String? badge,
   }) {
-    return GestureDetector(
-      behavior: HitTestBehavior.translucent,
-      onTap: () {
-        HapticGate.run(HapticFeedback.lightImpact);
-        Navigator.pop(context);
-        onTap();
-      },
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-        child: Material(
-          color: Colors.transparent,
-          borderRadius: BorderRadius.circular(12),
-          child: InkWell(
+    return Semantics(
+      // A11Y: row announces as one tappable sentence; the badge chip becomes
+      // the node value instead of an extra text node.
+      button: true,
+      label: label,
+      value: badge,
+      excludeSemantics: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.translucent,
+        onTap: () {
+          HapticGate.run(HapticFeedback.lightImpact);
+          Navigator.pop(context);
+          onTap();
+        },
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+          child: Material(
+            color: Colors.transparent,
             borderRadius: BorderRadius.circular(12),
-            splashColor: color.withValues(alpha: 0.2),
-            highlightColor: color.withValues(alpha: 0.1),
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(12),
-                gradient: LinearGradient(
-                  colors: [
-                    tokens.panelElevated.withValues(alpha: 0.8),
-                    tokens.panel.withValues(alpha: 0.6),
-                  ],
-                  begin: Alignment.centerLeft,
-                  end: Alignment.centerRight,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(12),
+              splashColor: color.withValues(alpha: 0.2),
+              highlightColor: color.withValues(alpha: 0.1),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 10,
                 ),
-                boxShadow: [
-                  BoxShadow(
-                    color: color.withValues(alpha: 0.08),
-                    blurRadius: 8,
-                    offset: const Offset(0, 2),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(12),
+                  gradient: LinearGradient(
+                    colors: [
+                      tokens.panelElevated.withValues(alpha: 0.8),
+                      tokens.panel.withValues(alpha: 0.6),
+                    ],
+                    begin: Alignment.centerLeft,
+                    end: Alignment.centerRight,
                   ),
-                ],
-              ),
-              child: Row(
-                children: [
-                  // Premium glowing icon with pulse
-                  Container(
-                    width: 32,
-                    height: 32,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(10),
-                      gradient: LinearGradient(
-                        colors: [
-                          color.withValues(alpha: 0.4),
-                          color.withValues(alpha: 0.15),
-                        ],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: color.withValues(alpha: 0.25),
-                          blurRadius: 12,
-                          spreadRadius: -1,
-                        ),
-                      ],
+                  boxShadow: [
+                    BoxShadow(
+                      color: color.withValues(alpha: 0.08),
+                      blurRadius: 8,
+                      offset: const Offset(0, 2),
                     ),
-                    child: Icon(icon, color: color, size: 16),
-                  ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Text(
-                      label,
-                      style: GoogleFonts.outfit(
-                        color: colors.onSurface.withValues(alpha: 0.95),
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 0.3,
-                      ),
-                    ),
-                  ),
-                  if (badge != null)
+                  ],
+                ),
+                child: Row(
+                  children: [
+                    // Premium glowing icon with pulse
                     Container(
-                      margin: const EdgeInsets.only(right: 8),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 4,
-                      ),
+                      width: 32,
+                      height: 32,
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(10),
                         gradient: LinearGradient(
                           colors: [
-                            color.withValues(alpha: 0.2),
-                            color.withValues(alpha: 0.1),
+                            color.withValues(alpha: 0.4),
+                            color.withValues(alpha: 0.15),
                           ],
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
                         ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: color.withValues(alpha: 0.25),
+                            blurRadius: 12,
+                            spreadRadius: -1,
+                          ),
+                        ],
                       ),
+                      child: Icon(icon, color: color, size: 16),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
                       child: Text(
-                        badge,
-                        style: GoogleFonts.jetBrainsMono(
-                          color: color,
-                          fontSize: 9,
-                          fontWeight: FontWeight.w900,
-                          letterSpacing: 0.5,
+                        label,
+                        style: GoogleFonts.outfit(
+                          color: colors.onSurface.withValues(alpha: 0.95),
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.3,
                         ),
                       ),
                     ),
-                  Icon(
-                    Icons.arrow_forward_ios_rounded,
-                    color: color.withValues(alpha: 0.5),
-                    size: 14,
-                  ),
-                ],
+                    if (badge != null)
+                      Container(
+                        margin: const EdgeInsets.only(right: 8),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(10),
+                          gradient: LinearGradient(
+                            colors: [
+                              color.withValues(alpha: 0.2),
+                              color.withValues(alpha: 0.1),
+                            ],
+                          ),
+                        ),
+                        child: Text(
+                          badge,
+                          style: GoogleFonts.jetBrainsMono(
+                            color: color,
+                            fontSize: 9,
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: 0.5,
+                          ),
+                        ),
+                      ),
+                    Icon(
+                      Icons.arrow_forward_ios_rounded,
+                      color: color.withValues(alpha: 0.5),
+                      size: 14,
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -478,31 +500,42 @@ class _MainDrawerState extends State<MainDrawer> {
 
   // ═══ STAT ITEM ═══
   Widget _statItem(IconData icon, String value, String label, Color color) {
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        Container(
-          padding: const EdgeInsets.all(10),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
-            color: color.withValues(alpha: 0.15),
+    return Semantics(
+      // A11Y: the readout announces as one honest sentence per stat.
+      excludeSemantics: true,
+      label: switch (label) {
+        'Love' => '$value love points',
+        'Streak' => '$value day streak',
+        _ => 'Level $value',
+      },
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          ExcludeSemantics(
+            child: Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(12),
+                color: color.withValues(alpha: 0.15),
+              ),
+              child: Icon(icon, color: color, size: 20),
+            ),
           ),
-          child: Icon(icon, color: color, size: 20),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          value,
-          style: GoogleFonts.outfit(
-            color: colors.onSurface,
-            fontSize: 15,
-            fontWeight: FontWeight.w800,
+          const SizedBox(height: 8),
+          Text(
+            value,
+            style: GoogleFonts.outfit(
+              color: colors.onSurface,
+              fontSize: 15,
+              fontWeight: FontWeight.w800,
+            ),
           ),
-        ),
-        Text(
-          label,
-          style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 10),
-        ),
-      ],
+          Text(
+            label,
+            style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 10),
+          ),
+        ],
+      ),
     );
   }
 
@@ -656,66 +689,79 @@ class _MainDrawerState extends State<MainDrawer> {
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
         onTap: onTap,
-        child: Container(
-          margin: const EdgeInsets.only(bottom: 4),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
-            color: color.withValues(alpha: 0.08),
-            border: Border.all(color: color.withValues(alpha: 0.2)),
-          ),
-          child: Row(
-            children: [
-              Icon(_getIconFromString(iconName), color: color, size: 20),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  name,
-                  style: GoogleFonts.outfit(
-                    color: colors.onSurface,
-                    fontWeight: FontWeight.w500,
-                    fontSize: 14,
-                  ),
-                ),
-              ),
-              if (badge != null && badge.isNotEmpty)
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 2,
-                  ),
-                  decoration: BoxDecoration(
-                    color: color.withValues(alpha: 0.2),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
+        child: Semantics(
+          // A11Y: row = one tappable sentence; the trailing remove control is
+          // surfaced separately below.
+          button: true,
+          excludeSemantics: true,
+          label: 'Open $name shortcut',
+          child: Container(
+            margin: const EdgeInsets.only(bottom: 4),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(12),
+              color: color.withValues(alpha: 0.08),
+              border: Border.all(color: color.withValues(alpha: 0.2)),
+            ),
+            child: Row(
+              children: [
+                Icon(_getIconFromString(iconName), color: color, size: 20),
+                const SizedBox(width: 12),
+                Expanded(
                   child: Text(
-                    badge,
+                    name,
                     style: GoogleFonts.outfit(
-                      color: color,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
+                      color: colors.onSurface,
+                      fontWeight: FontWeight.w500,
+                      fontSize: 14,
                     ),
                   ),
                 ),
-              const SizedBox(width: 8),
-              GestureDetector(
-                onTap: () async {
-                  final currentFavs = List<Map<String, dynamic>>.from(
-                    _customFavorites,
-                  );
-                  if (index >= 0 && index < currentFavs.length) {
-                    currentFavs.removeAt(index);
-                    await _sp.setCustomFavorites(currentFavs);
-                    _triggerRebuild();
-                  }
-                },
-                child: Icon(
-                  Icons.close_rounded,
-                  color: Colors.redAccent.withValues(alpha: 0.6),
-                  size: 16,
+                if (badge != null && badge.isNotEmpty)
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: color.withValues(alpha: 0.2),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Text(
+                      badge,
+                      style: GoogleFonts.outfit(
+                        color: color,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                const SizedBox(width: 8),
+                // A11Y: icon-only affordance — labelled as its action.
+                Semantics(
+                  button: true,
+                  excludeSemantics: true,
+                  label: 'Remove $name shortcut',
+                  child: GestureDetector(
+                    onTap: () async {
+                      final currentFavs = List<Map<String, dynamic>>.from(
+                        _customFavorites,
+                      );
+                      if (index >= 0 && index < currentFavs.length) {
+                        currentFavs.removeAt(index);
+                        await _sp.setCustomFavorites(currentFavs);
+                        _triggerRebuild();
+                      }
+                    },
+                    child: Icon(
+                      Icons.close_rounded,
+                      color: Colors.redAccent.withValues(alpha: 0.6),
+                      size: 16,
+                    ),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -730,66 +776,75 @@ class _MainDrawerState extends State<MainDrawer> {
     bool isAdded = false,
     required void Function() onChanged,
   }) {
-    return GestureDetector(
-      onTap: () {
-        HapticGate.run(HapticFeedback.lightImpact);
-        final currentFavs = List<Map<String, dynamic>>.from(_customFavorites);
-        if (isAdded) {
-          currentFavs.removeWhere((f) => f['action'] == action);
-        } else {
-          currentFavs.add({
-            'name': name,
-            'icon': icon.toString().split('.').last,
-            'color': color.value.toString(),
-            'action': action,
-          });
-        }
-        _sp.setCustomFavorites(currentFavs);
-        onChanged();
-      },
-      child: Container(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(14),
-          gradient: isAdded
-              ? LinearGradient(
-                  colors: [
-                    color.withValues(alpha: 0.2),
-                    color.withValues(alpha: 0.05),
-                  ],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                )
-              : null,
-          border: Border.all(
-            color: color.withValues(alpha: isAdded ? 0.5 : 0.2),
+    return Semantics(
+      // A11Y: the chip announces as its action, not as an emoji tile.
+      button: true,
+      excludeSemantics: true,
+      selected: isAdded ? true : null,
+      label: isAdded
+          ? '$name, shortcut added. Tap to remove'
+          : 'Add $name shortcut',
+      child: GestureDetector(
+        onTap: () {
+          HapticGate.run(HapticFeedback.lightImpact);
+          final currentFavs = List<Map<String, dynamic>>.from(_customFavorites);
+          if (isAdded) {
+            currentFavs.removeWhere((f) => f['action'] == action);
+          } else {
+            currentFavs.add({
+              'name': name,
+              'icon': icon.toString().split('.').last,
+              'color': color.value.toString(),
+              'action': action,
+            });
+          }
+          _sp.setCustomFavorites(currentFavs);
+          onChanged();
+        },
+        child: Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(14),
+            gradient: isAdded
+                ? LinearGradient(
+                    colors: [
+                      color.withValues(alpha: 0.2),
+                      color.withValues(alpha: 0.05),
+                    ],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  )
+                : null,
+            border: Border.all(
+              color: color.withValues(alpha: isAdded ? 0.5 : 0.2),
+            ),
           ),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              icon,
-              color: isAdded ? color : color.withValues(alpha: 0.6),
-              size: 24,
-            ),
-            const SizedBox(height: 4),
-            Text(
-              name,
-              style: GoogleFonts.outfit(
-                color: isAdded ? colors.onSurface : tokens.textMuted,
-                fontSize: 10,
-                fontWeight: isAdded ? FontWeight.w600 : FontWeight.w400,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                icon,
+                color: isAdded ? color : color.withValues(alpha: 0.6),
+                size: 24,
               ),
-              textAlign: TextAlign.center,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-            if (isAdded) ...[
-              const SizedBox(height: 2),
-              Icon(Icons.check_circle, color: color, size: 12),
+              const SizedBox(height: 4),
+              Text(
+                name,
+                style: GoogleFonts.outfit(
+                  color: isAdded ? colors.onSurface : tokens.textMuted,
+                  fontSize: 10,
+                  fontWeight: isAdded ? FontWeight.w600 : FontWeight.w400,
+                ),
+                textAlign: TextAlign.center,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              if (isAdded) ...[
+                const SizedBox(height: 2),
+                Icon(Icons.check_circle, color: color, size: 12),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );
@@ -941,6 +996,7 @@ class _MainDrawerState extends State<MainDrawer> {
                     const Spacer(),
                     IconButton(
                       icon: Icon(Icons.close, color: tokens.textMuted),
+                      tooltip: 'Close',
                       onPressed: () => Navigator.pop(ctx),
                     ),
                   ],
@@ -990,40 +1046,47 @@ class _MainDrawerState extends State<MainDrawer> {
   }
 
   Widget _customizeFavoritesBtn() {
-    return GestureDetector(
-      behavior: HitTestBehavior.translucent,
-      onTap: () => _showFavoritesCustomizationDialog(context),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            borderRadius: BorderRadius.circular(12),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: primary.withValues(alpha: 0.3)),
-              ),
-              child: Row(
-                children: [
-                  Icon(Icons.add_circle_outline, color: primary, size: 18),
-                  const SizedBox(width: 10),
-                  Text(
-                    'Customize Favorites' /* TODO(i18n): extract string */,
-                    style: GoogleFonts.outfit(
-                      color: primary,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
+    return Semantics(
+      // A11Y: the row announces as one tappable button; the visible label
+      // below is duplicated here so the whole row reads as one node.
+      button: true,
+      excludeSemantics: true,
+      label: 'Customize favorites',
+      child: GestureDetector(
+        behavior: HitTestBehavior.translucent,
+        onTap: () => _showFavoritesCustomizationDialog(context),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(12),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: primary.withValues(alpha: 0.3)),
+                ),
+                child: Row(
+                  children: [
+                    Icon(Icons.add_circle_outline, color: primary, size: 18),
+                    const SizedBox(width: 10),
+                    Text(
+                      'Customize Favorites' /* TODO(i18n): extract string */,
+                      style: GoogleFonts.outfit(
+                        color: primary,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
-                  ),
-                  const Spacer(),
-                  Icon(
-                    Icons.edit_rounded,
-                    color: primary.withValues(alpha: 0.6),
-                    size: 16,
-                  ),
-                ],
+                    const Spacer(),
+                    Icon(
+                      Icons.edit_rounded,
+                      color: primary.withValues(alpha: 0.6),
+                      size: 16,
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -1033,47 +1096,52 @@ class _MainDrawerState extends State<MainDrawer> {
   }
 
   Widget seeAllFeaturesButton() {
-    return GestureDetector(
-      onTap: () {
-        HapticGate.run(HapticFeedback.lightImpact);
-        Navigator.pop(context);
-        widget.onNavChanged(2);
-      },
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: Container(
-          width: double.infinity,
-          padding: const EdgeInsets.symmetric(vertical: 14),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            gradient: LinearGradient(
-              colors: [
-                primary.withValues(alpha: 0.18),
-                colors.tertiary.withValues(alpha: 0.14),
+    return Semantics(
+      button: true,
+      excludeSemantics: true,
+      label: 'See all features, explore everything the app offers',
+      child: GestureDetector(
+        onTap: () {
+          HapticGate.run(HapticFeedback.lightImpact);
+          Navigator.pop(context);
+          widget.onNavChanged(2);
+        },
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(vertical: 14),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(16),
+              gradient: LinearGradient(
+                colors: [
+                  primary.withValues(alpha: 0.18),
+                  colors.tertiary.withValues(alpha: 0.14),
+                ],
+              ),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(Icons.explore_rounded, color: primary, size: 18),
+                const SizedBox(width: 8),
+                Text(
+                  'See All Features' /* TODO(i18n): extract string */,
+                  style: GoogleFonts.outfit(
+                    color: colors.onSurface,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: 0.5,
+                  ),
+                ),
+                const SizedBox(width: 4),
+                Icon(
+                  Icons.arrow_forward_ios_rounded,
+                  color: tokens.textMuted,
+                  size: 14,
+                ),
               ],
             ),
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(Icons.explore_rounded, color: primary, size: 18),
-              const SizedBox(width: 8),
-              Text(
-                'See All Features' /* TODO(i18n): extract string */,
-                style: GoogleFonts.outfit(
-                  color: colors.onSurface,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: 0.5,
-                ),
-              ),
-              const SizedBox(width: 4),
-              Icon(
-                Icons.arrow_forward_ios_rounded,
-                color: tokens.textMuted,
-                size: 14,
-              ),
-            ],
           ),
         ),
       ),
@@ -1123,12 +1191,14 @@ class _MainDrawerState extends State<MainDrawer> {
                       fit: StackFit.expand,
                       children: [
                         // Static cover image to keep drawer motion smooth
-                        Image.asset(
-                          WaifuProfiles.current.sidebarTop,
-                          cacheWidth: 300,
-                          fit: BoxFit.cover,
-                          filterQuality: FilterQuality.low,
-                          errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                        ExcludeSemantics(
+                          child: Image.asset(
+                            WaifuProfiles.current.sidebarTop,
+                            cacheWidth: 300,
+                            fit: BoxFit.cover,
+                            filterQuality: FilterQuality.low,
+                            errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                          ),
                         ),
 
                         // Deep Vignette + Fade to Black (seamless merge)
@@ -1164,36 +1234,42 @@ class _MainDrawerState extends State<MainDrawer> {
                               Row(
                                 children: [
                                   // Scaled down Avatar
-                                  Container(
-                                    width: 56,
-                                    height: 56,
-                                    decoration: BoxDecoration(
-                                      shape: BoxShape.circle,
-                                      border: Border.all(
-                                        color: primary.withValues(alpha: 0.8),
-                                        width: 2,
-                                      ),
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: primary.withValues(alpha: 0.6),
-                                          blurRadius: 16,
-                                          spreadRadius: -2,
+                                  // Decorative: the persona name is announced
+                                  // next to it, so skip the picture itself.
+                                  ExcludeSemantics(
+                                    child: Container(
+                                      width: 56,
+                                      height: 56,
+                                      decoration: BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        border: Border.all(
+                                          color: primary.withValues(alpha: 0.8),
+                                          width: 2,
                                         ),
-                                        BoxShadow(
-                                          color: Colors.black.withValues(
-                                            alpha: 0.8,
+                                        boxShadow: [
+                                          BoxShadow(
+                                            color: primary.withValues(
+                                              alpha: 0.6,
+                                            ),
+                                            blurRadius: 16,
+                                            spreadRadius: -2,
                                           ),
-                                          blurRadius: 8,
-                                          offset: const Offset(0, 4),
+                                          BoxShadow(
+                                            color: Colors.black.withValues(
+                                              alpha: 0.8,
+                                            ),
+                                            blurRadius: 8,
+                                            offset: const Offset(0, 4),
+                                          ),
+                                        ],
+                                        image: DecorationImage(
+                                          image: _imageProviderFor(
+                                            assetPath: _appIconImageAsset,
+                                            customPath:
+                                                _effectiveAppIconCustomPath,
+                                          ),
+                                          fit: BoxFit.cover,
                                         ),
-                                      ],
-                                      image: DecorationImage(
-                                        image: _imageProviderFor(
-                                          assetPath: _appIconImageAsset,
-                                          customPath:
-                                              _effectiveAppIconCustomPath,
-                                        ),
-                                        fit: BoxFit.cover,
                                       ),
                                     ),
                                   ),
@@ -1294,146 +1370,159 @@ class _MainDrawerState extends State<MainDrawer> {
                       maxPts = 200;
                     }
 
-                    return AnimatedContainer(
-                      duration: const Duration(milliseconds: 600),
-                      curve: Curves.easeOutCubic,
-                      margin: const EdgeInsets.fromLTRB(16, 24, 16, 0),
-                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(16),
-                        gradient: LinearGradient(
-                          colors: [
-                            color.withValues(alpha: 0.12),
-                            Colors.white.withValues(alpha: 0.03),
-                          ],
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                        ),
-                        border: Border.all(
-                          color: color.withValues(alpha: 0.2),
-                          width: 1.5,
-                        ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: color.withValues(alpha: 0.15),
-                            blurRadius: 24,
-                            spreadRadius: -2,
-                          ),
-                        ],
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Row(
-                                children: [
-                                  Icon(
-                                    Icons.auto_awesome_rounded,
-                                    color: color,
-                                    size: 12,
-                                  ),
-                                  const SizedBox(width: 6),
-                                  Text(
-                                    srv.levelName.toUpperCase(),
-                                    style: GoogleFonts.outfit(
-                                      color: Colors.white.withValues(
-                                        alpha: 0.95,
-                                      ),
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w900,
-                                      letterSpacing: 1.8,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 8,
-                                  vertical: 2,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: color.withValues(alpha: 0.1),
-                                  borderRadius: BorderRadius.circular(20),
-                                  border: Border.all(
-                                    color: color.withValues(alpha: 0.2),
-                                    width: 0.5,
-                                  ),
-                                ),
-                                child: Text(
-                                  '${(srv.levelProgress * 100).toInt()}%' /* TODO(i18n): extract string */,
-                                  style: GoogleFonts.jetBrainsMono(
-                                    color: color,
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.w900,
-                                  ),
-                                ),
-                              ),
+                    return Semantics(
+                      // A11Y: the XP readout is summarised for screen readers:
+                      // level name, percent progress and points to next level.
+                      excludeSemantics: true,
+                      label:
+                          'Affection level ${srv.levelName}, '
+                          '${(srv.levelProgress * 100).toInt()} percent, '
+                          '${srv.points} of $maxPts XP to next level',
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 600),
+                        curve: Curves.easeOutCubic,
+                        margin: const EdgeInsets.fromLTRB(16, 24, 16, 0),
+                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(16),
+                          gradient: LinearGradient(
+                            colors: [
+                              color.withValues(alpha: 0.12),
+                              Colors.white.withValues(alpha: 0.03),
                             ],
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
                           ),
-                          const SizedBox(height: 10),
-                          Stack(
-                            clipBehavior: Clip.none,
-                            children: [
-                              Container(
-                                height: 6,
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(10),
-                                  color: Colors.black.withValues(alpha: 0.6),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: Colors.white.withValues(
-                                        alpha: 0.02,
+                          border: Border.all(
+                            color: color.withValues(alpha: 0.2),
+                            width: 1.5,
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: color.withValues(alpha: 0.15),
+                              blurRadius: 24,
+                              spreadRadius: -2,
+                            ),
+                          ],
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Row(
+                                  children: [
+                                    Icon(
+                                      Icons.auto_awesome_rounded,
+                                      color: color,
+                                      size: 12,
+                                    ),
+                                    const SizedBox(width: 6),
+                                    Text(
+                                      srv.levelName.toUpperCase(),
+                                      style: GoogleFonts.outfit(
+                                        color: Colors.white.withValues(
+                                          alpha: 0.95,
+                                        ),
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w900,
+                                        letterSpacing: 1.8,
                                       ),
-                                      offset: const Offset(0, 1),
                                     ),
                                   ],
                                 ),
-                              ),
-                              FractionallySizedBox(
-                                widthFactor: srv.levelProgress,
-                                child: Container(
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                    vertical: 2,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: color.withValues(alpha: 0.1),
+                                    borderRadius: BorderRadius.circular(20),
+                                    border: Border.all(
+                                      color: color.withValues(alpha: 0.2),
+                                      width: 0.5,
+                                    ),
+                                  ),
+                                  child: Text(
+                                    '${(srv.levelProgress * 100).toInt()}%' /* TODO(i18n): extract string */,
+                                    style: GoogleFonts.jetBrainsMono(
+                                      color: color,
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.w900,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 10),
+                            Stack(
+                              clipBehavior: Clip.none,
+                              children: [
+                                Container(
                                   height: 6,
                                   decoration: BoxDecoration(
                                     borderRadius: BorderRadius.circular(10),
-                                    gradient: LinearGradient(
-                                      colors: [
-                                        barColor.withValues(alpha: 0.6),
-                                        barColor,
-                                      ],
-                                      begin: Alignment.centerLeft,
-                                      end: Alignment.centerRight,
-                                    ),
+                                    color: Colors.black.withValues(alpha: 0.6),
                                     boxShadow: [
                                       BoxShadow(
-                                        color: barColor.withValues(alpha: 0.5),
-                                        blurRadius: 12,
-                                        spreadRadius: 1,
-                                      ),
-                                      BoxShadow(
-                                        color: barColor.withValues(alpha: 0.3),
-                                        blurRadius: 2,
-                                        spreadRadius: -1,
+                                        color: Colors.white.withValues(
+                                          alpha: 0.02,
+                                        ),
+                                        offset: const Offset(0, 1),
                                       ),
                                     ],
                                   ),
                                 ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            '${srv.points} / $maxPts XP TO NEXT LEVEL' /* TODO(i18n): extract string */,
-                            textAlign: TextAlign.center,
-                            style: GoogleFonts.jetBrainsMono(
-                              color: Colors.white.withValues(alpha: 0.24),
-                              fontSize: 8,
-                              fontWeight: FontWeight.bold,
-                              letterSpacing: 1,
+                                FractionallySizedBox(
+                                  widthFactor: srv.levelProgress,
+                                  child: Container(
+                                    height: 6,
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(10),
+                                      gradient: LinearGradient(
+                                        colors: [
+                                          barColor.withValues(alpha: 0.6),
+                                          barColor,
+                                        ],
+                                        begin: Alignment.centerLeft,
+                                        end: Alignment.centerRight,
+                                      ),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: barColor.withValues(
+                                            alpha: 0.5,
+                                          ),
+                                          blurRadius: 12,
+                                          spreadRadius: 1,
+                                        ),
+                                        BoxShadow(
+                                          color: barColor.withValues(
+                                            alpha: 0.3,
+                                          ),
+                                          blurRadius: 2,
+                                          spreadRadius: -1,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
-                          ),
-                        ],
+                            const SizedBox(height: 8),
+                            Text(
+                              '${srv.points} / $maxPts XP TO NEXT LEVEL' /* TODO(i18n): extract string */,
+                              textAlign: TextAlign.center,
+                              style: GoogleFonts.jetBrainsMono(
+                                color: Colors.white.withValues(alpha: 0.24),
+                                fontSize: 8,
+                                fontWeight: FontWeight.bold,
+                                letterSpacing: 1,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     );
                   },
@@ -1551,72 +1640,87 @@ class _MainDrawerState extends State<MainDrawer> {
                                     ),
                                   ),
                                   const SizedBox(width: 8),
-                                  GestureDetector(
-                                    onTap: () {
-                                      HapticGate.run(
-                                        HapticFeedback.lightImpact,
-                                      );
-                                      _sp.liteModeEnabled = !_liteModeEnabled;
-                                      ScaffoldMessenger.of(
-                                        context,
-                                      ).showSnackBar(
-                                        SnackBar(
-                                          content: Text(
-                                            _sp.liteModeEnabled
-                                                ? 'Performance Mode: ON'
-                                                : 'Performance Mode: OFF',
+                                  // A11Y: icon-only toggle states its role and
+                                  // current state for assistive technology.
+                                  Semantics(
+                                    button: true,
+                                    excludeSemantics: true,
+                                    label: _liteModeEnabled
+                                        ? 'Performance mode is on, tap to turn off'
+                                        : 'Performance mode is off, tap to turn on',
+                                    child: GestureDetector(
+                                      onTap: () {
+                                        HapticGate.run(
+                                          HapticFeedback.lightImpact,
+                                        );
+                                        _sp.liteModeEnabled = !_liteModeEnabled;
+                                        ScaffoldMessenger.of(
+                                          context,
+                                        ).showSnackBar(
+                                          SnackBar(
+                                            content: Text(
+                                              _sp.liteModeEnabled
+                                                  ? 'Performance Mode: ON'
+                                                  : 'Performance Mode: OFF',
+                                            ),
+                                            duration: const Duration(
+                                              seconds: 1,
+                                            ),
                                           ),
-                                          duration: const Duration(seconds: 1),
+                                        );
+                                      },
+                                      child: AnimatedContainer(
+                                        duration: const Duration(
+                                          milliseconds: 300,
                                         ),
-                                      );
-                                    },
-                                    child: AnimatedContainer(
-                                      duration: const Duration(
-                                        milliseconds: 300,
-                                      ),
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 8,
-                                        vertical: 6,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(20),
-                                        color: _liteModeEnabled
-                                            ? Colors.amber.withValues(
-                                                alpha: 0.15,
-                                              )
-                                            : tokens.panelElevated,
-                                        border: Border.all(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 8,
+                                          vertical: 6,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          borderRadius: BorderRadius.circular(
+                                            20,
+                                          ),
                                           color: _liteModeEnabled
                                               ? Colors.amber.withValues(
-                                                  alpha: 0.3,
+                                                  alpha: 0.15,
                                                 )
-                                              : Colors.transparent,
-                                        ),
-                                      ),
-                                      child: Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          Icon(
-                                            _liteModeEnabled
-                                                ? Icons.flash_on_rounded
-                                                : Icons.flash_off_rounded,
+                                              : tokens.panelElevated,
+                                          border: Border.all(
                                             color: _liteModeEnabled
-                                                ? Colors.amber
-                                                : tokens.textMuted,
-                                            size: 14,
+                                                ? Colors.amber.withValues(
+                                                    alpha: 0.3,
+                                                  )
+                                                : Colors.transparent,
                                           ),
-                                          if (_liteModeEnabled) ...[
-                                            const SizedBox(width: 4),
-                                            Text(
-                                              'LITE' /* TODO(i18n): extract string */,
-                                              style: GoogleFonts.jetBrainsMono(
-                                                color: Colors.amber,
-                                                fontSize: 9,
-                                                fontWeight: FontWeight.bold,
-                                              ),
+                                        ),
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Icon(
+                                              _liteModeEnabled
+                                                  ? Icons.flash_on_rounded
+                                                  : Icons.flash_off_rounded,
+                                              color: _liteModeEnabled
+                                                  ? Colors.amber
+                                                  : tokens.textMuted,
+                                              size: 14,
                                             ),
+                                            if (_liteModeEnabled) ...[
+                                              const SizedBox(width: 4),
+                                              Text(
+                                                'LITE' /* TODO(i18n): extract string */,
+                                                style:
+                                                    GoogleFonts.jetBrainsMono(
+                                                      color: Colors.amber,
+                                                      fontSize: 9,
+                                                      fontWeight:
+                                                          FontWeight.bold,
+                                                    ),
+                                              ),
+                                            ],
                                           ],
-                                        ],
+                                        ),
                                       ),
                                     ),
                                   ),
@@ -1730,18 +1834,6 @@ class _MainDrawerState extends State<MainDrawer> {
                           endIndent: 20,
                         ),
                         const SizedBox(height: 12),
-
-                        // ═══ FAVORITES (Customizable) ═══
-                        _DrawerStaggerItem(
-                          index: 2,
-                          child: hubAccordion(
-                            'Favorites',
-                            Icons.star_rounded,
-                            Colors.amber,
-                            _buildCustomFavoritesTiles() +
-                                [_customizeFavoritesBtn()],
-                          ),
-                        ),
 
                         // ── ⚙️ SETTINGS ─────────────────────────────────────────
                         _DrawerStaggerItem(

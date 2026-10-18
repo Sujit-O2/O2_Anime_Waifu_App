@@ -61,13 +61,12 @@ class ChatHeaderArea extends StatelessWidget {
     this.isBusy = false,
   });
 
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final tokens = context.appTokens;
     final primary = theme.colorScheme.primary;
-    const topInset = 14.0;
+    const topInset = 3.0;
     final statusText = isSpeaking
         ? 'DECODING SPEECH...'
         : isListening
@@ -233,7 +232,7 @@ class ChatHeaderArea extends StatelessWidget {
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                    const SizedBox(height: 5),
+                    const SizedBox(height: 2),
                     Wrap(
                       spacing: 5,
                       runSpacing: 4,

@@ -526,6 +526,102 @@ class FreeApisService {
     });
   }
 
+  /// Fetches safe anime filtered by MyAnimeList genre ids and ranked by score.
+  ///
+  /// Jikan's `/anime` search endpoint supports the `genres` query parameter;
+  /// this avoids treating a genre label like a title search and gives the
+  /// recommender deterministic, user-selected genre filters.
+  Future<List<Map<String, dynamic>>> getAnimeByGenres(
+    Iterable<int> genreIds, {
+    int limit = 12,
+  }) async {
+    final ids =
+        genreIds
+            .where((id) => _animeGenreNames.containsKey(id))
+            .toSet()
+            .toList()
+          ..sort();
+    if (ids.isEmpty) return getTopAnime(limit: limit);
+    final safeLimit = limit.clamp(1, 25);
+    final idsQuery = ids.join(',');
+    final ttlKey = 'anime_genres_${idsQuery}_$safeLimit';
+    final ttlHit = _ttlGet<List<Map<String, dynamic>>>(ttlKey);
+    if (ttlHit != null) return ttlHit;
+
+    return _jikan(() async {
+      const method = 'getAnimeByGenres';
+      try {
+        final uri = Uri.https('api.jikan.moe', '/v4/anime', <String, String>{
+          'genres': idsQuery,
+          'order_by': 'score',
+          'sort': 'desc',
+          'limit': '$safeLimit',
+          'sfw': 'true',
+        });
+        final response = await _getWithBackoff(
+          uri,
+          timeout: const Duration(seconds: 8),
+          etagKey: ttlKey,
+        );
+        _logStatus(method, response);
+        if (response.statusCode == 200) {
+          final data = _safeJsonDecode(response.body, method);
+          final list = data is Map<String, dynamic>
+              ? data['data'] as List? ?? const <dynamic>[]
+              : const <dynamic>[];
+          if (list.isNotEmpty) {
+            final result = _animeSummaries(list).toList(growable: false);
+            _ttlSet(ttlKey, result, _kSearchTtl);
+            unawaited(_saveLastSuccess(ttlKey, response.body));
+            return result;
+          }
+        }
+      } catch (error, stackTrace) {
+        _apiError(method, error, stackTrace);
+      }
+
+      final disk = await _loadLastSuccess(ttlKey);
+      if (disk != null) {
+        final data = _safeJsonDecode(disk, '$method/disk');
+        final list = data is Map<String, dynamic>
+            ? data['data'] as List? ?? const <dynamic>[]
+            : const <dynamic>[];
+        if (list.isNotEmpty) return _animeSummaries(list).toList();
+      }
+
+      // Offline / API-failure fallback still respects the requested genres.
+      final labels = ids
+          .map((id) => _animeGenreNames[id])
+          .whereType<String>()
+          .toSet();
+      final filtered = _fallbackAnime()
+          .where((anime) {
+            final genres = (anime['genres'] as List? ?? const <String>[])
+                .whereType<String>()
+                .map((genre) => genre.toLowerCase())
+                .toSet();
+            return labels.any((label) => genres.contains(label.toLowerCase()));
+          })
+          .take(safeLimit)
+          .toList(growable: false);
+      return filtered;
+    });
+  }
+
+  static const Map<int, String> _animeGenreNames = <int, String>{
+    1: 'Action',
+    2: 'Adventure',
+    4: 'Comedy',
+    7: 'Mystery',
+    8: 'Drama',
+    10: 'Fantasy',
+    14: 'Horror',
+    22: 'Romance',
+    24: 'Sci-Fi',
+    30: 'Sports',
+    36: 'Slice of Life',
+  };
+
   /// Search anime by query
   Future<List<Map<String, dynamic>>> searchAnime(
     String query, {

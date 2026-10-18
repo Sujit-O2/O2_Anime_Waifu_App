@@ -11,6 +11,7 @@ import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:anime_waifu/utils/full_bleed_image_resolution.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
@@ -120,18 +121,37 @@ class _NotificationsPageState extends State<NotificationsPage>
         Positioned.fill(
           // AQ68: FadeTransition composites on the GPU during scroll, whereas
           // Opacity re-rasterises the layer on every frame it changes.
-          child: FadeTransition(
-            opacity: _headerFade,
-            child: Image.asset(
-              WaifuProfiles.current.notificationGif,
-              fit: BoxFit.cover,
-              filterQuality: FilterQuality.low,
-              // AQ64: full-bleed header — cap the decode at one screen width.
-              cacheWidth: ImageDecodeBudget.widthFor(
-                MediaQuery.sizeOf(context).width,
-                devicePixelRatio: MediaQuery.devicePixelRatioOf(context),
+          // Decorative backdrop — skipped by screen readers.
+          child: ExcludeSemantics(
+            child: FadeTransition(
+              opacity: _headerFade,
+              child: Image.asset(
+                WaifuProfiles.current.notificationGif,
+                fit: BoxFit.cover,
+                filterQuality: FilterQuality.low,
+                // AQ64: full-bleed header — cap the decode at one screen width.
+                cacheWidth: ImageDecodeBudget.widthFor(
+                  MediaQuery.sizeOf(context).width,
+                  devicePixelRatio: MediaQuery.devicePixelRatioOf(context),
+                ),
+                errorBuilder: (_, _, _) => const SizedBox.shrink(),
               ),
-              errorBuilder: (_, _, _) => const SizedBox.shrink(),
+            ),
+          ),
+        ),
+        const Positioned.fill(
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Color(0xC9090711),
+                  Color(0xA60C0814),
+                  Color(0xF20A0710),
+                ],
+                stops: [0, 0.45, 1],
+              ),
             ),
           ),
         ),
@@ -139,18 +159,50 @@ class _NotificationsPageState extends State<NotificationsPage>
           top: false,
           child: Column(
             children: [
-              SizedBox(height: MediaQuery.paddingOf(context).top + 60),
+              SizedBox(height: MediaQuery.paddingOf(context).top + 58),
               Padding(
-                padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
+                padding: const EdgeInsets.fromLTRB(20, 8, 16, 12),
                 child: Row(
                   children: [
-                    Text(
-                      'NOTIFICATIONS' /* TODO(i18n): extract string */,
-                      style: GoogleFonts.outfit(
-                        color: Colors.white,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 2,
+                    ExcludeSemantics(
+                      child: Container(
+                        width: 42,
+                        height: 42,
+                        decoration: BoxDecoration(
+                          color: tokens.glowColor.withValues(alpha: 0.14),
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(
+                            color: tokens.glowColor.withValues(alpha: 0.28),
+                          ),
+                        ),
+                        child: Icon(
+                          Icons.notifications_active_rounded,
+                          color: tokens.glowColor,
+                          size: 21,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Your notifications',
+                            style: GoogleFonts.outfit(
+                              color: Colors.white,
+                              fontSize: 19,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          Text(
+                            'Little moments saved for you',
+                            style: GoogleFonts.outfit(
+                              color: Colors.white.withValues(alpha: 0.58),
+                              fontSize: 11,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                     const Spacer(),
@@ -158,9 +210,9 @@ class _NotificationsPageState extends State<NotificationsPage>
                       icon: Icon(
                         Icons.play_circle_outline,
                         color: tokens.glowColor,
-                        size: 22,
+                        size: 21,
                       ),
-                      tooltip: '${WaifuProfiles.current.name} Videos',
+                      tooltip: 'Play ${WaifuProfiles.current.name} videos',
                       onPressed: () => Navigator.of(context).push(
                         MaterialPageRoute(
                           builder: (_) => Scaffold(
@@ -181,17 +233,17 @@ class _NotificationsPageState extends State<NotificationsPage>
                       ),
                     ),
                     if (_notifHistory.isNotEmpty)
-                      TextButton.icon(
+                      IconButton(
+                        tooltip: 'Clear all notifications',
                         icon: const Icon(
                           Icons.delete_sweep_outlined,
-                          color: Colors.redAccent,
-                          size: 18,
+                          color: Colors.white70,
+                          size: 20,
                         ),
-                        label: const Text(
-                          'Clear All' /* TODO(i18n): extract string */,
-                          style: TextStyle(
-                            color: Colors.redAccent,
-                            fontSize: 12,
+                        style: IconButton.styleFrom(
+                          backgroundColor: Colors.white.withValues(alpha: 0.08),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
                           ),
                         ),
                         onPressed: () => unawaited(_clearNotifHistory()),
@@ -200,12 +252,11 @@ class _NotificationsPageState extends State<NotificationsPage>
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
+                padding: const EdgeInsets.fromLTRB(16, 2, 16, 12),
                 child: _buildNotificationsHero(),
               ),
-              // ── Stats strip + Quick Actions ─────────────────────────────────
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
                 child: Row(
                   children: [
                     _notifStatChip(
@@ -233,63 +284,88 @@ class _NotificationsPageState extends State<NotificationsPage>
                     ),
                     const SizedBox(width: 8),
                     _notifStatChip(
-                      Icons.mark_chat_unread_rounded,
-                      '0',
-                      'Unread',
-                      Colors.orangeAccent,
+                      Icons.favorite_rounded,
+                      '${_notifHistory.length}',
+                      'Saved',
+                      Colors.pinkAccent,
                     ),
-                    const Spacer(),
                   ],
                 ),
               ),
 
               Expanded(
                 child: _notifHistory.isEmpty
-                    ? Center(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            ClipOval(
-                              child: Image.asset(
-                                WaifuProfiles.current.avatar,
-                                width: 72,
-                                height: 72,
-                                fit: BoxFit.cover,
-                                // AQ64: avatar renders at 72pt.
-                                cacheWidth: ImageDecodeBudget.tile(
-                                  72,
-                                  MediaQuery.devicePixelRatioOf(context),
+                    ? Semantics(
+                        // A11Y-002: announce the async history state, whether
+                        // it happens on first open or after clearing all.
+                        liveRegion: true,
+                        label: 'No notifications yet',
+                        excludeSemantics: true,
+                        child: Center(
+                          child: Container(
+                            margin: const EdgeInsets.symmetric(horizontal: 18),
+                            padding: const EdgeInsets.all(24),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.055),
+                              borderRadius: BorderRadius.circular(24),
+                              border: Border.all(color: Colors.white12),
+                            ),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                ExcludeSemantics(
+                                  child: ClipOval(
+                                    child: Image.asset(
+                                      WaifuProfiles.current.avatar,
+                                      width: 62,
+                                      height: 62,
+                                      fit: BoxFit.cover,
+                                      // AQ64: avatar renders at 72pt.
+                                      cacheWidth: ImageDecodeBudget.tile(
+                                        72,
+                                        MediaQuery.devicePixelRatioOf(context),
+                                      ),
+                                      cacheHeight: ImageDecodeBudget.tile(
+                                        72,
+                                        MediaQuery.devicePixelRatioOf(context),
+                                      ),
+                                      errorBuilder: (_, _, _) =>
+                                          const SizedBox.shrink(),
+                                    ),
+                                  ),
                                 ),
-                                cacheHeight: ImageDecodeBudget.tile(
-                                  72,
-                                  MediaQuery.devicePixelRatioOf(context),
+                                const SizedBox(height: 10),
+                                const SizedBox(height: 14),
+                                Icon(
+                                  Icons.notifications_none_rounded,
+                                  color: tokens.glowColor,
+                                  size: 32,
                                 ),
-                                errorBuilder: (_, _, _) =>
-                                    const SizedBox.shrink(),
-                              ),
+                                const SizedBox(height: 8),
+                                Text(
+                                  'Nothing new yet',
+                                  style: GoogleFonts.outfit(
+                                    color: Colors.white,
+                                    fontSize: 17,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  'Your saved check-ins will show up here.',
+                                  textAlign: TextAlign.center,
+                                  style: GoogleFonts.outfit(
+                                    color: Colors.white60,
+                                    fontSize: 12,
+                                  ),
+                                ),
+                              ],
                             ),
-                            const SizedBox(height: 10),
-                            Icon(
-                              Icons.notifications_off_outlined,
-                              color: Colors.white.withValues(alpha: 0.24),
-                              size: 48,
-                            ),
-                            const SizedBox(height: 12),
-                            Text(
-                              'No notifications yet' /* TODO(i18n): extract string */,
-                              style: GoogleFonts.outfit(
-                                color: Colors.white.withValues(alpha: 0.38),
-                                fontSize: 14,
-                              ),
-                            ),
-                          ],
+                          ),
                         ),
                       )
                     : ListView.builder(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 4,
-                        ),
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
                         addRepaintBoundaries: true,
                         cacheExtent: 600,
                         itemCount: _notifHistory.length,
@@ -310,70 +386,99 @@ class _NotificationsPageState extends State<NotificationsPage>
                           return Dismissible(
                             key: ValueKey(ts),
                             direction: DismissDirection.endToStart,
-                            background: Container(
-                              alignment: Alignment.centerRight,
-                              padding: const EdgeInsets.only(right: 20),
-                              decoration: BoxDecoration(
-                                color: Colors.red.withValues(alpha: 0.3),
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: const Icon(
-                                Icons.delete_outline,
-                                color: Colors.redAccent,
+                            background: ExcludeSemantics(
+                              child: Container(
+                                alignment: Alignment.centerRight,
+                                padding: const EdgeInsets.only(right: 20),
+                                decoration: BoxDecoration(
+                                  color: Colors.red.withValues(alpha: 0.3),
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: const Icon(
+                                  Icons.delete_outline,
+                                  color: Colors.redAccent,
+                                ),
                               ),
                             ),
                             onDismissed: (_) => _removeNotifAt(i),
-                            child: Container(
-                              margin: const EdgeInsets.only(bottom: 8),
-                              padding: const EdgeInsets.all(14),
-                              decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.05),
-                                borderRadius: BorderRadius.circular(12),
-                                border: Border.all(color: Colors.white10),
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Row(
-                                    children: [
-                                      Icon(
-                                        Icons.favorite,
-                                        color: tokens.glowColor,
-                                        size: 14,
-                                      ),
-                                      const SizedBox(width: 6),
-                                      Text(
-                                        WaifuProfiles.current.name,
-                                        style: GoogleFonts.outfit(
-                                          color: tokens.glowColor,
-                                          fontSize: 11,
-                                          fontWeight: FontWeight.w700,
-                                        ),
-                                      ),
-                                      const Spacer(),
-                                      if (time != null)
-                                        Text(
-                                          '${time.hour.toString().padLeft(2, ' /* TODO(i18n): extract string */0')}:${time.minute.toString().padLeft(2, '0')}',
-                                          style: GoogleFonts.outfit(
-                                            color: Colors.white.withValues(
-                                              alpha: 0.38,
-                                            ),
-                                            fontSize: 10,
-                                          ),
-                                        ),
-                                    ],
-                                  ),
-                                  const SizedBox(height: 6),
-                                  Text(
-                                    msg,
-                                    style: GoogleFonts.outfit(
-                                      color: Colors.white.withValues(
-                                        alpha: 0.87,
-                                      ),
-                                      fontSize: 13,
+                            child: Semantics(
+                              // A11Y: the row reads as one sentence and the
+                              // swipe/motion action is mirrored for swipe
+                              // gestures driven by assistive technology.
+                              label: '${WaifuProfiles.current.name}: $msg',
+                              hint: 'Swipe left to remove',
+                              excludeSemantics: true,
+                              customSemanticsActions:
+                                  <CustomSemanticsAction, VoidCallback>{
+                                    const CustomSemanticsAction(
+                                      label: 'Delete notification',
+                                    ): () =>
+                                        _removeNotifAt(i),
+                                  },
+                              child: Container(
+                                margin: const EdgeInsets.only(bottom: 10),
+                                padding: const EdgeInsets.all(15),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xD916111F),
+                                  borderRadius: BorderRadius.circular(18),
+                                  border: Border.all(
+                                    color: tokens.glowColor.withValues(
+                                      alpha: 0.18,
                                     ),
                                   ),
-                                ],
+                                  boxShadow: const [
+                                    BoxShadow(
+                                      color: Colors.black26,
+                                      blurRadius: 16,
+                                      offset: Offset(0, 6),
+                                    ),
+                                  ],
+                                ),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Row(
+                                      children: [
+                                        Icon(
+                                          Icons.auto_awesome_rounded,
+                                          color: tokens.glowColor,
+                                          size: 16,
+                                        ),
+                                        const SizedBox(width: 6),
+                                        Text(
+                                          WaifuProfiles.current.name,
+                                          style: GoogleFonts.outfit(
+                                            color: tokens.glowColor,
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                        ),
+                                        const Spacer(),
+                                        if (time != null)
+                                          Text(
+                                            _formatNotificationTime(time),
+                                            style: GoogleFonts.outfit(
+                                              color: Colors.white.withValues(
+                                                alpha: 0.38,
+                                              ),
+                                              fontSize: 10,
+                                            ),
+                                          ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 10),
+                                    Text(
+                                      msg,
+                                      style: GoogleFonts.outfit(
+                                        color: Colors.white.withValues(
+                                          alpha: 0.9,
+                                        ),
+                                        fontSize: 13.5,
+                                        height: 1.4,
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
                           );
@@ -387,41 +492,58 @@ class _NotificationsPageState extends State<NotificationsPage>
     );
   }
 
+  String _formatNotificationTime(DateTime time) {
+    final now = DateTime.now();
+    final local = time.toLocal();
+    if (local.year == now.year &&
+        local.month == now.month &&
+        local.day == now.day) {
+      return 'Today · ${local.hour.toString().padLeft(2, '0')}:${local.minute.toString().padLeft(2, '0')}';
+    }
+    return '${local.day}/${local.month} · ${local.hour.toString().padLeft(2, '0')}:${local.minute.toString().padLeft(2, '0')}';
+  }
+
   Widget _notifStatChip(
     IconData icon,
     String count,
     String label,
     Color color,
   ) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.10),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: color.withValues(alpha: 0.30)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, color: color, size: 12),
-          const SizedBox(width: 4),
-          Text(
-            count,
-            style: GoogleFonts.outfit(
-              color: color,
-              fontSize: 12,
-              fontWeight: FontWeight.w800,
+    return Semantics(
+      // Counts are announced as one sentence, e.g. "Total notifications, 3".
+      excludeSemantics: true,
+      label: label == 'Today' ? 'Saved today' : '$label notifications',
+      value: count,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: 0.10),
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: color.withValues(alpha: 0.30)),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ExcludeSemantics(child: Icon(icon, color: color, size: 12)),
+            const SizedBox(width: 4),
+            Text(
+              count,
+              style: GoogleFonts.outfit(
+                color: color,
+                fontSize: 12,
+                fontWeight: FontWeight.w800,
+              ),
             ),
-          ),
-          const SizedBox(width: 3),
-          Text(
-            label,
-            style: GoogleFonts.outfit(
-              color: color.withValues(alpha: 0.7),
-              fontSize: 10,
+            const SizedBox(width: 3),
+            Text(
+              label,
+              style: GoogleFonts.outfit(
+                color: color.withValues(alpha: 0.7),
+                fontSize: 10,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -430,45 +552,49 @@ class _NotificationsPageState extends State<NotificationsPage>
     return ClipRRect(
       borderRadius: BorderRadius.circular(14),
       child: SizedBox(
-        height: 250,
+        height: 136,
         child: Stack(
           fit: StackFit.expand,
           children: [
-            Image.asset(
-              WaifuProfiles.current.notificationGif,
-              cacheWidth: 300,
-              fit: BoxFit.cover,
-              filterQuality: FilterQuality.low,
-              errorBuilder: (_, _, _) => const SizedBox.shrink(),
+            ExcludeSemantics(
+              child: Image.asset(
+                WaifuProfiles.current.notificationGif,
+                cacheWidth: 300,
+                fit: BoxFit.cover,
+                filterQuality: FilterQuality.low,
+                errorBuilder: (_, _, _) => const SizedBox.shrink(),
+              ),
             ),
-            Container(
+            const DecoratedBox(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   begin: Alignment.centerLeft,
                   end: Alignment.centerRight,
                   colors: [
-                    Colors.black.withValues(alpha: 0.1),
-                    Colors.black.withValues(alpha: 0.3),
+                    Color(0x99100914),
+                    Color(0x22100914),
+                    Color(0xBB100914),
                   ],
                 ),
               ),
+              child: SizedBox.expand(),
             ),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
                   Text(
-                    'Check-ins' /* TODO(i18n): extract string */,
+                    'A little note from ${WaifuProfiles.current.name}',
                     style: GoogleFonts.outfit(
                       color: Colors.white,
-                      fontSize: 15,
+                      fontSize: 17,
                       fontWeight: FontWeight.w800,
                     ),
                   ),
                   Text(
-                    'Saved proactive and idle notifications' /* TODO(i18n): extract string */,
+                    'Saved check-ins, messages and moments',
                     style: GoogleFonts.outfit(
                       color: Colors.white.withValues(alpha: 0.7),
                       fontSize: 11,
@@ -1361,32 +1487,47 @@ class _ZeroTwoEpisodesPlayerState extends State<_ZeroTwoEpisodesPlayer>
                     alignment: Alignment.center,
                     children: [
                       if (controller != null && controller.value.isInitialized)
-                        VideoPlayer(controller)
+                        ExcludeSemantics(child: VideoPlayer(controller))
                       else
-                        Image.asset(
-                          WaifuProfiles.current.outfit,
-                          cacheWidth: fullBleedImageCacheWidth(
-                            context,
-                            heightFactor: 0.5625,
+                        ExcludeSemantics(
+                          child: Image.asset(
+                            WaifuProfiles.current.outfit,
+                            cacheWidth: fullBleedImageCacheWidth(
+                              context,
+                              heightFactor: 0.5625,
+                            ),
+                            fit: BoxFit.cover,
+                            filterQuality: FilterQuality.medium,
+                            width: double.infinity,
+                            height: double.infinity,
                           ),
-                          fit: BoxFit.cover,
-                          filterQuality: FilterQuality.medium,
-                          width: double.infinity,
-                          height: double.infinity,
                         ),
                       if (_episodesLoading || _loading)
-                        const CircularProgressIndicator(
-                          color: Colors.redAccent,
+                        Semantics(
+                          // A11Y-002: announce while an episode is loading.
+                          liveRegion: true,
+                          label: 'Loading episode…',
+                          excludeSemantics: true,
+                          child: const CircularProgressIndicator(
+                            color: Colors.redAccent,
+                          ),
                         ),
                       if (_error != null && !_loading && !_episodesLoading)
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 18),
-                          child: Text(
-                            _error!,
-                            textAlign: TextAlign.center,
-                            style: GoogleFonts.outfit(
-                              color: Colors.white.withValues(alpha: 0.7),
-                              fontSize: 12,
+                        Semantics(
+                          // A11Y-002: playback failures are announced as they
+                          // appear, with the honest error text as the label.
+                          liveRegion: true,
+                          label: _error!.isEmpty ? 'Playback error' : _error!,
+                          excludeSemantics: true,
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 18),
+                            child: Text(
+                              _error!,
+                              textAlign: TextAlign.center,
+                              style: GoogleFonts.outfit(
+                                color: Colors.white.withValues(alpha: 0.7),
+                                fontSize: 12,
+                              ),
                             ),
                           ),
                         ),
@@ -1402,6 +1543,9 @@ class _ZeroTwoEpisodesPlayerState extends State<_ZeroTwoEpisodesPlayer>
               children: [
                 IconButton(
                   onPressed: hasVideo ? _togglePlayPause : null,
+                  tooltip: isEnded
+                      ? 'Replay episode'
+                      : (isPlaying ? 'Pause episode' : 'Play episode'),
                   style: IconButton.styleFrom(
                     backgroundColor: Colors.white.withValues(alpha: 0.1),
                     padding: const EdgeInsets.all(8),
@@ -1421,6 +1565,7 @@ class _ZeroTwoEpisodesPlayerState extends State<_ZeroTwoEpisodesPlayer>
                   onPressed: hasVideo
                       ? () => _seekBy(const Duration(seconds: -10))
                       : null,
+                  tooltip: 'Back 10 seconds',
                   style: IconButton.styleFrom(
                     backgroundColor: Colors.white.withValues(alpha: 0.1),
                     padding: const EdgeInsets.all(8),
@@ -1436,6 +1581,7 @@ class _ZeroTwoEpisodesPlayerState extends State<_ZeroTwoEpisodesPlayer>
                   onPressed: hasVideo && _selectedIndex > 0
                       ? _playPreviousEpisode
                       : null,
+                  tooltip: 'Previous episode',
                   style: IconButton.styleFrom(
                     backgroundColor: Colors.white.withValues(alpha: 0.1),
                     padding: const EdgeInsets.all(8),
@@ -1451,6 +1597,7 @@ class _ZeroTwoEpisodesPlayerState extends State<_ZeroTwoEpisodesPlayer>
                   onPressed: hasVideo
                       ? () => _seekBy(const Duration(seconds: 10))
                       : null,
+                  tooltip: 'Forward 10 seconds',
                   style: IconButton.styleFrom(
                     backgroundColor: Colors.white.withValues(alpha: 0.1),
                     padding: const EdgeInsets.all(8),
@@ -1466,6 +1613,7 @@ class _ZeroTwoEpisodesPlayerState extends State<_ZeroTwoEpisodesPlayer>
                   onPressed: hasVideo && _selectedIndex < _episodes.length - 1
                       ? () => _playNextEpisode(autoTriggered: false)
                       : null,
+                  tooltip: 'Next episode',
                   style: IconButton.styleFrom(
                     backgroundColor: Colors.white.withValues(alpha: 0.1),
                     padding: const EdgeInsets.all(8),
@@ -1479,6 +1627,7 @@ class _ZeroTwoEpisodesPlayerState extends State<_ZeroTwoEpisodesPlayer>
                 const SizedBox(width: 6),
                 IconButton(
                   onPressed: hasVideo ? _openLandscapePlayer : null,
+                  tooltip: 'Open fullscreen player',
                   style: IconButton.styleFrom(
                     backgroundColor: Colors.white.withValues(alpha: 0.1),
                     padding: const EdgeInsets.all(8),
@@ -1582,33 +1731,54 @@ class _ZeroTwoEpisodesPlayerState extends State<_ZeroTwoEpisodesPlayer>
                       ),
                       showValueIndicator: ShowValueIndicator.onlyForDiscrete,
                     ),
-                    child: Slider(
-                      value: duration.inMilliseconds > 0
-                          ? (position.inMilliseconds / duration.inMilliseconds)
-                                .clamp(0.0, 1.0)
-                          : 0.0,
-                      onChanged: (v) {
-                        final target = Duration(
-                          milliseconds: (v * duration.inMilliseconds).round(),
-                        );
-                        controller.seekTo(target);
-                      },
+                    child: Semantics(
+                      label:
+                          'Episode position: ${_fmtTime(position)} of ${_fmtTime(duration)}',
+                      child: Slider(
+                        value: duration.inMilliseconds > 0
+                            ? (position.inMilliseconds /
+                                      duration.inMilliseconds)
+                                  .clamp(0.0, 1.0)
+                            : 0.0,
+                        onChanged: (v) {
+                          final target = Duration(
+                            milliseconds: (v * duration.inMilliseconds).round(),
+                          );
+                          controller.seekTo(target);
+                        },
+                      ),
                     ),
                   ),
                   const SizedBox(height: 0),
                   ClipRRect(
                     borderRadius: BorderRadius.circular(4),
-                    child: LinearProgressIndicator(
+                    child: Semantics(
+                      // A11Y-002: buffering progress is announced while it
+                      // fills, mirroring the LinearProgressIndicator value.
+                      label: 'Episode buffering',
+                      excludeSemantics: true,
                       value:
                           duration.inMilliseconds > 0 &&
                               controller.value.buffered.isNotEmpty
-                          ? (controller.value.buffered.last.end.inMilliseconds /
-                                    duration.inMilliseconds)
-                                .clamp(0.0, 1.0)
-                          : 0.0,
-                      backgroundColor: Colors.white.withValues(alpha: 0.06),
-                      color: Colors.white.withValues(alpha: 0.24),
-                      minHeight: 2,
+                          ? '${((controller.value.buffered.last.end.inMilliseconds / duration.inMilliseconds) * 100).clamp(1, 100).round()} percent buffered'
+                          : '0 percent buffered',
+                      child: LinearProgressIndicator(
+                        value:
+                            duration.inMilliseconds > 0 &&
+                                controller.value.buffered.isNotEmpty
+                            ? (controller
+                                          .value
+                                          .buffered
+                                          .last
+                                          .end
+                                          .inMilliseconds /
+                                      duration.inMilliseconds)
+                                  .clamp(0.0, 1.0)
+                            : 0.0,
+                        backgroundColor: Colors.white.withValues(alpha: 0.06),
+                        color: Colors.white.withValues(alpha: 0.24),
+                        minHeight: 2,
+                      ),
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -1635,60 +1805,71 @@ class _ZeroTwoEpisodesPlayerState extends State<_ZeroTwoEpisodesPlayer>
               itemBuilder: (context, index) {
                 final item = _episodes[index];
                 final selected = _selectedIndex == index;
-                return InkWell(
-                  onTap: () => _loadEpisode(index),
-                  borderRadius: BorderRadius.circular(12),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 10,
-                    ),
-                    decoration: BoxDecoration(
-                      color: selected
-                          ? Theme.of(
-                              context,
-                            ).primaryColor.withValues(alpha: 0.16)
-                          : Colors.white.withValues(alpha: 0.05),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
+                return Semantics(
+                  // A11Y: one sentence per episode row; the raw public-id
+                  // string is visual-only noise and stays out of the tree.
+                  button: true,
+                  label: item.title,
+                  value: selected ? 'Now playing' : null,
+                  hint: 'Tap to play',
+                  excludeSemantics: true,
+                  child: InkWell(
+                    onTap: () => _loadEpisode(index),
+                    borderRadius: BorderRadius.circular(12),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 10,
+                      ),
+                      decoration: BoxDecoration(
                         color: selected
                             ? Theme.of(
                                 context,
-                              ).primaryColor.withValues(alpha: 0.45)
-                            : Colors.white10,
-                      ),
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(
-                          selected
-                              ? Icons.play_circle_fill_rounded
-                              : Icons.play_circle_outline_rounded,
+                              ).primaryColor.withValues(alpha: 0.16)
+                            : Colors.white.withValues(alpha: 0.05),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
                           color: selected
-                              ? Theme.of(context).primaryColor
-                              : Colors.white.withValues(alpha: 0.54),
+                              ? Theme.of(
+                                  context,
+                                ).primaryColor.withValues(alpha: 0.45)
+                              : Colors.white10,
                         ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Text(
-                            item.title,
-                            style: GoogleFonts.outfit(
-                              color: Colors.white,
-                              fontSize: 13,
-                              fontWeight: selected
-                                  ? FontWeight.w700
-                                  : FontWeight.w500,
+                      ),
+                      child: Row(
+                        children: [
+                          ExcludeSemantics(
+                            child: Icon(
+                              selected
+                                  ? Icons.play_circle_fill_rounded
+                                  : Icons.play_circle_outline_rounded,
+                              color: selected
+                                  ? Theme.of(context).primaryColor
+                                  : Colors.white.withValues(alpha: 0.54),
                             ),
                           ),
-                        ),
-                        Text(
-                          item.publicId,
-                          style: GoogleFonts.outfit(
-                            color: Colors.white.withValues(alpha: 0.30),
-                            fontSize: 9,
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              item.title,
+                              style: GoogleFonts.outfit(
+                                color: Colors.white,
+                                fontSize: 13,
+                                fontWeight: selected
+                                    ? FontWeight.w700
+                                    : FontWeight.w500,
+                              ),
+                            ),
                           ),
-                        ),
-                      ],
+                          Text(
+                            item.publicId,
+                            style: GoogleFonts.outfit(
+                              color: Colors.white.withValues(alpha: 0.30),
+                              fontSize: 9,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 );
@@ -2162,7 +2343,7 @@ class _LandscapeEpisodePlayerPageState
                       child: SizedBox(
                         width: controller.value.size.width,
                         height: controller.value.size.height,
-                        child: VideoPlayer(controller),
+                        child: ExcludeSemantics(child: VideoPlayer(controller)),
                       ),
                     )
                   : Container(color: Colors.black),
@@ -2235,16 +2416,26 @@ class _LandscapeEpisodePlayerPageState
                 ),
               ),
             if (_loading)
-              const Center(
-                child: CircularProgressIndicator(color: Colors.redAccent),
+              Semantics(
+                // A11Y-002: announce while an episode is loading.
+                liveRegion: true,
+                label: 'Loading episode…',
+                excludeSemantics: true,
+                child: const CircularProgressIndicator(color: Colors.redAccent),
               ),
             if (_error != null && !_loading)
-              Center(
-                child: Text(
-                  _error!,
-                  style: GoogleFonts.outfit(
-                    color: Colors.white.withValues(alpha: 0.7),
-                    fontSize: 13,
+              Semantics(
+                // A11Y-002: playback failures are announced as they appear.
+                liveRegion: true,
+                label: _error!.isEmpty ? 'Playback error' : _error!,
+                excludeSemantics: true,
+                child: Center(
+                  child: Text(
+                    _error!,
+                    style: GoogleFonts.outfit(
+                      color: Colors.white.withValues(alpha: 0.7),
+                      fontSize: 13,
+                    ),
                   ),
                 ),
               ),
@@ -2265,6 +2456,7 @@ class _LandscapeEpisodePlayerPageState
                             children: [
                               IconButton(
                                 onPressed: _close,
+                                tooltip: 'Close player',
                                 icon: const Icon(
                                   Icons.close,
                                   color: Colors.white,
@@ -2319,6 +2511,9 @@ class _LandscapeEpisodePlayerPageState
                                     children: [
                                       IconButton(
                                         onPressed: _toggleLock,
+                                        tooltip: _isLocked
+                                            ? 'Unlock player controls'
+                                            : 'Lock player controls',
                                         icon: Icon(
                                           Icons.lock_open_rounded,
                                           color: Colors.white.withValues(
@@ -2330,6 +2525,7 @@ class _LandscapeEpisodePlayerPageState
                                       const Spacer(),
                                       IconButton(
                                         onPressed: widget.onPrevious,
+                                        tooltip: 'Previous episode',
                                         icon: Icon(
                                           Icons.skip_previous_rounded,
                                           color: widget.onPrevious != null
@@ -2344,6 +2540,7 @@ class _LandscapeEpisodePlayerPageState
                                         onPressed: () => _seekBy(
                                           const Duration(seconds: -10),
                                         ),
+                                        tooltip: 'Back 10 seconds',
                                         icon: const Icon(
                                           Icons.replay_10,
                                           color: Colors.white,
@@ -2351,6 +2548,9 @@ class _LandscapeEpisodePlayerPageState
                                       ),
                                       IconButton(
                                         onPressed: _togglePlayPause,
+                                        tooltip: isEnded
+                                            ? 'Replay'
+                                            : (isPlaying ? 'Pause' : 'Play'),
                                         icon: Icon(
                                           isEnded
                                               ? Icons.replay_circle_filled
@@ -2365,6 +2565,7 @@ class _LandscapeEpisodePlayerPageState
                                         onPressed: () => _seekBy(
                                           const Duration(seconds: 10),
                                         ),
+                                        tooltip: 'Forward 10 seconds',
                                         icon: const Icon(
                                           Icons.forward_10,
                                           color: Colors.white,
@@ -2372,6 +2573,7 @@ class _LandscapeEpisodePlayerPageState
                                       ),
                                       IconButton(
                                         onPressed: widget.onNext,
+                                        tooltip: 'Next episode',
                                         icon: Icon(
                                           Icons.skip_next_rounded,
                                           color: widget.onNext != null
@@ -2424,19 +2626,24 @@ class _LandscapeEpisodePlayerPageState
                           right: 40,
                           child: InkWell(
                             onTap: _toggleLock,
-                            child: Container(
-                              padding: const EdgeInsets.all(12),
-                              decoration: BoxDecoration(
-                                color: Colors.black.withValues(alpha: 0.5),
-                                shape: BoxShape.circle,
-                                border: Border.all(
-                                  color: Colors.white.withValues(alpha: 0.30),
+                            child: Semantics(
+                              button: true,
+                              excludeSemantics: true,
+                              label: 'Unlock player controls',
+                              child: Container(
+                                padding: const EdgeInsets.all(12),
+                                decoration: BoxDecoration(
+                                  color: Colors.black.withValues(alpha: 0.5),
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                    color: Colors.white.withValues(alpha: 0.30),
+                                  ),
                                 ),
-                              ),
-                              child: const Icon(
-                                Icons.lock_rounded,
-                                color: Colors.white,
-                                size: 28,
+                                child: const Icon(
+                                  Icons.lock_rounded,
+                                  color: Colors.white,
+                                  size: 28,
+                                ),
                               ),
                             ),
                           ),

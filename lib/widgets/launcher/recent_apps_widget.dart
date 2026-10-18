@@ -23,7 +23,9 @@ class RecentAppsWidget extends StatefulWidget {
 class _RecentAppsWidgetState extends State<RecentAppsWidget>
     with WidgetsBindingObserver {
   final List<_RecentApp> _recentApps = [];
+  Map<String, int> _usageMsByPackage = const {};
   bool _loaded = false;
+  bool _hasUsagePermission = false;
   Timer? _refreshTimer;
 
   /// Minimum accessible tap target (Material accessibility guideline).
@@ -58,6 +60,16 @@ class _RecentAppsWidgetState extends State<RecentAppsWidget>
   Future<void> _loadRecentApps() async {
     _loaded = false;
     try {
+      _hasUsagePermission = await AndroidBridge.instance.hasUsageAccess();
+      if (!_hasUsagePermission) {
+        _usageMsByPackage = const {};
+        _setApps(const <_RecentApp>[]);
+        return;
+      }
+      final usage = await AndroidBridge.instance.getUsageStats();
+      _usageMsByPackage = {
+        for (final app in usage.apps) app.packageName: app.ms,
+      };
       final List<RecentAppInfo> real = await AndroidBridge.instance
           .getRecentApps(limit: _maxTiles);
       if (real.isNotEmpty) {
@@ -80,50 +92,7 @@ class _RecentAppsWidgetState extends State<RecentAppsWidget>
       );
     }
 
-    // Offline / unsupported platform: fall back to the locally tracked usage.
-    try {
-      final List<Map<String, dynamic>> tracked = await LauncherMemoryService
-          .instance
-          .getRecentApps(limit: _maxTiles);
-      if (tracked.isNotEmpty) {
-        _setApps(
-          tracked
-              .map(
-                (Map<String, dynamic> a) => _RecentApp(
-                  name:
-                      _stringField(a, const <String>['app_name', 'name']) ??
-                      'App',
-                  packageName:
-                      _stringField(a, const <String>[
-                        'package_name',
-                        'packageName',
-                      ]) ??
-                      '',
-                ),
-              )
-              .toList(),
-        );
-        return;
-      }
-    } catch (e, st) {
-      AppLogger.error(
-        'RecentAppsWidget',
-        'tracked recent-apps lookup failed',
-        e,
-        st,
-      );
-    }
-
     _setApps(const <_RecentApp>[]);
-  }
-
-  /// Reads the first key of [keys] that holds a non-empty string.
-  static String? _stringField(Map<String, dynamic> map, List<String> keys) {
-    for (final String key in keys) {
-      final Object? value = map[key];
-      if (value is String && value.trim().isNotEmpty) return value;
-    }
-    return null;
   }
 
   void _setApps(List<_RecentApp> apps) {
@@ -169,18 +138,41 @@ class _RecentAppsWidgetState extends State<RecentAppsWidget>
               height: _minTapTarget + LauncherWidgetSpacing.large,
               child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
             )
-          else if (_recentApps.isEmpty)
+          else if (_recentApps.isEmpty && _hasUsagePermission)
             SizedBox(
               height: _minTapTarget + LauncherWidgetSpacing.large,
               child: Center(
                 child: Text(
-                  'No recent apps yet',
+                  'No recent apps available',
                   style: GoogleFonts.outfit(
                     color: LauncherColors.textSecondary,
                     fontSize: LauncherWidgetSpacing.fontMedium,
                   ),
                 ),
               ),
+            )
+          else if (_recentApps.isEmpty)
+            Column(
+              children: [
+                Text(
+                  'Allow Usage Access to show opened apps and time used.',
+                  textAlign: TextAlign.center,
+                  style: GoogleFonts.outfit(
+                    color: LauncherColors.textSecondary,
+                    fontSize: LauncherWidgetSpacing.fontSmall,
+                  ),
+                ),
+                const SizedBox(height: LauncherWidgetSpacing.small),
+                TextButton.icon(
+                  onPressed: AndroidBridge.instance.openUsageAccessSettings,
+                  icon: const Icon(Icons.security_rounded, size: 16),
+                  label: const Text('Grant Usage Access'),
+                  style: TextButton.styleFrom(
+                    foregroundColor: LauncherColors.secondary,
+                    minimumSize: const Size(48, 40),
+                  ),
+                ),
+              ],
             )
           else
             Row(
@@ -191,6 +183,7 @@ class _RecentAppsWidgetState extends State<RecentAppsWidget>
                       child: _RecentAppIcon(
                         name: app.name,
                         packageName: app.packageName,
+                        usedMs: _usageMsByPackage[app.packageName] ?? 0,
                         minTapTarget: _minTapTarget,
                       ),
                     ),
@@ -212,11 +205,13 @@ class _RecentApp {
 class _RecentAppIcon extends StatelessWidget {
   final String name;
   final String packageName;
+  final int usedMs;
   final double minTapTarget;
 
   const _RecentAppIcon({
     required this.name,
     required this.packageName,
+    this.usedMs = 0,
     this.minTapTarget = 48,
   });
 
@@ -266,10 +261,25 @@ class _RecentAppIcon extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
               ),
+              if (usedMs > 0)
+                Text(
+                  _formatUsage(usedMs),
+                  style: GoogleFonts.outfit(
+                    color: LauncherColors.textSecondary.withValues(alpha: 0.8),
+                    fontSize: LauncherWidgetSpacing.fontTiny,
+                  ),
+                ),
             ],
           ),
         ),
       ),
     );
+  }
+
+  String _formatUsage(int ms) {
+    final minutes = ms ~/ 60000;
+    return minutes < 60
+        ? '${minutes}m today'
+        : '${minutes ~/ 60}h ${minutes % 60}m today';
   }
 }

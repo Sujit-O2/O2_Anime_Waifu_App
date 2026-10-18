@@ -121,6 +121,74 @@ class CompanionProfileProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Records a real chat day for the active companion. Progress is cumulative
+  /// and never decays, so users are not punished for taking time away.
+  Future<void> recordChatActivity({DateTime? now}) async {
+    final profile = _active;
+    if (profile == null) return;
+
+    final date = now ?? DateTime.now();
+    final dayKey =
+        '${date.year.toString().padLeft(4, '0')}-'
+        '${date.month.toString().padLeft(2, '0')}-'
+        '${date.day.toString().padLeft(2, '0')}';
+    final activeDateKeys = profile.relationshipActiveDateKeys;
+    if (activeDateKeys.contains(dayKey)) return;
+    activeDateKeys.add(dayKey);
+    activeDateKeys.sort();
+    if (activeDateKeys.length > 365) {
+      activeDateKeys.removeRange(0, activeDateKeys.length - 365);
+    }
+
+    final traits = Map<String, dynamic>.from(profile.customTraits)
+      ..['relationship_active_days'] = profile.relationshipActiveDays + 1
+      ..['relationship_active_dates'] = activeDateKeys
+      ..['relationship_last_active_day'] = dayKey;
+    final updated = profile.copyWith(customTraits: traits);
+    await _service.updateProfile(updated);
+    _active = updated;
+    _profiles = [
+      for (final item in _profiles)
+        if (item.id == updated.id) updated else item,
+    ];
+    notifyListeners();
+  }
+
+  Future<void> setCompanionMood(CompanionMood mood, {String? profileId}) async {
+    AICompanionProfile? profile = _active;
+    if (profileId != null) {
+      for (final item in _profiles) {
+        if (item.id == profileId) {
+          profile = item;
+          break;
+        }
+      }
+    }
+    if (profile == null || profile.companionMood == mood) return;
+    final traits = Map<String, dynamic>.from(profile.customTraits)
+      ..['companion_mood'] = mood.name;
+    await update(profile.copyWith(customTraits: traits));
+  }
+
+  Future<void> setRelationshipArc(
+    CompanionRelationshipArc arc, {
+    String? profileId,
+  }) async {
+    AICompanionProfile? profile = _active;
+    if (profileId != null) {
+      for (final item in _profiles) {
+        if (item.id == profileId) {
+          profile = item;
+          break;
+        }
+      }
+    }
+    if (profile == null || profile.relationshipArc == arc) return;
+    final traits = Map<String, dynamic>.from(profile.customTraits)
+      ..['relationship_arc'] = arc.name;
+    await update(profile.copyWith(customTraits: traits));
+  }
+
   Future<void> _activate(
     AICompanionProfile profile, {
     required bool persist,

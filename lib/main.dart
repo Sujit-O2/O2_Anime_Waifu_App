@@ -33,8 +33,11 @@ bool get firebaseInitFailed => _firebaseInitFailed;
 /// B2: Prioritized startup queue — critical services first, deferred work
 /// staggered after the first frame. Fire-and-forget so `runApp` is never
 /// blocked; the critical group runs concurrently via `Future.wait` so one
-/// slow service cannot head-of-line block the others. The deferred group is
-/// [AppBootstrapper.bootstrapAllServices], still scheduled from the
+/// slow service cannot head-of-line block the others. The deferred work is
+/// now BOOT-011 staged (see [AppBootstrapper]): Stage A
+/// (`bootstrapCriticalServices`) fires right after the first usable frame,
+/// Stage B (`bootstrapDeferredServices`) after a short
+/// [AppBootstrapper.stageBDelay] breather; both still run from the
 /// post-frame callback in [main] to preserve boot ordering.
 void _scheduleStartupServices() {
   // Group 0 (critical, concurrent).
@@ -47,7 +50,10 @@ void _scheduleStartupServices() {
       AppLogger.error('Bootstrap.preRun', '', e, st);
     }
   }());
-  // Group 1 (deferred, staggered): currently no extra pre-run tasks. Future
+  // Group 1 (deferred, staggered): no extra pre-run tasks — the staged
+  // deferred bootstrap (Stage A → Stage B) is chained from the post-frame
+  // callback in [main] with the same 5s measurement budget the single-pass
+  // path used, so first paint never waits on bootstrap work. Future
   // non-critical pre-run work belongs here, staggered with a short
   // `Future.delayed` to avoid an I/O thundering herd before the first frame.
 }
@@ -57,6 +63,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await PrivacyGuard.instance.init();
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+  await SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
   AppLog.instance.init();
   _scheduleStartupServices();
   if (kDebugMode) {
@@ -138,7 +145,16 @@ Future<void> main() async {
               await AppLogger.measure<void>(
                 category: 'startup',
                 operation: 'deferred_bootstrap',
-                action: () => AppBootstrapper.bootstrapAllServices(),
+                action: () async {
+                  // BOOT-011: Stage A (critical, first usable frame — router
+                  // ready, DI, tz/appVersion, init-critical lazy services)
+                  // runs immediately; Stage B (everything else) waits behind
+                  // a short delay so the first frames are not competing with
+                  // the deferred bootstrap for the isolate.
+                  await AppBootstrapper.bootstrapCriticalServices();
+                  await Future<void>.delayed(AppBootstrapper.stageBDelay);
+                  await AppBootstrapper.bootstrapDeferredServices();
+                },
                 budget: const Duration(seconds: 5),
               );
             } catch (_) {

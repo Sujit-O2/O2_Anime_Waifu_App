@@ -14,7 +14,6 @@ import 'package:anime_waifu/services/integrations/friend_social_system_service.d
 import 'package:anime_waifu/services/user_profile/enhanced_user_profile_service.dart';
 import 'package:anime_waifu/services/utilities_core/ab_testing_framework.dart';
 import 'package:anime_waifu/services/utilities_core/crash_reporting_service.dart';
-import 'package:anime_waifu/services/utilities_core/monetization_service.dart';
 import 'package:flutter/foundation.dart';
 
 import 'ai_orchestrator.dart';
@@ -156,7 +155,6 @@ class MegaPowerfulServicesOrchestrator {
 
   // ===== SERVICE ACCESSORS =====
   AICopilotService getAICopilot() => _ai.aiCopilot;
-  MonetizationService getMonetization() => _data.monetization;
   OfflineFirstDatabaseService getOfflineDB() => _data.offlineDb;
   EnhancedUserProfileService getUserProfile() => _data.userProfile;
   FriendSocialSystemService getFriendSystem() =>

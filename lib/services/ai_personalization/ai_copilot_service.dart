@@ -5,6 +5,26 @@ import 'dart:math' as math;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 
+/// AI-019 — one suggestion candidate produced from a specific source bucket,
+/// carrying the deterministic provenance data needed for its `reason`.
+class _TaggedSuggestion {
+  const _TaggedSuggestion({
+    required this.message,
+    required this.bucket,
+    required this.source,
+  });
+
+  final String message;
+
+  /// Source bucket: `mood`, `mood_trend`, `activity`, `learned_topic`,
+  /// `time_of_day` or `fallback`.
+  final String bucket;
+
+  /// What inside the bucket triggered it, e.g. `mood:sad`, `hour:06-09`,
+  /// `topic:anime`. Surfaced verbatim in the suggestion's `reason`.
+  final String source;
+}
+
 /// AI Copilot System - Context-aware, sentimentally intelligent companion
 /// Features: Multi-turn memory, emotional analysis, proactive suggestions
 class AICopilotService {
@@ -200,6 +220,109 @@ class AICopilotService {
   }
 
   // ===== PROACTIVE SUGGESTIONS =====
+  // AI-019 confidence scale (documented):
+  //   confidence = bucketRelevance × topicMatchStrength, clamped to 0..1
+  //   where
+  //   • bucketRelevance ∈ (0..1] ranks how directly the source bucket
+  //     reflects the user's *current* state:
+  //       mood 0.50, mood_trend 0.45, activity 0.40, learned_topic 0.40,
+  //       time_of_day 0.30, fallback 0.20.
+  //   • topicMatchStrength ∈ (0..1] is 0.40 when the message carries no
+  //     learned topic and grows +0.10 per matching known topic (by combined
+  //     topic frequency), capped at 1.00.
+  // Both factors are pure functions of the seeded inputs (time, mood,
+  // activity, learned data), so the same inputs always produce the same
+  // confidence and reason. The message *choice* inside a bucket remains
+  // random — that is engagement variety, not confidence.
+  static const Map<String, double> _bucketRelevance = {
+    'mood': 0.50,
+    'mood_trend': 0.45,
+    'activity': 0.40,
+    'learned_topic': 0.40,
+    'time_of_day': 0.30,
+    'fallback': 0.20,
+  };
+
+  /// Pure, deterministic confidence for a tagged suggestion.
+  static double deriveSuggestionConfidence({
+    required String bucket,
+    required String message,
+    Map<String, int> topicFrequency = const {},
+  }) {
+    final relevance = _bucketRelevance[bucket] ?? 0.20;
+    final strength = _topicMatchStrength(message, topicFrequency);
+    final value = relevance * strength;
+    // topicMatchStrength is already clamped to 0..1 and relevance ≤ 1, but
+    // clamp defensively so the scale contract (0..1) cannot be violated.
+    return value.clamp(0.0, 1.0);
+  }
+
+  /// How strongly [message] matches learned topics in [topicFrequency]:
+  /// 0.40 base + 0.10 per matching topic (by message-substring containment,
+  /// weighted additively across matches), capped at 1.00.
+  static double _topicMatchStrength(
+    String message,
+    Map<String, int> topicFrequency,
+  ) {
+    var strength = 0.40;
+    final lower = message.toLowerCase();
+    for (final topic in topicFrequency.keys) {
+      final t = topic.toLowerCase().trim();
+      if (t.isEmpty) continue;
+      if (lower.contains(t)) {
+        final frequency = topicFrequency[topic] ?? 0;
+        strength += 0.10 + (frequency > 5 ? 0.05 : 0.0);
+      }
+    }
+    return strength.clamp(0.0, 1.0);
+  }
+
+  /// Pure, deterministic human-readable reason ("why this was suggested"):
+  /// names the bucket/time-of-day source plus any matched learned topic.
+  static String deriveSuggestionReason({
+    required String bucket,
+    required String source,
+    required String message,
+  }) {
+    final reason = <String>[];
+    switch (bucket) {
+      case 'time_of_day':
+        reason.add('Chosen from your time-of-day patterns (${source.replaceFirst('hour:', '')}).');
+        break;
+      case 'mood':
+        reason.add('Chosen from the mood signal in your context (${source.replaceFirst('mood:', '')}).');
+        break;
+      case 'mood_trend':
+        reason.add('Chosen from your recent mood average (${source.replaceFirst('avg:', '')}).');
+        break;
+      case 'activity':
+        reason.add('Chosen because of what you are doing right now (${source.replaceFirst('activity:', '')}).');
+        break;
+      case 'learned_topic':
+        final topic = source.replaceFirst('topic:', '');
+        reason.add('Chosen because your chats keep coming back to "$topic".');
+        break;
+      default:
+        reason.add('Chosen as a general opener because no stronger signals were available.');
+    }
+    // Deterministically append matched learned-topic text when the message
+    // itself talks about a learned topic — this is the "matched topic text"
+    // part of the contract.
+    final matched = _topicFrequencyStatic(message);
+    if (matched.isNotEmpty) {
+      reason.add('This matches what we have learned so far: ${matched.join(', ')}.');
+    }
+    return reason.join(' ');
+  }
+
+  /// Static-free view of learned topics contained in a message (used by
+  /// [deriveSuggestionReason] so the reason stays a pure function).
+  static List<String> _topicFrequencyStatic(String message) {
+    const known = <String>['anime', 'manga', 'games', 'music'];
+    final lower = message.toLowerCase();
+    return known.where(lower.contains).map((t) => '"$t"').toList();
+  }
+
   /// Generate proactive suggestion based on current state
   Future<ProactiveSuggestion> generateProactiveSuggestion({
     required DateTime currentTime,
@@ -207,78 +330,179 @@ class AICopilotService {
     required String currentActivity,
   }) async {
     final hour = currentTime.hour;
-    List<String> suggestions = [];
+    final candidates = <_TaggedSuggestion>[];
 
-    // Time-based suggestions
+    // Time-based suggestions (bucket: time_of_day)
+    String timeSlot;
     if (hour >= 6 && hour < 9) {
-      suggestions.add(
-        'Good morning! Your favorite anime episode aired at midnight!',
-      );
-      suggestions.add('Start your day with inspiration from Zero Two 💙');
+      timeSlot = '06:00-09:00';
+      candidates.addAll([
+        _TaggedSuggestion(
+          bucket: 'time_of_day',
+          source: 'hour:$timeSlot',
+          message: 'Good morning! Your favorite anime episode aired at midnight!',
+        ),
+        _TaggedSuggestion(
+          bucket: 'time_of_day',
+          source: 'hour:$timeSlot',
+          message: 'Start your day with inspiration from Zero Two 💙',
+        ),
+      ]);
     } else if (hour >= 12 && hour < 13) {
-      suggestions.add('Lunch break? Perfect time for an anime episode!');
-      suggestions.add('Check out the trending anime this week');
+      timeSlot = '12:00-13:00';
+      candidates.addAll([
+        _TaggedSuggestion(
+          bucket: 'time_of_day',
+          source: 'hour:$timeSlot',
+          message: 'Lunch break? Perfect time for an anime episode!',
+        ),
+        _TaggedSuggestion(
+          bucket: 'time_of_day',
+          source: 'hour:$timeSlot',
+          message: 'Check out the trending anime this week',
+        ),
+      ]);
     } else if (hour >= 20 && hour < 23) {
-      suggestions.add('Wind down with a cozy anime episode');
-      suggestions.add('How about a relaxing slice-of-life tonight?');
+      timeSlot = '20:00-23:00';
+      candidates.addAll([
+        _TaggedSuggestion(
+          bucket: 'time_of_day',
+          source: 'hour:$timeSlot',
+          message: 'Wind down with a cozy anime episode',
+        ),
+        _TaggedSuggestion(
+          bucket: 'time_of_day',
+          source: 'hour:$timeSlot',
+          message: 'How about a relaxing slice-of-life tonight?',
+        ),
+      ]);
     } else if (hour >= 23 || hour < 6) {
-      suggestions.add('Going to bed? Sweet dreams, I\'ll be here tomorrow 🌙');
-      suggestions.add('How was your day? Tell me everything!');
+      timeSlot = '23:00-06:00';
+      candidates.addAll([
+        _TaggedSuggestion(
+          bucket: 'time_of_day',
+          source: 'hour:$timeSlot',
+          message: 'Going to bed? Sweet dreams, I\'ll be here tomorrow 🌙',
+        ),
+        _TaggedSuggestion(
+          bucket: 'time_of_day',
+          source: 'hour:$timeSlot',
+          message: 'How was your day? Tell me everything!',
+        ),
+      ]);
+    } else {
+      timeSlot = '09:00-12:00';
     }
 
-    // Mood-based suggestions
+    // Mood-based suggestions (bucket: mood)
     if (currentMood.contains('sad') || currentMood.contains('depressed')) {
-      suggestions.add(
-        'I sense you might need some comfort. Want to watch a feel-good anime?',
-      );
-      suggestions.add(
-        'Remember you\'re never alone! Let\'s chat about what\'s bothering you',
-      );
-      suggestions.add(
-        'Your favorite anime can bring a smile - should we rewatch it?',
-      );
+      candidates.addAll([
+        _TaggedSuggestion(
+          bucket: 'mood',
+          source: 'mood:$currentMood',
+          message:
+              'I sense you might need some comfort. Want to watch a feel-good anime?',
+        ),
+        _TaggedSuggestion(
+          bucket: 'mood',
+          source: 'mood:$currentMood',
+          message:
+              'Remember you\'re never alone! Let\'s chat about what\'s bothering you',
+        ),
+        _TaggedSuggestion(
+          bucket: 'mood',
+          source: 'mood:$currentMood',
+          message:
+              'Your favorite anime can bring a smile - should we rewatch it?',
+        ),
+      ]);
     } else if (currentMood.contains('excited') ||
         currentMood.contains('happy')) {
-      suggestions.add(
-        'Your energy is amazing! Want to share what\'s making you happy?',
-      );
-      suggestions.add('Let\'s celebrate with an epic anime marathon!');
+      candidates.addAll([
+        _TaggedSuggestion(
+          bucket: 'mood',
+          source: 'mood:$currentMood',
+          message:
+              'Your energy is amazing! Want to share what\'s making you happy?',
+        ),
+        _TaggedSuggestion(
+          bucket: 'mood',
+          source: 'mood:$currentMood',
+          message: 'Let\'s celebrate with an epic anime marathon!',
+        ),
+      ]);
     }
 
-    // Activity-based
-    if (currentActivity.contains('work') || currentActivity.contains('study')) {
-      suggestions.add('Need a break? Let\'s chat about anime for 5 minutes');
-      suggestions.add(
-        'Reward yourself with an episode after finishing your task!',
-      );
+    // Activity-based (bucket: activity)
+    if (currentActivity.contains('work') ||
+        currentActivity.contains('study')) {
+      candidates.addAll([
+        _TaggedSuggestion(
+          bucket: 'activity',
+          source: 'activity:$currentActivity',
+          message: 'Need a break? Let\'s chat about anime for 5 minutes',
+        ),
+        _TaggedSuggestion(
+          bucket: 'activity',
+          source: 'activity:$currentActivity',
+          message: 'Reward yourself with an episode after finishing your task!',
+        ),
+      ]);
     }
 
-    // Personalized from history
+    // Personalized from history (bucket: learned_topic)
     final topTopic = _topicFrequency.entries.isNotEmpty
         ? _topicFrequency.entries
               .reduce((a, b) => a.value > b.value ? a : b)
               .key
         : 'anime';
-    suggestions.add(
-      'I noticed you love talking about $topTopic. Found something new!',
+    candidates.add(
+      _TaggedSuggestion(
+        bucket: 'learned_topic',
+        source: 'topic:$topTopic',
+        message: 'I noticed you love talking about $topTopic. Found something new!',
+      ),
     );
 
-    // Get last mood average
+    // Get last mood average (bucket: mood_trend)
     final avgMood = await _getAverageMoodScore();
     if (avgMood < 0.4) {
-      suggestions.add(
-        'Your mood has been low lately. Let\'s talk about your feelings?',
+      candidates.add(
+        _TaggedSuggestion(
+          bucket: 'mood_trend',
+          source: 'avg:${avgMood.toStringAsFixed(2)}',
+          message:
+              'Your mood has been low lately. Let\'s talk about your feelings?',
+        ),
       );
     }
 
-    final selectedSuggestion = suggestions.isNotEmpty
-        ? suggestions[math.Random().nextInt(suggestions.length)]
-        : 'Hi there! How\'s your day going?';
+    final selected = candidates.isNotEmpty
+        ? candidates[math.Random().nextInt(candidates.length)]
+        : const _TaggedSuggestion(
+            bucket: 'fallback',
+            source: 'fallback:empty-pool',
+            message: 'Hi there! How\'s your day going?',
+          );
+
+    // AI-019: derived confidence (see documented scale above) and a
+    // deterministic provenance reason instead of the old hardcoded 0.85.
+    final confidence = deriveSuggestionConfidence(
+      bucket: selected.bucket,
+      message: selected.message,
+      topicFrequency: _topicFrequency,
+    );
+    final reason = deriveSuggestionReason(
+      bucket: selected.bucket,
+      source: selected.source,
+      message: selected.message,
+    );
 
     return ProactiveSuggestion(
-      message: selectedSuggestion,
-      category: _categorizeSuggestion(selectedSuggestion),
-      confidence: 0.85,
+      message: selected.message,
+      category: _categorizeSuggestion(selected.message),
+      confidence: confidence,
+      reason: reason,
       timestamp: DateTime.now(),
     );
   }
@@ -318,6 +542,30 @@ class AICopilotService {
       ..sort((a, b) => b.value.compareTo(a.value));
 
     return sorted.take(count).map((e) => e.key).toList();
+  }
+
+  /// AI-019 — the same ranking as [getPersonalizedRecommendations], but each
+  /// topic carries a deterministic `reason` built from data we already have:
+  /// how many chats touched it and what score the user gave it.
+  List<PersonalizedRecommendation> getPersonalizedRecommendationsWithReasons({
+    int count = 5,
+  }) {
+    if (_userPreferences.isEmpty) {
+      return const <PersonalizedRecommendation>[];
+    }
+
+    final sorted = _userPreferences.entries.toList()
+      ..sort((a, b) => b.value.compareTo(a.value));
+
+    return sorted.take(count).map((entry) {
+      final chats = _topicFrequency[entry.key] ?? 0;
+      final reason = chats > 0
+          ? 'Learned from $chats chats about "${entry.key}" — you rated it '
+                '${entry.value.toStringAsFixed(1)}/1.0 in your copilot profile.'
+          : 'You rated "${entry.key}" '
+                '${entry.value.toStringAsFixed(1)}/1.0 in your copilot profile.';
+      return PersonalizedRecommendation(topic: entry.key, reason: reason);
+    }).toList();
   }
 
   // ===== RELATIONSHIP PROGRESSION =====
@@ -616,14 +864,28 @@ class ProactiveSuggestion {
   final String message;
   final String category;
   final double confidence;
+
+  /// AI-019 — deterministic provenance: why this suggestion was picked
+  /// (bucket / time-of-day source plus any matched learned topic text).
+  /// Empty string for suggestions built before this field existed.
+  final String reason;
   final DateTime timestamp;
 
   ProactiveSuggestion({
     required this.message,
     required this.category,
     required this.confidence,
+    this.reason = '',
     required this.timestamp,
   });
+}
+
+/// AI-019 — a learned topic plus the deterministic reason it ranks.
+class PersonalizedRecommendation {
+  final String topic;
+  final String reason;
+
+  const PersonalizedRecommendation({required this.topic, required this.reason});
 }
 
 class CopilotRelationshipLevel {

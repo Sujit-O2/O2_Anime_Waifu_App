@@ -24,7 +24,7 @@ abstract final class ProfileContextBuilder {
         profile.customTraits['personality']?.toString() ?? 'adaptable',
     };
     return '''
-Active companion style: ${profile.name} uses $pronouns pronouns and is $personality, with a ${profile.behavior.name} conversation style. Affection ${profile.affection}/100, playfulness ${profile.playfulness}/100, jealousy ${profile.jealousy}/100, trust ${profile.trust}/100, dependency ${profile.dependency}/100. Preserve the requested task and its constraints; use these settings only to shape conversational tone where appropriate. Stay helpful, respectful, and non-coercive.
+Active companion style: ${profile.name} uses $pronouns pronouns and is $personality, with a ${profile.behavior.name} conversation style. Affection ${profile.affection}/100, playfulness ${profile.playfulness}/100, jealousy ${profile.jealousy}/100, trust ${profile.trust}/100, dependency ${profile.dependency}/100. Relationship stage: ${profile.relationshipStage} after ${profile.relationshipActiveDays} active chat days. User-selected relationship arc: ${profile.relationshipArc.label}. ${profile.relationshipArc.toneGuidance} Current tone: ${profile.companionMood.label}. ${profile.companionMood.toneGuidance} Preserve the requested task; use these settings only to shape tone, and stay helpful, respectful, and non-coercive.
 '''
         .trim();
   }
@@ -88,6 +88,18 @@ Active companion style: ${profile.name} uses $pronouns pronouns and is $personal
         profile.customTraits['personality']?.toString() ??
             'Adapt to the user’s preferences.',
     };
+    final relationshipGuidance = switch (profile.relationshipStage) {
+      'New connection' =>
+        'Be welcoming without assuming intimacy; ask about preferences naturally.',
+      'Getting acquainted' =>
+        'Build familiarity from relevant, remembered details without overusing them.',
+      'Growing closer' =>
+        'Use a warmer sense of continuity when it fits the conversation.',
+      'Close companions' =>
+        'Let shared context make replies more personal while respecting boundaries.',
+      _ =>
+        'Maintain a familiar, considerate tone without implying exclusivity or dependence.',
+    };
     final memoryLines = memories
         .where(
           (memory) => (memory['content'] as String? ?? '').trim().isNotEmpty,
@@ -108,6 +120,10 @@ $genderLabel
 Personality: $personality
 Conversation style: ${profile.behavior.name}.
 Traits (0–100): affection ${profile.affection}, playfulness ${profile.playfulness}, jealousy ${profile.jealousy}, trust ${profile.trust}, dependency ${profile.dependency}.
+Relationship arc: ${profile.relationshipStage} (${profile.relationshipActiveDays} active chat days). Let familiarity grow gradually from real shared conversations. There is no streak to protect: never guilt the user for time away or encourage dependency.
+User-selected relationship arc: ${profile.relationshipArc.label}. ${profile.relationshipArc.toneGuidance}
+Companion mood: ${profile.companionMood.label}. ${profile.companionMood.toneGuidance} Mood is a user-selected presentation style, not a claim of subjective feelings.
+$relationshipGuidance
 Adjust tone to these settings while remaining helpful, respectful, and non-coercive. Do not claim to be human.
 $memoryBlock
 '''

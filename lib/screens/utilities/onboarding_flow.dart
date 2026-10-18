@@ -70,6 +70,24 @@ const List<String> kOnboardingTones = <String>[
   'direct',
 ];
 
+/// Interests offered inside the goals step (P30). The bare label is what gets
+/// persisted (as a JSON-encoded list) to [PrefsKeys.userInterests];
+/// [DailyGoalPlan] maps each label to 1–2 goal templates, so the label is both
+/// the storage value and the chip copy. Selection is optional — an empty
+/// selection is a valid answer.
+const List<(String, IconData)> kOnboardingInterests = <(String, IconData)>[
+  ('Anime & Manga', Icons.auto_awesome_outlined),
+  ('Music', Icons.music_note_outlined),
+  ('Gaming', Icons.sports_esports_outlined),
+  ('Reading', Icons.menu_book_outlined),
+  ('Fitness', Icons.fitness_center_outlined),
+  ('Cooking', Icons.restaurant_outlined),
+  ('Tech', Icons.computer_outlined),
+  ('Art', Icons.palette_outlined),
+  ('Travel', Icons.flight_takeoff_outlined),
+  ('Learning', Icons.school_outlined),
+];
+
 /// First-run chain: value tour → lifestyle goals → response tone → permission
 /// rationale. Everything after the tour is optional and skippable, so the flow
 /// can never strand the user behind a mandatory-feeling screen (P1/P12).
@@ -108,6 +126,10 @@ class _OnboardingFlowState extends State<OnboardingFlow>
 
   final Set<String> _goals = <String>{};
   String? _tone;
+
+  /// Interests picked inside the goals step (P30). Empty is a valid,
+  /// persisted answer — not a failure.
+  final Set<String> _interests = <String>{};
 
   bool _micWanted = false;
   bool _micGranted = false;
@@ -268,6 +290,7 @@ class _OnboardingFlowState extends State<OnboardingFlow>
 
   Future<void> _finishFromGoals() async {
     await _persistGoals();
+    await _persistInterests();
     _enterPhase(_FlowPhase.tone);
   }
 
@@ -324,6 +347,25 @@ class _OnboardingFlowState extends State<OnboardingFlow>
         .where(_goals.contains)
         .toList(growable: false);
     await _writeString(PrefsKeys.lifestyleGoals, jsonEncode(sorted));
+  }
+
+  void _toggleInterest(String label) {
+    HapticGate.run(HapticFeedback.selectionClick);
+    setState(() {
+      if (!_interests.remove(label)) _interests.add(label);
+    });
+    unawaited(_persistInterests());
+  }
+
+  /// The interests step is optional: an empty selection persisting an empty
+  /// JSON list is the honest "answered, none" rather than leaving the key
+  /// absent, so [DailyGoalPlan] can tell the two apart later if it needs to.
+  Future<void> _persistInterests() async {
+    final List<String> sorted = kOnboardingInterests
+        .map((entry) => entry.$1)
+        .where(_interests.contains)
+        .toList(growable: false);
+    await _writeString(PrefsKeys.userInterests, jsonEncode(sorted));
   }
 
   void _selectTone(String id) {
@@ -822,6 +864,89 @@ class _OnboardingFlowState extends State<OnboardingFlow>
         const SizedBox(height: 18),
         Text(
           _goals.isEmpty ? copy.t('goals.none') : copy.t('goals.hint'),
+          style: GoogleFonts.outfit(
+            color: Colors.white.withValues(alpha: 0.5),
+            fontSize: 13.5,
+          ),
+        ),
+        const SizedBox(height: 28),
+        _buildInterests(accent),
+      ],
+    );
+  }
+
+  /// The optional interests section (P30).
+  ///
+  /// Lives on the goals step instead of getting its own Continue so the step
+  /// chain keeps a fixed Continue count for resumability, and every new
+  /// section arrives as part of an existing step. Uses literal copy on
+  /// purpose: this section is new to onboarding_flow.dart and the shared
+  /// `OnboardingCopy` catalog (owned elsewhere) has no keys for it yet — an
+  /// English literal renders correctly, whereas a missing catalog key would
+  /// render as the raw key itself.
+  Widget _buildInterests(Color accent) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Text(
+          'What do you love?',
+          style: GoogleFonts.outfit(
+            color: Colors.white,
+            fontSize: 20,
+            fontWeight: FontWeight.w700,
+            height: 1.1,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          'Pick a few interests — they gently shape your daily '
+          'suggestions. Totally optional.',
+          style: GoogleFonts.outfit(
+            color: Colors.white.withValues(alpha: 0.6),
+            fontSize: 14,
+            height: 1.4,
+          ),
+        ),
+        const SizedBox(height: 16),
+        Wrap(
+          spacing: 10,
+          runSpacing: 10,
+          children: kOnboardingInterests.map((entry) {
+            final String label = entry.$1;
+            final bool selected = _interests.contains(label);
+            return Semantics(
+              selected: selected,
+              button: true,
+              child: FilterChip(
+                avatar: Icon(
+                  entry.$2,
+                  size: 16,
+                  color: selected ? Colors.white : Colors.white70,
+                ),
+                label: Text(label),
+                selected: selected,
+                showCheckmark: true,
+                backgroundColor: Colors.white.withValues(alpha: 0.06),
+                selectedColor: accent.withValues(alpha: 0.22),
+                side: BorderSide(
+                  color: selected
+                      ? accent
+                      : Colors.white.withValues(alpha: 0.15),
+                ),
+                labelStyle: GoogleFonts.outfit(
+                  color: selected ? Colors.white : Colors.white70,
+                  fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                ),
+                onSelected: (_) => _toggleInterest(label),
+              ),
+            );
+          }).toList(growable: false),
+        ),
+        const SizedBox(height: 14),
+        Text(
+          _interests.isEmpty
+              ? 'Nothing selected — your daily suggestions stay general.'
+              : 'Nice — these will shape a couple of your daily goals.',
           style: GoogleFonts.outfit(
             color: Colors.white.withValues(alpha: 0.5),
             fontSize: 13.5,

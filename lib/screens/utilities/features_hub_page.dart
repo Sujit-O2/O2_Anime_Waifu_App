@@ -120,8 +120,8 @@ import 'package:anime_waifu/screens/utilities/smart_scanner_page.dart';
 import 'package:anime_waifu/screens/utilities/star_map_page.dart';
 import 'package:anime_waifu/screens/utilities/tarot_reading_page.dart';
 import 'package:anime_waifu/screens/utilities/task_executor_page.dart';
+import 'package:anime_waifu/screens/utilities/linux_shell_page.dart';
 import 'package:anime_waifu/screens/utilities/thought_capture_page.dart';
-import 'package:anime_waifu/screens/utilities/time_machine_page.dart';
 import 'package:anime_waifu/screens/utilities/voice_emotion_detector_page.dart';
 import 'package:anime_waifu/screens/utilities/waifu_dev_mode_page.dart';
 // ── Settings ──
@@ -1027,6 +1027,11 @@ class _FeaturesHubPageState extends State<FeaturesHubPage>
           builder: (_) => const TaskExecutorPage(),
         ),
         _HubItem(
+          label: 'Linux Shell',
+          icon: Icons.code_rounded,
+          builder: (_) => const LinuxShellPage(),
+        ),
+        _HubItem(
           label: 'Workflows',
           icon: Icons.account_tree_rounded,
           builder: (_) => const WorkflowEnginePage(),
@@ -1095,11 +1100,6 @@ class _FeaturesHubPageState extends State<FeaturesHubPage>
           label: 'Knowledge Graph',
           icon: Icons.hub_rounded,
           builder: (_) => const KnowledgeGraphPage(),
-        ),
-        _HubItem(
-          label: 'Time Machine',
-          icon: Icons.history_rounded,
-          builder: (_) => const TimeMachinePage(),
         ),
         _HubItem(
           label: 'Memory Vault',
@@ -1446,34 +1446,38 @@ class _FeaturesHubPageState extends State<FeaturesHubPage>
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: Stack(
         children: [
-          // Sakura background
-          AnimatedBuilder(
-            animation: _sakuraCtrl,
-            builder: (_, _) => CustomPaint(
-              painter: _SakuraPainter(_sakuraCtrl.value * 2 * pi, _petals),
-              child: const SizedBox.expand(),
+          // Sakura background — decorative petals, skipped by screen readers
+          ExcludeSemantics(
+            child: AnimatedBuilder(
+              animation: _sakuraCtrl,
+              builder: (_, _) => CustomPaint(
+                painter: _SakuraPainter(_sakuraCtrl.value * 2 * pi, _petals),
+                child: const SizedBox.expand(),
+              ),
             ),
           ),
 
-          // Top gradient fade
+          // Top gradient fade — decorative
           Positioned(
             top: 0,
             left: 0,
             right: 0,
             height: 140,
-            child: Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    Theme.of(
-                      context,
-                    ).colorScheme.secondary.withValues(alpha: 0.3),
-                    Theme.of(
-                      context,
-                    ).scaffoldBackgroundColor.withValues(alpha: 0),
-                  ],
+            child: ExcludeSemantics(
+              child: Container(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Theme.of(
+                        context,
+                      ).colorScheme.secondary.withValues(alpha: 0.3),
+                      Theme.of(
+                        context,
+                      ).scaffoldBackgroundColor.withValues(alpha: 0),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -1516,6 +1520,7 @@ class _FeaturesHubPageState extends State<FeaturesHubPage>
                               ).colorScheme.onSurface.withValues(alpha: 0.7),
                               size: 20,
                             ),
+                            tooltip: 'Back',
                             onPressed: () {
                               if (widget.onBack != null) {
                                 widget.onBack!();
@@ -1580,23 +1585,30 @@ class _FeaturesHubPageState extends State<FeaturesHubPage>
                                 ),
                               ],
                             ),
-                            child: Row(
-                              children: [
-                                const Icon(
-                                  Icons.diamond_rounded,
-                                  color: Colors.white,
-                                  size: 16,
-                                ),
-                                const SizedBox(width: 6),
-                                Text(
-                                  '$visibleItems',
-                                  style: GoogleFonts.outfit(
+                            child: Semantics(
+                              // A11Y: the bare number badge reads as a
+                              // sentence with context.
+                              excludeSemantics: true,
+                              label:
+                                  '$visibleItems of $totalItems features shown',
+                              child: Row(
+                                children: [
+                                  const Icon(
+                                    Icons.diamond_rounded,
                                     color: Colors.white,
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w800,
+                                    size: 16,
                                   ),
-                                ),
-                              ],
+                                  const SizedBox(width: 6),
+                                  Text(
+                                    '$visibleItems',
+                                    style: GoogleFonts.outfit(
+                                      color: Colors.white,
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
                         ],
@@ -1640,23 +1652,25 @@ class _FeaturesHubPageState extends State<FeaturesHubPage>
                         ),
                         child: Row(
                           children: [
-                            Container(
-                              padding: const EdgeInsets.all(12),
-                              decoration: BoxDecoration(
-                                gradient: LinearGradient(
-                                  colors: [
-                                    Theme.of(context).colorScheme.primary
-                                        .withValues(alpha: 0.2),
-                                    Theme.of(context).colorScheme.primary
-                                        .withValues(alpha: 0.08),
-                                  ],
+                            ExcludeSemantics(
+                              child: Container(
+                                padding: const EdgeInsets.all(12),
+                                decoration: BoxDecoration(
+                                  gradient: LinearGradient(
+                                    colors: [
+                                      Theme.of(context).colorScheme.primary
+                                          .withValues(alpha: 0.2),
+                                      Theme.of(context).colorScheme.primary
+                                          .withValues(alpha: 0.08),
+                                    ],
+                                  ),
+                                  borderRadius: BorderRadius.circular(20),
                                 ),
-                                borderRadius: BorderRadius.circular(20),
-                              ),
-                              child: Icon(
-                                Icons.search_rounded,
-                                color: Theme.of(context).colorScheme.primary,
-                                size: 22,
+                                child: Icon(
+                                  Icons.search_rounded,
+                                  color: Theme.of(context).colorScheme.primary,
+                                  size: 22,
+                                ),
                               ),
                             ),
                             Expanded(
@@ -1701,6 +1715,7 @@ class _FeaturesHubPageState extends State<FeaturesHubPage>
                                       .withValues(alpha: 0.6),
                                   size: 20,
                                 ),
+                                tooltip: 'Clear search',
                                 onPressed: () {
                                   _searchCtrl.clear();
                                   _query = '';
@@ -1709,13 +1724,15 @@ class _FeaturesHubPageState extends State<FeaturesHubPage>
                                 },
                               )
                             else
-                              Padding(
-                                padding: const EdgeInsets.only(right: 12),
-                                child: Icon(
-                                  Icons.tune_rounded,
-                                  color: Theme.of(context).colorScheme.onSurface
-                                      .withValues(alpha: 0.25),
-                                  size: 20,
+                              ExcludeSemantics(
+                                child: Padding(
+                                  padding: const EdgeInsets.only(right: 12),
+                                  child: Icon(
+                                    Icons.tune_rounded,
+                                    color: Theme.of(context).colorScheme.onSurface
+                                        .withValues(alpha: 0.25),
+                                    size: 20,
+                                  ),
                                 ),
                               ),
                           ],
@@ -1747,11 +1764,18 @@ class _FeaturesHubPageState extends State<FeaturesHubPage>
                       }
                       if (index == 1) return const SizedBox(height: 8);
                       if (visibleCategories.isEmpty) {
-                        return const EmptyState(
-                          icon: Icons.search_off_rounded,
-                          title: 'No matching features',
-                          subtitle:
-                              'Try a broader search and the matching feature groups will appear here.',
+                        return Semantics(
+                          // A11Y-002: searching is async-feeling — announce
+                          // that nothing matched instead of silence.
+                          liveRegion: true,
+                          label: 'No matching features found',
+                          excludeSemantics: true,
+                          child: const EmptyState(
+                            icon: Icons.search_off_rounded,
+                            title: 'No matching features',
+                            subtitle:
+                                'Try a broader search and the matching feature groups will appear here.',
+                          ),
                         );
                       }
                       return _buildCategoryCard(
@@ -1785,10 +1809,12 @@ class _FeaturesHubPageState extends State<FeaturesHubPage>
           children: [
             Row(
               children: [
-                Icon(
-                  Icons.diamond_rounded,
-                  color: theme.colorScheme.primary,
-                  size: 20,
+                ExcludeSemantics(
+                  child: Icon(
+                    Icons.diamond_rounded,
+                    color: theme.colorScheme.primary,
+                    size: 20,
+                  ),
                 ),
                 const SizedBox(width: 8),
                 Text(
@@ -1866,135 +1892,144 @@ class _FeaturesHubPageState extends State<FeaturesHubPage>
         mainAxisSize: MainAxisSize.min,
         children: [
           // Premium Header
-          Material(
-            color: Colors.transparent,
-            borderRadius: BorderRadius.circular(24),
-            child: InkWell(
+          Semantics(
+            // A11Y: the whole card header is one expand/collapse button; count
+            // and state travel with it instead of as stray nodes.
+            button: true,
+            expanded: isOpen,
+            excludeSemantics: true,
+            label: '${cat.title}: ${cat.description}',
+            value: '${cat.items.length} features',
+            child: Material(
+              color: Colors.transparent,
               borderRadius: BorderRadius.circular(24),
-              onTap: () {
-                HapticGate.run(HapticFeedback.lightImpact);
-                _toggle(idx);
-              },
-              splashColor: cat.color.withValues(alpha: 0.1),
-              highlightColor: cat.color.withValues(alpha: 0.05),
-              child: Padding(
-                padding: const EdgeInsets.all(14),
-                child: Row(
-                  children: [
-                    // Premium emoji container — compacted
-                    Container(
-                      width: 48,
-                      height: 48,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        gradient: LinearGradient(
-                          colors: [
-                            cat.color.withValues(alpha: isOpen ? 0.25 : 0.15),
-                            cat.color.withValues(alpha: isOpen ? 0.15 : 0.08),
-                          ],
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                        ),
-                        border: Border.all(
-                          color: cat.color.withValues(
-                            alpha: isOpen ? 0.5 : 0.3,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(24),
+                onTap: () {
+                  HapticGate.run(HapticFeedback.lightImpact);
+                  _toggle(idx);
+                },
+                splashColor: cat.color.withValues(alpha: 0.1),
+                highlightColor: cat.color.withValues(alpha: 0.05),
+                child: Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Row(
+                    children: [
+                      // Premium emoji container — compacted
+                      Container(
+                        width: 48,
+                        height: 48,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          gradient: LinearGradient(
+                            colors: [
+                              cat.color.withValues(alpha: isOpen ? 0.25 : 0.15),
+                              cat.color.withValues(alpha: isOpen ? 0.15 : 0.08),
+                            ],
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
                           ),
-                          width: 2,
+                          border: Border.all(
+                            color: cat.color.withValues(
+                              alpha: isOpen ? 0.5 : 0.3,
+                            ),
+                            width: 2,
+                          ),
+                          boxShadow: isOpen
+                              ? [
+                                  BoxShadow(
+                                    color: cat.color.withValues(alpha: 0.3),
+                                    blurRadius: 16,
+                                    offset: const Offset(0, 6),
+                                  ),
+                                ]
+                              : null,
                         ),
-                        boxShadow: isOpen
-                            ? [
-                                BoxShadow(
-                                  color: cat.color.withValues(alpha: 0.3),
-                                  blurRadius: 16,
-                                  offset: const Offset(0, 6),
-                                ),
-                              ]
-                            : null,
+                        child: Center(
+                          child: Text(
+                            cat.emoji,
+                            style: const TextStyle(fontSize: 20),
+                          ),
+                        ),
                       ),
-                      child: Center(
+
+                      const SizedBox(width: 12),
+
+                      // Content section
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              cat.title,
+                              style: GoogleFonts.outfit(
+                                color: isOpen
+                                    ? cat.color
+                                    : theme.colorScheme.onSurface,
+                                fontWeight: FontWeight.w800,
+                                fontSize: 16,
+                                letterSpacing: 0.5,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              cat.description,
+                              style: GoogleFonts.outfit(
+                                color: tokens.textSoft,
+                                fontSize: 13,
+                                height: 1.3,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      const SizedBox(width: 12),
+
+                      // Count badge with premium design
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(14),
+                          gradient: LinearGradient(
+                            colors: [
+                              cat.color.withValues(alpha: 0.2),
+                              cat.color.withValues(alpha: 0.1),
+                            ],
+                          ),
+                          border: Border.all(
+                            color: cat.color.withValues(alpha: 0.3),
+                            width: 1,
+                          ),
+                        ),
                         child: Text(
-                          cat.emoji,
-                          style: const TextStyle(fontSize: 20),
-                        ),
-                      ),
-                    ),
-
-                    const SizedBox(width: 12),
-
-                    // Content section
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            cat.title,
-                            style: GoogleFonts.outfit(
-                              color: isOpen
-                                  ? cat.color
-                                  : theme.colorScheme.onSurface,
-                              fontWeight: FontWeight.w800,
-                              fontSize: 16,
-                              letterSpacing: 0.5,
-                            ),
+                          '${cat.items.length}',
+                          style: GoogleFonts.outfit(
+                            color: cat.color,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 13,
                           ),
-                          const SizedBox(height: 4),
-                          Text(
-                            cat.description,
-                            style: GoogleFonts.outfit(
-                              color: tokens.textSoft,
-                              fontSize: 13,
-                              height: 1.3,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-
-                    const SizedBox(width: 12),
-
-                    // Count badge with premium design
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 6,
-                      ),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(14),
-                        gradient: LinearGradient(
-                          colors: [
-                            cat.color.withValues(alpha: 0.2),
-                            cat.color.withValues(alpha: 0.1),
-                          ],
-                        ),
-                        border: Border.all(
-                          color: cat.color.withValues(alpha: 0.3),
-                          width: 1,
                         ),
                       ),
-                      child: Text(
-                        '${cat.items.length}',
-                        style: GoogleFonts.outfit(
-                          color: cat.color,
-                          fontWeight: FontWeight.w700,
-                          fontSize: 13,
+
+                      const SizedBox(width: 12),
+
+                      // Animated chevron
+                      AnimatedRotation(
+                        turns: isOpen ? 0.5 : 0,
+                        duration: const Duration(milliseconds: 350),
+                        curve: Curves.easeOutCubic,
+                        child: Icon(
+                          Icons.keyboard_arrow_down_rounded,
+                          color: isOpen ? cat.color : tokens.textMuted,
+                          size: 24,
                         ),
                       ),
-                    ),
-
-                    const SizedBox(width: 12),
-
-                    // Animated chevron
-                    AnimatedRotation(
-                      turns: isOpen ? 0.5 : 0,
-                      duration: const Duration(milliseconds: 350),
-                      curve: Curves.easeOutCubic,
-                      child: Icon(
-                        Icons.keyboard_arrow_down_rounded,
-                        color: isOpen ? cat.color : tokens.textMuted,
-                        size: 24,
-                      ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -2063,6 +2098,9 @@ class _FeaturesHubPageState extends State<FeaturesHubPage>
     return Semantics(
       button: true,
       label: item.label,
+      hint: 'Tap to open',
+      // A11Y: announce the label exactly once — the child Text duplicates it.
+      excludeSemantics: true,
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
         onTap: () {
