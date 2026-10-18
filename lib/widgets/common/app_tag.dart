@@ -20,9 +20,13 @@ class AppTag extends StatelessWidget {
         color: cs.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(8),
       ),
-      child: Text(label,
-          style: GoogleFonts.outfit(
-              fontSize: 11, color: cs.onSurface.withValues(alpha: 180 / 255.0))),
+      child: Text(
+        label,
+        style: GoogleFonts.outfit(
+          fontSize: 11,
+          color: cs.onSurface.withValues(alpha: 180 / 255.0),
+        ),
+      ),
     );
   }
 }

@@ -1,4 +1,3 @@
-import 'package:anime_waifu/services/games_gamification/achievement_system_manager.dart';
 import 'package:anime_waifu/services/games_gamification/battle_and_raid_system.dart';
 import 'package:anime_waifu/services/games_gamification/guild_management_system.dart';
 import 'package:anime_waifu/services/games_gamification/seasonal_events_manager.dart';
@@ -10,15 +9,13 @@ import 'orchestrator_service_status.dart';
 /// (Tiers 5, 6 and 6B of the mega facade).
 ///
 /// Owns [BattleAndRaidSystem], [SeasonalEventsManager],
-/// [TournamentManagementSystem], [GuildManagementSystem] and
-/// [AchievementSystemManager], plus the `gaming` slice of
-/// `generateMegaDashboard`.
+/// [TournamentManagementSystem] and [GuildManagementSystem], plus the `gaming`
+/// slice of `generateMegaDashboard`.
 class GamingOrchestrator {
   late BattleAndRaidSystem _battleSystem;
   late SeasonalEventsManager _eventsManager;
   late TournamentManagementSystem _tournamentManager;
   late GuildManagementSystem _guildSystem;
-  late AchievementSystemManager _achievementSystem;
 
   final Map<String, ServiceStatus> _status = {};
 
@@ -28,28 +25,24 @@ class GamingOrchestrator {
   SeasonalEventsManager get eventsManager => _eventsManager;
   TournamentManagementSystem get tournamentManager => _tournamentManager;
   GuildManagementSystem get guildSystem => _guildSystem;
-  AchievementSystemManager get achievementSystem => _achievementSystem;
 
   Future<void> initializeAll() async {
     _battleSystem = BattleAndRaidSystem();
     _eventsManager = SeasonalEventsManager();
     _tournamentManager = TournamentManagementSystem();
     _guildSystem = GuildManagementSystem();
-    _achievementSystem = AchievementSystemManager();
 
     await Future.wait([
       _battleSystem.initialize(),
       _eventsManager.initialize(),
       _tournamentManager.initialize(),
       _guildSystem.initialize(),
-      _achievementSystem.initialize(),
     ]);
 
     _track('Battle & Raid', 'Gaming', 'PvE, Raids & Coop Challenges');
     _track('Seasonal Events', 'Gaming', 'Events, Battle Pass & Gacha');
     _track('Tournament System', 'Gaming', 'Brackets, Prizes & Rankings');
     _track('Guild System', 'Gaming', 'Clans, Wars & Treasury');
-    _track('Achievement System', 'Gaming', 'Tiers, Quest Lines & Social');
   }
 
   /// `gaming` slice of `generateMegaDashboard`.

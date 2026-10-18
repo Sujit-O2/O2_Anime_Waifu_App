@@ -470,4 +470,48 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get adminToolSystemLogsSubtitle => 'リアルタイムログと診断ストリーム';
+
+  @override
+  String get no_connection => '接続なし';
+
+  @override
+  String get recording_started => '録音開始';
+
+  @override
+  String get recording_stopped => '録音停止';
+
+  @override
+  String get sending => '送信中...';
+
+  @override
+  String get sent => '送信済み';
+
+  @override
+  String get failed_to_send => '送信に失敗しました';
+
+  @override
+  String get delete => '削除';
+
+  @override
+  String get close => '閉じる';
+
+  @override
+  String get error_generic => 'Something went wrong. Please try again.';
+
+  @override
+  String itemCount(num count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.compact(
+      locale: localeName,
+    );
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString items',
+      one: 'One item',
+      zero: 'No items',
+    );
+    return '$_temp0';
+  }
 }

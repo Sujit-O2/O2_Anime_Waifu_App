@@ -7,7 +7,6 @@ import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/screens/chat/chat_home_page.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
 
-
 class CommandsPage extends StatefulWidget {
   const CommandsPage({super.key});
 
@@ -84,9 +83,10 @@ class _CommandsPageState extends State<CommandsPage> {
             return null;
           }
           return category.copyWith(
-              commands: filteredCommands.isEmpty
-                  ? category.commands
-                  : filteredCommands);
+            commands: filteredCommands.isEmpty
+                ? category.commands
+                : filteredCommands,
+          );
         })
         .whereType<_CmdCategory>()
         .toList();
@@ -107,14 +107,18 @@ class _CommandsPageState extends State<CommandsPage> {
   Widget build(BuildContext context) {
     final filtered = _filteredCategories;
     final totalCommands = _categories.fold<int>(
-        0, (sum, category) => sum + category.commands.length);
+      0,
+      (sum, category) => sum + category.commands.length,
+    );
     final visibleCommands = filtered.fold<int>(
-        0, (sum, category) => sum + category.commands.length);
+      0,
+      (sum, category) => sum + category.commands.length,
+    );
     final mood = visibleCommands >= 20
         ? 'achievement'
         : visibleCommands >= 8
-            ? 'motivated'
-            : 'neutral';
+        ? 'motivated'
+        : 'neutral';
 
     return PopScope(
       canPop: false,
@@ -158,7 +162,6 @@ class _CommandsPageState extends State<CommandsPage> {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: <Widget>[
                                     Text(
-                                      // TODO(i18n): extract string
                                       'Command Reference',
                                       style: GoogleFonts.outfit(
                                         color: Colors.white,
@@ -167,10 +170,11 @@ class _CommandsPageState extends State<CommandsPage> {
                                       ),
                                     ),
                                     Text(
-                                      // TODO(i18n): extract string
                                       'Search everything your assistant can trigger.',
                                       style: GoogleFonts.outfit(
-                                        color: Colors.white.withValues(alpha: 0.54),
+                                        color: Colors.white.withValues(
+                                          alpha: 0.54,
+                                        ),
                                         fontSize: 12,
                                       ),
                                     ),
@@ -192,8 +196,8 @@ class _CommandsPageState extends State<CommandsPage> {
                                   color: V2Theme.primaryColor,
                                 ),
                               ),
-                          const SizedBox(width: 8),
-                          Expanded(
+                              const SizedBox(width: 8),
+                              Expanded(
                                 child: StatCard(
                                   title: 'Total Commands',
                                   value: '$totalCommands',
@@ -213,8 +217,8 @@ class _CommandsPageState extends State<CommandsPage> {
                                   color: Colors.orangeAccent,
                                 ),
                               ),
-                          const SizedBox(width: 8),
-                          Expanded(
+                              const SizedBox(width: 8),
+                              Expanded(
                                 child: StatCard(
                                   title: 'Expanded',
                                   value: '${_expanded.length}',
@@ -260,7 +264,9 @@ class _CommandsPageState extends State<CommandsPage> {
                             child: GlassCard(
                               margin: EdgeInsets.zero,
                               glow: isExpanded,
-                              child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.center,
+                                mainAxisAlignment: MainAxisAlignment.center,
                                 children: <Widget>[
                                   InkWell(
                                     borderRadius: BorderRadius.circular(20),
@@ -276,8 +282,9 @@ class _CommandsPageState extends State<CommandsPage> {
                                             width: 42,
                                             height: 42,
                                             decoration: BoxDecoration(
-                                              color: category.color
-                                                  .withValues(alpha: 0.18),
+                                              color: category.color.withValues(
+                                                alpha: 0.18,
+                                              ),
                                               borderRadius:
                                                   BorderRadius.circular(14),
                                             ),
@@ -304,7 +311,10 @@ class _CommandsPageState extends State<CommandsPage> {
                                                 Text(
                                                   '${category.commands.length} examples',
                                                   style: GoogleFonts.outfit(
-                                                    color: Colors.white.withValues(alpha: 0.54),
+                                                    color: Colors.white
+                                                        .withValues(
+                                                          alpha: 0.54,
+                                                        ),
                                                     fontSize: 12,
                                                   ),
                                                 ),
@@ -336,8 +346,9 @@ class _CommandsPageState extends State<CommandsPage> {
                                             child: Column(
                                               children: category.commands
                                                   .map(
-                                                    (command) =>
-                                                        GestureDetector(
+                                                    (
+                                                      command,
+                                                    ) => GestureDetector(
                                                       behavior: HitTestBehavior
                                                           .translucent,
                                                       onTap: () => _copyCommand(
@@ -345,32 +356,30 @@ class _CommandsPageState extends State<CommandsPage> {
                                                       ),
                                                       child: Padding(
                                                         padding:
-                                                            const EdgeInsets
-                                                                .only(
-                                                          bottom: 10,
-                                                        ),
+                                                            const EdgeInsets.only(
+                                                              bottom: 10,
+                                                            ),
                                                         child: InkWell(
                                                           borderRadius:
-                                                              BorderRadius
-                                                                  .circular(16),
+                                                              BorderRadius.circular(
+                                                                16,
+                                                              ),
                                                           child: Ink(
                                                             padding:
-                                                                const EdgeInsets
-                                                                    .all(14),
-                                                            decoration:
-                                                                BoxDecoration(
+                                                                const EdgeInsets.all(
+                                                                  14,
+                                                                ),
+                                                            decoration: BoxDecoration(
                                                               color: Colors
                                                                   .white
                                                                   .withValues(
-                                                                alpha: 0.04,
-                                                              ),
+                                                                    alpha: 0.04,
+                                                                  ),
                                                               borderRadius:
-                                                                  BorderRadius
-                                                                      .circular(
-                                                                16,
-                                                              ),
-                                                              border:
-                                                                  Border.all(
+                                                                  BorderRadius.circular(
+                                                                    16,
+                                                                  ),
+                                                              border: Border.all(
                                                                 color: Colors
                                                                     .white10,
                                                               ),
@@ -382,9 +391,7 @@ class _CommandsPageState extends State<CommandsPage> {
                                                               children: <Widget>[
                                                                 Text(
                                                                   command.label,
-                                                                  style:
-                                                                      GoogleFonts
-                                                                          .outfit(
+                                                                  style: GoogleFonts.outfit(
                                                                     color: Colors
                                                                         .white,
                                                                     fontWeight:
@@ -393,26 +400,23 @@ class _CommandsPageState extends State<CommandsPage> {
                                                                   ),
                                                                 ),
                                                                 const SizedBox(
-                                                                    height: 6),
+                                                                  height: 6,
+                                                                ),
                                                                 Text(
                                                                   command
                                                                       .example,
-                                                                  style:
-                                                                      GoogleFonts
-                                                                          .outfit(
+                                                                  style: GoogleFonts.outfit(
                                                                     color: Colors
                                                                         .white70,
                                                                     height: 1.4,
                                                                   ),
                                                                 ),
                                                                 const SizedBox(
-                                                                    height: 10),
+                                                                  height: 10,
+                                                                ),
                                                                 Text(
-                                                                  // TODO(i18n): extract string
                                                                   'Tap to copy',
-                                                                  style:
-                                                                      GoogleFonts
-                                                                          .outfit(
+                                                                  style: GoogleFonts.outfit(
                                                                     color: category
                                                                         .color,
                                                                     fontSize:
@@ -481,10 +485,7 @@ class _CmdCategory {
 }
 
 class _CmdItem {
-  const _CmdItem({
-    required this.label,
-    required this.example,
-  });
+  const _CmdItem({required this.label, required this.example});
 
   final String label;
   final String example;
@@ -526,7 +527,9 @@ const List<_CmdCategory> _categories = <_CmdCategory>[
       _CmdItem(label: 'Set timer', example: 'Set timer for 5 minutes'),
       _CmdItem(label: 'Reminder', example: 'Remind me to drink water'),
       _CmdItem(
-          label: 'Calendar event', example: 'Add meeting on Friday at 3 PM'),
+        label: 'Calendar event',
+        example: 'Add meeting on Friday at 3 PM',
+      ),
     ],
   ),
   _CmdCategory(
@@ -560,7 +563,9 @@ const List<_CmdCategory> _categories = <_CmdCategory>[
     commands: <_CmdItem>[
       _CmdItem(label: 'Save a fact', example: 'Remember my dog name is Bruno'),
       _CmdItem(
-          label: 'Recall memory', example: 'What do you remember about me'),
+        label: 'Recall memory',
+        example: 'What do you remember about me',
+      ),
       _CmdItem(label: 'Forget something', example: 'Forget that memory'),
       _CmdItem(label: 'Pin a message', example: 'Pin this reply'),
     ],

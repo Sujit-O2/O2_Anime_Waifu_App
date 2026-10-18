@@ -19,4 +19,3 @@ export 'persistent_timer_state.dart';
 export 'smooth_animations.dart';
 export 'stt.dart';
 export 'tts.dart';
-

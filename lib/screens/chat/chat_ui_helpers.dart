@@ -142,7 +142,9 @@ class ChatUiHelpers {
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(10),
                 color: theme.colorScheme.onSurface.withValues(alpha: 0.08),
-                border: Border.all(color: theme.colorScheme.onSurface.withValues(alpha: 0.24)),
+                border: Border.all(
+                  color: theme.colorScheme.onSurface.withValues(alpha: 0.24),
+                ),
               ),
               child: Text(
                 'Cancel',
@@ -226,9 +228,12 @@ class ChatUiHelpers {
     required VoidCallback onPressed,
   }) {
     final theme = Theme.of(context);
+    final navPadding = MediaQuery.paddingOf(context).bottom;
     return Positioned(
       right: 16,
-      bottom: MediaQuery.viewInsetsOf(context).bottom > 0 ? 80 : 120,
+      bottom: MediaQuery.viewInsetsOf(context).bottom > 0
+          ? 80
+          : (120 + navPadding),
       child: AnimatedSlide(
         offset: visible ? Offset.zero : const Offset(0, 2),
         duration: const Duration(milliseconds: 200),
@@ -239,7 +244,9 @@ class ChatUiHelpers {
             ignoring: !visible,
             child: FloatingActionButton.small(
               heroTag: 'scroll_to_bottom',
-              backgroundColor: theme.colorScheme.onSurface.withValues(alpha: 0.15),
+              backgroundColor: theme.colorScheme.onSurface.withValues(
+                alpha: 0.15,
+              ),
               onPressed: () {
                 HapticGate.run(HapticFeedback.selectionClick);
                 onPressed();
@@ -298,7 +305,7 @@ class ChatUiHelpers {
                 ),
                 child: Column(
                   children: [
-                    SizedBox(height: MediaQuery.paddingOf(context).top + 60),
+                    SizedBox(height: MediaQuery.paddingOf(context).top + 30),
                     avatarArea,
                     chatList,
                     inputArea,
@@ -382,9 +389,10 @@ class ChatUiHelpers {
     required Widget aboutPage,
     required Widget comingSoonPage,
   }) {
+    Widget child;
     switch (navIndex) {
       case 0:
-        return buildChatTabBody(
+        child = buildChatTabBody(
           context: context,
           avatarArea: avatarArea,
           chatList: chatList,
@@ -392,24 +400,45 @@ class ChatUiHelpers {
           showScrollToBottom: showScrollToBottom,
           onScrollToBottom: onScrollToBottom,
         );
+        break;
       case 1:
-        return notificationsPage;
+        child = notificationsPage;
+        break;
       case 2:
-        return featuresHubPage;
+        child = featuresHubPage;
+        break;
       case 3:
-        return settingsPage;
+        child = settingsPage;
+        break;
       case 4:
-        return themesPage;
+        child = themesPage;
+        break;
       case 5:
-        return devConfigPage;
+        child = devConfigPage;
+        break;
       case 6:
-        return debugPage;
+        child = debugPage;
+        break;
       case 7:
-        return aboutPage;
+        child = aboutPage;
+        break;
       case 12:
-        return comingSoonPage;
+        child = comingSoonPage;
+        break;
       default:
-        return const SizedBox.shrink();
+        child = const SizedBox.shrink();
     }
+
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 150),
+      transitionBuilder: (child, animation) => FadeTransition(
+        opacity: animation,
+        child: child,
+      ),
+      child: KeyedSubtree(
+        key: ValueKey<int>(navIndex),
+        child: child,
+      ),
+    );
   }
 }

@@ -132,16 +132,12 @@ class _FocusModeWidgetState extends State<FocusModeWidget>
               children: [
                 _buildControlButton(
                   Icons.remove,
-                  () => setState(
-                    () => _minutes = (_minutes - 5).clamp(5, 120),
-                  ),
+                  () => setState(() => _minutes = (_minutes - 5).clamp(5, 120)),
                 ),
                 const SizedBox(width: LauncherWidgetSpacing.xlarge),
                 _buildControlButton(
                   Icons.add,
-                  () => setState(
-                    () => _minutes = (_minutes + 5).clamp(5, 120),
-                  ),
+                  () => setState(() => _minutes = (_minutes + 5).clamp(5, 120)),
                 ),
               ],
             ),
@@ -167,10 +163,15 @@ class _FocusModeWidgetState extends State<FocusModeWidget>
         height: 32,
         decoration: BoxDecoration(
           color: Colors.white.withValues(alpha: 0.10),
-          borderRadius:
-              BorderRadius.circular(LauncherWidgetSpacing.radiusSmall),
+          borderRadius: BorderRadius.circular(
+            LauncherWidgetSpacing.radiusSmall,
+          ),
         ),
-        child: Icon(icon, color: Colors.white, size: LauncherWidgetSpacing.iconLarge),
+        child: Icon(
+          icon,
+          color: Colors.white,
+          size: LauncherWidgetSpacing.iconLarge,
+        ),
       ),
     );
   }

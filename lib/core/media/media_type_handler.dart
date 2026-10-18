@@ -1,0 +1,3 @@
+class MediaTypeHandler {
+  void handleType() {}
+}

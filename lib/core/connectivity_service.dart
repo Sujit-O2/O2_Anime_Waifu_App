@@ -1,4 +1,3 @@
-import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 
 /// Global, fail-fast connectivity probe.
@@ -16,7 +15,7 @@ class ConnectivityService {
     try {
       final results = await Connectivity().checkConnectivity();
       return results.isNotEmpty && !results.contains(ConnectivityResult.none);
-    } catch (_, st) {
+    } catch (_) {
       return true;
     }
   }

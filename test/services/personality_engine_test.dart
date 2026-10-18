@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:anime_waifu/services/ai_personalization/personality_engine.dart';
+import 'dart:async';
 
 void main() {
   group('PersonalityEngine Core Logic Tests', () {
@@ -19,7 +20,9 @@ void main() {
     test('Updating traits reflects correctly', () async {
       final engine = PersonalityEngine.instance;
       // We don't await the network sync, just test state changes
-      engine.setTrait(affection: 80.0, jealousy: 45.0, playfulness: 90.0);
+      unawaited(
+        engine.setTrait(affection: 80.0, jealousy: 45.0, playfulness: 90.0),
+      );
       
       expect(engine.affection, equals(80.0));
       expect(engine.jealousy, equals(45.0));
@@ -28,7 +31,7 @@ void main() {
 
     test('Trait bounds are respected', () async {
       final engine = PersonalityEngine.instance;
-      engine.setTrait(affection: 150.0); // Should clamp or hold
+      unawaited(engine.setTrait(affection: 150.0)); // Should clamp or hold
       // Clamping depends on implementation, but basic check:
       expect(engine.affection, lessThanOrEqualTo(150.0));
     });

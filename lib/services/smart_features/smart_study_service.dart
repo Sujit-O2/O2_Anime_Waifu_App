@@ -5,7 +5,6 @@ import 'package:flutter/foundation.dart';
 import 'package:anime_waifu/utils/api_call.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
 
-
 class SmartStudyService {
   SmartStudyService._();
   static final SmartStudyService instance = SmartStudyService._();
@@ -24,7 +23,11 @@ class SmartStudyService {
 
   Future<void> initialize() async {
     await _loadData();
-    if (kDebugMode) AppLogger.debug('Auto', '[SmartStudy] Initialized with ${_materials.length} materials');
+    if (kDebugMode)
+      AppLogger.debug(
+        'Auto',
+        '[SmartStudy] Initialized with ${_materials.length} materials',
+      );
   }
 
   Future<void> addStudyMaterial({
@@ -43,12 +46,14 @@ class SmartStudyService {
     );
     _materials.insert(0, material);
     await _saveData();
-    if (kDebugMode) AppLogger.debug('Auto', '[SmartStudy] Added material: $title');
+    if (kDebugMode)
+      AppLogger.debug('Auto', '[SmartStudy] Added material: $title');
   }
 
   Future<List<Flashcard>> generateFlashcards(String content) async {
     try {
-      final prompt = '''You are ${WaifuProfiles.current.name}, a caring anime waifu tutor. Create flashcards from the following content.
+      final prompt =
+          '''You are ${WaifuProfiles.current.name}, a caring anime waifu tutor. Create flashcards from the following content.
 Return ONLY a JSON array where each object has "question" and "answer" fields.
 Create 5-10 flashcards covering key concepts. Be concise but clear.
 
@@ -64,7 +69,9 @@ Respond with ONLY the JSON array, no other text.''';
       final cards = decoded.map((e) {
         final map = e as Map<String, dynamic>;
         return Flashcard(
-          id: DateTime.now().millisecondsSinceEpoch.toString() + (decoded.indexOf(e)).toString(),
+          id:
+              DateTime.now().millisecondsSinceEpoch.toString() +
+              (decoded.indexOf(e)).toString(),
           question: map['question']?.toString() ?? '',
           answer: map['answer']?.toString() ?? '',
           deck: 'Default',
@@ -76,15 +83,17 @@ Respond with ONLY the JSON array, no other text.''';
       _flashcards.addAll(cards);
       await _saveData();
       return cards;
-    } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[SmartStudy] Flashcard generation error: $e');
+    } catch (e) {
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[SmartStudy] Flashcard generation error: $e');
       return [];
     }
   }
 
   Future<Quiz?> generateQuiz(String content, {int numQuestions = 10}) async {
     try {
-      final prompt = '''You are ${WaifuProfiles.current.name}, a caring anime waifu tutor. Create a multiple-choice quiz from the following content.
+      final prompt =
+          '''You are ${WaifuProfiles.current.name}, a caring anime waifu tutor. Create a multiple-choice quiz from the following content.
 Return ONLY a JSON array where each object has:
 - "question": the question text
 - "options": array of 4 possible answers
@@ -105,7 +114,9 @@ Respond with ONLY the JSON array, no other text.''';
       final questions = decoded.map((e) {
         final map = e as Map<String, dynamic>;
         return QuizQuestion(
-          id: DateTime.now().millisecondsSinceEpoch.toString() + (decoded.indexOf(e)).toString(),
+          id:
+              DateTime.now().millisecondsSinceEpoch.toString() +
+              (decoded.indexOf(e)).toString(),
           question: map['question']?.toString() ?? '',
           options: List<String>.from(map['options'] ?? []),
           correctAnswer: map['correctAnswer']?.toString() ?? '',
@@ -123,15 +134,17 @@ Respond with ONLY the JSON array, no other text.''';
       _quizzes.insert(0, quiz);
       await _saveData();
       return quiz;
-    } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[SmartStudy] Quiz generation error: $e');
+    } catch (e) {
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[SmartStudy] Quiz generation error: $e');
       return null;
     }
   }
 
   Future<String> generateSummary(String content) async {
     try {
-      final prompt = '''You are ${WaifuProfiles.current.name}, a caring anime waifu tutor. Create a concise, well-structured summary of the following content.
+      final prompt =
+          '''You are ${WaifuProfiles.current.name}, a caring anime waifu tutor. Create a concise, well-structured summary of the following content.
 Use bullet points for key concepts. Keep it under 300 words. Be clear and educational, ${WaifuProfiles.currentPetName}~
 
 Content:
@@ -142,8 +155,9 @@ Respond with ONLY the summary, no other text.''';
         {'role': 'user', 'content': prompt},
       ]);
       return response;
-    } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[SmartStudy] Summary generation error: $e');
+    } catch (e) {
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[SmartStudy] Summary generation error: $e');
       return 'Unable to generate summary at this time, ${WaifuProfiles.currentPetName}~';
     }
   }
@@ -171,7 +185,11 @@ Respond with ONLY the summary, no other text.''';
     }
     await _saveData();
     await _updateStreak();
-    if (kDebugMode) AppLogger.debug('Auto', '[SmartStudy] Recorded quiz score: $score/$total');
+    if (kDebugMode)
+      AppLogger.debug(
+        'Auto',
+        '[SmartStudy] Recorded quiz score: $score/$total',
+      );
   }
 
   Future<Map<String, dynamic>> getStudyProgress() async {
@@ -182,7 +200,9 @@ Respond with ONLY the summary, no other text.''';
     final totalMaterials = _materials.length;
     final avgScore = _quizResults.isEmpty
         ? 0
-        : (_quizResults.map((r) => r.percentage).reduce((a, b) => a + b) / _quizResults.length).round();
+        : (_quizResults.map((r) => r.percentage).reduce((a, b) => a + b) /
+                  _quizResults.length)
+              .round();
     final streak = await getStreak();
     return {
       'totalMaterials': totalMaterials,
@@ -219,12 +239,14 @@ Respond with ONLY the summary, no other text.''';
       final lastDate = prefs.getString(_lastStudyDateKey) ?? '';
       final streak = prefs.getInt(_streakKey) ?? 0;
       final today = _dateString(DateTime.now());
-      final yesterday = _dateString(DateTime.now().subtract(const Duration(days: 1)));
+      final yesterday = _dateString(
+        DateTime.now().subtract(const Duration(days: 1)),
+      );
       if (lastDate != today && lastDate != yesterday) {
         return 0;
       }
       return streak;
-    } catch (e, st) {
+    } catch (e) {
       return 0;
     }
   }
@@ -238,7 +260,9 @@ Respond with ONLY the summary, no other text.''';
       if (lastDate == today) {
         return;
       }
-      final yesterday = _dateString(DateTime.now().subtract(const Duration(days: 1)));
+      final yesterday = _dateString(
+        DateTime.now().subtract(const Duration(days: 1)),
+      );
       if (lastDate == yesterday) {
         streak++;
       } else {
@@ -246,8 +270,9 @@ Respond with ONLY the summary, no other text.''';
       }
       await prefs.setString(_lastStudyDateKey, today);
       await prefs.setInt(_streakKey, streak);
-    } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[SmartStudy] Streak update error: $e');
+    } catch (e) {
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[SmartStudy] Streak update error: $e');
     }
   }
 
@@ -262,7 +287,10 @@ Respond with ONLY the summary, no other text.''';
     }
   }
 
-  Future<void> updateFlashcardDifficulty(String cardId, String difficulty) async {
+  Future<void> updateFlashcardDifficulty(
+    String cardId,
+    String difficulty,
+  ) async {
     final index = _flashcards.indexWhere((f) => f.id == cardId);
     if (index != -1) {
       _flashcards[index] = _flashcards[index].copyWith(difficulty: difficulty);
@@ -290,11 +318,23 @@ Respond with ONLY the summary, no other text.''';
   Future<void> _saveData() async {
     try {
       final prefs = PrefsCache.instance;
-      await prefs.setString(_materialsKey, jsonEncode(_materials.take(50).map((m) => m.toJson()).toList()));
-      await prefs.setString(_flashcardsKey, jsonEncode(_flashcards.take(200).map((f) => f.toJson()).toList()));
-      await prefs.setString(_quizzesKey, jsonEncode(_quizzes.take(30).map((q) => q.toJson()).toList()));
-      await prefs.setString(_quizResultsKey, jsonEncode(_quizResults.take(50).map((r) => r.toJson()).toList()));
-    } catch (e, st) {
+      await prefs.setString(
+        _materialsKey,
+        jsonEncode(_materials.take(50).map((m) => m.toJson()).toList()),
+      );
+      await prefs.setString(
+        _flashcardsKey,
+        jsonEncode(_flashcards.take(200).map((f) => f.toJson()).toList()),
+      );
+      await prefs.setString(
+        _quizzesKey,
+        jsonEncode(_quizzes.take(30).map((q) => q.toJson()).toList()),
+      );
+      await prefs.setString(
+        _quizResultsKey,
+        jsonEncode(_quizResults.take(50).map((r) => r.toJson()).toList()),
+      );
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('Auto', '[SmartStudy] Save error: $e');
     }
   }
@@ -303,18 +343,30 @@ Respond with ONLY the summary, no other text.''';
     try {
       final prefs = PrefsCache.instance;
       _materials.clear();
-      _materials.addAll((jsonDecode(prefs.getString(_materialsKey) ?? '[]') as List)
-          .map((m) => StudyMaterial.fromJson(m as Map<String, dynamic>)));
+      _materials.addAll(
+        (jsonDecode(prefs.getString(_materialsKey) ?? '[]') as List).map(
+          (m) => StudyMaterial.fromJson(m as Map<String, dynamic>),
+        ),
+      );
       _flashcards.clear();
-      _flashcards.addAll((jsonDecode(prefs.getString(_flashcardsKey) ?? '[]') as List)
-          .map((f) => Flashcard.fromJson(f as Map<String, dynamic>)));
+      _flashcards.addAll(
+        (jsonDecode(prefs.getString(_flashcardsKey) ?? '[]') as List).map(
+          (f) => Flashcard.fromJson(f as Map<String, dynamic>),
+        ),
+      );
       _quizzes.clear();
-      _quizzes.addAll((jsonDecode(prefs.getString(_quizzesKey) ?? '[]') as List)
-          .map((q) => Quiz.fromJson(q as Map<String, dynamic>)));
+      _quizzes.addAll(
+        (jsonDecode(prefs.getString(_quizzesKey) ?? '[]') as List).map(
+          (q) => Quiz.fromJson(q as Map<String, dynamic>),
+        ),
+      );
       _quizResults.clear();
-      _quizResults.addAll((jsonDecode(prefs.getString(_quizResultsKey) ?? '[]') as List)
-          .map((r) => QuizResult.fromJson(r as Map<String, dynamic>)));
-    } catch (e, st) {
+      _quizResults.addAll(
+        (jsonDecode(prefs.getString(_quizResultsKey) ?? '[]') as List).map(
+          (r) => QuizResult.fromJson(r as Map<String, dynamic>),
+        ),
+      );
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('Auto', '[SmartStudy] Load error: $e');
     }
   }
@@ -339,10 +391,7 @@ class StudyMaterial {
     required this.createdAt,
   });
 
-  StudyMaterial copyWith({
-    bool? flashcardsGenerated,
-    bool? quizzesGenerated,
-  }) {
+  StudyMaterial copyWith({bool? flashcardsGenerated, bool? quizzesGenerated}) {
     return StudyMaterial(
       id: id,
       title: title,
@@ -355,24 +404,24 @@ class StudyMaterial {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'title': title,
-        'content': content,
-        'subject': subject,
-        'flashcardsGenerated': flashcardsGenerated,
-        'quizzesGenerated': quizzesGenerated,
-        'createdAt': createdAt.toIso8601String(),
-      };
+    'id': id,
+    'title': title,
+    'content': content,
+    'subject': subject,
+    'flashcardsGenerated': flashcardsGenerated,
+    'quizzesGenerated': quizzesGenerated,
+    'createdAt': createdAt.toIso8601String(),
+  };
 
   factory StudyMaterial.fromJson(Map<String, dynamic> json) => StudyMaterial(
-        id: json['id'],
-        title: json['title'],
-        content: json['content'],
-        subject: json['subject'] ?? '',
-        flashcardsGenerated: json['flashcardsGenerated'] ?? false,
-        quizzesGenerated: json['quizzesGenerated'] ?? false,
-        createdAt: DateTime.parse(json['createdAt']),
-      );
+    id: json['id'],
+    title: json['title'],
+    content: json['content'],
+    subject: json['subject'] ?? '',
+    flashcardsGenerated: json['flashcardsGenerated'] ?? false,
+    quizzesGenerated: json['quizzesGenerated'] ?? false,
+    createdAt: DateTime.parse(json['createdAt']),
+  );
 }
 
 class Flashcard {
@@ -411,24 +460,26 @@ class Flashcard {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'question': question,
-        'answer': answer,
-        'deck': deck,
-        'learned': learned,
-        'lastReviewed': lastReviewed?.toIso8601String(),
-        'difficulty': difficulty,
-      };
+    'id': id,
+    'question': question,
+    'answer': answer,
+    'deck': deck,
+    'learned': learned,
+    'lastReviewed': lastReviewed?.toIso8601String(),
+    'difficulty': difficulty,
+  };
 
   factory Flashcard.fromJson(Map<String, dynamic> json) => Flashcard(
-        id: json['id'],
-        question: json['question'],
-        answer: json['answer'],
-        deck: json['deck'] ?? 'Default',
-        learned: json['learned'] ?? false,
-        lastReviewed: json['lastReviewed'] != null ? DateTime.parse(json['lastReviewed']) : null,
-        difficulty: json['difficulty'] ?? 'medium',
-      );
+    id: json['id'],
+    question: json['question'],
+    answer: json['answer'],
+    deck: json['deck'] ?? 'Default',
+    learned: json['learned'] ?? false,
+    lastReviewed: json['lastReviewed'] != null
+        ? DateTime.parse(json['lastReviewed'])
+        : null,
+    difficulty: json['difficulty'] ?? 'medium',
+  );
 }
 
 class QuizQuestion {
@@ -447,20 +498,20 @@ class QuizQuestion {
   });
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'question': question,
-        'options': options,
-        'correctAnswer': correctAnswer,
-        'explanation': explanation,
-      };
+    'id': id,
+    'question': question,
+    'options': options,
+    'correctAnswer': correctAnswer,
+    'explanation': explanation,
+  };
 
   factory QuizQuestion.fromJson(Map<String, dynamic> json) => QuizQuestion(
-        id: json['id'],
-        question: json['question'],
-        options: List<String>.from(json['options'] ?? []),
-        correctAnswer: json['correctAnswer'],
-        explanation: json['explanation'] ?? '',
-      );
+    id: json['id'],
+    question: json['question'],
+    options: List<String>.from(json['options'] ?? []),
+    correctAnswer: json['correctAnswer'],
+    explanation: json['explanation'] ?? '',
+  );
 }
 
 class Quiz {
@@ -480,10 +531,7 @@ class Quiz {
     required this.createdAt,
   });
 
-  Quiz copyWith({
-    int? score,
-    bool? completed,
-  }) {
+  Quiz copyWith({int? score, bool? completed}) {
     return Quiz(
       id: id,
       title: title,
@@ -495,24 +543,24 @@ class Quiz {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'title': title,
-        'questions': questions.map((q) => q.toJson()).toList(),
-        'score': score,
-        'completed': completed,
-        'createdAt': createdAt.toIso8601String(),
-      };
+    'id': id,
+    'title': title,
+    'questions': questions.map((q) => q.toJson()).toList(),
+    'score': score,
+    'completed': completed,
+    'createdAt': createdAt.toIso8601String(),
+  };
 
   factory Quiz.fromJson(Map<String, dynamic> json) => Quiz(
-        id: json['id'],
-        title: json['title'],
-        questions: (json['questions'] as List? ?? [])
-            .map((q) => QuizQuestion.fromJson(q as Map<String, dynamic>))
-            .toList(),
-        score: json['score'],
-        completed: json['completed'] ?? false,
-        createdAt: DateTime.parse(json['createdAt']),
-      );
+    id: json['id'],
+    title: json['title'],
+    questions: (json['questions'] as List? ?? [])
+        .map((q) => QuizQuestion.fromJson(q as Map<String, dynamic>))
+        .toList(),
+    score: json['score'],
+    completed: json['completed'] ?? false,
+    createdAt: DateTime.parse(json['createdAt']),
+  );
 }
 
 class QuizResult {
@@ -533,20 +581,20 @@ class QuizResult {
   });
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'quizId': quizId,
-        'score': score,
-        'total': total,
-        'percentage': percentage,
-        'date': date.toIso8601String(),
-      };
+    'id': id,
+    'quizId': quizId,
+    'score': score,
+    'total': total,
+    'percentage': percentage,
+    'date': date.toIso8601String(),
+  };
 
   factory QuizResult.fromJson(Map<String, dynamic> json) => QuizResult(
-        id: json['id'],
-        quizId: json['quizId'],
-        score: json['score'],
-        total: json['total'],
-        percentage: json['percentage'],
-        date: DateTime.parse(json['date']),
-      );
+    id: json['id'],
+    quizId: json['quizId'],
+    score: json['score'],
+    total: json['total'],
+    percentage: json['percentage'],
+    date: DateTime.parse(json['date']),
+  );
 }

@@ -6,6 +6,7 @@ import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/services/smart_features/daily_briefing_service.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 
 class SmartDailyBriefingPage extends StatefulWidget {
   const SmartDailyBriefingPage({super.key});
@@ -27,8 +28,7 @@ class _SmartDailyBriefingPageState extends State<SmartDailyBriefingPage>
   @override
   void initState() {
     super.initState();
-    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.recordUsage('daily_briefing'));
+    unawaited(AppDB.instance.recordUsage('daily_briefing'));
     _animCtrl = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 800),
@@ -67,17 +67,27 @@ AppDB.instance.recordUsage('daily_briefing'));
         _animCtrl.forward();
       }
     } catch (e, st) {
-      AppLogger.error('Error in lib/screens/smart_features/smart_daily_briefing_page.dart', error: e, stackTrace: st);if (mounted) {
+      AppLogger.error(
+        'Error in lib/screens/smart_features/smart_daily_briefing_page.dart',
+        '',
+        e,
+        st,
+      );
+      if (mounted) {
         setState(() => _loading = false);
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: // TODO(i18n): wrap with AppLocalizations
- // TODO(i18n): wrap with AppLocalizations
- Text('Failed to generate briefing',
-              style: GoogleFonts.outfit(color: Colors.white)),
-          backgroundColor: Colors.redAccent,
-          behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        ));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Failed to generate briefing',
+              style: GoogleFonts.outfit(color: Colors.white),
+            ),
+            backgroundColor: Colors.redAccent,
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+          ),
+        );
       }
     }
   }
@@ -109,8 +119,29 @@ AppDB.instance.recordUsage('daily_briefing'));
   }
 
   String _formatDate(DateTime dt) {
-    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    const months = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
+    ];
+    const days = [
+      'Sunday',
+      'Monday',
+      'Tuesday',
+      'Wednesday',
+      'Thursday',
+      'Friday',
+      'Saturday',
+    ];
     return '${days[dt.weekday - 1]}, ${months[dt.month - 1]} ${dt.day}, ${dt.year}';
   }
 
@@ -138,14 +169,21 @@ AppDB.instance.recordUsage('daily_briefing'));
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios_new, color: Colors.white.withValues(alpha: 0.60), size: 18),
+          icon: Icon(
+            Icons.arrow_back_ios_new,
+            color: Colors.white.withValues(alpha: 0.60),
+            size: 18,
+          ),
           onPressed: () => Navigator.pop(context),
         ),
-        title: Text('✨ Smart Daily Briefing',
-            style: GoogleFonts.outfit(
-                color: Colors.white,
-                fontWeight: FontWeight.w800,
-                fontSize: 18)),
+        title: Text(
+          '✨ Smart Daily Briefing',
+          style: GoogleFonts.outfit(
+            color: Colors.white,
+            fontWeight: FontWeight.w800,
+            fontSize: 18,
+          ),
+        ),
         actions: [
           if (_briefing != null)
             IconButton(
@@ -169,46 +207,51 @@ AppDB.instance.recordUsage('daily_briefing'));
                     ),
                   ),
                   const SizedBox(height: 20),
-                  // TODO(i18n): wrap with AppLocalizations
-                  // TODO(i18n): wrap with AppLocalizations
-                  Text('Generating your briefing...',
-                      style: GoogleFonts.outfit(
-                          color: Colors.white.withValues(alpha: 0.7),
-                          fontWeight: FontWeight.w600,
-                          fontSize: 15)),
+                  Text(
+                    'Generating your briefing...',
+                    style: GoogleFonts.outfit(
+                      color: Colors.white.withValues(alpha: 0.7),
+                      fontWeight: FontWeight.w600,
+                      fontSize: 15,
+                    ),
+                  ),
                   const SizedBox(height: 8),
-                  Text('${WaifuProfiles.current.name} is preparing your day~',
-                      style: GoogleFonts.outfit(
-                          color: Colors.white.withValues(alpha: 0.38), fontSize: 12)),
+                  Text(
+                    '${WaifuProfiles.current.name} is preparing your day~',
+                    style: GoogleFonts.outfit(
+                      color: Colors.white.withValues(alpha: 0.38),
+                      fontSize: 12,
+                    ),
+                  ),
                 ],
               ),
             )
           : _briefing == null
-              ? _buildEmptyState()
-              : FadeTransition(
-                  opacity: _fadeAnim,
-                  child: ListView(
-                    padding: const EdgeInsets.all(16),
-                    children: [
-                      _buildHeader(now),
-                      const SizedBox(height: 20),
-                      _buildWeatherCard(),
-                      const SizedBox(height: 12),
-                      _buildCalendarCard(),
-                      const SizedBox(height: 12),
-                      _buildTasksCard(),
-                      const SizedBox(height: 12),
-                      _buildRemindersCard(),
-                      const SizedBox(height: 12),
-                      _buildMemoriesCard(),
-                      const SizedBox(height: 12),
-                      _buildAITipCard(),
-                      const SizedBox(height: 24),
-                      _buildRefreshButton(),
-                      const SizedBox(height: 16),
-                    ],
-                  ),
-                ),
+          ? _buildEmptyState()
+          : FadeTransition(
+              opacity: _fadeAnim,
+              child: ListView(
+                padding: const EdgeInsets.all(16),
+                children: [
+                  _buildHeader(now),
+                  const SizedBox(height: 20),
+                  _buildWeatherCard(),
+                  const SizedBox(height: 12),
+                  _buildCalendarCard(),
+                  const SizedBox(height: 12),
+                  _buildTasksCard(),
+                  const SizedBox(height: 12),
+                  _buildRemindersCard(),
+                  const SizedBox(height: 12),
+                  _buildMemoriesCard(),
+                  const SizedBox(height: 12),
+                  _buildAITipCard(),
+                  const SizedBox(height: 24),
+                  _buildRefreshButton(),
+                  const SizedBox(height: 16),
+                ],
+              ),
+            ),
     );
   }
 
@@ -219,17 +262,23 @@ AppDB.instance.recordUsage('daily_briefing'));
         children: [
           Text(_getGreetingEmoji(), style: const TextStyle(fontSize: 64)),
           const SizedBox(height: 16),
-          Text('${_getGreeting()}, Darling~',
-              style: GoogleFonts.outfit(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w700,
-                  fontSize: 22)),
+          Text(
+            '${_getGreeting()}, Darling~',
+            style: GoogleFonts.outfit(
+              color: Colors.white,
+              fontWeight: FontWeight.w700,
+              fontSize: 22,
+            ),
+          ),
           const SizedBox(height: 8),
-          // TODO(i18n): wrap with AppLocalizations
-          // TODO(i18n): wrap with AppLocalizations
-          Text('Tap the button below to generate your daily briefing',
-              style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 13),
-              textAlign: TextAlign.center),
+          Text(
+            'Tap the button below to generate your daily briefing',
+            style: GoogleFonts.outfit(
+              color: Colors.white.withValues(alpha: 0.38),
+              fontSize: 13,
+            ),
+            textAlign: TextAlign.center,
+          ),
           const SizedBox(height: 32),
           _buildRefreshButton(),
         ],
@@ -242,7 +291,10 @@ AppDB.instance.recordUsage('daily_briefing'));
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: [_accent.withValues(alpha: 0.15), _accent.withValues(alpha: 0.03)],
+          colors: [
+            _accent.withValues(alpha: 0.15),
+            _accent.withValues(alpha: 0.03),
+          ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -260,39 +312,54 @@ AppDB.instance.recordUsage('daily_briefing'));
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('${_getGreeting()}, Darling~',
-                        style: GoogleFonts.outfit(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w800,
-                            fontSize: 20)),
+                    Text(
+                      '${_getGreeting()}, Darling~',
+                      style: GoogleFonts.outfit(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w800,
+                        fontSize: 20,
+                      ),
+                    ),
                     const SizedBox(height: 4),
-                    Text(_formatTime(now),
-                        style: GoogleFonts.outfit(
-                            color: _accent,
-                            fontWeight: FontWeight.w600,
-                            fontSize: 14)),
+                    Text(
+                      _formatTime(now),
+                      style: GoogleFonts.outfit(
+                        color: _accent,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 14,
+                      ),
+                    ),
                   ],
                 ),
               ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
                   color: _accent.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: // TODO(i18n): wrap with AppLocalizations
- // TODO(i18n): wrap with AppLocalizations
- Text('Today',
-                    style: GoogleFonts.outfit(
-                        color: _accent,
-                        fontWeight: FontWeight.w700,
-                        fontSize: 12)),
+                child: Text(
+                  'Today',
+                  style: GoogleFonts.outfit(
+                    color: _accent,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 12,
+                  ),
+                ),
               ),
             ],
           ),
           const SizedBox(height: 12),
-          Text(_formatDate(now),
-              style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 13)),
+          Text(
+            _formatDate(now),
+            style: GoogleFonts.outfit(
+              color: Colors.white.withValues(alpha: 0.54),
+              fontSize: 13,
+            ),
+          ),
         ],
       ),
     );
@@ -322,16 +389,16 @@ AppDB.instance.recordUsage('daily_briefing'));
         children: [
           Row(
             children: [
-              const // TODO(i18n): wrap with AppLocalizations
- Text('🌤️', style: TextStyle(fontSize: 18)),
+              const Text('🌤️', style: TextStyle(fontSize: 18)),
               const SizedBox(width: 8),
-              // TODO(i18n): wrap with AppLocalizations
-              // TODO(i18n): wrap with AppLocalizations
-              Text('Weather',
-                  style: GoogleFonts.outfit(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w700,
-                      fontSize: 15)),
+              Text(
+                'Weather',
+                style: GoogleFonts.outfit(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 15,
+                ),
+              ),
               const Spacer(),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
@@ -339,35 +406,51 @@ AppDB.instance.recordUsage('daily_briefing'));
                   color: Colors.white.withValues(alpha: 0.06),
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: Text(location,
-                    style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 10)),
+                child: Text(
+                  location,
+                  style: GoogleFonts.outfit(
+                    color: Colors.white.withValues(alpha: 0.54),
+                    fontSize: 10,
+                  ),
+                ),
               ),
             ],
           ),
           const SizedBox(height: 14),
           Row(
             children: [
-              Text(_weatherIcon(iconCode), style: const TextStyle(fontSize: 40)),
+              Text(
+                _weatherIcon(iconCode),
+                style: const TextStyle(fontSize: 40),
+              ),
               const SizedBox(width: 16),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('$temp°C',
-                        style: GoogleFonts.outfit(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w800,
-                            fontSize: 32)),
-                    Text(desc,
-                        style: GoogleFonts.outfit(
-                            color: Colors.white.withValues(alpha: 0.7),
-                            fontWeight: FontWeight.w500,
-                            fontSize: 13)),
-                    // TODO(i18n): wrap with AppLocalizations
-                    // TODO(i18n): wrap with AppLocalizations
-                    Text('Feels like $feelsLike°C',
-                        style: GoogleFonts.outfit(
-                            color: Colors.white.withValues(alpha: 0.38), fontSize: 11)),
+                    Text(
+                      '$temp°C',
+                      style: GoogleFonts.outfit(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w800,
+                        fontSize: 32,
+                      ),
+                    ),
+                    Text(
+                      desc,
+                      style: GoogleFonts.outfit(
+                        color: Colors.white.withValues(alpha: 0.7),
+                        fontWeight: FontWeight.w500,
+                        fontSize: 13,
+                      ),
+                    ),
+                    Text(
+                      'Feels like $feelsLike°C',
+                      style: GoogleFonts.outfit(
+                        color: Colors.white.withValues(alpha: 0.38),
+                        fontSize: 11,
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -401,13 +484,21 @@ AppDB.instance.recordUsage('daily_briefing'));
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(value,
-                    style: GoogleFonts.outfit(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w600,
-                        fontSize: 12)),
-                Text(label,
-                    style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 10)),
+                Text(
+                  value,
+                  style: GoogleFonts.outfit(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 12,
+                  ),
+                ),
+                Text(
+                  label,
+                  style: GoogleFonts.outfit(
+                    color: Colors.white.withValues(alpha: 0.38),
+                    fontSize: 10,
+                  ),
+                ),
               ],
             ),
           ],
@@ -432,54 +523,64 @@ AppDB.instance.recordUsage('daily_briefing'));
         children: [
           Row(
             children: [
-              const // TODO(i18n): wrap with AppLocalizations
- Text('📅', style: TextStyle(fontSize: 18)),
+              const Text('📅', style: TextStyle(fontSize: 18)),
               const SizedBox(width: 8),
-              // TODO(i18n): wrap with AppLocalizations
-              // TODO(i18n): wrap with AppLocalizations
-              Text('Today\'s Schedule',
-                  style: GoogleFonts.outfit(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w700,
-                      fontSize: 15)),
+              Text(
+                'Today\'s Schedule',
+                style: GoogleFonts.outfit(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 15,
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 12),
-          ...calendar.map<Map<String, String>>((e) => Map<String, String>.from(e as Map? ?? {})).map((item) {
-            return Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Row(
-                children: [
-                  Container(
-                    width: 4,
-                    height: 36,
-                    decoration: BoxDecoration(
-                      color: _accent,
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(item['time'] ?? '',
-                            style: GoogleFonts.outfit(
+          ...calendar
+              .map<Map<String, String>>(
+                (e) => Map<String, String>.from(e as Map? ?? {}),
+              )
+              .map((item) {
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 4,
+                        height: 36,
+                        decoration: BoxDecoration(
+                          color: _accent,
+                          borderRadius: BorderRadius.circular(2),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              item['time'] ?? '',
+                              style: GoogleFonts.outfit(
                                 color: _accent,
                                 fontWeight: FontWeight.w600,
-                                fontSize: 11)),
-                        Text(item['event'] ?? '',
-                            style: GoogleFonts.outfit(
+                                fontSize: 11,
+                              ),
+                            ),
+                            Text(
+                              item['event'] ?? '',
+                              style: GoogleFonts.outfit(
                                 color: Colors.white.withValues(alpha: 0.7),
                                 fontSize: 12,
-                                height: 1.3)),
-                      ],
-                    ),
+                                height: 1.3,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
-                ],
-              ),
-            );
-          }),
+                );
+              }),
         ],
       ),
     );
@@ -501,60 +602,81 @@ AppDB.instance.recordUsage('daily_briefing'));
         children: [
           Row(
             children: [
-              const // TODO(i18n): wrap with AppLocalizations
- Text('✅', style: TextStyle(fontSize: 18)),
+              const Text('✅', style: TextStyle(fontSize: 18)),
               const SizedBox(width: 8),
-              // TODO(i18n): wrap with AppLocalizations
-              // TODO(i18n): wrap with AppLocalizations
-              Text('Tasks',
-                  style: GoogleFonts.outfit(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w700,
-                      fontSize: 15)),
+              Text(
+                'Tasks',
+                style: GoogleFonts.outfit(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 15,
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 12),
-          ...tasks.map<Map<String, String>>((e) => Map<String, String>.from(e as Map? ?? {})).map((task) {
-            final priorityColor = _priorityColor(task['priority'] ?? 'low');
-            return Container(
-              margin: const EdgeInsets.only(bottom: 8),
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: priorityColor.withValues(alpha: 0.06),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: priorityColor.withValues(alpha: 0.15)),
-              ),
-              child: Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(6),
-                    decoration: BoxDecoration(
-                      color: priorityColor.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(8),
+          ...tasks
+              .map<Map<String, String>>(
+                (e) => Map<String, String>.from(e as Map? ?? {}),
+              )
+              .map((task) {
+                final priorityColor = _priorityColor(task['priority'] ?? 'low');
+                return Container(
+                  margin: const EdgeInsets.only(bottom: 8),
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: priorityColor.withValues(alpha: 0.06),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: priorityColor.withValues(alpha: 0.15),
                     ),
-                    child: Icon(Icons.task_alt_rounded, color: priorityColor, size: 16),
                   ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(task['title'] ?? '',
-                        style: GoogleFonts.outfit(
+                  child: Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(6),
+                        decoration: BoxDecoration(
+                          color: priorityColor.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Icon(
+                          Icons.task_alt_rounded,
+                          color: priorityColor,
+                          size: 16,
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          task['title'] ?? '',
+                          style: GoogleFonts.outfit(
                             color: Colors.white,
                             fontWeight: FontWeight.w600,
-                            fontSize: 13)),
+                            fontSize: 13,
+                          ),
+                        ),
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 3,
+                        ),
+                        decoration: BoxDecoration(
+                          color: priorityColor.withValues(alpha: 0.15),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Text(
+                          task['status'] ?? 'pending',
+                          style: GoogleFonts.outfit(
+                            color: priorityColor,
+                            fontSize: 10,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                    decoration: BoxDecoration(
-                      color: priorityColor.withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Text(task['status'] ?? 'pending',
-                        style: GoogleFonts.outfit(color: priorityColor, fontSize: 10)),
-                  ),
-                ],
-              ),
-            );
-          }),
+                );
+              }),
         ],
       ),
     );
@@ -575,32 +697,32 @@ AppDB.instance.recordUsage('daily_briefing'));
           children: [
             Row(
               children: [
-                const // TODO(i18n): wrap with AppLocalizations
- Text('🔔', style: TextStyle(fontSize: 18)),
+                const Text('🔔', style: TextStyle(fontSize: 18)),
                 const SizedBox(width: 8),
-                // TODO(i18n): wrap with AppLocalizations
-                // TODO(i18n): wrap with AppLocalizations
-                Text('Reminders',
-                    style: GoogleFonts.outfit(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w700,
-                        fontSize: 15)),
+                Text(
+                  'Reminders',
+                  style: GoogleFonts.outfit(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 15,
+                  ),
+                ),
               ],
             ),
             const SizedBox(height: 12),
             Center(
               child: Column(
                 children: [
-                  const // TODO(i18n): wrap with AppLocalizations
- Text('🎉', style: TextStyle(fontSize: 32)),
+                  const Text('🎉', style: TextStyle(fontSize: 32)),
                   const SizedBox(height: 8),
-                  // TODO(i18n): wrap with AppLocalizations
-                  // TODO(i18n): wrap with AppLocalizations
-                  Text('No reminders for today!',
-                      style: GoogleFonts.outfit(
-                          color: Colors.white.withValues(alpha: 0.54),
-                          fontWeight: FontWeight.w500,
-                          fontSize: 13)),
+                  Text(
+                    'No reminders for today!',
+                    style: GoogleFonts.outfit(
+                      color: Colors.white.withValues(alpha: 0.54),
+                      fontWeight: FontWeight.w500,
+                      fontSize: 13,
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -621,16 +743,16 @@ AppDB.instance.recordUsage('daily_briefing'));
         children: [
           Row(
             children: [
-              const // TODO(i18n): wrap with AppLocalizations
- Text('🔔', style: TextStyle(fontSize: 18)),
+              const Text('🔔', style: TextStyle(fontSize: 18)),
               const SizedBox(width: 8),
-              // TODO(i18n): wrap with AppLocalizations
-              // TODO(i18n): wrap with AppLocalizations
-              Text('Reminders',
-                  style: GoogleFonts.outfit(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w700,
-                      fontSize: 15)),
+              Text(
+                'Reminders',
+                style: GoogleFonts.outfit(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 15,
+                ),
+              ),
               const Spacer(),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
@@ -638,8 +760,10 @@ AppDB.instance.recordUsage('daily_briefing'));
                   color: _accent.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: Text('${reminders.length}',
-                    style: GoogleFonts.outfit(color: _accent, fontSize: 10)),
+                child: Text(
+                  '${reminders.length}',
+                  style: GoogleFonts.outfit(color: _accent, fontSize: 10),
+                ),
               ),
             ],
           ),
@@ -655,12 +779,21 @@ AppDB.instance.recordUsage('daily_briefing'));
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.notifications_rounded, color: _accent, size: 16),
+                  const Icon(
+                    Icons.notifications_rounded,
+                    color: _accent,
+                    size: 16,
+                  ),
                   const SizedBox(width: 10),
                   Expanded(
-                    child: Text(r.toString(),
-                        style: GoogleFonts.outfit(
-                            color: Colors.white.withValues(alpha: 0.7), fontSize: 12, height: 1.3)),
+                    child: Text(
+                      r.toString(),
+                      style: GoogleFonts.outfit(
+                        color: Colors.white.withValues(alpha: 0.7),
+                        fontSize: 12,
+                        height: 1.3,
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -686,32 +819,32 @@ AppDB.instance.recordUsage('daily_briefing'));
           children: [
             Row(
               children: [
-                const // TODO(i18n): wrap with AppLocalizations
- Text('💭', style: TextStyle(fontSize: 18)),
+                const Text('💭', style: TextStyle(fontSize: 18)),
                 const SizedBox(width: 8),
-                // TODO(i18n): wrap with AppLocalizations
-                // TODO(i18n): wrap with AppLocalizations
-                Text('Memories',
-                    style: GoogleFonts.outfit(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w700,
-                        fontSize: 15)),
+                Text(
+                  'Memories',
+                  style: GoogleFonts.outfit(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 15,
+                  ),
+                ),
               ],
             ),
             const SizedBox(height: 12),
             Center(
               child: Column(
                 children: [
-                  const // TODO(i18n): wrap with AppLocalizations
- Text('📝', style: TextStyle(fontSize: 32)),
+                  const Text('📝', style: TextStyle(fontSize: 32)),
                   const SizedBox(height: 8),
-                  // TODO(i18n): wrap with AppLocalizations
-                  // TODO(i18n): wrap with AppLocalizations
-                  Text('No recent memories',
-                      style: GoogleFonts.outfit(
-                          color: Colors.white.withValues(alpha: 0.54),
-                          fontWeight: FontWeight.w500,
-                          fontSize: 13)),
+                  Text(
+                    'No recent memories',
+                    style: GoogleFonts.outfit(
+                      color: Colors.white.withValues(alpha: 0.54),
+                      fontWeight: FontWeight.w500,
+                      fontSize: 13,
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -732,16 +865,16 @@ AppDB.instance.recordUsage('daily_briefing'));
         children: [
           Row(
             children: [
-              const // TODO(i18n): wrap with AppLocalizations
- Text('💭', style: TextStyle(fontSize: 18)),
+              const Text('💭', style: TextStyle(fontSize: 18)),
               const SizedBox(width: 8),
-              // TODO(i18n): wrap with AppLocalizations
-              // TODO(i18n): wrap with AppLocalizations
-              Text('Memories',
-                  style: GoogleFonts.outfit(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w700,
-                      fontSize: 15)),
+              Text(
+                'Memories',
+                style: GoogleFonts.outfit(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 15,
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 12),
@@ -752,21 +885,29 @@ AppDB.instance.recordUsage('daily_briefing'));
               decoration: BoxDecoration(
                 color: Colors.purple.withValues(alpha: 0.06),
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: Colors.purple.withValues(alpha: 0.12)),
+                border: Border.all(
+                  color: Colors.purple.withValues(alpha: 0.12),
+                ),
               ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(Icons.favorite_rounded,
-                      color: Colors.purple.withValues(alpha: 0.6), size: 14),
+                  Icon(
+                    Icons.favorite_rounded,
+                    color: Colors.purple.withValues(alpha: 0.6),
+                    size: 14,
+                  ),
                   const SizedBox(width: 10),
                   Expanded(
-                    child: Text(m.toString(),
-                        style: GoogleFonts.outfit(
-                            color: Colors.white.withValues(alpha: 0.7),
-                            fontSize: 12,
-                            height: 1.3,
-                            fontStyle: FontStyle.italic)),
+                    child: Text(
+                      m.toString(),
+                      style: GoogleFonts.outfit(
+                        color: Colors.white.withValues(alpha: 0.7),
+                        fontSize: 12,
+                        height: 1.3,
+                        fontStyle: FontStyle.italic,
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -806,23 +947,33 @@ AppDB.instance.recordUsage('daily_briefing'));
                   color: Colors.amber.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: const Icon(Icons.auto_awesome_rounded, color: Colors.amber, size: 16),
+                child: const Icon(
+                  Icons.auto_awesome_rounded,
+                  color: Colors.amber,
+                  size: 16,
+                ),
               ),
               const SizedBox(width: 10),
-              Text('${WaifuProfiles.current.name}\'s Tip',
-                  style: GoogleFonts.outfit(
-                      color: Colors.amber,
-                      fontWeight: FontWeight.w700,
-                      fontSize: 14)),
+              Text(
+                '${WaifuProfiles.current.name}\'s Tip',
+                style: GoogleFonts.outfit(
+                  color: Colors.amber,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 14,
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 12),
-          Text(aiTip,
-              style: GoogleFonts.outfit(
-                  color: Colors.white.withValues(alpha: 0.7),
-                  fontSize: 13,
-                  height: 1.5,
-                  fontStyle: FontStyle.italic)),
+          Text(
+            aiTip,
+            style: GoogleFonts.outfit(
+              color: Colors.white.withValues(alpha: 0.7),
+              fontSize: 13,
+              height: 1.5,
+              fontStyle: FontStyle.italic,
+            ),
+          ),
         ],
       ),
     );
@@ -834,16 +985,16 @@ AppDB.instance.recordUsage('daily_briefing'));
       child: ElevatedButton.icon(
         onPressed: _generateBriefing,
         icon: const Icon(Icons.refresh_rounded, size: 18),
-        label: // TODO(i18n): wrap with AppLocalizations
- // TODO(i18n): wrap with AppLocalizations
- Text('Generate Briefing',
-            style: GoogleFonts.outfit(
-                fontWeight: FontWeight.w700, fontSize: 15)),
+        label: Text(
+          'Generate Briefing',
+          style: GoogleFonts.outfit(fontWeight: FontWeight.w700, fontSize: 15),
+        ),
         style: ElevatedButton.styleFrom(
           backgroundColor: _accent,
           foregroundColor: Colors.black,
           shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12)),
+            borderRadius: BorderRadius.circular(12),
+          ),
           padding: const EdgeInsets.symmetric(vertical: 14),
         ),
       ),

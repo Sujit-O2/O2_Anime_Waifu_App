@@ -13,6 +13,7 @@ import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/core/providers/theme_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
+import 'package:anime_waifu/core/async/safe_async.dart';
 
 class ImagePack {
   final String name;
@@ -20,25 +21,26 @@ class ImagePack {
   final String description;
   int usage;
 
-  ImagePack(
-      {required this.name,
-      required this.previewUrl,
-      required this.description,
-      this.usage = 0});
+  ImagePack({
+    required this.name,
+    required this.previewUrl,
+    required this.description,
+    this.usage = 0,
+  });
 
   Map<String, dynamic> toJson() => {
-        'name': name,
-        'previewUrl': previewUrl,
-        'description': description,
-        'usage': usage
-      };
+    'name': name,
+    'previewUrl': previewUrl,
+    'description': description,
+    'usage': usage,
+  };
 
   factory ImagePack.fromJson(Map<String, dynamic> json) => ImagePack(
-        name: json['name'],
-        previewUrl: json['previewUrl'],
-        description: json['description'],
-        usage: json['usage'] ?? 0,
-      );
+    name: json['name'],
+    previewUrl: json['previewUrl'],
+    description: json['description'],
+    usage: json['usage'] ?? 0,
+  );
 }
 
 class ImagePackPage extends StatefulWidget {
@@ -61,8 +63,7 @@ class _ImagePackPageState extends State<ImagePackPage>
   @override
   void initState() {
     super.initState();
-    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.recordUsage('image_pack'));
+    unawaited(AppDB.instance.recordUsage('image_pack'));
     _currentBgUrl = context.read<ThemeProvider>().customBackgroundUrl;
     _animationController = AnimationController(
       vsync: this,
@@ -91,17 +92,20 @@ AppDB.instance.recordUsage('image_pack'));
       // Default packs
       _allPacks = [
         ImagePack(
-            name: 'Anime Waifu 1',
-            previewUrl: 'https://example.com/waifu1.jpg',
-            description: 'Beautiful anime waifu backgrounds'),
+          name: 'Anime Waifu 1',
+          previewUrl: 'https://example.com/waifu1.jpg',
+          description: 'Beautiful anime waifu backgrounds',
+        ),
         ImagePack(
-            name: 'Cyberpunk',
-            previewUrl: 'https://example.com/cyber.jpg',
-            description: 'Futuristic cyberpunk themes'),
+          name: 'Cyberpunk',
+          previewUrl: 'https://example.com/cyber.jpg',
+          description: 'Futuristic cyberpunk themes',
+        ),
         ImagePack(
-            name: 'Nature',
-            previewUrl: 'https://example.com/nature.jpg',
-            description: 'Serene nature landscapes'),
+          name: 'Nature',
+          previewUrl: 'https://example.com/nature.jpg',
+          description: 'Serene nature landscapes',
+        ),
       ];
     }
     _filteredPacks = List.from(_allPacks);
@@ -119,7 +123,8 @@ AppDB.instance.recordUsage('image_pack'));
     setState(() {
       _filteredPacks = _allPacks
           .where(
-              (pack) => pack.name.toLowerCase().contains(query.toLowerCase()))
+            (pack) => pack.name.toLowerCase().contains(query.toLowerCase()),
+          )
           .toList();
     });
   }
@@ -130,13 +135,13 @@ AppDB.instance.recordUsage('image_pack'));
       _currentBgUrl = pathOrUrl;
     });
     if (mounted) {
-      context.read<ThemeProvider>().setCustomBackgroundUrl(pathOrUrl);
+      await context.read<ThemeProvider>().setCustomBackgroundUrl(pathOrUrl);
     }
   }
 
   Future<void> _pickFromGallery() async {
     final picker = ImagePicker();
-    final picked = await picker.pickImage(source: ImageSource.gallery);
+    final picked = await picker.pickImage(source: ImageSource.gallery, imageQuality: 80, maxWidth: 1024, maxHeight: 1024);
     if (picked != null) {
       await _setBg(picked.path);
     }
@@ -157,11 +162,14 @@ AppDB.instance.recordUsage('image_pack'));
     setState(() {
       pack.usage++;
     });
-    _savePacks();
+    safeUnawaited(
+      () => _savePacks(),
+      context: 'image_pack_page.savePacks',
+    );
     _showAICommentary(pack);
   }
 
-  void _savePacks() async {
+  Future<void> _savePacks() async {
     final prefs = PrefsCache.instance;
     final packsJson = json.encode(_allPacks.map((e) => e.toJson()).toList());
     await prefs.setString('image_packs', packsJson);
@@ -171,19 +179,22 @@ AppDB.instance.recordUsage('image_pack'));
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        // TODO(i18n): Wrap with AppLocalizations
-        title: Text('AI Commentary',
-            style: GoogleFonts.outfit(color: Colors.white)),
-        // TODO(i18n): Wrap with AppLocalizations
+        title: Text(
+          'AI Commentary',
+          style: GoogleFonts.outfit(color: Colors.white),
+        ),
         content: Text(
-            'This ${pack.name} pack brings a ${pack.description}. It\'s been used ${pack.usage} times!',
-            style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7))),
+          'This ${pack.name} pack brings a ${pack.description}. It\'s been used ${pack.usage} times!',
+          style: GoogleFonts.outfit(
+            color: Colors.white.withValues(alpha: 0.7),
+          ),
+        ),
         backgroundColor: Colors.black54,
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(context),
-              // TODO(i18n): Wrap with AppLocalizations
-              child: Text('OK', style: GoogleFonts.outfit())),
+            onPressed: () => Navigator.pop(context),
+            child: Text('OK', style: GoogleFonts.outfit()),
+          ),
         ],
       ),
     );
@@ -202,66 +213,80 @@ AppDB.instance.recordUsage('image_pack'));
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Search Bar
               TextField(
                 controller: _searchController,
                 style: GoogleFonts.outfit(color: Colors.white),
                 decoration: InputDecoration(
                   hintText: 'Search image packs...',
-                  hintStyle: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30)),
-                  prefixIcon: Icon(Icons.search, color: Colors.white.withValues(alpha: 0.54)),
+                  hintStyle: GoogleFonts.outfit(
+                    color: Colors.white.withValues(alpha: 0.30),
+                  ),
+                  prefixIcon: Icon(
+                    Icons.search,
+                    color: Colors.white.withValues(alpha: 0.54),
+                  ),
                   filled: true,
                   fillColor: Colors.white10,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
                     borderSide: BorderSide.none,
                   ),
-                  contentPadding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 14,
+                  ),
                 ),
                 onChanged: _filterPacks,
               ),
               const SizedBox(height: 24),
-
-              // Statistics Chart
-              // TODO(i18n): Wrap with AppLocalizations
-              Text('Usage Statistics',
-                  style: GoogleFonts.outfit(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white)),
+              Text(
+                'Usage Statistics',
+                style: GoogleFonts.outfit(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white,
+                ),
+              ),
               const SizedBox(height: 16),
               SizedBox(
                 height: 200,
                 child: BarChart(
                   BarChartData(
                     barGroups: _filteredPacks
-                        .map((pack) => BarChartGroupData(
-                              x: _filteredPacks.indexOf(pack),
-                              barRods: [
-                                BarChartRodData(
-                                    toY: pack.usage.toDouble(),
-                                    color: Colors.blueAccent)
-                              ],
-                            ))
+                        .map(
+                          (pack) => BarChartGroupData(
+                            x: _filteredPacks.indexOf(pack),
+                            barRods: [
+                              BarChartRodData(
+                                toY: pack.usage.toDouble(),
+                                color: Colors.blueAccent,
+                              ),
+                            ],
+                          ),
+                        )
                         .toList(),
                     titlesData: FlTitlesData(
                       bottomTitles: AxisTitles(
                         sideTitles: SideTitles(
                           showTitles: true,
-                          // TODO(i18n): Wrap with AppLocalizations
                           getTitlesWidget: (value, meta) => Text(
-                              _filteredPacks[value.toInt()].name,
-                              style: GoogleFonts.outfit(
-                                  color: Colors.white, fontSize: 10)),
+                            _filteredPacks[value.toInt()].name,
+                            style: GoogleFonts.outfit(
+                              color: Colors.white,
+                              fontSize: 10,
+                            ),
+                          ),
                         ),
                       ),
                       leftTitles: const AxisTitles(
-                          sideTitles: SideTitles(showTitles: false)),
+                        sideTitles: SideTitles(showTitles: false),
+                      ),
                       topTitles: const AxisTitles(
-                          sideTitles: SideTitles(showTitles: false)),
+                        sideTitles: SideTitles(showTitles: false),
+                      ),
                       rightTitles: const AxisTitles(
-                          sideTitles: SideTitles(showTitles: false)),
+                        sideTitles: SideTitles(showTitles: false),
+                      ),
                     ),
                     borderData: FlBorderData(show: false),
                     gridData: const FlGridData(show: false),
@@ -269,14 +294,14 @@ AppDB.instance.recordUsage('image_pack'));
                 ),
               ),
               const SizedBox(height: 32),
-
-              // Current Preview
-              // TODO(i18n): Wrap with AppLocalizations
-              Text('Current Background',
-                  style: GoogleFonts.outfit(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white)),
+              Text(
+                'Current Background',
+                style: GoogleFonts.outfit(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white,
+                ),
+              ),
               const SizedBox(height: 16),
               Container(
                 width: double.infinity,
@@ -284,31 +309,38 @@ AppDB.instance.recordUsage('image_pack'));
                 decoration: BoxDecoration(
                   color: Colors.white10,
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: Colors.white.withValues(alpha: 0.24)),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.24),
+                  ),
                 ),
                 clipBehavior: Clip.antiAlias,
                 child: _currentBgUrl == null
                     ? Center(
-                        // TODO(i18n): Wrap with AppLocalizations
-                        child: Text('Default Animated Gradient',
-                            style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54))))
+                        child: Text(
+                          'Default Animated Gradient',
+                          style: GoogleFonts.outfit(
+                            color: Colors.white.withValues(alpha: 0.54),
+                          ),
+                        ),
+                      )
                     : _currentBgUrl!.startsWith('http')
                         ? AppCachedImage(
                             url: _currentBgUrl!,
                             width: double.infinity,
                             height: double.infinity,
-                            fit: BoxFit.cover)
+                            fit: BoxFit.cover,
+                          )
                         : Image.file(File(_currentBgUrl!), fit: BoxFit.cover),
               ),
               const SizedBox(height: 32),
-
-              // Image Packs List
-              // TODO(i18n): Wrap with AppLocalizations
-              Text('Available Packs',
-                  style: GoogleFonts.outfit(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white)),
+              Text(
+                'Available Packs',
+                style: GoogleFonts.outfit(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white,
+                ),
+              ),
               const SizedBox(height: 16),
               _isLoading
                   ? const ListSkeleton()
@@ -329,20 +361,26 @@ AppDB.instance.recordUsage('image_pack'));
                           itemBuilder: (context, index) {
                             final pack = _filteredPacks[index];
                             final delay = index * 0.1;
-                            final animation =
-                                Tween<double>(begin: 0, end: 1).animate(
-                              CurvedAnimation(
-                                parent: _animationController,
-                                curve: Interval(delay, delay + 0.5,
-                                    curve: Curves.easeOut),
-                              ),
-                            );
+                            final animation = Tween<double>(begin: 0, end: 1)
+                                .animate(
+                                  CurvedAnimation(
+                                    parent: _animationController,
+                                    curve: Interval(
+                                      delay,
+                                      delay + 0.5,
+                                      curve: Curves.easeOut,
+                                    ),
+                                  ),
+                                );
                             return FadeTransition(
                               opacity: animation,
                               child: SlideTransition(
-                                position: animation.drive(Tween<Offset>(
+                                position: animation.drive(
+                                  Tween<Offset>(
                                     begin: const Offset(0, 0.2),
-                                    end: Offset.zero)),
+                                    end: Offset.zero,
+                                  ),
+                                ),
                                 child: _buildPackCard(pack),
                               ),
                             );
@@ -350,10 +388,7 @@ AppDB.instance.recordUsage('image_pack'));
                         );
                       },
                     ),
-
               const SizedBox(height: 32),
-
-              // Original options
               _buildOptionButton(
                 icon: Icons.refresh,
                 label: 'Restore Default Gradient',
@@ -368,12 +403,14 @@ AppDB.instance.recordUsage('image_pack'));
                 onTap: _pickFromGallery,
               ),
               const SizedBox(height: 32),
-              // TODO(i18n): Wrap with AppLocalizations
-              Text('Use Web URL',
-                  style: GoogleFonts.outfit(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.white.withValues(alpha: 0.7))),
+              Text(
+                'Use Web URL',
+                style: GoogleFonts.outfit(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.white.withValues(alpha: 0.7),
+                ),
+              ),
               const SizedBox(height: 12),
               Row(
                 children: [
@@ -383,7 +420,9 @@ AppDB.instance.recordUsage('image_pack'));
                       style: GoogleFonts.outfit(color: Colors.white),
                       decoration: InputDecoration(
                         hintText: 'https://example.com/waifu.gif',
-                        hintStyle: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30)),
+                        hintStyle: GoogleFonts.outfit(
+                          color: Colors.white.withValues(alpha: 0.30),
+                        ),
                         filled: true,
                         fillColor: Colors.white10,
                         border: OutlineInputBorder(
@@ -391,7 +430,9 @@ AppDB.instance.recordUsage('image_pack'));
                           borderSide: BorderSide.none,
                         ),
                         contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 16, vertical: 14),
+                          horizontal: 16,
+                          vertical: 14,
+                        ),
                       ),
                       onSubmitted: (_) => _submitUrl(),
                     ),
@@ -428,13 +469,15 @@ AppDB.instance.recordUsage('image_pack'));
           children: [
             Expanded(
               child: ClipRRect(
-                borderRadius:
-                    const BorderRadius.vertical(top: Radius.circular(20)),
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(20),
+                ),
                 child: AppCachedImage(
-                    url: pack.previewUrl,
-                    width: double.infinity,
-                    height: double.infinity,
-                    fit: BoxFit.cover),
+                  url: pack.previewUrl,
+                  width: double.infinity,
+                  height: double.infinity,
+                  fit: BoxFit.cover,
+                ),
               ),
             ),
             Padding(
@@ -442,23 +485,31 @@ AppDB.instance.recordUsage('image_pack'));
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // TODO(i18n): Wrap with AppLocalizations
-                  Text(pack.name,
-                      style: GoogleFonts.outfit(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white)),
-                  // TODO(i18n): Wrap with AppLocalizations
-                  Text(pack.description,
-                      style: GoogleFonts.outfit(
-                          fontSize: 12, color: Colors.white.withValues(alpha: 0.7)),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis),
+                  Text(
+                    pack.name,
+                    style: GoogleFonts.outfit(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                    ),
+                  ),
+                  Text(
+                    pack.description,
+                    style: GoogleFonts.outfit(
+                      fontSize: 12,
+                      color: Colors.white.withValues(alpha: 0.7),
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                   const SizedBox(height: 4),
-                  // TODO(i18n): Wrap with AppLocalizations
-                  Text('Used: ${pack.usage} times',
-                      style: GoogleFonts.outfit(
-                          fontSize: 10, color: Colors.white.withValues(alpha: 0.54))),
+                  Text(
+                    'Used: ${pack.usage} times',
+                    style: GoogleFonts.outfit(
+                      fontSize: 10,
+                      color: Colors.white.withValues(alpha: 0.54),
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -488,7 +539,6 @@ AppDB.instance.recordUsage('image_pack'));
           children: [
             Icon(icon, color: color),
             const SizedBox(width: 16),
-            // TODO(i18n): Wrap with AppLocalizations
             Text(
               label,
               style: GoogleFonts.outfit(

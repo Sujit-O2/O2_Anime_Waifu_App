@@ -56,11 +56,7 @@ class AdminTile extends StatelessWidget {
                       ),
                     ],
                   ),
-                  child: Icon(
-                    tool.icon,
-                    color: colors.primary,
-                    size: 24,
-                  ),
+                  child: Icon(tool.icon, color: colors.primary, size: 24),
                 ),
               ),
               const SizedBox(width: 16),

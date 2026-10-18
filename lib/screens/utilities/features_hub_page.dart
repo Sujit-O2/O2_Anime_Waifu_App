@@ -120,8 +120,8 @@ import 'package:anime_waifu/screens/utilities/smart_scanner_page.dart';
 import 'package:anime_waifu/screens/utilities/star_map_page.dart';
 import 'package:anime_waifu/screens/utilities/tarot_reading_page.dart';
 import 'package:anime_waifu/screens/utilities/task_executor_page.dart';
+import 'package:anime_waifu/screens/utilities/linux_shell_page.dart';
 import 'package:anime_waifu/screens/utilities/thought_capture_page.dart';
-import 'package:anime_waifu/screens/utilities/time_machine_page.dart';
 import 'package:anime_waifu/screens/utilities/voice_emotion_detector_page.dart';
 import 'package:anime_waifu/screens/utilities/waifu_dev_mode_page.dart';
 // ── Settings ──
@@ -313,24 +313,26 @@ class _FeaturesHubPageState extends State<FeaturesHubPage>
     _scrollController = ScrollController();
     final rng = Random(42);
     _petals = List.generate(
-        18,
-        (_) => _Petal(
-              x: rng.nextDouble(),
-              y: rng.nextDouble(),
-              size: 3 + rng.nextDouble() * 5,
-              speed: 0.3 + rng.nextDouble() * 0.7,
-              phase: rng.nextDouble() * pi * 2,
-              alpha: 0.06 + rng.nextDouble() * 0.1,
-              color: [
-                const Color(0xFFFFB7D5),
-                const Color(0xFFFFCCE3),
-                Colors.white
-              ][rng.nextInt(3)],
-            ));
+      18,
+      (_) => _Petal(
+        x: rng.nextDouble(),
+        y: rng.nextDouble(),
+        size: 3 + rng.nextDouble() * 5,
+        speed: 0.3 + rng.nextDouble() * 0.7,
+        phase: rng.nextDouble() * pi * 2,
+        alpha: 0.06 + rng.nextDouble() * 0.1,
+        color: [
+          const Color(0xFFFFB7D5),
+          const Color(0xFFFFCCE3),
+          Colors.white,
+        ][rng.nextInt(3)],
+      ),
+    );
 
-    _sakuraCtrl =
-        AnimationController(vsync: this, duration: const Duration(seconds: 20))
-          ..repeat();
+    _sakuraCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 20),
+    )..repeat();
 
     _restoreHubPrefs();
   }
@@ -344,878 +346,1028 @@ class _FeaturesHubPageState extends State<FeaturesHubPage>
   }
 
   List<_HubCategory> _buildCategories(AppDesignTokens tokens) => [
-        // ── 🎮 GAMES & FUN ──────────────────────────────────────
-        _HubCategory(
-          title: 'Games & Fun',
-          emoji: '🎮',
-          description: 'Play mini-games, earn XP, and have fun',
-          color: tokens.glowColor,
-          items: [
-            _HubItem(
-                label: 'Anime Wordle',
-                icon: Icons.grid_view_rounded,
-                builder: (_) => const AnimeWordlePage()),
-            _HubItem(
-                label: 'Gacha Cards',
-                icon: Icons.card_giftcard_rounded,
-                builder: (_) => const GachaCollectorPage()),
-            _HubItem(
-                label: 'Mini Games',
-                icon: Icons.sports_esports_rounded,
-                builder: (_) => const GamesHubPage()),
-            _HubItem(
-                label: 'Tic-Tac-Toe',
-                icon: Icons.grid_3x3_rounded,
-                builder: (_) => const TicTacToePage()),
-            _HubItem(
-                label: 'Rock Paper',
-                icon: Icons.back_hand_rounded,
-                builder: (_) => const RockPaperScissorsPage()),
-            _HubItem(
-                label: 'Word Game',
-                icon: Icons.text_fields_rounded,
-                builder: (_) => const WordAssociationPage()),
-            _HubItem(
-                label: 'Spin Wheel',
-                icon: Icons.casino_outlined,
-                builder: (_) => const SpinnerWheelPage()),
-            _HubItem(
-                label: 'Never Have I Ever',
-                icon: Icons.emoji_people_outlined,
-                builder: (_) => const NeverHaveIEverPage()),
-            _HubItem(
-                label: 'Draw Lots',
-                icon: Icons.grass_outlined,
-                builder: (_) => const DrawLotsPage()),
-            _HubItem(
-                label: 'DITF Trivia',
-                icon: Icons.quiz_outlined,
-                builder: (_) => const RelationshipTriviaPage()),
-            _HubItem(
-                label: 'Would You Rather',
-                icon: Icons.compare_arrows_outlined,
-                builder: (_) => const WouldYouRatherPage()),
-            _HubItem(
-                label: 'Truth or Dare',
-                icon: Icons.local_fire_department_outlined,
-                builder: (_) => const TruthOrDarePage()),
-            _HubItem(
-                label: 'Love Quiz',
-                icon: Icons.quiz_outlined,
-                builder: (_) => const LoveQuizPage()),
-            _HubItem(
-                label: '20 Questions',
-                icon: Icons.help_rounded,
-                builder: (_) => const TwentyQuestionsPage()),
-            _HubItem(
-                label: 'Virtual Date',
-                icon: Icons.favorite_outline_rounded,
-                builder: (_) => const VirtualDatePage()),
-            _HubItem(
-                label: 'Story Mode',
-                icon: Icons.book_rounded,
-                builder: (_) => const StoryModePage()),
-            _HubItem(
-                label: 'Roleplay',
-                icon: Icons.theater_comedy_outlined,
-                builder: (_) => const RoleplayScenarioPage()),
-          ],
+    // ── 🎮 GAMES & FUN ──────────────────────────────────────
+    _HubCategory(
+      title: 'Games & Fun',
+      emoji: '🎮',
+      description: 'Play mini-games, earn XP, and have fun',
+      color: tokens.glowColor,
+      items: [
+        _HubItem(
+          label: 'Anime Wordle',
+          icon: Icons.grid_view_rounded,
+          builder: (_) => const AnimeWordlePage(),
         ),
-
-        // ── 💕 DAILY RITUALS ────────────────────────────────────
-        _HubCategory(
-          title: 'Daily Rituals',
-          emoji: '💕',
-          description: 'Daily actions, letters, and check-ins',
-          color: tokens.glowColor,
-          items: [
-            _HubItem(
-                label: 'ZT Diary',
-                icon: Icons.book_outlined,
-                builder: (_) => const ZeroTwoDiaryPage()),
-            _HubItem(
-                label: 'Love Letter',
-                icon: Icons.mail_outline_rounded,
-                builder: (_) => const DailyLoveLetterPage()),
-            _HubItem(
-                label: 'Affirmations',
-                icon: Icons.self_improvement_outlined,
-                builder: (_) => const DailyAffirmationsPage()),
-            _HubItem(
-                label: 'Quote of Day',
-                icon: Icons.format_quote_outlined,
-                builder: (_) => const QuoteOfDayPage()),
-            _HubItem(
-                label: 'Fortune Cookie',
-                icon: Icons.cookie_outlined,
-                builder: (_) => const FortuneCookiePage()),
-            _HubItem(
-                label: 'Check-in Streak',
-                icon: Icons.local_fire_department_outlined,
-                builder: (_) => const CheckinStreakPage()),
-            _HubItem(
-                label: 'Daily Horoscope',
-                icon: Icons.auto_awesome_rounded,
-                builder: (_) => const DailyHoroscopePage()),
-            _HubItem(
-                label: 'Daily Trivia',
-                icon: Icons.lightbulb_outline,
-                builder: (_) => const DailyTriviaPage()),
-            _HubItem(
-                label: 'Late Night Mode',
-                icon: Icons.nights_stay_rounded,
-                builder: (_) => const LateNightModePage()),
-          ],
+        _HubItem(
+          label: 'Gacha Cards',
+          icon: Icons.card_giftcard_rounded,
+          builder: (_) => const GachaCollectorPage(),
         ),
-
-        // ── 🧠 AI TOOLS ────────────────────────────────────────
-        _HubCategory(
-          title: 'AI Tools',
-          emoji: '🧠',
-          description: 'AI-powered assistants and generators',
-          color: Colors.cyanAccent,
-          items: [
-            _HubItem(
-                label: 'AI Art Generator',
-                icon: Icons.brush_rounded,
-                builder: (_) => const AiArtGeneratorPage()),
-            _HubItem(
-                label: 'Manga Translator',
-                icon: Icons.translate_rounded,
-                builder: (_) => const MangaTranslatorPage()),
-            _HubItem(
-                label: 'Dream Interpreter',
-                icon: Icons.bedtime_rounded,
-                builder: (_) => const DreamInterpreterPage()),
-            _HubItem(
-                label: 'Life Advice',
-                icon: Icons.lightbulb_outline,
-                builder: (_) => const LifeAdvicePage()),
-            _HubItem(
-                label: 'Writing Helper',
-                icon: Icons.edit_note_outlined,
-                builder: (_) => const WritingHelperPage()),
-            _HubItem(
-                label: 'Relationship Advice',
-                icon: Icons.favorite_border_outlined,
-                builder: (_) => const RelationshipAdvicePage()),
-            _HubItem(
-                label: 'Relationship Coach',
-                icon: Icons.psychology_rounded,
-                builder: (_) => const RelationshipCoachPage()),
-            _HubItem(
-                label: 'Poem Generator',
-                icon: Icons.edit_rounded,
-                builder: (_) => const PoemGeneratorPage()),
-            _HubItem(
-                label: 'Translator',
-                icon: Icons.translate_rounded,
-                builder: (_) => const LanguageTranslatorPage()),
-            _HubItem(
-                label: 'Recipe Picks',
-                icon: Icons.restaurant_rounded,
-                builder: (_) => const RecipeRecommenderPage()),
-          ],
+        _HubItem(
+          label: 'Mini Games',
+          icon: Icons.sports_esports_rounded,
+          builder: (_) => const GamesHubPage(),
         ),
-
-        // ── 📚 RECOMMENDATIONS ──────────────────────────────────
-        _HubCategory(
-          title: 'Recommendations',
-          emoji: '📚',
-          description: 'Discover anime, books, and movies',
-          color: Colors.deepPurpleAccent,
-          items: [
-            _HubItem(
-                label: 'Anime Picks',
-                icon: Icons.live_tv_outlined,
-                builder: (_) => const AnimeRecommenderPage()),
-            _HubItem(
-                label: 'Book Picks',
-                icon: Icons.menu_book_outlined,
-                builder: (_) => const BookRecommenderPage()),
-            _HubItem(
-                label: 'Movie Picks',
-                icon: Icons.movie_outlined,
-                builder: (_) => const MovieRecommenderPage()),
-          ],
+        _HubItem(
+          label: 'Tic-Tac-Toe',
+          icon: Icons.grid_3x3_rounded,
+          builder: (_) => const TicTacToePage(),
         ),
-
-        // ── 🛠️ PRODUCTIVITY ─────────────────────────────────────
-        _HubCategory(
-          title: 'Productivity',
-          emoji: '🛠️',
-          description: 'Journals, trackers, and planning tools',
-          color: Colors.amberAccent,
-          items: [
-            _HubItem(
-                label: 'Notes Pad',
-                icon: Icons.note_alt_outlined,
-                builder: (_) => const NotesPadPage()),
-            _HubItem(
-                label: 'Dream Journal',
-                icon: Icons.nights_stay_outlined,
-                builder: (_) => const DreamJournalPage()),
-            _HubItem(
-                label: 'AI Writing Coach',
-                icon: Icons.edit_note_rounded,
-                builder: (_) => const AIWritingCoachPage()),
-            _HubItem(
-                label: 'Hydration Tracker',
-                icon: Icons.water_drop_rounded,
-                builder: (_) => const HydrationTrackerPage()),
-            _HubItem(
-                label: 'Gratitude Journal',
-                icon: Icons.favorite_rounded,
-                builder: (_) => const GratitudeJournalPage()),
-            _HubItem(
-                label: 'Goal Tracker',
-                icon: Icons.track_changes_outlined,
-                builder: (_) => const GoalTrackerPage()),
-            _HubItem(
-                label: 'Habit Tracker',
-                icon: Icons.check_circle_outline,
-                builder: (_) => const HabitTrackerPage()),
-            _HubItem(
-                label: 'Study Timer',
-                icon: Icons.school_rounded,
-                builder: (_) => const StudyTimerPage()),
-            _HubItem(
-                label: 'Bucket List',
-                icon: Icons.checklist_outlined,
-                builder: (_) => const SharedBucketListPage()),
-          ],
+        _HubItem(
+          label: 'Rock Paper',
+          icon: Icons.back_hand_rounded,
+          builder: (_) => const RockPaperScissorsPage(),
         ),
-
-        // ── 🧘 WELLNESS ─────────────────────────────────────────
-        _HubCategory(
-          title: 'Wellness',
-          emoji: '🧘',
-          description: 'Breathing, gratitude, and fitness',
-          color: Colors.greenAccent,
-          items: [
-            _HubItem(
-                label: 'Breathing',
-                icon: Icons.air_outlined,
-                builder: (_) => const BreathingExercisePage()),
-            _HubItem(
-                label: 'Gratitude Journal',
-                icon: Icons.auto_awesome_outlined,
-                builder: (_) => const GratitudeJournalPage()),
-            _HubItem(
-                label: 'Workout Planner',
-                icon: Icons.fitness_center_outlined,
-                builder: (_) => const WorkoutPlannerPage()),
-            _HubItem(
-                label: 'Mood Tracker',
-                icon: Icons.mood_rounded,
-                builder: (_) => const MoodTrackerPage()),
-            _HubItem(
-                label: 'Mood Tracking',
-                icon: Icons.insights_rounded,
-                builder: (_) => const MoodTrackerPage()),
-            _HubItem(
-                label: 'Sleep Mode',
-                icon: Icons.bedtime_rounded,
-                builder: (_) => const SleepModePage()),
-            _HubItem(
-                label: 'Wellness Reminders',
-                icon: Icons.spa_rounded,
-                builder: (_) => const WellnessRemindersPage()),
-          ],
+        _HubItem(
+          label: 'Word Game',
+          icon: Icons.text_fields_rounded,
+          builder: (_) => const WordAssociationPage(),
         ),
-
-        // ── 📺 ANIME & MEDIA ────────────────────────────────────
-        _HubCategory(
-          title: 'Anime & Media',
-          emoji: '📺',
-          description: 'Browse, stream, and track anime',
-          color: tokens.tertiary,
-          items: [
-            _HubItem(
-                label: 'Cloud Videos',
-                icon: Icons.cloud_queue_rounded,
-                onTap: widget.onOpenCloudinary),
-            _HubItem(
-                label: 'Manga Reader',
-                icon: Icons.menu_book_rounded,
-                builder: (_) => const MangaSectionPage()),
-            _HubItem(
-                label: 'Web Streamers',
-                icon: Icons.travel_explore_rounded,
-                builder: (_) => const WebStreamersHubPage()),
-            _HubItem(
-                label: 'Anime Quiz',
-                icon: Icons.quiz_rounded,
-                builder: (_) => const AnimeQuizGamePage()),
-            _HubItem(
-                label: 'Music Player',
-                icon: Icons.play_circle_rounded,
-                builder: (_) => const MusicPlayerPage()),
-            _HubItem(
-                label: 'Anime Calendar',
-                icon: Icons.calendar_month_rounded,
-                builder: (_) => const AnimeCalendarPage()),
-            _HubItem(
-                label: 'Matchmaker',
-                icon: Icons.favorite_rounded,
-                builder: (_) => const AnimeMatchmakerPage()),
-            _HubItem(
-                label: 'Watch History',
-                icon: Icons.history_rounded,
-                builder: (_) => const WatchHistoryPage()),
-            _HubItem(
-                label: 'MAL Sync',
-                icon: Icons.sync_rounded,
-                builder: (_) => const MalSyncPage()),
-            _HubItem(
-                label: 'Episode Alerts',
-                icon: Icons.notifications_active_rounded,
-                builder: (_) => const EpisodeAlertsPage()),
-          ],
+        _HubItem(
+          label: 'Spin Wheel',
+          icon: Icons.casino_outlined,
+          builder: (_) => const SpinnerWheelPage(),
         ),
-
-        // ── 🌐 SOCIAL & CLOUD ───────────────────────────────────
-        _HubCategory(
-          title: 'Social & Cloud',
-          emoji: '🌐',
-          description: 'Community, sync, and multiplayer',
-          color: Colors.orangeAccent,
-          items: [
-            _HubItem(
-                label: 'Leaderboard',
-                icon: Icons.leaderboard_outlined,
-                builder: (_) => const LeaderboardPage()),
-            _HubItem(
-                label: 'Cloud Sync',
-                icon: Icons.cloud_sync_outlined,
-                builder: (_) => const CloudSyncPage()),
-            _HubItem(
-                label: 'Friends',
-                icon: Icons.people_outline,
-                builder: (_) => const FriendsPage()),
-            _HubItem(
-                label: 'Pinned Messages',
-                icon: Icons.push_pin_outlined,
-                builder: (_) => const PinnedMessagesPage()),
-            _HubItem(
-                label: 'Scheduled Msgs',
-                icon: Icons.schedule_outlined,
-                builder: (_) => const ScheduledMessagesPage()),
-            _HubItem(
-                label: 'Chat Summary',
-                icon: Icons.summarize_rounded,
-                builder: (_) => const ConversationSummaryPage()),
-          ],
+        _HubItem(
+          label: 'Never Have I Ever',
+          icon: Icons.emoji_people_outlined,
+          builder: (_) => const NeverHaveIEverPage(),
         ),
-
-        // ── 📊 STATS & INSIGHTS ─────────────────────────────────
-        _HubCategory(
-          title: 'Stats & Insights',
-          emoji: '📊',
-          description: 'Track your relationship journey',
-          color: Colors.tealAccent,
-          items: [
-            _HubItem(
-                label: 'Chat Analytics',
-                icon: Icons.bar_chart_outlined,
-                builder: (_) => const ChatAnalyticsPage()),
-            _HubItem(
-                label: 'Chat Statistics',
-                icon: Icons.query_stats_rounded,
-                builder: (context) => ChatStatisticsPage(
-                    messages: context.read<ChatProvider>().messages)),
-            _HubItem(
-                label: 'Level Map',
-                icon: Icons.map_outlined,
-                builder: (_) => const RelationshipLevelMapPage()),
-            _HubItem(
-                label: 'Year in Review',
-                icon: Icons.calendar_month_outlined,
-                builder: (_) => const YearInReviewPage()),
-            _HubItem(
-                label: 'Achievements',
-                icon: Icons.emoji_events_outlined,
-                builder: (_) => const AchievementsGalleryPage()),
-            _HubItem(
-                label: 'Star Map',
-                icon: Icons.auto_awesome_outlined,
-                builder: (_) => const StarMapPage()),
-            _HubItem(
-                label: 'Anniversary',
-                icon: Icons.favorite_outlined,
-                builder: (_) => const AnniversaryPage()),
-            _HubItem(
-                label: 'Evolution',
-                icon: Icons.trending_up_rounded,
-                builder: (_) => const RelationshipEvolutionPage()),
-            _HubItem(
-                label: 'Memory Timeline',
-                icon: Icons.timeline_rounded,
-                builder: (_) => const MemoryTimelinePage()),
-            _HubItem(
-                label: 'Memory Wall',
-                icon: Icons.photo_library_rounded,
-                builder: (_) => const MemoryWallPage()),
-            _HubItem(
-                label: 'Memory Book',
-                icon: Icons.auto_stories_rounded,
-                builder: (_) => const MemoryBookPage()),
-          ],
+        _HubItem(
+          label: 'Draw Lots',
+          icon: Icons.grass_outlined,
+          builder: (_) => const DrawLotsPage(),
         ),
-
-        // ── 🌸 EXTRAS ────────────────────────────────────────────
-        _HubCategory(
-          title: 'Extras',
-          emoji: '🌸',
-          description: 'Fun extras, Zero Two lore, and more',
-          color: LauncherColors.accentSoft,
-          items: [
-            _HubItem(
-                label: 'ZT Facts',
-                icon: Icons.auto_awesome_rounded,
-                builder: (_) => const ZeroTwoFactsPage()),
-            _HubItem(
-                label: 'ZT Calendar',
-                icon: Icons.calendar_today_rounded,
-                builder: (_) => const ZeroTwoCalendarPage()),
-            _HubItem(
-                label: 'Tarot Reading',
-                icon: Icons.style_rounded,
-                builder: (_) => const TarotReadingPage()),
-            _HubItem(
-                label: 'Kaomoji',
-                icon: Icons.emoji_emotions_rounded,
-                builder: (_) => const KaomojiPickerPage()),
-          ],
+        _HubItem(
+          label: 'DITF Trivia',
+          icon: Icons.quiz_outlined,
+          builder: (_) => const RelationshipTriviaPage(),
         ),
-
-        // ── 💻 DEV & CODE ─────────────────────────────────────────
-        _HubCategory(
-          title: 'Dev & Code',
-          emoji: '💻',
-          description: 'Code editor, debugging, and dev tools',
-          color: Colors.cyanAccent,
-          items: [
-            _HubItem(
-                label: 'Dev Mode',
-                icon: Icons.code_rounded,
-                builder: (_) => const WaifuDevModePage()),
-            // 🔐 Firebase Cleanup Panel hidden - accessible only via About page easter egg (6-7 clicks)
-            _HubItem(
-                label: 'Error Memory',
-                icon: Icons.bug_report_rounded,
-                builder: (_) => const ErrorMemoryPage()),
-            _HubItem(
-                label: 'AI Debug Panel',
-                icon: Icons.developer_mode_rounded,
-                builder: (_) => const AiDebugPanelPage()),
-            _HubItem(
-                label: 'Plugin System',
-                icon: Icons.extension_rounded,
-                builder: (_) => const PluginSystemPage()),
-          ],
+        _HubItem(
+          label: 'Would You Rather',
+          icon: Icons.compare_arrows_outlined,
+          builder: (_) => const WouldYouRatherPage(),
         ),
-
-        // ── ⚡ POWER TOOLS ─────────────────────────────────────────
-        _HubCategory(
-          title: 'Power Tools',
-          emoji: '⚡',
-          description: 'Productivity, focus, and life management',
-          color: Colors.amberAccent,
-          items: [
-            _HubItem(
-                label: 'Second Brain',
-                icon: Icons.psychology_alt_rounded,
-                builder: (_) => const SecondBrainPage()),
-            _HubItem(
-                label: 'Thought Capture',
-                icon: Icons.lightbulb_rounded,
-                builder: (_) => const ThoughtCapturePage()),
-            _HubItem(
-                label: 'Day Recap',
-                icon: Icons.summarize_rounded,
-                builder: (_) => const DayRecapPage()),
-            _HubItem(
-                label: 'Share & Export',
-                icon: Icons.share_rounded,
-                builder: (_) => const ChatShareExportPage()),
-          ],
+        _HubItem(
+          label: 'Truth or Dare',
+          icon: Icons.local_fire_department_outlined,
+          builder: (_) => const TruthOrDarePage(),
         ),
-
-        // ── 🧠 BRAIN & GROWTH ─────────────────────────────────────
-        _HubCategory(
-          title: 'Brain & Growth',
-          emoji: '🧠',
-          description: 'XP, goals, rewards, and self-improvement',
-          color: Colors.deepPurpleAccent,
-          items: [
-            _HubItem(
-                label: 'XP & Level',
-                icon: Icons.stars_rounded,
-                builder: (_) => const WaifuXpLevelPage()),
-            _HubItem(
-                label: 'Rewards',
-                icon: Icons.card_giftcard_rounded,
-                builder: (_) => const RewardSystemPage()),
-            _HubItem(
-                label: 'Goal Tracker',
-                icon: Icons.flag_rounded,
-                builder: (_) => const GoalTrackerPage()),
-            _HubItem(
-                label: 'Self Growth',
-                icon: Icons.trending_up_rounded,
-                builder: (_) => const SelfImprovementPage()),
-            _HubItem(
-                label: 'AI Story Game',
-                icon: Icons.auto_stories_rounded,
-                builder: (_) => const AiStoryGamePage()),
-            _HubItem(
-                label: 'Dream Mode',
-                icon: Icons.nights_stay_rounded,
-                builder: (_) => const DreamModePage()),
-            _HubItem(
-                label: 'Life Sim',
-                icon: Icons.favorite_rounded,
-                builder: (_) => const LifeSimPage()),
-          ],
+        _HubItem(
+          label: 'Love Quiz',
+          icon: Icons.quiz_outlined,
+          builder: (_) => const LoveQuizPage(),
         ),
-
-        // ── 🧬 AI EVOLUTION ──────────────────────────────────────────
-        _HubCategory(
-          title: 'AI Evolution',
-          emoji: '🧬',
-          description: 'Digital clone, auto-learning & future prediction',
-          color: Colors.tealAccent,
-          items: [
-            _HubItem(
-                label: 'Digital Clone',
-                icon: Icons.person_pin_rounded,
-                builder: (_) => const DigitalClonePage()),
-            _HubItem(
-                label: 'Future You',
-                icon: Icons.rocket_launch_rounded,
-                builder: (_) => const FutureSimPage()),
-            _HubItem(
-                label: 'Auto Learning',
-                icon: Icons.auto_fix_high_rounded,
-                builder: (_) => const AutoLearningPage()),
-            _HubItem(
-                label: 'Life Log',
-                icon: Icons.timeline_rounded,
-                builder: (_) => const AutoLifeLogPage()),
-          ],
+        _HubItem(
+          label: '20 Questions',
+          icon: Icons.help_rounded,
+          builder: (_) => const TwentyQuestionsPage(),
         ),
-
-        // ── ⚡ SYSTEM & AUTOMATION ─────────────────────────────────────
-        _HubCategory(
-          title: 'System & Automation',
-          emoji: '⚡',
-          description: 'Task execution, workflows & project scaffolding',
-          color: Colors.greenAccent,
-          items: [
-            _HubItem(
-                label: 'Task Executor',
-                icon: Icons.terminal_rounded,
-                builder: (_) => const TaskExecutorPage()),
-            _HubItem(
-                label: 'Workflows',
-                icon: Icons.account_tree_rounded,
-                builder: (_) => const WorkflowEnginePage()),
-            _HubItem(
-                label: 'Project Gen',
-                icon: Icons.create_new_folder_rounded,
-                builder: (_) => const ProjectGeneratorPage()),
-            _HubItem(
-                label: 'File Intel',
-                icon: Icons.folder_special_rounded,
-                builder: (_) => const FileIntelligencePage()),
-          ],
+        _HubItem(
+          label: 'Virtual Date',
+          icon: Icons.favorite_outline_rounded,
+          builder: (_) => const VirtualDatePage(),
         ),
-
-        // ── 🔍 INTELLIGENCE & SEARCH ──────────────────────────────────
-        _HubCategory(
-          title: 'Intelligence & Search',
-          emoji: '🔍',
-          description: 'Search everything, review code & AI insights',
-          color: Colors.orangeAccent,
-          items: [
-            _HubItem(
-                label: 'Personal Search',
-                icon: Icons.search_rounded,
-                builder: (_) => const PersonalSearchPage()),
-            _HubItem(
-                label: 'Code Reviewer',
-                icon: Icons.rate_review_rounded,
-                builder: (_) => const CodeReviewerPage()),
-            _HubItem(
-                label: 'AI Insights',
-                icon: Icons.auto_awesome_rounded,
-                builder: (_) => const BackgroundInsightsPage()),
-            _HubItem(
-                label: 'AI Modes',
-                icon: Icons.psychology_rounded,
-                builder: (_) => const AiPersonalityModesPage()),
-            _HubItem(
-                label: 'Emotion Detect',
-                icon: Icons.mic_external_on_rounded,
-                builder: (_) => const VoiceEmotionDetectorPage()),
-          ],
+        _HubItem(
+          label: 'Story Mode',
+          icon: Icons.book_rounded,
+          builder: (_) => const StoryModePage(),
         ),
-
-        // ── 🧠 BRAIN ARCHITECTURE ─────────────────────────────────────
-        _HubCategory(
-          title: 'Brain Architecture',
-          emoji: '🧠',
-          description: 'Memory layers, knowledge graph & time travel',
-          color: Colors.deepPurpleAccent,
-          items: [
-            _HubItem(
-                label: 'Memory Stack',
-                icon: Icons.layers_rounded,
-                builder: (_) => const MemoryStackPage()),
-            _HubItem(
-                label: 'Knowledge Graph',
-                icon: Icons.hub_rounded,
-                builder: (_) => const KnowledgeGraphPage()),
-            _HubItem(
-                label: 'Time Machine',
-                icon: Icons.history_rounded,
-                builder: (_) => const TimeMachinePage()),
-            _HubItem(
-                label: 'Memory Vault',
-                icon: Icons.lock_clock_rounded,
-                builder: (_) => const MemoryVaultPage()),
-            _HubItem(
-                label: 'Secret Notes',
-                icon: Icons.enhanced_encryption_rounded,
-                builder: (_) => const SecretNotesPage()),
-          ],
+        _HubItem(
+          label: 'Roleplay',
+          icon: Icons.theater_comedy_outlined,
+          builder: (_) => const RoleplayScenarioPage(),
         ),
+      ],
+    ),
 
-        // ── 🧰 REAL-LIFE TOOLS ──────────────────────────────────────
-        _HubCategory(
-          title: 'Real-Life Tools',
-          emoji: '🧰',
-          description: 'Practical everyday utilities',
-          color: Colors.lightBlueAccent,
-          items: [
-            _HubItem(
-                label: 'Parking Saver',
-                icon: Icons.local_parking_rounded,
-                builder: (_) => const ParkingSpotSaverPage()),
-            _HubItem(
-                label: 'Smart Scanner',
-                icon: Icons.document_scanner_rounded,
-                builder: (_) => const SmartScannerPage()),
-            _HubItem(
-                label: 'Health Reminders',
-                icon: Icons.medication_rounded,
-                builder: (_) => const MedicationReminderPage()),
-            _HubItem(
-                label: 'Emergency SOS',
-                icon: Icons.sos_rounded,
-                builder: (_) => const EmergencySosPage()),
-            _HubItem(
-                label: 'Bill Splitter',
-                icon: Icons.receipt_long_rounded,
-                builder: (_) => const BillSplitterPage()),
-            _HubItem(
-                label: 'Ruler & Convert',
-                icon: Icons.straighten_rounded,
-                builder: (_) => const ArRulerPage()),
-            _HubItem(
-                label: 'Password Gen',
-                icon: Icons.password_rounded,
-                builder: (_) => const PasswordGeneratorPage()),
-            _HubItem(
-                label: 'QR Tools',
-                icon: Icons.qr_code_scanner_rounded,
-                builder: (_) => const QrScannerPage()),
-            _HubItem(
-                label: 'Geofence Zones',
-                icon: Icons.my_location_rounded,
-                builder: (_) => const GeofencingSettingsPage()),
-          ],
+    // ── 💕 DAILY RITUALS ────────────────────────────────────
+    _HubCategory(
+      title: 'Daily Rituals',
+      emoji: '💕',
+      description: 'Daily actions, letters, and check-ins',
+      color: tokens.glowColor,
+      items: [
+        _HubItem(
+          label: 'ZT Diary',
+          icon: Icons.book_outlined,
+          builder: (_) => const ZeroTwoDiaryPage(),
         ),
-
-        // ── 🌍 SOCIAL & TRAVEL ──────────────────────────────────────────
-        _HubCategory(
-          title: 'Social & Travel',
-          emoji: '🌍',
-          description:
-              'Relationship tools, event planning, and travel companions',
-          color: Colors.orangeAccent,
-          items: [
-            _HubItem(
-                label: 'Gift Intelligence',
-                icon: Icons.card_giftcard_rounded,
-                builder: (_) => const GiftIntelligencePage()),
-            _HubItem(
-                label: 'Conflict Resolution',
-                icon: Icons.handshake_rounded,
-                builder: (_) => const ConflictResolutionPage()),
-            _HubItem(
-                label: 'Long Distance Love',
-                icon: Icons.favorite_rounded,
-                builder: (_) => const LongDistanceRelationshipPage()),
-            _HubItem(
-                label: 'Event Planner',
-                icon: Icons.event_rounded,
-                builder: (_) => const SocialEventPlannerPage()),
-            _HubItem(
-                label: 'Travel Planner',
-                icon: Icons.flight_rounded,
-                builder: (_) => const TravelPlannerPage()),
-          ],
+        _HubItem(
+          label: 'Love Letter',
+          icon: Icons.mail_outline_rounded,
+          builder: (_) => const DailyLoveLetterPage(),
         ),
-
-        // ── 💼 PRODUCTIVITY ──────────────────────────────────────────────
-        _HubCategory(
-          title: 'Productivity',
-          emoji: '💼',
-          description:
-              'Academic research, meeting intelligence, and smart tracking',
-          color: Colors.cyan.shade700,
-          items: [
-            _HubItem(
-                label: 'Academic Research',
-                icon: Icons.school_rounded,
-                builder: (_) => const AcademicResearchPage()),
-            _HubItem(
-                label: 'Meeting Intelligence',
-                icon: Icons.groups_rounded,
-                builder: (_) => const MeetingIntelligencePage()),
-            _HubItem(
-                label: 'Smart Habit Tracker',
-                icon: Icons.track_changes_rounded,
-                builder: (_) => const HabitTrackerPage()),
-            _HubItem(
-                label: 'Goal Tracker',
-                icon: Icons.flag_rounded,
-                builder: (_) => const GoalTrackerPage()),
-          ],
+        _HubItem(
+          label: 'Affirmations',
+          icon: Icons.self_improvement_outlined,
+          builder: (_) => const DailyAffirmationsPage(),
         ),
-
-        // ── 💰 FINANCIAL ─────────────────────────────────────────────────
-        _HubCategory(
-          title: 'Financial',
-          emoji: '💰',
-          description: 'Budget coaching and investment guidance',
-          color: Colors.green.shade700,
-          items: [
-            _HubItem(
-                label: 'Budget Coach',
-                icon: Icons.account_balance_wallet_rounded,
-                builder: (_) => const BudgetCoachPage()),
-            _HubItem(
-                label: 'Investment Companion',
-                icon: Icons.trending_up_rounded,
-                builder: (_) => const InvestmentCompanionPage()),
-          ],
+        _HubItem(
+          label: 'Quote of Day',
+          icon: Icons.format_quote_outlined,
+          builder: (_) => const QuoteOfDayPage(),
         ),
-
-        // ── 🎓 EDUCATIONAL ───────────────────────────────────────────────
-        _HubCategory(
-          title: 'Educational',
-          emoji: '🎓',
-          description:
-              'Language learning, personalized education, and skill development',
-          color: Colors.indigo.shade700,
-          items: [
-            _HubItem(
-                label: 'Language Learning',
-                icon: Icons.language_rounded,
-                builder: (_) => const LanguageLearningPage()),
-            _HubItem(
-                label: 'Personalized Learning',
-                icon: Icons.psychology_rounded,
-                builder: (_) => const PersonalizedLearningPage()),
-            _HubItem(
-                label: 'Skill Gap Analyzer',
-                icon: Icons.analytics_rounded,
-                builder: (_) => const SkillGapAnalyzerPage()),
-            _HubItem(
-                label: 'Debate & Critical Thinking',
-                icon: Icons.forum_rounded,
-                builder: (_) => const DebateCriticalThinkingPage()),
-          ],
+        _HubItem(
+          label: 'Fortune Cookie',
+          icon: Icons.cookie_outlined,
+          builder: (_) => const FortuneCookiePage(),
         ),
-
-        // ── 🎨 CREATIVE ──────────────────────────────────────────────────
-        _HubCategory(
-          title: 'Creative',
-          emoji: '🎨',
-          description:
-              'Art direction, storytelling, game mastering, and music composition',
-          color: tokens.glowColor,
-          items: [
-            _HubItem(
-                label: 'Art Direction',
-                icon: Icons.brush_rounded,
-                builder: (_) => const ArtDirectionPage()),
-            _HubItem(
-                label: 'Collaborative Storytelling',
-                icon: Icons.auto_stories_rounded,
-                builder: (_) => const CollaborativeStorytellingPage()),
-            _HubItem(
-                label: 'Game Master',
-                icon: Icons.casino_rounded,
-                builder: (_) => const GameMasterPage()),
-          ],
+        _HubItem(
+          label: 'Check-in Streak',
+          icon: Icons.local_fire_department_outlined,
+          builder: (_) => const CheckinStreakPage(),
         ),
-
-        // ── 💪 WELLNESS+ ─────────────────────────────────────────────────
-        _HubCategory(
-          title: 'Wellness+',
-          emoji: '💪',
-          description: 'Advanced wellness tools beyond basic meditation',
-          color: Colors.lightBlue.shade700,
-          items: [
-            _HubItem(
-                label: 'Hydration & Nutrition',
-                icon: Icons.local_drink_rounded,
-                builder: (_) => const HydrationNutritionPage()),
-            _HubItem(
-                label: 'Stress Detection',
-                icon: Icons.warning_rounded,
-                builder: (_) => const StressDetectionPage()),
-            _HubItem(
-                label: 'Guided Meditation',
-                icon: Icons.self_improvement_rounded,
-                builder: (_) => const MeditationGuidePage()),
-            _HubItem(
-                label: 'Sleep Tracking',
-                icon: Icons.bedtime_rounded,
-                builder: (_) => const SleepTrackingPage()),
-          ],
+        _HubItem(
+          label: 'Daily Horoscope',
+          icon: Icons.auto_awesome_rounded,
+          builder: (_) => const DailyHoroscopePage(),
         ),
-
-        // ── 👥 SOCIAL ADVANCED ───────────────────────────────────────────
-        _HubCategory(
-          title: 'Social Advanced',
-          emoji: '👥',
-          description: 'Advanced social features and community tools',
-          color: Colors.green.shade700,
-          items: [
-            _HubItem(
-                label: 'Contacts Lookup',
-                icon: Icons.contacts_rounded,
-                builder: (_) => const ContactsLookupPage()),
-            _HubItem(
-                label: 'Social Features',
-                icon: Icons.groups_rounded,
-                builder: (_) => const SocialFeaturesPage()),
-          ],
+        _HubItem(
+          label: 'Daily Trivia',
+          icon: Icons.lightbulb_outline,
+          builder: (_) => const DailyTriviaPage(),
         ),
+        _HubItem(
+          label: 'Late Night Mode',
+          icon: Icons.nights_stay_rounded,
+          builder: (_) => const LateNightModePage(),
+        ),
+      ],
+    ),
 
-      ];
+    // ── 🧠 AI TOOLS ────────────────────────────────────────
+    _HubCategory(
+      title: 'AI Tools',
+      emoji: '🧠',
+      description: 'AI-powered assistants and generators',
+      color: Colors.cyanAccent,
+      items: [
+        _HubItem(
+          label: 'AI Art Generator',
+          icon: Icons.brush_rounded,
+          builder: (_) => const AiArtGeneratorPage(),
+        ),
+        _HubItem(
+          label: 'Manga Translator',
+          icon: Icons.translate_rounded,
+          builder: (_) => const MangaTranslatorPage(),
+        ),
+        _HubItem(
+          label: 'Dream Interpreter',
+          icon: Icons.bedtime_rounded,
+          builder: (_) => const DreamInterpreterPage(),
+        ),
+        _HubItem(
+          label: 'Life Advice',
+          icon: Icons.lightbulb_outline,
+          builder: (_) => const LifeAdvicePage(),
+        ),
+        _HubItem(
+          label: 'Writing Helper',
+          icon: Icons.edit_note_outlined,
+          builder: (_) => const WritingHelperPage(),
+        ),
+        _HubItem(
+          label: 'Relationship Advice',
+          icon: Icons.favorite_border_outlined,
+          builder: (_) => const RelationshipAdvicePage(),
+        ),
+        _HubItem(
+          label: 'Relationship Coach',
+          icon: Icons.psychology_rounded,
+          builder: (_) => const RelationshipCoachPage(),
+        ),
+        _HubItem(
+          label: 'Poem Generator',
+          icon: Icons.edit_rounded,
+          builder: (_) => const PoemGeneratorPage(),
+        ),
+        _HubItem(
+          label: 'Translator',
+          icon: Icons.translate_rounded,
+          builder: (_) => const LanguageTranslatorPage(),
+        ),
+        _HubItem(
+          label: 'Recipe Picks',
+          icon: Icons.restaurant_rounded,
+          builder: (_) => const RecipeRecommenderPage(),
+        ),
+      ],
+    ),
+
+    // ── 📚 RECOMMENDATIONS ──────────────────────────────────
+    _HubCategory(
+      title: 'Recommendations',
+      emoji: '📚',
+      description: 'Discover anime, books, and movies',
+      color: Colors.deepPurpleAccent,
+      items: [
+        _HubItem(
+          label: 'Anime Picks',
+          icon: Icons.live_tv_outlined,
+          builder: (_) => const AnimeRecommenderPage(),
+        ),
+        _HubItem(
+          label: 'Book Picks',
+          icon: Icons.menu_book_outlined,
+          builder: (_) => const BookRecommenderPage(),
+        ),
+        _HubItem(
+          label: 'Movie Picks',
+          icon: Icons.movie_outlined,
+          builder: (_) => const MovieRecommenderPage(),
+        ),
+      ],
+    ),
+
+    // ── 🛠️ PRODUCTIVITY ─────────────────────────────────────
+    _HubCategory(
+      title: 'Productivity',
+      emoji: '🛠️',
+      description: 'Journals, trackers, and planning tools',
+      color: Colors.amberAccent,
+      items: [
+        _HubItem(
+          label: 'Notes Pad',
+          icon: Icons.note_alt_outlined,
+          builder: (_) => const NotesPadPage(),
+        ),
+        _HubItem(
+          label: 'Dream Journal',
+          icon: Icons.nights_stay_outlined,
+          builder: (_) => const DreamJournalPage(),
+        ),
+        _HubItem(
+          label: 'AI Writing Coach',
+          icon: Icons.edit_note_rounded,
+          builder: (_) => const AIWritingCoachPage(),
+        ),
+        _HubItem(
+          label: 'Hydration Tracker',
+          icon: Icons.water_drop_rounded,
+          builder: (_) => const HydrationTrackerPage(),
+        ),
+        _HubItem(
+          label: 'Gratitude Journal',
+          icon: Icons.favorite_rounded,
+          builder: (_) => const GratitudeJournalPage(),
+        ),
+        _HubItem(
+          label: 'Goal Tracker',
+          icon: Icons.track_changes_outlined,
+          builder: (_) => const GoalTrackerPage(),
+        ),
+        _HubItem(
+          label: 'Habit Tracker',
+          icon: Icons.check_circle_outline,
+          builder: (_) => const HabitTrackerPage(),
+        ),
+        _HubItem(
+          label: 'Study Timer',
+          icon: Icons.school_rounded,
+          builder: (_) => const StudyTimerPage(),
+        ),
+        _HubItem(
+          label: 'Bucket List',
+          icon: Icons.checklist_outlined,
+          builder: (_) => const SharedBucketListPage(),
+        ),
+      ],
+    ),
+
+    // ── 🧘 WELLNESS ─────────────────────────────────────────
+    _HubCategory(
+      title: 'Wellness',
+      emoji: '🧘',
+      description: 'Breathing, gratitude, and fitness',
+      color: Colors.greenAccent,
+      items: [
+        _HubItem(
+          label: 'Breathing',
+          icon: Icons.air_outlined,
+          builder: (_) => const BreathingExercisePage(),
+        ),
+        _HubItem(
+          label: 'Gratitude Journal',
+          icon: Icons.auto_awesome_outlined,
+          builder: (_) => const GratitudeJournalPage(),
+        ),
+        _HubItem(
+          label: 'Workout Planner',
+          icon: Icons.fitness_center_outlined,
+          builder: (_) => const WorkoutPlannerPage(),
+        ),
+        _HubItem(
+          label: 'Mood Tracker',
+          icon: Icons.mood_rounded,
+          builder: (_) => const MoodTrackerPage(),
+        ),
+        _HubItem(
+          label: 'Mood Tracking',
+          icon: Icons.insights_rounded,
+          builder: (_) => const MoodTrackerPage(),
+        ),
+        _HubItem(
+          label: 'Sleep Mode',
+          icon: Icons.bedtime_rounded,
+          builder: (_) => const SleepModePage(),
+        ),
+        _HubItem(
+          label: 'Wellness Reminders',
+          icon: Icons.spa_rounded,
+          builder: (_) => const WellnessRemindersPage(),
+        ),
+      ],
+    ),
+
+    // ── 📺 ANIME & MEDIA ────────────────────────────────────
+    _HubCategory(
+      title: 'Anime & Media',
+      emoji: '📺',
+      description: 'Browse, stream, and track anime',
+      color: tokens.tertiary,
+      items: [
+        _HubItem(
+          label: 'Cloud Videos',
+          icon: Icons.cloud_queue_rounded,
+          onTap: widget.onOpenCloudinary,
+        ),
+        _HubItem(
+          label: 'Manga Reader',
+          icon: Icons.menu_book_rounded,
+          builder: (_) => const MangaSectionPage(),
+        ),
+        _HubItem(
+          label: 'Web Streamers',
+          icon: Icons.travel_explore_rounded,
+          builder: (_) => const WebStreamersHubPage(),
+        ),
+        _HubItem(
+          label: 'Anime Quiz',
+          icon: Icons.quiz_rounded,
+          builder: (_) => const AnimeQuizGamePage(),
+        ),
+        _HubItem(
+          label: 'Music Player',
+          icon: Icons.play_circle_rounded,
+          builder: (_) => const MusicPlayerPage(),
+        ),
+        _HubItem(
+          label: 'Anime Calendar',
+          icon: Icons.calendar_month_rounded,
+          builder: (_) => const AnimeCalendarPage(),
+        ),
+        _HubItem(
+          label: 'Matchmaker',
+          icon: Icons.favorite_rounded,
+          builder: (_) => const AnimeMatchmakerPage(),
+        ),
+        _HubItem(
+          label: 'Watch History',
+          icon: Icons.history_rounded,
+          builder: (_) => const WatchHistoryPage(),
+        ),
+        _HubItem(
+          label: 'MAL Sync',
+          icon: Icons.sync_rounded,
+          builder: (_) => const MalSyncPage(),
+        ),
+        _HubItem(
+          label: 'Episode Alerts',
+          icon: Icons.notifications_active_rounded,
+          builder: (_) => const EpisodeAlertsPage(),
+        ),
+      ],
+    ),
+
+    // ── 🌐 SOCIAL & CLOUD ───────────────────────────────────
+    _HubCategory(
+      title: 'Social & Cloud',
+      emoji: '🌐',
+      description: 'Community, sync, and multiplayer',
+      color: Colors.orangeAccent,
+      items: [
+        _HubItem(
+          label: 'Leaderboard',
+          icon: Icons.leaderboard_outlined,
+          builder: (_) => const LeaderboardPage(),
+        ),
+        _HubItem(
+          label: 'Cloud Sync',
+          icon: Icons.cloud_sync_outlined,
+          builder: (_) => const CloudSyncPage(),
+        ),
+        _HubItem(
+          label: 'Friends',
+          icon: Icons.people_outline,
+          builder: (_) => const FriendsPage(),
+        ),
+        _HubItem(
+          label: 'Pinned Messages',
+          icon: Icons.push_pin_outlined,
+          builder: (_) => const PinnedMessagesPage(),
+        ),
+        _HubItem(
+          label: 'Scheduled Msgs',
+          icon: Icons.schedule_outlined,
+          builder: (_) => const ScheduledMessagesPage(),
+        ),
+        _HubItem(
+          label: 'Chat Summary',
+          icon: Icons.summarize_rounded,
+          builder: (_) => const ConversationSummaryPage(),
+        ),
+      ],
+    ),
+
+    // ── 📊 STATS & INSIGHTS ─────────────────────────────────
+    _HubCategory(
+      title: 'Stats & Insights',
+      emoji: '📊',
+      description: 'Track your relationship journey',
+      color: Colors.tealAccent,
+      items: [
+        _HubItem(
+          label: 'Chat Analytics',
+          icon: Icons.bar_chart_outlined,
+          builder: (_) => const ChatAnalyticsPage(),
+        ),
+        _HubItem(
+          label: 'Chat Statistics',
+          icon: Icons.query_stats_rounded,
+          builder: (context) => ChatStatisticsPage(
+            messages: context.read<ChatProvider>().messages,
+          ),
+        ),
+        _HubItem(
+          label: 'Level Map',
+          icon: Icons.map_outlined,
+          builder: (_) => const RelationshipLevelMapPage(),
+        ),
+        _HubItem(
+          label: 'Year in Review',
+          icon: Icons.calendar_month_outlined,
+          builder: (_) => const YearInReviewPage(),
+        ),
+        _HubItem(
+          label: 'Achievements',
+          icon: Icons.emoji_events_outlined,
+          builder: (_) => const AchievementsGalleryPage(),
+        ),
+        _HubItem(
+          label: 'Star Map',
+          icon: Icons.auto_awesome_outlined,
+          builder: (_) => const StarMapPage(),
+        ),
+        _HubItem(
+          label: 'Anniversary',
+          icon: Icons.favorite_outlined,
+          builder: (_) => const AnniversaryPage(),
+        ),
+        _HubItem(
+          label: 'Evolution',
+          icon: Icons.trending_up_rounded,
+          builder: (_) => const RelationshipEvolutionPage(),
+        ),
+        _HubItem(
+          label: 'Memory Timeline',
+          icon: Icons.timeline_rounded,
+          builder: (_) => const MemoryTimelinePage(),
+        ),
+        _HubItem(
+          label: 'Memory Wall',
+          icon: Icons.photo_library_rounded,
+          builder: (_) => const MemoryWallPage(),
+        ),
+        _HubItem(
+          label: 'Memory Book',
+          icon: Icons.auto_stories_rounded,
+          builder: (_) => const MemoryBookPage(),
+        ),
+      ],
+    ),
+
+    // ── 🌸 EXTRAS ────────────────────────────────────────────
+    _HubCategory(
+      title: 'Extras',
+      emoji: '🌸',
+      description: 'Fun extras, Zero Two lore, and more',
+      color: LauncherColors.accentSoft,
+      items: [
+        _HubItem(
+          label: 'ZT Facts',
+          icon: Icons.auto_awesome_rounded,
+          builder: (_) => const ZeroTwoFactsPage(),
+        ),
+        _HubItem(
+          label: 'ZT Calendar',
+          icon: Icons.calendar_today_rounded,
+          builder: (_) => const ZeroTwoCalendarPage(),
+        ),
+        _HubItem(
+          label: 'Tarot Reading',
+          icon: Icons.style_rounded,
+          builder: (_) => const TarotReadingPage(),
+        ),
+        _HubItem(
+          label: 'Kaomoji',
+          icon: Icons.emoji_emotions_rounded,
+          builder: (_) => const KaomojiPickerPage(),
+        ),
+      ],
+    ),
+
+    // ── 💻 DEV & CODE ─────────────────────────────────────────
+    _HubCategory(
+      title: 'Dev & Code',
+      emoji: '💻',
+      description: 'Code editor, debugging, and dev tools',
+      color: Colors.cyanAccent,
+      items: [
+        _HubItem(
+          label: 'Dev Mode',
+          icon: Icons.code_rounded,
+          builder: (_) => const WaifuDevModePage(),
+        ),
+        // 🔐 Firebase Cleanup Panel hidden - accessible only via About page easter egg (6-7 clicks)
+        _HubItem(
+          label: 'Error Memory',
+          icon: Icons.bug_report_rounded,
+          builder: (_) => const ErrorMemoryPage(),
+        ),
+        _HubItem(
+          label: 'AI Debug Panel',
+          icon: Icons.developer_mode_rounded,
+          builder: (_) => const AiDebugPanelPage(),
+        ),
+        _HubItem(
+          label: 'Plugin System',
+          icon: Icons.extension_rounded,
+          builder: (_) => const PluginSystemPage(),
+        ),
+      ],
+    ),
+
+    // ── ⚡ POWER TOOLS ─────────────────────────────────────────
+    _HubCategory(
+      title: 'Power Tools',
+      emoji: '⚡',
+      description: 'Productivity, focus, and life management',
+      color: Colors.amberAccent,
+      items: [
+        _HubItem(
+          label: 'Second Brain',
+          icon: Icons.psychology_alt_rounded,
+          builder: (_) => const SecondBrainPage(),
+        ),
+        _HubItem(
+          label: 'Thought Capture',
+          icon: Icons.lightbulb_rounded,
+          builder: (_) => const ThoughtCapturePage(),
+        ),
+        _HubItem(
+          label: 'Day Recap',
+          icon: Icons.summarize_rounded,
+          builder: (_) => const DayRecapPage(),
+        ),
+        _HubItem(
+          label: 'Share & Export',
+          icon: Icons.share_rounded,
+          builder: (_) => const ChatShareExportPage(),
+        ),
+      ],
+    ),
+
+    // ── 🧠 BRAIN & GROWTH ─────────────────────────────────────
+    _HubCategory(
+      title: 'Brain & Growth',
+      emoji: '🧠',
+      description: 'XP, goals, rewards, and self-improvement',
+      color: Colors.deepPurpleAccent,
+      items: [
+        _HubItem(
+          label: 'XP & Level',
+          icon: Icons.stars_rounded,
+          builder: (_) => const WaifuXpLevelPage(),
+        ),
+        _HubItem(
+          label: 'Rewards',
+          icon: Icons.card_giftcard_rounded,
+          builder: (_) => const RewardSystemPage(),
+        ),
+        _HubItem(
+          label: 'Goal Tracker',
+          icon: Icons.flag_rounded,
+          builder: (_) => const GoalTrackerPage(),
+        ),
+        _HubItem(
+          label: 'Self Growth',
+          icon: Icons.trending_up_rounded,
+          builder: (_) => const SelfImprovementPage(),
+        ),
+        _HubItem(
+          label: 'AI Story Game',
+          icon: Icons.auto_stories_rounded,
+          builder: (_) => const AiStoryGamePage(),
+        ),
+        _HubItem(
+          label: 'Dream Mode',
+          icon: Icons.nights_stay_rounded,
+          builder: (_) => const DreamModePage(),
+        ),
+        _HubItem(
+          label: 'Life Sim',
+          icon: Icons.favorite_rounded,
+          builder: (_) => const LifeSimPage(),
+        ),
+      ],
+    ),
+
+    // ── 🧬 AI EVOLUTION ──────────────────────────────────────────
+    _HubCategory(
+      title: 'AI Evolution',
+      emoji: '🧬',
+      description: 'Digital clone, auto-learning & future prediction',
+      color: Colors.tealAccent,
+      items: [
+        _HubItem(
+          label: 'Digital Clone',
+          icon: Icons.person_pin_rounded,
+          builder: (_) => const DigitalClonePage(),
+        ),
+        _HubItem(
+          label: 'Future You',
+          icon: Icons.rocket_launch_rounded,
+          builder: (_) => const FutureSimPage(),
+        ),
+        _HubItem(
+          label: 'Auto Learning',
+          icon: Icons.auto_fix_high_rounded,
+          builder: (_) => const AutoLearningPage(),
+        ),
+        _HubItem(
+          label: 'Life Log',
+          icon: Icons.timeline_rounded,
+          builder: (_) => const AutoLifeLogPage(),
+        ),
+      ],
+    ),
+
+    // ── ⚡ SYSTEM & AUTOMATION ─────────────────────────────────────
+    _HubCategory(
+      title: 'System & Automation',
+      emoji: '⚡',
+      description: 'Task execution, workflows & project scaffolding',
+      color: Colors.greenAccent,
+      items: [
+        _HubItem(
+          label: 'Task Executor',
+          icon: Icons.terminal_rounded,
+          builder: (_) => const TaskExecutorPage(),
+        ),
+        _HubItem(
+          label: 'Linux Shell',
+          icon: Icons.code_rounded,
+          builder: (_) => const LinuxShellPage(),
+        ),
+        _HubItem(
+          label: 'Workflows',
+          icon: Icons.account_tree_rounded,
+          builder: (_) => const WorkflowEnginePage(),
+        ),
+        _HubItem(
+          label: 'Project Gen',
+          icon: Icons.create_new_folder_rounded,
+          builder: (_) => const ProjectGeneratorPage(),
+        ),
+        _HubItem(
+          label: 'File Intel',
+          icon: Icons.folder_special_rounded,
+          builder: (_) => const FileIntelligencePage(),
+        ),
+      ],
+    ),
+
+    // ── 🔍 INTELLIGENCE & SEARCH ──────────────────────────────────
+    _HubCategory(
+      title: 'Intelligence & Search',
+      emoji: '🔍',
+      description: 'Search everything, review code & AI insights',
+      color: Colors.orangeAccent,
+      items: [
+        _HubItem(
+          label: 'Personal Search',
+          icon: Icons.search_rounded,
+          builder: (_) => const PersonalSearchPage(),
+        ),
+        _HubItem(
+          label: 'Code Reviewer',
+          icon: Icons.rate_review_rounded,
+          builder: (_) => const CodeReviewerPage(),
+        ),
+        _HubItem(
+          label: 'AI Insights',
+          icon: Icons.auto_awesome_rounded,
+          builder: (_) => const BackgroundInsightsPage(),
+        ),
+        _HubItem(
+          label: 'AI Modes',
+          icon: Icons.psychology_rounded,
+          builder: (_) => const AiPersonalityModesPage(),
+        ),
+        _HubItem(
+          label: 'Emotion Detect',
+          icon: Icons.mic_external_on_rounded,
+          builder: (_) => const VoiceEmotionDetectorPage(),
+        ),
+      ],
+    ),
+
+    // ── 🧠 BRAIN ARCHITECTURE ─────────────────────────────────────
+    _HubCategory(
+      title: 'Brain Architecture',
+      emoji: '🧠',
+      description: 'Memory layers, knowledge graph & time travel',
+      color: Colors.deepPurpleAccent,
+      items: [
+        _HubItem(
+          label: 'Memory Stack',
+          icon: Icons.layers_rounded,
+          builder: (_) => const MemoryStackPage(),
+        ),
+        _HubItem(
+          label: 'Knowledge Graph',
+          icon: Icons.hub_rounded,
+          builder: (_) => const KnowledgeGraphPage(),
+        ),
+        _HubItem(
+          label: 'Memory Vault',
+          icon: Icons.lock_clock_rounded,
+          builder: (_) => const MemoryVaultPage(),
+        ),
+        _HubItem(
+          label: 'Secret Notes',
+          icon: Icons.enhanced_encryption_rounded,
+          builder: (_) => const SecretNotesPage(),
+        ),
+      ],
+    ),
+
+    // ── 🧰 REAL-LIFE TOOLS ──────────────────────────────────────
+    _HubCategory(
+      title: 'Real-Life Tools',
+      emoji: '🧰',
+      description: 'Practical everyday utilities',
+      color: Colors.lightBlueAccent,
+      items: [
+        _HubItem(
+          label: 'Parking Saver',
+          icon: Icons.local_parking_rounded,
+          builder: (_) => const ParkingSpotSaverPage(),
+        ),
+        _HubItem(
+          label: 'Smart Scanner',
+          icon: Icons.document_scanner_rounded,
+          builder: (_) => const SmartScannerPage(),
+        ),
+        _HubItem(
+          label: 'Health Reminders',
+          icon: Icons.medication_rounded,
+          builder: (_) => const MedicationReminderPage(),
+        ),
+        _HubItem(
+          label: 'Emergency SOS',
+          icon: Icons.sos_rounded,
+          builder: (_) => const EmergencySosPage(),
+        ),
+        _HubItem(
+          label: 'Bill Splitter',
+          icon: Icons.receipt_long_rounded,
+          builder: (_) => const BillSplitterPage(),
+        ),
+        _HubItem(
+          label: 'Ruler & Convert',
+          icon: Icons.straighten_rounded,
+          builder: (_) => const ArRulerPage(),
+        ),
+        _HubItem(
+          label: 'Password Gen',
+          icon: Icons.password_rounded,
+          builder: (_) => const PasswordGeneratorPage(),
+        ),
+        _HubItem(
+          label: 'QR Tools',
+          icon: Icons.qr_code_scanner_rounded,
+          builder: (_) => const QrScannerPage(),
+        ),
+        _HubItem(
+          label: 'Geofence Zones',
+          icon: Icons.my_location_rounded,
+          builder: (_) => const GeofencingSettingsPage(),
+        ),
+      ],
+    ),
+
+    // ── 🌍 SOCIAL & TRAVEL ──────────────────────────────────────────
+    _HubCategory(
+      title: 'Social & Travel',
+      emoji: '🌍',
+      description: 'Relationship tools, event planning, and travel companions',
+      color: Colors.orangeAccent,
+      items: [
+        _HubItem(
+          label: 'Gift Intelligence',
+          icon: Icons.card_giftcard_rounded,
+          builder: (_) => const GiftIntelligencePage(),
+        ),
+        _HubItem(
+          label: 'Conflict Resolution',
+          icon: Icons.handshake_rounded,
+          builder: (_) => const ConflictResolutionPage(),
+        ),
+        _HubItem(
+          label: 'Long Distance Love',
+          icon: Icons.favorite_rounded,
+          builder: (_) => const LongDistanceRelationshipPage(),
+        ),
+        _HubItem(
+          label: 'Event Planner',
+          icon: Icons.event_rounded,
+          builder: (_) => const SocialEventPlannerPage(),
+        ),
+        _HubItem(
+          label: 'Travel Planner',
+          icon: Icons.flight_rounded,
+          builder: (_) => const TravelPlannerPage(),
+        ),
+      ],
+    ),
+
+    // ── 💼 PRODUCTIVITY ──────────────────────────────────────────────
+    _HubCategory(
+      title: 'Productivity',
+      emoji: '💼',
+      description:
+          'Academic research, meeting intelligence, and smart tracking',
+      color: Colors.cyan.shade700,
+      items: [
+        _HubItem(
+          label: 'Academic Research',
+          icon: Icons.school_rounded,
+          builder: (_) => const AcademicResearchPage(),
+        ),
+        _HubItem(
+          label: 'Meeting Intelligence',
+          icon: Icons.groups_rounded,
+          builder: (_) => const MeetingIntelligencePage(),
+        ),
+        _HubItem(
+          label: 'Smart Habit Tracker',
+          icon: Icons.track_changes_rounded,
+          builder: (_) => const HabitTrackerPage(),
+        ),
+        _HubItem(
+          label: 'Goal Tracker',
+          icon: Icons.flag_rounded,
+          builder: (_) => const GoalTrackerPage(),
+        ),
+      ],
+    ),
+
+    // ── 💰 FINANCIAL ─────────────────────────────────────────────────
+    _HubCategory(
+      title: 'Financial',
+      emoji: '💰',
+      description: 'Budget coaching and investment guidance',
+      color: Colors.green.shade700,
+      items: [
+        _HubItem(
+          label: 'Budget Coach',
+          icon: Icons.account_balance_wallet_rounded,
+          builder: (_) => const BudgetCoachPage(),
+        ),
+        _HubItem(
+          label: 'Investment Companion',
+          icon: Icons.trending_up_rounded,
+          builder: (_) => const InvestmentCompanionPage(),
+        ),
+      ],
+    ),
+
+    // ── 🎓 EDUCATIONAL ───────────────────────────────────────────────
+    _HubCategory(
+      title: 'Educational',
+      emoji: '🎓',
+      description:
+          'Language learning, personalized education, and skill development',
+      color: Colors.indigo.shade700,
+      items: [
+        _HubItem(
+          label: 'Language Learning',
+          icon: Icons.language_rounded,
+          builder: (_) => const LanguageLearningPage(),
+        ),
+        _HubItem(
+          label: 'Personalized Learning',
+          icon: Icons.psychology_rounded,
+          builder: (_) => const PersonalizedLearningPage(),
+        ),
+        _HubItem(
+          label: 'Skill Gap Analyzer',
+          icon: Icons.analytics_rounded,
+          builder: (_) => const SkillGapAnalyzerPage(),
+        ),
+        _HubItem(
+          label: 'Debate & Critical Thinking',
+          icon: Icons.forum_rounded,
+          builder: (_) => const DebateCriticalThinkingPage(),
+        ),
+      ],
+    ),
+
+    // ── 🎨 CREATIVE ──────────────────────────────────────────────────
+    _HubCategory(
+      title: 'Creative',
+      emoji: '🎨',
+      description:
+          'Art direction, storytelling, game mastering, and music composition',
+      color: tokens.glowColor,
+      items: [
+        _HubItem(
+          label: 'Art Direction',
+          icon: Icons.brush_rounded,
+          builder: (_) => const ArtDirectionPage(),
+        ),
+        _HubItem(
+          label: 'Collaborative Storytelling',
+          icon: Icons.auto_stories_rounded,
+          builder: (_) => const CollaborativeStorytellingPage(),
+        ),
+        _HubItem(
+          label: 'Game Master',
+          icon: Icons.casino_rounded,
+          builder: (_) => const GameMasterPage(),
+        ),
+      ],
+    ),
+
+    // ── 💪 WELLNESS+ ─────────────────────────────────────────────────
+    _HubCategory(
+      title: 'Wellness+',
+      emoji: '💪',
+      description: 'Advanced wellness tools beyond basic meditation',
+      color: Colors.lightBlue.shade700,
+      items: [
+        _HubItem(
+          label: 'Hydration & Nutrition',
+          icon: Icons.local_drink_rounded,
+          builder: (_) => const HydrationNutritionPage(),
+        ),
+        _HubItem(
+          label: 'Stress Detection',
+          icon: Icons.warning_rounded,
+          builder: (_) => const StressDetectionPage(),
+        ),
+        _HubItem(
+          label: 'Guided Meditation',
+          icon: Icons.self_improvement_rounded,
+          builder: (_) => const MeditationGuidePage(),
+        ),
+        _HubItem(
+          label: 'Sleep Tracking',
+          icon: Icons.bedtime_rounded,
+          builder: (_) => const SleepTrackingPage(),
+        ),
+      ],
+    ),
+
+    // ── 👥 SOCIAL ADVANCED ───────────────────────────────────────────
+    _HubCategory(
+      title: 'Social Advanced',
+      emoji: '👥',
+      description: 'Advanced social features and community tools',
+      color: Colors.green.shade700,
+      items: [
+        _HubItem(
+          label: 'Contacts Lookup',
+          icon: Icons.contacts_rounded,
+          builder: (_) => const ContactsLookupPage(),
+        ),
+        _HubItem(
+          label: 'Social Features',
+          icon: Icons.groups_rounded,
+          builder: (_) => const SocialFeaturesPage(),
+        ),
+      ],
+    ),
+  ];
 
   void _toggle(int idx) {
     final willOpen = _expandedIdx != idx;
     setState(() => _expandedIdx = willOpen ? idx : null);
     if (willOpen) {
-      // TODO(Architecture): Migrate WidgetsBinding.instance to DI
-WidgetsBinding.instance.addPostFrameCallback((_) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
         final key = _categoryKeys[idx];
         if (key?.currentContext != null) {
           Scrollable.ensureVisible(
@@ -1277,7 +1429,9 @@ WidgetsBinding.instance.addPostFrameCallback((_) {
     _categories = _buildCategories(tokens);
     final visibleCategories = _visibleCategories;
     final totalItems = _categories.fold<int>(
-        0, (sum, category) => sum + category.items.length);
+      0,
+      (sum, category) => sum + category.items.length,
+    );
     final visibleItems = visibleCategories.fold<int>(
       0,
       (sum, category) => sum + category.items.length,
@@ -1285,42 +1439,45 @@ WidgetsBinding.instance.addPostFrameCallback((_) {
     final commentaryMood = visibleItems >= 40
         ? 'achievement'
         : visibleItems >= 12
-            ? 'motivated'
-            : 'neutral';
+        ? 'motivated'
+        : 'neutral';
 
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: Stack(
         children: [
-          // Sakura background
-          AnimatedBuilder(
-            animation: _sakuraCtrl,
-            builder: (_, _) => CustomPaint(
-              painter: _SakuraPainter(_sakuraCtrl.value * 2 * pi, _petals),
-              child: const SizedBox.expand(),
+          // Sakura background — decorative petals, skipped by screen readers
+          ExcludeSemantics(
+            child: AnimatedBuilder(
+              animation: _sakuraCtrl,
+              builder: (_, _) => CustomPaint(
+                painter: _SakuraPainter(_sakuraCtrl.value * 2 * pi, _petals),
+                child: const SizedBox.expand(),
+              ),
             ),
           ),
 
-          // Top gradient fade
+          // Top gradient fade — decorative
           Positioned(
             top: 0,
             left: 0,
             right: 0,
             height: 140,
-            child: Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    Theme.of(context)
-                        .colorScheme
-                        .secondary
-                        .withValues(alpha: 0.3),
-                    Theme.of(context)
-                        .scaffoldBackgroundColor
-                        .withValues(alpha: 0)
-                  ],
+            child: ExcludeSemantics(
+              child: Container(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Theme.of(
+                        context,
+                      ).colorScheme.secondary.withValues(alpha: 0.3),
+                      Theme.of(
+                        context,
+                      ).scaffoldBackgroundColor.withValues(alpha: 0),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -1328,267 +1485,312 @@ WidgetsBinding.instance.addPostFrameCallback((_) {
 
           SafeArea(
             top: false,
-            child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
-              // Tight top offset — previously 60 caused large gap. Main hides global AppBar for hub.
-              SizedBox(height: MediaQuery.paddingOf(context).top + 12),
-              // Premium Header — compacted padding to reduce top gap
-              Container(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [
-                      Theme.of(context)
-                          .colorScheme
-                          .primary
-                          .withValues(alpha: 0.1),
-                      Colors.transparent,
-                    ],
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                // Tight top offset — previously 60 caused large gap. Main hides global AppBar for hub.
+                SizedBox(height: MediaQuery.paddingOf(context).top + 12),
+                // Premium Header — compacted padding to reduce top gap
+                Container(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [
+                        Theme.of(
+                          context,
+                        ).colorScheme.primary.withValues(alpha: 0.1),
+                        Colors.transparent,
+                      ],
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                    ),
                   ),
-                ),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
-                  children: [
-                    Row(children: [
-                      IconButton(
-                        icon: Icon(Icons.arrow_back_ios_new_rounded,
-                            color: Theme.of(context)
-                                .colorScheme
-                                .onSurface
-                                .withValues(alpha: 0.7),
-                            size: 20),
-                        onPressed: () {
-                          if (widget.onBack != null) {
-                            widget.onBack!();
-                          } else if (Navigator.canPop(context)) {
-                            Navigator.pop(context);
-                          }
-                        },
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              // TODO(i18n): Wrap with AppLocalizations
-                              Text('FEATURES HUB',
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Row(
+                        children: [
+                          Semantics(
+                            label: 'Back',
+                            button: true,
+                            child: IconButton(
+                              icon: Icon(
+                                Icons.arrow_back_ios_new_rounded,
+                                color: Theme.of(
+                                  context,
+                                ).colorScheme.onSurface.withValues(alpha: 0.7),
+                                size: 20,
+                              ),
+                              tooltip: 'Back',
+                            onPressed: () {
+                              if (widget.onBack != null) {
+                                widget.onBack!();
+                              } else if (Navigator.canPop(context)) {
+                                Navigator.pop(context);
+                              }
+                            },
+                          ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'FEATURES HUB',
                                   style: GoogleFonts.outfit(
-                                      color: Theme.of(context)
-                                          .colorScheme
-                                          .onSurface,
-                                      fontWeight: FontWeight.w900,
-                                      fontSize: 24,
-                                      letterSpacing: 1.5)),
-                              const SizedBox(height: 4),
-                              // TODO(i18n): Wrap with AppLocalizations
-                              Text('Explore all Zero Two features',
+                                    color: Theme.of(
+                                      context,
+                                    ).colorScheme.onSurface,
+                                    fontWeight: FontWeight.w900,
+                                    fontSize: 24,
+                                    letterSpacing: 1.5,
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  'Explore all Zero Two features',
                                   style: GoogleFonts.outfit(
-                                      color: Theme.of(context)
-                                          .colorScheme
-                                          .onSurface,
+                                    color: Theme.of(
+                                      context,
+                                    ).colorScheme.onSurface,
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 8,
+                            ),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(16),
+                              gradient: LinearGradient(
+                                colors: [
+                                  Theme.of(
+                                    context,
+                                  ).colorScheme.primary.withValues(alpha: 0.8),
+                                  Theme.of(context).colorScheme.secondary
+                                      .withValues(alpha: 0.6),
+                                ],
+                              ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Theme.of(
+                                    context,
+                                  ).colorScheme.primary.withValues(alpha: 0.3),
+                                  blurRadius: 12,
+                                  offset: const Offset(0, 4),
+                                ),
+                              ],
+                            ),
+                            child: Semantics(
+                              // A11Y: the bare number badge reads as a
+                              // sentence with context.
+                              excludeSemantics: true,
+                              label:
+                                  '$visibleItems of $totalItems features shown',
+                              child: Row(
+                                children: [
+                                  const Icon(
+                                    Icons.diamond_rounded,
+                                    color: Colors.white,
+                                    size: 16,
+                                  ),
+                                  const SizedBox(width: 6),
+                                  Text(
+                                    '$visibleItems',
+                                    style: GoogleFonts.outfit(
+                                      color: Colors.white,
                                       fontSize: 14,
-                                      fontWeight: FontWeight.w500)),
-                            ]),
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
+
+                      const SizedBox(height: 10),
+
+                      // ═══ IMPROVED SEARCH BAR ═══
                       Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 8),
+                          horizontal: 8,
+                          vertical: 6,
+                        ),
                         decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius: BorderRadius.circular(24),
                           gradient: LinearGradient(
                             colors: [
-                              Theme.of(context)
-                                  .colorScheme
-                                  .primary
-                                  .withValues(alpha: 0.8),
-                              Theme.of(context)
-                                  .colorScheme
-                                  .secondary
-                                  .withValues(alpha: 0.6),
+                              Theme.of(
+                                context,
+                              ).colorScheme.primary.withValues(alpha: 0.12),
+                              Theme.of(
+                                context,
+                              ).colorScheme.secondary.withValues(alpha: 0.06),
                             ],
+                          ),
+                          border: Border.all(
+                            color: Theme.of(
+                              context,
+                            ).colorScheme.primary.withValues(alpha: 0.3),
+                            width: 1.2,
                           ),
                           boxShadow: [
                             BoxShadow(
-                              color: Theme.of(context)
-                                  .colorScheme
-                                  .primary
-                                  .withValues(alpha: 0.3),
-                              blurRadius: 12,
+                              color: Theme.of(
+                                context,
+                              ).colorScheme.primary.withValues(alpha: 0.08),
+                              blurRadius: 20,
                               offset: const Offset(0, 4),
                             ),
                           ],
                         ),
                         child: Row(
                           children: [
-                            const Icon(Icons.diamond_rounded,
-                                color: Colors.white, size: 16),
-                            const SizedBox(width: 6),
-                            // TODO(i18n): Wrap with AppLocalizations
-                            Text('$visibleItems',
-                                style: GoogleFonts.outfit(
-                                    color: Colors.white,
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w800)),
-                          ],
-                        ),
-                      ),
-                    ]),
-
-                    const SizedBox(height: 10),
-
-                    // ═══ IMPROVED SEARCH BAR ═══
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 8, vertical: 6),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(24),
-                        gradient: LinearGradient(
-                          colors: [
-                            Theme.of(context)
-                                .colorScheme
-                                .primary
-                                .withValues(alpha: 0.12),
-                            Theme.of(context)
-                                .colorScheme
-                                .secondary
-                                .withValues(alpha: 0.06),
-                          ],
-                        ),
-                        border: Border.all(
-                          color: Theme.of(context)
-                              .colorScheme
-                              .primary
-                              .withValues(alpha: 0.3),
-                          width: 1.2,
-                        ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Theme.of(context)
-                                .colorScheme
-                                .primary
-                                .withValues(alpha: 0.08),
-                            blurRadius: 20,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
-                      ),
-                      child: Row(children: [
-                        Container(
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              colors: [
-                                Theme.of(context)
-                                    .colorScheme
-                                    .primary
-                                    .withValues(alpha: 0.2),
-                                Theme.of(context)
-                                    .colorScheme
-                                    .primary
-                                    .withValues(alpha: 0.08),
-                              ],
-                            ),
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          child: Icon(Icons.search_rounded,
-                              color: Theme.of(context).colorScheme.primary,
-                              size: 22),
-                        ),
-                        Expanded(
-                          child: TextField(
-                            textDirection: TextDirection.ltr,
-                            style: GoogleFonts.outfit(
-                              color: Theme.of(context).colorScheme.onSurface,
-                              fontSize: 16,
-                              fontWeight: FontWeight.w500,
-                            ),
-                            decoration: InputDecoration(
-                              hintText: 'Search features...',
-                              hintStyle: GoogleFonts.outfit(
-                                color: Theme.of(context)
-                                    .colorScheme
-                                    .onSurface
-                                    .withValues(alpha: 0.4),
-                                fontSize: 15,
+                            ExcludeSemantics(
+                              child: Container(
+                                padding: const EdgeInsets.all(12),
+                                decoration: BoxDecoration(
+                                  gradient: LinearGradient(
+                                    colors: [
+                                      Theme.of(context).colorScheme.primary
+                                          .withValues(alpha: 0.2),
+                                      Theme.of(context).colorScheme.primary
+                                          .withValues(alpha: 0.08),
+                                    ],
+                                  ),
+                                  borderRadius: BorderRadius.circular(20),
+                                ),
+                                child: Icon(
+                                  Icons.search_rounded,
+                                  color: Theme.of(context).colorScheme.primary,
+                                  size: 22,
+                                ),
                               ),
-                              border: InputBorder.none,
-                              isDense: true,
-                              contentPadding: const EdgeInsets.symmetric(
-                                  horizontal: 12, vertical: 16),
                             ),
-                            onChanged: (value) {
-                              _query = value;
-                              _saveHubPrefs();
-                              setState(() {});
-                            },
-                            controller: _searchCtrl,
-                          ),
+                            Expanded(
+                              child: TextField(
+                                textDirection: TextDirection.ltr,
+                                style: GoogleFonts.outfit(
+                                  color: Theme.of(
+                                    context,
+                                  ).colorScheme.onSurface,
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                                decoration: InputDecoration(
+                                  hintText: 'Search features...',
+                                  hintStyle: GoogleFonts.outfit(
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .onSurface
+                                        .withValues(alpha: 0.4),
+                                    fontSize: 15,
+                                  ),
+                                  border: InputBorder.none,
+                                  isDense: true,
+                                  contentPadding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                    vertical: 16,
+                                  ),
+                                ),
+                                onChanged: (value) {
+                                  _query = value;
+                                  _saveHubPrefs();
+                                  setState(() {});
+                                },
+                                controller: _searchCtrl,
+                              ),
+                            ),
+                            if (_query.isNotEmpty)
+                              IconButton(
+                                icon: Icon(
+                                  Icons.close_rounded,
+                                  color: Theme.of(context).colorScheme.onSurface
+                                      .withValues(alpha: 0.6),
+                                  size: 20,
+                                ),
+                                tooltip: 'Clear search',
+                                onPressed: () {
+                                  _searchCtrl.clear();
+                                  _query = '';
+                                  _saveHubPrefs();
+                                  setState(() {});
+                                },
+                              )
+                            else
+                              ExcludeSemantics(
+                                child: Padding(
+                                  padding: const EdgeInsets.only(right: 12),
+                                  child: Icon(
+                                    Icons.tune_rounded,
+                                    color: Theme.of(context).colorScheme.onSurface
+                                        .withValues(alpha: 0.25),
+                                    size: 20,
+                                  ),
+                                ),
+                              ),
+                          ],
                         ),
-                        if (_query.isNotEmpty)
-                          IconButton(
-                            icon: Icon(Icons.close_rounded,
-                                color: Theme.of(context)
-                                    .colorScheme
-                                    .onSurface
-                                    .withValues(alpha: 0.6),
-                                size: 20),
-                            onPressed: () {
-                              _searchCtrl.clear();
-                              _query = '';
-                              _saveHubPrefs();
-                              setState(() {});
-                            },
-                          )
-                        else
-                          Padding(
-                            padding: const EdgeInsets.only(right: 12),
-                            child: Icon(Icons.tune_rounded,
-                                color: Theme.of(context)
-                                    .colorScheme
-                                    .onSurface
-                                    .withValues(alpha: 0.25),
-                                size: 20),
-                          ),
-                      ]),
-                    ),
-                  ],
+                      ),
+                    ],
+                  ),
                 ),
-              ),
 
-              // Scrollable overview + category list — tightened
-              Expanded(
-                child: ListView.builder(
-                  controller: _scrollController,
-                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
-                  addRepaintBoundaries: true,
-                  cacheExtent: 800,
-                  itemCount: 2 +
-                      (visibleCategories.isEmpty
-                          ? 1
-                          : visibleCategories.length),
-                  itemBuilder: (context, index) {
-                    if (index == 0) {
-                      return _buildHubOverview(
-                        commentaryMood: commentaryMood,
-                        totalItems: totalItems,
-                        visibleItems: visibleItems,
+                // Scrollable overview + category list — tightened
+                Expanded(
+                  child: ListView.builder(
+                    controller: _scrollController,
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
+                    addRepaintBoundaries: true,
+                    cacheExtent: 800,
+                    itemCount:
+                        2 +
+                        (visibleCategories.isEmpty
+                            ? 1
+                            : visibleCategories.length),
+                    itemBuilder: (context, index) {
+                      if (index == 0) {
+                        return _buildHubOverview(
+                          commentaryMood: commentaryMood,
+                          totalItems: totalItems,
+                          visibleItems: visibleItems,
+                        );
+                      }
+                      if (index == 1) return const SizedBox(height: 8);
+                      if (visibleCategories.isEmpty) {
+                        return Semantics(
+                          // A11Y-002: searching is async-feeling — announce
+                          // that nothing matched instead of silence.
+                          liveRegion: true,
+                          label: 'No matching features found',
+                          excludeSemantics: true,
+                          child: const EmptyState(
+                            icon: Icons.search_off_rounded,
+                            title: 'No matching features',
+                            subtitle:
+                                'Try a broader search and the matching feature groups will appear here.',
+                          ),
+                        );
+                      }
+                      return _buildCategoryCard(
+                        visibleCategories[index - 2],
+                        index - 2,
                       );
-                    }
-                    if (index == 1) return const SizedBox(height: 8);
-                    if (visibleCategories.isEmpty) {
-                      return const EmptyState(
-                        icon: Icons.search_off_rounded,
-                        title: 'No matching features',
-                        subtitle:
-                            'Try a broader search and the matching feature groups will appear here.',
-                      );
-                    }
-                    return _buildCategoryCard(
-                        visibleCategories[index - 2], index - 2);
-                  },
+                    },
+                  ),
                 ),
-              ),
-            ]),
+              ],
+            ),
           ),
         ],
       ),
@@ -1611,14 +1813,22 @@ WidgetsBinding.instance.addPostFrameCallback((_) {
           children: [
             Row(
               children: [
-                Icon(Icons.diamond_rounded, color: theme.colorScheme.primary, size: 20),
+                ExcludeSemantics(
+                  child: Icon(
+                    Icons.diamond_rounded,
+                    color: theme.colorScheme.primary,
+                    size: 20,
+                  ),
+                ),
                 const SizedBox(width: 8),
-                // TODO(i18n): Wrap with AppLocalizations
-                Text('$visibleItems of $totalItems features',
-                    style: GoogleFonts.outfit(
-                        color: theme.colorScheme.onSurface,
-                        fontWeight: FontWeight.w700,
-                        fontSize: 15)),
+                Text(
+                  '$visibleItems of $totalItems features',
+                  style: GoogleFonts.outfit(
+                    color: theme.colorScheme.onSurface,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 15,
+                  ),
+                ),
               ],
             ),
             const SizedBox(height: 8),
@@ -1686,123 +1896,145 @@ WidgetsBinding.instance.addPostFrameCallback((_) {
         mainAxisSize: MainAxisSize.min,
         children: [
           // Premium Header
-          Material(
-            color: Colors.transparent,
-            borderRadius: BorderRadius.circular(24),
-            child: InkWell(
+          Semantics(
+            // A11Y: the whole card header is one expand/collapse button; count
+            // and state travel with it instead of as stray nodes.
+            button: true,
+            expanded: isOpen,
+            excludeSemantics: true,
+            label: '${cat.title}: ${cat.description}',
+            value: '${cat.items.length} features',
+            child: Material(
+              color: Colors.transparent,
               borderRadius: BorderRadius.circular(24),
-              onTap: () {
-                HapticGate.run(HapticFeedback.lightImpact);
-                _toggle(idx);
-              },
-              splashColor: cat.color.withValues(alpha: 0.1),
-              highlightColor: cat.color.withValues(alpha: 0.05),
-              child: Padding(
-                padding: const EdgeInsets.all(14),
-                child: Row(children: [
-                  // Premium emoji container — compacted
-                  Container(
-                    width: 48,
-                    height: 48,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      gradient: LinearGradient(
-                        colors: [
-                          cat.color.withValues(alpha: isOpen ? 0.25 : 0.15),
-                          cat.color.withValues(alpha: isOpen ? 0.15 : 0.08),
-                        ],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(24),
+                onTap: () {
+                  HapticGate.run(HapticFeedback.lightImpact);
+                  _toggle(idx);
+                },
+                splashColor: cat.color.withValues(alpha: 0.1),
+                highlightColor: cat.color.withValues(alpha: 0.05),
+                child: Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Row(
+                    children: [
+                      // Premium emoji container — compacted
+                      Container(
+                        width: 48,
+                        height: 48,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          gradient: LinearGradient(
+                            colors: [
+                              cat.color.withValues(alpha: isOpen ? 0.25 : 0.15),
+                              cat.color.withValues(alpha: isOpen ? 0.15 : 0.08),
+                            ],
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                          ),
+                          border: Border.all(
+                            color: cat.color.withValues(
+                              alpha: isOpen ? 0.5 : 0.3,
+                            ),
+                            width: 2,
+                          ),
+                          boxShadow: isOpen
+                              ? [
+                                  BoxShadow(
+                                    color: cat.color.withValues(alpha: 0.3),
+                                    blurRadius: 16,
+                                    offset: const Offset(0, 6),
+                                  ),
+                                ]
+                              : null,
+                        ),
+                        child: Center(
+                          child: Text(
+                            cat.emoji,
+                            style: const TextStyle(fontSize: 20),
+                          ),
+                        ),
                       ),
-                      border: Border.all(
-                        color: cat.color.withValues(alpha: isOpen ? 0.5 : 0.3),
-                        width: 2,
-                      ),
-                      boxShadow: isOpen
-                          ? [
-                              BoxShadow(
-                                color: cat.color.withValues(alpha: 0.3),
-                                blurRadius: 16,
-                                offset: const Offset(0, 6),
-                              ),
-                            ]
-                          : null,
-                    ),
-                    child: Center(
-                      child:
-                          // TODO(i18n): Wrap with AppLocalizations
-                          Text(cat.emoji, style: const TextStyle(fontSize: 20)),
-                    ),
-                  ),
 
-                  const SizedBox(width: 12),
+                      const SizedBox(width: 12),
 
-                  // Content section
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        // TODO(i18n): Wrap with AppLocalizations
-                        Text(cat.title,
-                            style: GoogleFonts.outfit(
+                      // Content section
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              cat.title,
+                              style: GoogleFonts.outfit(
                                 color: isOpen
                                     ? cat.color
                                     : theme.colorScheme.onSurface,
                                 fontWeight: FontWeight.w800,
                                 fontSize: 16,
-                                letterSpacing: 0.5)),
-                        const SizedBox(height: 4),
-                        // TODO(i18n): Wrap with AppLocalizations
-                        Text(cat.description,
-                            style: GoogleFonts.outfit(
+                                letterSpacing: 0.5,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              cat.description,
+                              style: GoogleFonts.outfit(
                                 color: tokens.textSoft,
                                 fontSize: 13,
-                                height: 1.3)),
-                      ],
-                    ),
-                  ),
-
-                  const SizedBox(width: 12),
-
-                  // Count badge with premium design
-                  Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(14),
-                      gradient: LinearGradient(
-                        colors: [
-                          cat.color.withValues(alpha: 0.2),
-                          cat.color.withValues(alpha: 0.1),
-                        ],
+                                height: 1.3,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                      border: Border.all(
-                        color: cat.color.withValues(alpha: 0.3),
-                        width: 1,
-                      ),
-                    ),
-                    // TODO(i18n): Wrap with AppLocalizations
-                    child: Text('${cat.items.length}',
-                        style: GoogleFonts.outfit(
+
+                      const SizedBox(width: 12),
+
+                      // Count badge with premium design
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(14),
+                          gradient: LinearGradient(
+                            colors: [
+                              cat.color.withValues(alpha: 0.2),
+                              cat.color.withValues(alpha: 0.1),
+                            ],
+                          ),
+                          border: Border.all(
+                            color: cat.color.withValues(alpha: 0.3),
+                            width: 1,
+                          ),
+                        ),
+                        child: Text(
+                          '${cat.items.length}',
+                          style: GoogleFonts.outfit(
                             color: cat.color,
                             fontWeight: FontWeight.w700,
-                            fontSize: 13)),
-                  ),
+                            fontSize: 13,
+                          ),
+                        ),
+                      ),
 
-                  const SizedBox(width: 12),
+                      const SizedBox(width: 12),
 
-                  // Animated chevron
-                  AnimatedRotation(
-                    turns: isOpen ? 0.5 : 0,
-                    duration: const Duration(milliseconds: 350),
-                    curve: Curves.easeOutCubic,
-                    child: Icon(
-                      Icons.keyboard_arrow_down_rounded,
-                      color: isOpen ? cat.color : tokens.textMuted,
-                      size: 24,
-                    ),
+                      // Animated chevron
+                      AnimatedRotation(
+                        turns: isOpen ? 0.5 : 0,
+                        duration: const Duration(milliseconds: 350),
+                        curve: Curves.easeOutCubic,
+                        child: Icon(
+                          Icons.keyboard_arrow_down_rounded,
+                          color: isOpen ? cat.color : tokens.textMuted,
+                          size: 24,
+                        ),
+                      ),
+                    ],
                   ),
-                ]),
+                ),
               ),
             ),
           ),
@@ -1820,42 +2052,43 @@ WidgetsBinding.instance.addPostFrameCallback((_) {
                       decoration: BoxDecoration(
                         color: tokens.panelMuted.withValues(alpha: 0.6),
                         borderRadius: BorderRadius.circular(16),
-                        border: Border.all(
-                          color: tokens.outline,
-                          width: 1,
-                        ),
+                        border: Border.all(color: tokens.outline, width: 1),
                       ),
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
-                        Container(
-                          height: 1,
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              colors: [
-                                Colors.transparent,
-                                cat.color.withValues(alpha: 0.4),
-                                Colors.transparent,
-                              ],
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Container(
+                            height: 1,
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                colors: [
+                                  Colors.transparent,
+                                  cat.color.withValues(alpha: 0.4),
+                                  Colors.transparent,
+                                ],
+                              ),
                             ),
                           ),
-                        ),
-                        const SizedBox(height: 10),
-                        GridView.builder(
-                          shrinkWrap: true,
-                          physics: const NeverScrollableScrollPhysics(),
-                          gridDelegate:
-                              const SliverGridDelegateWithFixedCrossAxisCount(
-                            crossAxisCount: 3,
-                            mainAxisSpacing: 8,
-                            crossAxisSpacing: 8,
-                            childAspectRatio: 0.92,
+                          const SizedBox(height: 10),
+                          GridView.builder(
+                            shrinkWrap: true,
+                            physics: const NeverScrollableScrollPhysics(),
+                            gridDelegate:
+                                const SliverGridDelegateWithFixedCrossAxisCount(
+                                  crossAxisCount: 3,
+                                  mainAxisSpacing: 8,
+                                  crossAxisSpacing: 8,
+                                  childAspectRatio: 0.92,
+                                ),
+                            itemCount: cat.items.length,
+                            itemBuilder: (ctx, j) {
+                              final item = cat.items[j];
+                              return _buildFeatureItem(item, cat.color);
+                            },
                           ),
-                          itemCount: cat.items.length,
-                          itemBuilder: (ctx, j) {
-                            final item = cat.items[j];
-                            return _buildFeatureItem(item, cat.color);
-                          },
-                        ),
-                      ]),
+                        ],
+                      ),
                     )
                   : const SizedBox.shrink(),
             ),
@@ -1869,6 +2102,9 @@ WidgetsBinding.instance.addPostFrameCallback((_) {
     return Semantics(
       button: true,
       label: item.label,
+      hint: 'Tap to open',
+      // A11Y: announce the label exactly once — the child Text duplicates it.
+      excludeSemantics: true,
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
         onTap: () {
@@ -1876,10 +2112,7 @@ WidgetsBinding.instance.addPostFrameCallback((_) {
           if (item.onTap != null) {
             item.onTap!();
           } else if (item.builder != null) {
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: item.builder!),
-            );
+            Navigator.push(context, MaterialPageRoute(builder: item.builder!));
           }
         },
         splashColor: categoryColor.withValues(alpha: 0.1),
@@ -1917,14 +2150,9 @@ WidgetsBinding.instance.addPostFrameCallback((_) {
                   color: categoryColor.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: Icon(
-                  item.icon,
-                  color: categoryColor,
-                  size: 20,
-                ),
+                child: Icon(item.icon, color: categoryColor, size: 20),
               ),
               const SizedBox(height: 8),
-              // TODO(i18n): Wrap with AppLocalizations
               Text(
                 item.label,
                 style: GoogleFonts.outfit(

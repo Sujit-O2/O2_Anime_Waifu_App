@@ -6,7 +6,6 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 
-
 class EpisodeAlertsPage extends StatefulWidget {
   const EpisodeAlertsPage({super.key});
 
@@ -26,8 +25,7 @@ class _EpisodeAlertsPageState extends State<EpisodeAlertsPage>
   @override
   void initState() {
     super.initState();
-    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.recordUsage('episode_alerts'));
+    unawaited(AppDB.instance.recordUsage('episode_alerts'));
     _tabController = TabController(length: 2, vsync: this);
     _load();
   }
@@ -86,14 +84,10 @@ AppDB.instance.recordUsage('episode_alerts'));
     if (!mounted) {
       return;
     }
-    showUndoSnackbar(
-      context,
-      'Stopped following ${anime.title}.',
-      () async {
-        await EpisodeAlertService.followAnime(anime);
-        await _load();
-      },
-    );
+    showUndoSnackbar(context, 'Stopped following ${anime.title}.', () async {
+      await EpisodeAlertService.followAnime(anime);
+      await _load();
+    });
   }
 
   Future<void> _clearAlerts() async {
@@ -110,8 +104,8 @@ AppDB.instance.recordUsage('episode_alerts'));
     final mood = _alerts.isNotEmpty
         ? 'achievement'
         : _followed.isNotEmpty
-            ? 'motivated'
-            : 'neutral';
+        ? 'motivated'
+        : 'neutral';
 
     return FeaturePageV2(
       title: 'EPISODE ALERTS',
@@ -129,10 +123,7 @@ AppDB.instance.recordUsage('episode_alerts'));
                     color: V2Theme.primaryColor,
                   ),
                 )
-              : const Icon(
-                  Icons.refresh_rounded,
-                  color: V2Theme.primaryColor,
-                ),
+              : const Icon(Icons.refresh_rounded, color: V2Theme.primaryColor),
         ),
       ],
       content: Column(
@@ -141,105 +132,105 @@ AppDB.instance.recordUsage('episode_alerts'));
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
             child: WaifuCommentary(mood: mood),
           ),
-              if (!_loading) ...<Widget>[
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                  child: Row(
-                    children: <Widget>[
-                      Expanded(
-                        child: StatCard(
-                          title: 'Following',
-                          value: '${_followed.length}',
-                          icon: Icons.notifications_active_rounded,
-                          color: V2Theme.primaryColor,
-                        ),
-                      ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                        child: StatCard(
-                          title: 'Pending Alerts',
-                          value: '${_alerts.length}',
-                          icon: Icons.campaign_rounded,
-                          color: Colors.orangeAccent,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                  child: Row(
-                    children: <Widget>[
-                      Expanded(
-                        child: StatCard(
-                          title: 'Airing Now',
-                          value:
-                              '${_followed.where((item) => item.isAiring).length}',
-                          icon: Icons.live_tv_rounded,
-                          color: V2Theme.secondaryColor,
-                        ),
-                      ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                        child: StatCard(
-                          title: 'Last Check',
-                          value: _formatCheckTime(_lastCheckTime),
-                          icon: Icons.schedule_rounded,
-                          color: Colors.lightGreenAccent,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.06),
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: Colors.white10),
-                  ),
-                  child: TabBar(
-                    controller: _tabController,
-                    indicator: BoxDecoration(
-                      borderRadius: BorderRadius.circular(18),
-                      gradient: V2Theme.primaryGradient,
+          if (!_loading) ...<Widget>[
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: Row(
+                children: <Widget>[
+                  Expanded(
+                    child: StatCard(
+                      title: 'Following',
+                      value: '${_followed.length}',
+                      icon: Icons.notifications_active_rounded,
+                      color: V2Theme.primaryColor,
                     ),
-                    dividerColor: Colors.transparent,
-                    labelColor: Colors.white,
-                    unselectedLabelColor: Colors.white.withValues(alpha: 0.54),
-                    tabs: <Widget>[
-                      Tab(text: 'Following (${_followed.length})'),
-                      Tab(text: 'Alerts (${_alerts.length})'),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: StatCard(
+                      title: 'Pending Alerts',
+                      value: '${_alerts.length}',
+                      icon: Icons.campaign_rounded,
+                      color: Colors.orangeAccent,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: Row(
+                children: <Widget>[
+                  Expanded(
+                    child: StatCard(
+                      title: 'Airing Now',
+                      value:
+                          '${_followed.where((item) => item.isAiring).length}',
+                      icon: Icons.live_tv_rounded,
+                      color: V2Theme.secondaryColor,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: StatCard(
+                      title: 'Last Check',
+                      value: _formatCheckTime(_lastCheckTime),
+                      icon: Icons.schedule_rounded,
+                      color: Colors.lightGreenAccent,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+            child: Container(
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.06),
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: Colors.white10),
+              ),
+              child: TabBar(
+                controller: _tabController,
+                indicator: BoxDecoration(
+                  borderRadius: BorderRadius.circular(18),
+                  gradient: V2Theme.primaryGradient,
+                ),
+                dividerColor: Colors.transparent,
+                labelColor: Colors.white,
+                unselectedLabelColor: Colors.white.withValues(alpha: 0.54),
+                tabs: <Widget>[
+                  Tab(text: 'Following (${_followed.length})'),
+                  Tab(text: 'Alerts (${_alerts.length})'),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Expanded(
+            child: _loading
+                ? const Center(
+                    child: CircularProgressIndicator(
+                      color: V2Theme.primaryColor,
+                    ),
+                  )
+                : TabBarView(
+                    controller: _tabController,
+                    children: <Widget>[
+                      RefreshIndicator(
+                        onRefresh: _load,
+                        color: V2Theme.primaryColor,
+                        child: _buildFollowingTab(),
+                      ),
+                      RefreshIndicator(
+                        onRefresh: _load,
+                        color: V2Theme.primaryColor,
+                        child: _buildAlertsTab(),
+                      ),
                     ],
                   ),
-                ),
-              ),
-              const SizedBox(height: 8),
-              Expanded(
-                child: _loading
-                    ? const Center(
-                        child: CircularProgressIndicator(
-                          color: V2Theme.primaryColor,
-                        ),
-                      )
-                    : TabBarView(
-                        controller: _tabController,
-                        children: <Widget>[
-                          RefreshIndicator(
-                            onRefresh: _load,
-                            color: V2Theme.primaryColor,
-                            child: _buildFollowingTab(),
-                          ),
-                          RefreshIndicator(
-                            onRefresh: _load,
-                            color: V2Theme.primaryColor,
-                            child: _buildAlertsTab(),
-                          ),
-                        ],
-                      ),
-              ),
+          ),
         ],
       ),
     );
@@ -351,8 +342,7 @@ AppDB.instance.recordUsage('episode_alerts'));
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        // TODO(i18n):
-'Last known episode: ${anime.lastKnownEpisode}',
+                        'Last known episode: ${anime.lastKnownEpisode}',
                         style: GoogleFonts.outfit(
                           color: V2Theme.secondaryColor,
                           fontSize: 12,
@@ -395,8 +385,7 @@ AppDB.instance.recordUsage('episode_alerts'));
             child: TextButton.icon(
               onPressed: _clearAlerts,
               icon: const Icon(Icons.done_all_rounded),
-              label: const Text(// TODO(i18n):
-'Mark all read'),
+              label: const Text('Mark all read'),
               style: TextButton.styleFrom(
                 foregroundColor: V2Theme.primaryColor,
               ),
@@ -453,8 +442,7 @@ AppDB.instance.recordUsage('episode_alerts'));
                           ),
                           const SizedBox(height: 8),
                           Text(
-                            // TODO(i18n):
-'Episode ${alert.newEpisode} is out now.',
+                            'Episode ${alert.newEpisode} is out now.',
                             style: GoogleFonts.outfit(
                               color: Colors.orangeAccent,
                               fontWeight: FontWeight.w700,
@@ -462,8 +450,7 @@ AppDB.instance.recordUsage('episode_alerts'));
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            // TODO(i18n):
-'Previous checkpoint: ${alert.previousEpisode} • ${_timeAgo(alert.createdAt)}',
+                            'Previous checkpoint: ${alert.previousEpisode} • ${_timeAgo(alert.createdAt)}',
                             style: GoogleFonts.outfit(
                               color: Colors.white.withValues(alpha: 0.60),
                               fontSize: 12,
@@ -507,6 +494,3 @@ AppDB.instance.recordUsage('episode_alerts'));
     return '${difference.inDays}d';
   }
 }
-
-
-

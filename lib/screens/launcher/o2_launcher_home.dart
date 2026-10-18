@@ -10,54 +10,37 @@ import 'package:anime_waifu/l10n/app_localizations.dart';
 import 'package:anime_waifu/services/launcher/android_bridge.dart';
 import 'package:anime_waifu/services/launcher/launcher_memory_service.dart';
 import 'package:anime_waifu/config/launcher_colors.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
+import 'package:anime_waifu/utils/full_bleed_image_resolution.dart';
 import 'package:anime_waifu/widgets/launcher/launcher_card.dart';
 import 'package:anime_waifu/widgets/launcher/section_header.dart';
 import 'package:anime_waifu/widgets/launcher/now_card.dart';
 import 'package:anime_waifu/widgets/launcher/launcher_search_bar.dart';
 import 'package:anime_waifu/widgets/launcher/pomodoro_timer_widget.dart';
-import 'package:anime_waifu/widgets/launcher/world_clock_widget.dart';
 import 'package:anime_waifu/widgets/launcher/magic_eight_ball.dart';
 import 'package:anime_waifu/widgets/launcher/daily_quote_widget.dart';
-import 'package:anime_waifu/widgets/launcher/quick_notes_widget.dart';
 import 'package:anime_waifu/widgets/launcher/battery_tips_widget.dart';
 import 'package:anime_waifu/widgets/launcher/aurora_background.dart';
-import 'package:anime_waifu/widgets/launcher/quick_settings_grid.dart';
 import 'package:anime_waifu/widgets/launcher/music_player_widget.dart';
 import 'package:anime_waifu/widgets/launcher/activity_rings_widget.dart';
-import 'package:anime_waifu/widgets/launcher/weather_card_widget.dart';
 import 'package:anime_waifu/widgets/launcher/news_headlines_widget.dart';
 import 'package:anime_waifu/widgets/launcher/recent_apps_widget.dart';
-import 'package:anime_waifu/widgets/launcher/smart_suggestions_widget.dart';
-import 'package:anime_waifu/widgets/launcher/date_widget.dart';
-import 'package:anime_waifu/widgets/launcher/system_stats_widget.dart';
+import 'package:anime_waifu/widgets/launcher/combined_date_weather_widget.dart';
 import 'package:anime_waifu/widgets/launcher/quick_contacts_widget.dart';
-import 'package:anime_waifu/widgets/launcher/mini_calendar_widget.dart';
-import 'package:anime_waifu/widgets/launcher/upcoming_events_widget.dart';
-import 'package:anime_waifu/widgets/launcher/focus_mode_widget.dart';
 import 'package:anime_waifu/widgets/launcher/screen_time_widget.dart';
-import 'package:anime_waifu/widgets/launcher/clock_face_widget.dart';
 import 'package:anime_waifu/widgets/launcher/habit_tracker_widget.dart';
 import 'package:anime_waifu/widgets/launcher/analytics_dashboard_widget.dart';
 import 'package:anime_waifu/widgets/launcher/crypto_tracker_widget.dart';
 import 'package:anime_waifu/widgets/launcher/ai_insights_widget.dart';
-import 'package:anime_waifu/widgets/launcher/system_monitor_widget.dart';
-import 'package:anime_waifu/widgets/launcher/notes_widget.dart';
 import 'package:anime_waifu/widgets/launcher/smart_search_widget.dart';
-import 'package:anime_waifu/widgets/launcher/ai_quick_actions_widget.dart';
-import 'package:anime_waifu/widgets/launcher/conversation_context_widget.dart';
-
-import 'package:anime_waifu/widgets/launcher/launcher_greeting_hero.dart';
 import 'package:anime_waifu/widgets/launcher/wellness_dashboard_widget.dart';
 import 'package:anime_waifu/widgets/launcher/expense_tracker_widget.dart';
 import 'package:anime_waifu/widgets/launcher/customizable_dock.dart';
 import 'package:anime_waifu/widgets/launcher/zero_two_companion_widget.dart';
-import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/widgets/launcher/tasks_widget.dart';
-import 'package:anime_waifu/widgets/launcher/countdown_widget.dart';
 import 'package:anime_waifu/core/providers/settings_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:anime_waifu/core/providers/voice_provider.dart';
-import 'package:anime_waifu/services/launcher/suggestion_engine.dart';
 import 'package:anime_waifu/screens/launcher/widgets/launcher_top_bar.dart';
 import 'package:anime_waifu/screens/launcher/widgets/launcher_ai_orb.dart';
 import 'package:anime_waifu/screens/launcher/widgets/launcher_widget_grid.dart';
@@ -65,7 +48,7 @@ import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 // TODO(#298) God Object — this file was 2801 lines (#74). Incremental fix:
 // Extracted LauncherGreetingHero to lib/widgets/launcher/launcher_greeting_hero.dart.
-// Next: split _buildAiOrb*, _buildQuickActionsBento, _buildTodaySection,
+// Next: split _buildAiOrb*, the orb action menu, _buildTodaySection,
 // _buildWidgetGrid, _LauncherCustomizeSheet into standalone widget files
 // and move business logic to LauncherViewModel. See also lib/config/launcher_colors.dart
 // for centralized colors (#295) and lib/core/storage_migration.dart for prefs migration (#299).
@@ -112,54 +95,42 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
   static bool isNarrowScreen(BuildContext context) =>
       MediaQuery.sizeOf(context).width < _launcherNarrowBreakpoint;
 
-  // ── BEAST: 4 AnimationControllers + 1 ScrollController = 5 total (was 9 + 1) ──
-  // fade: entrance fade, stagger: staggered entrance, orbPulse: orb spin+glow, colon: blinking clock
+  // fade, stagger, orb pulse, orb menu, and clock animation controllers.
   late final AnimationController _fadeController;
   late final AnimationController _staggerController;
   late final AnimationController _orbPulseController;
+  late final AnimationController _orbMenuController;
   late final AnimationController _colonController;
   final ScrollController _scrollController = ScrollController();
 
   // ── State ──────────────────────────────────────────────────────────
   BatteryInfo _batteryInfo = const BatteryInfo(level: -1, isCharging: false);
-  List<CalendarEvent> _todayEvents = [];
   List<NotificationInfo> _recentNotifs = [];
-  String get _greeting {
-    final hour = _now.hour;
-    final l10n = AppLocalizations.of(context);
-    if (hour < 5) return l10n.greetingGoodNight;
-    if (hour < 12) return l10n.greetingGoodMorning;
-    if (hour < 17) return l10n.greetingGoodAfternoon;
-    if (hour < 21) return l10n.greetingGoodEvening;
-    return l10n.greetingGoodNight;
-  }
-
-  String _userName = '';
-  final List<String> _suggestions = [];
   DateTime _now = DateTime.now();
   Timer? _clockTimer;
   int _notificationCount = 0;
   bool _showConfetti = false;
+  bool _orbMenuOpen = false;
+  Timer? _orbMenuTimer;
   final Set<int> _dismissedNotifs = {};
-  bool _showScrollToTop = false;
-  double _scrollOffset = 0;
+  final ValueNotifier<bool> _showScrollToTopNotifier = ValueNotifier<bool>(
+    false,
+  );
+  double _topSearchPullDistance = 0;
+  bool _topSearchPullTriggered = false;
+  final ValueNotifier<double> _scrollOffsetNotifier = ValueNotifier<double>(
+    0.0,
+  );
   bool _isLoadingData = false;
   Timer? _loadDataDebounce;
 
   // ── Widget Order for Drag-to-Reorder ──────────────────────────────
   static const List<String> _defaultWidgetOrder = [
-    'greeting',
     'search',
     'orb',
-    'quick_actions',
-    'suggested_apps',
-    'suggestions',
     'now_card',
-    'today',
     'date_weather',
     'widgets',
-    'more',
-    'focus',
     'screen_time',
     'analytics',
     'notifications',
@@ -167,13 +138,12 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
   late List<String> _widgetOrder;
   final Set<String> _hiddenSections = {};
 
-  double _dragOffset = 0;
+  double _bottomDrawerPullDistance = 0;
 
   @override
   void initState() {
     super.initState();
-    // TODO(Architecture): Migrate WidgetsBinding.instance to DI
-WidgetsBinding.instance.addObserver(this);
+    WidgetsBinding.instance.addObserver(this);
     // Hide system navigation bar for true launcher immersion
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
     _widgetOrder = List.from(_defaultWidgetOrder);
@@ -181,7 +151,6 @@ WidgetsBinding.instance.addObserver(this);
     _initAnimations();
     _loadData();
     _startClock();
-    _generateSuggestions();
     _initMemoryService();
     _loadWidgetOrder();
     _loadHiddenSections();
@@ -196,20 +165,24 @@ WidgetsBinding.instance.addObserver(this);
         state == AppLifecycleState.hidden) {
       if (_orbPulseController.isAnimating) _orbPulseController.stop();
       if (_colonController.isAnimating) _colonController.stop();
+      _clockTimer?.cancel();
+      _clockTimer = null;
     } else if (state == AppLifecycleState.resumed) {
       if (!_orbPulseController.isAnimating) _orbPulseController.repeat();
       if (!_colonController.isAnimating) _colonController.repeat(reverse: true);
+      if (_clockTimer == null || !_clockTimer!.isActive) {
+        _now = DateTime.now();
+        _startClock();
+      }
     }
   }
 
   void _initMemoryService() {
-    // TODO(Architecture): Migrate WidgetsBinding.instance to DI
-WidgetsBinding.instance.addPostFrameCallback((_) async {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
       try {
         await LauncherMemoryService.instance.initialize();
-        if (mounted) await _loadSmartSuggestions();
       } catch (e, st) {
-      AppLogger.error('Error in o2_launcher_home.dart', error: e, stackTrace: st);
+        AppLogger.error('Error in o2_launcher_home.dart', '', e, st);
         AppLogger.warn('O2LauncherHome', '_initMemoryService failed: $e');
       }
     });
@@ -248,11 +221,16 @@ WidgetsBinding.instance.addPostFrameCallback((_) async {
       vsync: this,
     )..forward();
 
-    // Single orb controller drives pulse + halo + ring rotation (repeat, not reverse)
+    // Orb controller drives pulse, halo, and ring rotation.
     _orbPulseController = AnimationController(
       duration: const Duration(milliseconds: 2800),
       vsync: this,
     )..repeat();
+
+    _orbMenuController = AnimationController(
+      duration: const Duration(milliseconds: 480),
+      vsync: this,
+    );
 
     _colonController = AnimationController(
       duration: const Duration(milliseconds: 1000),
@@ -270,28 +248,6 @@ WidgetsBinding.instance.addPostFrameCallback((_) async {
     });
   }
 
-  void _generateSuggestions() {
-    _suggestions
-      ..clear()
-      ..addAll(SuggestionEngine.generateDefaults());
-    _userName = SuggestionEngine.resolveUserName();
-  }
-
-  Future<void> _loadSmartSuggestions() async {
-    if (!mounted) return;
-    final fresh = await SuggestionEngine.loadSmartSuggestions(
-      notificationCount: _notificationCount,
-    );
-    if (!mounted) return;
-    if (fresh.length >= 3) {
-      setState(() {
-        _suggestions
-          ..clear()
-          ..addAll(fresh);
-      });
-    }
-  }
-
   Future<void> _loadData() async {
     if (_isLoadingData) return;
     _isLoadingData = true;
@@ -299,7 +255,6 @@ WidgetsBinding.instance.addPostFrameCallback((_) async {
       final bridge = AndroidBridge.instance;
       final results = await Future.wait([
         bridge.getBatteryInfo(),
-        bridge.getTodayEvents(),
         bridge.getRecentNotifications(limit: 10),
       ]);
       if (mounted) {
@@ -307,14 +262,8 @@ WidgetsBinding.instance.addPostFrameCallback((_) async {
           _batteryInfo = results[0] is BatteryInfo
               ? results[0] as BatteryInfo
               : const BatteryInfo(level: -1, isCharging: false);
-          _todayEvents = results[1] is List
+          _recentNotifs = results[1] is List
               ? (results[1] as List)
-                    .cast<Map<String, dynamic>>()
-                    .map((e) => CalendarEvent.fromMap(e))
-                    .toList()
-              : <CalendarEvent>[];
-          _recentNotifs = results[2] is List
-              ? (results[2] as List)
                     .cast<Map<String, dynamic>>()
                     .map((e) => NotificationInfo.fromMap(e))
                     .toList()
@@ -323,7 +272,7 @@ WidgetsBinding.instance.addPostFrameCallback((_) async {
         });
       }
     } catch (e, st) {
-      AppLogger.error('Error in o2_launcher_home.dart', error: e, stackTrace: st);
+      AppLogger.error('Error in o2_launcher_home.dart', '', e, st);
       AppLogger.warn('O2LauncherHome', '_loadData failed: $e');
     } finally {
       _isLoadingData = false;
@@ -337,15 +286,18 @@ WidgetsBinding.instance.addPostFrameCallback((_) async {
 
   @override
   void dispose() {
-    // TODO(Architecture): Migrate WidgetsBinding.instance to DI
-WidgetsBinding.instance.removeObserver(this);
+    WidgetsBinding.instance.removeObserver(this);
     _clockTimer?.cancel();
+    _orbMenuTimer?.cancel();
     _loadDataDebounce?.cancel();
     _fadeController.dispose();
     _staggerController.dispose();
     _orbPulseController.dispose();
+    _orbMenuController.dispose();
     _colonController.dispose();
     _scrollController.dispose();
+    _showScrollToTopNotifier.dispose();
+    _scrollOffsetNotifier.dispose();
     super.dispose();
   }
 
@@ -358,10 +310,8 @@ WidgetsBinding.instance.removeObserver(this);
     // #71 TickerMode: automatically mutes tickers when widget is off-screen
     // or app is backgrounded (paired with WidgetsBindingObserver above).
     final bool tickerEnabled =
-        // TODO(Architecture): Migrate WidgetsBinding.instance to DI
-WidgetsBinding.instance.lifecycleState == null ||
-        // TODO(Architecture): Migrate WidgetsBinding.instance to DI
-WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
+        WidgetsBinding.instance.lifecycleState == null ||
+        WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
     return TickerMode(
       enabled: tickerEnabled,
       child: FadeTransition(
@@ -370,9 +320,12 @@ WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
           children: [
             // Ambient aurora — scroll reactive
             Positioned.fill(
-              child: AuroraBackground(
-                scrollOffset: _scrollOffset,
-                child: const SizedBox.expand(),
+              child: ValueListenableBuilder<double>(
+                valueListenable: _scrollOffsetNotifier,
+                builder: (context, offset, child) => AuroraBackground(
+                  scrollOffset: offset,
+                  child: const SizedBox.expand(),
+                ),
               ),
             ),
             // Zero Two character hero — anchored top, melts into the dashboard.
@@ -390,10 +343,15 @@ WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
                   ).createShader(rect),
                   blendMode: BlendMode.dstIn,
                   child: Image.asset(
-                    WaifuProfiles.current.outfit, cacheWidth: 300,
+                    WaifuProfiles.current.outfit,
+                    cacheWidth: fullBleedImageCacheWidth(
+                      context,
+                      heightFactor: 0.52,
+                    ),
                     height: MediaQuery.of(context).size.height * 0.52,
                     width: double.infinity,
                     fit: BoxFit.cover,
+                    filterQuality: FilterQuality.medium,
                     alignment: Alignment.topCenter,
                     // Moody darken so foreground text stays legible.
                     color: Colors.black.withValues(alpha: 0.32),
@@ -431,50 +389,26 @@ WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
               children: [
                 _buildTopBar(),
                 Expanded(
-                  child: GestureDetector(
-                    onVerticalDragUpdate: (details) {
-                      if (details.primaryDelta != null &&
-                          details.primaryDelta! < -8) {
-                        _dragOffset += -details.primaryDelta!;
-                        if (_dragOffset > 120) {
-                          _dragOffset = 0;
-                          _openAppDrawer();
-                        }
-                      }
-                    },
-                    onVerticalDragEnd: (_) => _dragOffset = 0,
-                    child: RefreshIndicator(
-                      onRefresh: _onRefresh,
-                      backgroundColor: Theme.of(
-                        context,
-                      ).scaffoldBackgroundColor,
-                      color: context.appTokens.glowColor,
-                      strokeWidth: 2.5,
-                      child: NotificationListener<ScrollNotification>(
-                        onNotification: (notification) {
-                          _onScrollHaptic(notification);
-                          return false;
-                        },
-                        child: SingleChildScrollView(
-                          controller: _scrollController,
-                          physics: const AlwaysScrollableScrollPhysics(
-                            parent: BouncingScrollPhysics(),
-                          ),
-                          padding: EdgeInsets.symmetric(
-                            horizontal: getHorizontalPadding(context),
-                          ),
-                          child: Center(
-                            child: ConstrainedBox(
-                              constraints: const BoxConstraints(maxWidth: 760),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  const SizedBox(height: 14),
-                                  ..._buildOrderedSections(),
-                                  const SizedBox(height: 96),
-                                ],
-                              ),
-                            ),
+                  child: NotificationListener<ScrollNotification>(
+                    onNotification: _onLauncherScrollNotification,
+                    child: SingleChildScrollView(
+                      controller: _scrollController,
+                      physics: const AlwaysScrollableScrollPhysics(
+                        parent: ClampingScrollPhysics(),
+                      ),
+                      padding: EdgeInsets.symmetric(
+                        horizontal: getHorizontalPadding(context),
+                      ),
+                      child: Center(
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 760),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              const SizedBox(height: 14),
+                              ..._buildOrderedSections(),
+                              const SizedBox(height: 96),
+                            ],
                           ),
                         ),
                       ),
@@ -494,56 +428,90 @@ WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
                   ),
                 ),
               ),
+            // Pull down from the top edge to open launcher search. Keeping this
+            // gesture in the top strip avoids competing with feed refresh and
+            // only activates when the home feed is already at its top.
+            Positioned(
+              top: MediaQuery.paddingOf(context).top,
+              left: 0,
+              right: 0,
+              height: 28,
+              child: GestureDetector(
+                behavior: HitTestBehavior.translucent,
+                onVerticalDragUpdate: (details) {
+                  if (!_scrollController.hasClients ||
+                      _scrollController.position.pixels > 1 ||
+                      _topSearchPullTriggered) {
+                    return;
+                  }
+                  final delta = details.primaryDelta ?? 0;
+                  if (delta > 0) {
+                    _topSearchPullDistance += delta;
+                    if (_topSearchPullDistance >= 56) {
+                      _topSearchPullTriggered = true;
+                      _topSearchPullDistance = 0;
+                      _openSearch();
+                    }
+                  }
+                },
+                onVerticalDragEnd: (_) {
+                  _topSearchPullDistance = 0;
+                  _topSearchPullTriggered = false;
+                },
+                child: const SizedBox.expand(),
+              ),
+            ),
             // Scroll-to-top — premium glass (N10: directional so RTL mirrors it).
             PositionedDirectional(
               end: 20,
               bottom: 100,
-              child: AnimatedOpacity(
-                opacity: _showScrollToTop ? 1.0 : 0.0,
-                duration: const Duration(milliseconds: 300),
-                child: AnimatedScale(
-                  scale: _showScrollToTop ? 1.0 : 0.5,
-                  duration: const Duration(milliseconds: 300),
-                  curve: Curves.easeOutBack,
-                  child: IgnorePointer(
-                    ignoring: !_showScrollToTop,
-                    child: GestureDetector(
-                      onTap: _scrollToTop,
-                      child: Container(
-                        width: 48,
-                        height: 48,
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: [
-                              LauncherColors.secondary.withValues(alpha: 0.3),
-                              LauncherColors.accent.withValues(alpha: 0.2),
-                            ],
-                          ),
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: LauncherColors.secondary.withValues(
-                              alpha: 0.2,
-                            ),
-                            width: 0.5,
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: LauncherColors.secondary.withValues(
-                                alpha: 0.2,
-                              ),
-                              blurRadius: 16,
-                              spreadRadius: -2,
-                            ),
-                          ],
-                        ),
-                        child: Icon(
-                          Icons.keyboard_arrow_up_rounded,
-                          color: Colors.white.withValues(alpha: 0.8),
-                          size: 22,
-                        ),
+              child: ValueListenableBuilder<bool>(
+                valueListenable: _showScrollToTopNotifier,
+                builder: (context, show, child) {
+                  return AnimatedOpacity(
+                    opacity: show ? 1.0 : 0.0,
+                    duration: const Duration(milliseconds: 300),
+                    child: AnimatedScale(
+                      scale: show ? 1.0 : 0.5,
+                      duration: const Duration(milliseconds: 300),
+                      curve: Curves.easeOutBack,
+                      child: IgnorePointer(ignoring: !show, child: child),
+                    ),
+                  );
+                },
+                child: GestureDetector(
+                  onTap: _scrollToTop,
+                  child: Container(
+                    width: 48,
+                    height: 48,
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          LauncherColors.secondary.withValues(alpha: 0.3),
+                          LauncherColors.accent.withValues(alpha: 0.2),
+                        ],
                       ),
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: LauncherColors.secondary.withValues(alpha: 0.2),
+                        width: 0.5,
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: LauncherColors.secondary.withValues(
+                            alpha: 0.2,
+                          ),
+                          blurRadius: 16,
+                          spreadRadius: -2,
+                        ),
+                      ],
+                    ),
+                    child: Icon(
+                      Icons.keyboard_arrow_up_rounded,
+                      color: Colors.white.withValues(alpha: 0.8),
+                      size: 22,
                     ),
                   ),
                 ),
@@ -597,44 +565,6 @@ WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
   );
 
   // ═══════════════════════════════════════════════════════════════════
-  // BEAST GREETING HERO — single premium glass card (greeting + avatar + subtitle + today+weather)
-  // ═══════════════════════════════════════════════════════════════════
-
-  // TODO(#74,#298) Extracted to lib/widgets/launcher/launcher_greeting_hero.dart
-  // Original 280-line _buildBeastGreetingHero lives there as LauncherGreetingHero
-  // to shrink this God class (2800+ lines). Keep delegator for minimal diff.
-  Widget _buildBeastGreetingHero() => LauncherGreetingHero(
-    now: _now,
-    userName: _userName,
-    todayEvents: _todayEvents,
-  );
-
-  String get _waifuSubtitle {
-    final hour = _now.hour;
-    final l10n = AppLocalizations.of(context);
-    if (hour >= 5 && hour < 12) return l10n.waifuSubtitleMorning;
-    if (hour >= 12 && hour < 17) return l10n.waifuSubtitleAfternoon;
-    if (hour >= 17 && hour < 21) return l10n.waifuSubtitleEvening;
-    return l10n.waifuSubtitleNight;
-  }
-
-  IconData get _greetingIcon {
-    final hour = _now.hour;
-    if (hour >= 5 && hour < 12) return Icons.wb_sunny_rounded;
-    if (hour >= 12 && hour < 17) return Icons.wb_sunny_outlined;
-    if (hour >= 17 && hour < 21) return Icons.nights_stay_rounded;
-    return Icons.bedtime_rounded;
-  }
-
-  Color get _greetingIconColor {
-    final hour = _now.hour;
-    if (hour >= 5 && hour < 12) return LauncherColors.gold;
-    if (hour >= 12 && hour < 17) return LauncherColors.orange;
-    if (hour >= 17 && hour < 21) return LauncherColors.secondary;
-    return LauncherColors.chipGray;
-  }
-
-  // ═══════════════════════════════════════════════════════════════════
   // SEARCH BAR — Liquid Glass pill 24 radius
   // ═══════════════════════════════════════════════════════════════════
 
@@ -684,8 +614,7 @@ WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
-                  // TODO(i18n):
-'Ask ${WaifuProfiles.current.name}, search apps & web…',
+                  'Ask ${WaifuProfiles.current.name}, search apps & web…',
                   style: GoogleFonts.outfit(
                     color: Colors.white.withValues(alpha: 0.38),
                     fontSize: 14,
@@ -757,23 +686,165 @@ WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
   // ═══════════════════════════════════════════════════════════════════
 
   // A3: extracted to lib/screens/launcher/widgets/launcher_ai_orb.dart.
-  Widget _buildAiOrbWithVisualizer() => LauncherAiOrbWithVisualizer(
-    orbPulseController: _orbPulseController,
-    isListening: widget.isListening,
-    onTap: _onOrbTap,
-    onLongPress: _onOrbLongPress,
+  List<Widget> _buildOrbRadialMenu() {
+    const double r = 86;
+    final items = <({IconData icon, Color color, VoidCallback onTap})>[
+      (
+        icon: Icons.chat_rounded,
+        color: LauncherColors.secondary,
+        onTap: () {
+          _closeOrbMenu();
+          widget.onOpenChat?.call();
+        },
+      ),
+      (
+        icon: Icons.mic_rounded,
+        color: LauncherColors.accent,
+        onTap: () {
+          _closeOrbMenu();
+          context.read<VoiceProvider>().startManualMicCallback?.call();
+        },
+      ),
+      (
+        icon: Icons.camera_alt_rounded,
+        color: LauncherColors.cyan,
+        onTap: () {
+          _closeOrbMenu();
+          unawaited(AndroidBridge.instance.openApp('com.android.camera'));
+        },
+      ),
+      (
+        icon: Icons.apps_rounded,
+        color: LauncherColors.gold,
+        onTap: () {
+          _closeOrbMenu();
+          widget.onOpenAppsDrawer?.call();
+        },
+      ),
+    ];
+    final positions = <Offset>[
+      const Offset(-r, -r),
+      const Offset(r, -r),
+      const Offset(-r, r),
+      const Offset(r, r),
+    ];
+    return List.generate(items.length, (i) {
+      final it = items[i];
+      final pos = positions[i];
+      final start = i * 0.08;
+      final animation = CurvedAnimation(
+        parent: _orbMenuController,
+        curve: Interval(start, 1, curve: Curves.easeOutBack),
+      );
+      return AnimatedBuilder(
+        animation: _orbMenuController,
+        builder: (context, child) {
+          final t = animation.value.clamp(0.0, 1.0);
+          return Transform.translate(
+            offset: pos * t,
+            child: Opacity(
+              opacity: t,
+              child: Transform.scale(scale: t, child: child),
+            ),
+          );
+        },
+        child: SizedBox(
+          width: 66,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Material(
+                color: Colors.transparent,
+                shape: const CircleBorder(),
+                child: InkWell(
+                  onTap: it.onTap,
+                  customBorder: const CircleBorder(),
+                  child: Ink(
+                    width: 52,
+                    height: 52,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          it.color.withValues(alpha: 0.96),
+                          it.color.withValues(alpha: 0.55),
+                        ],
+                      ),
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.48),
+                        width: 1.2,
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: it.color.withValues(alpha: 0.5),
+                          blurRadius: 20,
+                          spreadRadius: -2,
+                        ),
+                      ],
+                    ),
+                    child: Icon(it.icon, color: Colors.white, size: 23),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 4),
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  color: const Color(0xEE170D23),
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: it.color.withValues(alpha: 0.35)),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 5,
+                    vertical: 2,
+                  ),
+                  child: Text(
+                    switch (i) {
+                      0 => 'CHAT',
+                      1 => 'SPEAK',
+                      2 => 'CAMERA',
+                      _ => 'APPS',
+                    },
+                    style: GoogleFonts.orbitron(
+                      color: Colors.white.withValues(alpha: 0.92),
+                      fontSize: 7,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.35,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    });
+  }
+
+  Widget _buildAiOrbWithVisualizer() => RepaintBoundary(
+    child: LauncherAiOrbWithVisualizer(
+      orbPulseController: _orbPulseController,
+      isListening: widget.isListening,
+      onTap: _onOrbTap,
+      onLongPress: _onOrbLongPress,
+    ),
   );
 
   // A3: extracted to LauncherAudioVisualizer5 (same file as above).
-  Widget _buildAudioVisualizer5() =>
-      LauncherAudioVisualizer5(orbPulseController: _orbPulseController);
+  Widget _buildAudioVisualizer5() => RepaintBoundary(
+    child: LauncherAudioVisualizer5(orbPulseController: _orbPulseController),
+  );
 
   // A3: extracted to lib/screens/launcher/widgets/launcher_ai_orb.dart.
-  Widget _buildAiOrb() => LauncherAiOrb(
-    orbPulseController: _orbPulseController,
-    isListening: widget.isListening,
-    onTap: _onOrbTap,
-    onLongPress: _onOrbLongPress,
+  Widget _buildAiOrb() => RepaintBoundary(
+    child: LauncherAiOrb(
+      orbPulseController: _orbPulseController,
+      isListening: widget.isListening,
+      onTap: _onOrbTap,
+      onLongPress: _onOrbLongPress,
+    ),
   );
 
   DateTime? _lastOrbTap;
@@ -795,7 +866,29 @@ WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
       _orbTapCount = 1;
     }
     _lastOrbTap = now;
-    context.read<VoiceProvider>().startManualMicCallback?.call();
+    if (_orbMenuOpen) {
+      _closeOrbMenu();
+    } else {
+      _openOrbMenu();
+    }
+  }
+
+  void _openOrbMenu() {
+    if (!mounted) return;
+    setState(() => _orbMenuOpen = true);
+    _orbMenuController.forward(from: 0);
+    _orbMenuTimer?.cancel();
+    _orbMenuTimer = Timer(const Duration(seconds: 5), _closeOrbMenu);
+  }
+
+  void _closeOrbMenu() {
+    _orbMenuTimer?.cancel();
+    if (!mounted || !_orbMenuOpen) return;
+    unawaited(
+      _orbMenuController.reverse().whenComplete(() {
+        if (mounted) setState(() => _orbMenuOpen = false);
+      }),
+    );
   }
 
   void _triggerConfetti() {
@@ -806,6 +899,7 @@ WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
   void _onOrbLongPress() {
     HapticGate.run(HapticFeedback.heavyImpact);
     _trackInteraction('ai_orb', 'long_press');
+    _closeOrbMenu();
     _showOrbContextMenu();
   }
 
@@ -870,8 +964,7 @@ WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
                 color: LauncherColors.cyan,
                 onTap: () {
                   Navigator.pop(context);
-                  // TODO(Architecture): Migrate AndroidBridge.instance to DI
-AndroidBridge.instance.openApp('com.android.camera');
+                  AndroidBridge.instance.openApp('com.android.camera');
                 },
               ),
               _orbMenuItem(
@@ -921,247 +1014,11 @@ AndroidBridge.instance.openApp('com.android.camera');
   }
 
   // ═══════════════════════════════════════════════════════════════════
-  // QUICK ACTIONS BENTO — 2x2 premium tiles
-  // ═══════════════════════════════════════════════════════════════════
-
-  Widget _buildQuickActionsBento() {
-    return RepaintBoundary(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const SectionHeader(label: 'Quick Actions'),
-          Row(
-            children: [
-              Expanded(
-                child: _BentoTile(
-                  icon: Icons.mic_rounded,
-                  label: 'Speak',
-                  subtitle: 'Voice',
-                  color: LauncherColors.accent,
-                  onTap: _onOrbLongPress,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: _BentoTile(
-                  icon: Icons.chat_rounded,
-                  label: 'Chat',
-                  subtitle: WaifuProfiles.current.name,
-                  color: LauncherColors.secondary,
-                  onTap: () => widget.onOpenChat?.call(),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: _BentoTile(
-                  icon: Icons.search_rounded,
-                  label: 'Search',
-                  subtitle: 'Find apps',
-                  color: LauncherColors.cyan,
-                  onTap: _openSearch,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: _BentoTile(
-                  icon: Icons.notifications_rounded,
-                  label: 'Notifs',
-                  subtitle: '$_notificationCount new',
-                  color: LauncherColors.gold,
-                  onTap: _openNotifications,
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  // Keep legacy Row version for compatibility (delegates to bento)
-  Widget _buildQuickActions() => _buildQuickActionsBento();
-
-  // ═══════════════════════════════════════════════════════════════════
-  // SUGGESTIONS — premium Wrap gradient chips
-  // ═══════════════════════════════════════════════════════════════════
-
-  Widget _buildSuggestions() {
-    if (_suggestions.isEmpty) return const SizedBox.shrink();
-    return RepaintBoundary(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const SectionHeader(label: 'Suggestions'),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: _suggestions
-                .map(
-                  (s) => _GradientChip(
-                    label: s,
-                    onTap: () => _handleSuggestion(s),
-                  ),
-                )
-                .toList(),
-          ),
-        ],
-      ),
-    );
-  }
-
-  // ═══════════════════════════════════════════════════════════════════
-  // TODAY — timeline accent
-  // ═══════════════════════════════════════════════════════════════════
-
-  Widget _buildTodaySection() {
-    if (_todayEvents.isEmpty) return const SizedBox.shrink();
-    return RepaintBoundary(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SectionHeader(
-            label: 'Today',
-            trailing: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.06),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Text(
-                // TODO(i18n):
-'${_todayEvents.length}',
-                style: GoogleFonts.orbitron(
-                  color: Colors.white.withValues(alpha: 0.55),
-                  fontSize: 10,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-          ),
-          ..._todayEvents.take(3).map((event) {
-            final timeStr =
-                '${event.start.hour.toString().padLeft(2, '0')}:${event.start.minute.toString().padLeft(2, '0')}';
-            return Container(
-              margin: const EdgeInsets.only(bottom: 10),
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    Colors.white.withValues(alpha: 0.06),
-                    Colors.white.withValues(alpha: 0.03),
-                  ],
-                ),
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
-              ),
-              child: Row(
-                children: [
-                  Container(
-                    width: 3,
-                    height: 38,
-                    decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [
-                          LauncherColors.secondary,
-                          LauncherColors.secondaryDeep,
-                        ],
-                      ),
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          event.title,
-                          style: GoogleFonts.outfit(
-                            color: Colors.white.withValues(alpha: 0.9),
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        if (event.description.isNotEmpty)
-                          Text(
-                            event.description,
-                            style: GoogleFonts.outfit(
-                              color: Colors.white.withValues(alpha: 0.35),
-                              fontSize: 11,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: LauncherColors.secondary.withValues(alpha: 0.14),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Text(
-                      timeStr,
-                      style: GoogleFonts.orbitron(
-                        color: LauncherColors.secondary.withValues(alpha: 0.9),
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            );
-          }),
-        ],
-      ),
-    );
-  }
-
-  // ═══════════════════════════════════════════════════════════════════
   // DATE & WEATHER ROW
   // ═══════════════════════════════════════════════════════════════════
 
   Widget _buildDateAndWeatherRow() {
-    return RepaintBoundary(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 96),
-        child: const Row(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(child: DateWidget()),
-            SizedBox(width: 12),
-            Expanded(child: WeatherCardWidget()),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildFocusModeSection() {
-    return RepaintBoundary(
-      child: const Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SectionHeader(label: 'Focus'),
-          FocusModeWidget(),
-        ],
-      ),
-    );
+    return const RepaintBoundary(child: CombinedDateWeatherWidget());
   }
 
   Widget _buildAnalyticsSection() {
@@ -1188,112 +1045,16 @@ AndroidBridge.instance.openApp('com.android.camera');
     );
   }
 
-  // #117 Previously returned empty SizedBox — now shows a "More" discovery section
-  // instead of silently rendering nothing. Keeps the 'more' widgetOrder key alive
-  // for saved prefs without having to remove the entry.
-  Widget _buildEnhancedWidgetGrid() {
-    return RepaintBoundary(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const SectionHeader(label: 'Discover More'),
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  Colors.white.withValues(alpha: 0.06),
-                  Colors.white.withValues(alpha: 0.03),
-                ],
-              ),
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.07)),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [LauncherColors.accent, LauncherColors.secondary],
-                    ),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: const Icon(
-                    Icons.explore_rounded,
-                    color: Colors.white,
-                    size: 22,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  // TODO(i18n):
-'More widgets coming soon',
-                  style: GoogleFonts.outfit(
-                    color: Colors.white.withValues(alpha: 0.9),
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  // TODO(i18n):
-'Customize your launcher — add Notes, Crypto, AI Insights and more from the Customize sheet. ${WaifuProfiles.currentPetName}, make it yours ♡',
-                  style: GoogleFonts.outfit(
-                    color: Colors.white.withValues(alpha: 0.45),
-                    fontSize: 12,
-                    height: 1.4,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 14),
-                GestureDetector(
-                  onTap: _openCustomizeSheet,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 8,
-                    ),
-                    decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: [
-                          LauncherColors.accent,
-                          LauncherColors.secondary,
-                        ],
-                      ),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Text(
-                      // TODO(i18n):
-'Open Customize',
-                      style: GoogleFonts.outfit(
-                        color: Colors.white,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   // A3: extracted to lib/screens/launcher/widgets/launcher_widget_grid.dart.
   // Registry, packed rows, and drag-swap moved verbatim; behavior identical.
-  Widget _buildWidgetGrid() => LauncherWidgetGrid(
-    onOpenChat: widget.onOpenChat,
-    onCommand: widget.onCommand,
-    onVoiceActivate: () =>
-        context.read<VoiceProvider>().startManualMicCallback?.call(),
-    onOpenCustomize: _openCustomizeSheet,
+  Widget _buildWidgetGrid() => RepaintBoundary(
+    child: LauncherWidgetGrid(
+      onOpenChat: widget.onOpenChat,
+      onCommand: widget.onCommand,
+      onVoiceActivate: () =>
+          context.read<VoiceProvider>().startManualMicCallback?.call(),
+      onOpenCustomize: _openCustomizeSheet,
+    ),
   );
 
   // A3: _buildPackedWidgetRows moved verbatim to
@@ -1318,8 +1079,7 @@ AndroidBridge.instance.openApp('com.android.camera');
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Text(
-                // TODO(i18n):
-'${_recentNotifs.length}',
+                '${_recentNotifs.length}',
                 style: GoogleFonts.orbitron(
                   color: Colors.white.withValues(alpha: 0.5),
                   fontSize: 10,
@@ -1343,8 +1103,7 @@ AndroidBridge.instance.openApp('com.android.camera');
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
                     content: Text(
-                      // TODO(i18n):
-'Notification dismissed',
+                      'Notification dismissed',
                       style: GoogleFonts.outfit(
                         color: Colors.white,
                         fontSize: 12,
@@ -1425,8 +1184,7 @@ AndroidBridge.instance.openApp('com.android.camera');
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            // TODO(i18n):
-'${notif.appName} • ${notif.title}',
+                            '${notif.appName} • ${notif.title}',
                             style: GoogleFonts.outfit(
                               color: Colors.white.withValues(alpha: 0.85),
                               fontSize: 12,
@@ -1474,43 +1232,27 @@ AndroidBridge.instance.openApp('com.android.camera');
       Widget? section;
 
       switch (key) {
-        case 'greeting':
-          section = _buildBeastGreetingHero();
-          break;
         case 'search':
           section = _buildSearchBar();
           break;
         case 'orb':
-          section = _buildAiOrbWithVisualizer();
-          break;
-        case 'quick_actions':
-          section = _buildQuickActionsBento();
-          break;
-        case 'suggested_apps':
-          section = const SmartSuggestionsWidget();
-          break;
-        case 'suggestions':
-          section = _buildSuggestions();
-          break;
-        case 'now_card':
-          section = NowCard(
-            suggestion: _suggestions.isNotEmpty ? _suggestions.first : null,
+          section = Stack(
+            alignment: Alignment.center,
+            clipBehavior: Clip.none,
+            children: [
+              _buildAiOrbWithVisualizer(),
+              if (_orbMenuOpen) ..._buildOrbRadialMenu(),
+            ],
           );
           break;
-        case 'today':
-          if (_todayEvents.isNotEmpty) section = _buildTodaySection();
+        case 'now_card':
+          section = const NowCard();
           break;
         case 'date_weather':
           section = _buildDateAndWeatherRow();
           break;
         case 'widgets':
           section = _buildWidgetGrid();
-          break;
-        case 'more':
-          section = _buildEnhancedWidgetGrid();
-          break;
-        case 'focus':
-          section = _buildFocusModeSection();
           break;
         case 'screen_time':
           section = _buildScreenTimeSection();
@@ -1556,7 +1298,7 @@ AndroidBridge.instance.openApp('com.android.camera');
       _widgetOrder[a] = _widgetOrder[b];
       _widgetOrder[b] = tmp;
     });
-LauncherMemoryService.instance.saveWidgetOrder(_widgetOrder);
+    LauncherMemoryService.instance.saveWidgetOrder(_widgetOrder);
   }
 
   String _sectionDragId(String key) => 'sec:$key';
@@ -1622,7 +1364,7 @@ LauncherMemoryService.instance.saveWidgetOrder(_widgetOrder);
       _widgetOrder[a] = _widgetOrder[b];
       _widgetOrder[b] = tmp;
     });
-LauncherMemoryService.instance.saveWidgetOrder(_widgetOrder);
+    LauncherMemoryService.instance.saveWidgetOrder(_widgetOrder);
   }
 
   void _swapWidgetDrag(String dragId, String targetKey, SettingsProvider sp) {
@@ -1688,7 +1430,7 @@ LauncherMemoryService.instance.saveWidgetOrder(_widgetOrder);
 
   // ── analytics ──
   void _trackInteraction(String widgetId, [String action = 'tap']) {
-LauncherMemoryService.instance.trackWidgetInteraction(widgetId, action);
+    LauncherMemoryService.instance.trackWidgetInteraction(widgetId, action);
   }
 
   // ── actions ──
@@ -1724,7 +1466,7 @@ LauncherMemoryService.instance.trackWidgetInteraction(widgetId, action);
           setState(() {
             if (!_hiddenSections.remove(key)) _hiddenSections.add(key);
           });
-LauncherMemoryService.instance.saveHiddenSections(_hiddenSections);
+          LauncherMemoryService.instance.saveHiddenSections(_hiddenSections);
         },
         onMoveSection: (key, up) => _moveSectionRelative(key, up ? -1 : 1),
         onToggleWidget: (key) => sp.toggleLauncherWidget(key),
@@ -1748,37 +1490,21 @@ LauncherMemoryService.instance.saveHiddenSections(_hiddenSections);
     );
   }
 
-  void _handleSuggestion(String suggestion) {
-    HapticGate.run(HapticFeedback.lightImpact);
-    _trackInteraction('suggestion', suggestion);
-    final lower = suggestion.toLowerCase();
-    if (lower.contains('notification')) {
-      _openNotifications();
-      return;
-    }
-    // Every other suggestion (weather, reminder, music, "open …", free text)
-    // is forwarded verbatim to the command handler.
-    widget.onCommand?.call(suggestion);
-  }
-
-  // ── scroll haptics ──
-  int _lastDividerIndex = -1;
   bool _scrollUpdatePending = false;
 
   void _onScrollUpdate() {
     if (_scrollUpdatePending) return;
     _scrollUpdatePending = true;
-    // TODO(Architecture): Migrate WidgetsBinding.instance to DI
-WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
       _scrollUpdatePending = false;
       if (mounted) {
         final offset = _scrollController.offset;
-        if ((offset - _scrollOffset).abs() > 8) {
-          setState(() => _scrollOffset = offset);
+        if ((offset - _scrollOffsetNotifier.value).abs() > 8) {
+          _scrollOffsetNotifier.value = offset;
         }
         final shouldShow = offset > 200;
-        if (shouldShow != _showScrollToTop) {
-          setState(() => _showScrollToTop = shouldShow);
+        if (shouldShow != _showScrollToTopNotifier.value) {
+          _showScrollToTopNotifier.value = shouldShow;
         }
       }
     });
@@ -1793,28 +1519,43 @@ WidgetsBinding.instance.addPostFrameCallback((_) {
     );
   }
 
-  void _onScrollHaptic(ScrollNotification notification) {
-    if (notification is ScrollUpdateNotification && notification.depth == 0) {
-      final pixels = notification.metrics.pixels;
-      const dividerSpacing = 200.0;
-      final currentDivider = (pixels / dividerSpacing).floor();
-      if (currentDivider != _lastDividerIndex && currentDivider >= 0) {
-        _lastDividerIndex = currentDivider;
-        HapticGate.run(HapticFeedback.selectionClick);
+  bool _onLauncherScrollNotification(ScrollNotification notification) {
+    if (notification is OverscrollNotification &&
+        notification.metrics.axis == Axis.vertical) {
+      if (notification.metrics.pixels <=
+              notification.metrics.minScrollExtent + 1 &&
+          notification.overscroll < 0 &&
+          !_topSearchPullTriggered) {
+        _topSearchPullDistance += -notification.overscroll;
+        if (_topSearchPullDistance >= 64) {
+          _topSearchPullDistance = 0;
+          _topSearchPullTriggered = true;
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) _openSearch();
+          });
+        }
+      } else if (notification.metrics.pixels >=
+              notification.metrics.maxScrollExtent - 1 &&
+          notification.overscroll > 0) {
+        _bottomDrawerPullDistance += notification.overscroll;
+        if (_bottomDrawerPullDistance >= 64) {
+          _bottomDrawerPullDistance = 0;
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) _openAppDrawer();
+          });
+        }
       }
+    } else if (notification is ScrollEndNotification) {
+      _topSearchPullDistance = 0;
+      _topSearchPullTriggered = false;
+      _bottomDrawerPullDistance = 0;
     }
+    return false;
   }
 
   void _openAppDrawer() {
     HapticGate.run(HapticFeedback.mediumImpact);
     widget.onOpenAppsDrawer?.call();
-  }
-
-  Future<void> _onRefresh() async {
-    HapticGate.run(HapticFeedback.mediumImpact);
-    await _loadData();
-    await Future.delayed(const Duration(milliseconds: 800));
-    if (mounted) setState(() {});
   }
 
   Widget _buildDock() {
@@ -1831,230 +1572,6 @@ WidgetsBinding.instance.addPostFrameCallback((_) {
 // ═══════════════════════════════════════════════════════════════════════
 
 // A3: _FrostedPill moved to launcher_top_bar.dart.
-
-class _BentoTile extends StatefulWidget {
-  final IconData icon;
-  final String label;
-  final String subtitle;
-  final Color color;
-  final VoidCallback onTap;
-  const _BentoTile({
-    required this.icon,
-    required this.label,
-    required this.subtitle,
-    required this.color,
-    required this.onTap,
-  });
-
-  @override
-  State<_BentoTile> createState() => _BentoTileState();
-}
-
-class _BentoTileState extends State<_BentoTile>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _pressController;
-  @override
-  void initState() {
-    super.initState();
-    _pressController = AnimationController(
-      duration: const Duration(milliseconds: 140),
-      vsync: this,
-    );
-  }
-
-  @override
-  void dispose() {
-    _pressController.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTapDown: (_) => _pressController.forward(),
-      onTapUp: (_) {
-        _pressController.reverse();
-        HapticGate.run(HapticFeedback.lightImpact);
-        widget.onTap();
-      },
-      onTapCancel: () => _pressController.reverse(),
-      child: AnimatedBuilder(
-        animation: _pressController,
-        builder: (_, _) {
-          final t = _pressController.value;
-          final scale = 1 - t * 0.04;
-          return Transform.scale(
-            scale: scale,
-            child: Container(
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [
-                    widget.color.withValues(alpha: 0.18 + t * 0.06),
-                    widget.color.withValues(alpha: 0.08 + t * 0.03),
-                    Colors.white.withValues(alpha: 0.02),
-                  ],
-                ),
-                borderRadius: BorderRadius.circular(18),
-                border: Border.all(
-                  color: widget.color.withValues(alpha: 0.18 + t * 0.1),
-                  width: 0.9,
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: widget.color.withValues(alpha: 0.12 + t * 0.06),
-                    blurRadius: 16,
-                    spreadRadius: -6,
-                    offset: const Offset(0, 8),
-                  ),
-                ],
-              ),
-              child: Row(
-                children: [
-                  Container(
-                    width: 38,
-                    height: 38,
-                    decoration: BoxDecoration(
-                      gradient: RadialGradient(
-                        colors: [
-                          widget.color.withValues(alpha: 0.22),
-                          widget.color.withValues(alpha: 0.08),
-                        ],
-                      ),
-                      borderRadius: BorderRadius.circular(11),
-                      border: Border.all(
-                        color: widget.color.withValues(alpha: 0.18),
-                      ),
-                    ),
-                    child: Icon(widget.icon, color: widget.color, size: 18),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          widget.label,
-                          style: GoogleFonts.outfit(
-                            color: Colors.white.withValues(alpha: 0.92),
-                            fontSize: 13,
-                            fontWeight: FontWeight.w700,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          widget.subtitle,
-                          style: GoogleFonts.outfit(
-                            color: Colors.white.withValues(alpha: 0.45),
-                            fontSize: 11,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          );
-        },
-      ),
-    );
-  }
-}
-
-class _GradientChip extends StatefulWidget {
-  final String label;
-  final VoidCallback? onTap;
-  const _GradientChip({required this.label, this.onTap});
-  @override
-  State<_GradientChip> createState() => _GradientChipState();
-}
-
-class _GradientChipState extends State<_GradientChip>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _pressController;
-  @override
-  void initState() {
-    super.initState();
-    _pressController = AnimationController(
-      duration: const Duration(milliseconds: 150),
-      vsync: this,
-    );
-  }
-
-  @override
-  void dispose() {
-    _pressController.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTapDown: (_) => _pressController.forward(),
-      onTapUp: (_) {
-        _pressController.reverse();
-        HapticGate.run(HapticFeedback.lightImpact);
-        widget.onTap?.call();
-      },
-      onTapCancel: () => _pressController.reverse(),
-      child: AnimatedBuilder(
-        animation: _pressController,
-        builder: (context, _) {
-          final t = _pressController.value;
-          final scale = 1.0 - t * 0.06;
-          return Transform.scale(
-            scale: scale,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    Colors.white.withValues(alpha: 0.06 + t * 0.04),
-                    Colors.white.withValues(alpha: 0.03 + t * 0.02),
-                  ],
-                ),
-                borderRadius: BorderRadius.circular(24),
-                border: Border.all(
-                  color: LauncherColors.secondary.withValues(
-                    alpha: 0.12 + t * 0.1,
-                  ),
-                  width: 0.8,
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: LauncherColors.secondary.withValues(
-                      alpha: 0.05 + t * 0.05,
-                    ),
-                    blurRadius: 8 + t * 4,
-                    spreadRadius: -2,
-                  ),
-                ],
-              ),
-              child: Text(
-                widget.label,
-                style: GoogleFonts.outfit(
-                  color: Colors.white.withValues(alpha: 0.75 + t * 0.15),
-                  fontSize: 12,
-                  fontWeight: FontWeight.w500,
-                ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-          );
-        },
-      ),
-    );
-  }
-}
 
 // A3: _BatteryPainter moved to launcher_top_bar.dart.
 
@@ -2179,36 +1696,22 @@ class _ConfettiPainter extends CustomPainter {
 // ═══════════════════════════════════════════════════════════════════════
 
 const Map<String, String> _sectionLabels = {
-  'greeting': 'Greeting',
   'search': 'Search Bar',
   'orb': 'AI Orb',
-  'quick_actions': 'Quick Actions',
-  'suggested_apps': 'Smart Suggestions',
-  'suggestions': 'Suggestions',
   'now_card': 'Now Card',
-  'today': "Today's Events",
   'date_weather': 'Date & Weather',
   'widgets': 'Widget Grid',
-  'more': 'More',
-  'focus': 'Focus Mode',
   'screen_time': 'Digital Wellbeing',
   'analytics': 'Analytics',
   'notifications': 'Notifications',
 };
 
 const Map<String, IconData> _sectionIcons = {
-  'greeting': Icons.waving_hand_rounded,
   'search': Icons.search_rounded,
   'orb': Icons.auto_awesome_rounded,
-  'quick_actions': Icons.bolt_rounded,
-  'suggested_apps': Icons.apps_rounded,
-  'suggestions': Icons.tips_and_updates_rounded,
   'now_card': Icons.today_rounded,
-  'today': Icons.event_rounded,
   'date_weather': Icons.wb_sunny_rounded,
   'widgets': Icons.grid_view_rounded,
-  'more': Icons.more_horiz_rounded,
-  'focus': Icons.center_focus_strong_rounded,
   'screen_time': Icons.insights_rounded,
   'analytics': Icons.bar_chart_rounded,
   'notifications': Icons.notifications_rounded,
@@ -2217,79 +1720,45 @@ const Map<String, IconData> _sectionIcons = {
 final Map<String, String> _widgetLabels = {
   'zero_two_companion': '${WaifuProfiles.current.name} Companion',
   'tasks': 'Tasks',
-  'countdown': 'Countdown',
-  'quick_settings': 'Quick Settings',
-  'ai_quick_actions': 'AI Quick Actions',
-  'conversation_context': 'Conversation Context',
   'wellness_dashboard': 'Wellness Dashboard',
   'music_player': 'Music Player',
   'activity_rings': 'Activity Rings',
-  'world_clock': 'World Clock',
   'battery_tips': 'Battery Tips',
-  'quick_notes': 'Quick Notes',
   'pomodoro': 'Pomodoro',
   'daily_quote': 'Daily Quote',
   'recent_apps': 'Recent Apps',
   'magic_ball': 'Magic 8 Ball',
-  'system_stats': 'System Stats',
-  'mini_calendar': 'Mini Calendar',
   'quick_contacts': 'Quick Contacts',
-  'upcoming_events': 'Upcoming Events',
-  'clock_face': 'Clock Face',
   'habit_tracker': 'Habit Tracker',
-  'weather_forecast': 'Weather Forecast',
   'news_headlines': 'News Headlines',
-  'weather_card': 'Weather Card',
-  'focus_mode': 'Focus Mode',
   'screen_time': 'Screen Time',
-  'date': 'Date',
   'analytics_dashboard': 'Analytics Dashboard',
   'crypto_tracker': 'Crypto Tracker',
   'ai_insights': 'AI Insights',
   'expense_tracker': 'Expense Tracker',
-  'system_monitor': 'System Monitor',
-  'notes': 'Notes',
   'smart_search': 'Smart Search',
-  'smart_home': 'Smart Home',
 };
 
 const Map<String, IconData> _widgetIcons = {
   'zero_two_companion': Icons.favorite_rounded,
   'tasks': Icons.checklist_rounded,
-  'countdown': Icons.timer_rounded,
-  'quick_settings': Icons.settings_rounded,
-  'ai_quick_actions': Icons.auto_awesome_rounded,
-  'conversation_context': Icons.forum_rounded,
   'wellness_dashboard': Icons.spa_rounded,
   'music_player': Icons.music_note_rounded,
   'activity_rings': Icons.donut_large_rounded,
-  'world_clock': Icons.public_rounded,
   'battery_tips': Icons.battery_charging_full_rounded,
-  'quick_notes': Icons.sticky_note_2_rounded,
   'pomodoro': Icons.timelapse_rounded,
   'daily_quote': Icons.format_quote_rounded,
   'recent_apps': Icons.history_rounded,
   'magic_ball': Icons.circle_rounded,
-  'system_stats': Icons.memory_rounded,
-  'mini_calendar': Icons.calendar_month_rounded,
   'quick_contacts': Icons.contacts_rounded,
-  'upcoming_events': Icons.event_rounded,
-  'clock_face': Icons.schedule_rounded,
   'habit_tracker': Icons.repeat_rounded,
-  'weather_forecast': Icons.cloud_rounded,
   'news_headlines': Icons.newspaper_rounded,
-  'weather_card': Icons.cloud_queue_rounded,
-  'focus_mode': Icons.center_focus_strong_rounded,
   'screen_time': Icons.insights_rounded,
-  'date': Icons.today_rounded,
   'analytics_dashboard': Icons.bar_chart_rounded,
   'crypto_tracker': Icons.currency_bitcoin_rounded,
   'ai_insights': Icons.psychology_rounded,
   'expense_tracker': Icons.account_balance_wallet_rounded,
-  'system_monitor': Icons.monitor_heart_rounded,
-  'notes': Icons.note_alt_rounded,
   'smart_search': Icons.travel_explore_rounded,
-  'smart_home': Icons.home_rounded,
 };
 
 const List<Color> _catalogAccents = [
@@ -2304,36 +1773,22 @@ const List<Color> _catalogAccents = [
 const List<String> _gridWidgetKeys = [
   'zero_two_companion',
   'tasks',
-  'countdown',
-  'quick_settings',
-  'ai_quick_actions',
-  'conversation_context',
-  'wellness_dashboard',
   'music_player',
+  'recent_apps',
+  'wellness_dashboard',
   'activity_rings',
-  'world_clock',
   'battery_tips',
-  'quick_notes',
   'pomodoro',
   'daily_quote',
-  'recent_apps',
   'magic_ball',
-  'system_stats',
-  'mini_calendar',
   'quick_contacts',
-  'upcoming_events',
-  'clock_face',
   'habit_tracker',
   'news_headlines',
-  'focus_mode',
   'screen_time',
-  'date',
   'analytics_dashboard',
   'crypto_tracker',
   'ai_insights',
   'expense_tracker',
-  'system_monitor',
-  'notes',
   'smart_search',
 ];
 
@@ -2472,8 +1927,7 @@ class _LauncherCustomizeSheetState extends State<_LauncherCustomizeSheet> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        // TODO(i18n):
-'Customize Launcher',
+                        'Customize Launcher',
                         style: GoogleFonts.outfit(
                           color: Colors.white,
                           fontSize: 17,
@@ -2481,8 +1935,7 @@ class _LauncherCustomizeSheetState extends State<_LauncherCustomizeSheet> {
                         ),
                       ),
                       Text(
-                        // TODO(i18n):
-'Show, hide, reorder and resize anything',
+                        'Show, hide, reorder and resize anything',
                         style: GoogleFonts.outfit(
                           color: Colors.white.withValues(alpha: 0.4),
                           fontSize: 11,
@@ -2581,8 +2034,7 @@ class _LauncherCustomizeSheetState extends State<_LauncherCustomizeSheet> {
               borderRadius: BorderRadius.circular(10),
             ),
             child: Text(
-              // TODO(i18n):
-'$count',
+              '$count',
               style: GoogleFonts.orbitron(
                 color: Colors.white.withValues(alpha: 0.45),
                 fontSize: 10,
@@ -2783,8 +2235,7 @@ class _LauncherCustomizeSheetState extends State<_LauncherCustomizeSheet> {
                   const Icon(Icons.add_rounded, color: Colors.white, size: 14),
                   const SizedBox(width: 4),
                   Text(
-                    // TODO(i18n):
-'Add back',
+                    'Add back',
                     style: GoogleFonts.outfit(
                       color: Colors.white,
                       fontSize: 11,
@@ -2907,8 +2358,7 @@ class _LauncherCustomizeSheetState extends State<_LauncherCustomizeSheet> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                // TODO(i18n):
-'Widget Size',
+                'Widget Size',
                 style: GoogleFonts.outfit(
                   color: Colors.white,
                   fontSize: 16,

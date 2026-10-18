@@ -1,4 +1,3 @@
-import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:async';
 import 'dart:math';
 
@@ -152,8 +151,7 @@ class _AiChefPageState extends State<AiChefPage>
 
   Future<void> _generateRecipe() async {
     // U5 — reject empty / special-characters-only submissions.
-    final validation =
-        AiChefService.validateIngredients(_ingredientsCtrl.text);
+    final validation = AiChefService.validateIngredients(_ingredientsCtrl.text);
     if (validation != null) {
       // U19 — warning haptic on validation failure.
       unawaited(O2Haptics.warning());
@@ -168,8 +166,7 @@ class _AiChefPageState extends State<AiChefPage>
       setState(() => _isOnline = false);
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: // TODO(i18n): You appear to be offline. Reconnect and retry.
-Text('You appear to be offline. Reconnect and retry.'),
+          content: Text('You appear to be offline. Reconnect and retry.'),
         ),
       );
       return;
@@ -210,16 +207,15 @@ Text('You appear to be offline. Reconnect and retry.'),
       final recent = await _chefService.recentRecipes();
       if (!mounted) return;
       setState(() => _recent = recent);
-    } on AiChefException catch (e, st) {
+    } on AiChefException catch (e) {
       if (!mounted || generation != _generationId) return;
       setState(() => _loading = false);
       if (e.isCancelled) {
         // U12 — user stop is not an error surface.
         setState(() => _generatedRecipe = '');
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: // TODO(i18n): Generation stopped.
-Text('Generation stopped.')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('Generation stopped.')));
       } else if (e.isRateLimited) {
         // U10 — countdown on the Generate button.
         final wait = e.retryAfterSeconds ?? 15;
@@ -228,7 +224,7 @@ Text('Generation stopped.')),
       } else {
         setState(() => _generatedRecipe = 'Error: ${e.message}');
       }
-    } catch (e, st) {
+    } catch (e) {
       if (!mounted || generation != _generationId) return;
       setState(() {
         _loading = false;
@@ -242,10 +238,9 @@ Text('Generation stopped.')),
     _cancelToken?.cancel();
     _generationId++;
     if (mounted) setState(() => _loading = false);
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: // TODO(i18n): Request stopped.
-Text('Request stopped.')),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(const SnackBar(content: Text('Request stopped.')));
   }
 
   Future<void> _generateDishImage() async {
@@ -256,8 +251,7 @@ Text('Request stopped.')),
     });
     try {
       // U20 — reuse the app's ImageGenService; never block the recipe.
-      final result =
-          await AiChefService.generateDishImage(_generatedRecipe);
+      final result = await AiChefService.generateDishImage(_generatedRecipe);
       if (!mounted) return;
       setState(() {
         _dishLoading = false;
@@ -267,7 +261,7 @@ Text('Request stopped.')),
           _dishError = 'Dish image unavailable — the recipe still works.';
         }
       });
-    } catch (_, st) {
+    } catch (_) {
       if (!mounted) return;
       setState(() {
         _dishLoading = false;
@@ -315,11 +309,12 @@ Text('Request stopped.')),
                         text: _loading
                             ? 'Cooking up...'
                             : _rateLimitSeconds > 0
-                                ? 'Retry in ${_rateLimitSeconds}s'
-                                : 'Generate Recipe',
+                            ? 'Retry in ${_rateLimitSeconds}s'
+                            : 'Generate Recipe',
                         icon: _loading ? null : Icons.restaurant,
                         isLoading: _loading,
-                        onPressed: (_loading ||
+                        onPressed:
+                            (_loading ||
                                 _rateLimitSeconds > 0 ||
                                 _isOnline == false)
                             ? null
@@ -329,8 +324,7 @@ Text('Request stopped.')),
                       // U16 — offline hint under the CTA.
                       if (_isOnline == false) ...[
                         const SizedBox(height: 6),
-                        // TODO(i18n): You appear to be offline — generation is paused until you reconnect.
-Text(
+                        Text(
                           'You appear to be offline — generation is paused until you reconnect.',
                           style: GoogleFonts.outfit(
                             color: theme.colorScheme.error,
@@ -343,10 +337,11 @@ Text(
                         Center(
                           child: TextButton.icon(
                             onPressed: _stopGeneration,
-                            icon: const Icon(Icons.stop_circle_outlined,
-                                size: 18),
-                            label: const // TODO(i18n): Stop Generation
-Text('Stop Generation'),
+                            icon: const Icon(
+                              Icons.stop_circle_outlined,
+                              size: 18,
+                            ),
+                            label: const Text('Stop Generation'),
                           ),
                         ),
                       ],
@@ -397,8 +392,7 @@ Text('Stop Generation'),
           const SizedBox(width: 8),
           Icon(Icons.restaurant, color: theme.colorScheme.primary, size: 24),
           const SizedBox(width: 8),
-          // TODO(i18n): AI Chef
-Text(
+          Text(
             'AI Chef',
             style: GoogleFonts.outfit(
               color: tokens.onSurface,
@@ -493,8 +487,7 @@ Text(
                       color: theme.colorScheme.primary.withValues(alpha: 0.3),
                     ),
                   ),
-                  child: // TODO(i18n): + $ingredient
-Text(
+                  child: Text(
                     '+ $ingredient',
                     style: GoogleFonts.outfit(
                       color: theme.colorScheme.primary,
@@ -516,13 +509,9 @@ Text(
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // TODO(i18n): Try an idea:
-Text(
+        Text(
           'Try an idea:',
-          style: GoogleFonts.outfit(
-            color: tokens.textMuted,
-            fontSize: 11,
-          ),
+          style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 11),
         ),
         const SizedBox(height: 4),
         AnimatedSwitcher(
@@ -534,13 +523,12 @@ Text(
           child: ActionChip(
             key: ValueKey<int>(_hintIndex),
             label: Text(
-              AiChefOptions.examplePrompts[
-                  _hintIndex % AiChefOptions.examplePrompts.length],
+              AiChefOptions.examplePrompts[_hintIndex %
+                  AiChefOptions.examplePrompts.length],
               style: GoogleFonts.outfit(fontSize: 12),
             ),
             onPressed: () {
-              _ingredientsCtrl.text =
-                  AiChefOptions.examplePrompts[_hintIndex];
+              _ingredientsCtrl.text = AiChefOptions.examplePrompts[_hintIndex];
               O2Haptics.tap();
             },
           ),
@@ -567,17 +555,11 @@ Text(
         ),
         const SizedBox(width: 12),
         Expanded(
-          child: _dropdown(
-            'Diet',
-            _selectedDiet,
-            AiChefOptions.diets,
-            (v) {
-              if (v == null) return;
-              setState(() => _selectedDiet = v);
-              unawaited(_chefService.savePreferences(diet: v));
-            },
-            tokens,
-          ),
+          child: _dropdown('Diet', _selectedDiet, AiChefOptions.diets, (v) {
+            if (v == null) return;
+            setState(() => _selectedDiet = v);
+            unawaited(_chefService.savePreferences(diet: v));
+          }, tokens),
         ),
       ],
     );
@@ -620,8 +602,7 @@ Text(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const SizedBox(height: 12),
-        // TODO(i18n): Recent recipes
-Text(
+        Text(
           'Recent recipes',
           style: GoogleFonts.outfit(
             color: tokens.textMuted,
@@ -654,8 +635,9 @@ Text(
                     ),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(12),
-                      border:
-                          Border.all(color: tokens.textMuted.withValues(alpha: 0.3)),
+                      border: Border.all(
+                        color: tokens.textMuted.withValues(alpha: 0.3),
+                      ),
                     ),
                     child: Text(
                       entry.title.length > 28
@@ -703,8 +685,7 @@ Text(
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    // TODO(i18n): 🍽️ AI dish preview
-Text(
+                    Text(
                       '🍽️ AI dish preview',
                       style: GoogleFonts.outfit(
                         color: tokens.onSurface,
@@ -740,10 +721,7 @@ Text(
           const SizedBox(height: 6),
           Text(
             _dishError!,
-            style: GoogleFonts.outfit(
-              color: tokens.textMuted,
-              fontSize: 12,
-            ),
+            style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 12),
           ),
         ],
       ],
@@ -766,15 +744,13 @@ Text(
                     for (int i = 0; i < 8; i++)
                       Transform.translate(
                         offset: Offset(
-                          sin(_emptyStateCtrl.value * 2 * pi + i * pi / 4) *
-                              50,
-                          cos(_emptyStateCtrl.value * 2 * pi + i * pi / 4) *
-                              35,
+                          sin(_emptyStateCtrl.value * 2 * pi + i * pi / 4) * 50,
+                          cos(_emptyStateCtrl.value * 2 * pi + i * pi / 4) * 35,
                         ),
                         child: Opacity(
-                          opacity: 0.12 +
-                              0.08 *
-                                  sin(_emptyStateCtrl.value * 2 * pi + i),
+                          opacity:
+                              0.12 +
+                              0.08 * sin(_emptyStateCtrl.value * 2 * pi + i),
                           child: Text(
                             const [
                               '🍳',
@@ -798,8 +774,7 @@ Text(
                   ],
                 ),
                 const SizedBox(height: 20),
-                // TODO(i18n): Ready to cook!
-Text(
+                Text(
                   'Ready to cook!',
                   style: GoogleFonts.outfit(
                     color: tokens.textMuted,
@@ -808,8 +783,7 @@ Text(
                   ),
                 ),
                 const SizedBox(height: 4),
-                // TODO(i18n): Add ingredients and let the AI chef work its magic
-Text(
+                Text(
                   'Add ingredients and let the AI chef work its magic',
                   style: GoogleFonts.outfit(
                     color: tokens.textMuted.withValues(alpha: 0.7),
@@ -859,8 +833,7 @@ Text(
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  // TODO(i18n): 🍳 Generated Recipe
-Text(
+                  Text(
                     '🍳 Generated Recipe',
                     style: GoogleFonts.outfit(
                       color: tokens.onSurface,
@@ -870,13 +843,10 @@ Text(
                   ),
                   GestureDetector(
                     onTap: () {
-                      Clipboard.setData(
-                        ClipboardData(text: _generatedRecipe),
-                      );
+                      Clipboard.setData(ClipboardData(text: _generatedRecipe));
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
-                          content: // TODO(i18n): Recipe copied!
-Text(
+                          content: Text(
                             'Recipe copied!',
                             style: GoogleFonts.outfit(),
                           ),
@@ -884,11 +854,7 @@ Text(
                         ),
                       );
                     },
-                    child: Icon(
-                      Icons.copy,
-                      color: tokens.textMuted,
-                      size: 18,
-                    ),
+                    child: Icon(Icons.copy, color: tokens.textMuted, size: 18),
                   ),
                 ],
               ),

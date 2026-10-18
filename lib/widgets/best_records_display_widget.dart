@@ -61,13 +61,6 @@ class _BestRecordsDisplayState extends State<BestRecordsDisplay> {
         tttLosses: prefs.getInt('game_ttt_losses') ?? 0,
         affectionPoints: affectionService.points,
         affectionLevel: affectionService.levelName,
-        dailyQuestsCompleted: prefs.getInt('daily_quests_completed') ?? 0,
-        milestonesReached: prefs.getInt('milestones_reached') ?? 0,
-        bossDefeats: prefs.getInt('boss_defeats') ?? 0,
-        raidGoldEarned: prefs.getInt('raid_gold_earned') ?? 0,
-        eventParticipation: prefs.getInt('event_participation') ?? 0,
-        achievementsUnlocked: prefs.getInt('achievements_unlocked') ?? 0,
-        legendaryPulls: prefs.getInt('legendary_pulls') ?? 0,
       );
 
       if (!mounted || generation != _loadGeneration) return;
@@ -76,7 +69,7 @@ class _BestRecordsDisplayState extends State<BestRecordsDisplay> {
         _isLoading = false;
         _isRefreshing = false;
       });
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('Auto', 'Error loading best records: $e');
       if (!mounted || generation != _loadGeneration) return;
       setState(() {
@@ -95,8 +88,8 @@ class _BestRecordsDisplayState extends State<BestRecordsDisplay> {
       child: _isLoading
           ? const _RecordsLoading(key: ValueKey('loading'))
           : widget.compact
-              ? _buildCompact(context, key: const ValueKey('compact'))
-              : _buildFull(context, key: const ValueKey('full')),
+          ? _buildCompact(context, key: const ValueKey('compact'))
+          : _buildFull(context, key: const ValueKey('full')),
     );
   }
 
@@ -116,13 +109,13 @@ class _BestRecordsDisplayState extends State<BestRecordsDisplay> {
           children: [
             Row(
               children: [
-                const Icon(Icons.emoji_events_rounded,
-                    color: Colors.amberAccent, size: 18),
-                const SizedBox(width: 8),
-                Text(
-                  'Records',
-                  style: _titleStyle(14),
+                const Icon(
+                  Icons.emoji_events_rounded,
+                  color: Colors.amberAccent,
+                  size: 18,
                 ),
+                const SizedBox(width: 8),
+                Text('Records', style: _titleStyle(14)),
                 const Spacer(),
                 _RefreshIconButton(
                   isRefreshing: _isRefreshing,
@@ -134,7 +127,10 @@ class _BestRecordsDisplayState extends State<BestRecordsDisplay> {
             ),
             const SizedBox(height: 10),
             _buildRecordRow(
-                'RPS Wins', '${records.rpsWins}', Colors.cyanAccent),
+              'RPS Wins',
+              '${records.rpsWins}',
+              Colors.cyanAccent,
+            ),
             _buildRecordRow(
               'Trivia',
               '${records.triviaWins}/${records.triviaTotal}',
@@ -144,11 +140,6 @@ class _BestRecordsDisplayState extends State<BestRecordsDisplay> {
               'Affection',
               '${records.affectionLevel} (${records.affectionPoints} pts)',
               tokens.glowColor,
-            ),
-            _buildRecordRow(
-              'Events',
-              '${records.eventParticipation}',
-              Colors.deepPurpleAccent,
             ),
           ],
         ),
@@ -166,119 +157,82 @@ class _BestRecordsDisplayState extends State<BestRecordsDisplay> {
         final isNarrow = width < 360;
         final horizontalPadding = isNarrow ? 12.0 : 16.0;
 
-    final tokens = context.appTokens;
-    final sections = [
-      _RecordSection(
-        title: 'Mini Games',
-        icon: Icons.sports_esports_rounded,
-        tiles: [
-          _RecordTileData(
-            label: 'Rock-Paper-Scissors',
-            value: '${records.rpsWins} wins / ${records.rpsLosses} losses',
-            progress:
-                _safeRate(records.rpsWins, records.rpsWins + records.rpsLosses),
-            color: Colors.cyanAccent,
-          ),
-          _RecordTileData(
-            label: 'Anime Trivia',
-            value: '${records.triviaWins}/${records.triviaTotal} correct',
-            progress: _safeRate(records.triviaWins, records.triviaTotal),
-            color: Colors.amberAccent,
-          ),
-          _RecordTileData(
-            label: 'Tic-Tac-Toe',
-            value: '${records.tttWins} wins / ${records.tttLosses} losses',
-            progress:
-                _safeRate(records.tttWins, records.tttWins + records.tttLosses),
-            color: Colors.lightGreenAccent,
-          ),
-        ],
-      ),
-      _RecordSection(
-        title: 'Relationship',
-        icon: Icons.favorite_rounded,
-        tiles: [
-          _RecordTileData(
-            label: 'Affection Status',
-            value: '${records.affectionLevel} - ${records.affectionPoints} pts',
-            progress: (records.affectionPoints / 10000).clamp(0.0, 1.0),
-            color: tokens.glowColor,
-          ),
-          _RecordTileData(
-            label: 'Daily Quests',
-            value: '${records.dailyQuestsCompleted} completed',
-            color: Colors.purpleAccent,
-          ),
-        ],
-      ),
-      _RecordSection(
-        title: 'Achievements',
-        icon: Icons.workspace_premium_rounded,
-        tiles: [
-          _RecordTileData(
-            label: 'Achievements Unlocked',
-            value: '${records.achievementsUnlocked}',
-            color: Colors.deepOrangeAccent,
-          ),
-          _RecordTileData(
-            label: 'Milestones Reached',
-            value: '${records.milestonesReached}',
-            color: Colors.tealAccent,
-          ),
-          _RecordTileData(
-            label: 'Events Participated',
-            value: '${records.eventParticipation}',
-            color: Colors.deepPurpleAccent,
-          ),
-        ],
-      ),
-      _RecordSection(
-        title: 'Combat & Gacha',
-        icon: Icons.auto_awesome_rounded,
-        tiles: [
-          _RecordTileData(
-            label: 'Boss Defeats',
-            value: '${records.bossDefeats}',
-            color: Colors.redAccent,
-          ),
-          _RecordTileData(
-            label: 'Raid Rewards',
-            value: '${records.raidGoldEarned} gold earned',
-            color: Colors.amberAccent,
-          ),
-          _RecordTileData(
-            label: 'Legendary Pulls',
-            value: '${records.legendaryPulls}',
-            color: Colors.yellowAccent,
-          ),
-        ],
-      ),
-    ];
-
-    return RefreshIndicator(
-      key: key,
-      color: Theme.of(context).colorScheme.primary,
-      // #212: pull background from theme tokens instead of a literal color.
-      backgroundColor: tokens.panelElevated,
-      onRefresh: () => _loadBestRecords(showLoading: false),
-      child: SingleChildScrollView(
-        physics: const AlwaysScrollableScrollPhysics(
-          parent: BouncingScrollPhysics(),
-        ),
-        padding: EdgeInsets.fromLTRB(horizontalPadding, 16, horizontalPadding, 24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (widget.showHeader) _buildHeader(records),
-            const SizedBox(height: 16),
-            for (final section in sections) ...[
-              _buildSection(section, useGrid: useGrid),
-              const SizedBox(height: 18),
+        final tokens = context.appTokens;
+        final sections = [
+          _RecordSection(
+            title: 'Mini Games',
+            icon: Icons.sports_esports_rounded,
+            tiles: [
+              _RecordTileData(
+                label: 'Rock-Paper-Scissors',
+                value: '${records.rpsWins} wins / ${records.rpsLosses} losses',
+                progress: _safeRate(
+                  records.rpsWins,
+                  records.rpsWins + records.rpsLosses,
+                ),
+                color: Colors.cyanAccent,
+              ),
+              _RecordTileData(
+                label: 'Anime Trivia',
+                value: '${records.triviaWins}/${records.triviaTotal} correct',
+                progress: _safeRate(records.triviaWins, records.triviaTotal),
+                color: Colors.amberAccent,
+              ),
+              _RecordTileData(
+                label: 'Tic-Tac-Toe',
+                value: '${records.tttWins} wins / ${records.tttLosses} losses',
+                progress: _safeRate(
+                  records.tttWins,
+                  records.tttWins + records.tttLosses,
+                ),
+                color: Colors.lightGreenAccent,
+              ),
             ],
-          ],
-        ),
-      ),
-    );
+          ),
+          _RecordSection(
+            title: 'Relationship',
+            icon: Icons.favorite_rounded,
+            tiles: [
+              _RecordTileData(
+                label: 'Affection Status',
+                value:
+                    '${records.affectionLevel} - ${records.affectionPoints} pts',
+                progress: (records.affectionPoints / 10000).clamp(0.0, 1.0),
+                color: tokens.glowColor,
+              ),
+            ],
+          ),
+        ];
+
+        return RefreshIndicator(
+          key: key,
+          color: Theme.of(context).colorScheme.primary,
+          // #212: pull background from theme tokens instead of a literal color.
+          backgroundColor: tokens.panelElevated,
+          onRefresh: () => _loadBestRecords(showLoading: false),
+          child: SingleChildScrollView(
+            physics: const AlwaysScrollableScrollPhysics(
+              parent: BouncingScrollPhysics(),
+            ),
+            padding: EdgeInsets.fromLTRB(
+              horizontalPadding,
+              16,
+              horizontalPadding,
+              24,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (widget.showHeader) _buildHeader(records),
+                const SizedBox(height: 16),
+                for (final section in sections) ...[
+                  _buildSection(section, useGrid: useGrid),
+                  const SizedBox(height: 18),
+                ],
+              ],
+            ),
+          ),
+        );
       },
     );
   }
@@ -298,11 +252,15 @@ class _BestRecordsDisplayState extends State<BestRecordsDisplay> {
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: Colors.amberAccent.withValues(alpha: 0.14),
-              border:
-                  Border.all(color: Colors.amberAccent.withValues(alpha: 0.36)),
+              border: Border.all(
+                color: Colors.amberAccent.withValues(alpha: 0.36),
+              ),
             ),
-            child: const Icon(Icons.emoji_events_rounded,
-                color: Colors.amberAccent, size: 28),
+            child: const Icon(
+              Icons.emoji_events_rounded,
+              color: Colors.amberAccent,
+              size: 28,
+            ),
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -312,21 +270,29 @@ class _BestRecordsDisplayState extends State<BestRecordsDisplay> {
                 Text('Best Records', style: _titleStyle(20)),
                 const SizedBox(height: 3),
                 Text(
-                  '$totalWins wins tracked across games and milestones',
+                  '$totalWins wins tracked across mini games',
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: (Theme.of(context).textTheme.bodySmall ?? GoogleFonts.outfit()).copyWith(
-                    color: Colors.white.withValues(alpha: 0.62),
-                    fontSize: Theme.of(context).textTheme.bodySmall?.fontSize ?? 12,
-                  ),
+                  style:
+                      (Theme.of(context).textTheme.bodySmall ??
+                              GoogleFonts.outfit())
+                          .copyWith(
+                            color: Colors.white.withValues(alpha: 0.62),
+                            fontSize:
+                                Theme.of(
+                                  context,
+                                ).textTheme.bodySmall?.fontSize ??
+                                12,
+                          ),
                 ),
               ],
             ),
           ),
           _RefreshIconButton(
             isRefreshing: _isRefreshing,
-            onPressed:
-                _isLoading ? null : () => _loadBestRecords(showLoading: false),
+            onPressed: _isLoading
+                ? null
+                : () => _loadBestRecords(showLoading: false),
           ),
         ],
       ),
@@ -343,11 +309,16 @@ class _BestRecordsDisplayState extends State<BestRecordsDisplay> {
             const SizedBox(width: 8),
             Text(
               section.title,
-              style: (Theme.of(context).textTheme.labelMedium ?? GoogleFonts.outfit()).copyWith(
-                color: Colors.white.withValues(alpha: 0.68),
-                fontSize: Theme.of(context).textTheme.labelMedium?.fontSize ?? 12,
-                fontWeight: FontWeight.w800,
-              ),
+              style:
+                  (Theme.of(context).textTheme.labelMedium ??
+                          GoogleFonts.outfit())
+                      .copyWith(
+                        color: Colors.white.withValues(alpha: 0.68),
+                        fontSize:
+                            Theme.of(context).textTheme.labelMedium?.fontSize ??
+                            12,
+                        fontWeight: FontWeight.w800,
+                      ),
             ),
           ],
         ),
@@ -355,8 +326,10 @@ class _BestRecordsDisplayState extends State<BestRecordsDisplay> {
         if (useGrid)
           LayoutBuilder(
             builder: (context, constraints) {
-              final itemWidth =
-                  math.max(220.0, (constraints.maxWidth - 10) / 2);
+              final itemWidth = math.max(
+                220.0,
+                (constraints.maxWidth - 10) / 2,
+              );
               return Wrap(
                 spacing: 10,
                 runSpacing: 10,
@@ -390,10 +363,15 @@ class _BestRecordsDisplayState extends State<BestRecordsDisplay> {
             child: Text(
               label,
               overflow: TextOverflow.ellipsis,
-              style: (Theme.of(context).textTheme.bodySmall ?? GoogleFonts.outfit()).copyWith(
-                color: Colors.white.withValues(alpha: 0.7),
-                fontSize: Theme.of(context).textTheme.bodySmall?.fontSize ?? 12,
-              ),
+              style:
+                  (Theme.of(context).textTheme.bodySmall ??
+                          GoogleFonts.outfit())
+                      .copyWith(
+                        color: Colors.white.withValues(alpha: 0.7),
+                        fontSize:
+                            Theme.of(context).textTheme.bodySmall?.fontSize ??
+                            12,
+                      ),
             ),
           ),
           const SizedBox(width: 12),
@@ -402,11 +380,16 @@ class _BestRecordsDisplayState extends State<BestRecordsDisplay> {
               value,
               textAlign: TextAlign.end,
               overflow: TextOverflow.ellipsis,
-              style: (Theme.of(context).textTheme.bodySmall ?? GoogleFonts.outfit()).copyWith(
-                color: color,
-                fontSize: Theme.of(context).textTheme.bodySmall?.fontSize ?? 12,
-                fontWeight: FontWeight.w800,
-              ),
+              style:
+                  (Theme.of(context).textTheme.bodySmall ??
+                          GoogleFonts.outfit())
+                      .copyWith(
+                        color: color,
+                        fontSize:
+                            Theme.of(context).textTheme.bodySmall?.fontSize ??
+                            12,
+                        fontWeight: FontWeight.w800,
+                      ),
             ),
           ),
         ],
@@ -415,7 +398,9 @@ class _BestRecordsDisplayState extends State<BestRecordsDisplay> {
   }
 
   TextStyle _titleStyle(double size) {
-    final base = Theme.of(context).textTheme.titleMedium ?? GoogleFonts.outfit(color: Colors.white);
+    final base =
+        Theme.of(context).textTheme.titleMedium ??
+        GoogleFonts.outfit(color: Colors.white);
     return base.copyWith(
       color: Colors.white,
       fontSize: size,
@@ -480,21 +465,35 @@ class _RecordTile extends StatelessWidget {
                     data.label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: (Theme.of(context).textTheme.labelMedium ?? GoogleFonts.outfit()).copyWith(
-                      color: Colors.white.withValues(alpha: 0.72),
-                      fontSize: Theme.of(context).textTheme.labelMedium?.fontSize ?? 12,
-                      fontWeight: FontWeight.w600,
-                    ),
+                    style:
+                        (Theme.of(context).textTheme.labelMedium ??
+                                GoogleFonts.outfit())
+                            .copyWith(
+                              color: Colors.white.withValues(alpha: 0.72),
+                              fontSize:
+                                  Theme.of(
+                                    context,
+                                  ).textTheme.labelMedium?.fontSize ??
+                                  12,
+                              fontWeight: FontWeight.w600,
+                            ),
                   ),
                 ),
                 if (progress != null)
                   Text(
                     '${(progress * 100).round()}%',
-                    style: (Theme.of(context).textTheme.labelSmall ?? GoogleFonts.outfit()).copyWith(
-                      color: data.color.withValues(alpha: 0.9),
-                      fontSize: Theme.of(context).textTheme.labelSmall?.fontSize ?? 11,
-                      fontWeight: FontWeight.w800,
-                    ),
+                    style:
+                        (Theme.of(context).textTheme.labelSmall ??
+                                GoogleFonts.outfit())
+                            .copyWith(
+                              color: data.color.withValues(alpha: 0.9),
+                              fontSize:
+                                  Theme.of(
+                                    context,
+                                  ).textTheme.labelSmall?.fontSize ??
+                                  11,
+                              fontWeight: FontWeight.w800,
+                            ),
                   ),
               ],
             ),
@@ -503,11 +502,16 @@ class _RecordTile extends StatelessWidget {
               data.value,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: (Theme.of(context).textTheme.titleMedium ?? GoogleFonts.outfit()).copyWith(
-                color: data.color,
-                fontSize: Theme.of(context).textTheme.titleMedium?.fontSize ?? 15,
-                fontWeight: FontWeight.w900,
-              ),
+              style:
+                  (Theme.of(context).textTheme.titleMedium ??
+                          GoogleFonts.outfit())
+                      .copyWith(
+                        color: data.color,
+                        fontSize:
+                            Theme.of(context).textTheme.titleMedium?.fontSize ??
+                            15,
+                        fontWeight: FontWeight.w900,
+                      ),
             ),
             if (progress != null) ...[
               const SizedBox(height: 10),
@@ -583,9 +587,7 @@ class _RecordsLoading extends StatelessWidget {
       ),
       child: const SizedBox(
         height: 96,
-        child: Center(
-          child: CircularProgressIndicator(strokeWidth: 2),
-        ),
+        child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
       ),
     );
   }
@@ -626,13 +628,6 @@ class _RecordsSnapshot {
   final int tttLosses;
   final int affectionPoints;
   final String affectionLevel;
-  final int dailyQuestsCompleted;
-  final int milestonesReached;
-  final int bossDefeats;
-  final int raidGoldEarned;
-  final int eventParticipation;
-  final int achievementsUnlocked;
-  final int legendaryPulls;
 
   const _RecordsSnapshot({
     required this.rpsWins,
@@ -643,13 +638,6 @@ class _RecordsSnapshot {
     required this.tttLosses,
     required this.affectionPoints,
     required this.affectionLevel,
-    required this.dailyQuestsCompleted,
-    required this.milestonesReached,
-    required this.bossDefeats,
-    required this.raidGoldEarned,
-    required this.eventParticipation,
-    required this.achievementsUnlocked,
-    required this.legendaryPulls,
   });
 
   factory _RecordsSnapshot.empty() {
@@ -662,13 +650,6 @@ class _RecordsSnapshot {
       tttLosses: 0,
       affectionPoints: 0,
       affectionLevel: 'New Bond',
-      dailyQuestsCompleted: 0,
-      milestonesReached: 0,
-      bossDefeats: 0,
-      raidGoldEarned: 0,
-      eventParticipation: 0,
-      achievementsUnlocked: 0,
-      legendaryPulls: 0,
     );
   }
 
@@ -683,32 +664,18 @@ class _RecordsSnapshot {
             other.tttWins == tttWins &&
             other.tttLosses == tttLosses &&
             other.affectionPoints == affectionPoints &&
-            other.affectionLevel == affectionLevel &&
-            other.dailyQuestsCompleted == dailyQuestsCompleted &&
-            other.milestonesReached == milestonesReached &&
-            other.bossDefeats == bossDefeats &&
-            other.raidGoldEarned == raidGoldEarned &&
-            other.eventParticipation == eventParticipation &&
-            other.achievementsUnlocked == achievementsUnlocked &&
-            other.legendaryPulls == legendaryPulls;
+            other.affectionLevel == affectionLevel;
   }
 
   @override
   int get hashCode => Object.hashAll([
-        rpsWins,
-        rpsLosses,
-        triviaWins,
-        triviaTotal,
-        tttWins,
-        tttLosses,
-        affectionPoints,
-        affectionLevel,
-        dailyQuestsCompleted,
-        milestonesReached,
-        bossDefeats,
-        raidGoldEarned,
-        eventParticipation,
-        achievementsUnlocked,
-        legendaryPulls,
-      ]);
+    rpsWins,
+    rpsLosses,
+    triviaWins,
+    triviaTotal,
+    tttWins,
+    tttLosses,
+    affectionPoints,
+    affectionLevel,
+  ]);
 }

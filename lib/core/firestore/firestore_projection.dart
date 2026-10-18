@@ -1,11 +1,12 @@
-import 'package:anime_waifu/utils/app_logger.dart';
+library;
+
+
 /// AL40 — Firestore over-fetch guard: read only the keys a screen needs.
 ///
 /// Pulling whole user maps (settings, achievements, stats) on every screen
 /// wastes bandwidth and memory. [FirestoreProjection] selects a key subset
 /// client-side after a targeted `get()`, and documents which indexes/keys
 /// each feature needs so future Cloud Functions can project server-side.
-library;
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 
@@ -25,7 +26,7 @@ abstract final class FirestoreProjection {
       final data = snap.data();
       if (data == null) return <String, dynamic>{};
       return project(data, keys);
-    } catch (_, st) {
+    } catch (_) {
       return <String, dynamic>{};
     }
   }

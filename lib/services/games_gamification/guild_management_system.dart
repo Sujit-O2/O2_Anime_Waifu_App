@@ -6,12 +6,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:anime_waifu/services/games_gamification/game_sounds_service.dart';
 
-
 /// Guild/Clan Management System
 /// Team formation, guild wars, treasury, ranks, perks
 /// 🎮 Features: Guild war sounds, treasury sounds, perk unlock sounds
 class GuildManagementSystem {
-  static final GuildManagementSystem _instance = GuildManagementSystem._internal();
+  static final GuildManagementSystem _instance =
+      GuildManagementSystem._internal();
 
   factory GuildManagementSystem() {
     return _instance;
@@ -100,9 +100,7 @@ class GuildManagementSystem {
   }
 
   Future<List<GuildMember>> getGuildMembers(String guildId) async {
-    return _members.values
-        .where((m) => m.guildId == guildId)
-        .toList();
+    return _members.values.where((m) => m.guildId == guildId).toList();
   }
 
   // ===== GUILD TREASURY & FUNDS =====
@@ -110,10 +108,10 @@ class GuildManagementSystem {
     final guild = _guilds[guildId];
     if (guild != null) {
       guild.treasury += coins;
-      
+
       // 🎮 SOUND: Coin deposit into treasury
       await GameSoundsService.instance.playTreasuryDeposit();
-      
+
       await _saveGuilds();
     }
   }
@@ -129,7 +127,10 @@ class GuildManagementSystem {
   }
 
   // ===== GUILD WARS & BATTLES =====
-  Future<GuildWar> declareWar(String attackingGuildId, String defendingGuildId) async {
+  Future<GuildWar> declareWar(
+    String attackingGuildId,
+    String defendingGuildId,
+  ) async {
     final war = GuildWar(
       warId: 'war_${DateTime.now().millisecondsSinceEpoch}',
       attackingGuildId: attackingGuildId,
@@ -149,7 +150,12 @@ class GuildManagementSystem {
     return war;
   }
 
-  Future<void> recordBattleResult(String warId, String winnerGuildId, String loserGuildId, int damageDealt) async {
+  Future<void> recordBattleResult(
+    String warId,
+    String winnerGuildId,
+    String loserGuildId,
+    int damageDealt,
+  ) async {
     final stored = _prefs.getString('guild_war:$warId');
     if (stored != null) {
       final war = GuildWar.fromJson(jsonDecode(stored));
@@ -193,7 +199,7 @@ class GuildManagementSystem {
         guild.experience -= expPerLevel;
         guild.level++;
         guild.perks = _getGuildPerks(guild.level);
-        
+
         // 🎮 SOUND: Guild perk unlocked!
         await GameSoundsService.instance.playGuildPerkUnlocked();
       }
@@ -208,7 +214,12 @@ class GuildManagementSystem {
   }
 
   // ===== GUILD ANNOUNCEMENTS & POSTS =====
-  Future<void> postAnnouncement(String guildId, String authorId, String title, String content) async {
+  Future<void> postAnnouncement(
+    String guildId,
+    String authorId,
+    String title,
+    String content,
+  ) async {
     final post = GuildPost(
       postId: 'post_${DateTime.now().millisecondsSinceEpoch}',
       guildId: guildId,
@@ -224,8 +235,10 @@ class GuildManagementSystem {
   }
 
   Future<List<GuildPost>> getGuildAnnouncements(String guildId) async {
-    final allEntries = _prefs.getKeys().where((k) => k.startsWith('guild_post:'));
-    
+    final allEntries = _prefs.getKeys().where(
+      (k) => k.startsWith('guild_post:'),
+    );
+
     final posts = <GuildPost>[];
     for (final key in allEntries) {
       final stored = _prefs.getString(key);
@@ -235,8 +248,11 @@ class GuildManagementSystem {
           if (post.guildId == guildId) {
             posts.add(post);
           }
-        } catch (e, st) {
-          AppLogger.debug('GuildSystem', 'getGuildAnnouncements decode failed: $e');
+        } catch (e) {
+          AppLogger.debug(
+            'GuildSystem',
+            'getGuildAnnouncements decode failed: $e',
+          );
         }
       }
     }
@@ -268,17 +284,57 @@ class GuildManagementSystem {
   // ===== INTERNAL HELPERS =====
   List<GuildPerk> _getGuildPerks(int level) {
     final perks = <GuildPerk>[];
-    
-    if (level >= 1) perks.add(GuildPerk(perkName: 'Basic Guild', unlockLevel: 1, description: 'Create and manage guild'));
-    if (level >= 5) perks.add(GuildPerk(perkName: 'Guild Wars', unlockLevel: 5, description: 'Declare wars with other guilds'));
-    if (level >= 10) perks.add(GuildPerk(perkName: 'Treasury', unlockLevel: 10, description: '+5% coin collection'));
-    if (level >= 20) perks.add(GuildPerk(perkName: 'Blessing', unlockLevel: 20, description: '+10% experience gain'));
-    if (level >= 50) perks.add(GuildPerk(perkName: 'Dominance', unlockLevel: 50, description: '+20% attack in guild battles'));
+
+    if (level >= 1)
+      perks.add(
+        GuildPerk(
+          perkName: 'Basic Guild',
+          unlockLevel: 1,
+          description: 'Create and manage guild',
+        ),
+      );
+    if (level >= 5)
+      perks.add(
+        GuildPerk(
+          perkName: 'Guild Wars',
+          unlockLevel: 5,
+          description: 'Declare wars with other guilds',
+        ),
+      );
+    if (level >= 10)
+      perks.add(
+        GuildPerk(
+          perkName: 'Treasury',
+          unlockLevel: 10,
+          description: '+5% coin collection',
+        ),
+      );
+    if (level >= 20)
+      perks.add(
+        GuildPerk(
+          perkName: 'Blessing',
+          unlockLevel: 20,
+          description: '+10% experience gain',
+        ),
+      );
+    if (level >= 50)
+      perks.add(
+        GuildPerk(
+          perkName: 'Dominance',
+          unlockLevel: 50,
+          description: '+20% attack in guild battles',
+        ),
+      );
 
     return perks;
   }
 
-  Future<void> _addGuildMember(String userId, String guildId, String rank, String userName) async {
+  Future<void> _addGuildMember(
+    String userId,
+    String guildId,
+    String rank,
+    String userName,
+  ) async {
     _members['${guildId}_$userId'] = GuildMember(
       guildId: guildId,
       userId: userId,
@@ -489,5 +545,3 @@ class GuildStatistics {
     required this.founded,
   });
 }
-
-

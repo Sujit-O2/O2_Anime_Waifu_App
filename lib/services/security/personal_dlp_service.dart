@@ -82,7 +82,10 @@ class _DlpVault {
       key[i] = digest[i % digest.length];
     }
     // Mix with fixed salt for domain separation
-    final salted = sha256.convert([...key, ...utf8.encode('o2-dlp-vault-salt-v1')]).bytes;
+    final salted = sha256.convert([
+      ...key,
+      ...utf8.encode('o2-dlp-vault-salt-v1'),
+    ]).bytes;
     return Uint8List.fromList(salted.sublist(0, _keyBytes));
   }
 
@@ -97,11 +100,18 @@ class _DlpVault {
       // Store: base64(nonce || ciphertext+tag). Tag is appended by pointycastle.
       final combined = Uint8List.fromList([...iv.bytes, ...encrypted.bytes]);
       return base64Encode(combined);
-    } catch (e, st) {
+    } catch (e) {
       // Fallback: not GCM-capable build → use SecureEncryption CBC+HMAC layer
       // Imported lazily to avoid cycle; fall back to plain base64 redacted marker
-      AppLogger.warn(_kTag, 'vault encrypt GCM failed, storing redacted hash only: $e');
-      return base64Encode(utf8.encode('redacted:${sha256.convert(utf8.encode(plaintext)).toString().substring(0, 16)}'));
+      AppLogger.warn(
+        _kTag,
+        'vault encrypt GCM failed, storing redacted hash only: $e',
+      );
+      return base64Encode(
+        utf8.encode(
+          'redacted:${sha256.convert(utf8.encode(plaintext)).toString().substring(0, 16)}',
+        ),
+      );
     }
   }
 
@@ -118,12 +128,10 @@ class _DlpVault {
       final encrypter = enc.Encrypter(enc.AES(key, mode: enc.AESMode.gcm));
       final decrypted = encrypter.decrypt(enc.Encrypted(cipherBytes), iv: iv);
       return decrypted;
-    } catch (_, st) {
+    } catch (_) {
       return null;
     }
   }
-
-
 
   /// Hash any path / value for logging — never log raw path secret-adjacent.
   static String hashPath(String raw) {
@@ -159,15 +167,16 @@ RegExp _buildPhoneRegex() {
   // Spec mentions phone (PrefsKeys.phoneRegex) — actual constant lives in
   // RegexPatterns.phoneRegex (`r'^\+?[\d\s-]{10,}$'`). Reference both via
   // comments for traceability and strip anchors for in-text scanning.
-  const anchored = RegexPatterns.phoneRegex; // r'^\+?[\d\s-]{10,}$' — also PrefsKeys.phoneRegex context
+  const anchored = RegexPatterns
+      .phoneRegex; // r'^\+?[\d\s-]{10,}$' — also PrefsKeys.phoneRegex context
   final inner = anchored.replaceAll('^', '').replaceAll(r'$', '').trim();
   // Hardened in-text variant — requires at least 10 digits, allows
   // spaces/dashes/parens, reduces false positives vs raw anchored inner.
-  assert(inner.isNotEmpty, 'RegexPatterns.phoneRegex inner should not be empty');
-  return RegExp(
-    r'(?:\+?\d[\d\s\-\(\)]{8,}\d)',
-    caseSensitive: false,
+  assert(
+    inner.isNotEmpty,
+    'RegexPatterns.phoneRegex inner should not be empty',
   );
+  return RegExp(r'(?:\+?\d[\d\s\-\(\)]{8,}\d)', caseSensitive: false);
 }
 
 List<_SecretPattern> _buildPatterns() {
@@ -182,7 +191,10 @@ List<_SecretPattern> _buildPatterns() {
     ),
     _SecretPattern(
       type: 'api_key_sk',
-      regex: RegExp(r'api[_-]?key\s*[:=]\s*sk-[A-Za-z0-9_\-]+', caseSensitive: false),
+      regex: RegExp(
+        r'api[_-]?key\s*[:=]\s*sk-[A-Za-z0-9_\-]+',
+        caseSensitive: false,
+      ),
       severity: 'critical',
       label: 'API_KEY=sk-',
     ),
@@ -203,7 +215,10 @@ List<_SecretPattern> _buildPatterns() {
     // AWS Secret (40 char base64) — heuristic, low false positive with context
     _SecretPattern(
       type: 'aws_secret',
-      regex: RegExp(r'aws[_-]?secret[_-]?access[_-]?key\s*[:=]\s*[A-Za-z0-9\/\+=]{40}', caseSensitive: false),
+      regex: RegExp(
+        r'aws[_-]?secret[_-]?access[_-]?key\s*[:=]\s*[A-Za-z0-9\/\+=]{40}',
+        caseSensitive: false,
+      ),
       severity: 'high',
       label: 'AWS secret',
     ),
@@ -217,14 +232,20 @@ List<_SecretPattern> _buildPatterns() {
     // Credential keywords — password / secret / credential near a value
     _SecretPattern(
       type: 'credential',
-      regex: RegExp(r'(?:credential|passwd|password|secret)\s*[:=]\s*\S{4,}', caseSensitive: false),
+      regex: RegExp(
+        r'(?:credential|passwd|password|secret)\s*[:=]\s*\S{4,}',
+        caseSensitive: false,
+      ),
       severity: 'high',
       label: 'Credential assignment',
     ),
     // Generic secrets with assignment
     _SecretPattern(
       type: 'generic_secret',
-      regex: RegExp(r'(?:secret|api[_-]?key|access[_-]?token|bearer)\s*[:=]\s*\S{8,}', caseSensitive: false),
+      regex: RegExp(
+        r'(?:secret|api[_-]?key|access[_-]?token|bearer)\s*[:=]\s*\S{8,}',
+        caseSensitive: false,
+      ),
       severity: 'high',
       label: 'Generic secret assignment',
     ),
@@ -238,7 +259,9 @@ List<_SecretPattern> _buildPatterns() {
     // JWT-ish (header.payload.signature) — rough
     _SecretPattern(
       type: 'jwt',
-      regex: RegExp(r'eyJ[A-Za-z0-9_\-]{10,}\.eyJ[A-Za-z0-9_\-]{10,}\.[A-Za-z0-9_\-\.]{10,}'),
+      regex: RegExp(
+        r'eyJ[A-Za-z0-9_\-]{10,}\.eyJ[A-Za-z0-9_\-]{10,}\.[A-Za-z0-9_\-\.]{10,}',
+      ),
       severity: 'high',
       label: 'JWT token',
     ),
@@ -266,8 +289,10 @@ List<_SecretPattern> _buildPatterns() {
 class DlpFinding {
   final int? id;
   final String type;
-  final String pathHash; // SHA-256 hex of original path (never raw path in logs)
-  final String fileNameHash; // hash of basename for UI grouping without leaking path
+  final String
+  pathHash; // SHA-256 hex of original path (never raw path in logs)
+  final String
+  fileNameHash; // hash of basename for UI grouping without leaking path
   final String source; // poll | share_media | share_text
   final String severity;
   final int detectedAtMs;
@@ -289,39 +314,41 @@ class DlpFinding {
   DateTime get detectedAt => DateTime.fromMillisecondsSinceEpoch(detectedAtMs);
 
   Map<String, dynamic> toMap() => <String, dynamic>{
-        'id': id,
-        'type': type,
-        'pathHash': pathHash,
-        'fileNameHash': fileNameHash,
-        'source': source,
-        'severity': severity,
-        'detectedAt': detectedAtMs,
-        'acknowledged': acknowledged ? 1 : 0,
-        'vaultBlob': vaultBlob,
-      };
+    'id': id,
+    'type': type,
+    'pathHash': pathHash,
+    'fileNameHash': fileNameHash,
+    'source': source,
+    'severity': severity,
+    'detectedAt': detectedAtMs,
+    'acknowledged': acknowledged ? 1 : 0,
+    'vaultBlob': vaultBlob,
+  };
 
   factory DlpFinding.fromMap(Map<String, dynamic> m) => DlpFinding(
-        id: m['id'] as int?,
-        type: m['type'] as String? ?? 'unknown',
-        pathHash: m['pathHash'] as String? ?? '',
-        fileNameHash: m['fileNameHash'] as String? ?? '',
-        source: m['source'] as String? ?? 'poll',
-        severity: m['severity'] as String? ?? 'medium',
-        detectedAtMs: (m['detectedAt'] as num?)?.toInt() ?? DateTime.now().millisecondsSinceEpoch,
-        acknowledged: (m['acknowledged'] as num?)?.toInt() == 1,
-        vaultBlob: m['vaultBlob'] as String? ?? '',
-      );
+    id: m['id'] as int?,
+    type: m['type'] as String? ?? 'unknown',
+    pathHash: m['pathHash'] as String? ?? '',
+    fileNameHash: m['fileNameHash'] as String? ?? '',
+    source: m['source'] as String? ?? 'poll',
+    severity: m['severity'] as String? ?? 'medium',
+    detectedAtMs:
+        (m['detectedAt'] as num?)?.toInt() ??
+        DateTime.now().millisecondsSinceEpoch,
+    acknowledged: (m['acknowledged'] as num?)?.toInt() == 1,
+    vaultBlob: m['vaultBlob'] as String? ?? '',
+  );
 
   Map<String, dynamic> toJson() => <String, dynamic>{
-        'id': id,
-        'type': type,
-        'pathHash': pathHash,
-        'fileNameHash': fileNameHash,
-        'source': source,
-        'severity': severity,
-        'detectedAt': detectedAt.toIso8601String(),
-        'acknowledged': acknowledged,
-      };
+    'id': id,
+    'type': type,
+    'pathHash': pathHash,
+    'fileNameHash': fileNameHash,
+    'source': source,
+    'severity': severity,
+    'detectedAt': detectedAt.toIso8601String(),
+    'acknowledged': acknowledged,
+  };
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -351,7 +378,8 @@ class PersonalDlpService with WidgetsBindingObserver {
   final Map<String, String> _fileFingerprints = <String, String>{};
   final List<_SecretPattern> _patterns = _buildPatterns();
 
-  final StreamController<DlpFinding> _findingController = StreamController<DlpFinding>.broadcast();
+  final StreamController<DlpFinding> _findingController =
+      StreamController<DlpFinding>.broadcast();
 
   /// Stream of new findings (redacted — only type + hash). UI can listen to
   /// show non-sensitive banners like "Possible API key in a recent screenshot".
@@ -363,9 +391,8 @@ class PersonalDlpService with WidgetsBindingObserver {
 
   bool get isOptIn {
     try {
-      return // TODO(Architecture): Migrate PrefsCache.instance to DI
-PrefsCache.instance.getBool(_kPrefsOptIn) ?? false;
-    } catch (_, st) {
+      return PrefsCache.instance.getBool(_kPrefsOptIn) ?? false;
+    } catch (_) {
       return false;
     }
   }
@@ -407,12 +434,18 @@ PrefsCache.instance.getBool(_kPrefsOptIn) ?? false;
             vaultBlob TEXT NOT NULL DEFAULT ""
           )
         ''');
-        await db.execute('CREATE INDEX idx_${_kTable}_detectedAt ON $_kTable(detectedAt DESC)');
+        await db.execute(
+          'CREATE INDEX idx_${_kTable}_detectedAt ON $_kTable(detectedAt DESC)',
+        );
         await db.execute('CREATE INDEX idx_${_kTable}_type ON $_kTable(type)');
-        await db.execute('CREATE INDEX idx_${_kTable}_pathHash ON $_kTable(pathHash)');
+        await db.execute(
+          'CREATE INDEX idx_${_kTable}_pathHash ON $_kTable(pathHash)',
+        );
         // Unique dedup helper — not enforced as strict PK to keep history,
         // but queried for dedup.
-        await db.execute('CREATE INDEX idx_${_kTable}_dedup ON $_kTable(type, pathHash, source)');
+        await db.execute(
+          'CREATE INDEX idx_${_kTable}_dedup ON $_kTable(type, pathHash, source)',
+        );
       },
     );
   }
@@ -427,8 +460,7 @@ PrefsCache.instance.getBool(_kPrefsOptIn) ?? false;
       await _database;
       // Register lifecycle observer — must be disposed in [dispose]
       if (!_observerRegistered) {
-        // TODO(Architecture): Migrate WidgetsBinding.instance to DI
-WidgetsBinding.instance.addObserver(this);
+        WidgetsBinding.instance.addObserver(this);
         _observerRegistered = true;
       }
       _initialized = true;
@@ -441,10 +473,16 @@ WidgetsBinding.instance.addObserver(this);
         if (granted) {
           await _startPolling();
         } else {
-          AppLogger.debug(_kTag, 'opt-in true but READ_MEDIA_IMAGES not granted — polling deferred');
+          AppLogger.debug(
+            _kTag,
+            'opt-in true but READ_MEDIA_IMAGES not granted — polling deferred',
+          );
         }
       } else {
-        AppLogger.debug(_kTag, 'opt-in false — polling not started (permission opt-in required)');
+        AppLogger.debug(
+          _kTag,
+          'opt-in false — polling not started (permission opt-in required)',
+        );
       }
       // Load emitted keys to dedup across restarts (last 500)
       await _hydrateEmittedKeys();
@@ -466,7 +504,10 @@ WidgetsBinding.instance.addObserver(this);
         if (!_initialized) await init();
         final granted = await _hasMediaPermission(silent: false);
         if (!granted) {
-          AppLogger.warn(_kTag, 'opt-in enabled but media permission denied — polling not started');
+          AppLogger.warn(
+            _kTag,
+            'opt-in enabled but media permission denied — polling not started',
+          );
           return false;
         }
         await _startPolling();
@@ -491,7 +532,11 @@ WidgetsBinding.instance.addObserver(this);
   Future<bool> _hasMediaPermission({bool silent = false}) async {
     if (kIsWeb) return false;
     if (!Platform.isAndroid && !Platform.isIOS) {
-      if (!silent) AppLogger.debug(_kTag, 'media permission not applicable on this platform');
+      if (!silent)
+        AppLogger.debug(
+          _kTag,
+          'media permission not applicable on this platform',
+        );
       return false;
     }
     try {
@@ -500,7 +545,7 @@ WidgetsBinding.instance.addObserver(this);
       try {
         photos = await Permission.photos.status;
         if (photos.isGranted || photos.isLimited) return true;
-      } catch (_, st) {
+      } catch (_) {
         photos = PermissionStatus.denied;
       }
 
@@ -508,7 +553,7 @@ WidgetsBinding.instance.addObserver(this);
       try {
         storage = await Permission.storage.status;
         if (storage.isGranted || storage.isLimited) return true;
-      } catch (_, st) {
+      } catch (_) {
         storage = PermissionStatus.denied;
       }
 
@@ -516,7 +561,7 @@ WidgetsBinding.instance.addObserver(this);
       try {
         mediaLib = await Permission.mediaLibrary.status;
         if (mediaLib.isGranted || mediaLib.isLimited) return true;
-      } catch (_, st) {
+      } catch (_) {
         mediaLib = PermissionStatus.denied;
       }
 
@@ -527,7 +572,7 @@ WidgetsBinding.instance.addObserver(this);
           try {
             final req = await Permission.photos.request();
             if (req.isGranted || req.isLimited) return true;
-          } catch (e, st) {
+          } catch (e) {
             AppLogger.debug(_kTag, 'photos request failed: $e');
           }
         }
@@ -535,21 +580,27 @@ WidgetsBinding.instance.addObserver(this);
           try {
             final req = await Permission.storage.request();
             if (req.isGranted || req.isLimited) return true;
-          } catch (e, st) {
+          } catch (e) {
             AppLogger.debug(_kTag, 'storage request failed: $e');
           }
         }
       }
 
       if (!silent) {
-        AppLogger.debug(_kTag, 'media permission status photos=$photos storage=$storage mediaLib=$mediaLib');
+        AppLogger.debug(
+          _kTag,
+          'media permission status photos=$photos storage=$storage mediaLib=$mediaLib',
+        );
       }
       // Permanently denied — never spam request loop
       if (photos.isPermanentlyDenied || storage.isPermanentlyDenied) {
-        AppLogger.debug(_kTag, 'READ_MEDIA_IMAGES permanently denied — polling disabled gracefully');
+        AppLogger.debug(
+          _kTag,
+          'READ_MEDIA_IMAGES permanently denied — polling disabled gracefully',
+        );
       }
       return false;
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug(_kTag, 'permission check failed gracefully: $e');
       return false;
     }
@@ -569,7 +620,10 @@ WidgetsBinding.instance.addObserver(this);
     }
     final granted = await _hasMediaPermission(silent: true);
     if (!granted) {
-      AppLogger.debug(_kTag, 'startPolling skipped — READ_MEDIA_IMAGES not granted');
+      AppLogger.debug(
+        _kTag,
+        'startPolling skipped — READ_MEDIA_IMAGES not granted',
+      );
       return;
     }
     _pollTimer?.cancel();
@@ -587,7 +641,10 @@ WidgetsBinding.instance.addObserver(this);
       }
       await _scanWatchedFolders();
     });
-    AppLogger.info(_kTag, 'polling started every ${_kPollInterval.inSeconds}s (DCIM/Screenshots + Download)');
+    AppLogger.info(
+      _kTag,
+      'polling started every ${_kPollInterval.inSeconds}s (DCIM/Screenshots + Download)',
+    );
   }
 
   Future<void> _stopPolling() async {
@@ -615,7 +672,9 @@ WidgetsBinding.instance.addObserver(this);
           externalRoot = p.dirname(cur);
         }
       }
-    } catch (e, st) { AppLogger.warn('PersonalDLP', 'Caught: $e', e, st); }
+    } catch (e, st) {
+      AppLogger.warn('PersonalDLP', 'Caught: $e', e, st);
+    }
 
     // Fallback hard-coded external root (works on most AOSP)
     externalRoot ??= '/storage/emulated/0';
@@ -633,18 +692,24 @@ WidgetsBinding.instance.addObserver(this);
     try {
       final dl = await getDownloadsDirectory();
       if (dl != null) candidates.add(dl.path);
-    } catch (e, st) { AppLogger.warn('PersonalDLP', 'Caught: $e', e, st); }
+    } catch (e, st) {
+      AppLogger.warn('PersonalDLP', 'Caught: $e', e, st);
+    }
     try {
       final docs = await getApplicationDocumentsDirectory();
       // App sandbox screenshots (in-app captures) — optional
       candidates.add(p.join(docs.path, 'Screenshots'));
-    } catch (e, st) { AppLogger.warn('PersonalDLP', 'Caught: $e', e, st); }
+    } catch (e, st) {
+      AppLogger.warn('PersonalDLP', 'Caught: $e', e, st);
+    }
 
     for (final path in candidates) {
       try {
         final d = Directory(path);
         if (d.existsSync()) dirs.add(d);
-      } catch (e, st) { AppLogger.warn('PersonalDLP', 'Caught: $e', e, st); }
+      } catch (e, st) {
+        AppLogger.warn('PersonalDLP', 'Caught: $e', e, st);
+      }
     }
     // Deduplicate by path
     final seen = <String>{};
@@ -687,16 +752,21 @@ WidgetsBinding.instance.addObserver(this);
               // Heuristic: prioritize images/texts; still scan all for secrets
               files.add(e);
               if (files.length >= _kMaxFilesPerScan * 2) break;
-            } catch (e, st) { AppLogger.warn('PersonalDLP', 'Caught: $e', e, st); }
+            } catch (e, st) {
+              AppLogger.warn('PersonalDLP', 'Caught: $e', e, st);
+            }
           }
-        } catch (e, st) {
+        } catch (e) {
           AppLogger.debug(_kTag, 'list ${dir.path} failed: $e');
         }
         if (files.length >= _kMaxFilesPerScan * 2) break;
       }
 
       if (files.isEmpty) {
-        AppLogger.debug(_kTag, 'poll tick — 0 files in ${watched.map((d) => d.path).join(', ')}');
+        AppLogger.debug(
+          _kTag,
+          'poll tick — 0 files in ${watched.map((d) => d.path).join(', ')}',
+        );
         return;
       }
 
@@ -704,7 +774,7 @@ WidgetsBinding.instance.addObserver(this);
       files.sort((a, b) {
         try {
           return b.statSync().modified.compareTo(a.statSync().modified);
-        } catch (_, st) {
+        } catch (_) {
           return 0;
         }
       });
@@ -716,8 +786,11 @@ WidgetsBinding.instance.addObserver(this);
         try {
           final count = await _scanFile(f, source: 'poll');
           findingsThisTick += count;
-        } catch (e, st) {
-          AppLogger.debug(_kTag, 'scan ${p.basename(f.path)} failed gracefully: $e');
+        } catch (e) {
+          AppLogger.debug(
+            _kTag,
+            'scan ${p.basename(f.path)} failed gracefully: $e',
+          );
         }
       }
 
@@ -741,7 +814,8 @@ WidgetsBinding.instance.addObserver(this);
   Future<int> _scanFile(File file, {required String source}) async {
     try {
       final stat = await file.stat();
-      final fingerprint = '${file.path}|${stat.size}|${stat.modified.millisecondsSinceEpoch}';
+      final fingerprint =
+          '${file.path}|${stat.size}|${stat.modified.millisecondsSinceEpoch}';
       final fpHash = _DlpVault.hashPath(fingerprint);
       // Skip if fingerprint unchanged since last scan
       if (_fileFingerprints[file.path] == fpHash) return 0;
@@ -758,7 +832,9 @@ WidgetsBinding.instance.addObserver(this);
       final buf = StringBuffer();
       buf.write(basename);
       buf.write('\n');
-      buf.write(pathForHash); // path itself may contain secrets? scan anyway but hash in logs
+      buf.write(
+        pathForHash,
+      ); // path itself may contain secrets? scan anyway but hash in logs
 
       // Try to read file content as text (allowMalformed) — for screenshots
       // this will be gibberish but may still contain embedded EXIF / OCR-ish text
@@ -770,10 +846,12 @@ WidgetsBinding.instance.addObserver(this);
           // won't accidentally match SK patterns unless they truly contain them.
           final text = utf8.decode(bytes, allowMalformed: true);
           // Truncate to avoid regex DoS on huge strings
-          final truncated = text.length > 20000 ? text.substring(0, 20000) : text;
+          final truncated = text.length > 20000
+              ? text.substring(0, 20000)
+              : text;
           buf.write('\n');
           buf.write(truncated);
-        } catch (_, st) {
+        } catch (_) {
           // Binary or unreadable — gracefully skip content, keep filename
         }
       } else {
@@ -785,12 +863,14 @@ WidgetsBinding.instance.addObserver(this);
           final text = utf8.decode(chunk, allowMalformed: true);
           buf.write('\n');
           buf.write(text);
-        } catch (e, st) { AppLogger.warn('PersonalDLP', 'Caught: $e', e, st); }
+        } catch (e, st) {
+          AppLogger.warn('PersonalDLP', 'Caught: $e', e, st);
+        }
       }
 
       final corpus = buf.toString();
       return await _scanText(corpus, source: source, path: pathForHash);
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug(_kTag, 'scanFile ${file.path} error: $e');
       return 0;
     }
@@ -799,15 +879,24 @@ WidgetsBinding.instance.addObserver(this);
   /// Scan arbitrary text (file content, shared text, clipboard) for secrets.
   /// [path] is the originating file path for hashing — when scanning pure
   /// shared text, pass `share:<hash>` or null (hash derived from text hash).
-  Future<int> scanText(String text, {required String source, String? path}) async {
+  Future<int> scanText(
+    String text, {
+    required String source,
+    String? path,
+  }) async {
     return _scanText(text, source: source, path: path);
   }
 
-  Future<int> _scanText(String text, {required String source, String? path}) async {
+  Future<int> _scanText(
+    String text, {
+    required String source,
+    String? path,
+  }) async {
     if (text.isEmpty) return 0;
     if (_disposed) return 0;
 
-    final pathForHash = path ?? 'share:text:${_DlpVault.hashPath(text).substring(0, 16)}';
+    final pathForHash =
+        path ?? 'share:text:${_DlpVault.hashPath(text).substring(0, 16)}';
     final pathHash = _DlpVault.hashPath(pathForHash);
     final fileNameHash = _DlpVault.hashPath(p.basename(pathForHash));
 
@@ -831,7 +920,7 @@ WidgetsBinding.instance.addObserver(this);
           }
           matchedTypes[pat.type] = pat;
         }
-      } catch (e, st) {
+      } catch (e) {
         AppLogger.debug(_kTag, 'pattern ${pat.type} failed: $e');
       }
     }
@@ -846,7 +935,11 @@ WidgetsBinding.instance.addObserver(this);
       if (_emittedKeys.contains(dedupKey)) continue;
 
       // Check DB for existing identical finding (persisted dedup)
-      final exists = await _findingExists(type: type, pathHash: pathHash, source: source);
+      final exists = await _findingExists(
+        type: type,
+        pathHash: pathHash,
+        source: source,
+      );
       if (exists) {
         _emittedKeys.add(dedupKey);
         continue;
@@ -900,7 +993,11 @@ WidgetsBinding.instance.addObserver(this);
     return newCount;
   }
 
-  Future<bool> _findingExists({required String type, required String pathHash, required String source}) async {
+  Future<bool> _findingExists({
+    required String type,
+    required String pathHash,
+    required String source,
+  }) async {
     try {
       final db = await _database;
       final rows = await db.query(
@@ -910,7 +1007,7 @@ WidgetsBinding.instance.addObserver(this);
         limit: 1,
       );
       return rows.isNotEmpty;
-    } catch (_, st) {
+    } catch (_) {
       return false;
     }
   }
@@ -918,7 +1015,11 @@ WidgetsBinding.instance.addObserver(this);
   Future<void> _insertFinding(DlpFinding f) async {
     try {
       final db = await _database;
-      await db.insert(_kTable, f.toMap()..remove('id'), conflictAlgorithm: ConflictAlgorithm.replace);
+      await db.insert(
+        _kTable,
+        f.toMap()..remove('id'),
+        conflictAlgorithm: ConflictAlgorithm.replace,
+      );
     } catch (e, st) {
       AppLogger.error(_kTag, 'insert finding failed type=${f.type}', e, st);
     }
@@ -927,30 +1028,44 @@ WidgetsBinding.instance.addObserver(this);
   Future<void> _hydrateEmittedKeys() async {
     try {
       final db = await _database;
-      final rows = await db.query(_kTable, orderBy: 'detectedAt DESC', limit: 500);
+      final rows = await db.query(
+        _kTable,
+        orderBy: 'detectedAt DESC',
+        limit: 500,
+      );
       for (final r in rows) {
         final t = r['type'] as String? ?? '';
         final h = r['pathHash'] as String? ?? '';
         final s = r['source'] as String? ?? 'poll';
         _emittedKeys.add('$t|$h|$s');
       }
-    } catch (e, st) { AppLogger.warn('PersonalDLP', 'Caught: $e', e, st); }
+    } catch (e, st) {
+      AppLogger.warn('PersonalDLP', 'Caught: $e', e, st);
+    }
   }
 
   Future<void> _enforceCap() async {
     try {
       final db = await _database;
-      final cnt = Sqflite.firstIntValue(await db.rawQuery('SELECT COUNT(*) FROM $_kTable')) ?? 0;
+      final cnt =
+          Sqflite.firstIntValue(
+            await db.rawQuery('SELECT COUNT(*) FROM $_kTable'),
+          ) ??
+          0;
       if (cnt > _kMaxFindings) {
         final toDelete = cnt - _kMaxFindings;
         await db.delete(
           _kTable,
-          where: 'id IN (SELECT id FROM $_kTable ORDER BY detectedAt ASC LIMIT ?)',
+          where:
+              'id IN (SELECT id FROM $_kTable ORDER BY detectedAt ASC LIMIT ?)',
           whereArgs: <Object?>[toDelete],
         );
-        AppLogger.info(_kTag, 'capped findings at $_kMaxFindings, removed $toDelete oldest');
+        AppLogger.info(
+          _kTag,
+          'capped findings at $_kMaxFindings, removed $toDelete oldest',
+        );
       }
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug(_kTag, 'enforceCap failed: $e');
     }
   }
@@ -964,8 +1079,7 @@ WidgetsBinding.instance.addObserver(this);
     if (_disposed) return;
     try {
       await _shareMediaSub?.cancel();
-      _shareMediaSub = // TODO(Architecture): Migrate ReceiveSharingIntent.instance to DI
-ReceiveSharingIntent.instance.getMediaStream().listen(
+      _shareMediaSub = ReceiveSharingIntent.instance.getMediaStream().listen(
         (List<SharedMediaFile> files) async {
           if (_disposed) return;
           if (!isOptIn) {
@@ -977,13 +1091,22 @@ ReceiveSharingIntent.instance.getMediaStream().listen(
           for (final f in files) {
             try {
               // Text / URL shares: path IS the shared text (no file on disk)
-              if (f.type == SharedMediaType.text || f.type == SharedMediaType.url) {
+              if (f.type == SharedMediaType.text ||
+                  f.type == SharedMediaType.url) {
                 final text = f.path;
                 if (text.isNotEmpty) {
-                  await _scanText(text, source: 'share_text', path: 'share:text:${_DlpVault.shortHash(text)}');
+                  await _scanText(
+                    text,
+                    source: 'share_text',
+                    path: 'share:text:${_DlpVault.shortHash(text)}',
+                  );
                 }
                 if (f.message != null && f.message!.isNotEmpty) {
-                  await _scanText(f.message!, source: 'share_text', path: 'share:text:${_DlpVault.shortHash(f.message!)}');
+                  await _scanText(
+                    f.message!,
+                    source: 'share_text',
+                    path: 'share:text:${_DlpVault.shortHash(f.message!)}',
+                  );
                 }
                 continue;
               }
@@ -998,33 +1121,47 @@ ReceiveSharingIntent.instance.getMediaStream().listen(
               if (f.message != null && f.message!.isNotEmpty) {
                 await _scanText(f.message!, source: 'share_media', path: path);
               }
-            } catch (e, st) {
+            } catch (e) {
               AppLogger.debug(_kTag, 'share media scan failed: $e');
             }
           }
           try {
-            // TODO(Architecture): Migrate ReceiveSharingIntent.instance to DI
-ReceiveSharingIntent.instance.reset();
-          } catch (e, st) { AppLogger.warn('PersonalDLP', 'Caught: $e', e, st); }
+            await ReceiveSharingIntent.instance.reset();
+          } catch (e, st) {
+            AppLogger.warn('PersonalDLP', 'Caught: $e', e, st);
+          }
         },
-        onError: (Object e) => AppLogger.debug(_kTag, 'share media stream error: $e'),
+        onError: (Object e) =>
+            AppLogger.debug(_kTag, 'share media stream error: $e'),
       );
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug(_kTag, 'share media observer failed gracefully: $e');
     }
 
     // Initial share (app launched via share intent) — same handling for all types
     try {
-      final initialMedia = await // TODO(Architecture): Migrate ReceiveSharingIntent.instance to DI
-ReceiveSharingIntent.instance.getInitialMedia();
+      final initialMedia = await ReceiveSharingIntent.instance
+          .getInitialMedia();
       if (initialMedia.isNotEmpty && isOptIn) {
-        AppLogger.debug(_kTag, 'initial share media count=${initialMedia.length}');
+        AppLogger.debug(
+          _kTag,
+          'initial share media count=${initialMedia.length}',
+        );
         for (final f in initialMedia) {
           try {
-            if (f.type == SharedMediaType.text || f.type == SharedMediaType.url) {
-              await _scanText(f.path, source: 'share_text', path: 'share:text:${_DlpVault.shortHash(f.path)}');
+            if (f.type == SharedMediaType.text ||
+                f.type == SharedMediaType.url) {
+              await _scanText(
+                f.path,
+                source: 'share_text',
+                path: 'share:text:${_DlpVault.shortHash(f.path)}',
+              );
               if (f.message != null && f.message!.isNotEmpty) {
-                await _scanText(f.message!, source: 'share_text', path: 'share:text:${_DlpVault.shortHash(f.message!)}');
+                await _scanText(
+                  f.message!,
+                  source: 'share_text',
+                  path: 'share:text:${_DlpVault.shortHash(f.message!)}',
+                );
               }
             } else {
               final file = File(f.path);
@@ -1034,14 +1171,17 @@ ReceiveSharingIntent.instance.getInitialMedia();
                 await _scanText(f.path, source: 'share_media', path: f.path);
               }
             }
-          } catch (e, st) { AppLogger.warn('PersonalDLP', 'Caught: $e', e, st); }
+          } catch (e, st) {
+            AppLogger.warn('PersonalDLP', 'Caught: $e', e, st);
+          }
         }
         try {
-          // TODO(Architecture): Migrate ReceiveSharingIntent.instance to DI
-ReceiveSharingIntent.instance.reset();
-        } catch (e, st) { AppLogger.warn('PersonalDLP', 'Caught: $e', e, st); }
+          await ReceiveSharingIntent.instance.reset();
+        } catch (e, st) {
+          AppLogger.warn('PersonalDLP', 'Caught: $e', e, st);
+        }
       }
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug(_kTag, 'getInitialMedia failed: $e');
     }
 
@@ -1054,19 +1194,24 @@ ReceiveSharingIntent.instance.reset();
   static int countBySeverity(List<DlpFinding> findings, String severity) =>
       findings.where((f) => f.severity == severity).length;
 
-  static List<DlpFinding> filterBySeverity(List<DlpFinding> findings, String severity) =>
-      findings.where((f) => f.severity == severity).toList();
+  static List<DlpFinding> filterBySeverity(
+    List<DlpFinding> findings,
+    String severity,
+  ) => findings.where((f) => f.severity == severity).toList();
 
   static List<DlpFinding> filterUnacknowledged(List<DlpFinding> findings) =>
       findings.where((f) => !f.acknowledged).toList();
 
   // Z7: CSV export helper (redacted — hashes only, never raw secrets).
   static String findingsToCsv(List<DlpFinding> findings) {
-    final buf = StringBuffer('id,type,severity,source,detectedAt,acknowledged\n');
+    final buf = StringBuffer(
+      'id,type,severity,source,detectedAt,acknowledged\n',
+    );
     for (final f in findings) {
       buf.writeln(
-          '${f.id ?? ''},${_csvCell(f.type)},${_csvCell(f.severity)},'
-          '${_csvCell(f.source)},${f.detectedAt.toIso8601String()},${f.acknowledged}');
+        '${f.id ?? ''},${_csvCell(f.type)},${_csvCell(f.severity)},'
+        '${_csvCell(f.source)},${f.detectedAt.toIso8601String()},${f.acknowledged}',
+      );
     }
     return buf.toString();
   }
@@ -1081,15 +1226,21 @@ ReceiveSharingIntent.instance.reset();
 
   void _loadIgnoredTypes() {
     try {
-      _ignoredTypes.addAll(// TODO(Architecture): Migrate PrefsCache.instance to DI
-PrefsCache.instance.getStringList(_kPrefsIgnoredTypes) ?? const <String>[]);
-    } catch (e, st) { AppLogger.error("Error", error: e, stackTrace: st); }
+      _ignoredTypes.addAll(
+        PrefsCache.instance.getStringList(_kPrefsIgnoredTypes) ??
+            const <String>[],
+      );
+    } catch (e, st) {
+      AppLogger.error('Error', '', e, st);
+    }
   }
 
   Future<void> _persistIgnoredTypes() async {
     try {
-      await // TODO(Architecture): Migrate PrefsCache.instance to DI
-PrefsCache.instance.setStringList(_kPrefsIgnoredTypes, _ignoredTypes.toList());
+      await PrefsCache.instance.setStringList(
+        _kPrefsIgnoredTypes,
+        _ignoredTypes.toList(),
+      );
     } catch (e, st) {
       AppLogger.warn(_kTag, 'persist ignored types failed: $e', e, st);
     }
@@ -1116,7 +1267,11 @@ PrefsCache.instance.setStringList(_kPrefsIgnoredTypes, _ignoredTypes.toList());
 
   /// All findings, newest first. Redacted models only (pathHash, not raw path).
   /// Z9: [offset] enables pagination / lazy loading.
-  Future<List<DlpFinding>> getFindings({int limit = 100, int offset = 0, bool includeAcknowledged = true}) async {
+  Future<List<DlpFinding>> getFindings({
+    int limit = 100,
+    int offset = 0,
+    bool includeAcknowledged = true,
+  }) async {
     try {
       final db = await _database;
       final where = includeAcknowledged ? null : 'acknowledged = 0';
@@ -1141,7 +1296,7 @@ PrefsCache.instance.setStringList(_kPrefsIgnoredTypes, _ignoredTypes.toList());
       final where = unacknowledgedOnly ? 'WHERE acknowledged = 0' : '';
       final r = await db.rawQuery('SELECT COUNT(*) as c FROM $_kTable $where');
       return (r.first['c'] as num?)?.toInt() ?? 0;
-    } catch (_, st) {
+    } catch (_) {
       return 0;
     }
   }
@@ -1150,7 +1305,12 @@ PrefsCache.instance.setStringList(_kPrefsIgnoredTypes, _ignoredTypes.toList());
   Future<void> acknowledgeFinding(int id) async {
     try {
       final db = await _database;
-      await db.update(_kTable, <String, Object?>{'acknowledged': 1}, where: 'id = ?', whereArgs: <Object?>[id]);
+      await db.update(
+        _kTable,
+        <String, Object?>{'acknowledged': 1},
+        where: 'id = ?',
+        whereArgs: <Object?>[id],
+      );
       AppLogger.info(_kTag, 'finding acknowledged id=$id');
     } catch (e, st) {
       AppLogger.error(_kTag, 'acknowledgeFinding failed', e, st);
@@ -1189,13 +1349,15 @@ PrefsCache.instance.setStringList(_kPrefsIgnoredTypes, _ignoredTypes.toList());
         'initialized': _initialized,
         'polling': isPolling,
         'pollIntervalSec': _kPollInterval.inSeconds,
-        'watchedRoots': (await _getWatchedDirectories()).map((d) => d.path).toList(),
+        'watchedRoots': (await _getWatchedDirectories())
+            .map((d) => d.path)
+            .toList(),
         'count': await getFindingCount(),
         'unacknowledged': await getFindingCount(unacknowledgedOnly: true),
         'disposed': _disposed,
         'hasMediaPermission': await _hasMediaPermission(silent: true),
       };
-    } catch (e, st) {
+    } catch (e) {
       return <String, dynamic>{'error': e.toString()};
     }
   }
@@ -1207,7 +1369,7 @@ PrefsCache.instance.setStringList(_kPrefsIgnoredTypes, _ignoredTypes.toList());
     if (plain == null) return null;
     try {
       return jsonDecode(plain) as Map<String, dynamic>;
-    } catch (_, st) {
+    } catch (_) {
       return <String, dynamic>{'raw': plain};
     }
   }
@@ -1238,9 +1400,11 @@ PrefsCache.instance.setStringList(_kPrefsIgnoredTypes, _ignoredTypes.toList());
       case AppLifecycleState.resumed:
         AppLogger.debug(_kTag, 'resumed — checking poll state');
         if (isOptIn && !_disposed && !isPolling) {
-          unawaited(_hasMediaPermission(silent: true).then((ok) {
-            if (ok) _startPolling();
-          }));
+          unawaited(
+            _hasMediaPermission(silent: true).then((ok) {
+              if (ok) _startPolling();
+            }),
+          );
         }
         // Re-check share intent on resume (platform may have cached share)
         break;
@@ -1270,20 +1434,25 @@ PrefsCache.instance.setStringList(_kPrefsIgnoredTypes, _ignoredTypes.toList());
 
     try {
       await _shareMediaSub?.cancel();
-    } catch (e, st) { AppLogger.warn('PersonalDLP', 'Caught: $e', e, st); }
+    } catch (e, st) {
+      AppLogger.warn('PersonalDLP', 'Caught: $e', e, st);
+    }
     _shareMediaSub = null;
 
     if (_observerRegistered) {
       try {
-        // TODO(Architecture): Migrate WidgetsBinding.instance to DI
-WidgetsBinding.instance.removeObserver(this);
-      } catch (e, st) { AppLogger.warn('PersonalDLP', 'Caught: $e', e, st); }
+        WidgetsBinding.instance.removeObserver(this);
+      } catch (e, st) {
+        AppLogger.warn('PersonalDLP', 'Caught: $e', e, st);
+      }
       _observerRegistered = false;
     }
 
     try {
       await _findingController.close();
-    } catch (e, st) { AppLogger.warn('PersonalDLP', 'Caught: $e', e, st); }
+    } catch (e, st) {
+      AppLogger.warn('PersonalDLP', 'Caught: $e', e, st);
+    }
 
     try {
       if (_db != null) {
@@ -1291,13 +1460,16 @@ WidgetsBinding.instance.removeObserver(this);
         _db = null;
         _dbCompleter = null;
       }
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.warn(_kTag, 'dispose db close failed: $e');
     }
 
     _fileFingerprints.clear();
     _emittedKeys.clear();
-    AppLogger.debug(_kTag, 'disposed — timers, subscriptions, observer released');
+    AppLogger.debug(
+      _kTag,
+      'disposed — timers, subscriptions, observer released',
+    );
   }
 }
 

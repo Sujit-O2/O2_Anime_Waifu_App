@@ -113,8 +113,9 @@ class _VoiceActivationWidgetState extends State<VoiceActivationWidget>
                   ),
                   boxShadow: [
                     BoxShadow(
-                      color: LauncherColors.accent
-                          .withValues(alpha: 0.4 + _pulseController.value * 0.2),
+                      color: LauncherColors.accent.withValues(
+                        alpha: 0.4 + _pulseController.value * 0.2,
+                      ),
                       blurRadius: 20 + _pulseController.value * 10,
                       spreadRadius: -2,
                     ),
@@ -232,10 +233,7 @@ class _VoiceCommandPromptState extends State<VoiceCommandPrompt>
         final t = _slideController.value;
         return Transform.translate(
           offset: Offset(0, MediaQuery.of(context).size.height * (1 - t)),
-          child: Opacity(
-            opacity: t,
-            child: child,
-          ),
+          child: Opacity(opacity: t, child: child),
         );
       },
       child: _buildPanel(),
@@ -258,10 +256,7 @@ class _VoiceCommandPromptState extends State<VoiceCommandPrompt>
                 gradient: const LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
-                  colors: [
-                    LauncherColors.surface,
-                    Color(0xFF0A0012),
-                  ],
+                  colors: [LauncherColors.surface, Color(0xFF0A0012)],
                 ),
                 borderRadius: BorderRadius.circular(24),
                 border: Border.all(
@@ -269,15 +264,15 @@ class _VoiceCommandPromptState extends State<VoiceCommandPrompt>
                   width: 1,
                 ),
               ),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                mainAxisAlignment: MainAxisAlignment.center,
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   const VoiceActivationWidget(isListening: true),
                   const SizedBox(height: 20),
                   Text(
-                    widget.isListening
-                        ? 'Listening...'
-                        : 'Tap to speak',
+                    widget.isListening ? 'Listening...' : 'Tap to speak',
                     style: GoogleFonts.outfit(
                       color: Colors.white.withValues(alpha: 0.8),
                       fontSize: 16,

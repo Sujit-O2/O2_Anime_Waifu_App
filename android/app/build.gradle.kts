@@ -59,6 +59,7 @@ android {
             }
         }
         release {
+            // C70: Release builds are minified + obfuscated for security hardening
             signingConfig = signingConfigs.getByName("debug")
             isMinifyEnabled = true
             isShrinkResources = true
@@ -77,6 +78,28 @@ android {
 tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
     compilerOptions {
         jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+    }
+}
+
+// Flutter's generated registrant currently lists the dev-only integration_test
+// plugin in release builds, but the release classpath intentionally excludes it.
+// Remove only that registration before release Java compilation; integration
+// tests can still register it in their test builds.
+tasks.configureEach {
+    if (name == "compileReleaseJavaWithJavac") doFirst {
+        val registrant = file("src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java")
+        if (registrant.exists()) {
+            val source = registrant.readText()
+            val integrationTestRegistration = Regex(
+                """(?s)    try \{
+      flutterEngine\.getPlugins\(\)\.add\(new dev\.flutter\.plugins\.integration_test\.IntegrationTestPlugin\(\)\);
+    \} catch \(Exception e\) \{
+      Log\.e\(TAG, "Error registering plugin integration_test, dev\.flutter\.plugins\.integration_test\.IntegrationTestPlugin", e\);
+    \}
+"""
+            )
+            registrant.writeText(source.replace(integrationTestRegistration, ""))
+        }
     }
 }
 

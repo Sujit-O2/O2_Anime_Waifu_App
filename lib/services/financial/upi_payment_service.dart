@@ -2,6 +2,7 @@ import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:convert';
 
 import 'package:anime_waifu/utils/app_logger.dart';
+import 'package:anime_waifu/services/ai_personalization/assistant_mode_service.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// UPI Payment Service
@@ -23,8 +24,10 @@ class UpiPaymentService {
 
   Future<void> initialize() async {
     await _loadData();
-    AppLogger.debug('UpiPayment',
-        'Initialized with ${_paymentHistory.length} payment records');
+    AppLogger.debug(
+      'UpiPayment',
+      'Initialized with ${_paymentHistory.length} payment records',
+    );
   }
 
   Future<void> _loadData() async {
@@ -35,9 +38,10 @@ class UpiPaymentService {
         final list = jsonDecode(raw) as List<dynamic>;
         _paymentHistory.clear();
         _paymentHistory.addAll(
-            list.map((e) => UpiPaymentRecord.fromJson(e as Map<String, dynamic>)));
+          list.map((e) => UpiPaymentRecord.fromJson(e as Map<String, dynamic>)),
+        );
       }
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug('UpiPayment', 'Load error: $e');
     }
   }
@@ -47,29 +51,27 @@ class UpiPaymentService {
       final prefs = PrefsCache.instance;
       final data = _paymentHistory.map((r) => r.toJson()).toList();
       await prefs.setString(_storageKey, jsonEncode(data));
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug('UpiPayment', 'Save error: $e');
     }
   }
 
   String? getSavedUpiId() {
-    return // TODO(Architecture): Migrate PrefsCache.instance to DI
-PrefsCache.instance.getString(_upiIdKey);
+    PrefsCache.instance.getString(_upiIdKey);
+    return null;
   }
 
   String? getSavedUserName() {
-    return // TODO(Architecture): Migrate PrefsCache.instance to DI
-PrefsCache.instance.getString(_userNameKey);
+    PrefsCache.instance.getString(_userNameKey);
+    return null;
   }
 
   Future<void> saveUpiId(String upiId) async {
-    await // TODO(Architecture): Migrate PrefsCache.instance to DI
-PrefsCache.instance.setString(_upiIdKey, upiId);
+    await PrefsCache.instance.setString(_upiIdKey, upiId);
   }
 
   Future<void> saveUserName(String name) async {
-    await // TODO(Architecture): Migrate PrefsCache.instance to DI
-PrefsCache.instance.setString(_userNameKey, name);
+    await PrefsCache.instance.setString(_userNameKey, name);
   }
 
   /// Launch UPI payment via any UPI app (Google Pay, PhonePe, Paytm, etc.)
@@ -100,25 +102,26 @@ PrefsCache.instance.setString(_userNameKey, name);
 
     AppLogger.debug('UpiPayment', 'Launching UPI: $uri');
 
+    final assistantMode = AssistantModeService();
+    await assistantMode.beginPaymentHandoff();
+    var launched = false;
     try {
       if (appPackage != null) {
         // Launch specific app
-        final launched = await launchUrl(
-          uri,
-          mode: LaunchMode.externalApplication,
-        );
-        return launched;
+        launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
       } else {
         // Let user choose UPI app
-        final launched = await launchUrl(
+        launched = await launchUrl(
           uri,
           mode: LaunchMode.externalNonBrowserApplication,
         );
-        return launched;
       }
-    } catch (e, st) {
+      return launched;
+    } catch (e) {
       AppLogger.debug('UpiPayment', 'Launch error: $e');
       return false;
+    } finally {
+      if (!launched) await assistantMode.endPaymentHandoff();
     }
   }
 
@@ -141,13 +144,17 @@ PrefsCache.instance.setString(_userNameKey, name);
 
     _paymentHistory.insert(0, record);
     await _saveData();
-    AppLogger.debug('UpiPayment',
-        'Recorded payment to $recipientName: ₹${amount.toStringAsFixed(2)}');
+    AppLogger.debug(
+      'UpiPayment',
+      'Recorded payment to $recipientName: ₹${amount.toStringAsFixed(2)}',
+    );
   }
 
   /// Update payment status after user confirmation
   Future<void> updatePaymentStatus(
-      String paymentId, UpiPaymentStatus status) async {
+    String paymentId,
+    UpiPaymentStatus status,
+  ) async {
     final index = _paymentHistory.indexWhere((r) => r.id == paymentId);
     if (index == -1) return;
 
@@ -199,14 +206,14 @@ class UpiPaymentRecord {
   });
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'recipientUpiId': recipientUpiId,
-        'recipientName': recipientName,
-        'amount': amount,
-        'note': note,
-        'timestamp': timestamp.toIso8601String(),
-        'status': status.name,
-      };
+    'id': id,
+    'recipientUpiId': recipientUpiId,
+    'recipientName': recipientName,
+    'amount': amount,
+    'note': note,
+    'timestamp': timestamp.toIso8601String(),
+    'status': status.name,
+  };
 
   factory UpiPaymentRecord.fromJson(Map<String, dynamic> json) =>
       UpiPaymentRecord(

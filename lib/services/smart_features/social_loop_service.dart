@@ -1,0 +1,3 @@
+class SocialLoopService {
+  void evaluateRelationship() {}
+}

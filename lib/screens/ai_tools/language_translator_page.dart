@@ -55,7 +55,9 @@ class _LanguageTranslatorPageState extends State<LanguageTranslatorPage>
   void initState() {
     super.initState();
     _fadeCtrl = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 400));
+      vsync: this,
+      duration: const Duration(milliseconds: 400),
+    );
   }
 
   @override
@@ -116,7 +118,8 @@ class _LanguageTranslatorPageState extends State<LanguageTranslatorPage>
         final mmRes = await secureHttpClient
             .get(
               Uri.parse(
-                  'https://api.mymemory.translated.net/get?q=$encoded&langpair=$_fromLang|$_toLang'),
+                'https://api.mymemory.translated.net/get?q=$encoded&langpair=$_fromLang|$_toLang',
+              ),
             )
             .timeout(const Duration(seconds: 8));
         if (mmRes.statusCode == 200) {
@@ -131,8 +134,10 @@ class _LanguageTranslatorPageState extends State<LanguageTranslatorPage>
           _fadeCtrl.forward();
         } else {
           if (!mounted) return;
-          setState(() => _error =
-              'Translation service unavailable. Try a different language pair or check your internet connection.');
+          setState(
+            () => _error =
+                'Translation service unavailable. Try a different language pair or check your internet connection.',
+          );
         }
       }
     } catch (e, st) {
@@ -143,7 +148,8 @@ class _LanguageTranslatorPageState extends State<LanguageTranslatorPage>
         final mmRes = await secureHttpClient
             .get(
               Uri.parse(
-                  'https://api.mymemory.translated.net/get?q=$encoded&langpair=$_fromLang|$_toLang'),
+                'https://api.mymemory.translated.net/get?q=$encoded&langpair=$_fromLang|$_toLang',
+              ),
             )
             .timeout(const Duration(seconds: 8));
         if (mmRes.statusCode == 200) {
@@ -158,9 +164,16 @@ class _LanguageTranslatorPageState extends State<LanguageTranslatorPage>
           _fadeCtrl.forward();
         }
       } catch (e, st) {
-      AppLogger.error('Error', 'Exception caught', e, st);
-        if (kDebugMode) AppLogger.debug('Auto', '[Translator] _translate MyMemory fallback failed: $e');
-        if (mounted) setState(() => _error = 'Network error. Please check your connection~');
+        AppLogger.error('Error', 'Exception caught', e, st);
+        if (kDebugMode)
+          AppLogger.debug(
+            'Auto',
+            '[Translator] _translate MyMemory fallback failed: $e',
+          );
+        if (mounted)
+          setState(
+            () => _error = 'Network error. Please check your connection~',
+          );
       }
     }
     if (mounted) setState(() => _loading = false);
@@ -184,88 +197,112 @@ class _LanguageTranslatorPageState extends State<LanguageTranslatorPage>
         opacity: 0.09,
         tint: const Color(0xFF080A14),
         child: SafeArea(
-          child: Column(children: [
-            // Header
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
-              child: Row(children: [
-                GestureDetector(
-                  onTap: () => Navigator.pop(context),
-                  child: Container(
-                    width: 36,
-                    height: 36,
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.06),
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: Colors.white12),
+          child: Column(
+            children: [
+              // Header
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
+                child: Row(
+                  children: [
+                    GestureDetector(
+                      onTap: () => Navigator.pop(context),
+                      child: Container(
+                        width: 36,
+                        height: 36,
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.06),
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: Colors.white12),
+                        ),
+                        child: Icon(
+                          Icons.arrow_back_ios_new,
+                          color: Colors.white.withValues(alpha: 0.60),
+                          size: 16,
+                        ),
+                      ),
                     ),
-                    child: Icon(Icons.arrow_back_ios_new,
-                        color: Colors.white.withValues(alpha: 0.60), size: 16),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        // TODO(i18n): TRANSLATOR
-      Text('TRANSLATOR',
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'TRANSLATOR',
                             style: GoogleFonts.outfit(
-                                color: Colors.white,
-                                fontSize: 16,
-                                fontWeight: FontWeight.w900,
-                                letterSpacing: 1.5)),
-                        // TODO(i18n): Free translation ? no API key
-      Text('Free translation ? no API key',
+                              color: Colors.white,
+                              fontSize: 16,
+                              fontWeight: FontWeight.w900,
+                              letterSpacing: 1.5,
+                            ),
+                          ),
+                          Text(
+                            'Free translation ? no API key',
                             style: GoogleFonts.outfit(
-                                color: Colors.blueAccent.withValues(alpha: 0.6),
-                                fontSize: 10)),
-                      ]),
+                              color: Colors.blueAccent.withValues(alpha: 0.6),
+                              fontSize: 10,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
-              ]),
-            ),
+              ),
 
-            Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(16),
-                child: Column(
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       // Language selectors
-                      Row(children: [
-                        Expanded(
+                      Row(
+                        children: [
+                          Expanded(
                             child: _langDropdown(
-                                _fromLang,
-                                (v) => setState(() {
-                                      _fromLang = v!;
-                                      _translated = '';
-                                    }))),
-                        GestureDetector(
-                          onTap: _swap,
-                          child: Container(
-                            margin: const EdgeInsets.symmetric(horizontal: 10),
-                            width: 36,
-                            height: 36,
-                            decoration: BoxDecoration(
-                              color: Colors.blueAccent.withValues(alpha: 0.1),
-                              borderRadius: BorderRadius.circular(10),
-                              border: Border.all(
-                                  color:
-                                      Colors.blueAccent.withValues(alpha: 0.3)),
+                              _fromLang,
+                              (v) => setState(() {
+                                _fromLang = v!;
+                                _translated = '';
+                              }),
                             ),
-                            child: const Icon(Icons.swap_horiz_rounded,
-                                color: Colors.blueAccent, size: 20),
                           ),
-                        ),
+                          GestureDetector(
+                            onTap: _swap,
+                            child: Container(
+                              margin: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                              ),
+                              width: 36,
+                              height: 36,
+                              decoration: BoxDecoration(
+                                color: Colors.blueAccent.withValues(alpha: 0.1),
+                                borderRadius: BorderRadius.circular(10),
+                                border: Border.all(
+                                  color: Colors.blueAccent.withValues(
+                                    alpha: 0.3,
+                                  ),
+                                ),
+                              ),
+                              child: const Icon(
+                                Icons.swap_horiz_rounded,
+                                color: Colors.blueAccent,
+                                size: 20,
+                              ),
+                            ),
+                          ),
                           const SizedBox(width: 8),
                           Expanded(
                             child: _langDropdown(
-                                _toLang,
-                                (v) => setState(() {
-                                      _toLang = v!;
-                                      _translated = '';
-                                    }))),
-                      ]),
+                              _toLang,
+                              (v) => setState(() {
+                                _toLang = v!;
+                                _translated = '';
+                              }),
+                            ),
+                          ),
+                        ],
+                      ),
                       const SizedBox(height: 14),
 
                       // Input
@@ -274,43 +311,53 @@ class _LanguageTranslatorPageState extends State<LanguageTranslatorPage>
                           borderRadius: BorderRadius.circular(16),
                           color: Colors.white.withValues(alpha: 0.04),
                           border: Border.all(
-                              color: Colors.blueAccent.withValues(alpha: 0.25)),
+                            color: Colors.blueAccent.withValues(alpha: 0.25),
+                          ),
                         ),
                         child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.end,
-                            children: [
-                              TextField(
-                                controller: _textCtrl,
-                                style: GoogleFonts.outfit(
-                                    color: Colors.white,
-                                    fontSize: 15,
-                                    height: 1.5),
-                                cursorColor: Colors.blueAccent,
-                                maxLines: 5,
-                                minLines: 3,
-                                decoration: InputDecoration(
-                                  border: InputBorder.none,
-                                  hintText: 'Type something to translate...',
-                                  hintStyle: GoogleFonts.outfit(
-                                      color: Colors.white.withValues(alpha: 0.30), fontSize: 14),
-                                  contentPadding: const EdgeInsets.all(14),
-                                ),
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            TextField(
+                              controller: _textCtrl,
+                              style: GoogleFonts.outfit(
+                                color: Colors.white,
+                                fontSize: 15,
+                                height: 1.5,
                               ),
-                              if (_textCtrl.text.isNotEmpty)
-                                GestureDetector(
-                                  behavior: HitTestBehavior.translucent,
-                                  onTap: () {
-                                    _textCtrl.clear();
-                                    setState(() => _translated = '');
-                                  },
-                                  child: Padding(
-                                    padding: const EdgeInsets.only(
-                                        right: 8, bottom: 8),
-                                    child: Icon(Icons.close_rounded,
-                                        color: Colors.white.withValues(alpha: 0.24), size: 16),
+                              cursorColor: Colors.blueAccent,
+                              maxLines: 5,
+                              minLines: 3,
+                              decoration: InputDecoration(
+                                border: InputBorder.none,
+                                hintText: 'Type something to translate...',
+                                hintStyle: GoogleFonts.outfit(
+                                  color: Colors.white.withValues(alpha: 0.30),
+                                  fontSize: 14,
+                                ),
+                                contentPadding: const EdgeInsets.all(14),
+                              ),
+                            ),
+                            if (_textCtrl.text.isNotEmpty)
+                              GestureDetector(
+                                behavior: HitTestBehavior.translucent,
+                                onTap: () {
+                                  _textCtrl.clear();
+                                  setState(() => _translated = '');
+                                },
+                                child: Padding(
+                                  padding: const EdgeInsets.only(
+                                    right: 8,
+                                    bottom: 8,
+                                  ),
+                                  child: Icon(
+                                    Icons.close_rounded,
+                                    color: Colors.white.withValues(alpha: 0.24),
+                                    size: 16,
                                   ),
                                 ),
-                            ]),
+                              ),
+                          ],
+                        ),
                       ),
                       const SizedBox(height: 12),
 
@@ -322,11 +369,12 @@ class _LanguageTranslatorPageState extends State<LanguageTranslatorPage>
                           style: ElevatedButton.styleFrom(
                             backgroundColor: Colors.blueAccent,
                             foregroundColor: Colors.white,
-                            disabledBackgroundColor:
-                                Colors.blueAccent.withValues(alpha: 0.3),
+                            disabledBackgroundColor: Colors.blueAccent
+                                .withValues(alpha: 0.3),
                             elevation: 0,
                             shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(14)),
+                              borderRadius: BorderRadius.circular(14),
+                            ),
                             padding: const EdgeInsets.symmetric(vertical: 14),
                           ),
                           child: _loading
@@ -334,12 +382,17 @@ class _LanguageTranslatorPageState extends State<LanguageTranslatorPage>
                                   width: 20,
                                   height: 20,
                                   child: CircularProgressIndicator(
-                                      strokeWidth: 2, color: Colors.white))
-                              : // TODO(i18n): Translate ??
-      Text('Translate ??',
+                                    strokeWidth: 2,
+                                    color: Colors.white,
+                                  ),
+                                )
+                              : Text(
+                                  'Translate ??',
                                   style: GoogleFonts.outfit(
-                                      fontSize: 15,
-                                      fontWeight: FontWeight.w800)),
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
                         ),
                       ),
 
@@ -352,13 +405,17 @@ class _LanguageTranslatorPageState extends State<LanguageTranslatorPage>
                             borderRadius: BorderRadius.circular(12),
                             color: Colors.redAccent.withValues(alpha: 0.08),
                             border: Border.all(
-                                color: Colors.redAccent.withValues(alpha: 0.2)),
+                              color: Colors.redAccent.withValues(alpha: 0.2),
+                            ),
                           ),
-                          child: Text(_error!,
-                              style: GoogleFonts.outfit(
-                                  color: Colors.redAccent,
-                                  fontSize: 12,
-                                  height: 1.5)),
+                          child: Text(
+                            _error!,
+                            style: GoogleFonts.outfit(
+                              color: Colors.redAccent,
+                              fontSize: 12,
+                              height: 1.5,
+                            ),
+                          ),
                         ),
                       ],
 
@@ -374,93 +431,129 @@ class _LanguageTranslatorPageState extends State<LanguageTranslatorPage>
                               borderRadius: BorderRadius.circular(16),
                               color: Colors.blueAccent.withValues(alpha: 0.06),
                               border: Border.all(
-                                  color: Colors.blueAccent
-                                      .withValues(alpha: 0.25)),
+                                color: Colors.blueAccent.withValues(
+                                  alpha: 0.25,
+                                ),
+                              ),
                             ),
                             child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Row(children: [
-                                    Text(_languages[_toLang] ?? _toLang,
-                                        style: GoogleFonts.outfit(
-                                            color: Colors.blueAccent,
-                                            fontSize: 11,
-                                            fontWeight: FontWeight.w700)),
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    Text(
+                                      _languages[_toLang] ?? _toLang,
+                                      style: GoogleFonts.outfit(
+                                        color: Colors.blueAccent,
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
                                     const Spacer(),
                                     GestureDetector(
                                       onTap: () {
                                         Clipboard.setData(
-                                            ClipboardData(text: _translated));
-                                        ScaffoldMessenger.of(context)
-                                            .showSnackBar(SnackBar(
-                                          content: // TODO(i18n): Copied!
-      Text('Copied!',
-                                              style: GoogleFonts.outfit()),
-                                          backgroundColor: Colors.blueAccent,
-                                          behavior: SnackBarBehavior.floating,
-                                          shape: RoundedRectangleBorder(
+                                          ClipboardData(text: _translated),
+                                        );
+                                        ScaffoldMessenger.of(
+                                          context,
+                                        ).showSnackBar(
+                                          SnackBar(
+                                            content: Text(
+                                              'Copied!',
+                                              style: GoogleFonts.outfit(),
+                                            ),
+                                            backgroundColor: Colors.blueAccent,
+                                            behavior: SnackBarBehavior.floating,
+                                            shape: RoundedRectangleBorder(
                                               borderRadius:
-                                                  BorderRadius.circular(12)),
-                                          duration: const Duration(seconds: 2),
-                                        ));
+                                                  BorderRadius.circular(12),
+                                            ),
+                                            duration: const Duration(
+                                              seconds: 2,
+                                            ),
+                                          ),
+                                        );
                                       },
-                                      child: const Icon(Icons.copy_outlined,
-                                          color: Colors.blueAccent, size: 16),
+                                      child: const Icon(
+                                        Icons.copy_outlined,
+                                        color: Colors.blueAccent,
+                                        size: 16,
+                                      ),
                                     ),
-                                  ]),
-                                  const SizedBox(height: 10),
-                                  Text(_translated,
-                                      style: GoogleFonts.outfit(
-                                          color: Colors.white,
-                                          fontSize: 18,
-                                          height: 1.6)),
-                                ]),
+                                  ],
+                                ),
+                                const SizedBox(height: 10),
+                                Text(
+                                  _translated,
+                                  style: GoogleFonts.outfit(
+                                    color: Colors.white,
+                                    fontSize: 18,
+                                    height: 1.6,
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ],
 
                       // Quick phrases
                       const SizedBox(height: 20),
-                      // TODO(i18n): Quick phrases ??
-      Text('Quick phrases ??',
-                          style: GoogleFonts.outfit(
-                              color: Colors.white.withValues(alpha: 0.38),
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700)),
+                      Text(
+                        'Quick phrases ??',
+                        style: GoogleFonts.outfit(
+                          color: Colors.white.withValues(alpha: 0.38),
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
                       const SizedBox(height: 8),
                       Wrap(
                         spacing: 8,
                         runSpacing: 6,
                         children: _builtIn.keys
                             .take(6)
-                            .map((k) => GestureDetector(
-                                  onTap: () {
-                                    _textCtrl.text = k;
-                                    _translate();
-                                  },
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 12, vertical: 6),
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(20),
-                                      color: Colors.blueAccent
-                                          .withValues(alpha: 0.08),
-                                      border: Border.all(
-                                          color: Colors.blueAccent
-                                              .withValues(alpha: 0.25)),
-                                    ),
-                                    child: Text(k,
-                                        style: GoogleFonts.outfit(
-                                            color: Colors.blueAccent,
-                                            fontSize: 12)),
+                            .map(
+                              (k) => GestureDetector(
+                                onTap: () {
+                                  _textCtrl.text = k;
+                                  _translate();
+                                },
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                    vertical: 6,
                                   ),
-                                ))
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(20),
+                                    color: Colors.blueAccent.withValues(
+                                      alpha: 0.08,
+                                    ),
+                                    border: Border.all(
+                                      color: Colors.blueAccent.withValues(
+                                        alpha: 0.25,
+                                      ),
+                                    ),
+                                  ),
+                                  child: Text(
+                                    k,
+                                    style: GoogleFonts.outfit(
+                                      color: Colors.blueAccent,
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            )
                             .toList(),
                       ),
-                    ]),
+                    ],
+                  ),
+                ),
               ),
-            ),
-          ]),
+            ],
+          ),
         ),
       ),
     );
@@ -482,15 +575,14 @@ class _LanguageTranslatorPageState extends State<LanguageTranslatorPage>
         style: GoogleFonts.outfit(color: Colors.white, fontSize: 12),
         onChanged: onChanged,
         items: _languages.entries
-            .map((e) => DropdownMenuItem(
-                  value: e.key,
-                  child: Text(e.value, style: GoogleFonts.outfit(fontSize: 12)),
-                ))
+            .map(
+              (e) => DropdownMenuItem(
+                value: e.key,
+                child: Text(e.value, style: GoogleFonts.outfit(fontSize: 12)),
+              ),
+            )
             .toList(),
       ),
     );
   }
 }
-
-
-

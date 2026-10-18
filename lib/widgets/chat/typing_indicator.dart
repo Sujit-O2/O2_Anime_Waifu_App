@@ -59,7 +59,8 @@ class _TypingIndicatorState extends State<TypingIndicator>
   /// [didChangeDependencies] (never [initState], which cannot depend on
   /// inherited widgets).
   void _syncMotionPreference() {
-    final reduceMotion = MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+    final reduceMotion =
+        MediaQuery.maybeOf(context)?.disableAnimations ?? false;
     if (reduceMotion) {
       if (_controller.isAnimating) {
         _controller.stop();
@@ -85,7 +86,8 @@ class _TypingIndicatorState extends State<TypingIndicator>
   @override
   Widget build(BuildContext context) {
     final tokens = context.appTokens;
-    final reduceMotion = MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+    final reduceMotion =
+        MediaQuery.maybeOf(context)?.disableAnimations ?? false;
 
     // L21: announce the indicator once as a live region; the three animated
     // dots are decoration and must not be exposed as separate nodes.
@@ -160,7 +162,9 @@ class _TypingIndicatorState extends State<TypingIndicator>
                   filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
                   child: Container(
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 20, vertical: 15),
+                      horizontal: 20,
+                      vertical: 15,
+                    ),
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
                         begin: Alignment.topLeft,
@@ -190,12 +194,17 @@ class _TypingIndicatorState extends State<TypingIndicator>
                         children: List<Widget>.generate(_dotCount, (index) {
                           // `sin(π·t)` over the dot's own interval gives the
                           // rise-and-fall bounce; pre-wrapped above as a curve.
-                          final t = reduceMotion ? 0.5 : _dotBounces[index].value;
-                          final bounce =
-                              math.sin(t * math.pi).clamp(0.0, 1.0).toDouble();
+                          final t = reduceMotion
+                              ? 0.5
+                              : _dotBounces[index].value;
+                          final bounce = math
+                              .sin(t * math.pi)
+                              .clamp(0.0, 1.0)
+                              .toDouble();
                           return Padding(
                             padding: EdgeInsets.only(
-                                right: index == _dotCount - 1 ? 0 : 6),
+                              right: index == _dotCount - 1 ? 0 : 6,
+                            ),
                             child: Transform.translate(
                               offset: Offset(0, -5.0 * bounce),
                               child: Container(
@@ -207,8 +216,9 @@ class _TypingIndicatorState extends State<TypingIndicator>
                                     begin: Alignment.topLeft,
                                     end: Alignment.bottomRight,
                                     colors: [
-                                      tokens.glowColor
-                                          .withValues(alpha: 0.7 + 0.3 * bounce),
+                                      tokens.glowColor.withValues(
+                                        alpha: 0.7 + 0.3 * bounce,
+                                      ),
                                       tokens.tertiary.withValues(alpha: 0.6),
                                     ],
                                   ),
@@ -218,8 +228,9 @@ class _TypingIndicatorState extends State<TypingIndicator>
                                   ),
                                   boxShadow: [
                                     BoxShadow(
-                                      color: tokens.glowColor
-                                          .withValues(alpha: 0.4 * bounce),
+                                      color: tokens.glowColor.withValues(
+                                        alpha: 0.4 * bounce,
+                                      ),
                                       blurRadius: 8,
                                       spreadRadius: 1,
                                     ),

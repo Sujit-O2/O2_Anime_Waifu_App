@@ -53,13 +53,18 @@ class _MemoryCapsulePageState extends State<MemoryCapsulePage>
         setState(() {
           _capsules = list.map((e) => _Capsule.fromJson(e)).toList();
         });
-      } catch (e, st) { AppLogger.warn('MemoryCapsule', 'Caught: $e', e, st); }
+      } catch (e, st) {
+        AppLogger.warn('MemoryCapsule', 'Caught: $e', e, st);
+      }
     }
   }
 
   Future<void> _saveCapsules() async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('memory_capsules_v1', jsonEncode(_capsules.map((c) => c.toJson()).toList()));
+    await prefs.setString(
+      'memory_capsules_v1',
+      jsonEncode(_capsules.map((c) => c.toJson()).toList()),
+    );
   }
 
   void _showCreateDialog() {
@@ -72,7 +77,9 @@ class _MemoryCapsulePageState extends State<MemoryCapsulePage>
       isScrollControlled: true,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setSheetState) => Padding(
-          padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.of(ctx).viewInsets.bottom,
+          ),
           child: Container(
             margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
             decoration: BoxDecoration(
@@ -81,11 +88,16 @@ class _MemoryCapsulePageState extends State<MemoryCapsulePage>
                 end: Alignment.bottomRight,
                 colors: [
                   LauncherColors.surface.withValues(alpha: 0.98),
-                  Theme.of(context).scaffoldBackgroundColor.withValues(alpha: 1.0),
+                  Theme.of(
+                    context,
+                  ).scaffoldBackgroundColor.withValues(alpha: 1.0),
                 ],
               ),
               borderRadius: BorderRadius.circular(24),
-              border: Border.all(color: const Color(0xFF7C4DFF).withValues(alpha: 0.15), width: 0.5),
+              border: Border.all(
+                color: const Color(0xFF7C4DFF).withValues(alpha: 0.15),
+                width: 0.5,
+              ),
             ),
             child: SafeArea(
               child: Padding(
@@ -96,7 +108,8 @@ class _MemoryCapsulePageState extends State<MemoryCapsulePage>
                   children: [
                     Center(
                       child: Container(
-                        width: 36, height: 4,
+                        width: 36,
+                        height: 4,
                         decoration: BoxDecoration(
                           color: Colors.white.withValues(alpha: 0.2),
                           borderRadius: BorderRadius.circular(2),
@@ -131,23 +144,38 @@ class _MemoryCapsulePageState extends State<MemoryCapsulePage>
                     TextField(
                       controller: msgCtrl,
                       maxLines: 4,
-                      style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.9), fontSize: 14),
+                      style: GoogleFonts.outfit(
+                        color: Colors.white.withValues(alpha: 0.9),
+                        fontSize: 14,
+                      ),
                       decoration: InputDecoration(
                         hintText: 'Dear future me...',
-                        hintStyle: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.25), fontSize: 14),
+                        hintStyle: GoogleFonts.outfit(
+                          color: Colors.white.withValues(alpha: 0.25),
+                          fontSize: 14,
+                        ),
                         filled: true,
                         fillColor: Colors.white.withValues(alpha: 0.04),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(14),
-                          borderSide: BorderSide(color: const Color(0xFF7C4DFF).withValues(alpha: 0.15)),
+                          borderSide: BorderSide(
+                            color: const Color(
+                              0xFF7C4DFF,
+                            ).withValues(alpha: 0.15),
+                          ),
                         ),
                         enabledBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(14),
-                          borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.06)),
+                          borderSide: BorderSide(
+                            color: Colors.white.withValues(alpha: 0.06),
+                          ),
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(14),
-                          borderSide: const BorderSide(color: Color(0xFF7C4DFF), width: 1.2),
+                          borderSide: const BorderSide(
+                            color: Color(0xFF7C4DFF),
+                            width: 1.2,
+                          ),
                         ),
                       ),
                     ),
@@ -157,9 +185,15 @@ class _MemoryCapsulePageState extends State<MemoryCapsulePage>
                       onTap: () async {
                         final picked = await showDatePicker(
                           context: context,
-                          initialDate: DateTime.now().add(const Duration(days: 7)),
-                          firstDate: DateTime.now().add(const Duration(days: 1)),
-                          lastDate: DateTime.now().add(const Duration(days: 3650)),
+                          initialDate: DateTime.now().add(
+                            const Duration(days: 7),
+                          ),
+                          firstDate: DateTime.now().add(
+                            const Duration(days: 1),
+                          ),
+                          lastDate: DateTime.now().add(
+                            const Duration(days: 3650),
+                          ),
                           builder: (context, child) => Theme(
                             data: Theme.of(context).copyWith(
                               colorScheme: const ColorScheme.dark(
@@ -170,10 +204,14 @@ class _MemoryCapsulePageState extends State<MemoryCapsulePage>
                             child: child!,
                           ),
                         );
-                        if (picked != null) setSheetState(() => selectedDate = picked);
+                        if (picked != null)
+                          setSheetState(() => selectedDate = picked);
                       },
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 12,
+                        ),
                         decoration: BoxDecoration(
                           color: selectedDate != null
                               ? const Color(0xFF7C4DFF).withValues(alpha: 0.1)
@@ -187,8 +225,13 @@ class _MemoryCapsulePageState extends State<MemoryCapsulePage>
                         ),
                         child: Row(
                           children: [
-                            Icon(Icons.calendar_today_rounded,
-                                color: const Color(0xFF7C4DFF).withValues(alpha: 0.7), size: 16),
+                            Icon(
+                              Icons.calendar_today_rounded,
+                              color: const Color(
+                                0xFF7C4DFF,
+                              ).withValues(alpha: 0.7),
+                              size: 16,
+                            ),
                             const SizedBox(width: 10),
                             Text(
                               selectedDate != null
@@ -210,13 +253,16 @@ class _MemoryCapsulePageState extends State<MemoryCapsulePage>
                     // Create button
                     GestureDetector(
                       onTap: () {
-                        if (msgCtrl.text.trim().isEmpty || selectedDate == null) return;
+                        if (msgCtrl.text.trim().isEmpty || selectedDate == null)
+                          return;
                         setState(() {
-                          _capsules.add(_Capsule(
-                            message: msgCtrl.text.trim(),
-                            unlockDate: selectedDate!,
-                            createdAt: DateTime.now(),
-                          ));
+                          _capsules.add(
+                            _Capsule(
+                              message: msgCtrl.text.trim(),
+                              unlockDate: selectedDate!,
+                              createdAt: DateTime.now(),
+                            ),
+                          );
                         });
                         _saveCapsules();
                         HapticGate.run(HapticFeedback.mediumImpact);
@@ -231,7 +277,9 @@ class _MemoryCapsulePageState extends State<MemoryCapsulePage>
                           borderRadius: BorderRadius.circular(14),
                           boxShadow: [
                             BoxShadow(
-                              color: const Color(0xFF7C4DFF).withValues(alpha: 0.25),
+                              color: const Color(
+                                0xFF7C4DFF,
+                              ).withValues(alpha: 0.25),
                               blurRadius: 12,
                               spreadRadius: -4,
                             ),
@@ -276,12 +324,17 @@ class _MemoryCapsulePageState extends State<MemoryCapsulePage>
             ],
           ),
           borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: const Color(0xFF7C4DFF).withValues(alpha: 0.2), width: 0.5),
+          border: Border.all(
+            color: const Color(0xFF7C4DFF).withValues(alpha: 0.2),
+            width: 0.5,
+          ),
         ),
         child: SafeArea(
           child: Padding(
             padding: const EdgeInsets.all(24),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              mainAxisAlignment: MainAxisAlignment.center,
               mainAxisSize: MainAxisSize.min,
               children: [
                 const Text('💎', style: TextStyle(fontSize: 48)),
@@ -302,7 +355,9 @@ class _MemoryCapsulePageState extends State<MemoryCapsulePage>
                   decoration: BoxDecoration(
                     color: Colors.white.withValues(alpha: 0.04),
                     borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.06),
+                    ),
                   ),
                   child: Text(
                     capsule.message,
@@ -327,7 +382,10 @@ class _MemoryCapsulePageState extends State<MemoryCapsulePage>
                 GestureDetector(
                   onTap: () => Navigator.pop(ctx),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 32),
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 12,
+                      horizontal: 32,
+                    ),
                     decoration: BoxDecoration(
                       gradient: const LinearGradient(
                         colors: [Color(0xFF7C4DFF), Color(0xFFE040FB)],
@@ -353,7 +411,20 @@ class _MemoryCapsulePageState extends State<MemoryCapsulePage>
   }
 
   String _formatDate(DateTime d) {
-    const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    const months = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
+    ];
     return '${months[d.month - 1]} ${d.day}, ${d.year}';
   }
 
@@ -361,7 +432,9 @@ class _MemoryCapsulePageState extends State<MemoryCapsulePage>
   Widget build(BuildContext context) {
     final now = DateTime.now();
     final sealed = _capsules.where((c) => c.unlockDate.isAfter(now)).toList();
-    final unlocked = _capsules.where((c) => !c.unlockDate.isAfter(now)).toList();
+    final unlocked = _capsules
+        .where((c) => !c.unlockDate.isAfter(now))
+        .toList();
 
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -378,10 +451,8 @@ class _MemoryCapsulePageState extends State<MemoryCapsulePage>
           child: SafeArea(
             child: AnimatedBuilder(
               animation: _entranceCtrl,
-              builder: (_, child) => Opacity(
-                opacity: _entranceCtrl.value,
-                child: child,
-              ),
+              builder: (_, child) =>
+                  Opacity(opacity: _entranceCtrl.value, child: child),
               child: CustomScrollView(
                 slivers: [
                   SliverAppBar(
@@ -460,7 +531,8 @@ class _MemoryCapsulePageState extends State<MemoryCapsulePage>
                         padding: const EdgeInsets.symmetric(horizontal: 16),
                         sliver: SliverList.separated(
                           itemCount: sealed.length,
-                          separatorBuilder: (_, _) => const SizedBox(height: 10),
+                          separatorBuilder: (_, _) =>
+                              const SizedBox(height: 10),
                           itemBuilder: (_, i) => _SealedCapsuleCard(
                             capsule: sealed[i],
                             format: _formatDate,
@@ -475,7 +547,9 @@ class _MemoryCapsulePageState extends State<MemoryCapsulePage>
                           child: Text(
                             'UNLOCKED (${unlocked.length})',
                             style: GoogleFonts.outfit(
-                              color: LauncherColors.green.withValues(alpha: 0.5),
+                              color: LauncherColors.green.withValues(
+                                alpha: 0.5,
+                              ),
                               fontSize: 9,
                               fontWeight: FontWeight.w700,
                               letterSpacing: 2,
@@ -487,7 +561,8 @@ class _MemoryCapsulePageState extends State<MemoryCapsulePage>
                         padding: const EdgeInsets.symmetric(horizontal: 16),
                         sliver: SliverList.separated(
                           itemCount: unlocked.length,
-                          separatorBuilder: (_, _) => const SizedBox(height: 10),
+                          separatorBuilder: (_, _) =>
+                              const SizedBox(height: 10),
                           itemBuilder: (_, i) => GestureDetector(
                             onTap: () => _revealCapsule(unlocked[i]),
                             child: _UnlockedCapsuleCard(
@@ -515,7 +590,11 @@ class _Capsule {
   final DateTime unlockDate;
   final DateTime createdAt;
 
-  _Capsule({required this.message, required this.unlockDate, required this.createdAt});
+  _Capsule({
+    required this.message,
+    required this.unlockDate,
+    required this.createdAt,
+  });
 
   Map<String, dynamic> toJson() => {
     'message': message,
@@ -602,7 +681,9 @@ class _SealedCapsuleCardState extends State<_SealedCapsuleCard>
                     color: const Color(0xFF7C4DFF).withValues(alpha: 0.15),
                   ),
                 ),
-                child: const Center(child: Text('💎', style: TextStyle(fontSize: 20))),
+                child: const Center(
+                  child: Text('💎', style: TextStyle(fontSize: 20)),
+                ),
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -629,8 +710,11 @@ class _SealedCapsuleCardState extends State<_SealedCapsuleCard>
                   ],
                 ),
               ),
-              Icon(Icons.lock_outline_rounded,
-                  color: const Color(0xFF7C4DFF).withValues(alpha: 0.4), size: 20),
+              Icon(
+                Icons.lock_outline_rounded,
+                color: const Color(0xFF7C4DFF).withValues(alpha: 0.4),
+                size: 20,
+              ),
             ],
           ),
         );
@@ -677,7 +761,9 @@ class _UnlockedCapsuleCard extends StatelessWidget {
                 ],
               ),
             ),
-            child: const Center(child: Text('💎', style: TextStyle(fontSize: 20))),
+            child: const Center(
+              child: Text('💎', style: TextStyle(fontSize: 20)),
+            ),
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -703,8 +789,11 @@ class _UnlockedCapsuleCard extends StatelessWidget {
               ],
             ),
           ),
-          Icon(Icons.lock_open_rounded,
-              color: LauncherColors.green.withValues(alpha: 0.5), size: 20),
+          Icon(
+            Icons.lock_open_rounded,
+            color: LauncherColors.green.withValues(alpha: 0.5),
+            size: 20,
+          ),
         ],
       ),
     );

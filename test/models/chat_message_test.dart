@@ -69,7 +69,7 @@ void main() {
       });
 
       test('handles missing fields with defaults', () {
-        final msg = ChatMessage.fromJson({});
+        final msg = ChatMessage.fromJson(const {});
         expect(msg.role, 'user');
         expect(msg.content, '');
         expect(msg.isPinned, false);
@@ -95,7 +95,7 @@ void main() {
       });
 
       test('handles null timestamp as now', () {
-        final msg = ChatMessage.fromJson({'timestamp': null});
+        final msg = ChatMessage.fromJson(const {'timestamp': null});
         expect(msg.timestamp, isA<DateTime>());
       });
     });

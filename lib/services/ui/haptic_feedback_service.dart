@@ -38,12 +38,7 @@ class HapticFeedbackService {
   Future<void> success() => trigger('success');
 }
 
-enum HapticImpact {
-  light,
-  medium,
-  heavy,
-  selection,
-}
+enum HapticImpact { light, medium, heavy, selection }
 
 extension HapticExtensions on HapticImpact {
   void impact() {

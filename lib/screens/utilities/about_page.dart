@@ -19,6 +19,7 @@ import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:anime_waifu/services/user_profile/user_profile_service.dart';
 import 'package:anime_waifu/utils/load_wakeword_code.dart';
 import 'package:flutter/material.dart';
+import 'package:anime_waifu/utils/full_bleed_image_resolution.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
@@ -53,14 +54,12 @@ class _AboutPageState extends State<AboutPage> with WidgetsBindingObserver {
   DateTime? _aboutLastTap;
   bool _isForeground = true;
 
-  String get _chatImageAsset =>
-      context.read<SettingsProvider>().chatImageAsset;
+  String get _chatImageAsset => context.read<SettingsProvider>().chatImageAsset;
   String? get _effectiveChatCustomPath =>
       context.read<SettingsProvider>().effectiveChatCustomPath;
   bool get _assistantModeEnabled =>
       context.read<VoiceProvider>().assistantModeEnabled;
-  bool get _idleTimerEnabled =>
-      context.read<ChatProvider>().idleTimerEnabled;
+  bool get _idleTimerEnabled => context.read<ChatProvider>().idleTimerEnabled;
   bool get _isInForeground => _isForeground;
   WakeWordService get _wakeWordService => WakeWordService();
 
@@ -81,23 +80,17 @@ class _AboutPageState extends State<AboutPage> with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
-    // TODO(Architecture): Migrate WidgetsBinding.instance to DI
-WidgetsBinding.instance.addObserver(this);
+    WidgetsBinding.instance.addObserver(this);
     _isForeground =
-        // TODO(Architecture): Migrate WidgetsBinding.instance to DI
-WidgetsBinding.instance.lifecycleState != AppLifecycleState.paused &&
-            // TODO(Architecture): Migrate WidgetsBinding.instance to DI
-WidgetsBinding.instance.lifecycleState != AppLifecycleState.inactive &&
-            // TODO(Architecture): Migrate WidgetsBinding.instance to DI
-WidgetsBinding.instance.lifecycleState != AppLifecycleState.hidden &&
-            // TODO(Architecture): Migrate WidgetsBinding.instance to DI
-WidgetsBinding.instance.lifecycleState != AppLifecycleState.detached;
+        WidgetsBinding.instance.lifecycleState != AppLifecycleState.paused &&
+        WidgetsBinding.instance.lifecycleState != AppLifecycleState.inactive &&
+        WidgetsBinding.instance.lifecycleState != AppLifecycleState.hidden &&
+        WidgetsBinding.instance.lifecycleState != AppLifecycleState.detached;
   }
 
   @override
   void dispose() {
-    // TODO(Architecture): Migrate WidgetsBinding.instance to DI
-WidgetsBinding.instance.removeObserver(this);
+    WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
 
@@ -111,23 +104,53 @@ WidgetsBinding.instance.removeObserver(this);
   Widget build(BuildContext context) {
     return _buildAboutPage();
   }
+
   Widget _buildAboutPage() {
+    final backgroundAsset = WaifuProfiles.current.id == 'zero_two'
+        ? WaifuProfiles.current.sleepGif
+        : WaifuProfiles.current.sidebarBg;
     return Stack(
       children: [
         Positioned.fill(
-          child: Image.asset(
-            WaifuProfiles.current.id == 'zero_two' ? WaifuProfiles.current.sleepGif : WaifuProfiles.current.sidebarBg, cacheWidth: 300,
-            fit: BoxFit.cover,
-            alignment: Alignment.center,
-            filterQuality: FilterQuality.low,
-            errorBuilder: (_, _, _) => const SizedBox.shrink(),
-          ),
-        ),
-        Positioned.fill(
-          child: ClipRect(
-            child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 2, sigmaY: 2),
-              child: Container(color: Colors.black.withValues(alpha: 0.12)),
+          child: ColoredBox(
+            color: const Color(0xFF090710),
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                // Fill any letterboxed space with a softened, enlarged copy.
+                // This keeps portrait and landscape character art from leaving
+                // hard bars or uncovered edges on different screen ratios.
+                RepaintBoundary(
+                  child: ClipRect(
+                    child: ImageFiltered(
+                      imageFilter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+                      child: Transform.scale(
+                        scale: 1.12,
+                        child: Opacity(
+                          opacity: 0.72,
+                          child: Image.asset(
+                            backgroundAsset,
+                            cacheWidth: 720,
+                            fit: BoxFit.cover,
+                            alignment: Alignment.center,
+                            errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                // Show the whole source image in front of the blurred fill.
+                // BoxFit.contain adapts to both tall and wide source artwork.
+                Image.asset(
+                  backgroundAsset,
+                  cacheWidth: fullBleedImageCacheWidth(context),
+                  fit: BoxFit.contain,
+                  alignment: Alignment.center,
+                  filterQuality: FilterQuality.medium,
+                  errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                ),
+              ],
             ),
           ),
         ),
@@ -138,9 +161,9 @@ WidgetsBinding.instance.removeObserver(this);
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: [
-                  Colors.black.withValues(alpha: 0.20),
-                  Colors.black.withValues(alpha: 0.35),
-                  Colors.black.withValues(alpha: 0.50),
+                  Colors.black.withValues(alpha: 0.38),
+                  Colors.black.withValues(alpha: 0.48),
+                  Colors.black.withValues(alpha: 0.66),
                 ],
               ),
             ),
@@ -631,8 +654,7 @@ WidgetsBinding.instance.removeObserver(this);
     final ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
     if (ok || !mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: // TODO(i18n):
- Text('Could not open GitHub link.')),
+      const SnackBar(content: Text('Could not open GitHub link.')),
     );
   }
 
@@ -804,8 +826,7 @@ WidgetsBinding.instance.removeObserver(this);
     final profile = WaifuProfiles.current;
     final userProfile = UserProfileService.instance;
     final affection = AffectionService.instance;
-    final mood = // TODO(Architecture): Migrate PersonalityEngine.instance to DI
-PersonalityEngine.instance.mood;
+    final mood = PersonalityEngine.instance.mood;
 
     return Container(
       width: double.infinity,
@@ -850,7 +871,11 @@ PersonalityEngine.instance.mood;
                     border: Border.all(color: profile.accentColor, width: 2),
                   ),
                   child: ClipOval(
-                    child: Image.asset(profile.avatar, cacheWidth: 300, fit: BoxFit.cover),
+                    child: Image.asset(
+                      profile.avatar,
+                      cacheWidth: 300,
+                      fit: BoxFit.cover,
+                    ),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -872,7 +897,11 @@ PersonalityEngine.instance.mood;
                             ),
                           ),
                           const SizedBox(width: 6),
-                          const Icon(Icons.favorite, color: Colors.pinkAccent, size: 13),
+                          const Icon(
+                            Icons.favorite,
+                            color: Colors.pinkAccent,
+                            size: 13,
+                          ),
                           const SizedBox(width: 6),
                           Flexible(
                             child: Text(
@@ -900,7 +929,10 @@ PersonalityEngine.instance.mood;
                           ),
                           const SizedBox(width: 8),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 2,
+                            ),
                             decoration: BoxDecoration(
                               color: Colors.purpleAccent.withValues(alpha: 0.2),
                               borderRadius: BorderRadius.circular(8),
@@ -939,12 +971,18 @@ PersonalityEngine.instance.mood;
                     decoration: BoxDecoration(
                       color: Colors.white.withValues(alpha: 0.08),
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: Colors.white.withValues(alpha: 0.15)),
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.15),
+                      ),
                     ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const Icon(Icons.badge_rounded, color: Colors.cyanAccent, size: 16),
+                        const Icon(
+                          Icons.badge_rounded,
+                          color: Colors.cyanAccent,
+                          size: 16,
+                        ),
                         const SizedBox(width: 6),
                         Text(
                           'Edit Profile',
@@ -967,7 +1005,8 @@ PersonalityEngine.instance.mood;
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (_) => const CompanionSelectionPage(isStandalone: true),
+                        builder: (_) =>
+                            const CompanionSelectionPage(isStandalone: true),
                       ),
                     );
                   },
@@ -977,12 +1016,18 @@ PersonalityEngine.instance.mood;
                     decoration: BoxDecoration(
                       color: profile.accentColor.withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: profile.accentColor.withValues(alpha: 0.4)),
+                      border: Border.all(
+                        color: profile.accentColor.withValues(alpha: 0.4),
+                      ),
                     ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(Icons.swap_horiz_rounded, color: profile.accentColor, size: 16),
+                        Icon(
+                          Icons.swap_horiz_rounded,
+                          color: profile.accentColor,
+                          size: 16,
+                        ),
                         const SizedBox(width: 6),
                         Text(
                           'Switch Waifu',
@@ -1528,7 +1573,6 @@ PersonalityEngine.instance.mood;
   }
 }
 
-
 class _Firefly {
   double x;
   double y;
@@ -1845,7 +1889,7 @@ class _FeatureGuideDialog extends StatelessWidget {
                     title: 'Persona Switcher',
                     description: 'Change the AI\'s personality and TTS voice.',
                     howTo:
-                        'Open Settings -> AI PERSONA -> Select Personality. Choose between Zero Two, Rem, Miku, or Custom.',
+                        'Open Settings -> AI PERSONA -> Select Personality. Choose Zero Two, Rem, Celty, Mikasa, or Custom.',
                   ),
                   const SizedBox(height: 20),
                   _buildFeatureItem(

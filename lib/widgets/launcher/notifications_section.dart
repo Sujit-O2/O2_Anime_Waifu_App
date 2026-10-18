@@ -59,13 +59,16 @@ class NotificationsSection extends StatelessWidget {
                 SnackBar(
                   content: Text(
                     'Notification dismissed',
-                    style:
-                        GoogleFonts.outfit(color: Colors.white, fontSize: 12),
+                    style: GoogleFonts.outfit(
+                      color: Colors.white,
+                      fontSize: 12,
+                    ),
                   ),
                   backgroundColor: LauncherColors.surface,
                   behavior: SnackBarBehavior.floating,
                   shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12)),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
                   action: SnackBarAction(
                     label: 'Undo',
                     textColor: LauncherColors.accent,

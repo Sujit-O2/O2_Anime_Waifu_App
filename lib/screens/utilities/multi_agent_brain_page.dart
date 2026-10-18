@@ -20,10 +20,30 @@ class _MultiAgentBrainPageState extends State<MultiAgentBrainPage> {
   final Random _rng = Random();
 
   static const _agents = [
-    {'name': 'Planner AI', 'role': 'Breaks down the problem into steps', 'icon': Icons.account_tree, 'color': 0xFF79C0FF},
-    {'name': 'Memory AI', 'role': 'Retrieves relevant past context', 'icon': Icons.memory, 'color': 0xFFB388FF},
-    {'name': 'Critic AI', 'role': 'Evaluates quality and accuracy', 'icon': Icons.rate_review, 'color': 0xFFFFAB40},
-    {'name': 'Emotional AI', 'role': 'Adds empathy and tone calibration', 'icon': Icons.favorite, 'color': 0xFFFF4FA8},
+    {
+      'name': 'Planner AI',
+      'role': 'Breaks down the problem into steps',
+      'icon': Icons.account_tree,
+      'color': 0xFF79C0FF,
+    },
+    {
+      'name': 'Memory AI',
+      'role': 'Retrieves relevant past context',
+      'icon': Icons.memory,
+      'color': 0xFFB388FF,
+    },
+    {
+      'name': 'Critic AI',
+      'role': 'Evaluates quality and accuracy',
+      'icon': Icons.rate_review,
+      'color': 0xFFFFAB40,
+    },
+    {
+      'name': 'Emotional AI',
+      'role': 'Adds empathy and tone calibration',
+      'icon': Icons.favorite,
+      'color': 0xFFFF4FA8,
+    },
   ];
 
   static const _plannerResponses = [
@@ -64,14 +84,24 @@ class _MultiAgentBrainPageState extends State<MultiAgentBrainPage> {
 
   Future<void> _process() async {
     if (_queryCtrl.text.trim().isEmpty) return;
-    setState(() { _processing = true; _agentOutputs = []; _finalAnswer = ''; });
+    setState(() {
+      _processing = true;
+      _agentOutputs = [];
+      _finalAnswer = '';
+    });
 
     // Simulate agents processing sequentially
     for (int i = 0; i < _agents.length; i++) {
       await Future.delayed(const Duration(milliseconds: 600));
       if (!mounted) return;
       final agent = _agents[i];
-      final responses = i == 0 ? _plannerResponses : i == 1 ? _memoryResponses : i == 2 ? _criticResponses : _emotionalResponses;
+      final responses = i == 0
+          ? _plannerResponses
+          : i == 1
+          ? _memoryResponses
+          : i == 2
+          ? _criticResponses
+          : _emotionalResponses;
       setState(() {
         _agentOutputs.add({
           'agent': agent['name'],
@@ -97,28 +127,45 @@ class _MultiAgentBrainPageState extends State<MultiAgentBrainPage> {
       backgroundColor: _bg,
       appBar: AppBar(
         backgroundColor: _bg,
-        title: Text('🧠 Multi-Agent Brain', style: GoogleFonts.orbitron(color: _accent, fontWeight: FontWeight.bold)),
+        title: Text(
+          '🧠 Multi-Agent Brain',
+          style: GoogleFonts.orbitron(
+            color: _accent,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
         iconTheme: const IconThemeData(color: _accent),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
-        child: Column(children: [
-          _agentGrid(),
-          const SizedBox(height: 16),
-          _queryCard(),
-          const SizedBox(height: 16),
-          _processButton(),
-          if (_agentOutputs.isNotEmpty) ...[const SizedBox(height: 16), _outputsCard()],
-          if (_finalAnswer.isNotEmpty) ...[const SizedBox(height: 16), _finalCard()],
-        ]),
+        child: Column(
+          children: [
+            _agentGrid(),
+            const SizedBox(height: 16),
+            _queryCard(),
+            const SizedBox(height: 16),
+            _processButton(),
+            if (_agentOutputs.isNotEmpty) ...[
+              const SizedBox(height: 16),
+              _outputsCard(),
+            ],
+            if (_finalAnswer.isNotEmpty) ...[
+              const SizedBox(height: 16),
+              _finalCard(),
+            ],
+          ],
+        ),
       ),
     );
   }
 
   Widget _agentGrid() => GridView.count(
-    crossAxisCount: 2, shrinkWrap: true,
+    crossAxisCount: 2,
+    shrinkWrap: true,
     physics: const NeverScrollableScrollPhysics(),
-    crossAxisSpacing: 10, mainAxisSpacing: 10, childAspectRatio: 2.8,
+    crossAxisSpacing: 10,
+    mainAxisSpacing: 10,
+    childAspectRatio: 2.8,
     children: _agents.map((a) {
       final active = _agentOutputs.any((o) => o['agent'] == a['name']);
       final color = Color(a['color'] as int);
@@ -130,41 +177,81 @@ class _MultiAgentBrainPageState extends State<MultiAgentBrainPage> {
           borderRadius: BorderRadius.circular(10),
           border: Border.all(color: active ? color : Colors.white12),
         ),
-        child: Row(children: [
-          Icon(a['icon'] as IconData, color: active ? color : Colors.white.withValues(alpha: 0.24), size: 20),
-          const SizedBox(width: 8),
-          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
-            Text(a['name'] as String, style: TextStyle(color: active ? Colors.white : Colors.white.withValues(alpha: 0.38), fontSize: 11, fontWeight: FontWeight.bold)),
-            if (active) Text('✓ Done', style: TextStyle(color: color, fontSize: 9)),
-          ])),
-        ]),
+        child: Row(
+          children: [
+            Icon(
+              a['icon'] as IconData,
+              color: active ? color : Colors.white.withValues(alpha: 0.24),
+              size: 20,
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    a['name'] as String,
+                    style: TextStyle(
+                      color: active
+                          ? Colors.white
+                          : Colors.white.withValues(alpha: 0.38),
+                      fontSize: 11,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  if (active)
+                    Text('✓ Done', style: TextStyle(color: color, fontSize: 9)),
+                ],
+              ),
+            ),
+          ],
+        ),
       );
     }).toList(),
   );
 
   Widget _queryCard() => _card(
-    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      _label('ASK THE BRAIN'),
-      const SizedBox(height: 10),
-      Row(children: [
-        Expanded(
-          child: TextField(
-            controller: _queryCtrl,
-            style: const TextStyle(color: Colors.white, fontSize: 14),
-            decoration: InputDecoration(
-              hintText: 'Ask anything complex...',
-              hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.24)),
-              filled: true, fillColor: Colors.white10,
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none),
-              contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _label('ASK THE BRAIN'),
+        const SizedBox(height: 10),
+        Row(
+          children: [
+            Expanded(
+              child: TextField(
+                controller: _queryCtrl,
+                style: const TextStyle(color: Colors.white, fontSize: 14),
+                decoration: InputDecoration(
+                  hintText: 'Ask anything complex...',
+                  hintStyle: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.24),
+                  ),
+                  filled: true,
+                  fillColor: Colors.white10,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10),
+                    borderSide: BorderSide.none,
+                  ),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 10,
+                  ),
+                ),
+                onSubmitted: (_) => _process(),
+              ),
             ),
-            onSubmitted: (_) => _process(),
-          ),
+            const SizedBox(width: 8),
+            IconButton(
+              onPressed: _process,
+              icon: const Icon(Icons.send),
+              color: _accent,
+            ),
+          ],
         ),
-        const SizedBox(width: 8),
-        IconButton(onPressed: _process, icon: const Icon(Icons.send), color: _accent),
-      ]),
-    ]),
+      ],
+    ),
   );
 
   Widget _processButton() => SizedBox(
@@ -172,11 +259,22 @@ class _MultiAgentBrainPageState extends State<MultiAgentBrainPage> {
     child: ElevatedButton.icon(
       onPressed: _processing ? null : _process,
       icon: _processing
-          ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+          ? const SizedBox(
+              width: 18,
+              height: 18,
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                color: Colors.white,
+              ),
+            )
           : const Icon(Icons.psychology),
-      label: Text(_processing ? 'Agents thinking...' : '🧠 Activate All Agents', style: GoogleFonts.orbitron(fontWeight: FontWeight.bold)),
+      label: Text(
+        _processing ? 'Agents thinking...' : '🧠 Activate All Agents',
+        style: GoogleFonts.orbitron(fontWeight: FontWeight.bold),
+      ),
       style: ElevatedButton.styleFrom(
-        backgroundColor: _accent, foregroundColor: Colors.black,
+        backgroundColor: _accent,
+        foregroundColor: Colors.black,
         padding: const EdgeInsets.symmetric(vertical: 14),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
@@ -184,59 +282,113 @@ class _MultiAgentBrainPageState extends State<MultiAgentBrainPage> {
   );
 
   Widget _outputsCard() => _card(
-    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      _label('AGENT OUTPUTS'),
-      const SizedBox(height: 12),
-      ..._agentOutputs.map((o) {
-        final color = Color(o['color'] as int);
-        return Padding(
-          padding: const EdgeInsets.only(bottom: 12),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(children: [
-              Icon(o['icon'] as IconData, color: color, size: 16),
-              const SizedBox(width: 6),
-              Text(o['agent'] as String, style: TextStyle(color: color, fontSize: 12, fontWeight: FontWeight.bold)),
-              const Spacer(),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                decoration: BoxDecoration(color: color.withAlpha(30), borderRadius: BorderRadius.circular(8)),
-                child: Text('${o['confidence']}%', style: TextStyle(color: color, fontSize: 10)),
-              ),
-            ]),
-            const SizedBox(height: 4),
-            Text(o['output'] as String, style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 12, height: 1.4)),
-            const Divider(color: Colors.white12, height: 16),
-          ]),
-        );
-      }),
-    ]),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _label('AGENT OUTPUTS'),
+        const SizedBox(height: 12),
+        ..._agentOutputs.map((o) {
+          final color = Color(o['color'] as int);
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Icon(o['icon'] as IconData, color: color, size: 16),
+                    const SizedBox(width: 6),
+                    Text(
+                      o['agent'] as String,
+                      style: TextStyle(
+                        color: color,
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const Spacer(),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 2,
+                      ),
+                      decoration: BoxDecoration(
+                        color: color.withAlpha(30),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Text(
+                        '${o['confidence']}%',
+                        style: TextStyle(color: color, fontSize: 10),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  o['output'] as String,
+                  style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.7),
+                    fontSize: 12,
+                    height: 1.4,
+                  ),
+                ),
+                const Divider(color: Colors.white12, height: 16),
+              ],
+            ),
+          );
+        }),
+      ],
+    ),
   );
 
   Widget _finalCard() => Container(
-    width: double.infinity, padding: const EdgeInsets.all(16),
+    width: double.infinity,
+    padding: const EdgeInsets.all(16),
     decoration: BoxDecoration(
-      color: _accent.withAlpha(15), borderRadius: BorderRadius.circular(14),
+      color: _accent.withAlpha(15),
+      borderRadius: BorderRadius.circular(14),
       border: Border.all(color: _accent.withAlpha(100)),
     ),
-    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Row(children: [
-        const Icon(Icons.auto_awesome, color: _accent, size: 16),
-        const SizedBox(width: 6),
-        _label('SYNTHESIZED ANSWER'),
-      ]),
-      const SizedBox(height: 10),
-      Text(_finalAnswer, style: const TextStyle(color: Colors.white, fontSize: 13, height: 1.6)),
-    ]),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            const Icon(Icons.auto_awesome, color: _accent, size: 16),
+            const SizedBox(width: 6),
+            _label('SYNTHESIZED ANSWER'),
+          ],
+        ),
+        const SizedBox(height: 10),
+        Text(
+          _finalAnswer,
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 13,
+            height: 1.6,
+          ),
+        ),
+      ],
+    ),
   );
 
   Widget _card({required Widget child}) => Container(
-    width: double.infinity, padding: const EdgeInsets.all(16),
+    width: double.infinity,
+    padding: const EdgeInsets.all(16),
     decoration: BoxDecoration(
-      color: const Color(0xFF0C1014), borderRadius: BorderRadius.circular(14),
+      color: const Color(0xFF0C1014),
+      borderRadius: BorderRadius.circular(14),
       border: Border.all(color: _accent.withAlpha(40)),
     ),
     child: child,
   );
 
-  Widget _label(String t) => Text(t, style: GoogleFonts.orbitron(color: _accent, fontSize: 11, fontWeight: FontWeight.bold));
+  Widget _label(String t) => Text(
+    t,
+    style: GoogleFonts.orbitron(
+      color: _accent,
+      fontSize: 11,
+      fontWeight: FontWeight.bold,
+    ),
+  );
 }

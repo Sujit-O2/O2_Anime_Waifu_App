@@ -58,15 +58,19 @@ class VoiceEmotionService {
       );
 
       if (kDebugMode) {
-        AppLogger.debug('Auto', '[VoiceEmotion] Detected: ${emotion.emotion.label} '
-            '(pitch: ${pitch.toStringAsFixed(1)}Hz, '
-            'volume: ${volume.toStringAsFixed(2)}, '
-            'tempo: ${tempo.toStringAsFixed(1)})');
+        AppLogger.debug(
+          'Auto',
+          '[VoiceEmotion] Detected: ${emotion.emotion.label} '
+              '(pitch: ${pitch.toStringAsFixed(1)}Hz, '
+              'volume: ${volume.toStringAsFixed(2)}, '
+              'tempo: ${tempo.toStringAsFixed(1)})',
+        );
       }
 
       return emotion;
-    } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[VoiceEmotion] Analysis error: $e');
+    } catch (e) {
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[VoiceEmotion] Analysis error: $e');
       return VoiceEmotion(
         emotion: EmotionType.neutral,
         confidence: 0.5,
@@ -201,8 +205,11 @@ class VoiceEmotionService {
     if (pitch > 180 && energy > 0.15 && tempo > 140) {
       return VoiceEmotion(
         emotion: EmotionType.happy,
-        confidence:
-            _calculateConfidence([pitch > 180, energy > 0.15, tempo > 140]),
+        confidence: _calculateConfidence([
+          pitch > 180,
+          energy > 0.15,
+          tempo > 140,
+        ]),
         pitch: pitch,
         tempo: tempo,
         volume: volume,
@@ -214,8 +221,11 @@ class VoiceEmotionService {
     if (pitch < 140 && energy < 0.1 && tempo < 100) {
       return VoiceEmotion(
         emotion: EmotionType.sad,
-        confidence:
-            _calculateConfidence([pitch < 140, energy < 0.1, tempo < 100]),
+        confidence: _calculateConfidence([
+          pitch < 140,
+          energy < 0.1,
+          tempo < 100,
+        ]),
         pitch: pitch,
         tempo: tempo,
         volume: volume,
@@ -227,8 +237,11 @@ class VoiceEmotionService {
     if (volume > 0.3 && tempo > 160 && energy > 0.2) {
       return VoiceEmotion(
         emotion: EmotionType.angry,
-        confidence:
-            _calculateConfidence([volume > 0.3, tempo > 160, energy > 0.2]),
+        confidence: _calculateConfidence([
+          volume > 0.3,
+          tempo > 160,
+          energy > 0.2,
+        ]),
         pitch: pitch,
         tempo: tempo,
         volume: volume,
@@ -240,8 +253,11 @@ class VoiceEmotionService {
     if (pitch > 200 && tempo > 180 && zeroCrossingRate > 0.15) {
       return VoiceEmotion(
         emotion: EmotionType.stressed,
-        confidence: _calculateConfidence(
-            [pitch > 200, tempo > 180, zeroCrossingRate > 0.15]),
+        confidence: _calculateConfidence([
+          pitch > 200,
+          tempo > 180,
+          zeroCrossingRate > 0.15,
+        ]),
         pitch: pitch,
         tempo: tempo,
         volume: volume,
@@ -253,8 +269,11 @@ class VoiceEmotionService {
     if (pitch > 220 && energy > 0.25 && tempo > 170) {
       return VoiceEmotion(
         emotion: EmotionType.excited,
-        confidence:
-            _calculateConfidence([pitch > 220, energy > 0.25, tempo > 170]),
+        confidence: _calculateConfidence([
+          pitch > 220,
+          energy > 0.25,
+          tempo > 170,
+        ]),
         pitch: pitch,
         tempo: tempo,
         volume: volume,
@@ -266,8 +285,11 @@ class VoiceEmotionService {
     if (pitch >= 140 && pitch <= 180 && energy < 0.12 && tempo < 120) {
       return VoiceEmotion(
         emotion: EmotionType.calm,
-        confidence: _calculateConfidence(
-            [pitch >= 140 && pitch <= 180, energy < 0.12, tempo < 120]),
+        confidence: _calculateConfidence([
+          pitch >= 140 && pitch <= 180,
+          energy < 0.12,
+          tempo < 120,
+        ]),
         pitch: pitch,
         tempo: tempo,
         volume: volume,
@@ -320,19 +342,19 @@ class VoiceEmotionService {
         return [
           'Share their joy',
           'Ask what made them happy',
-          'Celebrate with them'
+          'Celebrate with them',
         ];
       case EmotionType.sad:
         return [
           'Offer comfort',
           'Ask if they want to talk',
-          'Send virtual hug'
+          'Send virtual hug',
         ];
       case EmotionType.angry:
         return [
           'Listen without judgment',
           'Validate feelings',
-          'Offer to help'
+          'Offer to help',
         ];
       case EmotionType.stressed:
         return ['Suggest relaxation', 'Offer distraction', 'Be supportive'];
@@ -385,12 +407,12 @@ class EmotionFeatures {
   });
 
   factory EmotionFeatures.neutral() => const EmotionFeatures(
-        pitch: 150,
-        volume: 0.1,
-        tempo: 120,
-        energy: 0.1,
-        zeroCrossingRate: 0.1,
-      );
+    pitch: 150,
+    volume: 0.1,
+    tempo: 120,
+    energy: 0.1,
+    zeroCrossingRate: 0.1,
+  );
 }
 
 enum EmotionType {

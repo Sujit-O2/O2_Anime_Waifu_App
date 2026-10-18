@@ -49,7 +49,9 @@ class _QuickContactsWidgetState extends State<QuickContactsWidget> {
                       ),
                       decoration: BoxDecoration(
                         color: GlassAccents.pink.withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(LauncherWidgetSpacing.radiusSmall),
+                        borderRadius: BorderRadius.circular(
+                          LauncherWidgetSpacing.radiusSmall,
+                        ),
                         border: Border.all(
                           color: GlassAccents.pink.withValues(alpha: 0.2),
                           width: 0.5,
@@ -58,9 +60,11 @@ class _QuickContactsWidgetState extends State<QuickContactsWidget> {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(Icons.add_rounded,
-                              color: GlassAccents.pink.withValues(alpha: 0.8),
-                              size: LauncherWidgetSpacing.iconSmall),
+                          Icon(
+                            Icons.add_rounded,
+                            color: GlassAccents.pink.withValues(alpha: 0.8),
+                            size: LauncherWidgetSpacing.iconSmall,
+                          ),
                           const SizedBox(width: LauncherWidgetSpacing.tiny),
                           Text(
                             'ADD',
@@ -91,13 +95,13 @@ class _QuickContactsWidgetState extends State<QuickContactsWidget> {
 
   Widget _buildEmptyState(BuildContext context) {
     return GestureDetector(
-      onTap: () => _showAddContactDialog(
-        context,
-        context.read<SettingsProvider>(),
-      ),
+      onTap: () =>
+          _showAddContactDialog(context, context.read<SettingsProvider>()),
       child: Center(
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: LauncherWidgetSpacing.large),
+          padding: const EdgeInsets.symmetric(
+            vertical: LauncherWidgetSpacing.large,
+          ),
           child: Column(
             children: [
               Icon(
@@ -235,9 +239,7 @@ class _QuickContactsWidgetState extends State<QuickContactsWidget> {
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
       builder: (ctx) => Padding(
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.of(ctx).viewInsets.bottom,
-        ),
+        padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
         child: Container(
           margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
           decoration: BoxDecoration(
@@ -337,15 +339,14 @@ class _QuickContactsWidgetState extends State<QuickContactsWidget> {
                             padding: const EdgeInsets.symmetric(vertical: 12),
                             decoration: BoxDecoration(
                               gradient: const LinearGradient(
-                                colors: [
-                                  Color(0xFFE11D48),
-                                  Color(0xFFD81B60),
-                                ],
+                                colors: [Color(0xFFE11D48), Color(0xFFD81B60)],
                               ),
                               borderRadius: BorderRadius.circular(12),
                               boxShadow: [
                                 BoxShadow(
-                                  color: const Color(0xFFE11D48).withValues(alpha: 0.3),
+                                  color: const Color(
+                                    0xFFE11D48,
+                                  ).withValues(alpha: 0.3),
                                   blurRadius: 8,
                                   spreadRadius: -2,
                                 ),
@@ -394,29 +395,29 @@ class _QuickContactsWidgetState extends State<QuickContactsWidget> {
           color: Colors.white.withValues(alpha: 0.25),
           fontSize: 13,
         ),
-        prefixIcon: Icon(icon, color: const Color(0xFFE11D48).withValues(alpha: 0.6), size: 18),
+        prefixIcon: Icon(
+          icon,
+          color: const Color(0xFFE11D48).withValues(alpha: 0.6),
+          size: 18,
+        ),
         filled: true,
         fillColor: Colors.white.withValues(alpha: 0.04),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(
-            color: Colors.white.withValues(alpha: 0.08),
-          ),
+          borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.08)),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(
-            color: Colors.white.withValues(alpha: 0.08),
-          ),
+          borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.08)),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(
-            color: Color(0xFFE11D48),
-            width: 1.2,
-          ),
+          borderSide: const BorderSide(color: Color(0xFFE11D48), width: 1.2),
         ),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 14,
+          vertical: 12,
+        ),
       ),
     );
   }
@@ -447,13 +448,12 @@ class _QuickContactsWidgetState extends State<QuickContactsWidget> {
             ],
           ),
           borderRadius: BorderRadius.circular(24),
-          border: Border.all(
-            color: color.withValues(alpha: 0.15),
-            width: 0.5,
-          ),
+          border: Border.all(color: color.withValues(alpha: 0.15), width: 0.5),
         ),
         child: SafeArea(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.center,
             mainAxisSize: MainAxisSize.min,
             children: [
               const SizedBox(height: 8),
@@ -592,13 +592,12 @@ class _QuickContactsWidgetState extends State<QuickContactsWidget> {
             ],
           ),
           borderRadius: BorderRadius.circular(24),
-          border: Border.all(
-            color: color.withValues(alpha: 0.15),
-            width: 0.5,
-          ),
+          border: Border.all(color: color.withValues(alpha: 0.15), width: 0.5),
         ),
         child: SafeArea(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.center,
             mainAxisSize: MainAxisSize.min,
             children: [
               const SizedBox(height: 8),
@@ -666,8 +665,7 @@ class _QuickContactsWidgetState extends State<QuickContactsWidget> {
                     onTap: () {
                       Navigator.pop(context);
                       if (phone.isNotEmpty) {
-                        // TODO(Architecture): Migrate AndroidBridge.instance to DI
-AndroidBridge.instance.makeCall(phone);
+                        AndroidBridge.instance.makeCall(phone);
                       }
                     },
                   ),
@@ -678,11 +676,7 @@ AndroidBridge.instance.makeCall(phone);
                     onTap: () {
                       Navigator.pop(context);
                       if (phone.isNotEmpty) {
-                        // TODO(Architecture): Migrate AndroidBridge.instance to DI
-AndroidBridge.instance.sendSms(
-                          number: phone,
-                          body: '',
-                        );
+                        AndroidBridge.instance.sendSms(number: phone, body: '');
                       }
                     },
                   ),
@@ -733,7 +727,11 @@ AndroidBridge.instance.sendSms(
                 width: 0.8,
               ),
             ),
-            child: Icon(icon, color: color, size: LauncherWidgetSpacing.iconLarge + 2),
+            child: Icon(
+              icon,
+              color: color,
+              size: LauncherWidgetSpacing.iconLarge + 2,
+            ),
           ),
           const SizedBox(height: LauncherWidgetSpacing.small - 2),
           Text(

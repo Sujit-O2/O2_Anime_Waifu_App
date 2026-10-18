@@ -18,7 +18,9 @@ class DashboardService {
     return List.generate(24, (i) => FlSpot(i.toDouble(), counts[i].toDouble()));
   }
 
-  static Map<String, int> generateSenderDistribution(List<ChatMessage> messages) {
+  static Map<String, int> generateSenderDistribution(
+    List<ChatMessage> messages,
+  ) {
     final distribution = <String, int>{};
     for (final msg in messages) {
       final role = msg.role;
@@ -80,123 +82,127 @@ class ChatDashboard extends StatelessWidget {
         child: Scrollbar(
           child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-          children: [
-            // ── Message trend chart ───────────────────────────────
-            _SectionCard(
-              title: 'Messages · last 24h',
-              child: SizedBox(
-                height: 220,
-                child: Semantics(
-                  label: 'Line chart showing messages over the last 24 hours',
-                  child: LineChart(
-                    LineChartData(
-                      gridData: FlGridData(
-                      show: true,
-                      drawVerticalLine: false,
-                      horizontalInterval: 1,
-                      getDrawingHorizontalLine: (value) => FlLine(
-                        color: theme.dividerColor.withValues(alpha: 0.12),
-                        strokeWidth: 1,
-                      ),
-                    ),
-                    titlesData: FlTitlesData(
-                      show: true,
-                      leftTitles: AxisTitles(
-                        sideTitles: SideTitles(
-                          showTitles: true,
-                          reservedSize: 28,
-                          interval: 1,
-                          getTitlesWidget: (value, meta) => Text(
-                            value.toInt().toString(),
-                            style: TextStyle(
-                              color: theme.colorScheme.onSurface
-                                  .withValues(alpha: 0.5),
-                              fontSize: 10,
-                            ),
+            children: [
+              // ── Message trend chart ───────────────────────────────
+              _SectionCard(
+                title: 'Messages · last 24h',
+                child: SizedBox(
+                  height: 220,
+                  child: Semantics(
+                    label: 'Line chart showing messages over the last 24 hours',
+                    child: LineChart(
+                      LineChartData(
+                        gridData: FlGridData(
+                          show: true,
+                          drawVerticalLine: false,
+                          horizontalInterval: 1,
+                          getDrawingHorizontalLine: (value) => FlLine(
+                            color: theme.dividerColor.withValues(alpha: 0.12),
+                            strokeWidth: 1,
                           ),
                         ),
-                      ),
-                      bottomTitles: AxisTitles(
-                        sideTitles: SideTitles(
-                          showTitles: true,
-                          reservedSize: 24,
-                          interval: 4,
-                          getTitlesWidget: (value, meta) =>
-                              _BottomTitle(value: value),
-                        ),
-                      ),
-                      topTitles:
-                          const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                      rightTitles:
-                          const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                    ),
-                    borderData: FlBorderData(
-                      show: true,
-                      border: Border.all(
-                        color: theme.dividerColor.withValues(alpha: 0.18),
-                        width: 1,
-                      ),
-                    ),
-                    minX: 0,
-                    maxX: 23,
-                    minY: 0,
-                    maxY: _maxCountFromSpots(trend)
-                        .toDouble()
-                        .clamp(1, double.infinity),
-                    lineBarsData: [
-                      LineChartBarData(
-                        spots: trend,
-                        isCurved: true,
-                        curveSmoothness: 0.3,
-                        barWidth: 3,
-                        color: accent,
-                        isStrokeCapRound: true,
-                        dotData: const FlDotData(show: false),
-                        belowBarData: BarAreaData(
+                        titlesData: FlTitlesData(
                           show: true,
-                          color: accent.withValues(alpha: 0.15),
+                          leftTitles: AxisTitles(
+                            sideTitles: SideTitles(
+                              showTitles: true,
+                              reservedSize: 28,
+                              interval: 1,
+                              getTitlesWidget: (value, meta) => Text(
+                                value.toInt().toString(),
+                                style: TextStyle(
+                                  color: theme.colorScheme.onSurface.withValues(
+                                    alpha: 0.5,
+                                  ),
+                                  fontSize: 10,
+                                ),
+                              ),
+                            ),
+                          ),
+                          bottomTitles: AxisTitles(
+                            sideTitles: SideTitles(
+                              showTitles: true,
+                              reservedSize: 24,
+                              interval: 4,
+                              getTitlesWidget: (value, meta) =>
+                                  _BottomTitle(value: value),
+                            ),
+                          ),
+                          topTitles: const AxisTitles(
+                            sideTitles: SideTitles(showTitles: false),
+                          ),
+                          rightTitles: const AxisTitles(
+                            sideTitles: SideTitles(showTitles: false),
+                          ),
                         ),
+                        borderData: FlBorderData(
+                          show: true,
+                          border: Border.all(
+                            color: theme.dividerColor.withValues(alpha: 0.18),
+                            width: 1,
+                          ),
+                        ),
+                        minX: 0,
+                        maxX: 23,
+                        minY: 0,
+                        maxY: _maxCountFromSpots(
+                          trend,
+                        ).toDouble().clamp(1, double.infinity),
+                        lineBarsData: [
+                          LineChartBarData(
+                            spots: trend,
+                            isCurved: true,
+                            curveSmoothness: 0.3,
+                            barWidth: 3,
+                            color: accent,
+                            isStrokeCapRound: true,
+                            dotData: const FlDotData(show: false),
+                            belowBarData: BarAreaData(
+                              show: true,
+                              color: accent.withValues(alpha: 0.15),
+                            ),
+                          ),
+                        ],
                       ),
-                    ],
+                    ),
                   ),
                 ),
               ),
-            ),
-            ),
-            const SizedBox(height: 16),
-            // ── Sender distribution ────────────────────────────────
-            _SectionCard(
-              title: 'Messages by sender',
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  SizedBox(
-                    height: 180,
-                    width: 180,
-                    child: Semantics(
-                      label: 'Pie chart showing distribution of messages by sender',
-                      child: PieChart(
-                        PieChartData(
-                          sections: _buildSections(distribution),
-                        borderData: FlBorderData(show: false),
-                        centerSpaceRadius: 44,
-                        sectionsSpace: 2,
+              const SizedBox(height: 16),
+              // ── Sender distribution ────────────────────────────────
+              _SectionCard(
+                title: 'Messages by sender',
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    SizedBox(
+                      height: 180,
+                      width: 180,
+                      child: Semantics(
+                        label:
+                            'Pie chart showing distribution of messages by sender',
+                        child: PieChart(
+                          PieChartData(
+                            sections: _buildSections(distribution),
+                            borderData: FlBorderData(show: false),
+                            centerSpaceRadius: 44,
+                            sectionsSpace: 2,
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: _buildLegend(distribution, theme.colorScheme),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: _buildLegend(distribution, theme.colorScheme),
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
           ),
         ),
       ),
@@ -206,7 +212,9 @@ class ChatDashboard extends StatelessWidget {
   // M3: Derive max count from pre-computed trend spots instead of re-iterating.
   static int _maxCountFromSpots(List<FlSpot> spots) {
     if (spots.isEmpty) return 1;
-    return spots.fold<int>(0, (max, s) => s.y.toInt() > max ? s.y.toInt() : max).clamp(1, 1 << 30);
+    return spots
+        .fold<int>(0, (max, s) => s.y.toInt() > max ? s.y.toInt() : max)
+        .clamp(1, 1 << 30);
   }
 
   // M2: Accept pre-computed distribution to avoid redundant computation.
@@ -215,8 +223,9 @@ class ChatDashboard extends StatelessWidget {
 
     return distribution.entries.map((e) {
       final color = DashboardService.colorForRole(e.key);
-      final percent =
-          total > 0 ? (e.value / total * 100).toStringAsFixed(0) : '0';
+      final percent = total > 0
+          ? (e.value / total * 100).toStringAsFixed(0)
+          : '0';
       return PieChartSectionData(
         value: e.value.toDouble(),
         color: color,

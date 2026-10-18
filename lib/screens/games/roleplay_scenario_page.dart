@@ -9,6 +9,7 @@ import 'package:anime_waifu/utils/api_call.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:anime_waifu/services/database_storage/app_db.dart';
+import 'package:anime_waifu/core/async/safe_async.dart';
 
 class RoleplayScenarioPage extends StatefulWidget {
   const RoleplayScenarioPage({super.key});
@@ -40,7 +41,8 @@ List<_Scenario> _buildScenarios(String name) => [
     title: 'Cooking Together',
     emoji: '🍳',
     description: '$name tries to cook a meal for you',
-    systemPrompt: 'You are $name trying to cook a meal for your Darling. '
+    systemPrompt:
+        'You are $name trying to cook a meal for your Darling. '
         'You are adorably bad at it but very determined. Roleplay the scene with humor and sweetness. '
         'Keep replies to 2-3 sentences.',
   ),
@@ -136,7 +138,8 @@ List<_Scenario> _buildScenarios(String name) => [
   ),
 ];
 
-class _RoleplayScenarioPageState extends State<RoleplayScenarioPage> with SingleTickerProviderStateMixin {
+class _RoleplayScenarioPageState extends State<RoleplayScenarioPage>
+    with SingleTickerProviderStateMixin {
   _Scenario? _active;
   List<Map<String, String>> _history = [];
   final _ctrl = TextEditingController();
@@ -148,7 +151,10 @@ class _RoleplayScenarioPageState extends State<RoleplayScenarioPage> with Single
   void initState() {
     super.initState();
     unawaited(AppDB.instance.recordUsage('roleplay_scenario'));
-    _animCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 700))..forward();
+    _animCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 700),
+    )..forward();
   }
 
   @override
@@ -170,7 +176,7 @@ class _RoleplayScenarioPageState extends State<RoleplayScenarioPage> with Single
         {'role': 'system', 'content': s.systemPrompt},
         {
           'role': 'user',
-          'content': '[Start the scene, open with your first line]'
+          'content': '[Start the scene, open with your first line]',
         },
       ]);
       if (!mounted) return;
@@ -178,13 +184,18 @@ class _RoleplayScenarioPageState extends State<RoleplayScenarioPage> with Single
         _history.add({'role': 'assistant', 'content': opener});
         _aiTyping = false;
       });
-      AffectionService.instance.addPoints(2);
+      safeUnawaited(
+        () => AffectionService.instance.addPoints(2),
+        context: 'roleplay_scenario_page.addPoints',
+      );
     } catch (e, st) {
-      if (kDebugMode) AppLogger.error('Auto', error: e, stackTrace: st);
+      if (kDebugMode) AppLogger.error('Auto', '', e, st);
       if (!mounted) return;
       setState(() {
-        _history.add(
-            {'role': 'assistant', 'content': 'Darling~ are you ready? 🌸'});
+        _history.add({
+          'role': 'assistant',
+          'content': 'Darling~ are you ready? 🌸',
+        });
         _aiTyping = false;
       });
     }
@@ -211,15 +222,18 @@ class _RoleplayScenarioPageState extends State<RoleplayScenarioPage> with Single
           _history.add({'role': 'assistant', 'content': reply});
           _aiTyping = false;
         });
-        AffectionService.instance.addPoints(1);
+        safeUnawaited(
+          () => AffectionService.instance.addPoints(1),
+          context: 'roleplay_scenario_page.addPoints',
+        );
       }
     } catch (e, st) {
-      if (kDebugMode) AppLogger.error('Auto', error: e, stackTrace: st);
+      if (kDebugMode) AppLogger.error('Auto', '', e, st);
       if (mounted) {
         setState(() {
           _history.add({
             'role': 'assistant',
-            'content': 'Sorry, I got distracted for a moment~ 💕'
+            'content': 'Sorry, I got distracted for a moment~ 💕',
           });
           _aiTyping = false;
         });
@@ -250,7 +264,10 @@ class _RoleplayScenarioPageState extends State<RoleplayScenarioPage> with Single
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios_new, color: Colors.white.withValues(alpha: 0.7)),
+          icon: Icon(
+            Icons.arrow_back_ios_new,
+            color: Colors.white.withValues(alpha: 0.7),
+          ),
           onPressed: () {
             if (_active != null) {
               setState(() {
@@ -263,13 +280,13 @@ class _RoleplayScenarioPageState extends State<RoleplayScenarioPage> with Single
           },
         ),
         title: Text(
-            _active == null
-                ? 'ROLEPLAY'
-                : '${_active!.emoji} ${_active!.title}',
-            style: GoogleFonts.outfit(
-                color: Colors.white,
-                fontWeight: FontWeight.w800,
-                letterSpacing: 1)),
+          _active == null ? 'ROLEPLAY' : '${_active!.emoji} ${_active!.title}',
+          style: GoogleFonts.outfit(
+            color: Colors.white,
+            fontWeight: FontWeight.w800,
+            letterSpacing: 1,
+          ),
+        ),
         centerTitle: true,
         actions: [
           if (_active != null)
@@ -278,12 +295,16 @@ class _RoleplayScenarioPageState extends State<RoleplayScenarioPage> with Single
                 _active = null;
                 _history = [];
               }),
-              child: Text('End',
-                  style: GoogleFonts.outfit(color: primary) /* TODO(i18n) */),
+              child: Text(
+                'End',
+                style: GoogleFonts.outfit(color: primary) /* TODO(i18n) */,
+              ),
             ),
         ],
       ),
-      body: _active == null ? _buildSelector(tokens, primary) : _buildChat(tokens, primary),
+      body: _active == null
+          ? _buildSelector(tokens, primary)
+          : _buildChat(tokens, primary),
     );
   }
 
@@ -310,29 +331,38 @@ class _RoleplayScenarioPageState extends State<RoleplayScenarioPage> with Single
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
-              border:
-                  Border.all(color: primary.withValues(alpha: 0.25)),
+              border: Border.all(color: primary.withValues(alpha: 0.25)),
             ),
-            child:
-                Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
-              Text(s.emoji, style: const TextStyle(fontSize: 38)),
-              const SizedBox(height: 8),
-              Text(s.title,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(s.emoji, style: const TextStyle(fontSize: 38)),
+                const SizedBox(height: 8),
+                Text(
+                  s.title,
                   style: GoogleFonts.outfit(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 13),
-                  textAlign: TextAlign.center),
-              const SizedBox(height: 4),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-                child: Text(s.description,
-                    style:
-                        GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 10),
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 13,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 4),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  child: Text(
+                    s.description,
+                    style: GoogleFonts.outfit(
+                      color: Colors.white.withValues(alpha: 0.38),
+                      fontSize: 10,
+                    ),
                     textAlign: TextAlign.center,
-                    maxLines: 2),
-              ),
-            ]),
+                    maxLines: 2,
+                  ),
+                ),
+              ],
+            ),
           ),
         );
       },
@@ -340,119 +370,145 @@ class _RoleplayScenarioPageState extends State<RoleplayScenarioPage> with Single
   }
 
   Widget _buildChat(AppDesignTokens tokens, Color primary) {
-    return Column(children: [
-      Expanded(
-        child: ListView.builder(
-          controller: _scrollCtrl,
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-          itemCount: _history.length + (_aiTyping ? 1 : 0),
-          itemBuilder: (ctx, i) {
-            if (i == _history.length) {
-              return Row(children: [
-                const Text('🌸', style: TextStyle(fontSize: 18) /* TODO(i18n) */),
-                const SizedBox(width: 8),
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(14),
-                    color: primary.withValues(alpha: 0.1),
+    return Column(
+      children: [
+        Expanded(
+          child: ListView.builder(
+            controller: _scrollCtrl,
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+            itemCount: _history.length + (_aiTyping ? 1 : 0),
+            itemBuilder: (ctx, i) {
+              if (i == _history.length) {
+                return Row(
+                  children: [
+                    const Text(
+                      '🌸',
+                      style: TextStyle(fontSize: 18) /* TODO(i18n) */,
+                    ),
+                    const SizedBox(width: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 10,
+                      ),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(14),
+                        color: primary.withValues(alpha: 0.1),
+                      ),
+                      child: SizedBox(
+                        width: 40,
+                        height: 16,
+                        child: LinearProgressIndicator(
+                          backgroundColor: Colors.white12,
+                          valueColor: AlwaysStoppedAnimation(primary),
+                        ),
+                      ),
+                    ),
+                  ],
+                );
+              }
+              final msg = _history[i];
+              final isUser = msg['role'] == 'user';
+              return Align(
+                alignment: isUser
+                    ? Alignment.centerRight
+                    : Alignment.centerLeft,
+                child: Container(
+                  margin: const EdgeInsets.only(bottom: 10),
+                  constraints: BoxConstraints(
+                    maxWidth: MediaQuery.sizeOf(context).width * 0.78,
                   ),
-                  child: SizedBox(
-                    width: 40,
-                    height: 16,
-                    child: LinearProgressIndicator(
-                      backgroundColor: Colors.white12,
-                      valueColor: AlwaysStoppedAnimation(primary),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 10,
+                  ),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(16),
+                    color: isUser
+                        ? primary.withValues(alpha: 0.2)
+                        : Colors.white.withValues(alpha: 0.06),
+                    border: Border.all(
+                      color: isUser
+                          ? primary.withValues(alpha: 0.4)
+                          : Colors.white.withValues(alpha: 0.08),
+                    ),
+                  ),
+                  child: Text(
+                    msg['content'] ?? '',
+                    style: GoogleFonts.outfit(
+                      color: Colors.white,
+                      fontSize: 14,
+                      height: 1.5,
+                      fontStyle: isUser ? FontStyle.normal : FontStyle.italic,
                     ),
                   ),
                 ),
-              ]);
-            }
-            final msg = _history[i];
-            final isUser = msg['role'] == 'user';
-            return Align(
-              alignment: isUser ? Alignment.centerRight : Alignment.centerLeft,
-              child: Container(
-                margin: const EdgeInsets.only(bottom: 10),
-                constraints: BoxConstraints(
-                    maxWidth: MediaQuery.sizeOf(context).width * 0.78),
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(16),
-                  color: isUser
-                      ? primary.withValues(alpha: 0.2)
-                      : Colors.white.withValues(alpha: 0.06),
-                  border: Border.all(
-                      color: isUser
-                          ? primary.withValues(alpha: 0.4)
-                          : Colors.white.withValues(alpha: 0.08)),
-                ),
-                child: Text(msg['content'] ?? '',
-                    style: GoogleFonts.outfit(
-                        color: Colors.white,
-                        fontSize: 14,
-                        height: 1.5,
-                        fontStyle:
-                            isUser ? FontStyle.normal : FontStyle.italic)),
-              ),
-            );
-          },
+              );
+            },
+          ),
         ),
-      ),
-      Container(
-        padding: EdgeInsets.only(
+        Container(
+          padding: EdgeInsets.only(
             left: 16,
             right: 12,
             top: 10,
-            bottom: MediaQuery.paddingOf(context).bottom + 10),
-        color: Colors.black26,
-        child: Row(children: [
-          Expanded(
-            child: TextField(
-              controller: _ctrl,
-              style: const TextStyle(color: Colors.white),
-              decoration: InputDecoration(
-                hintText: 'Say something…',
-                hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.38)),
-                filled: true,
-                fillColor: Colors.white.withValues(alpha: 0.06),
-                border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
-                    borderSide: const BorderSide(color: Colors.white12)),
-                enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
-                    borderSide: const BorderSide(color: Colors.white12)),
-                focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
-                    borderSide: BorderSide(color: primary)),
-                contentPadding:
-                    const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-              ),
-              onSubmitted: _send,
-            ),
+            bottom: MediaQuery.paddingOf(context).bottom + 10,
           ),
-          const SizedBox(width: 8),
-          GestureDetector(
-            onTap: () => _send(_ctrl.text),
-            child: Container(
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: tokens.heroGradient,
+          color: Colors.black26,
+          child: Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: _ctrl,
+                  style: const TextStyle(color: Colors.white),
+                  decoration: InputDecoration(
+                    hintText: 'Say something…',
+                    hintStyle: TextStyle(
+                      color: Colors.white.withValues(alpha: 0.38),
+                    ),
+                    filled: true,
+                    fillColor: Colors.white.withValues(alpha: 0.06),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide: const BorderSide(color: Colors.white12),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide: const BorderSide(color: Colors.white12),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide: BorderSide(color: primary),
+                    ),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 10,
+                    ),
+                  ),
+                  onSubmitted: _send,
+                ),
               ),
-              child:
-                  const Icon(Icons.send_rounded, color: Colors.white, size: 20),
-            ),
+              const SizedBox(width: 8),
+              GestureDetector(
+                onTap: () => _send(_ctrl.text),
+                child: Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: tokens.heroGradient,
+                  ),
+                  child: const Icon(
+                    Icons.send_rounded,
+                    color: Colors.white,
+                    size: 20,
+                  ),
+                ),
+              ),
+            ],
           ),
-        ]),
-      ),
-    ]);
+        ),
+      ],
+    );
   }
 }
-
-
-
-

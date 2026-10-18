@@ -30,21 +30,23 @@ Future<void> showReactionPicker(
         margin: EdgeInsets.zero,
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
         glow: true,
-        child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          mainAxisAlignment: MainAxisAlignment.center,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('React to this message',
-                style: TextStyle(
-                    color: colors.onSurface,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700)),
+            Text(
+              'React to this message',
+              style: TextStyle(
+                color: colors.onSurface,
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
             const SizedBox(height: 4),
             Text(
               'Pick a quick response for this assistant reply.',
-              style: TextStyle(
-                color: tokens.textMuted,
-                fontSize: 11.5,
-              ),
+              style: TextStyle(color: tokens.textMuted, fontSize: 11.5),
             ),
             const SizedBox(height: 12),
             Row(
@@ -57,14 +59,28 @@ Future<void> showReactionPicker(
                     final isHeart = emoji == '❤️';
                     final isNew = msg.reaction != emoji;
                     // #255: immutable model — use copyWith and update provider lists
-                    final updated = msg.copyWith(reaction: isSelected ? null : emoji);
+                    final updated = msg.copyWith(
+                      reaction: isSelected ? null : emoji,
+                    );
                     try {
-                      final cp = Provider.of<ChatProvider>(context, listen: false);
+                      final cp = Provider.of<ChatProvider>(
+                        context,
+                        listen: false,
+                      );
                       final idx = cp.messages.indexWhere((m) => m.id == msg.id);
                       if (idx != -1) cp.messages[idx] = updated;
-                      final pIdx = cp.pastMessages.indexWhere((m) => m.id == msg.id);
+                      final pIdx = cp.pastMessages.indexWhere(
+                        (m) => m.id == msg.id,
+                      );
                       if (pIdx != -1) cp.pastMessages[pIdx] = updated;
-                    } catch (e, st) { AppLogger.warn('ReactionPickerSheet', 'Caught: $e', e, st); }
+                    } catch (e, st) {
+                      AppLogger.warn(
+                        'ReactionPickerSheet',
+                        'Caught: $e',
+                        e,
+                        st,
+                      );
+                    }
                     onReactionChanged();
                     if (isHeart && isNew && msg.role == 'assistant') {
                       await AffectionService.instance.addPoints(5);

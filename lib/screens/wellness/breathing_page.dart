@@ -45,9 +45,10 @@ class _BreathingExercisePageState extends State<BreathingExercisePage>
       vsync: this,
       duration: const Duration(seconds: _inhale + _hold + _exhale),
     );
-    _expand = Tween<double>(begin: 0.4, end: 1.0).animate(
-      CurvedAnimation(parent: _ctrl, curve: Curves.easeInOut),
-    );
+    _expand = Tween<double>(
+      begin: 0.4,
+      end: 1.0,
+    ).animate(CurvedAnimation(parent: _ctrl, curve: Curves.easeInOut));
   }
 
   @override
@@ -98,7 +99,9 @@ class _BreathingExercisePageState extends State<BreathingExercisePage>
       _instruction = _cyclesLeft <= 0
           ? 'Well done. Your body should feel calmer now.'
           : 'Tap to start';
-      _phaseColor = _cyclesLeft <= 0 ? Colors.lightGreenAccent : V2Theme.primaryColor;
+      _phaseColor = _cyclesLeft <= 0
+          ? Colors.lightGreenAccent
+          : V2Theme.primaryColor;
       _running = false;
       if (_cyclesLeft <= 0) _cyclesLeft = 5;
     });
@@ -121,8 +124,11 @@ class _BreathingExercisePageState extends State<BreathingExercisePage>
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios_new_rounded,
-              color: tokens.textSoft, size: 20),
+          icon: Icon(
+            Icons.arrow_back_ios_new_rounded,
+            color: tokens.textSoft,
+            size: 20,
+          ),
           onPressed: () => Navigator.pop(context),
         ),
         title: Row(
@@ -134,17 +140,22 @@ class _BreathingExercisePageState extends State<BreathingExercisePage>
                 color: Colors.lightBlueAccent.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: const Icon(Icons.air_rounded,
-                  color: Colors.lightBlueAccent, size: 18),
+              child: const Icon(
+                Icons.air_rounded,
+                color: Colors.lightBlueAccent,
+                size: 18,
+              ),
             ),
             const SizedBox(width: 10),
-            /* TODO(i18n) */ Text('MINDFUL BREATHING',
-                style: GoogleFonts.outfit(
-                  color: theme.colorScheme.onSurface,
-                  fontWeight: FontWeight.w900,
-                  fontSize: 16,
-                  letterSpacing: 1.5,
-                )),
+            /* TODO(i18n) */ Text(
+              'MINDFUL BREATHING',
+              style: GoogleFonts.outfit(
+                color: theme.colorScheme.onSurface,
+                fontWeight: FontWeight.w900,
+                fontSize: 16,
+                letterSpacing: 1.5,
+              ),
+            ),
           ],
         ),
         centerTitle: true,
@@ -196,8 +207,11 @@ class _BreathingExercisePageState extends State<BreathingExercisePage>
                       color: Colors.lightBlueAccent.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(16),
                     ),
-                    child: const Icon(Icons.spa_rounded,
-                        color: Colors.lightBlueAccent, size: 24),
+                    child: const Icon(
+                      Icons.spa_rounded,
+                      color: Colors.lightBlueAccent,
+                      size: 24,
+                    ),
                   ),
                   const SizedBox(width: 16),
                   Expanded(
@@ -206,11 +220,13 @@ class _BreathingExercisePageState extends State<BreathingExercisePage>
                       children: [
                         Row(
                           children: [
-                            const Icon(Icons.access_time_rounded,
-                                color: Colors.lightBlueAccent, size: 14),
+                            const Icon(
+                              Icons.access_time_rounded,
+                              color: Colors.lightBlueAccent,
+                              size: 14,
+                            ),
                             const SizedBox(width: 6),
                             Text(
-                              // TODO(i18n): extract string
                               '4-7-8 BREATHING',
                               style: GoogleFonts.outfit(
                                 color: tokens.textSoft,
@@ -235,7 +251,6 @@ class _BreathingExercisePageState extends State<BreathingExercisePage>
                         ),
                         const SizedBox(height: 10),
                         Text(
-                          // TODO(i18n): extract string
                           'Five guided cycles with a simple 4 second inhale, 7 second hold, and 8 second exhale.',
                           style: GoogleFonts.outfit(
                             color: tokens.textSoft,
@@ -263,7 +278,10 @@ class _BreathingExercisePageState extends State<BreathingExercisePage>
                         width: 2,
                       ),
                     ),
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
                         Icon(Icons.spa_rounded, color: _phaseColor, size: 24),
                         const SizedBox(height: 4),
                         Text(
@@ -275,7 +293,6 @@ class _BreathingExercisePageState extends State<BreathingExercisePage>
                           ),
                         ),
                         Text(
-                          // TODO(i18n): extract string
                           'Done',
                           style: GoogleFonts.outfit(
                             color: tokens.textMuted,
@@ -317,19 +334,27 @@ class _BreathingExercisePageState extends State<BreathingExercisePage>
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   colors: [
-                    Theme.of(context).colorScheme.primary.withValues(alpha: 0.08),
-                    Theme.of(context).colorScheme.secondary.withValues(alpha: 0.04),
+                    Theme.of(
+                      context,
+                    ).colorScheme.primary.withValues(alpha: 0.08),
+                    Theme.of(
+                      context,
+                    ).colorScheme.secondary.withValues(alpha: 0.04),
                   ],
                 ),
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(
-                  color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.2),
+                  color: Theme.of(
+                    context,
+                  ).colorScheme.primary.withValues(alpha: 0.2),
                 ),
               ),
               child: Row(
                 children: [
-                  Icon(Icons.favorite_border_rounded,
-                      color: Theme.of(context).colorScheme.primary),
+                  Icon(
+                    Icons.favorite_border_rounded,
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
@@ -348,7 +373,6 @@ class _BreathingExercisePageState extends State<BreathingExercisePage>
               child: Column(
                 children: [
                   Text(
-                    // TODO(i18n): extract string
                     '4 - 7 - 8 Breathing',
                     style: GoogleFonts.outfit(
                       color: Colors.white.withValues(alpha: 0.38),
@@ -371,7 +395,8 @@ class _BreathingExercisePageState extends State<BreathingExercisePage>
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
                                 color: _phaseColor.withValues(
-                                    alpha: 0.04 - (i * 0.01)),
+                                  alpha: 0.04 - (i * 0.01),
+                                ),
                               ),
                             ),
                           );
@@ -415,10 +440,11 @@ class _BreathingExercisePageState extends State<BreathingExercisePage>
                                 ),
                                 if (!_running)
                                   Text(
-                                    // TODO(i18n): extract string
                                     'Tap to start',
                                     style: GoogleFonts.outfit(
-                                      color: Colors.white.withValues(alpha: 0.54),
+                                      color: Colors.white.withValues(
+                                        alpha: 0.54,
+                                      ),
                                       fontSize: 11,
                                     ),
                                   ),
@@ -473,7 +499,12 @@ class _BreathingExercisePageState extends State<BreathingExercisePage>
     );
   }
 
-  Widget _buildPremiumStatCard(String title, String value, IconData icon, Color color) {
+  Widget _buildPremiumStatCard(
+    String title,
+    String value,
+    IconData icon,
+    Color color,
+  ) {
     final tokens = context.appTokens;
     final theme = Theme.of(context);
     return Expanded(

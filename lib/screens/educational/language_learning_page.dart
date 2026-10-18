@@ -77,7 +77,8 @@ class _LanguageLearningPageState extends State<LanguageLearningPage>
   }
 
   void _practiceConversation() {
-    final course = _activeCourse ??
+    final course =
+        _activeCourse ??
         (_service.getCourses().isEmpty ? null : _service.getCourses().first);
     if (course == null || _practiceCtrl.text.trim().isEmpty) return;
     HapticGate.run(HapticFeedback.selectionClick);
@@ -108,9 +109,13 @@ class _LanguageLearningPageState extends State<LanguageLearningPage>
             ),
           ),
         ),
-        title: Text('Language Learning',
-            style: GoogleFonts.outfit(
-                fontWeight: FontWeight.bold, color: cs.onPrimary)),
+        title: Text(
+          'Language Learning',
+          style: GoogleFonts.outfit(
+            fontWeight: FontWeight.bold,
+            color: cs.onPrimary,
+          ),
+        ),
         iconTheme: IconThemeData(color: cs.onPrimary),
         bottom: TabBar(
           controller: _tabs,
@@ -129,7 +134,8 @@ class _LanguageLearningPageState extends State<LanguageLearningPage>
           ? const ListSkeleton()
           : Padding(
               padding: EdgeInsets.only(
-                  bottom: MediaQuery.of(context).viewInsets.bottom),
+                bottom: MediaQuery.of(context).viewInsets.bottom,
+              ),
               child: TabBarView(
                 controller: _tabs,
                 children: [
@@ -156,7 +162,8 @@ class _LanguageLearningPageState extends State<LanguageLearningPage>
                     ),
                   ),
                   KeepAliveTab(
-                      child: _TipsTab(language: _language, service: _service)),
+                    child: _TipsTab(language: _language, service: _service),
+                  ),
                 ],
               ),
             ),
@@ -195,8 +202,9 @@ class _CoursesTab extends StatelessWidget {
       children: [
         // Stats card
         Card(
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
           color: cs.primaryContainer,
           child: Padding(
             padding: const EdgeInsets.all(16),
@@ -209,16 +217,21 @@ class _CoursesTab extends StatelessWidget {
         const SizedBox(height: 16),
         // Create course card
         Card(
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
           child: Padding(
             padding: const EdgeInsets.all(16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('New Course',
-                    style: GoogleFonts.outfit(
-                        fontWeight: FontWeight.bold, fontSize: 16)),
+                Text(
+                  'New Course',
+                  style: GoogleFonts.outfit(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                  ),
+                ),
                 const SizedBox(height: 12),
                 // Y12: clear (X) button on the title field.
                 ValueListenableBuilder<TextEditingValue>(
@@ -228,7 +241,8 @@ class _CoursesTab extends StatelessWidget {
                     decoration: InputDecoration(
                       labelText: 'Course title',
                       border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12)),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
                       suffixIcon: value.text.isEmpty
                           ? null
                           : IconButton(
@@ -245,14 +259,18 @@ class _CoursesTab extends StatelessWidget {
                   decoration: InputDecoration(
                     labelText: 'Language',
                     border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12)),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                   ),
                   items: Language.values
-                      .map((l) => DropdownMenuItem(
-                            value: l,
-                            child: Text(
-                                '${langEmoji[l] ?? ''} ${l.name[0].toUpperCase()}${l.name.substring(1)}'),
-                          ))
+                      .map(
+                        (l) => DropdownMenuItem(
+                          value: l,
+                          child: Text(
+                            '${langEmoji[l] ?? ''} ${l.name[0].toUpperCase()}${l.name.substring(1)}',
+                          ),
+                        ),
+                      )
                       .toList(),
                   onChanged: (v) {
                     if (v != null) onLanguageChanged(v);
@@ -264,9 +282,10 @@ class _CoursesTab extends StatelessWidget {
                   child: FilledButton.icon(
                     onPressed: onCreate,
                     icon: const Icon(Icons.school_rounded),
-                    label: Text('Create Course',
-                        style: GoogleFonts.outfit(
-                            fontWeight: FontWeight.w600)),
+                    label: Text(
+                      'Create Course',
+                      style: GoogleFonts.outfit(fontWeight: FontWeight.w600),
+                    ),
                   ),
                 ),
               ],
@@ -277,35 +296,48 @@ class _CoursesTab extends StatelessWidget {
         if (courses.isEmpty)
           Card(
             shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16)),
+              borderRadius: BorderRadius.circular(16),
+            ),
             child: Padding(
               padding: const EdgeInsets.all(24),
               child: Column(
                 children: [
-                  const Icon(Icons.translate_rounded,
-                      size: 48, color: Colors.grey),
+                  const Icon(
+                    Icons.translate_rounded,
+                    size: 48,
+                    color: Colors.grey,
+                  ),
                   const SizedBox(height: 12),
-                  Text('No courses yet',
-                      style: GoogleFonts.outfit(
-                          fontSize: 16, color: Colors.grey)),
-                  Text('Create your first language course above',
-                      style: GoogleFonts.outfit(color: Colors.grey)),
+                  Text(
+                    'No courses yet',
+                    style: GoogleFonts.outfit(fontSize: 16, color: Colors.grey),
+                  ),
+                  Text(
+                    'Create your first language course above',
+                    style: GoogleFonts.outfit(color: Colors.grey),
+                  ),
                 ],
               ),
             ),
           )
         else ...[
-          Text('Your Courses',
-              style: GoogleFonts.outfit(
-                  fontWeight: FontWeight.bold, fontSize: 16)),
+          Text(
+            'Your Courses',
+            style: GoogleFonts.outfit(
+              fontWeight: FontWeight.bold,
+              fontSize: 16,
+            ),
+          ),
           const SizedBox(height: 8),
-          ...courses.map((course) => _CourseCard(
-                course: course,
-                isActive: active?.id == course.id,
-                onTap: () => onActiveCourse(course),
-                service: service,
-                langEmoji: langEmoji,
-              )),
+          ...courses.map(
+            (course) => _CourseCard(
+              course: course,
+              isActive: active?.id == course.id,
+              onTap: () => onActiveCourse(course),
+              service: service,
+              langEmoji: langEmoji,
+            ),
+          ),
         ],
       ],
     );
@@ -351,21 +383,29 @@ class _CourseCard extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  Text(langEmoji[course.language] ?? '🌍',
-                      style: const TextStyle(fontSize: 28)),
+                  Text(
+                    langEmoji[course.language] ?? '🌍',
+                    style: const TextStyle(fontSize: 28),
+                  ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(course.title,
-                            style: GoogleFonts.outfit(
-                                fontWeight: FontWeight.bold, fontSize: 15)),
                         Text(
-                            '${course.level.name[0].toUpperCase()}${course.level.name.substring(1)} • ${course.conversationsCompleted} conversations',
-                            style: GoogleFonts.outfit(
-                                color: cs.onSurface.withValues(alpha: 153 / 255.0),
-                                fontSize: 12)),
+                          course.title,
+                          style: GoogleFonts.outfit(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 15,
+                          ),
+                        ),
+                        Text(
+                          '${course.level.name[0].toUpperCase()}${course.level.name.substring(1)} • ${course.conversationsCompleted} conversations',
+                          style: GoogleFonts.outfit(
+                            color: cs.onSurface.withValues(alpha: 153 / 255.0),
+                            fontSize: 12,
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -384,10 +424,12 @@ class _CourseCard extends StatelessWidget {
                   ),
                   const SizedBox(width: 8),
                   Text(
-                      '${course.currentLesson}/${course.totalLessons}',
-                      style: GoogleFonts.outfit(
-                          fontSize: 12,
-                          color: cs.onSurface.withValues(alpha: 153 / 255.0))),
+                    '${course.currentLesson}/${course.totalLessons}',
+                    style: GoogleFonts.outfit(
+                      fontSize: 12,
+                      color: cs.onSurface.withValues(alpha: 153 / 255.0),
+                    ),
+                  ),
                 ],
               ),
               const SizedBox(height: 8),
@@ -429,20 +471,20 @@ class _PracticeTab extends StatelessWidget {
         if (active == null)
           Card(
             shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16)),
+              borderRadius: BorderRadius.circular(16),
+            ),
             color: cs.errorContainer,
             child: Padding(
               padding: const EdgeInsets.all(16),
               child: Row(
                 children: [
-                  Icon(Icons.info_outline_rounded,
-                      color: cs.onErrorContainer),
+                  Icon(Icons.info_outline_rounded, color: cs.onErrorContainer),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
-                        'Create a course first to start practicing',
-                        style: GoogleFonts.outfit(
-                            color: cs.onErrorContainer)),
+                      'Create a course first to start practicing',
+                      style: GoogleFonts.outfit(color: cs.onErrorContainer),
+                    ),
                   ),
                 ],
               ),
@@ -451,7 +493,8 @@ class _PracticeTab extends StatelessWidget {
         else
           Card(
             shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16)),
+              borderRadius: BorderRadius.circular(16),
+            ),
             color: cs.secondaryContainer,
             child: Padding(
               padding: const EdgeInsets.all(12),
@@ -459,25 +502,31 @@ class _PracticeTab extends StatelessWidget {
                 children: [
                   const Icon(Icons.school_rounded),
                   const SizedBox(width: 8),
-                  Text('Practicing: ${active!.title}',
-                      style: GoogleFonts.outfit(
-                          fontWeight: FontWeight.w600)),
+                  Text(
+                    'Practicing: ${active!.title}',
+                    style: GoogleFonts.outfit(fontWeight: FontWeight.w600),
+                  ),
                 ],
               ),
             ),
           ),
         const SizedBox(height: 16),
         Card(
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
           child: Padding(
             padding: const EdgeInsets.all(16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Conversation Practice',
-                    style: GoogleFonts.outfit(
-                        fontWeight: FontWeight.bold, fontSize: 16)),
+                Text(
+                  'Conversation Practice',
+                  style: GoogleFonts.outfit(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                  ),
+                ),
                 const SizedBox(height: 12),
                 // Y12: clear (X) button on the practice field.
                 ValueListenableBuilder<TextEditingValue>(
@@ -489,7 +538,8 @@ class _PracticeTab extends StatelessWidget {
                       labelText: 'Write a sentence to practice',
                       alignLabelWithHint: true,
                       border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12)),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
                       suffixIcon: value.text.isEmpty
                           ? null
                           : IconButton(
@@ -506,9 +556,10 @@ class _PracticeTab extends StatelessWidget {
                   child: FilledButton.icon(
                     onPressed: active != null ? onPractice : null,
                     icon: const Icon(Icons.record_voice_over_rounded),
-                    label: Text('Get Feedback',
-                        style: GoogleFonts.outfit(
-                            fontWeight: FontWeight.w600)),
+                    label: Text(
+                      'Get Feedback',
+                      style: GoogleFonts.outfit(fontWeight: FontWeight.w600),
+                    ),
                   ),
                 ),
               ],
@@ -519,7 +570,8 @@ class _PracticeTab extends StatelessWidget {
           const SizedBox(height: 16),
           Card(
             shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16)),
+              borderRadius: BorderRadius.circular(16),
+            ),
             color: cs.tertiaryContainer,
             child: Padding(
               padding: const EdgeInsets.all(16),
@@ -528,19 +580,26 @@ class _PracticeTab extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      Icon(Icons.auto_awesome_rounded,
-                          color: cs.onTertiaryContainer, size: 20),
+                      Icon(
+                        Icons.auto_awesome_rounded,
+                        color: cs.onTertiaryContainer,
+                        size: 20,
+                      ),
                       const SizedBox(width: 8),
-                      Text('AI Feedback',
-                          style: GoogleFonts.outfit(
-                              fontWeight: FontWeight.bold,
-                              color: cs.onTertiaryContainer)),
+                      Text(
+                        'AI Feedback',
+                        style: GoogleFonts.outfit(
+                          fontWeight: FontWeight.bold,
+                          color: cs.onTertiaryContainer,
+                        ),
+                      ),
                     ],
                   ),
                   const SizedBox(height: 8),
-                  Text(feedback,
-                      style: GoogleFonts.outfit(
-                          color: cs.onTertiaryContainer)),
+                  Text(
+                    feedback,
+                    style: GoogleFonts.outfit(color: cs.onTertiaryContainer),
+                  ),
                 ],
               ),
             ),
@@ -567,8 +626,9 @@ class _TipsTab extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       children: [
         Card(
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
           color: cs.primaryContainer,
           child: Padding(
             padding: const EdgeInsets.all(16),
@@ -576,29 +636,36 @@ class _TipsTab extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                    lines.isNotEmpty ? lines.first : 'Tips',
-                    style: GoogleFonts.outfit(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 16,
-                        color: cs.onPrimaryContainer)),
+                  lines.isNotEmpty ? lines.first : 'Tips',
+                  style: GoogleFonts.outfit(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                    color: cs.onPrimaryContainer,
+                  ),
+                ),
                 const SizedBox(height: 12),
                 ...lines.skip(1).map((line) {
-                  final tip = line.startsWith('• ')
-                      ? line.substring(2)
-                      : line;
+                  final tip = line.startsWith('• ') ? line.substring(2) : line;
                   return Padding(
                     padding: const EdgeInsets.only(bottom: 10),
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Icon(Icons.lightbulb_outline_rounded,
-                            size: 18,
-                            color: cs.onPrimaryContainer.withValues(alpha: 180 / 255.0)),
+                        Icon(
+                          Icons.lightbulb_outline_rounded,
+                          size: 18,
+                          color: cs.onPrimaryContainer.withValues(
+                            alpha: 180 / 255.0,
+                          ),
+                        ),
                         const SizedBox(width: 8),
                         Expanded(
-                          child: Text(tip,
-                              style: GoogleFonts.outfit(
-                                  color: cs.onPrimaryContainer)),
+                          child: Text(
+                            tip,
+                            style: GoogleFonts.outfit(
+                              color: cs.onPrimaryContainer,
+                            ),
+                          ),
                         ),
                       ],
                     ),

@@ -31,7 +31,10 @@ class TodaySection extends StatelessWidget {
                     gradient: const LinearGradient(
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
-                      colors: [LauncherColors.secondary, LauncherColors.secondaryDeep],
+                      colors: [
+                        LauncherColors.secondary,
+                        LauncherColors.secondaryDeep,
+                      ],
                     ),
                     borderRadius: BorderRadius.circular(2),
                   ),

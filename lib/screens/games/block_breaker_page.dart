@@ -51,13 +51,17 @@ class _BlockBreakerState extends State<BlockBreakerPage>
   void initState() {
     super.initState();
     _bgAsset = randomO2GameBackground();
-    _ac = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 16))
-      ..addListener(_tick)
-      ..repeat();
+    _ac =
+        AnimationController(
+            vsync: this,
+            duration: const Duration(milliseconds: 16),
+          )
+          ..addListener(_tick)
+          ..repeat();
     _loadDB();
-    GameSoundsService.instance
-        .playBackgroundMusic('sounds/game_arcade_bgm.ogg');
+    GameSoundsService.instance.playBackgroundMusic(
+      'sounds/game_arcade_bgm.ogg',
+    );
   }
 
   Future<void> _loadDB() async {
@@ -74,15 +78,21 @@ class _BlockBreakerState extends State<BlockBreakerPage>
   Future<void> _saveDB() async {
     _totalPlayed++;
     if (_score > _bestScore) _bestScore = _score;
-    await GameProgressDB.instance.save('block_breaker',
-        level: _level, bestScore: _bestScore, totalPlayed: _totalPlayed);
+    await GameProgressDB.instance.save(
+      'block_breaker',
+      level: _level,
+      bestScore: _bestScore,
+      totalPlayed: _totalPlayed,
+    );
   }
 
   void _buildLevel() {
     _brickRows = min(2 + _level, 6);
     _bricks = List.generate(_brickRows, (_) => List.filled(_brickCols, true));
-    _brickColors = List.generate(_brickRows,
-        (r) => List.filled(_brickCols, _rowColors[r % _rowColors.length]));
+    _brickColors = List.generate(
+      _brickRows,
+      (r) => List.filled(_brickCols, _rowColors[r % _rowColors.length]),
+    );
     _resetBall();
     _won = false;
     _running = false;
@@ -195,145 +205,194 @@ class _BlockBreakerState extends State<BlockBreakerPage>
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-            icon: const Icon(Icons.arrow_back_ios_new_rounded,
-                color: Colors.white),
-            onPressed: () => Navigator.pop(context)),
-        // TODO(i18n): Localize string
-        title: Text('Block Breaker — $_score pts',
-            style: GoogleFonts.outfit(
-                color: Colors.cyanAccent, fontWeight: FontWeight.w800)),
+          icon: const Icon(
+            Icons.arrow_back_ios_new_rounded,
+            color: Colors.white,
+          ),
+          onPressed: () => Navigator.pop(context),
+        ),
+        title: Text(
+          'Block Breaker — $_score pts',
+          style: GoogleFonts.outfit(
+            color: Colors.cyanAccent,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
       ),
-      body: Stack(children: [
-        GameBackdrop(
+      body: Stack(
+        children: [
+          GameBackdrop(
             asset: _bgAsset,
             glowColor: Colors.cyanAccent,
-            surfaceTint: const Color(0xFF001420)),
-        Column(children: [
-          Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              child:
-                  Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                for (int i = 0; i < 3; i++)
-                  // TODO(i18n): Localize string
-                  Text(i < _lives ? '❤️' : '🖤',
-                      style: const TextStyle(fontSize: 18)),
-                const SizedBox(width: 12),
-                Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-                    decoration: BoxDecoration(
+            surfaceTint: const Color(0xFF001420),
+          ),
+          Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    for (int i = 0; i < 3; i++)
+                      Text(
+                        i < _lives ? '❤️' : '🖤',
+                        style: const TextStyle(fontSize: 18),
+                      ),
+                    const SizedBox(width: 12),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 3,
+                      ),
+                      decoration: BoxDecoration(
                         color: Colors.cyanAccent.withValues(alpha: 0.15),
-                        borderRadius: BorderRadius.circular(12)),
-                    // TODO(i18n): Localize string
-                    child: Text('LVL $_level',
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Text(
+                        'LVL $_level',
                         style: GoogleFonts.outfit(
-                            color: Colors.cyanAccent,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w800))),
-                const SizedBox(width: 8),
-                // TODO(i18n): Localize string
-                Text('🏆 $_bestScore',
-                    style: GoogleFonts.outfit(
+                          color: Colors.cyanAccent,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      '🏆 $_bestScore',
+                      style: GoogleFonts.outfit(
                         color: Colors.amberAccent,
                         fontSize: 13,
-                        fontWeight: FontWeight.w700)),
-              ])),
-          Expanded(child: LayoutBuilder(builder: (_, constraints) {
-            _pw = constraints.maxWidth;
-            _ph = constraints.maxHeight;
-            return GestureDetector(
-              onHorizontalDragUpdate: (d) {
-                _movePaddle(d.delta.dx);
-                if (!_running && !_gameOver && !_won) {
-                  _running = true;
-                }
-              },
-              onTapDown: (_) {
-                if (!_running && !_gameOver && !_won)
-                  setState(() => _running = true);
-              },
-              child: CustomPaint(
-                size: Size(_pw, _ph),
-                painter: _BreakerPainter(
-                  pw: _pw,
-                  ph: _ph,
-                  paddleX: _paddleX,
-                  paddleW: _paddleW,
-                  paddleH: _paddleH,
-                  ballX: _ballX,
-                  ballY: _ballY,
-                  ballR: _ballR,
-                  bricks: _bricks,
-                  brickColors: _brickColors,
-                  brickCols: _brickCols,
-                  brickRows: _brickRows,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
                 ),
-                child: (_gameOver || _won || !_running)
-                    ? Center(
-                        child:
-                            Column(mainAxisSize: MainAxisSize.min, children: [
-                        if (_gameOver)
-                          // TODO(i18n): Localize string
-                          Text('Game Over!',
-                              style: GoogleFonts.outfit(
-                                  color: Colors.redAccent,
-                                  fontSize: 28,
-                                  fontWeight: FontWeight.w900)),
-                        if (_won)
-                          // TODO(i18n): Localize string
-                          Text('Level Clear! 🎉',
-                              style: GoogleFonts.outfit(
-                                  color: Colors.greenAccent,
-                                  fontSize: 28,
-                                  fontWeight: FontWeight.w900)),
-                        if (!_running && !_gameOver && !_won)
-                          // TODO(i18n): Localize string
-                          Text('Tap to Start',
-                              style: GoogleFonts.outfit(
-                                  color: Colors.white.withValues(alpha: 0.7),
-                                  fontSize: 22,
-                                  fontWeight: FontWeight.w700)),
-                        if (_gameOver || _won) ...[
-                          const SizedBox(height: 8),
-                          // TODO(i18n): Localize string
-                          Text('Score: $_score',
-                              style: GoogleFonts.outfit(
-                                  color: Colors.white,
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.w700)),
-                          const SizedBox(height: 20),
-                          ElevatedButton(
-                            style: ElevatedButton.styleFrom(
-                                backgroundColor: Colors.cyanAccent,
-                                foregroundColor: Colors.black,
-                                shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(20)),
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 36, vertical: 14)),
-                            onPressed: () {
-                              if (_gameOver)
-                                setState(() {
-                                  _lives = 3;
-                                  _score = 0;
-                                  _level = 1;
-                                  _buildLevel();
-                                });
-                              else
-                                setState(() => _buildLevel());
-                            },
-                            // TODO(i18n): Localize string
-                            child: Text(_gameOver ? 'New Game' : 'Next Level',
-                                style: GoogleFonts.outfit(
-                                    fontWeight: FontWeight.w800, fontSize: 16)),
-                          ),
-                        ],
-                      ]))
-                    : const SizedBox.expand(),
               ),
-            );
-          })),
-        ]),
-      ]),
+              Expanded(
+                child: LayoutBuilder(
+                  builder: (_, constraints) {
+                    _pw = constraints.maxWidth;
+                    _ph = constraints.maxHeight;
+                    return GestureDetector(
+                      onHorizontalDragUpdate: (d) {
+                        _movePaddle(d.delta.dx);
+                        if (!_running && !_gameOver && !_won) {
+                          _running = true;
+                        }
+                      },
+                      onTapDown: (_) {
+                        if (!_running && !_gameOver && !_won)
+                          setState(() => _running = true);
+                      },
+                      child: CustomPaint(
+                        size: Size(_pw, _ph),
+                        painter: _BreakerPainter(
+                          pw: _pw,
+                          ph: _ph,
+                          paddleX: _paddleX,
+                          paddleW: _paddleW,
+                          paddleH: _paddleH,
+                          ballX: _ballX,
+                          ballY: _ballY,
+                          ballR: _ballR,
+                          bricks: _bricks,
+                          brickColors: _brickColors,
+                          brickCols: _brickCols,
+                          brickRows: _brickRows,
+                        ),
+                        child: (_gameOver || _won || !_running)
+                            ? Center(
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    if (_gameOver)
+                                      Text(
+                                        'Game Over!',
+                                        style: GoogleFonts.outfit(
+                                          color: Colors.redAccent,
+                                          fontSize: 28,
+                                          fontWeight: FontWeight.w900,
+                                        ),
+                                      ),
+                                    if (_won)
+                                      Text(
+                                        'Level Clear! 🎉',
+                                        style: GoogleFonts.outfit(
+                                          color: Colors.greenAccent,
+                                          fontSize: 28,
+                                          fontWeight: FontWeight.w900,
+                                        ),
+                                      ),
+                                    if (!_running && !_gameOver && !_won)
+                                      Text(
+                                        'Tap to Start',
+                                        style: GoogleFonts.outfit(
+                                          color: Colors.white.withValues(
+                                            alpha: 0.7,
+                                          ),
+                                          fontSize: 22,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                    if (_gameOver || _won) ...[
+                                      const SizedBox(height: 8),
+                                      Text(
+                                        'Score: $_score',
+                                        style: GoogleFonts.outfit(
+                                          color: Colors.white,
+                                          fontSize: 18,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 20),
+                                      ElevatedButton(
+                                        style: ElevatedButton.styleFrom(
+                                          backgroundColor: Colors.cyanAccent,
+                                          foregroundColor: Colors.black,
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(
+                                              20,
+                                            ),
+                                          ),
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 36,
+                                            vertical: 14,
+                                          ),
+                                        ),
+                                        onPressed: () {
+                                          if (_gameOver)
+                                            setState(() {
+                                              _lives = 3;
+                                              _score = 0;
+                                              _level = 1;
+                                              _buildLevel();
+                                            });
+                                          else
+                                            setState(() => _buildLevel());
+                                        },
+                                        child: Text(
+                                          _gameOver ? 'New Game' : 'Next Level',
+                                          style: GoogleFonts.outfit(
+                                            fontWeight: FontWeight.w800,
+                                            fontSize: 16,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ],
+                                ),
+                              )
+                            : const SizedBox.expand(),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }
@@ -369,38 +428,50 @@ class _BreakerPainter extends CustomPainter {
         if (!bricks[r][c]) continue;
         final rect = RRect.fromRectAndRadius(
           Rect.fromLTWH(
-              c * brickW + 2, brickTop + r * (brickH + 4), brickW - 4, brickH),
+            c * brickW + 2,
+            brickTop + r * (brickH + 4),
+            brickW - 4,
+            brickH,
+          ),
           const Radius.circular(6),
         );
         canvas.drawRRect(rect, Paint()..color = brickColors[r][c]);
         canvas.drawRRect(
-            rect,
-            Paint()
-              ..color = Colors.white.withValues(alpha: 0.15)
-              ..style = PaintingStyle.stroke
-              ..strokeWidth = 1);
+          rect,
+          Paint()
+            ..color = Colors.white.withValues(alpha: 0.15)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 1,
+        );
       }
     }
 
     canvas.drawRRect(
       RRect.fromRectAndRadius(
-          Rect.fromLTWH(paddleX, ph - paddleH - 10, paddleW, paddleH),
-          const Radius.circular(8)),
+        Rect.fromLTWH(paddleX, ph - paddleH - 10, paddleW, paddleH),
+        const Radius.circular(8),
+      ),
       Paint()
-        ..shader = const LinearGradient(
-                colors: [Colors.cyanAccent, Colors.blueAccent])
-            .createShader(
-                Rect.fromLTWH(paddleX, ph - paddleH - 10, paddleW, paddleH)),
+        ..shader =
+            const LinearGradient(
+              colors: [Colors.cyanAccent, Colors.blueAccent],
+            ).createShader(
+              Rect.fromLTWH(paddleX, ph - paddleH - 10, paddleW, paddleH),
+            ),
     );
 
     canvas.drawCircle(
-        Offset(ballX, ballY),
-        ballR,
-        Paint()
-          ..color = Colors.white
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4));
+      Offset(ballX, ballY),
+      ballR,
+      Paint()
+        ..color = Colors.white
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4),
+    );
     canvas.drawCircle(
-        Offset(ballX, ballY), ballR, Paint()..color = Colors.cyanAccent);
+      Offset(ballX, ballY),
+      ballR,
+      Paint()..color = Colors.cyanAccent,
+    );
   }
 
   @override

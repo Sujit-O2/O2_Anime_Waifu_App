@@ -25,14 +25,13 @@ class KitTypography {
     FontWeight? fontWeight,
     double? letterSpacing,
     double? height,
-  }) =>
-      outfit.copyWith(
-        color: color,
-        fontSize: fontSize,
-        fontWeight: fontWeight,
-        letterSpacing: letterSpacing,
-        height: height,
-      );
+  }) => outfit.copyWith(
+    color: color,
+    fontSize: fontSize,
+    fontWeight: fontWeight,
+    letterSpacing: letterSpacing,
+    height: height,
+  );
 }
 
 /// Premium Glass Card with optimized blur and proper hit-testing
@@ -84,8 +83,7 @@ class GlassCard extends StatelessWidget {
     final tokens = context.appTokens;
     final theme = Theme.of(context);
     final effectiveGlow = glowColor ?? theme.colorScheme.primary;
-    final effectivePadding =
-        padding ?? EdgeInsets.all(tokens.padCard);
+    final effectivePadding = padding ?? EdgeInsets.all(tokens.padCard);
 
     final card = Container(
       width: width,
@@ -94,10 +92,7 @@ class GlassCard extends StatelessWidget {
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(borderRadius),
         gradient: tokens.glassGradient,
-        border: Border.all(
-          color: tokens.outlineStrong,
-          width: 1.2,
-        ),
+        border: Border.all(color: tokens.outlineStrong, width: 1.2),
         boxShadow: [
           BoxShadow(
             color: tokens.shadowColor,
@@ -189,11 +184,12 @@ class PremiumButton extends StatelessWidget {
     final backgroundColor = isDestructive
         ? theme.colorScheme.error
         : isSecondary
-            ? Colors.transparent
-            : theme.colorScheme.primary;
+        ? Colors.transparent
+        : theme.colorScheme.primary;
 
-    final foregroundColor =
-        isSecondary ? theme.colorScheme.onSurface : theme.colorScheme.onPrimary;
+    final foregroundColor = isSecondary
+        ? theme.colorScheme.onSurface
+        : theme.colorScheme.onPrimary;
 
     final kRadius = tokens.radiusButton;
     const kIconSize = 18.0;
@@ -211,8 +207,12 @@ class PremiumButton extends StatelessWidget {
             duration: const Duration(milliseconds: 200),
             curve: Curves.easeOutCubic,
             constraints: const BoxConstraints(minHeight: 44),
-            padding: padding ??
-                EdgeInsets.symmetric(horizontal: 24, vertical: tokens.padButtonV),
+            padding:
+                padding ??
+                EdgeInsets.symmetric(
+                  horizontal: 24,
+                  vertical: tokens.padButtonV,
+                ),
             alignment: Alignment.center,
             decoration: BoxDecoration(
               gradient: isSecondary
@@ -261,21 +261,24 @@ class PremiumButton extends StatelessWidget {
                 if (text.isNotEmpty)
                   Text(
                     text,
-                    style: (textStyle ??
-                            theme.textTheme.labelLarge ??
-                            KitTypography.outfit)
-                        .copyWith(
-                      color: foregroundColor,
-                      fontSize: fontSize ??
-                          textStyle?.fontSize ??
-                          theme.textTheme.labelLarge?.fontSize ??
-                          _defaultFontSize,
-                      fontWeight: fontWeight ??
-                          textStyle?.fontWeight ??
-                          _defaultFontWeight,
-                      letterSpacing: 0.3,
-                      height: 1.2,
-                    ),
+                    style:
+                        (textStyle ??
+                                theme.textTheme.labelLarge ??
+                                KitTypography.outfit)
+                            .copyWith(
+                              color: foregroundColor,
+                              fontSize:
+                                  fontSize ??
+                                  textStyle?.fontSize ??
+                                  theme.textTheme.labelLarge?.fontSize ??
+                                  _defaultFontSize,
+                              fontWeight:
+                                  fontWeight ??
+                                  textStyle?.fontWeight ??
+                                  _defaultFontWeight,
+                              letterSpacing: 0.3,
+                              height: 1.2,
+                            ),
                   ),
               ],
             ),
@@ -348,8 +351,10 @@ class PremiumTextField extends StatelessWidget {
         suffixIcon: suffixIcon,
         filled: true,
         fillColor: tokens.panelElevated,
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 18,
+          vertical: 16,
+        ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
           borderSide: BorderSide(color: tokens.outline),
@@ -373,15 +378,9 @@ class PremiumTextField extends StatelessWidget {
         ),
         focusedErrorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide(
-            color: theme.colorScheme.error,
-            width: 1.6,
-          ),
+          borderSide: BorderSide(color: theme.colorScheme.error, width: 1.6),
         ),
-        hintStyle: KitTypography.style(
-          color: tokens.textSoft,
-          fontSize: 14,
-        ),
+        hintStyle: KitTypography.style(color: tokens.textSoft, fontSize: 14),
         labelStyle: KitTypography.style(
           color: tokens.textMuted,
           fontSize: 14,
@@ -418,8 +417,7 @@ class SectionHeader extends StatelessWidget {
     final tokens = context.appTokens;
 
     return Padding(
-      padding: padding ??
-          EdgeInsets.fromLTRB(20, 20, 20, tokens.spaceSection),
+      padding: padding ?? EdgeInsets.fromLTRB(20, 20, 20, tokens.spaceSection),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
@@ -452,10 +450,7 @@ class SectionHeader extends StatelessWidget {
               ],
             ),
           ),
-          if (trailing != null) ...[
-            const SizedBox(width: 12),
-            trailing!,
-          ],
+          if (trailing != null) ...[const SizedBox(width: 12), trailing!],
         ],
       ),
     );
@@ -499,7 +494,9 @@ class PremiumListTile extends StatelessWidget {
         child: Container(
           constraints: const BoxConstraints(minHeight: 56),
           padding: EdgeInsets.symmetric(
-              horizontal: tokens.padTile, vertical: 12),
+            horizontal: tokens.padTile,
+            vertical: 12,
+          ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
@@ -659,9 +656,10 @@ class _PulsingBadgeState extends State<_PulsingBadge>
       duration: const Duration(milliseconds: 1500),
       vsync: this,
     )..repeat(reverse: true);
-    _anim = Tween(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(parent: _ctrl, curve: Curves.easeInOut),
-    );
+    _anim = Tween(
+      begin: 0.0,
+      end: 1.0,
+    ).animate(CurvedAnimation(parent: _ctrl, curve: Curves.easeInOut));
   }
 
   @override
@@ -678,10 +676,7 @@ class _PulsingBadgeState extends State<_PulsingBadge>
         final value = _anim.value;
         return Transform.scale(
           scale: 1.0 + (value * 0.05),
-          child: Opacity(
-            opacity: 1.0 - (value * 0.2),
-            child: child,
-          ),
+          child: Opacity(opacity: 1.0 - (value * 0.2), child: child),
         );
       },
       child: widget.badge,
@@ -714,21 +709,13 @@ class PremiumDivider extends StatelessWidget {
         margin: margin,
         decoration: BoxDecoration(
           gradient: LinearGradient(
-            colors: [
-              Colors.transparent,
-              tokens.outline,
-              Colors.transparent,
-            ],
+            colors: [Colors.transparent, tokens.outline, Colors.transparent],
           ),
         ),
       );
     }
 
-    return Container(
-      height: height,
-      margin: margin,
-      color: tokens.outline,
-    );
+    return Container(height: height, margin: margin, color: tokens.outline);
   }
 }
 
@@ -772,11 +759,7 @@ class PremiumEmptyState extends StatelessWidget {
                   ],
                 ),
               ),
-              child: Icon(
-                icon,
-                size: 36,
-                color: tokens.textMuted,
-              ),
+              child: Icon(icon, size: 36, color: tokens.textMuted),
             ),
             const SizedBox(height: 20),
             Text(
@@ -800,10 +783,7 @@ class PremiumEmptyState extends StatelessWidget {
             ),
             if (actionText != null && onAction != null) ...[
               const SizedBox(height: 24),
-              PremiumButton(
-                text: actionText!,
-                onPressed: onAction,
-              ),
+              PremiumButton(text: actionText!, onPressed: onAction),
             ],
           ],
         ),
@@ -845,8 +825,11 @@ class StreakBadge extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.local_fire_department_rounded,
-              size: 16, color: Colors.orange),
+          const Icon(
+            Icons.local_fire_department_rounded,
+            size: 16,
+            color: Colors.orange,
+          ),
           const SizedBox(width: 4),
           Text(
             '$streak',

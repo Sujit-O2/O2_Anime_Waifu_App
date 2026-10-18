@@ -2,8 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 
-import 'package:flutter/foundation.dart'
-    show compute, visibleForTesting;
+import 'package:flutter/foundation.dart' show compute, visibleForTesting;
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -56,7 +55,7 @@ List<Map<String, dynamic>> _parseOpenLibraryJson(String body) {
         'readLabel': readLabel,
       };
     }).toList();
-  } catch (_, st) {
+  } catch (_) {
     return <Map<String, dynamic>>[];
   }
 }
@@ -86,7 +85,7 @@ class FreeApisService {
   /// Injectable for tests — one client means connection reuse instead of a
   /// fresh TCP+TLS handshake per API call.
   FreeApisService._({http.Client? client})
-      : _client = client ?? secureHttpClient;
+    : _client = client ?? secureHttpClient;
 
   @visibleForTesting
   factory FreeApisService.forTest(http.Client client) =>
@@ -116,8 +115,7 @@ class FreeApisService {
   }
 
   void _ttlSet(String key, Object? value, Duration ttl) {
-    _ttlCache[key] =
-        _TtlEntry(value, DateTime.now().add(ttl));
+    _ttlCache[key] = _TtlEntry(value, DateTime.now().add(ttl));
     if (_ttlCache.length > _kMaxTtlEntries) {
       // Evict an arbitrary oldest-ish entry (maps iterate in insertion
       // order, so the first key is the oldest).
@@ -161,7 +159,8 @@ class FreeApisService {
     _jikanQueue = _jikanQueue.then((_) async {
       final last = _lastJikanAt;
       if (last != null) {
-        final waitMs = _kJikanGap.inMilliseconds -
+        final waitMs =
+            _kJikanGap.inMilliseconds -
             DateTime.now().difference(last).inMilliseconds;
         if (waitMs > 0) {
           await Future<void>.delayed(Duration(milliseconds: waitMs));
@@ -197,7 +196,7 @@ class FreeApisService {
       if (body.length > 200000) {
         await prefs.remove('freeapi_last_$key');
       }
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug('FreeAPIs', 'disk fallback save failed for $key: $e');
     }
   }
@@ -206,7 +205,7 @@ class FreeApisService {
     try {
       final prefs = await SharedPreferences.getInstance();
       return prefs.getString('freeapi_last_$key');
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug('FreeAPIs', 'disk fallback load failed for $key: $e');
       return null;
     }
@@ -227,8 +226,7 @@ class FreeApisService {
     Object? lastError;
     for (int attempt = 0; attempt < maxAttempts; attempt++) {
       if (attempt > 0) {
-        final backoffMs =
-            (2000 * (1 << (attempt - 1))).clamp(0, 8000).toInt();
+        final backoffMs = (2000 * (1 << (attempt - 1))).clamp(0, 8000).toInt();
         await Future<void>.delayed(
           Duration(milliseconds: backoffMs + _rand.nextInt(250)),
         );
@@ -250,9 +248,14 @@ class FreeApisService {
             etagKey != null &&
             _etagBodies.containsKey(etagKey)) {
           AppLogger.debug(
-              'FreeAPIs', 'ETag 304 for $uri — serving cached body');
-          return http.Response(_etagBodies[etagKey]!, 200,
-              headers: res.headers);
+            'FreeAPIs',
+            'ETag 304 for $uri — serving cached body',
+          );
+          return http.Response(
+            _etagBodies[etagKey]!,
+            200,
+            headers: res.headers,
+          );
         }
         final etag = res.headers['etag'];
         if (res.statusCode == 200 && etagKey != null && etag != null) {
@@ -262,16 +265,20 @@ class FreeApisService {
         if (res.statusCode >= 500 &&
             res.statusCode < 600 &&
             attempt < maxAttempts - 1) {
-          AppLogger.warn('FreeAPIs',
-              'GET $uri → ${res.statusCode}, backing off (attempt ${attempt + 1}/$maxAttempts)');
+          AppLogger.warn(
+            'FreeAPIs',
+            'GET $uri → ${res.statusCode}, backing off (attempt ${attempt + 1}/$maxAttempts)',
+          );
           continue;
         }
         return res;
-      } on TimeoutException catch (e, st) {
+      } on TimeoutException catch (e) {
         lastError = e;
         AppLogger.warn(
-            'FreeAPIs', 'GET $uri timeout (attempt ${attempt + 1}/$maxAttempts)');
-      } catch (e, st) {
+          'FreeAPIs',
+          'GET $uri timeout (attempt ${attempt + 1}/$maxAttempts)',
+        );
+      } catch (e) {
         lastError = e;
         AppLogger.warn('FreeAPIs', 'GET $uri failed: $e');
       }
@@ -285,17 +292,39 @@ class FreeApisService {
   dynamic _safeJsonDecode(String body, String method) {
     final trimmed = body.trimLeft();
     if (trimmed.startsWith('<')) {
-      AppLogger.warn('FreeAPIs',
-          '[$method] 200 OK with HTML body — probable intercept/captive page, ignoring');
+      AppLogger.warn(
+        'FreeAPIs',
+        '[$method] 200 OK with HTML body — probable intercept/captive page, ignoring',
+      );
       return null;
     }
     try {
       return jsonDecode(body);
     } catch (e, st) {
-      AppLogger.error(
-          'FreeAPIs', '[$method] jsonDecode failed', e, st);
+      AppLogger.error('FreeAPIs', '[$method] jsonDecode failed', e, st);
       return null;
     }
+  }
+
+  /// Offloads JSON parsing of large responses (>10KB) to a background isolate (PERF-004, PERF-012).
+  Future<dynamic> _safeJsonDecodeAsync(String body, String method) async {
+    final trimmed = body.trimLeft();
+    if (trimmed.startsWith('<')) {
+      AppLogger.warn(
+        'FreeAPIs',
+        '[$method] 200 OK with HTML body — probable intercept/captive page, ignoring',
+      );
+      return null;
+    }
+    if (body.length > 10 * 1024) {
+      try {
+        return await compute(jsonDecode, body);
+      } catch (e, st) {
+        AppLogger.error('FreeAPIs', '[$method] isolate jsonDecode failed', e, st);
+        return null;
+      }
+    }
+    return _safeJsonDecode(body, method);
   }
 
   /// AB85: route API failures to AppLogger telemetry (not debug-only prints).
@@ -308,7 +337,9 @@ class FreeApisService {
   void _logStatus(String method, http.Response res) {
     if (res.statusCode != 200) {
       AppLogger.warn(
-          'FreeAPIs', '[$method] HTTP ${res.statusCode} for ${res.request?.url}');
+        'FreeAPIs',
+        '[$method] HTTP ${res.statusCode} for ${res.request?.url}',
+      );
     }
   }
 
@@ -319,8 +350,10 @@ class FreeApisService {
   String _sanitizeQuery(String query) {
     final trimmed = query.trim();
     if (trimmed.length > _kMaxQueryLength) {
-      AppLogger.warn('FreeAPIs',
-          'query truncated from ${trimmed.length} to $_kMaxQueryLength chars');
+      AppLogger.warn(
+        'FreeAPIs',
+        'query truncated from ${trimmed.length} to $_kMaxQueryLength chars',
+      );
       return trimmed.substring(0, _kMaxQueryLength);
     }
     return trimmed;
@@ -403,19 +436,23 @@ class FreeApisService {
   }
 
   /// AB99: dynamic fallback quotes keyed by active persona.
-  static const Map<String, List<Map<String, String>>> _personaQuotes =
-      <String, List<Map<String, String>>>{
+  static const Map<String, List<Map<String, String>>>
+  _personaQuotes = <String, List<Map<String, String>>>{
     'zero two': [
-      {'quote': 'If I\'m a monster, then so is love itself.', 'author': 'Zero Two'},
+      {
+        'quote': 'If I\'m a monster, then so is love itself.',
+        'author': 'Zero Two',
+      },
       {'quote': 'My Darling is the only one I need.', 'author': 'Zero Two'},
       {
-        'quote': 'I don\'t know what a future looks like — but I want to see it with you.',
-        'author': 'Zero Two'
+        'quote':
+            'I don\'t know what a future looks like — but I want to see it with you.',
+        'author': 'Zero Two',
       },
       {'quote': 'Jian. The bird that only has one wing.', 'author': 'Zero Two'},
       {
         'quote': 'We\'re not human, but I don\'t care. I\'m happy now.',
-        'author': 'Zero Two'
+        'author': 'Zero Two',
       },
     ],
     'senpai': [
@@ -423,8 +460,14 @@ class FreeApisService {
       {'quote': 'I\'m proud of how far you\'ve come.', 'author': 'Senpai'},
     ],
     'default': [
-      {'quote': 'Small steps every day lead somewhere beautiful.', 'author': 'O2'},
-      {'quote': 'You don\'t have to be perfect. You just have to be you.', 'author': 'O2'},
+      {
+        'quote': 'Small steps every day lead somewhere beautiful.',
+        'author': 'O2',
+      },
+      {
+        'quote': 'You don\'t have to be perfect. You just have to be you.',
+        'author': 'O2',
+      },
       {'quote': 'Keep going. The best is still ahead of you.', 'author': 'O2'},
     ],
   };
@@ -438,8 +481,7 @@ class FreeApisService {
   // ── JikanAPI — Anime data (free, no key) ─────────────────────────────────
   /// AB95: lazy generator — yields one summary map per entry with no
   /// intermediary `.map().toList()` allocations; callers materialize once.
-  Iterable<Map<String, dynamic>> _animeSummaries(
-      Iterable<dynamic> list) sync* {
+  Iterable<Map<String, dynamic>> _animeSummaries(Iterable<dynamic> list) sync* {
     for (final a in list) {
       if (a is! Map<String, dynamic>) continue;
       yield <String, dynamic>{
@@ -448,10 +490,12 @@ class FreeApisService {
         'synopsis': a['synopsis'] ?? '',
         // AB86: HTTPS-validated artwork.
         'image': _validHttpsImage(
-            a['images']?['jpg']?['image_url']?.toString()),
+          a['images']?['jpg']?['image_url']?.toString(),
+        ),
         'episodes': a['episodes'] ?? '?',
         'status': a['status'] ?? '',
-        'genres': (a['genres'] as List?)
+        'genres':
+            (a['genres'] as List?)
                 ?.whereType<Map<String, dynamic>>()
                 .map((g) => '${g['name']}')
                 .toList() ??
@@ -477,7 +521,7 @@ class FreeApisService {
         );
         _logStatus(method, res);
         if (res.statusCode == 200) {
-          final data = _safeJsonDecode(res.body, method);
+          final data = await _safeJsonDecodeAsync(res.body, method);
           final list = data is Map<String, dynamic>
               ? data['data'] as List? ?? []
               : [];
@@ -493,7 +537,7 @@ class FreeApisService {
       }
       final disk = await _loadLastSuccess('top_anime');
       if (disk != null) {
-        final data = _safeJsonDecode(disk, '$method/disk');
+        final data = await _safeJsonDecodeAsync(disk, '$method/disk');
         final list = data is Map<String, dynamic>
             ? data['data'] as List? ?? []
             : [];
@@ -503,9 +547,107 @@ class FreeApisService {
     });
   }
 
+  /// Fetches safe anime filtered by MyAnimeList genre ids and ranked by score.
+  ///
+  /// Jikan's `/anime` search endpoint supports the `genres` query parameter;
+  /// this avoids treating a genre label like a title search and gives the
+  /// recommender deterministic, user-selected genre filters.
+  Future<List<Map<String, dynamic>>> getAnimeByGenres(
+    Iterable<int> genreIds, {
+    int limit = 12,
+  }) async {
+    final ids =
+        genreIds
+            .where((id) => _animeGenreNames.containsKey(id))
+            .toSet()
+            .toList()
+          ..sort();
+    if (ids.isEmpty) return getTopAnime(limit: limit);
+    final safeLimit = limit.clamp(1, 25);
+    final idsQuery = ids.join(',');
+    final ttlKey = 'anime_genres_${idsQuery}_$safeLimit';
+    final ttlHit = _ttlGet<List<Map<String, dynamic>>>(ttlKey);
+    if (ttlHit != null) return ttlHit;
+
+    return _jikan(() async {
+      const method = 'getAnimeByGenres';
+      try {
+        final uri = Uri.https('api.jikan.moe', '/v4/anime', <String, String>{
+          'genres': idsQuery,
+          'order_by': 'score',
+          'sort': 'desc',
+          'limit': '$safeLimit',
+          'sfw': 'true',
+        });
+        final response = await _getWithBackoff(
+          uri,
+          timeout: const Duration(seconds: 8),
+          etagKey: ttlKey,
+        );
+        _logStatus(method, response);
+        if (response.statusCode == 200) {
+          final data = await _safeJsonDecodeAsync(response.body, method);
+          final list = data is Map<String, dynamic>
+              ? data['data'] as List? ?? const <dynamic>[]
+              : const <dynamic>[];
+          if (list.isNotEmpty) {
+            final result = _animeSummaries(list).toList(growable: false);
+            _ttlSet(ttlKey, result, _kSearchTtl);
+            unawaited(_saveLastSuccess(ttlKey, response.body));
+            return result;
+          }
+        }
+      } catch (error, stackTrace) {
+        _apiError(method, error, stackTrace);
+      }
+
+      final disk = await _loadLastSuccess(ttlKey);
+      if (disk != null) {
+        final data = await _safeJsonDecodeAsync(disk, '$method/disk');
+        final list = data is Map<String, dynamic>
+            ? data['data'] as List? ?? const <dynamic>[]
+            : const <dynamic>[];
+        if (list.isNotEmpty) return _animeSummaries(list).toList();
+      }
+
+      // Offline / API-failure fallback still respects the requested genres.
+      final labels = ids
+          .map((id) => _animeGenreNames[id])
+          .whereType<String>()
+          .toSet();
+      final filtered = _fallbackAnime()
+          .where((anime) {
+            final genres = (anime['genres'] as List? ?? const <String>[])
+                .whereType<String>()
+                .map((genre) => genre.toLowerCase())
+                .toSet();
+            return labels.any((label) => genres.contains(label.toLowerCase()));
+          })
+          .take(safeLimit)
+          .toList(growable: false);
+      return filtered;
+    });
+  }
+
+  static const Map<int, String> _animeGenreNames = <int, String>{
+    1: 'Action',
+    2: 'Adventure',
+    4: 'Comedy',
+    7: 'Mystery',
+    8: 'Drama',
+    10: 'Fantasy',
+    14: 'Horror',
+    22: 'Romance',
+    24: 'Sci-Fi',
+    30: 'Sports',
+    36: 'Slice of Life',
+  };
+
   /// Search anime by query
-  Future<List<Map<String, dynamic>>> searchAnime(String query,
-      {int limit = 8}) async {
+  Future<List<Map<String, dynamic>>> searchAnime(
+    String query, {
+    int limit = 8,
+  }) async {
     const method = 'searchAnime';
     // AB94: claim a token; stale runs bail out instead of racing the UI.
     final token = ++_searchAnimeToken;
@@ -518,12 +660,16 @@ class FreeApisService {
         final encoded = Uri.encodeComponent(q);
         final res = await _getWithBackoff(
           Uri.parse(
-              'https://api.jikan.moe/v4/anime?q=$encoded&limit=$limit&sfw=true'),
+            'https://api.jikan.moe/v4/anime?q=$encoded&limit=$limit&sfw=true',
+          ),
           timeout: const Duration(seconds: 8),
           etagKey: 'jikan_search_${q.toLowerCase()}',
         );
         if (_isStaleSearch(token)) {
-          AppLogger.debug('FreeAPIs', '[$method] dropping stale result for "$q"');
+          AppLogger.debug(
+            'FreeAPIs',
+            '[$method] dropping stale result for "$q"',
+          );
           return <Map<String, dynamic>>[];
         }
         _logStatus(method, res);
@@ -546,10 +692,13 @@ class FreeApisService {
       final lower = q.toLowerCase();
       // AB95: where() is already lazy — single terminal toList().
       return _fallbackAnime()
-          .where((a) =>
-              (a['title'] as String).toLowerCase().contains(lower) ||
-              (a['genres'] as List).any(
-                  (g) => (g as String).toLowerCase().contains(lower)))
+          .where(
+            (a) =>
+                (a['title'] as String).toLowerCase().contains(lower) ||
+                (a['genres'] as List).any(
+                  (g) => (g as String).toLowerCase().contains(lower),
+                ),
+          )
           .toList();
     });
   }
@@ -559,63 +708,71 @@ class FreeApisService {
       {
         'title': 'Darling in the FranXX',
         'score': 7.2,
-        'synopsis': 'The story follows a squad of ten pilots, particularly focusing on the partnership between Hiro, a former prodigy, and Zero Two, a hybrid human and elite pilot who aspires to become entirely human.',
+        'synopsis':
+            'The story follows a squad of ten pilots, particularly focusing on the partnership between Hiro, a former prodigy, and Zero Two, a hybrid human and elite pilot who aspires to become entirely human.',
         'image': 'https://cdn.myanimelist.net/images/anime/1614/90408.jpg',
         'episodes': 24,
         'status': 'Finished Airing',
-        'genres': ['Action', 'Drama', 'Romance', 'Sci-Fi']
+        'genres': ['Action', 'Drama', 'Romance', 'Sci-Fi'],
       },
       {
         'title': 'Fullmetal Alchemist: Brotherhood',
         'score': 9.1,
-        'synopsis': 'In order for something to be obtained, something of equal value must be lost.',
+        'synopsis':
+            'In order for something to be obtained, something of equal value must be lost.',
         'image': 'https://cdn.myanimelist.net/images/anime/1223/96541.jpg',
         'episodes': 64,
         'status': 'Finished Airing',
-        'genres': ['Action', 'Adventure', 'Drama', 'Fantasy']
+        'genres': ['Action', 'Adventure', 'Drama', 'Fantasy'],
       },
       {
         'title': 'Steins;Gate',
         'score': 9.0,
-        'synopsis': 'A self-proclaimed mad scientist invents a time machine out of a microwave.',
+        'synopsis':
+            'A self-proclaimed mad scientist invents a time machine out of a microwave.',
         'image': 'https://cdn.myanimelist.net/images/anime/1935/127974.jpg',
         'episodes': 24,
         'status': 'Finished Airing',
-        'genres': ['Sci-Fi', 'Suspense']
+        'genres': ['Sci-Fi', 'Suspense'],
       },
       {
         'title': 'Attack on Titan',
         'score': 8.9,
-        'synopsis': 'Humanity lives inside cities surrounded by enormous walls due to the Titans.',
+        'synopsis':
+            'Humanity lives inside cities surrounded by enormous walls due to the Titans.',
         'image': 'https://cdn.myanimelist.net/images/anime/10/47347.jpg',
         'episodes': 25,
         'status': 'Finished Airing',
-        'genres': ['Action', 'Drama', 'Fantasy']
+        'genres': ['Action', 'Drama', 'Fantasy'],
       },
       {
         'title': 'Your Name.',
         'score': 8.8,
-        'synopsis': 'Two teenagers share a profound, magical connection upon discovering they are swapping bodies.',
+        'synopsis':
+            'Two teenagers share a profound, magical connection upon discovering they are swapping bodies.',
         'image': 'https://cdn.myanimelist.net/images/anime/5/87048.jpg',
         'episodes': 1,
         'status': 'Finished Airing',
-        'genres': ['Drama', 'Romance', 'Supernatural']
+        'genres': ['Drama', 'Romance', 'Supernatural'],
       },
       {
         'title': 'Toradora!',
         'score': 8.1,
-        'synopsis': 'Ryuji Takasu is a gentle high school student with a frightening face. Taiga Aisaka is a tiny, but fierce girl.',
+        'synopsis':
+            'Ryuji Takasu is a gentle high school student with a frightening face. Taiga Aisaka is a tiny, but fierce girl.',
         'image': 'https://cdn.myanimelist.net/images/anime/13/22128.jpg',
         'episodes': 25,
         'status': 'Finished Airing',
-        'genres': ['Drama', 'Romance', 'Comedy']
-      }
+        'genres': ['Drama', 'Romance', 'Comedy'],
+      },
     ];
   }
 
   /// Search anime movies by query (used by MovieRecommenderPage)
-  Future<List<Map<String, dynamic>>> searchAnimeMovies(String query,
-      {int limit = 12}) async {
+  Future<List<Map<String, dynamic>>> searchAnimeMovies(
+    String query, {
+    int limit = 12,
+  }) async {
     const method = 'searchAnimeMovies';
     final q = _sanitizeQuery(query);
     final ttlKey = 'movies_${q.toLowerCase()}_$limit';
@@ -626,7 +783,8 @@ class FreeApisService {
         final encoded = Uri.encodeComponent(q);
         final res = await _getWithBackoff(
           Uri.parse(
-              'https://api.jikan.moe/v4/anime?q=$encoded&type=movie&limit=$limit&sfw=true'),
+            'https://api.jikan.moe/v4/anime?q=$encoded&type=movie&limit=$limit&sfw=true',
+          ),
           timeout: const Duration(seconds: 8),
         );
         _logStatus(method, res);
@@ -646,11 +804,14 @@ class FreeApisService {
       }
       final lower = q.toLowerCase();
       return _fallbackMovies()
-          .where((m) =>
-              q.isEmpty ||
-              (m['title'] as String).toLowerCase().contains(lower) ||
-              (m['genres'] as List).any(
-                  (g) => (g as String).toLowerCase().contains(lower)))
+          .where(
+            (m) =>
+                q.isEmpty ||
+                (m['title'] as String).toLowerCase().contains(lower) ||
+                (m['genres'] as List).any(
+                  (g) => (g as String).toLowerCase().contains(lower),
+                ),
+          )
           .toList();
     });
   }
@@ -660,45 +821,51 @@ class FreeApisService {
       {
         'title': 'Your Name. (Kimi no Na wa.)',
         'score': 8.8,
-        'synopsis': 'Two teenagers share a profound, magical connection upon discovering they are swapping bodies.',
+        'synopsis':
+            'Two teenagers share a profound, magical connection upon discovering they are swapping bodies.',
         'image': 'https://cdn.myanimelist.net/images/anime/5/87048.jpg',
-        'genres': ['Drama', 'Romance', 'Supernatural']
+        'genres': ['Drama', 'Romance', 'Supernatural'],
       },
       {
         'title': 'Spirited Away',
         'score': 8.7,
-        'synopsis': 'During her family\'s move to the suburbs, a sullen 10-year-old girl wanders into a world ruled by gods, witches, and spirits.',
+        'synopsis':
+            'During her family\'s move to the suburbs, a sullen 10-year-old girl wanders into a world ruled by gods, witches, and spirits.',
         'image': 'https://cdn.myanimelist.net/images/anime/6/79597.jpg',
-        'genres': ['Adventure', 'Drama', 'Supernatural']
+        'genres': ['Adventure', 'Drama', 'Supernatural'],
       },
       {
         'title': 'A Silent Voice',
         'score': 8.9,
-        'synopsis': 'A young man is ostracized by his classmates after he bullies a deaf girl to the point where she moves away. Years later, he sets off on a path for redemption.',
+        'synopsis':
+            'A young man is ostracized by his classmates after he bullies a deaf girl to the point where she moves away. Years later, he sets off on a path for redemption.',
         'image': 'https://cdn.myanimelist.net/images/anime/1122/96435.jpg',
-        'genres': ['Drama']
+        'genres': ['Drama'],
       },
       {
         'title': 'Princess Mononoke',
         'score': 8.6,
-        'synopsis': 'On a journey to find the cure for a Tatarigami\'s curse, Ashitaka finds himself in the middle of a war between the forest gods and Tatara, a mining colony.',
+        'synopsis':
+            'On a journey to find the cure for a Tatarigami\'s curse, Ashitaka finds himself in the middle of a war between the forest gods and Tatara, a mining colony.',
         'image': 'https://cdn.myanimelist.net/images/anime/7/75919.jpg',
-        'genres': ['Action', 'Adventure', 'Fantasy']
+        'genres': ['Action', 'Adventure', 'Fantasy'],
       },
       {
         'title': 'Weathering with You',
         'score': 8.3,
-        'synopsis': 'A high-school boy who has run away to Tokyo befriends a girl who appears to be able to manipulate the weather.',
+        'synopsis':
+            'A high-school boy who has run away to Tokyo befriends a girl who appears to be able to manipulate the weather.',
         'image': 'https://cdn.myanimelist.net/images/anime/1880/101146.jpg',
-        'genres': ['Drama', 'Fantasy', 'Romance']
+        'genres': ['Drama', 'Fantasy', 'Romance'],
       },
       {
         'title': 'Howl\'s Moving Castle',
         'score': 8.6,
-        'synopsis': 'When an unconfident young woman is cursed with an old body by a spiteful witch, her only chance of breaking the spell lies with a self-indulgent yet insecure young wizard.',
+        'synopsis':
+            'When an unconfident young woman is cursed with an old body by a spiteful witch, her only chance of breaking the spell lies with a self-indulgent yet insecure young wizard.',
         'image': 'https://cdn.myanimelist.net/images/anime/5/71865.jpg',
-        'genres': ['Adventure', 'Drama', 'Fantasy', 'Romance']
-      }
+        'genres': ['Adventure', 'Drama', 'Fantasy', 'Romance'],
+      },
     ];
   }
 
@@ -739,8 +906,9 @@ class FreeApisService {
         DateTime.now().difference(cachedAt) < _kFactsTtl) {
       return cached;
     }
-    _ditfShuffled =
-        List<String>.unmodifiable(List<String>.from(_ditfFacts)..shuffle(_rand));
+    _ditfShuffled = List<String>.unmodifiable(
+      List<String>.from(_ditfFacts)..shuffle(_rand),
+    );
     _ditfShuffledAt = DateTime.now();
     return _ditfShuffled!;
   }
@@ -750,8 +918,10 @@ class FreeApisService {
 
   // ── OpenLibrary API (free, no key) ───────────────────────────────────────
   /// Search books by subject or title — now returns read URLs for streaming
-  Future<List<Map<String, dynamic>>> searchBooks(String query,
-      {int limit = 8}) async {
+  Future<List<Map<String, dynamic>>> searchBooks(
+    String query, {
+    int limit = 8,
+  }) async {
     const method = 'searchBooks';
     final q = _sanitizeQuery(query);
     final ttlKey = 'books_${q.toLowerCase()}_$limit';
@@ -761,7 +931,8 @@ class FreeApisService {
       final encoded = Uri.encodeComponent(q);
       final res = await _getWithBackoff(
         Uri.parse(
-            'https://openlibrary.org/search.json?q=$encoded&limit=$limit&fields=title,author_name,first_publish_year,cover_i,subject,key,ia,ebook_access,ia_collection'),
+          'https://openlibrary.org/search.json?q=$encoded&limit=$limit&fields=title,author_name,first_publish_year,cover_i,subject,key,ia,ebook_access,ia_collection',
+        ),
         timeout: const Duration(seconds: 8),
         etagKey: 'openlibrary_${q.toLowerCase()}',
       );
@@ -772,9 +943,11 @@ class FreeApisService {
         List<Map<String, dynamic>> parsed;
         try {
           parsed = await compute(_parseOpenLibraryJson, res.body);
-        } catch (e, st) {
+        } catch (e) {
           AppLogger.debug(
-              'FreeAPIs', '[$method] compute unavailable, parsing inline: $e');
+            'FreeAPIs',
+            '[$method] compute unavailable, parsing inline: $e',
+          );
           parsed = _parseOpenLibraryJson(res.body);
         }
         // AB86: covers are HTTPS-validated before reaching the UI.
@@ -794,8 +967,10 @@ class FreeApisService {
   }
 
   /// Gutendex (Project Gutenberg) — 70k free ebooks, no key
-  Future<List<Map<String, dynamic>>> searchGutenbergBooks(String query,
-      {int limit = 8}) async {
+  Future<List<Map<String, dynamic>>> searchGutenbergBooks(
+    String query, {
+    int limit = 8,
+  }) async {
     const method = 'searchGutenbergBooks';
     final q = _sanitizeQuery(query);
     final ttlKey = 'gutenberg_${q.toLowerCase()}_$limit';
@@ -804,7 +979,9 @@ class FreeApisService {
     try {
       final encoded = Uri.encodeComponent(q);
       final res = await _getWithBackoff(
-        Uri.parse('https://gutendex.com/books?search=$encoded&page_size=$limit'),
+        Uri.parse(
+          'https://gutendex.com/books?search=$encoded&page_size=$limit',
+        ),
         timeout: const Duration(seconds: 8),
       );
       _logStatus(method, res);
@@ -873,8 +1050,10 @@ class FreeApisService {
   }
 
   /// Google Books preview
-  Future<List<Map<String, dynamic>>> searchGoogleBooks(String query,
-      {int limit = 8}) async {
+  Future<List<Map<String, dynamic>>> searchGoogleBooks(
+    String query, {
+    int limit = 8,
+  }) async {
     const method = 'searchGoogleBooks';
     final q = _sanitizeQuery(query);
     final ttlKey = 'gbooks_${q.toLowerCase()}_$limit';
@@ -884,7 +1063,8 @@ class FreeApisService {
       final encoded = Uri.encodeComponent(q);
       final res = await _getWithBackoff(
         Uri.parse(
-            'https://www.googleapis.com/books/v1/volumes?q=$encoded&maxResults=$limit&printType=books'),
+          'https://www.googleapis.com/books/v1/volumes?q=$encoded&maxResults=$limit&printType=books',
+        ),
         timeout: const Duration(seconds: 8),
       );
       _logStatus(method, res);
@@ -893,14 +1073,15 @@ class FreeApisService {
         final items = data is Map<String, dynamic>
             ? data['items'] as List? ?? []
             : [];
-        final parsed =
-            items.whereType<Map<String, dynamic>>().map((item) {
+        final parsed = items.whereType<Map<String, dynamic>>().map((item) {
           final vol = item['volumeInfo'] as Map<String, dynamic>? ?? {};
           final access = item['accessInfo'] as Map<String, dynamic>? ?? {};
           final id = item['id']?.toString() ?? '';
           final thumb = _validHttpsImage(
-              vol['imageLinks']?['thumbnail']?.toString());
-          final preview = vol['previewLink']?.toString() ??
+            vol['imageLinks']?['thumbnail']?.toString(),
+          );
+          final preview =
+              vol['previewLink']?.toString() ??
               'https://books.google.com/books?id=$id';
           final viewability = access['viewability']?.toString() ?? 'NO_PAGES';
           final authors = vol['authors'];
@@ -922,8 +1103,8 @@ class FreeApisService {
             'readLabel': viewability == 'ALL_PAGES'
                 ? 'Read Free'
                 : viewability == 'PARTIAL'
-                    ? 'Preview'
-                    : 'Google Books',
+                ? 'Preview'
+                : 'Google Books',
           };
         }).toList();
         if (parsed.isNotEmpty) {
@@ -943,16 +1124,13 @@ class FreeApisService {
   /// so API-side field additions/removals can't silently drop ingredients.
   List<String> _parseMealIngredients(Map<String, dynamic> meal) {
     final ingredients = <String>[];
-    final ingKeys = meal.keys
-        .where((k) => k.startsWith('strIngredient'))
-        .toList()
-      ..sort();
+    final ingKeys =
+        meal.keys.where((k) => k.startsWith('strIngredient')).toList()..sort();
     for (final key in ingKeys) {
       final suffix = key.substring('strIngredient'.length);
       final ing = (meal[key] as String?)?.trim() ?? '';
       if (ing.isEmpty) continue;
-      final measure =
-          (meal['strMeasure$suffix'] as String?)?.trim() ?? '';
+      final measure = (meal['strMeasure$suffix'] as String?)?.trim() ?? '';
       ingredients.add(measure.isEmpty ? ing : '$measure $ing');
     }
     return ingredients;
@@ -1008,7 +1186,8 @@ class FreeApisService {
       final encoded = Uri.encodeComponent(q);
       final res = await _getWithBackoff(
         Uri.parse(
-            'https://www.themealdb.com/api/json/v1/1/search.php?s=$encoded'),
+          'https://www.themealdb.com/api/json/v1/1/search.php?s=$encoded',
+        ),
         timeout: const Duration(seconds: 8),
       );
       _logStatus(method, res);
@@ -1021,13 +1200,14 @@ class FreeApisService {
         final result = meals
             .whereType<Map<String, dynamic>>()
             .map<Map<String, dynamic>>((meal) {
-          return <String, dynamic>{
-            'name': meal['strMeal'] ?? '',
-            'category': meal['strCategory'] ?? '',
-            'area': meal['strArea'] ?? '',
-            'image': _validHttpsImage(meal['strMealThumb']?.toString()),
-          };
-        }).toList();
+              return <String, dynamic>{
+                'name': meal['strMeal'] ?? '',
+                'category': meal['strCategory'] ?? '',
+                'area': meal['strArea'] ?? '',
+                'image': _validHttpsImage(meal['strMealThumb']?.toString()),
+              };
+            })
+            .toList();
         _ttlSet(ttlKey, result, _kSearchTtl);
         return result;
       }
@@ -1049,12 +1229,12 @@ class FreeApisService {
         {
           'name': 'Incline Push-ups',
           'sets': '3x15',
-          'tip': 'Targets upper chest!'
+          'tip': 'Targets upper chest!',
         },
         {
           'name': 'Diamond Push-ups',
           'sets': '3x10',
-          'tip': 'Hard but effective!'
+          'tip': 'Hard but effective!',
         },
       ],
       'back': [
@@ -1062,12 +1242,12 @@ class FreeApisService {
         {
           'name': 'Bent-over Rows',
           'sets': '3x12',
-          'tip': 'Keep back straight!'
+          'tip': 'Keep back straight!',
         },
         {
           'name': 'Lat Pulldown',
           'sets': '3x12',
-          'tip': 'Squeeze at the bottom!'
+          'tip': 'Squeeze at the bottom!',
         },
         {'name': 'Superman', 'sets': '3x15', 'tip': 'Hold 2 seconds at top!'},
       ],
@@ -1076,7 +1256,7 @@ class FreeApisService {
         {
           'name': 'Lunges',
           'sets': '3x12 each',
-          'tip': 'Step forward, not down!'
+          'tip': 'Step forward, not down!',
         },
         {'name': 'Calf Raises', 'sets': '3x20', 'tip': 'Slow and controlled!'},
         {'name': 'Leg Press', 'sets': '3x15', 'tip': 'Don\'t lock knees!'},
@@ -1088,12 +1268,12 @@ class FreeApisService {
         {
           'name': 'Hammer Curls',
           'sets': '3x12',
-          'tip': 'Great for forearms too!'
+          'tip': 'Great for forearms too!',
         },
         {
           'name': 'Skull Crushers',
           'sets': '3x12',
-          'tip': 'Control the weight!'
+          'tip': 'Control the weight!',
         },
       ],
       'core': [
@@ -1102,13 +1282,13 @@ class FreeApisService {
         {
           'name': 'Russian Twists',
           'sets': '3x20',
-          'tip': 'Twist from the core!'
+          'tip': 'Twist from the core!',
         },
         {'name': 'Leg Raises', 'sets': '3x15', 'tip': 'Lower back stays down!'},
         {
           'name': 'Mountain Climbers',
           'sets': '3x30s',
-          'tip': 'Keep hips level!'
+          'tip': 'Keep hips level!',
         },
       ],
       'full body': [
@@ -1134,8 +1314,10 @@ class FreeApisService {
   void reportWaifuImage(String url, {bool block = true}) {
     _reportedWaifuUrls.add(url);
     if (block) _blockedWaifuUrls.add(url);
-    AppLogger.warn('FreeAPIs',
-        'waifu image reported${block ? ' + blocked' : ''}: $url');
+    AppLogger.warn(
+      'FreeAPIs',
+      'waifu image reported${block ? ' + blocked' : ''}: $url',
+    );
   }
 
   /// AB93: whether a waifu.pics URL was blocked via [reportWaifuImage].
@@ -1210,7 +1392,8 @@ class FreeApisService {
       return cached;
     }
     _affirmationsShuffled = List<String>.unmodifiable(
-        List<String>.from(_affirmations)..shuffle(_rand));
+      List<String>.from(_affirmations)..shuffle(_rand),
+    );
     _affirmationsShuffledAt = DateTime.now();
     return _affirmationsShuffled!;
   }
@@ -1247,7 +1430,8 @@ class FreeApisService {
       return cached;
     }
     _fortunesShuffled = List<String>.unmodifiable(
-        List<String>.from(_fortuneCookies)..shuffle(_rand));
+      List<String>.from(_fortuneCookies)..shuffle(_rand),
+    );
     _fortunesShuffledAt = DateTime.now();
     return _fortunesShuffled!;
   }

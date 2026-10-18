@@ -58,7 +58,7 @@ class PresenceMessageGenerator {
     final prefs = PrefsCache.instance;
     _apiKey = prefs.getString(_apiKeyPref) ?? '';
     _apiUrl = prefs.getString(_apiUrlPref) ?? '';
-    _model  = prefs.getString(_modelPref)  ?? 'gemini-2.0-flash';
+    _model = prefs.getString(_modelPref) ?? 'gemini-2.0-flash';
 
     final cached = prefs.getStringList(_cacheKey) ?? [];
     _recentMessages.addAll(cached);
@@ -67,7 +67,7 @@ class PresenceMessageGenerator {
   void updateCredentials(String apiKey, String apiUrl, String model) {
     _apiKey = apiKey;
     _apiUrl = apiUrl;
-    _model  = model;
+    _model = model;
   }
 
   // ── Core Generator ─────────────────────────────────────────────────────────
@@ -92,8 +92,9 @@ class PresenceMessageGenerator {
         _addToCache(result);
         return result;
       }
-    } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[PresenceGenerator] generate failed: $e');
+    } catch (e) {
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[PresenceGenerator] generate failed: $e');
     }
     return null;
   }
@@ -120,7 +121,8 @@ class PresenceMessageGenerator {
         ? ''
         : '\nContext: ${ctx.entries.map((e) => '${e.key}: ${e.value}').join(', ')}';
 
-    final personalityBlock = '''
+    final personalityBlock =
+        '''
 Personality: affection=$affection/100, jealousy=$jealousy/100, playfulness=$playfulness/100, dependency=$dep/100.
 Current mood: $mood.''';
 
@@ -197,9 +199,14 @@ Reply now with ONLY the message:''';
   }
 
   // ── API Call ──────────────────────────────────────────────────────────────
-  Future<String?> _callApi(String prompt, int maxTokens, Duration timeout) async {
+  Future<String?> _callApi(
+    String prompt,
+    int maxTokens,
+    Duration timeout,
+  ) async {
     // Support both OpenAI-compatible and Gemini-compatible endpoints
-    final isGemini = _apiUrl.contains('googleapis.com') ||
+    final isGemini =
+        _apiUrl.contains('googleapis.com') ||
         _apiUrl.contains('generativelanguage');
 
     if (isGemini) {
@@ -209,10 +216,21 @@ Reply now with ONLY the message:''';
     }
   }
 
-  Future<String?> _callGemini(String prompt, int maxTokens, Duration timeout) async {
-    final url = '${_apiUrl.trimRight().replaceAll(RegExp(r'/+$'), '')}?key=$_apiKey';
+  Future<String?> _callGemini(
+    String prompt,
+    int maxTokens,
+    Duration timeout,
+  ) async {
+    final url =
+        '${_apiUrl.trimRight().replaceAll(RegExp(r'/+$'), '')}?key=$_apiKey';
     final body = jsonEncode({
-      'contents': [{'parts': [{'text': prompt}]}],
+      'contents': [
+        {
+          'parts': [
+            {'text': prompt},
+          ],
+        },
+      ],
       'generationConfig': {
         'maxOutputTokens': maxTokens,
         'temperature': 0.92,
@@ -220,45 +238,58 @@ Reply now with ONLY the message:''';
       },
     });
 
-    final resp = await secureHttpClient.post(
-      Uri.parse(url),
-      headers: {'Content-Type': 'application/json'},
-      body: body,
-    ).timeout(timeout);
+    final resp = await secureHttpClient
+        .post(
+          Uri.parse(url),
+          headers: {'Content-Type': 'application/json'},
+          body: body,
+        )
+        .timeout(timeout);
 
     if (resp.statusCode == 200) {
       final data = jsonDecode(resp.body) as Map<String, dynamic>;
       final candidates = data['candidates'] as List<dynamic>?;
-      final text = candidates?.firstOrNull?['content']?['parts']?.firstOrNull?['text'] as String?;
+      final text =
+          candidates?.firstOrNull?['content']?['parts']?.firstOrNull?['text']
+              as String?;
       return text?.trim();
     }
     return null;
   }
 
-  Future<String?> _callOpenAI(String prompt, int maxTokens, Duration timeout) async {
+  Future<String?> _callOpenAI(
+    String prompt,
+    int maxTokens,
+    Duration timeout,
+  ) async {
     final url = _apiUrl.endsWith('/chat/completions')
         ? _apiUrl
         : '${_apiUrl.trimRight().replaceAll(RegExp(r'/+$'), '')}/chat/completions';
     final body = jsonEncode({
       'model': _model,
-      'messages': [{'role': 'user', 'content': prompt}],
+      'messages': [
+        {'role': 'user', 'content': prompt},
+      ],
       'max_tokens': maxTokens,
       'temperature': 0.92,
     });
 
-    final resp = await secureHttpClient.post(
-      Uri.parse(url),
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': 'Bearer $_apiKey',
-      },
-      body: body,
-    ).timeout(timeout);
+    final resp = await secureHttpClient
+        .post(
+          Uri.parse(url),
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer $_apiKey',
+          },
+          body: body,
+        )
+        .timeout(timeout);
 
     if (resp.statusCode == 200) {
       final data = jsonDecode(resp.body) as Map<String, dynamic>;
       return (data['choices'] as List<dynamic>?)
-          ?.firstOrNull?['message']?['content'] as String?;
+              ?.firstOrNull?['message']?['content']
+          as String?;
     }
     return null;
   }
@@ -267,9 +298,6 @@ Reply now with ONLY the message:''';
   void _addToCache(String msg) {
     _recentMessages.add(msg);
     if (_recentMessages.length > 5) _recentMessages.removeAt(0);
-    // TODO(Architecture): Migrate PrefsCache.instance to DI
-PrefsCache.instance.setStringList(_cacheKey, _recentMessages);
+    PrefsCache.instance.setStringList(_cacheKey, _recentMessages);
   }
 }
-
-

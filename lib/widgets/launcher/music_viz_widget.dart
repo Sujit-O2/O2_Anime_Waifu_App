@@ -8,13 +8,17 @@ class MusicVizWidget extends StatefulWidget {
   State<MusicVizWidget> createState() => _MusicVizWidgetState();
 }
 
-class _MusicVizWidgetState extends State<MusicVizWidget> with SingleTickerProviderStateMixin {
+class _MusicVizWidgetState extends State<MusicVizWidget>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
 
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(duration: const Duration(seconds: 4), vsync: this)..repeat();
+    _controller = AnimationController(
+      duration: const Duration(seconds: 4),
+      vsync: this,
+    )..repeat();
   }
 
   @override
@@ -66,14 +70,19 @@ class _MusicVizWidgetState extends State<MusicVizWidget> with SingleTickerProvid
               height: 60,
               decoration: BoxDecoration(
                 color: Colors.black.withAlpha(100),
-                borderRadius: const BorderRadius.vertical(bottom: Radius.circular(20)),
+                borderRadius: const BorderRadius.vertical(
+                  bottom: Radius.circular(20),
+                ),
               ),
               child: const Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Icon(Icons.music_note, color: Colors.white),
                   SizedBox(width: 8),
-                  Text('Music Visualization', style: TextStyle(color: Colors.white)),
+                  Text(
+                    'Music Visualization',
+                    style: TextStyle(color: Colors.white),
+                  ),
                 ],
               ),
             ),

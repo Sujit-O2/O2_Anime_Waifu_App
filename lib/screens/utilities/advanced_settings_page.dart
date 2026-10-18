@@ -77,7 +77,9 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
     // Apply threshold changes immediately to the running wake word engine
     try {
       WakeWordService().setStrictMode(value);
-    } catch (e, st) { AppLogger.warn('AdvancedSettings', 'Caught: $e', e, st); }
+    } catch (e, st) {
+      AppLogger.warn('AdvancedSettings', 'Caught: $e', e, st);
+    }
   }
 
   Future<void> _refresh() => _loadSettings();
@@ -92,8 +94,9 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
         _cacheStats = stats;
         _tempStorageBytes = totalBytes;
       });
-    } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', 'Storage metrics refresh failed: $e');
+    } catch (e) {
+      if (kDebugMode)
+        AppLogger.debug('Auto', 'Storage metrics refresh failed: $e');
     }
   }
 
@@ -106,8 +109,12 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
           total += entity.lengthSync();
         }
       }
-    } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[Settings] _calculateDirectoryBytes failed: $e');
+    } catch (e) {
+      if (kDebugMode)
+        AppLogger.debug(
+          'Auto',
+          '[Settings] _calculateDirectoryBytes failed: $e',
+        );
     }
     return total;
   }
@@ -122,7 +129,9 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
       await _refreshStorageMetrics();
       final prefs = PrefsCache.instance;
       await prefs.setInt(
-          'storage_maintenance_last_run_epoch_ms', DateTime.now().millisecondsSinceEpoch);
+        'storage_maintenance_last_run_epoch_ms',
+        DateTime.now().millisecondsSinceEpoch,
+      );
     } finally {
       if (mounted) setState(() => _storageBusy = false);
     }
@@ -139,14 +148,20 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
       for (final entity in entities) {
         try {
           entity.deleteSync(recursive: true);
-        } catch (e, st) {
-          if (kDebugMode) AppLogger.debug('Auto', '[Settings] deep cleanup entity delete failed: $e');
+        } catch (e) {
+          if (kDebugMode)
+            AppLogger.debug(
+              'Auto',
+              '[Settings] deep cleanup entity delete failed: $e',
+            );
         }
       }
       await _refreshStorageMetrics();
       final prefs = PrefsCache.instance;
       await prefs.setInt(
-          'storage_maintenance_last_run_epoch_ms', DateTime.now().millisecondsSinceEpoch);
+        'storage_maintenance_last_run_epoch_ms',
+        DateTime.now().millisecondsSinceEpoch,
+      );
     } finally {
       if (mounted) setState(() => _storageBusy = false);
     }
@@ -180,17 +195,31 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
               padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
               children: [
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 10,
+                  ),
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
-                      colors: [Colors.white.withValues(alpha: 0.08), Colors.white.withValues(alpha: 0.035)],
+                      colors: [
+                        Colors.white.withValues(alpha: 0.08),
+                        Colors.white.withValues(alpha: 0.035),
+                      ],
                     ),
                     borderRadius: BorderRadius.circular(18),
-                    border: Border.all(color: V2Theme.primaryColor.withValues(alpha: 0.14), width: 0.9),
+                    border: Border.all(
+                      color: V2Theme.primaryColor.withValues(alpha: 0.14),
+                      width: 0.9,
+                    ),
                     boxShadow: [
-                      BoxShadow(color: V2Theme.primaryColor.withValues(alpha: 0.08), blurRadius: 18, spreadRadius: -8, offset: const Offset(0, 8)),
+                      BoxShadow(
+                        color: V2Theme.primaryColor.withValues(alpha: 0.08),
+                        blurRadius: 18,
+                        spreadRadius: -8,
+                        offset: const Offset(0, 8),
+                      ),
                     ],
                   ),
                   child: Row(
@@ -202,13 +231,23 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
                         decoration: BoxDecoration(
                           color: V2Theme.primaryColor.withValues(alpha: 0.12),
                           borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: V2Theme.primaryColor.withValues(alpha: 0.18), width: 0.8),
+                          border: Border.all(
+                            color: V2Theme.primaryColor.withValues(alpha: 0.18),
+                            width: 0.8,
+                          ),
                         ),
                         child: IconButton(
                           padding: EdgeInsets.zero,
-                          constraints: const BoxConstraints(minWidth: 42, minHeight: 42),
+                          constraints: const BoxConstraints(
+                            minWidth: 42,
+                            minHeight: 42,
+                          ),
                           onPressed: () => Navigator.pop(context),
-                          icon: Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white.withValues(alpha: 0.85), size: 18),
+                          icon: Icon(
+                            Icons.arrow_back_ios_new_rounded,
+                            color: Colors.white.withValues(alpha: 0.85),
+                            size: 18,
+                          ),
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -241,13 +280,22 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
                       ),
                       const SizedBox(width: 8),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
                         decoration: BoxDecoration(
                           color: V2Theme.primaryColor.withValues(alpha: 0.12),
                           borderRadius: BorderRadius.circular(20),
-                          border: Border.all(color: V2Theme.primaryColor.withValues(alpha: 0.18)),
+                          border: Border.all(
+                            color: V2Theme.primaryColor.withValues(alpha: 0.18),
+                          ),
                         ),
-                        child: const Icon(Icons.tune_rounded, color: V2Theme.primaryColor, size: 14),
+                        child: const Icon(
+                          Icons.tune_rounded,
+                          color: V2Theme.primaryColor,
+                          size: 14,
+                        ),
                       ),
                     ],
                   ),
@@ -419,8 +467,9 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
                           activeTrackColor: V2Theme.secondaryColor,
                           inactiveTrackColor: Colors.white12,
                           thumbColor: Colors.white,
-                          overlayColor:
-                              V2Theme.secondaryColor.withValues(alpha: 0.18),
+                          overlayColor: V2Theme.secondaryColor.withValues(
+                            alpha: 0.18,
+                          ),
                         ),
                         child: Slider(
                           value: _memoryLimit.toDouble(),
@@ -451,7 +500,10 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
                     },
                     borderRadius: BorderRadius.circular(16),
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 12,
+                      ),
                       child: Row(
                         children: [
                           Container(
@@ -460,7 +512,11 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
                               color: Colors.cyanAccent.withValues(alpha: 0.12),
                               borderRadius: BorderRadius.circular(10),
                             ),
-                            child: const Icon(Icons.terminal_rounded, color: Colors.cyanAccent, size: 20),
+                            child: const Icon(
+                              Icons.terminal_rounded,
+                              color: Colors.cyanAccent,
+                              size: 20,
+                            ),
                           ),
                           const SizedBox(width: 12),
                           Expanded(
@@ -486,7 +542,11 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
                               ],
                             ),
                           ),
-                          const Icon(Icons.arrow_forward_ios_rounded, color: Colors.white38, size: 14),
+                          const Icon(
+                            Icons.arrow_forward_ios_rounded,
+                            color: Colors.white38,
+                            size: 14,
+                          ),
                         ],
                       ),
                     ),
@@ -507,7 +567,9 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
                   subtitle: 'Show morning briefing on app open (5-11 AM)',
                   value: context.watch<SettingsProvider>().dailyRitualAutoShow,
                   accentColor: Colors.amberAccent,
-                  onChanged: (_) => context.read<SettingsProvider>().toggleDailyRitualAutoShow(),
+                  onChanged: (_) => context
+                      .read<SettingsProvider>()
+                      .toggleDailyRitualAutoShow(),
                 ),
                 const SizedBox(height: 12),
                 GlassCard(
@@ -534,34 +596,56 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
                       const SizedBox(height: 12),
                       Text(
                         'Memory cache objects: ${_cacheStats?.memoryCacheSize ?? 0}',
-                        style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 12),
+                        style: GoogleFonts.outfit(
+                          color: Colors.white.withValues(alpha: 0.7),
+                          fontSize: 12,
+                        ),
                       ),
                       const SizedBox(height: 4),
                       LinearProgressIndicator(
-                        value: ((_cacheStats?.memoryCacheSize ?? 0) / 60).clamp(0.0, 1.0),
+                        value: ((_cacheStats?.memoryCacheSize ?? 0) / 60).clamp(
+                          0.0,
+                          1.0,
+                        ),
                         minHeight: 5,
                         backgroundColor: Colors.white12,
-                        valueColor: const AlwaysStoppedAnimation<Color>(V2Theme.secondaryColor),
+                        valueColor: const AlwaysStoppedAnimation<Color>(
+                          V2Theme.secondaryColor,
+                        ),
                       ),
                       const SizedBox(height: 8),
                       Text(
                         'Disk cache objects: ${_cacheStats?.diskCacheSize ?? 0}',
-                        style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 12),
+                        style: GoogleFonts.outfit(
+                          color: Colors.white.withValues(alpha: 0.7),
+                          fontSize: 12,
+                        ),
                       ),
                       const SizedBox(height: 4),
                       LinearProgressIndicator(
-                        value: ((_cacheStats?.diskCacheSize ?? 0) / 40).clamp(0.0, 1.0),
+                        value: ((_cacheStats?.diskCacheSize ?? 0) / 40).clamp(
+                          0.0,
+                          1.0,
+                        ),
                         minHeight: 5,
                         backgroundColor: Colors.white12,
-                        valueColor: const AlwaysStoppedAnimation<Color>(Colors.tealAccent),
+                        valueColor: const AlwaysStoppedAnimation<Color>(
+                          Colors.tealAccent,
+                        ),
                       ),
                       Text(
                         'Temporary storage: ${_formatBytes(_tempStorageBytes)}',
-                        style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 12),
+                        style: GoogleFonts.outfit(
+                          color: Colors.white.withValues(alpha: 0.7),
+                          fontSize: 12,
+                        ),
                       ),
                       Text(
                         'Last maintenance: ${_lastMaintenanceEpochMs == 0 ? 'never' : DateTime.fromMillisecondsSinceEpoch(_lastMaintenanceEpochMs).toLocal().toString().split('.').first}',
-                        style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 11),
+                        style: GoogleFonts.outfit(
+                          color: Colors.white.withValues(alpha: 0.54),
+                          fontSize: 11,
+                        ),
                       ),
                       const SizedBox(height: 12),
                       Wrap(
@@ -573,10 +657,15 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
                             label: 'Quick cleanup cached data',
                             child: FilledButton.icon(
                               onPressed: _storageBusy ? null : _quickCleanup,
-                              icon: const Icon(Icons.cleaning_services_outlined, size: 16),
+                              icon: const Icon(
+                                Icons.cleaning_services_outlined,
+                                size: 16,
+                              ),
                               label: Text(
                                 'Quick Cleanup',
-                                style: GoogleFonts.outfit(fontWeight: FontWeight.w700),
+                                style: GoogleFonts.outfit(
+                                  fontWeight: FontWeight.w700,
+                                ),
                               ),
                             ),
                           ),
@@ -585,10 +674,15 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
                             label: 'Deep cleanup temporary storage and cache',
                             child: OutlinedButton.icon(
                               onPressed: _storageBusy ? null : _deepCleanup,
-                              icon: const Icon(Icons.delete_sweep_outlined, size: 16),
+                              icon: const Icon(
+                                Icons.delete_sweep_outlined,
+                                size: 16,
+                              ),
                               label: Text(
                                 'Deep Cleanup',
-                                style: GoogleFonts.outfit(fontWeight: FontWeight.w700),
+                                style: GoogleFonts.outfit(
+                                  fontWeight: FontWeight.w700,
+                                ),
                               ),
                             ),
                           ),
@@ -596,11 +690,15 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
                             button: true,
                             label: 'Refresh storage metrics',
                             child: TextButton.icon(
-                              onPressed: _storageBusy ? null : _refreshStorageMetrics,
+                              onPressed: _storageBusy
+                                  ? null
+                                  : _refreshStorageMetrics,
                               icon: const Icon(Icons.refresh, size: 16),
                               label: Text(
                                 'Refresh',
-                                style: GoogleFonts.outfit(fontWeight: FontWeight.w700),
+                                style: GoogleFonts.outfit(
+                                  fontWeight: FontWeight.w700,
+                                ),
                               ),
                             ),
                           ),
@@ -617,7 +715,6 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
     );
   }
 
-  // TODO(Issue #109): Extract _toggleCard (~50 lines) into a standalone widget to reduce build method complexity.
   Widget _toggleCard({
     required String title,
     required String subtitle,
@@ -667,6 +764,3 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
     );
   }
 }
-
-
-

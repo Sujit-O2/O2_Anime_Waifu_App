@@ -11,7 +11,7 @@ import 'package:anime_waifu/utils/api_call.dart';
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
-
+import 'package:anime_waifu/core/async/safe_async.dart';
 
 class AiStoryGamePage extends StatefulWidget {
   const AiStoryGamePage({super.key});
@@ -27,8 +27,7 @@ class _AiStoryGamePageState extends State<AiStoryGamePage> {
   bool _loading = false;
   int _turnCount = 0;
 
-  static const List<Map<String, String>> _scenarios =
-      <Map<String, String>>[
+  static const List<Map<String, String>> _scenarios = <Map<String, String>>[
     <String, String>{
       'title': 'Cyber City',
       'prompt':
@@ -87,18 +86,17 @@ class _AiStoryGamePageState extends State<AiStoryGamePage> {
         ..clear()
         ..addAll(
           decoded.whereType<Map<dynamic, dynamic>>().map(
-                (Map<dynamic, dynamic> entry) => entry.map(
-                  (dynamic key, dynamic value) =>
-                      MapEntry(key.toString(), value),
-                ),
-              ),
+            (Map<dynamic, dynamic> entry) => entry.map(
+              (dynamic key, dynamic value) => MapEntry(key.toString(), value),
+            ),
+          ),
         );
       _turnCount = _storyLog.where((entry) => entry['role'] == 'ai').length;
       if (mounted) {
         setState(() {});
       }
     } catch (e, st) {
-      if (kDebugMode) AppLogger.error('Auto', error: e, stackTrace: st);
+      if (kDebugMode) AppLogger.error('Auto', '', e, st);
     }
   }
 
@@ -129,29 +127,30 @@ class _AiStoryGamePageState extends State<AiStoryGamePage> {
           'role': 'system',
           'content':
               'You are Zero Two, the narrator of an interactive story game. '
-                  'You and the user are characters in the story together. '
-                  'After each narrative segment (2-3 paragraphs), give EXACTLY 3 choices formatted as:\n'
-                  '1) [choice]\n2) [choice]\n3) [choice]\n\n'
-                  'Be dramatic, emotional, and immersive. React differently based on choices.',
+              'You and the user are characters in the story together. '
+              'After each narrative segment (2-3 paragraphs), give EXACTLY 3 choices formatted as:\n'
+              '1) [choice]\n2) [choice]\n3) [choice]\n\n'
+              'Be dramatic, emotional, and immersive. React differently based on choices.',
         },
       ];
 
       for (final Map<String, dynamic> entry in _storyLog.take(10)) {
-        messages.add(
-          <String, String>{
-            'role': entry['role'] == 'user' ? 'user' : 'assistant',
-            'content': entry['text']?.toString() ?? '',
-          },
-        );
+        messages.add(<String, String>{
+          'role': entry['role'] == 'user' ? 'user' : 'assistant',
+          'content': entry['text']?.toString() ?? '',
+        });
       }
       messages.add(<String, String>{'role': 'user', 'content': action});
 
       final String response = await api.sendConversation(messages);
       _storyLog.add(<String, dynamic>{'role': 'ai', 'text': response});
       _turnCount++;
-      AffectionService.instance.addPoints(2);
+      safeUnawaited(
+        () => AffectionService.instance.addPoints(2),
+        context: 'ai_story_game_page.addPoints',
+      );
     } catch (e, st) {
-      if (kDebugMode) AppLogger.error('Auto', error: e, stackTrace: st);
+      if (kDebugMode) AppLogger.error('Auto', '', e, st);
       _storyLog.add(<String, dynamic>{
         'role': 'ai',
         'text': 'The story pauses. Something went wrong. Try again when ready.',
@@ -190,14 +189,16 @@ class _AiStoryGamePageState extends State<AiStoryGamePage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(/* TODO(i18n) */ 'AI STORY GAME',
+                  Text(
+                    /* TODO(i18n) */ 'AI STORY GAME',
                     style: GoogleFonts.outfit(
                       color: Colors.white,
                       fontWeight: FontWeight.w800,
                       letterSpacing: 1.5,
                     ),
                   ),
-                  Text(/* TODO(i18n) */ 'Pick a scenario to begin',
+                  Text(
+                    /* TODO(i18n) */ 'Pick a scenario to begin',
                     style: GoogleFonts.outfit(
                       color: V2Theme.secondaryColor,
                       fontSize: 11,
@@ -220,7 +221,8 @@ class _AiStoryGamePageState extends State<AiStoryGamePage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(/* TODO(i18n) */ 'Choose your adventure',
+                      Text(
+                        /* TODO(i18n) */ 'Choose your adventure',
                         style: GoogleFonts.outfit(
                           color: Colors.white.withValues(alpha: 0.7),
                           fontSize: 12,
@@ -228,7 +230,8 @@ class _AiStoryGamePageState extends State<AiStoryGamePage> {
                         ),
                       ),
                       const SizedBox(height: 6),
-                      Text(/* TODO(i18n) */ 'Start a new story run',
+                      Text(
+                        /* TODO(i18n) */ 'Start a new story run',
                         style: GoogleFonts.outfit(
                           color: Colors.white,
                           fontSize: 20,
@@ -236,7 +239,8 @@ class _AiStoryGamePageState extends State<AiStoryGamePage> {
                         ),
                       ),
                       const SizedBox(height: 8),
-                      Text(/* TODO(i18n) */ 'Each choice changes the story. Pick a setting and dive in.',
+                      Text(
+                        /* TODO(i18n) */ 'Each choice changes the story. Pick a setting and dive in.',
                         style: GoogleFonts.outfit(
                           color: Colors.white.withValues(alpha: 0.60),
                           fontSize: 12,
@@ -261,10 +265,7 @@ class _AiStoryGamePageState extends State<AiStoryGamePage> {
           ),
         ),
         const SizedBox(height: 12),
-        AnimatedEntry(
-          index: 1,
-          child: WaifuCommentary(mood: _commentaryMood),
-        ),
+        AnimatedEntry(index: 1, child: WaifuCommentary(mood: _commentaryMood)),
         Row(
           children: [
             Expanded(
@@ -275,8 +276,8 @@ class _AiStoryGamePageState extends State<AiStoryGamePage> {
                 color: V2Theme.primaryColor,
               ),
             ),
-                          const SizedBox(width: 8),
-                          Expanded(
+            const SizedBox(width: 8),
+            Expanded(
               child: StatCard(
                 title: 'Runs',
                 value: '$_turnCount',
@@ -287,50 +288,48 @@ class _AiStoryGamePageState extends State<AiStoryGamePage> {
           ],
         ),
         const SizedBox(height: 12),
-        ..._scenarios.asMap().entries.map(
-          (entry) {
-            final Map<String, String> scenario = entry.value;
-            return AnimatedEntry(
-              index: entry.key + 2,
-              child: GlassCard(
-                margin: const EdgeInsets.only(bottom: 10),
-                onTap: () => _startScenario(scenario),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 46,
-                      height: 46,
-                      decoration: BoxDecoration(
-                        color: V2Theme.primaryColor.withValues(alpha: 0.2),
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      child: const Icon(
-                        Icons.play_arrow_rounded,
-                        color: V2Theme.primaryColor,
-                      ),
+        ..._scenarios.asMap().entries.map((entry) {
+          final Map<String, String> scenario = entry.value;
+          return AnimatedEntry(
+            index: entry.key + 2,
+            child: GlassCard(
+              margin: const EdgeInsets.only(bottom: 10),
+              onTap: () => _startScenario(scenario),
+              child: Row(
+                children: [
+                  Container(
+                    width: 46,
+                    height: 46,
+                    decoration: BoxDecoration(
+                      color: V2Theme.primaryColor.withValues(alpha: 0.2),
+                      borderRadius: BorderRadius.circular(14),
                     ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        scenario['title'] ?? '',
-                        style: GoogleFonts.outfit(
-                          color: Colors.white,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                        ),
+                    child: const Icon(
+                      Icons.play_arrow_rounded,
+                      color: V2Theme.primaryColor,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      scenario['title'] ?? '',
+                      style: GoogleFonts.outfit(
+                        color: Colors.white,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
-                    Icon(
-                      Icons.arrow_forward_ios_rounded,
-                      color: Colors.white.withValues(alpha: 0.24),
-                      size: 16,
-                    ),
-                  ],
-                ),
+                  ),
+                  Icon(
+                    Icons.arrow_forward_ios_rounded,
+                    color: Colors.white.withValues(alpha: 0.24),
+                    size: 16,
+                  ),
+                ],
               ),
-            );
-          },
-        ),
+            ),
+          );
+        }),
       ],
     );
   }
@@ -350,7 +349,8 @@ class _AiStoryGamePageState extends State<AiStoryGamePage> {
                 ),
               ),
               Expanded(
-                child: Text(/* TODO(i18n) */ 'Story run in progress',
+                child: Text(
+                  /* TODO(i18n) */ 'Story run in progress',
                   style: GoogleFonts.outfit(
                     color: Colors.white,
                     fontWeight: FontWeight.w700,
@@ -387,10 +387,9 @@ class _AiStoryGamePageState extends State<AiStoryGamePage> {
                       : V2Theme.primaryColor.withValues(alpha: 0.06),
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(
-                    color: (isUser
-                            ? V2Theme.secondaryColor
-                            : V2Theme.primaryColor)
-                        .withValues(alpha: 0.2),
+                    color:
+                        (isUser ? V2Theme.secondaryColor : V2Theme.primaryColor)
+                            .withValues(alpha: 0.2),
                   ),
                 ),
                 child: Column(
@@ -436,7 +435,8 @@ class _AiStoryGamePageState extends State<AiStoryGamePage> {
                   ),
                 ),
                 const SizedBox(width: 8),
-                Text(/* TODO(i18n) */ 'Writing story...',
+                Text(
+                  /* TODO(i18n) */ 'Writing story...',
                   style: GoogleFonts.outfit(
                     color: V2Theme.primaryColor,
                     fontSize: 12,
@@ -450,7 +450,9 @@ class _AiStoryGamePageState extends State<AiStoryGamePage> {
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
               color: V2Theme.surfaceDark,
-              border: Border(top: BorderSide(color: Colors.white.withValues(alpha: 0.1))),
+              border: Border(
+                top: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
+              ),
             ),
             child: Row(
               children: [
@@ -461,22 +463,31 @@ class _AiStoryGamePageState extends State<AiStoryGamePage> {
                         _sendAction(value.trim());
                       }
                     },
-                    style: GoogleFonts.outfit(color: Colors.white, fontSize: 14),
+                    style: GoogleFonts.outfit(
+                      color: Colors.white,
+                      fontSize: 14,
+                    ),
                     cursorColor: V2Theme.primaryColor,
                     decoration: InputDecoration(
                       hintText: 'Type your choice or action...',
-                      hintStyle: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.24)),
+                      hintStyle: GoogleFonts.outfit(
+                        color: Colors.white.withValues(alpha: 0.24),
+                      ),
                       border: InputBorder.none,
                     ),
                   ),
                 ),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: V2Theme.primaryColor.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child: Text(/* TODO(i18n) */ 'Turn $_turnCount',
+                  child: Text(
+                    /* TODO(i18n) */ 'Turn $_turnCount',
                     style: GoogleFonts.outfit(
                       color: V2Theme.primaryColor,
                       fontSize: 10,
@@ -491,7 +502,3 @@ class _AiStoryGamePageState extends State<AiStoryGamePage> {
     );
   }
 }
-
-
-
-

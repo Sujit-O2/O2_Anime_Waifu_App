@@ -1,4 +1,3 @@
-import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
 
 import 'dart:convert';
@@ -39,11 +38,41 @@ class GiftSystemService {
   static const String _unlockedKey = 'unlocked_gifts_v1';
 
   static final List<Gift> _allGifts = [
-    Gift(id: 'heart', name: 'Heart', description: 'A loving heart', iconPath: '❤️', rarity: 1),
-    Gift(id: 'flower', name: 'Flower', description: 'A beautiful flower', iconPath: '🌸', rarity: 1),
-    Gift(id: 'star', name: 'Star', description: 'A twinkling star', iconPath: '⭐', rarity: 2),
-    Gift(id: 'moon', name: 'Moon', description: 'Lunar beauty', iconPath: '🌙', rarity: 2),
-    Gift(id: 'sparkle', name: 'Sparkle', description: 'Magical sparkles', iconPath: '✨', rarity: 3),
+    Gift(
+      id: 'heart',
+      name: 'Heart',
+      description: 'A loving heart',
+      iconPath: '❤️',
+      rarity: 1,
+    ),
+    Gift(
+      id: 'flower',
+      name: 'Flower',
+      description: 'A beautiful flower',
+      iconPath: '🌸',
+      rarity: 1,
+    ),
+    Gift(
+      id: 'star',
+      name: 'Star',
+      description: 'A twinkling star',
+      iconPath: '⭐',
+      rarity: 2,
+    ),
+    Gift(
+      id: 'moon',
+      name: 'Moon',
+      description: 'Lunar beauty',
+      iconPath: '🌙',
+      rarity: 2,
+    ),
+    Gift(
+      id: 'sparkle',
+      name: 'Sparkle',
+      description: 'Magical sparkles',
+      iconPath: '✨',
+      rarity: 3,
+    ),
   ];
 
   static List<Gift> getAllGifts() => _allGifts;
@@ -53,8 +82,10 @@ class GiftSystemService {
     final raw = prefs.getString(_unlockedKey) ?? '[]';
     try {
       final List<dynamic> decoded = jsonDecode(raw) as List<dynamic>;
-      return decoded.map((e) => Gift.fromJson(e as Map<String, dynamic>)).toList();
-    } catch (e, st) {
+      return decoded
+          .map((e) => Gift.fromJson(e as Map<String, dynamic>))
+          .toList();
+    } catch (e) {
       return [];
     }
   }
@@ -64,7 +95,10 @@ class GiftSystemService {
     if (!gifts.any((g) => g.id == gift.id)) {
       gifts.add(gift);
       final prefs = PrefsCache.instance;
-      await prefs.setString(_unlockedKey, jsonEncode(gifts.map((g) => g.toJson()).toList()));
+      await prefs.setString(
+        _unlockedKey,
+        jsonEncode(gifts.map((g) => g.toJson()).toList()),
+      );
     }
   }
 

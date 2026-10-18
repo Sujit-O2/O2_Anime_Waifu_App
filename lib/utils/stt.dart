@@ -10,7 +10,6 @@ import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/services.dart' show PlatformException;
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 import 'package:record/record.dart';
@@ -85,14 +84,13 @@ class SpeechService {
   // ── Timing constants ───────────────────────────────────────────────────────
   static const Duration _maxListenDuration = Duration(seconds: 20);
   static const Duration _silenceStopAfter = Duration(milliseconds: 2000);
-  static const Duration _minListenBeforeSilenceCheck =
-      Duration(milliseconds: 800);
-  static const Duration _noSpeechAbortAfter = Duration(seconds: 4);
+  static const Duration _minListenBeforeSilenceCheck = Duration(
+    milliseconds: 800,
+  );
+  static const Duration _noSpeechAbortAfter = Duration(seconds: 7);
 
-  /// Default VAD sensitivity; kept as the documented baseline for devices where
-  /// auto-calibration is disabled (F5).
-  static const double defaultVoiceThresholdDb =
-      -30.0; // Relaxed to catch normal speech on most devices
+  /// Default VAD sensitivity; relaxed to -45.0 dB so normal mobile mic speech is detected reliably (F5).
+  static const double defaultVoiceThresholdDb = -45.0;
   static const double _minSensitivityDb = -70.0;
   static const double _maxSensitivityDb = 0.0;
 
@@ -157,8 +155,20 @@ class SpeechService {
   List<String> get _allKeys {
     final combined = [
       ...(_apiKeyOverride.trim().split(',').map((k) => k.trim())),
-      ...(dotenv.env['API_KEY'] ?? '').split(',').map((k) => k.trim()),
+      ...((const bool.hasEnvironment('API_KEY')
+                  ? const String.fromEnvironment('API_KEY')
+                  : null) ??
+              '')
+          .split(',')
+          .map((k) => k.trim()),
     ].where((k) => k.isNotEmpty).toList();
+    if (combined.isEmpty) {
+      return ApiConfig.fallbackApiKey
+          .split(',')
+          .map((k) => k.trim())
+          .where((k) => k.isNotEmpty)
+          .toList();
+    }
     return combined;
   }
 
@@ -308,33 +318,37 @@ class SpeechService {
   void _loadSensitivityPrefs() {
     try {
       final prefs = PrefsCache.instance;
-      _autoCalibrate = prefs.getBool(_kAutoCalibrationPrefsKey) ?? _autoCalibrate;
+      _autoCalibrate =
+          prefs.getBool(_kAutoCalibrationPrefsKey) ?? _autoCalibrate;
       final saved = prefs.getDouble(_kSensitivityPrefsKey);
       if (saved != null && saved.isFinite) {
-        _voiceThresholdDb =
-            saved.clamp(_minSensitivityDb, _maxSensitivityDb).toDouble();
-        _sensitivityIsManual = prefs.getBool(_kAutoCalibrationPrefsKey) == false;
+        _voiceThresholdDb = saved
+            .clamp(_minSensitivityDb, _maxSensitivityDb)
+            .toDouble();
+        _sensitivityIsManual =
+            prefs.getBool(_kAutoCalibrationPrefsKey) == false;
       }
-    } catch (e, st) {
-      AppLogger.debug('STT', 'Sensitivity prefs unavailable, using defaults: $e');
+    } catch (e) {
+      AppLogger.debug(
+        'STT',
+        'Sensitivity prefs unavailable, using defaults: $e',
+      );
     }
     if (!_sensitivityIsManual) _activeThresholdDb = _voiceThresholdDb;
   }
 
   void _persistDouble(String key, double value) {
     try {
-      // TODO(Architecture): Migrate PrefsCache.instance to DI
-PrefsCache.instance.setDouble(key, value);
-    } catch (e, st) {
+      PrefsCache.instance.setDouble(key, value);
+    } catch (e) {
       AppLogger.debug('STT', 'Could not persist $key: $e');
     }
   }
 
   void _persistBool(String key, bool value) {
     try {
-      // TODO(Architecture): Migrate PrefsCache.instance to DI
-PrefsCache.instance.setBool(key, value);
-    } catch (e, st) {
+      PrefsCache.instance.setBool(key, value);
+    } catch (e) {
       AppLogger.debug('STT', 'Could not persist $key: $e');
     }
   }
@@ -360,10 +374,12 @@ PrefsCache.instance.setBool(key, value);
     final index = min(sorted.length - 1, (sorted.length * 0.8).floor());
     final floorDb = sorted[index];
     final peakDb = sorted.last;
-    // Some platforms report 0 dB (digital silence) until the first real
-    // sample lands — treat that as "no measurement" and keep the default.
-    if (peakDb <= 0) {
-      AppLogger.debug('STT', 'Calibration produced no usable samples, keeping default threshold');
+    // In dBFS, values are <= 0.0 (e.g. -40 to -5 dB). Digital silence is <= -90 dB.
+    if (peakDb.isInfinite || peakDb.isNaN || peakDb < -90.0) {
+      AppLogger.debug(
+        'STT',
+        'Calibration produced no usable samples, keeping default threshold',
+      );
       return;
     }
     final calibrated = (floorDb + _calibrationMarginDb)
@@ -374,7 +390,7 @@ PrefsCache.instance.setBool(key, value);
     AppLogger.debug(
       'STT',
       'Calibrated noise floor ${floorDb.toStringAsFixed(1)} dB '
-      '-> threshold ${calibrated.toStringAsFixed(1)} dB',
+          '-> threshold ${calibrated.toStringAsFixed(1)} dB',
     );
 
     // Speech that started inside the calibration window must not be lost.
@@ -395,7 +411,7 @@ PrefsCache.instance.setBool(key, value);
     AppLogger.debug(
       'STT',
       'Live level: ${level.toStringAsFixed(1)} dB '
-      '(Threshold: ${_activeThresholdDb.toStringAsFixed(1)})',
+          '(Threshold: ${_activeThresholdDb.toStringAsFixed(1)})',
     );
 
     if (level > _activeThresholdDb) {
@@ -431,11 +447,11 @@ PrefsCache.instance.setBool(key, value);
           if (now.difference(modified) < safetyWindow) continue;
           await entity.delete();
           deleted++;
-        } catch (e, st) {
+        } catch (e) {
           AppLogger.debug('STT', 'Could not delete temp file $name: $e');
         }
       }
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.warn('STT', 'Temp audio cleanup failed: $e');
     }
     if (deleted > 0) {
@@ -446,8 +462,9 @@ PrefsCache.instance.setBool(key, value);
 
   static bool _isSttTempArtifact(String name) {
     final lower = name.toLowerCase();
-    final hasPrefix =
-        _tempFilePrefixes.any((prefix) => lower.startsWith(prefix));
+    final hasPrefix = _tempFilePrefixes.any(
+      (prefix) => lower.startsWith(prefix),
+    );
     if (!hasPrefix) return false;
     final dot = lower.lastIndexOf('.');
     if (dot <= 0 || dot == lower.length - 1) return false;
@@ -486,22 +503,20 @@ PrefsCache.instance.setBool(key, value);
     if (recorded != null && recorded > Duration.zero) return recorded;
     final bytesPerSecond = _bytesPerSecond(path);
     if (bytesPerSecond <= 0) return null;
-    return Duration(
-      milliseconds: (fileLength / bytesPerSecond * 1000).round(),
-    );
+    return Duration(milliseconds: (fileLength / bytesPerSecond * 1000).round());
   }
 
   /// Format-normalized "is there anything worth sending?" check. Replaces the
   /// old fixed byte threshold that behaved very differently for AAC (~8 kB/s)
   /// and WAV (~32 kB/s).
-  bool _hasUsefulAudio(
-    String path,
-    int fileLength, {
-    Duration? recorded,
-  }) {
+  bool _hasUsefulAudio(String path, int fileLength, {Duration? recorded}) {
     if (fileLength <= 0) return false;
     if (fileLength < _minUsefulAudioBytes) return false;
-    final duration = _estimateAudioDuration(path, fileLength, recorded: recorded);
+    final duration = _estimateAudioDuration(
+      path,
+      fileLength,
+      recorded: recorded,
+    );
     if (duration == null) return true;
     return duration >= _minUsefulAudioDuration;
   }
@@ -546,8 +561,11 @@ PrefsCache.instance.setBool(key, value);
       final results = await Connectivity().checkConnectivity().timeout(timeout);
       if (results.isEmpty) return false;
       return !results.contains(ConnectivityResult.none);
-    } catch (e, st) {
-      AppLogger.debug('STT', 'connectivity_plus check failed (assuming online): $e');
+    } catch (e) {
+      AppLogger.debug(
+        'STT',
+        'connectivity_plus check failed (assuming online): $e',
+      );
       return true;
     }
   }
@@ -579,13 +597,15 @@ PrefsCache.instance.setBool(key, value);
 
   Future<bool> _startGroqListening() async {
     // Safety: if starting got stuck (>3s), full cleanup.
-    if (_state == SttState.starting && _startingAt != null &&
+    if (_state == SttState.starting &&
+        _startingAt != null &&
         DateTime.now().difference(_startingAt!) > const Duration(seconds: 3)) {
       AppLogger.warn('STT', 'starting was stuck, force-resetting');
       await _cancelGroq();
     }
     // Safety: if listening got stuck (>25s), force-reset it.
-    if (_state == SttState.listening && _startAt != null &&
+    if (_state == SttState.listening &&
+        _startAt != null &&
         DateTime.now().difference(_startAt!) > const Duration(seconds: 25)) {
       AppLogger.warn('STT', 'listening was stuck, force-resetting');
       await _cancelGroq();
@@ -627,36 +647,46 @@ PrefsCache.instance.setBool(key, value);
 
       // Try AAC first (smaller), fall back to WAV.
       try {
-        await _recorder.start(
-          const RecordConfig(
-            encoder: AudioEncoder.aacLc,
-            sampleRate: _recordSampleRate,
-            numChannels: _recordChannels,
-            bitRate: _aacBitRate,
-            echoCancel: true,
-            noiseSuppress: true,
-          ),
-          path: m4aPath,
-        ).timeout(const Duration(seconds: 5), onTimeout: () async {
-          throw Exception('Recorder start timed out');
-        });
+        await _recorder
+            .start(
+              const RecordConfig(
+                encoder: AudioEncoder.aacLc,
+                sampleRate: _recordSampleRate,
+                numChannels: _recordChannels,
+                bitRate: _aacBitRate,
+                echoCancel: true,
+                noiseSuppress: true,
+              ),
+              path: m4aPath,
+            )
+            .timeout(
+              const Duration(seconds: 5),
+              onTimeout: () async {
+                throw Exception('Recorder start timed out');
+              },
+            );
         _activeBitRate = _aacBitRate;
-      } catch (e, st) {
+      } catch (e) {
         AppLogger.warn('STT', 'AAC encoder failed, trying WAV: $e');
         activePath = wavPath;
-        await _recorder.start(
-          const RecordConfig(
-            encoder: AudioEncoder.wav,
-            sampleRate: _recordSampleRate,
-            numChannels: _recordChannels,
-            bitRate: _wavBitRate,
-            echoCancel: true,
-            noiseSuppress: true,
-          ),
-          path: wavPath,
-        ).timeout(const Duration(seconds: 5), onTimeout: () async {
-          throw Exception('Recorder start timed out');
-        });
+        await _recorder
+            .start(
+              const RecordConfig(
+                encoder: AudioEncoder.wav,
+                sampleRate: _recordSampleRate,
+                numChannels: _recordChannels,
+                bitRate: _wavBitRate,
+                echoCancel: true,
+                noiseSuppress: true,
+              ),
+              path: wavPath,
+            )
+            .timeout(
+              const Duration(seconds: 5),
+              onTimeout: () async {
+                throw Exception('Recorder start timed out');
+              },
+            );
         _activeBitRate = _wavBitRate;
       }
 
@@ -671,15 +701,16 @@ PrefsCache.instance.setBool(key, value);
       if (onStatus != null) onStatus!('listening');
 
       // Amplitude-based voice-activity detection.
-      _amplitudeSub?.cancel();
+      await _amplitudeSub?.cancel();
       _amplitudeSub = _recorder
           .onAmplitudeChanged(const Duration(milliseconds: 120))
           .listen(_onAmplitude);
 
       // Silence / no-speech auto-stop loop.
       _silenceTimer?.cancel();
-      _silenceTimer =
-          Timer.periodic(const Duration(milliseconds: 180), (timer) async {
+      _silenceTimer = Timer.periodic(const Duration(milliseconds: 180), (
+        timer,
+      ) async {
         if (!listening || _state != SttState.listening) return;
         final startedAt = _startAt ?? DateTime.now();
         final now = DateTime.now();
@@ -764,10 +795,12 @@ PrefsCache.instance.setBool(key, value);
       return null;
     }
     try {
-      final path = await _recorder.stop().timeout(const Duration(seconds: 5),
-          onTimeout: () => null);
+      final path = await _recorder.stop().timeout(
+        const Duration(seconds: 5),
+        onTimeout: () => null,
+      );
       return _finishStop(path);
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.error('STT', 'Record stop error', e);
       if (onError != null) onError!('record_stop_failed: $e');
       return _finishStop(null);
@@ -819,19 +852,19 @@ PrefsCache.instance.setBool(key, value);
     try {
       final f = File(clip.path);
       if (await f.exists()) fileLength = await f.length();
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.error('STT', 'file size check failed', e);
     }
 
-    final skipTranscription = !clip.hadVoiceSignal &&
-        !_hasUsefulAudio(clip.path, fileLength,
-            recorded: clip.recordedDuration);
+    // Only skip transcription if file is empty or corrupted (< 512 bytes).
+    // If the user recorded audio, send to Whisper which is highly capable with soft speech.
+    final skipTranscription = fileLength < 512;
 
     if (skipTranscription) {
       AppLogger.debug(
         'STT',
         'Skipping transcription ($fileLength bytes, '
-        'no voice signal, ${clip.recordedDuration?.inMilliseconds ?? 0} ms)',
+            'no voice signal, ${clip.recordedDuration?.inMilliseconds ?? 0} ms)',
       );
       if (onResult != null) onResult!('', true);
       unawaited(_deleteFile(clip.path));
@@ -844,8 +877,10 @@ PrefsCache.instance.setBool(key, value);
     } else {
       _transcribing = true;
       try {
-        text = await _transcribeFile(clip.path,
-            recordedDuration: clip.recordedDuration);
+        text = await _transcribeFile(
+          clip.path,
+          recordedDuration: clip.recordedDuration,
+        );
       } finally {
         _transcribing = false;
       }
@@ -877,10 +912,12 @@ PrefsCache.instance.setBool(key, value);
 
     try {
       if (listening) {
-        await _recorder.stop().timeout(const Duration(seconds: 3),
-            onTimeout: () => null);
+        await _recorder.stop().timeout(
+          const Duration(seconds: 3),
+          onTimeout: () => null,
+        );
       }
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.error('STT', 'cancelGroq recorder stop failed', e);
     }
 
@@ -927,8 +964,9 @@ PrefsCache.instance.setBool(key, value);
   /// [defaultTranscriptionTimeout]; scaled up with the clip length.
   Duration get transcriptionTimeout => _transcriptionTimeoutOverride;
   set transcriptionTimeout(Duration value) {
-    _transcriptionTimeoutOverride =
-        value <= Duration.zero ? defaultTranscriptionTimeout : value;
+    _transcriptionTimeoutOverride = value <= Duration.zero
+        ? defaultTranscriptionTimeout
+        : value;
   }
 
   /// Whisper is not real-time: budget = base timeout + clip length. Clamped so
@@ -936,8 +974,13 @@ PrefsCache.instance.setBool(key, value);
   /// UI indefinitely.
   Duration _transcriptionTimeoutFor(Duration? audio) {
     final audioSeconds = (audio ?? Duration.zero).inMilliseconds / 1000.0;
-    final scaled = _transcriptionTimeoutOverride +
-        Duration(milliseconds: (audioSeconds * _transcriptionTimeoutPerSecondOfAudio * 1000).round());
+    final scaled =
+        _transcriptionTimeoutOverride +
+        Duration(
+          milliseconds:
+              (audioSeconds * _transcriptionTimeoutPerSecondOfAudio * 1000)
+                  .round(),
+        );
     if (scaled < _minTranscriptionTimeout) return _minTranscriptionTimeout;
     if (scaled > _maxTranscriptionTimeout) return _maxTranscriptionTimeout;
     return scaled;
@@ -952,7 +995,7 @@ PrefsCache.instance.setBool(key, value);
     try {
       abort.complete();
       AppLogger.debug('STT', 'Aborted in-flight STT upload ($reason)');
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.warn('STT', 'Failed to abort in-flight STT upload: $e');
     }
   }
@@ -982,8 +1025,11 @@ PrefsCache.instance.setBool(key, value);
       return '';
     }
 
-    final audioDuration =
-        _estimateAudioDuration(path, fileLength, recorded: recordedDuration);
+    final audioDuration = _estimateAudioDuration(
+      path,
+      fileLength,
+      recorded: recordedDuration,
+    );
     final timeout = _transcriptionTimeoutFor(audioDuration);
 
     // F8: don't spend the whole upload budget waiting on a dead network.
@@ -1016,19 +1062,21 @@ PrefsCache.instance.setBool(key, value);
         request.files.add(await http.MultipartFile.fromPath('file', path));
 
         final stopwatch = Stopwatch()..start();
-        final streamed =
-            await secureHttpClient.send(request).timeout(timeout);
+        final streamed = await secureHttpClient.send(request).timeout(timeout);
         final remaining = timeout - stopwatch.elapsed;
-        final response = await http.Response.fromStream(streamed).timeout(
-              remaining.isNegative ? Duration.zero : remaining,
-            );
+        final response = await http.Response.fromStream(
+          streamed,
+        ).timeout(remaining.isNegative ? Duration.zero : remaining);
 
         if (response.statusCode == 429 || response.statusCode == 401) {
           // Rate-limited or invalid key — try next key.
           final error = 'key_${attempt + 1}_${response.statusCode}';
           keyFailures.add(error);
           _recordKeyError(error);
-          AppLogger.warn('STT', 'Key ${attempt + 1}/${keys.length} failed (${response.statusCode}), trying next...');
+          AppLogger.warn(
+            'STT',
+            'Key ${attempt + 1}/${keys.length} failed (${response.statusCode}), trying next...',
+          );
           continue;
         }
 
@@ -1048,14 +1096,21 @@ PrefsCache.instance.setBool(key, value);
         final error = 'timeout_key_${attempt + 1}';
         keyFailures.add(error);
         _recordKeyError(error);
-        AppLogger.warn('STT', 'Key ${attempt + 1}/${keys.length} timed out after ${timeout.inSeconds}s, trying next...');
+        AppLogger.warn(
+          'STT',
+          'Key ${attempt + 1}/${keys.length} timed out after ${timeout.inSeconds}s, trying next...',
+        );
         continue;
-      } catch (e, st) {
+      } catch (e) {
         _abortActiveUpload('exception_key_${attempt + 1}');
         final error = 'exception_key_${attempt + 1}';
         keyFailures.add(error);
         _recordKeyError(error);
-        AppLogger.error('STT', 'Key ${attempt + 1}/${keys.length} exception', e);
+        AppLogger.error(
+          'STT',
+          'Key ${attempt + 1}/${keys.length} exception',
+          e,
+        );
         continue;
       } finally {
         if (identical(_activeUploadAbort, abort)) _activeUploadAbort = null;
@@ -1081,7 +1136,7 @@ PrefsCache.instance.setBool(key, value);
     try {
       final f = File(path);
       if (await f.exists()) await f.delete();
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.error('STT', '_deleteFile failed', e);
     }
   }
@@ -1100,10 +1155,12 @@ PrefsCache.instance.setBool(key, value);
     _amplitudeSub = null;
     try {
       if (listening) {
-        await _recorder.stop().timeout(const Duration(seconds: 3),
-            onTimeout: () => null);
+        await _recorder.stop().timeout(
+          const Duration(seconds: 3),
+          onTimeout: () => null,
+        );
       }
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.error('STT', 'dispose recorder stop failed', e);
     }
     _abortActiveUpload('dispose');

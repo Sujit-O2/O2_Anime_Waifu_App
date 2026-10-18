@@ -3,7 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
-import 'package:anime_waifu/core/cache/image_cache_manager.dart';
+import 'package:anime_waifu/core/image_cache_manager.dart';
 
 class StorageMaintenanceService {
   static Future<void> runDailyStorageMaintenance() async {
@@ -30,7 +30,7 @@ class StorageMaintenanceService {
       try {
         final prefs = PrefsCache.instance;
         await prefs.setString(lastResultKey, 'error: $e');
-      } catch (e2, st) {
+      } catch (e2) {
         if (kDebugMode) {
           AppLogger.debug('StorageMaintenance', 'Failed to record error: $e2');
         }
@@ -43,7 +43,9 @@ class StorageMaintenanceService {
     required Duration maxAge,
   }) async {
     final now = DateTime.now();
-    final entities = await dir.list(recursive: true, followLinks: false).toList();
+    final entities = await dir
+        .list(recursive: true, followLinks: false)
+        .toList();
     for (final entity in entities) {
       if (entity is! File) continue;
       try {
@@ -52,7 +54,7 @@ class StorageMaintenanceService {
         if (age > maxAge) {
           await entity.delete();
         }
-      } catch (e, st) {
+      } catch (e) {
         if (kDebugMode) {
           AppLogger.debug('StorageMaintenance', 'Temp file delete failed: $e');
         }

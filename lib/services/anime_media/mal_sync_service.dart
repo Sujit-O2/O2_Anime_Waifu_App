@@ -43,9 +43,9 @@ class MalSyncService {
     if (username == null || username.isEmpty) return [];
 
     try {
-      final resp = await secureHttpClient.get(
-        Uri.parse('https://api.jikan.moe/v4/users/$username/animelist'),
-      ).timeout(const Duration(seconds: 12));
+      final resp = await secureHttpClient
+          .get(Uri.parse('https://api.jikan.moe/v4/users/$username/animelist'))
+          .timeout(const Duration(seconds: 12));
 
       if (resp.statusCode != 200) return [];
       final json = jsonDecode(resp.body) as Map<String, dynamic>;
@@ -56,16 +56,26 @@ class MalSyncService {
         final anime = entry['anime'] as Map<String, dynamic>? ?? {};
         final images = anime['images'] as Map<String, dynamic>? ?? {};
         final jpg = images['jpg'] as Map<String, dynamic>? ?? {};
-        
+
         // Map Jikan status int to MAL string
         String statusStr = 'Unknown';
         final statusCode = entry['watching_status'] as int? ?? 0;
         switch (statusCode) {
-          case 1: statusStr = 'watching'; break;
-          case 2: statusStr = 'completed'; break;
-          case 3: statusStr = 'on_hold'; break;
-          case 4: statusStr = 'dropped'; break;
-          case 6: statusStr = 'plan_to_watch'; break;
+          case 1:
+            statusStr = 'watching';
+            break;
+          case 2:
+            statusStr = 'completed';
+            break;
+          case 3:
+            statusStr = 'on_hold';
+            break;
+          case 4:
+            statusStr = 'dropped';
+            break;
+          case 6:
+            statusStr = 'plan_to_watch';
+            break;
         }
 
         return MalAnimeEntry(
@@ -77,7 +87,7 @@ class MalSyncService {
           score: entry['score'] as int? ?? 0,
         );
       }).toList();
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('Auto', 'MAL list fetch failed: $e');
       return [];
     }
@@ -101,5 +111,3 @@ class MalAnimeEntry {
     required this.score,
   });
 }
-
-

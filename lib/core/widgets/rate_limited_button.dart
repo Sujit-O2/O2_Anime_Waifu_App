@@ -73,8 +73,12 @@ class _RateLimitedButtonState extends State<RateLimitedButton> {
         onPressed: enabled ? () => _handlePress() : null,
         icon: _busy
             ? const SizedBox.square(
-                dimension: 16, child: CircularProgressIndicator(strokeWidth: 2))
-            : (widget.icon == null ? const SizedBox.shrink() : Icon(widget.icon)),
+                dimension: 16,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              )
+            : (widget.icon == null
+                  ? const SizedBox.shrink()
+                  : Icon(widget.icon)),
         label: Text(widget.label),
       ),
     );
@@ -86,9 +90,11 @@ class _RateLimitedButtonState extends State<RateLimitedButton> {
 /// ```dart
 /// onTap: throttle(() => Navigator.push(...), key: 'openChat'),
 /// ```
-VoidCallback throttle(VoidCallback action,
-    {String key = 'default',
-    Duration cooldown = const Duration(milliseconds: 500)}) {
+VoidCallback throttle(
+  VoidCallback action, {
+  String key = 'default',
+  Duration cooldown = const Duration(milliseconds: 500),
+}) {
   return () {
     final now = DateTime.now();
     final last = _lastRun[key];

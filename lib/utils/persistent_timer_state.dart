@@ -65,8 +65,7 @@ class PersistentTimerState {
     Map<String, dynamic> extra = const {},
   }) async {
     try {
-      await // TODO(Architecture): Migrate PrefsCache.instance to DI
-PrefsCache.instance.setString(
+      await PrefsCache.instance.setString(
         _key,
         jsonEncode({
           'remaining': remainingSeconds,
@@ -77,10 +76,8 @@ PrefsCache.instance.setString(
         }),
       );
     } on FormatException catch (e, st) {
-      AppLogger.debug(
-          'PersistentTimerState', 'save($id) FormatException: $e');
-      AppLogger.error(
-          'PersistentTimerState', 'save($id) encode failed', e, st);
+      AppLogger.debug('PersistentTimerState', 'save($id) FormatException: $e');
+      AppLogger.error('PersistentTimerState', 'save($id) encode failed', e, st);
     } catch (e, st) {
       AppLogger.debug('PersistentTimerState', 'save($id) failed: $e');
       AppLogger.error('PersistentTimerState', 'save($id) failed', e, st);
@@ -93,8 +90,7 @@ PrefsCache.instance.setString(
   /// Returns `null` when nothing was stored or the payload is unreadable.
   TimerSnapshot? restore() {
     try {
-      final raw = // TODO(Architecture): Migrate PrefsCache.instance to DI
-PrefsCache.instance.getString(_key);
+      final raw = PrefsCache.instance.getString(_key);
       if (raw == null || raw.isEmpty) return null;
 
       final map = jsonDecode(raw) as Map<String, dynamic>;
@@ -105,14 +101,12 @@ PrefsCache.instance.getString(_key);
 
       var elapsed = 0;
       if (savedAt > 0) {
-        elapsed =
-            (DateTime.now().millisecondsSinceEpoch - savedAt) ~/ 1000;
+        elapsed = (DateTime.now().millisecondsSinceEpoch - savedAt) ~/ 1000;
         if (elapsed < 0) elapsed = 0; // clock moved backwards
       }
 
       // Only a running, unpaused timer keeps counting in the background.
-      final adjusted =
-          (running && !paused) ? (remaining - elapsed) : remaining;
+      final adjusted = (running && !paused) ? (remaining - elapsed) : remaining;
 
       return TimerSnapshot(
         remainingSeconds: adjusted < 0 ? 0 : adjusted,
@@ -125,9 +119,15 @@ PrefsCache.instance.getString(_key);
       );
     } on FormatException catch (e, st) {
       AppLogger.debug(
-          'PersistentTimerState', 'restore($id) FormatException: $e');
+        'PersistentTimerState',
+        'restore($id) FormatException: $e',
+      );
       AppLogger.error(
-          'PersistentTimerState', 'restore($id) decode failed', e, st);
+        'PersistentTimerState',
+        'restore($id) decode failed',
+        e,
+        st,
+      );
       return null;
     } catch (e, st) {
       AppLogger.debug('PersistentTimerState', 'restore($id) failed: $e');
@@ -139,8 +139,7 @@ PrefsCache.instance.getString(_key);
   /// Drop the stored state (timer finished or was reset).
   Future<void> clear() async {
     try {
-      await // TODO(Architecture): Migrate PrefsCache.instance to DI
-PrefsCache.instance.remove(_key);
+      await PrefsCache.instance.remove(_key);
     } catch (e, st) {
       AppLogger.debug('PersistentTimerState', 'clear($id) failed: $e');
       AppLogger.error('PersistentTimerState', 'clear($id) failed', e, st);

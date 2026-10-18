@@ -23,8 +23,7 @@ class HydrationTrackerPage extends StatefulWidget {
 
 class _HydrationTrackerPageState extends State<HydrationTrackerPage>
     with SingleTickerProviderStateMixin {
-  final _db = // TODO(Architecture): Abstract direct Firebase call to Repository
-FirebaseFirestore.instance;
+  final _db = FirebaseFirestore.instance;
   final _auth = FirebaseAuth.instance;
   late AnimationController _fillCtrl;
   late Animation<double> _fillAnim;
@@ -42,12 +41,15 @@ FirebaseFirestore.instance;
   @override
   void initState() {
     super.initState();
-    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.recordUsage('hydration_tracker'));
+    unawaited(AppDB.instance.recordUsage('hydration_tracker'));
     _fillCtrl = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 600));
-    _fillAnim = Tween<double>(begin: 0, end: 1).animate(
-        CurvedAnimation(parent: _fillCtrl, curve: Curves.easeOutCubic));
+      vsync: this,
+      duration: const Duration(milliseconds: 600),
+    );
+    _fillAnim = Tween<double>(
+      begin: 0,
+      end: 1,
+    ).animate(CurvedAnimation(parent: _fillCtrl, curve: Curves.easeOutCubic));
     _load();
   }
 
@@ -64,7 +66,7 @@ AppDB.instance.recordUsage('hydration_tracker'));
 
   Future<void> _load() async {
     setState(() => _loading = true);
-    _reminderEnabled =ReminderService.instance.hydrationEnabled;
+    _reminderEnabled = ReminderService.instance.hydrationEnabled;
 
     // Try Firestore first
     if (_uid != null) {
@@ -91,13 +93,15 @@ AppDB.instance.recordUsage('hydration_tracker'));
             if (mounted) {
               setState(() => _loading = false);
               _fillCtrl.forward(
-                  from: (_todayGlasses / _goalGlasses).clamp(0.0, 1.0));
+                from: (_todayGlasses / _goalGlasses).clamp(0.0, 1.0),
+              );
               return;
             }
           }
         }
-      } catch (e, st) {
-        if (kDebugMode) AppLogger.debug('Auto', '[Hydration] Firestore load failed: $e');
+      } catch (e) {
+        if (kDebugMode)
+          AppLogger.debug('Auto', '[Hydration] Firestore load failed: $e');
       }
     }
 
@@ -108,20 +112,20 @@ AppDB.instance.recordUsage('hydration_tracker'));
     _goalGlasses = p.getInt('hydration_goal') ?? 8;
     _streak = p.getInt('hydration_streak') ?? 0;
     _longestStreak = p.getInt('hydration_longest_streak') ?? 0;
-    _reminderEnabled =ReminderService.instance.hydrationEnabled;
+    _reminderEnabled = ReminderService.instance.hydrationEnabled;
     try {
       final raw = p.getString('hydration_weekly') ?? '[]';
       _weeklyLog = (jsonDecode(raw) as List)
           .map((e) => Map<String, dynamic>.from(e))
           .toList();
-    } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[Hydration] Prefs load failed: $e');
+    } catch (e) {
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[Hydration] Prefs load failed: $e');
     }
 
     if (mounted) {
       setState(() => _loading = false);
-      _fillCtrl.forward(
-          from: (_todayGlasses / _goalGlasses).clamp(0.0, 1.0));
+      _fillCtrl.forward(from: (_todayGlasses / _goalGlasses).clamp(0.0, 1.0));
     }
   }
 
@@ -147,8 +151,9 @@ AppDB.instance.recordUsage('hydration_tracker'));
           'weeklyLog': jsonEncode(_weeklyLog),
           'updatedAt': FieldValue.serverTimestamp(),
         });
-      } catch (e, st) {
-        if (kDebugMode) AppLogger.debug('Auto', '[Hydration] Firestore sync failed: $e');
+      } catch (e) {
+        if (kDebugMode)
+          AppLogger.debug('Auto', '[Hydration] Firestore sync failed: $e');
       }
     }
   }
@@ -187,7 +192,11 @@ AppDB.instance.recordUsage('hydration_tracker'));
   void _updateWeeklyLog() {
     final today = _todayKey();
     final existing = _weeklyLog.indexWhere((e) => e['date'] == today);
-    final entry = {'date': today, 'glasses': _todayGlasses, 'goal': _goalGlasses};
+    final entry = {
+      'date': today,
+      'glasses': _todayGlasses,
+      'goal': _goalGlasses,
+    };
     if (existing >= 0) {
       _weeklyLog[existing] = entry;
     } else {
@@ -205,31 +214,44 @@ AppDB.instance.recordUsage('hydration_tracker'));
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            // TODO(i18n): Wrap with AppLocalizations
             const Text('💧', style: TextStyle(fontSize: 48)),
             const SizedBox(height: 12),
-            // TODO(i18n): Wrap with AppLocalizations
-            Text('Goal Reached!',
-                style: GoogleFonts.outfit(
-                    color: Colors.cyanAccent, fontSize: 20, fontWeight: FontWeight.w800)),
+            Text(
+              'Goal Reached!',
+              style: GoogleFonts.outfit(
+                color: Colors.cyanAccent,
+                fontSize: 20,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
             const SizedBox(height: 8),
-            // TODO(i18n): Wrap with AppLocalizations
-            Text('You drank ${_goalGlasses * _glassMl ~/ 1000}L today!',
-                style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 14)),
+            Text(
+              'You drank ${_goalGlasses * _glassMl ~/ 1000}L today!',
+              style: GoogleFonts.outfit(
+                color: Colors.white.withValues(alpha: 0.54),
+                fontSize: 14,
+              ),
+            ),
             if (_streak > 1) ...[
               const SizedBox(height: 8),
-              // TODO(i18n): Wrap with AppLocalizations
-              Text('🔥 $_streak day streak!',
-                  style: GoogleFonts.outfit(
-                      color: Colors.amberAccent, fontSize: 14, fontWeight: FontWeight.w700)),
+              Text(
+                '🔥 $_streak day streak!',
+                style: GoogleFonts.outfit(
+                  color: Colors.amberAccent,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
             ],
           ],
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            // TODO(i18n): Wrap with AppLocalizations
-            child: Text('OK', style: GoogleFonts.outfit(color: Colors.cyanAccent)),
+            child: Text(
+              'OK',
+              style: GoogleFonts.outfit(color: Colors.cyanAccent),
+            ),
           ),
         ],
       ),
@@ -243,9 +265,13 @@ AppDB.instance.recordUsage('hydration_tracker'));
       builder: (ctx) => AlertDialog(
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        // TODO(i18n): Wrap with AppLocalizations
-        title: Text('Daily Goal',
-            style: GoogleFonts.outfit(color: Colors.white, fontWeight: FontWeight.w700)),
+        title: Text(
+          'Daily Goal',
+          style: GoogleFonts.outfit(
+            color: Colors.white,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
         content: TextField(
           controller: ctrl,
           keyboardType: TextInputType.number,
@@ -253,16 +279,24 @@ AppDB.instance.recordUsage('hydration_tracker'));
           cursorColor: Colors.cyanAccent,
           decoration: InputDecoration(
             hintText: 'Glasses per day',
-            hintStyle: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.24)),
+            hintStyle: GoogleFonts.outfit(
+              color: Colors.white.withValues(alpha: 0.24),
+            ),
             suffixText: 'glasses',
-            suffixStyle: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38)),
+            suffixStyle: GoogleFonts.outfit(
+              color: Colors.white.withValues(alpha: 0.38),
+            ),
           ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            // TODO(i18n): Wrap with AppLocalizations
-            child: Text('Cancel', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38))),
+            child: Text(
+              'Cancel',
+              style: GoogleFonts.outfit(
+                color: Colors.white.withValues(alpha: 0.38),
+              ),
+            ),
           ),
           TextButton(
             onPressed: () {
@@ -270,13 +304,16 @@ AppDB.instance.recordUsage('hydration_tracker'));
               if (val != null && val > 0 && val <= 30) {
                 setState(() => _goalGlasses = val);
                 _fillCtrl.forward(
-                    from: (_todayGlasses / _goalGlasses).clamp(0.0, 1.0));
+                  from: (_todayGlasses / _goalGlasses).clamp(0.0, 1.0),
+                );
                 _sync();
               }
               Navigator.pop(ctx);
             },
-            // TODO(i18n): Wrap with AppLocalizations
-            child: Text('Save', style: GoogleFonts.outfit(color: Colors.cyanAccent)),
+            child: Text(
+              'Save',
+              style: GoogleFonts.outfit(color: Colors.cyanAccent),
+            ),
           ),
         ],
       ),
@@ -290,7 +327,11 @@ AppDB.instance.recordUsage('hydration_tracker'));
         title: 'HYDRATION TRACKER',
         onBack: () => Navigator.pop(context),
         content: const Center(
-            child: CircularProgressIndicator(strokeWidth: 2, color: Colors.cyanAccent)),
+          child: CircularProgressIndicator(
+            strokeWidth: 2,
+            color: Colors.cyanAccent,
+          ),
+        ),
       );
     }
 
@@ -305,37 +346,50 @@ AppDB.instance.recordUsage('hydration_tracker'));
         GestureDetector(
           onTap: _editGoal,
           child: Container(
-            width: 36, height: 36,
+            width: 36,
+            height: 36,
             decoration: BoxDecoration(
               color: Colors.white.withValues(alpha: 0.06),
               borderRadius: BorderRadius.circular(10),
               border: Border.all(color: Colors.white12),
             ),
-            child: Icon(Icons.edit_outlined, color: Colors.white.withValues(alpha: 0.38), size: 20),
+            child: Icon(
+              Icons.edit_outlined,
+              color: Colors.white.withValues(alpha: 0.38),
+              size: 20,
+            ),
           ),
         ),
         const SizedBox(width: 6),
         GestureDetector(
           onTap: () async {
             _reminderEnabled = !_reminderEnabled;
-            await ReminderService.instance.setHydrationReminder(_reminderEnabled);
+            await ReminderService.instance.setHydrationReminder(
+              _reminderEnabled,
+            );
             setState(() {});
           },
           child: Container(
-            width: 36, height: 36,
+            width: 36,
+            height: 36,
             decoration: BoxDecoration(
               color: _reminderEnabled
                   ? Colors.cyanAccent.withValues(alpha: 0.15)
                   : Colors.white.withValues(alpha: 0.06),
               borderRadius: BorderRadius.circular(10),
               border: Border.all(
-                  color: _reminderEnabled
-                      ? Colors.cyanAccent.withValues(alpha: 0.4)
-                      : Colors.white12),
+                color: _reminderEnabled
+                    ? Colors.cyanAccent.withValues(alpha: 0.4)
+                    : Colors.white12,
+              ),
             ),
             child: Icon(
-              _reminderEnabled ? Icons.notifications_active_rounded : Icons.notifications_none_rounded,
-              color: _reminderEnabled ? Colors.cyanAccent : Colors.white.withValues(alpha: 0.38),
+              _reminderEnabled
+                  ? Icons.notifications_active_rounded
+                  : Icons.notifications_none_rounded,
+              color: _reminderEnabled
+                  ? Colors.cyanAccent
+                  : Colors.white.withValues(alpha: 0.38),
               size: 20,
             ),
           ),
@@ -380,10 +434,11 @@ AppDB.instance.recordUsage('hydration_tracker'));
                               ),
                             ),
                           ),
-                          Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
-                            
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            mainAxisAlignment: MainAxisAlignment.center,
+
                             children: [
-                              // TODO(i18n): Wrap with AppLocalizations
                               Text(
                                 '$_todayGlasses/$_goalGlasses',
                                 style: GoogleFonts.outfit(
@@ -392,15 +447,20 @@ AppDB.instance.recordUsage('hydration_tracker'));
                                   fontWeight: FontWeight.w800,
                                   shadows: [
                                     Shadow(
-                                        color: Colors.black.withValues(alpha: 0.5),
-                                        blurRadius: 8),
+                                      color: Colors.black.withValues(
+                                        alpha: 0.5,
+                                      ),
+                                      blurRadius: 8,
+                                    ),
                                   ],
                                 ),
                               ),
-                              // TODO(i18n): Wrap with AppLocalizations
                               Text(
                                 '${(ml / 1000).toStringAsFixed(1)}L',
-                                style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 14),
+                                style: GoogleFonts.outfit(
+                                  color: Colors.white.withValues(alpha: 0.54),
+                                  fontSize: 14,
+                                ),
                               ),
                               const SizedBox(height: 12),
                             ],
@@ -417,19 +477,29 @@ AppDB.instance.recordUsage('hydration_tracker'));
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                _actionButton(icon: Icons.remove_rounded, onTap: _removeGlass, color: Colors.white.withValues(alpha: 0.24)),
-                const SizedBox(width: 16),
-                _actionButton(icon: Icons.add_rounded, onTap: _addGlass, color: Colors.cyanAccent, large: true),
+                _actionButton(
+                  icon: Icons.remove_rounded,
+                  onTap: _removeGlass,
+                  color: Colors.white.withValues(alpha: 0.24),
+                ),
                 const SizedBox(width: 16),
                 _actionButton(
-                    icon: Icons.add_rounded,
-                    onTap: () {
-                      HapticGate.run(HapticFeedback.mediumImpact);
-                      _addGlass();
-                      _addGlass();
-                    },
-                    color: Colors.cyanAccent,
-                    label: '+2'),
+                  icon: Icons.add_rounded,
+                  onTap: _addGlass,
+                  color: Colors.cyanAccent,
+                  large: true,
+                ),
+                const SizedBox(width: 16),
+                _actionButton(
+                  icon: Icons.add_rounded,
+                  onTap: () {
+                    HapticGate.run(HapticFeedback.mediumImpact);
+                    _addGlass();
+                    _addGlass();
+                  },
+                  color: Colors.cyanAccent,
+                  label: '+2',
+                ),
               ],
             ),
             const SizedBox(height: 20),
@@ -438,10 +508,17 @@ AppDB.instance.recordUsage('hydration_tracker'));
               children: [
                 _statCard('🔥 Streak', '$_streak days', Colors.amberAccent),
                 const SizedBox(width: 8),
-                _statCard('🏆 Best', '$_longestStreak days', Colors.greenAccent),
+                _statCard(
+                  '🏆 Best',
+                  '$_longestStreak days',
+                  Colors.greenAccent,
+                ),
                 const SizedBox(width: 8),
-                _statCard('🎯 Goal',
-                    '${(_goalGlasses * _glassMl / 1000).toStringAsFixed(1)}L', Colors.cyanAccent),
+                _statCard(
+                  '🎯 Goal',
+                  '${(_goalGlasses * _glassMl / 1000).toStringAsFixed(1)}L',
+                  Colors.cyanAccent,
+                ),
               ],
             ),
             const SizedBox(height: 16),
@@ -449,10 +526,14 @@ AppDB.instance.recordUsage('hydration_tracker'));
             if (_weeklyLog.isNotEmpty) ...[
               Align(
                 alignment: Alignment.centerLeft,
-                // TODO(i18n): Wrap with AppLocalizations
-                child: Text('This Week',
-                    style: GoogleFonts.outfit(
-                        color: Colors.white.withValues(alpha: 0.38), fontSize: 11, fontWeight: FontWeight.w600)),
+                child: Text(
+                  'This Week',
+                  style: GoogleFonts.outfit(
+                    color: Colors.white.withValues(alpha: 0.38),
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
               ),
               const SizedBox(height: 8),
               GlassCard(
@@ -468,7 +549,9 @@ AppDB.instance.recordUsage('hydration_tracker'));
                           final goal = entry['goal'] as int? ?? 8;
                           final ratio = (glasses / goal).clamp(0.0, 1.0);
                           final date = entry['date']?.toString() ?? '';
-                          final day = date.isNotEmpty ? date.split('_').last : '';
+                          final day = date.isNotEmpty
+                              ? date.split('_').last
+                              : '';
                           final reachedGoal = glasses >= goal;
                           return Expanded(
                             child: Column(
@@ -477,7 +560,9 @@ AppDB.instance.recordUsage('hydration_tracker'));
                                 AnimatedContainer(
                                   duration: const Duration(milliseconds: 300),
                                   height: 80 * ratio,
-                                  margin: const EdgeInsets.symmetric(horizontal: 3),
+                                  margin: const EdgeInsets.symmetric(
+                                    horizontal: 3,
+                                  ),
                                   decoration: BoxDecoration(
                                     gradient: LinearGradient(
                                       begin: Alignment.topCenter,
@@ -485,19 +570,27 @@ AppDB.instance.recordUsage('hydration_tracker'));
                                       colors: [
                                         reachedGoal
                                             ? Colors.cyanAccent
-                                            : Colors.white.withValues(alpha: 0.15),
+                                            : Colors.white.withValues(
+                                                alpha: 0.15,
+                                              ),
                                         reachedGoal
                                             ? const Color(0xFF0097A7)
-                                            : Colors.white.withValues(alpha: 0.06),
+                                            : Colors.white.withValues(
+                                                alpha: 0.06,
+                                              ),
                                       ],
                                     ),
                                     borderRadius: BorderRadius.circular(6),
                                   ),
                                 ),
                                 const SizedBox(height: 4),
-                                // TODO(i18n): Wrap with AppLocalizations
-                                Text(day,
-                                    style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.24), fontSize: 9)),
+                                Text(
+                                  day,
+                                  style: GoogleFonts.outfit(
+                                    color: Colors.white.withValues(alpha: 0.24),
+                                    fontSize: 9,
+                                  ),
+                                ),
                               ],
                             ),
                           );
@@ -533,10 +626,14 @@ AppDB.instance.recordUsage('hydration_tracker'));
         ),
         child: Center(
           child: label != null
-              // TODO(i18n): Wrap with AppLocalizations
-              ? Text(label,
+              ? Text(
+                  label,
                   style: GoogleFonts.outfit(
-                      color: color, fontSize: 14, fontWeight: FontWeight.w700))
+                    color: color,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                  ),
+                )
               : Icon(icon, color: color, size: large ? 28 : 22),
         ),
       ),
@@ -548,21 +645,32 @@ AppDB.instance.recordUsage('hydration_tracker'));
       child: GlassCard(
         margin: const EdgeInsets.all(4),
         padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
-            // TODO(i18n): Wrap with AppLocalizations
-            Text(value,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(
+              value,
               textAlign: TextAlign.center,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-                style: GoogleFonts.outfit(
-                    color: color, fontSize: 16, fontWeight: FontWeight.w800)),
+              style: GoogleFonts.outfit(
+                color: color,
+                fontSize: 16,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
             const SizedBox(height: 2),
-            // TODO(i18n): Wrap with AppLocalizations
-            Text(label,
+            Text(
+              label,
               textAlign: TextAlign.center,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-                style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 10)),
+              style: GoogleFonts.outfit(
+                color: Colors.white.withValues(alpha: 0.38),
+                fontSize: 10,
+              ),
+            ),
           ],
         ),
       ),

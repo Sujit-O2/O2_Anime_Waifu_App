@@ -1,4 +1,3 @@
-import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -55,6 +54,7 @@ class _AiQuickActionsWidgetState extends State<AiQuickActionsWidget> {
                   ? '${suggestion.message.substring(0, 28)}...'
                   : suggestion.message,
               onTap: () => widget.onCommand?.call(suggestion.message),
+              whyTooltip: suggestion.reason,
             ),
             _SuggestionAction(
               icon: Icons.mood_rounded,
@@ -75,7 +75,7 @@ class _AiQuickActionsWidgetState extends State<AiQuickActionsWidget> {
           _loading = false;
         });
       }
-    } catch (_, st) {
+    } catch (_) {
       if (mounted) {
         setState(() {
           _suggestions = _getFallbackSuggestions();
@@ -162,13 +162,21 @@ class _AiQuickActionsWidgetState extends State<AiQuickActionsWidget> {
               spacing: LauncherWidgetSpacing.small,
               runSpacing: LauncherWidgetSpacing.small,
               children: _suggestions.map((action) {
-                return _ActionChip(
+                final chip = _ActionChip(
                   icon: action.icon,
                   label: action.label,
                   onTap: () {
                     HapticGate.run(HapticFeedback.lightImpact);
                     action.onTap.call();
                   },
+                );
+                final why = action.whyTooltip?.trim();
+                if (why == null || why.isEmpty) return chip;
+                // AI-019: provenance on tap-less long-press/hover.
+                return Tooltip(
+                  message: why,
+                  triggerMode: TooltipTriggerMode.longPress,
+                  child: chip,
                 );
               }).toList(),
             ),
@@ -183,10 +191,15 @@ class _SuggestionAction {
   final String label;
   final VoidCallback onTap;
 
+  /// AI-019 — optional "why was this suggested" text shown as a tooltip on
+  /// the chip (present for copilot-generated suggestions only).
+  final String? whyTooltip;
+
   _SuggestionAction({
     required this.icon,
     required this.label,
     required this.onTap,
+    this.whyTooltip,
   });
 }
 
@@ -212,7 +225,9 @@ class _ActionChip extends StatelessWidget {
         ),
         decoration: BoxDecoration(
           color: Colors.white.withValues(alpha: 0.05),
-          borderRadius: BorderRadius.circular(LauncherWidgetSpacing.radiusXLarge),
+          borderRadius: BorderRadius.circular(
+            LauncherWidgetSpacing.radiusXLarge,
+          ),
           border: Border.all(
             color: Colors.white.withValues(alpha: 0.06),
             width: 0.5,
@@ -221,7 +236,11 @@ class _ActionChip extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: LauncherWidgetSpacing.iconMedium, color: LauncherColors.accent),
+            Icon(
+              icon,
+              size: LauncherWidgetSpacing.iconMedium,
+              color: LauncherColors.accent,
+            ),
             const SizedBox(width: LauncherWidgetSpacing.small),
             Flexible(
               child: Text(

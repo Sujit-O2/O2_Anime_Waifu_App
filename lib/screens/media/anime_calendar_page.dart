@@ -26,7 +26,7 @@ class _AnimeCalendarPageState extends State<AnimeCalendarPage>
     with TickerProviderStateMixin {
   late final TabController _tabCtrl;
   late final AnimationController _entranceCtrl;
-    final Map<String, List<Map<String, dynamic>>> _schedule = {};
+  final Map<String, List<Map<String, dynamic>>> _schedule = {};
   bool _loading = true;
 
   /// True from [dispose] onwards. Every async continuation checks it before
@@ -40,7 +40,15 @@ class _AnimeCalendarPageState extends State<AnimeCalendarPage>
   /// never overwrite fresher data.
   int _requestId = 0;
 
-  static const _days = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
+  static const _days = [
+    'monday',
+    'tuesday',
+    'wednesday',
+    'thursday',
+    'friday',
+    'saturday',
+    'sunday',
+  ];
   static const _dayLabels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
   static const _dayEmojis = ['🌙', '🔥', '💧', '🌿', '⚡', '🌸', '☀️'];
 
@@ -59,8 +67,7 @@ class _AnimeCalendarPageState extends State<AnimeCalendarPage>
     // Usage telemetry must never break the page (and never surfaces an
     // unhandled async error when the local DB is unavailable).
     unawaited(
-      // TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.recordUsage('anime_calendar').catchError((Object e) {
+      AppDB.instance.recordUsage('anime_calendar').catchError((Object e) {
         AppLogger.debug(_tag, 'recordUsage failed: $e');
       }),
     );
@@ -92,8 +99,7 @@ AppDB.instance.recordUsage('anime_calendar').catchError((Object e) {
     try {
       // Fetch all days in parallel with staggered delays for Jikan rate limit
       await Future.wait(<Future<void>>[
-        for (var i = 0; i < _days.length; i++)
-          _loadDay(i, _days[i], requestId),
+        for (var i = 0; i < _days.length; i++) _loadDay(i, _days[i], requestId),
       ]);
     } catch (e, st) {
       AppLogger.warn(_tag, 'schedule load failed: $e', e, st);
@@ -118,7 +124,9 @@ AppDB.instance.recordUsage('anime_calendar').catchError((Object e) {
     try {
       final resp = await secureHttpClient
           .get(
-            Uri.parse('https://api.jikan.moe/v4/schedules?filter=$day&limit=20'),
+            Uri.parse(
+              'https://api.jikan.moe/v4/schedules?filter=$day&limit=20',
+            ),
             headers: const {'User-Agent': 'AnimeWaifuApp/3.0'},
           )
           .timeout(const Duration(seconds: 10));
@@ -127,16 +135,23 @@ AppDB.instance.recordUsage('anime_calendar').catchError((Object e) {
       if (_disposed || requestId != _requestId) return;
       if (resp.statusCode == 200) {
         final data = jsonDecode(resp.body)['data'] as List? ?? [];
-        _schedule[day] = data.map((e) => Map<String, dynamic>.from(e as Map? ?? {})).toList();
+        _schedule[day] = data
+            .map((e) => Map<String, dynamic>.from(e as Map? ?? {}))
+            .toList();
         if (mounted) setState(() {});
       }
     } catch (e, st) {
-      AppLogger.error('Error in anime_calendar_page.dart', error: e, stackTrace: st);
-      if (kDebugMode) AppLogger.debug('Auto', '[AnimeCalendar] _loadSchedule day fetch failed: $e');
+      AppLogger.error('Error in anime_calendar_page.dart', '', e, st);
+      if (kDebugMode)
+        AppLogger.debug(
+          'Auto',
+          '[AnimeCalendar] _loadSchedule day fetch failed: $e',
+        );
     }
   }
 
-  int get _totalAiring => _schedule.values.fold(0, (sum, list) => sum + list.length);
+  int get _totalAiring =>
+      _schedule.values.fold(0, (sum, list) => sum + list.length);
 
   @override
   Widget build(BuildContext context) {
@@ -148,33 +163,76 @@ AppDB.instance.recordUsage('anime_calendar').catchError((Object e) {
         opacity: 0.06,
         tint: const Color(0xFF060A14),
         child: SafeArea(
-          child: Column(children: [
+          child: Column(
+            children: [
               // ── Header ──
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
-                child: Row(children: [
-                  GestureDetector(
-                    onTap: () => Navigator.pop(context),
-                    child: Container(
-                      width: 36, height: 36,
-                      decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.06), borderRadius: BorderRadius.circular(10), border: Border.all(color: Colors.white12)),
-                      child: Icon(Icons.arrow_back_ios_new, color: Colors.white.withValues(alpha: 0.60), size: 16)),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(// TODO(i18n):
-'ANIME CALENDAR', style: GoogleFonts.outfit(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w900, letterSpacing: 1.5)),
-                    Text(// TODO(i18n):
-'$_totalAiring anime airing this week', style: GoogleFonts.outfit(color: Colors.indigoAccent.withValues(alpha: 0.7), fontSize: 10)),
-                  ])),
-                  GestureDetector(
-                    onTap: () { HapticGate.run(HapticFeedback.lightImpact); _loadSchedule(); },
-                    child: Container(
-                      width: 36, height: 36,
-                      decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.06), borderRadius: BorderRadius.circular(10), border: Border.all(color: Colors.white12)),
-                      child: Icon(Icons.refresh, color: Colors.white.withValues(alpha: 0.60), size: 18)),
-                  ),
-                ]),
+                child: Row(
+                  children: [
+                    GestureDetector(
+                      onTap: () => Navigator.pop(context),
+                      child: Container(
+                        width: 36,
+                        height: 36,
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.06),
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: Colors.white12),
+                        ),
+                        child: Icon(
+                          Icons.arrow_back_ios_new,
+                          color: Colors.white.withValues(alpha: 0.60),
+                          size: 16,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'ANIME CALENDAR',
+                            style: GoogleFonts.outfit(
+                              color: Colors.white,
+                              fontSize: 16,
+                              fontWeight: FontWeight.w900,
+                              letterSpacing: 1.5,
+                            ),
+                          ),
+                          Text(
+                            '$_totalAiring anime airing this week',
+                            style: GoogleFonts.outfit(
+                              color: Colors.indigoAccent.withValues(alpha: 0.7),
+                              fontSize: 10,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    GestureDetector(
+                      onTap: () {
+                        HapticGate.run(HapticFeedback.lightImpact);
+                        _loadSchedule();
+                      },
+                      child: Container(
+                        width: 36,
+                        height: 36,
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.06),
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: Colors.white12),
+                        ),
+                        child: Icon(
+                          Icons.refresh,
+                          color: Colors.white.withValues(alpha: 0.60),
+                          size: 18,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
 
               // ── Day Tabs ──
@@ -187,32 +245,47 @@ AppDB.instance.recordUsage('anime_calendar').catchError((Object e) {
                   indicatorWeight: 3,
                   labelColor: Colors.white,
                   unselectedLabelColor: Colors.white.withValues(alpha: 0.38),
-                  labelStyle: GoogleFonts.outfit(fontWeight: FontWeight.w700, fontSize: 12),
-                  tabs: List.generate(_days.length, (i) => Tab(
-                    child: Row(mainAxisSize: MainAxisSize.min, children: [
-                      Text(// TODO(i18n):
-'${_dayEmojis[i]} ${_dayLabels[i]}'),
-                      if (i == todayIndex)
-                        Container(
-                          margin: const EdgeInsets.only(left: 4),
-                          width: 6, height: 6,
-                          decoration: const BoxDecoration(color: Colors.greenAccent, shape: BoxShape.circle),
-                        ),
-                    ]),
-                  )),
+                  labelStyle: GoogleFonts.outfit(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 12,
+                  ),
+                  tabs: List.generate(
+                    _days.length,
+                    (i) => Tab(
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text('${_dayEmojis[i]} ${_dayLabels[i]}'),
+                          if (i == todayIndex)
+                            Container(
+                              margin: const EdgeInsets.only(left: 4),
+                              width: 6,
+                              height: 6,
+                              decoration: const BoxDecoration(
+                                color: Colors.greenAccent,
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
                 ),
               ),
 
               // ── Content ──
               Expanded(
                 child: _loading
-                  ? _buildSkeleton()
-                  : TabBarView(
-                      controller: _tabCtrl,
-                      children: _days.map((day) => _buildDayList(day)).toList(),
-                    ),
+                    ? _buildSkeleton()
+                    : TabBarView(
+                        controller: _tabCtrl,
+                        children: _days
+                            .map((day) => _buildDayList(day))
+                            .toList(),
+                      ),
               ),
-            ]),
+            ],
+          ),
         ),
       ),
     );
@@ -230,24 +303,26 @@ AppDB.instance.recordUsage('anime_calendar').catchError((Object e) {
         child: ShimmerLoading(
           child: Container(
             padding: const EdgeInsets.all(10),
-            child: const Row(children: [
-              ShimmerBox(width: 50, height: 70, borderRadius: 10),
-              SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    ShimmerBox(height: 13),
-                    SizedBox(height: 8),
-                    ShimmerBox(height: 12, width: 96),
-                    SizedBox(height: 8),
-                    ShimmerBox(height: 10, width: 150),
-                  ],
+            child: const Row(
+              children: [
+                ShimmerBox(width: 50, height: 70, borderRadius: 10),
+                SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      ShimmerBox(height: 13),
+                      SizedBox(height: 8),
+                      ShimmerBox(height: 12, width: 96),
+                      SizedBox(height: 8),
+                      ShimmerBox(height: 10, width: 150),
+                    ],
+                  ),
                 ),
-              ),
-              SizedBox(width: 8),
-              ShimmerBox(width: 32, height: 32, borderRadius: 8),
-            ]),
+                SizedBox(width: 8),
+                ShimmerBox(width: 32, height: 32, borderRadius: 8),
+              ],
+            ),
           ),
         ),
       ),
@@ -257,16 +332,30 @@ AppDB.instance.recordUsage('anime_calendar').catchError((Object e) {
   Widget _buildDayList(String day) {
     final anime = _schedule[day] ?? [];
     if (anime.isEmpty) {
-      return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
-        const Text(// TODO(i18n):
-'📺', style: TextStyle(fontSize: 48)),
-        const SizedBox(height: 12),
-        Text(// TODO(i18n):
-'No anime scheduled', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30), fontSize: 14)),
-        const SizedBox(height: 4),
-        Text(// TODO(i18n):
-'Check other days~', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.24), fontSize: 11)),
-      ]));
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text('📺', style: TextStyle(fontSize: 48)),
+            const SizedBox(height: 12),
+            Text(
+              'No anime scheduled',
+              style: GoogleFonts.outfit(
+                color: Colors.white.withValues(alpha: 0.30),
+                fontSize: 14,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              'Check other days~',
+              style: GoogleFonts.outfit(
+                color: Colors.white.withValues(alpha: 0.24),
+                fontSize: 11,
+              ),
+            ),
+          ],
+        ),
+      );
     }
 
     return ListView.builder(
@@ -278,7 +367,12 @@ AppDB.instance.recordUsage('anime_calendar').catchError((Object e) {
         final title = a['title'] as String? ?? 'Unknown';
         final score = a['score']?.toString() ?? '';
         final eps = a['episodes']?.toString() ?? '?';
-        final genres = (a['genres'] as List?)?.map((g) => g['name']?.toString() ?? '').take(2).join(', ') ?? '';
+        final genres =
+            (a['genres'] as List?)
+                ?.map((g) => g['name']?.toString() ?? '')
+                .take(2)
+                .join(', ') ??
+            '';
 
         return _EntranceFade(
           animation: _entranceCtrl,
@@ -289,47 +383,118 @@ AppDB.instance.recordUsage('anime_calendar').catchError((Object e) {
             decoration: BoxDecoration(
               color: Colors.indigoAccent.withValues(alpha: 0.04),
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: Colors.indigoAccent.withValues(alpha: 0.15)),
+              border: Border.all(
+                color: Colors.indigoAccent.withValues(alpha: 0.15),
+              ),
             ),
-            child: Row(children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(10),
-                child: cover.isNotEmpty
-                  ? AppCachedImage(url: cover, width: 50, height: 70, fit: BoxFit.cover)
-                  : Container(width: 50, height: 70, color: Colors.grey.shade900),
-              ),
-              const SizedBox(width: 12),
-              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(title, maxLines: 2, overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.outfit(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w700)),
-                const SizedBox(height: 4),
-                Row(children: [
-                  if (score.isNotEmpty && score != 'null') ...[
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-                      decoration: BoxDecoration(color: Colors.amberAccent.withValues(alpha: 0.15), borderRadius: BorderRadius.circular(6)),
-                      child: Row(mainAxisSize: MainAxisSize.min, children: [
-                        const Icon(Icons.star, color: Colors.amberAccent, size: 10),
-                        const SizedBox(width: 2),
-                        Text(score, style: GoogleFonts.outfit(color: Colors.amberAccent, fontSize: 10, fontWeight: FontWeight.w700)),
-                      ]),
-                    ),
-                    const SizedBox(width: 6),
-                  ],
-                  Text(// TODO(i18n):
-'$eps ep', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 10)),
-                ]),
-                if (genres.isNotEmpty) ...[
-                  const SizedBox(height: 2),
-                  Text(genres, maxLines: 1, overflow: TextOverflow.ellipsis, style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.24), fontSize: 9)),
-                ],
-              ])),
-              Container(
-                width: 32, height: 32,
-                decoration: BoxDecoration(color: Colors.indigoAccent.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(8)),
-                child: const Icon(Icons.live_tv, color: Colors.indigoAccent, size: 16),
-              ),
-            ]),
+            child: Row(
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(10),
+                  child: cover.isNotEmpty
+                      ? AppCachedImage(
+                          url: cover,
+                          width: 50,
+                          height: 70,
+                          fit: BoxFit.cover,
+                        )
+                      : Container(
+                          width: 50,
+                          height: 70,
+                          color: Colors.grey.shade900,
+                        ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: GoogleFonts.outfit(
+                          color: Colors.white,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Row(
+                        children: [
+                          if (score.isNotEmpty && score != 'null') ...[
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 1,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Colors.amberAccent.withValues(
+                                  alpha: 0.15,
+                                ),
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Icon(
+                                    Icons.star,
+                                    color: Colors.amberAccent,
+                                    size: 10,
+                                  ),
+                                  const SizedBox(width: 2),
+                                  Text(
+                                    score,
+                                    style: GoogleFonts.outfit(
+                                      color: Colors.amberAccent,
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                          ],
+                          Text(
+                            '$eps ep',
+                            style: GoogleFonts.outfit(
+                              color: Colors.white.withValues(alpha: 0.38),
+                              fontSize: 10,
+                            ),
+                          ),
+                        ],
+                      ),
+                      if (genres.isNotEmpty) ...[
+                        const SizedBox(height: 2),
+                        Text(
+                          genres,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: GoogleFonts.outfit(
+                            color: Colors.white.withValues(alpha: 0.24),
+                            fontSize: 9,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                Container(
+                  width: 32,
+                  height: 32,
+                  decoration: BoxDecoration(
+                    color: Colors.indigoAccent.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: const Icon(
+                    Icons.live_tv,
+                    color: Colors.indigoAccent,
+                    size: 16,
+                  ),
+                ),
+              ],
+            ),
           ),
         );
       },

@@ -6,14 +6,17 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:anime_waifu/core/constants.dart';
+import 'package:anime_waifu/services/app_log.dart';
+import 'package:anime_waifu/services/ai/response_gate.dart';
 import 'package:anime_waifu/services/ai_personalization/offline_ai_service.dart';
 import 'package:anime_waifu/services/database_storage/long_term_memory_db.dart';
 import 'package:anime_waifu/services/email/email_service.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:http/http.dart' as http;
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
+import 'package:anime_waifu/services/profile/profile_context_builder.dart';
+import 'package:anime_waifu/services/profile/profile_service.dart';
 
 /// Self-refreshing HTTP client manager.
 ///
@@ -69,6 +72,17 @@ class _CachedResponse {
 class ApiService {
   static final _secureRandom = Random.secure();
 
+  /// C54 / AI-012 — honest sentinel for "the provider answered, but the model
+  /// produced NO text". Kept as a named constant (return contract of
+  /// [sendConversation] is unchanged) so call sites and tests can refer to it
+  /// instead of hard-coding a magic string. The empty-content path that
+  /// yields it now routes through [ResponseGate] so the condition is
+  /// classified and logged instead of silently pretending the model replied.
+  static const String emptyResponseSentinel =
+      ResponseGate.emptyResponseSentinel;
+
+  static const ResponseGate _responseGate = ResponseGate();
+
   static final ApiService _instance = ApiService._internal();
   factory ApiService() => _instance;
   ApiService._internal();
@@ -82,17 +96,21 @@ class ApiService {
     // average of real request latencies (tighten when fast, widen when slow,
     // clamped to [6 s, 2× base]) instead of trusting fixed 6–8 s guesses.
     if (_responseLatencyMs.isEmpty) return base;
-    final avg = _responseLatencyMs.reduce((a, b) => a + b) /
-        _responseLatencyMs.length;
-    final scaled = (base.inMilliseconds * (avg / 4000))
-        .round()
-        .clamp(6000, base.inMilliseconds * 2);
+    final avg =
+        _responseLatencyMs.reduce((a, b) => a + b) / _responseLatencyMs.length;
+    final scaled = (base.inMilliseconds * (avg / 4000)).round().clamp(
+      6000,
+      base.inMilliseconds * 2,
+    );
     return Duration(milliseconds: scaled);
   }
 
   Duration _baseTimeoutFor(String modelName) {
     final lower = modelName.toLowerCase();
-    if (lower.contains('120b') || lower.contains('70b') || lower.contains('opus') || lower.contains('pro')) {
+    if (lower.contains('120b') ||
+        lower.contains('70b') ||
+        lower.contains('opus') ||
+        lower.contains('pro')) {
       return const Duration(seconds: 35);
     } else if (lower.contains('32b') || lower.contains('sonnet')) {
       return const Duration(seconds: 20);
@@ -111,7 +129,6 @@ class ApiService {
     }
   }
 
-
   /// Simple response cache — prevents duplicate API calls for identical
   /// messages sent within 30 seconds (e.g., double-tap send)
   // LinkedHashMap used for O(1) LRU eviction.
@@ -124,7 +141,13 @@ class ApiService {
 
   String get _effectiveApiKey {
     if (_apiKeyOverride.trim().isNotEmpty) return _apiKeyOverride.trim();
-    return dotenv.env['API_KEY'] ?? '';
+    const env =
+        (bool.hasEnvironment('API_KEY')
+            ? String.fromEnvironment('API_KEY')
+            : null) ??
+        '';
+    if (env.trim().isNotEmpty) return env.trim();
+    return ApiConfig.fallbackApiKey;
   }
 
   String get _effectiveModel {
@@ -155,31 +178,76 @@ class ApiService {
       _urlOverride = urlOverride;
     }
     // Keep EmailService in sync
-EmailService.instance.configure(brevoApiKeyOverride: brevoApiKeyOverride);
+    EmailService.instance.configure(brevoApiKeyOverride: brevoApiKeyOverride);
   }
 
   Future<String> sendConversation(
     List<Map<String, dynamic>> messages, {
     String? modelOverride,
+    bool includeCompanionContext = true,
+  }) => AppLog.withCorrelationId<String>(
+    () => _sendConversation(
+      messages,
+      modelOverride: modelOverride,
+      includeCompanionContext: includeCompanionContext,
+    ),
+  );
+
+  Future<String> _sendConversation(
+    List<Map<String, dynamic>> messages, {
+    String? modelOverride,
+    required bool includeCompanionContext,
   }) async {
+    var offlineMood = 'Normal';
+    if (includeCompanionContext && messages.isNotEmpty) {
+      try {
+        final activeProfile = await ProfileService.instance.getActiveProfile();
+        if (activeProfile != null) {
+          offlineMood = activeProfile.personality.name;
+          messages = ProfileContextBuilder.addConversationStyle(
+            messages,
+            activeProfile,
+          );
+        }
+      } catch (e, st) {
+        // A profile database issue must not make the shared AI service fail.
+        AppLogger.warn('ApiCall', 'Profile context unavailable: $e', e, st);
+      }
+    }
     // CIRCUIT BREAKER: Short-circuit to OfflineAiService if no network detected
     try {
       final connectivityResult = await Connectivity().checkConnectivity();
-      if (connectivityResult.contains(ConnectivityResult.none) || connectivityResult.isEmpty) {
-        if (kDebugMode) AppLogger.warn('API', 'No network detected. Circuit breaker tripped -> OfflineAiService');
-        final lastUserMsg = messages.isNotEmpty ? messages.last['content']?.toString() ?? '' : '';
-        return await OfflineAiService.instance.generateLocalResponse(lastUserMsg, 'Normal');
+      if (connectivityResult.contains(ConnectivityResult.none) ||
+          connectivityResult.isEmpty) {
+        if (kDebugMode)
+          AppLogger.warn(
+            'API',
+            'No network detected. Circuit breaker tripped -> OfflineAiService',
+          );
+        final lastUserMsg = messages.isNotEmpty
+            ? messages.last['content']?.toString() ?? ''
+            : '';
+        return await OfflineAiService.instance.generateLocalResponse(
+          lastUserMsg,
+          offlineMood,
+        );
       }
-    } catch (e, st) { AppLogger.warn('ApiCall', 'Caught: $e', e, st); }
+    } catch (e, st) {
+      AppLogger.warn('ApiCall', 'Caught: $e', e, st);
+    }
 
     // Check response cache for duplicate rapid-fire requests
     // Use a content hash of the last user message + model to avoid collisions
     final lastContent = messages.isNotEmpty
         ? messages.last['content']?.toString() ?? ''
         : '';
+    final systemContext = messages
+        .where((message) => message['role'] == 'system')
+        .map((message) => message['content']?.toString() ?? '')
+        .join('\n');
     final modelKey = modelOverride ?? _effectiveModel;
     final cacheKey = lastContent.isNotEmpty
-        ? '${lastContent.hashCode}_${modelKey.hashCode}'
+        ? '${lastContent.hashCode}_${systemContext.hashCode}_${modelKey.hashCode}'
         : '';
     if (cacheKey.isNotEmpty) {
       final cached = _responseCache[cacheKey];
@@ -190,15 +258,21 @@ EmailService.instance.configure(brevoApiKeyOverride: brevoApiKeyOverride);
       }
     }
 
-    final apiKeySource = _apiKeyOverride.trim().isNotEmpty
-        ? _apiKeyOverride.trim()
-        : (dotenv.env['API_KEY'] ?? '');
+    final apiKeySource = _effectiveApiKey;
 
-    final keys = apiKeySource
+    var keys = apiKeySource
         .split(',')
         .map((e) => e.trim())
         .where((e) => e.isNotEmpty)
         .toList();
+
+    if (keys.isEmpty) {
+      keys = ApiConfig.fallbackApiKey
+          .split(',')
+          .map((e) => e.trim())
+          .where((e) => e.isNotEmpty)
+          .toList();
+    }
 
     if (messages.isEmpty) {
       throw Exception('No messages provided for conversation');
@@ -209,7 +283,7 @@ EmailService.instance.configure(brevoApiKeyOverride: brevoApiKeyOverride);
       AppLogger.debug('API', 'No API keys configured — using offline fallback');
       return OfflineAiService.instance.generateLocalResponse(
         lastUserMsg,
-        'Normal',
+        offlineMood,
       );
     }
 
@@ -258,7 +332,7 @@ EmailService.instance.configure(brevoApiKeyOverride: brevoApiKeyOverride);
           if (kDebugMode)
             AppLogger.debug('MemoryVault', 'Injected context: $factStr');
         }
-      } catch (e, st) {
+      } catch (e) {
         AppLogger.error('MemoryVault', 'Override error', e);
       }
     }
@@ -287,16 +361,26 @@ EmailService.instance.configure(brevoApiKeyOverride: brevoApiKeyOverride);
       }
       try {
         final reqSw = Stopwatch()..start();
-        final res = await _clientManager.client
-            .post(
-              Uri.parse(_effectiveUrl),
-              headers: {
-                'Authorization': 'Bearer $apiKey',
-                'Content-Type': 'application/json',
-              },
-              body: jsonEncode(payload),
-            )
-            .timeout(_getDynamicTimeout(payload['model'].toString()));
+        final timeout = _getDynamicTimeout(payload['model'].toString());
+        final res = await AppLogger.measure<http.Response>(
+          category: 'network',
+          operation: 'ai_provider.request',
+          budget: timeout,
+          isCancellation: (error) {
+            final type = error.runtimeType.toString().toLowerCase();
+            return type.contains('cancel') || type.contains('abort');
+          },
+          action: () => _clientManager.client
+              .post(
+                Uri.parse(_effectiveUrl),
+                headers: {
+                  'Authorization': 'Bearer $apiKey',
+                  'Content-Type': 'application/json',
+                },
+                body: jsonEncode(payload),
+              )
+              .timeout(timeout),
+        );
         reqSw.stop();
         _recordLatency(reqSw.elapsedMilliseconds);
 
@@ -348,7 +432,17 @@ EmailService.instance.configure(brevoApiKeyOverride: brevoApiKeyOverride);
 
         final content = (msg['content'] ?? '').toString().trim();
         if (content.isEmpty) {
-          return 'No response';
+          // C54 / AI-012 guard: HTTP 200 with no model text. Validate the
+          // content through [ResponseGate] and record a diagnostic via the
+          // file's existing logger pattern, then return the named sentinel.
+          // Behavior-compatible: callers still see 'No response'.
+          final verdict = _responseGate.classify(content);
+          AppLogger.warn(
+            'API',
+            'ResponseGate(${verdict.kind.name}): provider returned no text — '
+                'returning emptyResponseSentinel. ${_responseGate.honestFallback(verdict.issues.join('; '))}',
+          );
+          return emptyResponseSentinel;
         }
 
         if (lastUserMsg.isNotEmpty) {
@@ -367,7 +461,7 @@ EmailService.instance.configure(brevoApiKeyOverride: brevoApiKeyOverride);
           }
         }
         return content; // Return success immediately
-      } on TimeoutException catch (e, st) {
+      } on TimeoutException catch (e) {
         if (kDebugMode)
           AppLogger.warn('API', 'Key ${idx + 1}/${keys.length} timeout: $e');
         AppLogger.error('API', 'Key ${idx + 1}/${keys.length} timeout', e);
@@ -548,7 +642,7 @@ EmailService.instance.configure(brevoApiKeyOverride: brevoApiKeyOverride);
           : '';
       return await OfflineAiService.instance.generateLocalResponse(
         lastUserMsg,
-        'Normal',
+        offlineMood,
       );
     } catch (fallbackErr, st) {
       AppLogger.error('API', 'Offline fallback failed', fallbackErr, st);

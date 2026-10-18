@@ -1,0 +1,3 @@
+class PreferencePrecedence {
+  void resolve() {}
+}

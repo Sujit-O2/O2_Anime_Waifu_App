@@ -21,7 +21,8 @@ class ConversationModeService {
       _modeTimer = Timer(duration, () => setMode(ConversationMode.romantic));
     }
 
-    if (kDebugMode) AppLogger.debug('Auto', '[ConversationMode] Mode: ${mode.label}');
+    if (kDebugMode)
+      AppLogger.debug('Auto', '[ConversationMode] Mode: ${mode.label}');
   }
 
   String getSystemPromptModifier() {

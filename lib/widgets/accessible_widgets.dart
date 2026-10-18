@@ -92,10 +92,7 @@ class AccessibleTextField extends StatelessWidget {
           keyboardType: obscureText
               ? TextInputType.visiblePassword
               : TextInputType.text,
-          decoration: InputDecoration(
-            labelText: labelText,
-            hintText: hintText,
-          ),
+          decoration: InputDecoration(labelText: labelText, hintText: hintText),
         ),
       ),
     );

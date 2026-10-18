@@ -36,6 +36,7 @@ class WaifuDashboardWidgetProvider : HomeWidgetProvider() {
         for (id in appWidgetIds) {
             val pendingIntent = WidgetSupport.launchAppPendingIntent(context, id)
             val views = RemoteViews(context.packageName, R.layout.widget_dashboard)
+            WidgetSupport.setWaifuBackground(context, views, R.id.widget_bg)
             views.setTextViewText(R.id.tv_affection, "$affectionLevel  $affectionProgress%")
             views.setTextViewText(R.id.tv_latest_chat, latestChat)
             WidgetSupport.wireClicks(

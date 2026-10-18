@@ -62,6 +62,11 @@ object AssistantOverlayController {
     private var lastShownAtMs = 0L
 
     private val sessionHistory = mutableListOf<Pair<String, String>>()
+    private val paymentProtectionOwners = mutableSetOf<String>()
+    private var restoreOverlayAfterPayment = false
+    private var paymentOverlayStatus = ""
+    private var paymentOverlayTranscript = ""
+    private var paymentSessionHistory = emptyList<Pair<String, String>>()
 
     // Pulse animation for status dot
     private var dotPulseRunnable: Runnable? = null
@@ -95,6 +100,7 @@ object AssistantOverlayController {
     ) {
         val appContext = context.applicationContext
         mainHandler.post {
+            if (paymentProtectionOwners.isNotEmpty()) return@post
             if (!canDrawOverlays(appContext)) {
                 Log.w(TAG, "show: Cannot draw overlays - permission not granted")
                 return@post
@@ -150,6 +156,7 @@ object AssistantOverlayController {
         autoHideMs: Long = DEFAULT_AUTO_HIDE_MS
     ): Boolean {
         val appContext = context.applicationContext
+        if (paymentProtectionOwners.isNotEmpty()) return false
         if (!canDrawOverlays(appContext)) {
             Log.e(TAG, "showNow: Cannot draw overlays - permission NOT granted. User must enable in Settings.")
             // Try to request permission
@@ -263,6 +270,60 @@ object AssistantOverlayController {
             stopDotPulse()
             cancelAutoHide()
             hideInternal(context)
+        }
+    }
+
+    /** Hides floating UI before a payment app launches and blocks re-shows. */
+    fun beginPaymentProtection(owner: String) {
+        runOnMain {
+            if (!paymentProtectionOwners.add(owner)) return@runOnMain
+            if (paymentProtectionOwners.size == 1) {
+                restoreOverlayAfterPayment = isShowing()
+                paymentOverlayStatus = lastStatus
+                paymentOverlayTranscript = lastTranscript
+                paymentSessionHistory = sessionHistory.toList()
+            }
+            val root = overlayView
+            if (root != null) {
+                stopDotPulse()
+                cancelAutoHide()
+                removeViewNow(root)
+            }
+        }
+    }
+
+    /** Restores the overlay after every payment guard has ended. */
+    fun endPaymentProtection(owner: String, context: Context) {
+        runOnMain {
+            if (!paymentProtectionOwners.remove(owner) ||
+                paymentProtectionOwners.isNotEmpty()) {
+                return@runOnMain
+            }
+            val shouldRestore = restoreOverlayAfterPayment
+            val status = paymentOverlayStatus
+            val transcript = paymentOverlayTranscript
+            val history = paymentSessionHistory
+            restoreOverlayAfterPayment = false
+            paymentOverlayStatus = ""
+            paymentOverlayTranscript = ""
+            paymentSessionHistory = emptyList()
+            if (shouldRestore) {
+                sessionHistory.clear()
+                sessionHistory.addAll(history)
+                show(
+                    context.applicationContext,
+                    status = status,
+                    transcript = transcript,
+                )
+            }
+        }
+    }
+
+    private inline fun runOnMain(crossinline action: () -> Unit) {
+        if (Looper.myLooper() == Looper.getMainLooper()) {
+            action()
+        } else {
+            mainHandler.post { action() }
         }
     }
 

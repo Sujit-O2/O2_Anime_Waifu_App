@@ -30,7 +30,10 @@ class _KnowledgeGraphPageState extends State<KnowledgeGraphPage> {
   ];
 
   @override
-  void initState() { super.initState(); _load(); }
+  void initState() {
+    super.initState();
+    _load();
+  }
 
   Future<void> _load() async {
     final prefs = PrefsCache.instance;
@@ -38,9 +41,12 @@ class _KnowledgeGraphPageState extends State<KnowledgeGraphPage> {
     if (d != null && mounted) {
       try {
         if (!mounted) return;
-        setState(() => _nodes = (jsonDecode(d) as List).cast<Map<String, dynamic>>());
-      } catch (e, st) {
-        if (kDebugMode) AppLogger.debug('Auto', '[KnowledgeGraph] _load failed: $e');
+        setState(
+          () => _nodes = (jsonDecode(d) as List).cast<Map<String, dynamic>>(),
+        );
+      } catch (e) {
+        if (kDebugMode)
+          AppLogger.debug('Auto', '[KnowledgeGraph] _load failed: $e');
       }
     }
   }
@@ -53,7 +59,12 @@ class _KnowledgeGraphPageState extends State<KnowledgeGraphPage> {
   void _addNode(String type) {
     final text = _ctrl.text.trim();
     if (text.isEmpty) return;
-    final tags = _tagCtrl.text.trim().split(',').map((t) => t.trim()).where((t) => t.isNotEmpty).toList();
+    final tags = _tagCtrl.text
+        .trim()
+        .split(',')
+        .map((t) => t.trim())
+        .where((t) => t.isNotEmpty)
+        .toList();
     final nodeType = _nodeTypes.firstWhere((n) => n['type'] == type);
     setState(() {
       _nodes.insert(0, {
@@ -84,10 +95,10 @@ class _KnowledgeGraphPageState extends State<KnowledgeGraphPage> {
 
   List<Map<String, dynamic>> get _filtered {
     if (_selectedTag == 'all') return _nodes;
-    return _nodes.where((n) => (n['tags'] as List? ?? []).contains(_selectedTag)).toList();
+    return _nodes
+        .where((n) => (n['tags'] as List? ?? []).contains(_selectedTag))
+        .toList();
   }
-
-  
 
   @override
   void dispose() {
@@ -102,145 +113,294 @@ class _KnowledgeGraphPageState extends State<KnowledgeGraphPage> {
       title: 'KNOWLEDGE GRAPH',
       subtitle: 'Link ideas, chats, projects, bugs, and solutions together',
       onBack: () => Navigator.pop(context),
-      content: Column(children: [
-        // Stats bar
-        Container(
-          margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-          decoration: BoxDecoration(
-            gradient: LinearGradient(colors: [Colors.deepPurpleAccent.withValues(alpha: 0.08), Colors.cyanAccent.withValues(alpha: 0.04)]),
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: Row(mainAxisAlignment: MainAxisAlignment.spaceAround, children: [
-            _stat('🧠', '${_nodes.length}', 'Nodes'),
-            _stat('🔗', '${_allTags.length - 1}', 'Tags'),
-            _stat('💡', '${_nodes.where((n) => n['type'] == 'idea').length}', 'Ideas'),
-            _stat('🐛', '${_nodes.where((n) => n['type'] == 'bug').length}', 'Bugs'),
-          ]),
-        ),
-
-        // Tag filter chips
-        SizedBox(
-          height: 36,
-          child: ListView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            children: _allTags.map((tag) => Padding(
-              padding: const EdgeInsets.only(right: 6),
-              child: ChoiceChip(
-                label: Text(tag, style: GoogleFonts.outfit(color: _selectedTag == tag ? Colors.black : Colors.white.withValues(alpha: 0.54), fontSize: 10, fontWeight: FontWeight.w700)),
-                selected: _selectedTag == tag,
-                selectedColor: Colors.cyanAccent,
-                backgroundColor: Colors.white.withValues(alpha: 0.05),
-                onSelected: (_) => setState(() => _selectedTag = tag),
+      content: Column(
+        children: [
+          // Stats bar
+          Container(
+            margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  Colors.deepPurpleAccent.withValues(alpha: 0.08),
+                  Colors.cyanAccent.withValues(alpha: 0.04),
+                ],
               ),
-            )).toList(),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              children: [
+                _stat('🧠', '${_nodes.length}', 'Nodes'),
+                _stat('🔗', '${_allTags.length - 1}', 'Tags'),
+                _stat(
+                  '💡',
+                  '${_nodes.where((n) => n['type'] == 'idea').length}',
+                  'Ideas',
+                ),
+                _stat(
+                  '🐛',
+                  '${_nodes.where((n) => n['type'] == 'bug').length}',
+                  'Bugs',
+                ),
+              ],
+            ),
           ),
-        ),
-        const SizedBox(height: 6),
 
-        // Nodes list
-        Expanded(
-          child: _filtered.isEmpty
-              ? Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
-                  const Text('🧠', style: TextStyle(fontSize: 40)),
-                  const SizedBox(height: 6),
-                  // TODO(i18n): 'Your knowledge graph is empty'
-                  Text('Your knowledge graph is empty', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30), fontSize: 13)),
-                  // TODO(i18n): 'Add ideas, bugs, notes & link them together'
-                  Text('Add ideas, bugs, notes & link them together', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.24), fontSize: 11)),
-                ]))
-              : ListView.builder(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  itemCount: _filtered.length,
-                  itemBuilder: (_, i) {
-                    final n = _filtered[i];
-                    final c = Color(n['color'] as int);
-                    return Dismissible(
-                      key: Key(n['id'] ?? '$i'),
-                      onDismissed: (_) { setState(() => _nodes.removeWhere((nd) => nd['id'] == n['id'])); _save(); },
-                      child: Container(
-                        margin: const EdgeInsets.only(bottom: 6),
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: c.withValues(alpha: 0.05),
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: c.withValues(alpha: 0.2)),
+          // Tag filter chips
+          SizedBox(
+            height: 36,
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              children: _allTags
+                  .map(
+                    (tag) => Padding(
+                      padding: const EdgeInsets.only(right: 6),
+                      child: ChoiceChip(
+                        label: Text(
+                          tag,
+                          style: GoogleFonts.outfit(
+                            color: _selectedTag == tag
+                                ? Colors.black
+                                : Colors.white.withValues(alpha: 0.54),
+                            fontSize: 10,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
-                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Row(children: [
-                            Text(n['emoji'] ?? '📝', style: const TextStyle(fontSize: 18)),
-                            const SizedBox(width: 8),
-                            Expanded(child: Text(n['text'], style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 13, fontWeight: FontWeight.w600))),
-                            Text(n['type'].toString().toUpperCase(), style: GoogleFonts.outfit(color: c, fontSize: 9, fontWeight: FontWeight.w800)),
-                          ]),
-                          if ((n['tags'] as List?)?.isNotEmpty ?? false) ...[
-                            const SizedBox(height: 4),
-                            Wrap(spacing: 4, children: (n['tags'] as List).map((t) => Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                              decoration: BoxDecoration(color: c.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(4)),
-                              child: Text('#$t', style: GoogleFonts.outfit(color: c.withValues(alpha: 0.7), fontSize: 9)),
-                            )).toList()),
-                          ],
-                        ]),
+                        selected: _selectedTag == tag,
+                        selectedColor: Colors.cyanAccent,
+                        backgroundColor: Colors.white.withValues(alpha: 0.05),
+                        onSelected: (_) => setState(() => _selectedTag = tag),
                       ),
-                    );
-                  },
-                ),
-        ),
-
-        // Input area
-        Container(
-          margin: const EdgeInsets.all(12),
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.04),
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: Colors.deepPurpleAccent.withValues(alpha: 0.2)),
+                    ),
+                  )
+                  .toList(),
+            ),
           ),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
-            TextField(
-              controller: _ctrl,
-              style: GoogleFonts.outfit(color: Colors.white, fontSize: 13),
-              cursorColor: Colors.deepPurpleAccent,
-              // TODO(i18n): 'Add to your knowledge graph...'
-              decoration: InputDecoration(hintText: 'Add to your knowledge graph...', hintStyle: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.24)), border: InputBorder.none, isDense: true),
-            ),
-            TextField(
-              controller: _tagCtrl,
-              style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 11),
-              cursorColor: Colors.cyanAccent,
-              // TODO(i18n): 'Tags: startup, api, flutter (comma separated)'
-              decoration: InputDecoration(hintText: 'Tags: startup, api, flutter (comma separated)', hintStyle: GoogleFonts.outfit(color: Colors.white12, fontSize: 10), border: InputBorder.none, isDense: true),
-            ),
-            const SizedBox(height: 6),
-            Row(children: _nodeTypes.map((nt) => Expanded(
-              child: GestureDetector(
-                onTap: () => _addNode(nt['type']?.toString() ?? ''),
-                child: Container(
-                  margin: const EdgeInsets.symmetric(horizontal: 2),
-                  padding: const EdgeInsets.symmetric(vertical: 6),
-                  decoration: BoxDecoration(
-                    color: Color(nt['color'] as int).withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(6),
+          const SizedBox(height: 6),
+
+          // Nodes list
+          Expanded(
+            child: _filtered.isEmpty
+                ? Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Text('🧠', style: TextStyle(fontSize: 40)),
+                        const SizedBox(height: 6),
+                        Text(
+                          'Your knowledge graph is empty',
+                          style: GoogleFonts.outfit(
+                            color: Colors.white.withValues(alpha: 0.30),
+                            fontSize: 13,
+                          ),
+                        ),
+                        Text(
+                          'Add ideas, bugs, notes & link them together',
+                          style: GoogleFonts.outfit(
+                            color: Colors.white.withValues(alpha: 0.24),
+                            fontSize: 11,
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+                : ListView.builder(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    itemCount: _filtered.length,
+                    itemBuilder: (_, i) {
+                      final n = _filtered[i];
+                      final c = Color(n['color'] as int);
+                      return Dismissible(
+                        key: Key(n['id'] ?? '$i'),
+                        onDismissed: (_) {
+                          setState(
+                            () =>
+                                _nodes.removeWhere((nd) => nd['id'] == n['id']),
+                          );
+                          _save();
+                        },
+                        child: Container(
+                          margin: const EdgeInsets.only(bottom: 6),
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: c.withValues(alpha: 0.05),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: c.withValues(alpha: 0.2)),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  Text(
+                                    n['emoji'] ?? '📝',
+                                    style: const TextStyle(fontSize: 18),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: Text(
+                                      n['text'],
+                                      style: GoogleFonts.outfit(
+                                        color: Colors.white.withValues(
+                                          alpha: 0.7,
+                                        ),
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ),
+                                  Text(
+                                    n['type'].toString().toUpperCase(),
+                                    style: GoogleFonts.outfit(
+                                      color: c,
+                                      fontSize: 9,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              if ((n['tags'] as List?)?.isNotEmpty ??
+                                  false) ...[
+                                const SizedBox(height: 4),
+                                Wrap(
+                                  spacing: 4,
+                                  children: (n['tags'] as List)
+                                      .map(
+                                        (t) => Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 6,
+                                            vertical: 2,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: c.withValues(alpha: 0.1),
+                                            borderRadius: BorderRadius.circular(
+                                              4,
+                                            ),
+                                          ),
+                                          child: Text(
+                                            '#$t',
+                                            style: GoogleFonts.outfit(
+                                              color: c.withValues(alpha: 0.7),
+                                              fontSize: 9,
+                                            ),
+                                          ),
+                                        ),
+                                      )
+                                      .toList(),
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                      );
+                    },
                   ),
-                  child: Center(child: Text('${nt['emoji']}', style: const TextStyle(fontSize: 16))),
-                ),
+          ),
+
+          // Input area
+          Container(
+            margin: const EdgeInsets.all(12),
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.04),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(
+                color: Colors.deepPurpleAccent.withValues(alpha: 0.2),
               ),
-            )).toList()),
-          ]),
-        ),
-      ]),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                TextField(
+                  controller: _ctrl,
+                  style: GoogleFonts.outfit(color: Colors.white, fontSize: 13),
+                  cursorColor: Colors.deepPurpleAccent,
+                  decoration: InputDecoration(
+                    hintText: 'Add to your knowledge graph...',
+                    hintStyle: GoogleFonts.outfit(
+                      color: Colors.white.withValues(alpha: 0.24),
+                    ),
+                    border: InputBorder.none,
+                    isDense: true,
+                  ),
+                ),
+                TextField(
+                  controller: _tagCtrl,
+                  style: GoogleFonts.outfit(
+                    color: Colors.white.withValues(alpha: 0.54),
+                    fontSize: 11,
+                  ),
+                  cursorColor: Colors.cyanAccent,
+                  decoration: InputDecoration(
+                    hintText: 'Tags: startup, api, flutter (comma separated)',
+                    hintStyle: GoogleFonts.outfit(
+                      color: Colors.white12,
+                      fontSize: 10,
+                    ),
+                    border: InputBorder.none,
+                    isDense: true,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Row(
+                  children: _nodeTypes
+                      .map(
+                        (nt) => Expanded(
+                          child: GestureDetector(
+                            onTap: () => _addNode(nt['type']?.toString() ?? ''),
+                            child: Container(
+                              margin: const EdgeInsets.symmetric(horizontal: 2),
+                              padding: const EdgeInsets.symmetric(vertical: 6),
+                              decoration: BoxDecoration(
+                                color: Color(
+                                  nt['color'] as int,
+                                ).withValues(alpha: 0.1),
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              child: Center(
+                                child: Text(
+                                  '${nt['emoji']}',
+                                  style: const TextStyle(fontSize: 16),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      )
+                      .toList(),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 
   Widget _stat(String emoji, String val, String label) {
-    return Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
-      Text('$emoji $val', style: GoogleFonts.outfit(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w800)),
-      Text(label, style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30), fontSize: 10)),
-    ]);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Text(
+          '$emoji $val',
+          style: GoogleFonts.outfit(
+            color: Colors.white,
+            fontSize: 14,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        Text(
+          label,
+          style: GoogleFonts.outfit(
+            color: Colors.white.withValues(alpha: 0.30),
+            fontSize: 10,
+          ),
+        ),
+      ],
+    );
   }
 }
-
-
-

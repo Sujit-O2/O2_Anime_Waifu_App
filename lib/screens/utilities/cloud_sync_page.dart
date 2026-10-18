@@ -1,4 +1,3 @@
-import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:async' show unawaited;
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
@@ -10,7 +9,6 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
-
 
 class CloudSyncPage extends StatefulWidget {
   const CloudSyncPage({super.key});
@@ -36,8 +34,7 @@ class _CloudSyncPageState extends State<CloudSyncPage> {
   @override
   void initState() {
     super.initState();
-    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.recordUsage('cloud_sync'));
+    unawaited(AppDB.instance.recordUsage('cloud_sync'));
     _loadLastSync();
   }
 
@@ -50,8 +47,7 @@ AppDB.instance.recordUsage('cloud_sync'));
   }
 
   Future<void> _syncToCloud() async {
-    final user = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
-FirebaseAuth.instance.currentUser;
+    final user = FirebaseAuth.instance.currentUser;
     if (user == null) {
       _snack('Please log in first.');
       return;
@@ -94,9 +90,9 @@ FirebaseAuth.instance.currentUser;
         }
       }
       if (_syncItems['Budget Coach'] == true) {
-        final budgetData =
-            await // TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.getMap('financial_budget_coach');
+        final budgetData = await AppDB.instance.getMap(
+          'financial_budget_coach',
+        );
         if (budgetData.isNotEmpty) {
           syncData['financial_budget_coach'] = budgetData;
         }
@@ -110,8 +106,7 @@ AppDB.instance.getMap('financial_budget_coach');
       syncData['syncedAt'] = DateTime.now().toIso8601String();
       syncData['deviceInfo'] = 'Android Flutter App';
 
-      await // TODO(Architecture): Abstract direct Firebase call to Repository
-FirebaseFirestore.instance
+      await FirebaseFirestore.instance
           .collection('user_data_sync')
           .doc(user.uid)
           .set(syncData, SetOptions(merge: true));
@@ -122,7 +117,7 @@ FirebaseFirestore.instance
         setState(() => _lastSync = now);
         showSuccessSnackbar(context, 'All selected data synced to the cloud.');
       }
-    } catch (error, st) {
+    } catch (error) {
       _snack('Sync failed: $error');
     } finally {
       if (mounted) {
@@ -132,8 +127,7 @@ FirebaseFirestore.instance
   }
 
   Future<void> _restoreFromCloud() async {
-    final user = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
-FirebaseAuth.instance.currentUser;
+    final user = FirebaseAuth.instance.currentUser;
     if (user == null) {
       _snack('Please log in first.');
       return;
@@ -148,8 +142,7 @@ FirebaseAuth.instance.currentUser;
     if (!mounted) return;
     setState(() => _restoring = true);
     try {
-      final snap = await // TODO(Architecture): Abstract direct Firebase call to Repository
-FirebaseFirestore.instance
+      final snap = await FirebaseFirestore.instance
           .collection('user_data_sync')
           .doc(user.uid)
           .get();
@@ -167,14 +160,18 @@ FirebaseFirestore.instance
 
       if (data['dream_journal'] != null) {
         await prefs.setString(
-            'dream_journal', data['dream_journal'].toString());
+          'dream_journal',
+          data['dream_journal'].toString(),
+        );
       }
       if (data['notes_pad'] != null) {
         await prefs.setString('notes_pad', data['notes_pad'].toString());
       }
       if (data['habit_tracker'] != null) {
         await prefs.setString(
-            'habit_tracker', data['habit_tracker'].toString());
+          'habit_tracker',
+          data['habit_tracker'].toString(),
+        );
       }
       if (data['goal_tracker'] != null) {
         await prefs.setString('goal_tracker', data['goal_tracker'].toString());
@@ -183,10 +180,10 @@ FirebaseFirestore.instance
         await prefs.setString('bucket_list', data['bucket_list'].toString());
       }
       if (data['financial_budget_coach'] is Map) {
-        final budgetData =
-            Map<String, dynamic>.from(data['financial_budget_coach'] as Map);
-        await // TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.setMap('financial_budget_coach', budgetData);
+        final budgetData = Map<String, dynamic>.from(
+          data['financial_budget_coach'] as Map,
+        );
+        await AppDB.instance.setMap('financial_budget_coach', budgetData);
       }
 
       final synced = data['syncedAt'] as String?;
@@ -196,7 +193,7 @@ AppDB.instance.setMap('financial_budget_coach', budgetData);
           'Backup restored from ${synced?.split('T').first ?? 'the cloud'}.',
         );
       }
-    } catch (error, st) {
+    } catch (error) {
       _snack('Restore failed: $error');
     } finally {
       if (mounted) {
@@ -225,7 +222,9 @@ AppDB.instance.setMap('financial_budget_coach', budgetData);
               ),
               content: Text(
                 'This will overwrite local data for the selected modules with the cloud backup.',
-                style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7)),
+                style: GoogleFonts.outfit(
+                  color: Colors.white.withValues(alpha: 0.7),
+                ),
               ),
               actions: [
                 TextButton(
@@ -286,8 +285,7 @@ AppDB.instance.setMap('financial_budget_coach', budgetData);
 
   @override
   Widget build(BuildContext context) {
-    final user = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
-FirebaseAuth.instance.currentUser;
+    final user = FirebaseAuth.instance.currentUser;
 
     return FeaturePageV2(
       title: 'CLOUD SYNC',
@@ -395,8 +393,8 @@ FirebaseAuth.instance.currentUser;
                           color: V2Theme.primaryColor,
                         ),
                       ),
-                          const SizedBox(width: 8),
-                          Expanded(
+                      const SizedBox(width: 8),
+                      Expanded(
                         child: StatCard(
                           title: 'Last Sync',
                           value: _lastSync == null ? 'Never' : 'Ready',
@@ -416,8 +414,8 @@ FirebaseAuth.instance.currentUser;
                           color: Colors.amberAccent,
                         ),
                       ),
-                          const SizedBox(width: 8),
-                          Expanded(
+                      const SizedBox(width: 8),
+                      Expanded(
                         child: StatCard(
                           title: 'Restore',
                           value: _restoring ? 'Live' : 'Idle',
@@ -562,7 +560,9 @@ FirebaseAuth.instance.currentUser;
       child: SwitchListTile(
         secondary: Icon(
           icons[label] ?? Icons.cloud_outlined,
-          color: value ? V2Theme.primaryColor : Colors.white.withValues(alpha: 0.54),
+          color: value
+              ? V2Theme.primaryColor
+              : Colors.white.withValues(alpha: 0.54),
           size: 20,
         ),
         title: Text(

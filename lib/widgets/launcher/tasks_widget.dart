@@ -52,8 +52,7 @@ class _TasksWidgetState extends State<TasksWidget> {
   }
 
   void _load() {
-    final raw = // TODO(Architecture): Migrate PrefsCache.instance to DI
-PrefsCache.instance.getString(_kTasks);
+    final raw = PrefsCache.instance.getString(_kTasks);
     if (raw == null || raw.isEmpty) return;
     try {
       final list = (jsonDecode(raw) as List)
@@ -64,15 +63,18 @@ PrefsCache.instance.getString(_kTasks);
           ..clear()
           ..addAll(list);
       });
-    } catch (e, st) { AppLogger.warn('TasksWidget', 'Caught: $e', e, st); }
+    } catch (e, st) {
+      AppLogger.warn('TasksWidget', 'Caught: $e', e, st);
+    }
   }
 
   void _save() {
     try {
-      // TODO(Architecture): Migrate PrefsCache.instance to DI
-PrefsCache.instance.setString(
-          _kTasks, jsonEncode(_tasks.map((t) => t.toMap()).toList()));
-    } catch (_, st) {
+      PrefsCache.instance.setString(
+        _kTasks,
+        jsonEncode(_tasks.map((t) => t.toMap()).toList()),
+      );
+    } catch (_) {
       // Non-fatal: persistence failed, in-memory list still works.
     }
   }
@@ -183,12 +185,10 @@ PrefsCache.instance.setString(
         ),
         decoration: BoxDecoration(
           color: Colors.white.withValues(alpha: 0.06),
-          borderRadius:
-              BorderRadius.circular(LauncherWidgetSpacing.radiusMedium),
-          border: Border.all(
-            color: _cyan.withValues(alpha: 0.3),
-            width: 0.5,
+          borderRadius: BorderRadius.circular(
+            LauncherWidgetSpacing.radiusMedium,
           ),
+          border: Border.all(color: _cyan.withValues(alpha: 0.3), width: 0.5),
         ),
         child: TextField(
           controller: _controller,
@@ -210,7 +210,11 @@ PrefsCache.instance.setString(
             ),
             suffixIcon: GestureDetector(
               onTap: () => _add(_controller.text),
-              child: const Icon(Icons.send_rounded, color: _cyan, size: LauncherWidgetSpacing.iconMedium),
+              child: const Icon(
+                Icons.send_rounded,
+                color: _cyan,
+                size: LauncherWidgetSpacing.iconMedium,
+              ),
             ),
           ),
         ),
@@ -270,9 +274,7 @@ PrefsCache.instance.setString(
                 task.done
                     ? Icons.check_circle_rounded
                     : Icons.radio_button_unchecked_rounded,
-                color: task.done
-                    ? _green
-                    : Colors.white.withValues(alpha: 0.3),
+                color: task.done ? _green : Colors.white.withValues(alpha: 0.3),
                 size: LauncherWidgetSpacing.iconMedium,
               ),
               const SizedBox(width: LauncherWidgetSpacing.small + 2),
@@ -284,8 +286,7 @@ PrefsCache.instance.setString(
                         ? Colors.white.withValues(alpha: 0.35)
                         : Colors.white.withValues(alpha: 0.85),
                     fontSize: LauncherWidgetSpacing.fontBody,
-                    decoration:
-                        task.done ? TextDecoration.lineThrough : null,
+                    decoration: task.done ? TextDecoration.lineThrough : null,
                     decorationColor: Colors.white.withValues(alpha: 0.35),
                   ),
                   maxLines: 1,

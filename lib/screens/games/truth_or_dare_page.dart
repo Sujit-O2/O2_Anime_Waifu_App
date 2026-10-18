@@ -59,9 +59,10 @@ class _TruthOrDarePageState extends State<TruthOrDarePage>
       vsync: this,
       duration: const Duration(milliseconds: 400),
     );
-    _flipAnim = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(parent: _flipCtrl, curve: Curves.easeOut),
-    );
+    _flipAnim = Tween<double>(
+      begin: 0.0,
+      end: 1.0,
+    ).animate(CurvedAnimation(parent: _flipCtrl, curve: Curves.easeOut));
     _load();
     _loadDB();
   }
@@ -83,7 +84,7 @@ class _TruthOrDarePageState extends State<TruthOrDarePage>
         });
       }
     } catch (e, st) {
-      if (kDebugMode) AppLogger.error('Auto', error: e, stackTrace: st);
+      if (kDebugMode) AppLogger.error('Auto', '', e, st);
       if (mounted) {
         setState(() => _loading = false);
       }
@@ -115,7 +116,14 @@ class _TruthOrDarePageState extends State<TruthOrDarePage>
       final total = _truthPulls + _darePulls;
       if (total > _bestScore) _bestScore = total;
     });
-    unawaited(GameProgressDB.instance.save('truth_dare', level: _level, bestScore: _bestScore, totalPlayed: _truthPulls + _darePulls));
+    unawaited(
+      GameProgressDB.instance.save(
+        'truth_dare',
+        level: _level,
+        bestScore: _bestScore,
+        totalPlayed: _truthPulls + _darePulls,
+      ),
+    );
   }
 
   @override
@@ -162,8 +170,9 @@ class _TruthOrDarePageState extends State<TruthOrDarePage>
                                 Text(
                                   '${_truths.length} truths • ${_dares.length} dares ready',
                                   style: GoogleFonts.outfit(
-                                    color: Colors.purpleAccent
-                                        .withValues(alpha: 0.7),
+                                    color: Colors.purpleAccent.withValues(
+                                      alpha: 0.7,
+                                    ),
                                     fontSize: 11,
                                   ),
                                 ),
@@ -185,7 +194,9 @@ class _TruthOrDarePageState extends State<TruthOrDarePage>
                                   Text(
                                     'Deck overview',
                                     style: GoogleFonts.outfit(
-                                      color: Colors.white.withValues(alpha: 0.7),
+                                      color: Colors.white.withValues(
+                                        alpha: 0.7,
+                                      ),
                                       fontSize: 12,
                                       fontWeight: FontWeight.w600,
                                     ),
@@ -195,8 +206,8 @@ class _TruthOrDarePageState extends State<TruthOrDarePage>
                                     _card == null
                                         ? 'Pick a side to start'
                                         : (_isTruth
-                                            ? 'Truth card live'
-                                            : 'Dare card live'),
+                                              ? 'Truth card live'
+                                              : 'Dare card live'),
                                     style: GoogleFonts.outfit(
                                       color: Colors.white,
                                       fontSize: 20,
@@ -207,7 +218,9 @@ class _TruthOrDarePageState extends State<TruthOrDarePage>
                                   Text(
                                     'Jump between honest questions and bold dares, then keep cycling for a fresh card mix.',
                                     style: GoogleFonts.outfit(
-                                      color: Colors.white.withValues(alpha: 0.60),
+                                      color: Colors.white.withValues(
+                                        alpha: 0.60,
+                                      ),
                                       fontSize: 12,
                                       height: 1.35,
                                     ),
@@ -240,7 +253,9 @@ class _TruthOrDarePageState extends State<TruthOrDarePage>
                                   Text(
                                     'Draws',
                                     style: GoogleFonts.outfit(
-                                      color: Colors.white.withValues(alpha: 0.54),
+                                      color: Colors.white.withValues(
+                                        alpha: 0.54,
+                                      ),
                                       fontSize: 11,
                                     ),
                                   ),
@@ -304,7 +319,9 @@ class _TruthOrDarePageState extends State<TruthOrDarePage>
                               margin: EdgeInsets.zero,
                               padding: const EdgeInsets.all(28),
                               glow: true,
-                              child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.center,
+                                mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
                                   Container(
                                     padding: const EdgeInsets.symmetric(
@@ -313,15 +330,17 @@ class _TruthOrDarePageState extends State<TruthOrDarePage>
                                     ),
                                     decoration: BoxDecoration(
                                       borderRadius: BorderRadius.circular(20),
-                                      color: (_isTruth
-                                              ? V2Theme.secondaryColor
-                                              : V2Theme.primaryColor)
-                                          .withValues(alpha: 0.15),
+                                      color:
+                                          (_isTruth
+                                                  ? V2Theme.secondaryColor
+                                                  : V2Theme.primaryColor)
+                                              .withValues(alpha: 0.15),
                                       border: Border.all(
-                                        color: (_isTruth
-                                                ? V2Theme.secondaryColor
-                                                : V2Theme.primaryColor)
-                                            .withValues(alpha: 0.4),
+                                        color:
+                                            (_isTruth
+                                                    ? V2Theme.secondaryColor
+                                                    : V2Theme.primaryColor)
+                                                .withValues(alpha: 0.4),
                                       ),
                                     ),
                                     child: Text(
@@ -425,7 +444,3 @@ class _TruthOrDarePageState extends State<TruthOrDarePage>
     );
   }
 }
-
-
-
-

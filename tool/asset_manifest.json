@@ -1,0 +1,945 @@
+{
+  "version": 1,
+  "assets": [
+    {
+      "id": "ATTRIBUTION.json",
+      "kind": "data",
+      "bytes": 2216,
+      "sha256": "28426ea89ee0181dd87adb30078a8580f57604f5326689a86065a162088147ea"
+    },
+    {
+      "id": "ATTRIBUTION.md",
+      "kind": "data",
+      "bytes": 1605,
+      "sha256": "4b18bcbea2716e76e97a616ee588802d51dc8f22bfb2a500cf57d55f0704de59"
+    },
+    {
+      "id": "data/offline_ai_responses.json",
+      "kind": "data",
+      "bytes": 8380,
+      "sha256": "66436dda257183f557c7ea8b1b44e597e39904cb80d858c31817ce86373d9ac2"
+    },
+    {
+      "id": "img/celty/app_icon.jpg",
+      "kind": "image",
+      "format": "jpeg",
+      "bytes": 89030,
+      "sha256": "cfed4cb76c89154db3e7763af492f671235059fac9a383b22b8761d85f6cfc49",
+      "width": 736,
+      "height": 736
+    },
+    {
+      "id": "img/celty/avatar.jpg",
+      "kind": "image",
+      "format": "jpeg",
+      "bytes": 55440,
+      "sha256": "582d783062bab78f36237386f93835c2b5fd2eec8f8ee4606c07cf1f67f95df1",
+      "width": 736,
+      "height": 736
+    },
+    {
+      "id": "img/celty/bg.jpg",
+      "kind": "image",
+      "format": "jpeg",
+      "bytes": 86251,
+      "sha256": "55b9b05ac0e3a1688c0f18fe889343c2b75f8c107f7bec3c1039d9103804c924",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": "img/celty/bg2.jpg",
+      "kind": "image",
+      "format": "jpeg",
+      "bytes": 377252,
+      "sha256": "e650ffb1b6b824aa05213e515fbd166b7de329f31b605288cd3fa1ddeab6ca15",
+      "width": 3500,
+      "height": 1800
+    },
+    {
+      "id": "img/celty/bll.jpg",
+      "kind": "image",
+      "format": "jpeg",
+      "bytes": 641257,
+      "sha256": "7df5d6c4ea0daf74b70916d038114fbbe6f556f4b7dd49be7e8b8d16c8f9561a",
+      "width": 1920,
+      "height": 1200
+    },
+    {
+      "id": "img/celty/debug_area.gif",
+      "kind": "image",
+      "format": "jpeg",
+      "bytes": 62138,
+      "sha256": "194bd4aec4814b130c75d5e339b01888105c86d39a8375f0d66b6a1d04803965",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": "img/celty/sidebar_bg.gif",
+      "kind": "image",
+      "format": "jpeg",
+      "bytes": 74977,
+      "sha256": "aca187653c0d6766909285c59798b44bd267a125cbd2b4b781ed6d1db789edd7",
+      "width": 1602,
+      "height": 902
+    },
+    {
+      "id": "img/celty/sidebar_top.gif",
+      "kind": "image",
+      "format": "gif",
+      "bytes": 248053,
+      "sha256": "f151b95c1aefba65daa4690001adf88430716c3e760d696590b7939d3d3b32cc",
+      "width": 500,
+      "height": 265
+    },
+    {
+      "id": "img/celty/sleep.gif",
+      "kind": "image",
+      "format": "jpeg",
+      "bytes": 189459,
+      "sha256": "f85141824c4c4842d6545e18d4f18d331b19392b8b0685fbd5bb28a96af7e4ec",
+      "width": 1440,
+      "height": 1019
+    },
+    {
+      "id": "img/mikasa/app_icon.jpg",
+      "kind": "image",
+      "format": "jpeg",
+      "bytes": 196153,
+      "sha256": "8c5958e0946c79b05ea41f9a262634db09a1ab1fc4d8777a2bde9b604150fcb5",
+      "width": 1142,
+      "height": 1140
+    },
+    {
+      "id": "img/mikasa/avatar.jpg",
+      "kind": "image",
+      "format": "jpeg",
+      "bytes": 224905,
+      "sha256": "3efe4512313508e153c5a67fe62baec70c81d6726d8a261c9029ae70f99f6c3f",
+      "width": 1308,
+      "height": 736
+    },
+    {
+      "id": "img/mikasa/bg.jpg",
+      "kind": "image",
+      "format": "jpeg",
+      "bytes": 628447,
+      "sha256": "7335a8228c536e681c133cae9528040302ae37b7f815f749d7b30afef34c8496",
+      "width": 3200,
+      "height": 1800
+    },
+    {
+      "id": "img/mikasa/bg2.jpg",
+      "kind": "image",
+      "format": "jpeg",
+      "bytes": 752375,
+      "sha256": "c1a9ece44f26c8a0ccfadd1541ba5b6f1dbde5c6d9172d7ac07906e9698a27e1",
+      "width": 3840,
+      "height": 2160
+    },
+    {
+      "id": "img/mikasa/bll.jpg",
+      "kind": "image",
+      "format": "jpeg",
+      "bytes": 355673,
+      "sha256": "36c331f8e7f950ee4cae6c4270a1185e2342d34d22ab9820ea0e1cf666b8bb3e",
+      "width": 3507,
+      "height": 2480
+    },
+    {
+      "id": "img/mikasa/debug_area.gif",
+      "kind": "image",
+      "format": "gif",
+      "bytes": 1045832,
+      "sha256": "e199cdff6c1e5b34257e73a94ea6a59a186576bb93b3f9e074fd173a9c1b9618",
+      "width": 500,
+      "height": 250
+    },
+    {
+      "id": "img/mikasa/greeting.gif",
+      "kind": "image",
+      "format": "gif",
+      "bytes": 1867618,
+      "sha256": "6673cb96c9b7b7f302cbb5b9aef5dae06f3ec9e117e070794135ff8e03de7e9e",
+      "width": 500,
+      "height": 281
+    },
+    {
+      "id": "img/mikasa/notification.gif",
+      "kind": "image",
+      "format": "gif",
+      "bytes": 542806,
+      "sha256": "28c75de33710ceab5f134541decf7d824dbc78e3cd7d087b9b0c2dc888a33987",
+      "width": 500,
+      "height": 325
+    },
+    {
+      "id": "img/mikasa/sidebar_bg.gif",
+      "kind": "image",
+      "format": "png",
+      "bytes": 781835,
+      "sha256": "6142494723c0d1ed16375029dec7cd33efbca194323cd5a9b5b4f36063520c0f",
+      "width": 1920,
+      "height": 1200
+    },
+    {
+      "id": "img/mikasa/sidebar_top.gif",
+      "kind": "image",
+      "format": "gif",
+      "bytes": 1010226,
+      "sha256": "f358bb6144074f0015d3384cf0fca5aaab5926596a62c3b1f21a40748e93a36b",
+      "width": 500,
+      "height": 260
+    },
+    {
+      "id": "img/mikasa/sleep.gif",
+      "kind": "image",
+      "format": "gif",
+      "bytes": 45425,
+      "sha256": "c7f6849f174e3b91719e807bfe9a4528fba5327f4fe3368375f854244fc7be3d",
+      "width": 400,
+      "height": 210
+    },
+    {
+      "id": "img/rem/app_icon.jpg",
+      "kind": "image",
+      "format": "jpeg",
+      "bytes": 128599,
+      "sha256": "1b9272b61c54f566e00633de324c449f92857211c632f8b7c7acf6799c9c8b4a",
+      "width": 1136,
+      "height": 1136
+    },
+    {
+      "id": "img/rem/avatar.jpg",
+      "kind": "image",
+      "format": "jpeg",
+      "bytes": 231223,
+      "sha256": "efccde9689491bb613f97d47ca46e1875770cc96f7dad5541d2562af262207e0",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": "img/rem/bg.jpg",
+      "kind": "image",
+      "format": "jpeg",
+      "bytes": 192451,
+      "sha256": "c6ba6fd53a0b6a313ae49d27f79584913edc7d125609918ade546301fe7a6bd1",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": "img/rem/bg2.jpg",
+      "kind": "image",
+      "format": "jpeg",
+      "bytes": 192360,
+      "sha256": "3dc12f92cb3d548c6fea1c12af9663d59f3a8f9367a13e34392fc22aeb84c4f1",
+      "width": 1920,
+      "height": 1200
+    },
+    {
+      "id": "img/rem/greeting.gif",
+      "kind": "image",
+      "format": "gif",
+      "bytes": 2075659,
+      "sha256": "4f202edba3ce9990c27a26e3397afa02c9f7c3e0bee5349812af28837b7aeb05",
+      "width": 484,
+      "height": 272
+    },
+    {
+      "id": "img/rem/notification.gif",
+      "kind": "image",
+      "format": "gif",
+      "bytes": 2094542,
+      "sha256": "c8f7823a0a375bb8bd30eebe2e0d8390e7e121610b95965f8c08ffcc20bd212e",
+      "width": 450,
+      "height": 253
+    },
+    {
+      "id": "img/rem/sidebar_bg.gif",
+      "kind": "image",
+      "format": "jpeg",
+      "bytes": 1023448,
+      "sha256": "4ae4a23555c0c7b3a4c098527729f706f2e170ffd6b3063758d09dc3f585a048",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": "img/rem/sidebar_top.gif",
+      "kind": "image",
+      "format": "gif",
+      "bytes": 957039,
+      "sha256": "654d4a2d62ff23bce3f1a97aae55292b2139b753d7117d3478863bdde99baef3",
+      "width": 500,
+      "height": 280
+    },
+    {
+      "id": "img/rem/sleep.gif",
+      "kind": "image",
+      "format": "gif",
+      "bytes": 1737045,
+      "sha256": "5dbb5dd1cf8e3fbf6abe5f5ca695a9d50dee32a1c25efd58d3ab7894481545d5",
+      "width": 500,
+      "height": 308
+    },
+    {
+      "id": "img/zero_two/app_icon.jpg",
+      "kind": "image",
+      "format": "jpeg",
+      "bytes": 143968,
+      "sha256": "8537c7794c6f69b7dfe24e75d696b6f0d048393547758635b8aa875a54ced37c",
+      "width": 735,
+      "height": 745
+    },
+    {
+      "id": "img/zero_two/avatar.jpg",
+      "kind": "image",
+      "format": "jpeg",
+      "bytes": 206904,
+      "sha256": "173d7b7822330a18e5409e6ffa46132496108147bd4e1db01b733113aa82c59c",
+      "width": 2688,
+      "height": 1512
+    },
+    {
+      "id": "img/zero_two/bg.jpg",
+      "kind": "image",
+      "format": "jpeg",
+      "bytes": 212962,
+      "sha256": "0ad4d34e73a07ed7eaeab21bd0c74807d77420d8967ff03fa762e9dcdf769a94",
+      "width": 2038,
+      "height": 1142
+    },
+    {
+      "id": "img/zero_two/bg2.jpg",
+      "kind": "image",
+      "format": "jpeg",
+      "bytes": 198797,
+      "sha256": "b2b9523e61c5bd2242b19466788078b58c0c2ff6755530072444ee76168f8554",
+      "width": 1344,
+      "height": 865
+    },
+    {
+      "id": "img/zero_two/bll.jpg",
+      "kind": "image",
+      "format": "jpeg",
+      "bytes": 380101,
+      "sha256": "7efc76d5bafcac08ebc92dcdff449f5d804ff08f67c7049ccb109b069684e955",
+      "width": 2688,
+      "height": 1512
+    },
+    {
+      "id": "img/zero_two/debug_area.gif",
+      "kind": "image",
+      "format": "gif",
+      "bytes": 1736764,
+      "sha256": "97c211f5d41f9de4ad455082e949724355845b668d3f4b36912c456fd958f348",
+      "width": 540,
+      "height": 304
+    },
+    {
+      "id": "img/zero_two/sidebar_bg.gif",
+      "kind": "image",
+      "format": "gif",
+      "bytes": 2374343,
+      "sha256": "87a499cab56d597f9fc0f3750c8c15a9b2c5a30696cb84e907365f31777a770f",
+      "width": 270,
+      "height": 480
+    },
+    {
+      "id": "img/zero_two/sidebar_top.gif",
+      "kind": "image",
+      "format": "gif",
+      "bytes": 1211949,
+      "sha256": "75e4e103da73d791a3e9ad04475f1c1e6e8fde200161b18df65b9de4e6c764da",
+      "width": 640,
+      "height": 360
+    },
+    {
+      "id": "img/zero_two/sleep.gif",
+      "kind": "image",
+      "format": "gif",
+      "bytes": 642150,
+      "sha256": "e1f2d38923cad4ccb607bf9cd675284f15f4222d8af551d37da7295196ae4d0f",
+      "width": 520,
+      "height": 293
+    },
+    {
+      "id": "sounds/achievement_unlocked.ogg",
+      "kind": "audio",
+      "format": "ogg-vorbis",
+      "bytes": 6285,
+      "sha256": "98c8c2bc4e90fc1ec96658b9b2b3e015882d1f3b513888a1b13f589fa076d52a",
+      "sampleRate": 44100,
+      "channels": 1,
+      "durationSeconds": 0.76
+    },
+    {
+      "id": "sounds/affection_decrease.ogg",
+      "kind": "audio",
+      "format": "ogg-vorbis",
+      "bytes": 5755,
+      "sha256": "f24a070abbc075d4b0f9e2aaef38974dfc85efd69de7e9c63d7d2069b819964c",
+      "sampleRate": 44100,
+      "channels": 1,
+      "durationSeconds": 0.27
+    },
+    {
+      "id": "sounds/affection_increase.ogg",
+      "kind": "audio",
+      "format": "ogg-vorbis",
+      "bytes": 4940,
+      "sha256": "2e24895512b3b99598fcf0f10eb224697fedbf60e76507f0927eef50b2213b01",
+      "sampleRate": 44100,
+      "channels": 1,
+      "durationSeconds": 0.35
+    },
+    {
+      "id": "sounds/alert.ogg",
+      "kind": "audio",
+      "format": "ogg-vorbis",
+      "bytes": 6646,
+      "sha256": "ff41d33506f99b44c7810eb0bbc6ae66b24d1177613fd0c9d8ca59e805c8e821",
+      "sampleRate": 44100,
+      "channels": 1,
+      "durationSeconds": 0.25
+    },
+    {
+      "id": "sounds/background_music.ogg",
+      "kind": "audio",
+      "format": "ogg-vorbis",
+      "bytes": 19704,
+      "sha256": "fb8334b24c52bf4052b5de60c44c5da880fb2b3ad4b481e93aafd1e222787bbe",
+      "sampleRate": 44100,
+      "channels": 1,
+      "durationSeconds": 8.1
+    },
+    {
+      "id": "sounds/battle_defeat.ogg",
+      "kind": "audio",
+      "format": "ogg-vorbis",
+      "bytes": 7884,
+      "sha256": "a5692dc2393804fadbae4bfef57e26e2069241b2db2de3cd75a87f3833c44b5b",
+      "sampleRate": 44100,
+      "channels": 1,
+      "durationSeconds": 0.75
+    },
+    {
+      "id": "sounds/battle_hit.ogg",
+      "kind": "audio",
+      "format": "ogg-vorbis",
+      "bytes": 5360,
+      "sha256": "d7f2e0f09166e9fd5b2f5e2974b36b1f70f6ebbc5a5734a36218eb8f338abaa7",
+      "sampleRate": 44100,
+      "channels": 1,
+      "durationSeconds": 0.16
+    },
+    {
+      "id": "sounds/battle_pass_tier.ogg",
+      "kind": "audio",
+      "format": "ogg-vorbis",
+      "bytes": 4625,
+      "sha256": "e3bd4704a2375a8145b7d10ad48e14c82fa41c4461c58c77e30327effdd7182a",
+      "sampleRate": 44100,
+      "channels": 1,
+      "durationSeconds": 0.37
+    },
+    {
+      "id": "sounds/battle_victory.ogg",
+      "kind": "audio",
+      "format": "ogg-vorbis",
+      "bytes": 6379,
+      "sha256": "c6206bf36f0689e12b969068a8f1bcefe9f5a335dd3d7fea3e66c31daeb9c905",
+      "sampleRate": 44100,
+      "channels": 1,
+      "durationSeconds": 0.9499773242630386
+    },
+    {
+      "id": "sounds/block.ogg",
+      "kind": "audio",
+      "format": "ogg-vorbis",
+      "bytes": 5098,
+      "sha256": "d663419dd0dad80b11e161bbabb5878b4586b1a5fb2422f6cf9ae70538640002",
+      "sampleRate": 44100,
+      "channels": 1,
+      "durationSeconds": 0.1
+    },
+    {
+      "id": "sounds/click_effect.ogg",
+      "kind": "audio",
+      "format": "ogg-vorbis",
+      "bytes": 4169,
+      "sha256": "c39d8660baaf1a4615b7f9bedce416e5aa2fa5be55232f968ed17c09f9f1f26e",
+      "sampleRate": 44100,
+      "channels": 1,
+      "durationSeconds": 0.07
+    },
+    {
+      "id": "sounds/combo.ogg",
+      "kind": "audio",
+      "format": "ogg-vorbis",
+      "bytes": 4442,
+      "sha256": "fd8c50b22222dfd24a19fa816376ca80a08de74667ba1ac17a29139cc490b72d",
+      "sampleRate": 44100,
+      "channels": 1,
+      "durationSeconds": 0.14
+    },
+    {
+      "id": "sounds/combo_burst.ogg",
+      "kind": "audio",
+      "format": "ogg-vorbis",
+      "bytes": 5306,
+      "sha256": "1fe95c82028059fca300cb386086a6eff1e6d78eb37672425fae42168bdfe71a",
+      "sampleRate": 44100,
+      "channels": 1,
+      "durationSeconds": 0.3
+    },
+    {
+      "id": "sounds/correct.ogg",
+      "kind": "audio",
+      "format": "ogg-vorbis",
+      "bytes": 5086,
+      "sha256": "c13f1c0e51edd8322bbda1e5b79c0a4a17589b00ed12396253cd95ae2a6ee3f5",
+      "sampleRate": 44100,
+      "channels": 1,
+      "durationSeconds": 0.38
+    },
+    {
+      "id": "sounds/critical_hit.ogg",
+      "kind": "audio",
+      "format": "ogg-vorbis",
+      "bytes": 7485,
+      "sha256": "92ad9d3e8b47beebf6a19b1b17e9d7ed3c8837990a65a2c67ddd5e070cc893d6",
+      "sampleRate": 44100,
+      "channels": 1,
+      "durationSeconds": 0.31
+    },
+    {
+      "id": "sounds/enemy_attack.ogg",
+      "kind": "audio",
+      "format": "ogg-vorbis",
+      "bytes": 6117,
+      "sha256": "25e57bb661878df15dab059135171d1f348071b00e2b3a17137324fc284553a7",
+      "sampleRate": 44100,
+      "channels": 1,
+      "durationSeconds": 0.34
+    },
+    {
+      "id": "sounds/event_complete.ogg",
+      "kind": "audio",
+      "format": "ogg-vorbis",
+      "bytes": 5252,
+      "sha256": "e8fa16a93edc3be08b5bad664b96b4909acd2d2fa3f3f6a1273bafa6baaf14d4",
+      "sampleRate": 44100,
+      "channels": 1,
+      "durationSeconds": 0.5499773242630386
+    },
+    {
+      "id": "sounds/event_start.ogg",
+      "kind": "audio",
+      "format": "ogg-vorbis",
+      "bytes": 5062,
+      "sha256": "c657d9cf73840db9b4abd900c45652a1fa0d042e4bfc077e131b05607ab7fc10",
+      "sampleRate": 44100,
+      "channels": 1,
+      "durationSeconds": 0.4
+    },
+    {
+      "id": "sounds/gacha_legendary.ogg",
+      "kind": "audio",
+      "format": "ogg-vorbis",
+      "bytes": 6071,
+      "sha256": "c79580f64556487f2cba96e9a93b0fefdb69cb29c6129e26808ee4377ccd2f1d",
+      "sampleRate": 44100,
+      "channels": 1,
+      "durationSeconds": 0.95
+    },
+    {
+      "id": "sounds/gacha_pull.ogg",
+      "kind": "audio",
+      "format": "ogg-vorbis",
+      "bytes": 7734,
+      "sha256": "af6ffc1add315023dc1ac6213701deef6983a040ecd988a56ea72a5b5425f1a5",
+      "sampleRate": 44100,
+      "channels": 1,
+      "durationSeconds": 0.45
+    },
+    {
+      "id": "sounds/game_arcade_bgm.ogg",
+      "kind": "audio",
+      "format": "ogg-vorbis",
+      "bytes": 202490,
+      "sha256": "74258eb343bf673b5a2c994913336868542305833074559bd59f50ab97aec376",
+      "sampleRate": 44100,
+      "channels": 1,
+      "durationSeconds": 16.2
+    },
+    {
+      "id": "sounds/game_brain_bgm.ogg",
+      "kind": "audio",
+      "format": "ogg-vorbis",
+      "bytes": 71443,
+      "sha256": "fd50783702fec4016ab925263d6d852dd4c7db7faa6c0c2c30496bf7ce84572f",
+      "sampleRate": 44100,
+      "channels": 1,
+      "durationSeconds": 8.0
+    },
+    {
+      "id": "sounds/game_puzzle_bgm.ogg",
+      "kind": "audio",
+      "format": "ogg-vorbis",
+      "bytes": 20371,
+      "sha256": "c28cd41764373fe12a195e1c3ef0d083bc150d20331359f818eaa7f6fcc75f91",
+      "sampleRate": 44100,
+      "channels": 1,
+      "durationSeconds": 8.0
+    },
+    {
+      "id": "sounds/game_reaction_bgm.ogg",
+      "kind": "audio",
+      "format": "ogg-vorbis",
+      "bytes": 102544,
+      "sha256": "d3feae4162cbd67776ea16dac1e7277127d9fc5634c2b2c45dc8979b370cc927",
+      "sampleRate": 44100,
+      "channels": 1,
+      "durationSeconds": 8.1
+    },
+    {
+      "id": "sounds/guild_member_joined.ogg",
+      "kind": "audio",
+      "format": "ogg-vorbis",
+      "bytes": 4519,
+      "sha256": "9ebd51ed40bd7f986de8e7b3dd8abd548771853e09bbc4d8169adb949a70b2bf",
+      "sampleRate": 44100,
+      "channels": 1,
+      "durationSeconds": 0.2
+    },
+    {
+      "id": "sounds/guild_perk_unlocked.ogg",
+      "kind": "audio",
+      "format": "ogg-vorbis",
+      "bytes": 4748,
+      "sha256": "55cd96a6d9d2f2403daf30ae8f881c3640662318a8234ea781ed3d8bb45a9ef4",
+      "sampleRate": 44100,
+      "channels": 1,
+      "durationSeconds": 0.4
+    },
+    {
+      "id": "sounds/guild_war_start.ogg",
+      "kind": "audio",
+      "format": "ogg-vorbis",
+      "bytes": 18652,
+      "sha256": "d457e9c1d3e5db66fffdc6401f29a7d7eef9572c6329caac5c40b9e4736cabe1",
+      "sampleRate": 44100,
+      "channels": 1,
+      "durationSeconds": 1.1
+    },
+    {
+      "id": "sounds/guild_war_victory.ogg",
+      "kind": "audio",
+      "format": "ogg-vorbis",
+      "bytes": 5249,
+      "sha256": "4511c8402147debf0bff556a03d30feb4ba93b780c16120007d76de327366a81",
+      "sampleRate": 44100,
+      "channels": 1,
+      "durationSeconds": 0.5899773242630385
+    },
+    {
+      "id": "sounds/level_up.ogg",
+      "kind": "audio",
+      "format": "ogg-vorbis",
+      "bytes": 6466,
+      "sha256": "8b00e73cfb43b8ecc671140804415fe67d13804345f93f27317d9e83f9578b99",
+      "sampleRate": 44100,
+      "channels": 1,
+      "durationSeconds": 0.67
+    },
+    {
+      "id": "sounds/magic.ogg",
+      "kind": "audio",
+      "format": "ogg-vorbis",
+      "bytes": 4977,
+      "sha256": "8c0d4b118976f8dd841c3848496a8f27e6fbbc5c776507257d1ded8d8455a223",
+      "sampleRate": 44100,
+      "channels": 1,
+      "durationSeconds": 0.42
+    },
+    {
+      "id": "sounds/mini_game_lose.ogg",
+      "kind": "audio",
+      "format": "ogg-vorbis",
+      "bytes": 6707,
+      "sha256": "dbe0fbd454fb42be950be51a63bd67cb33f80b1b0168af83ce1f76d4e91b9809",
+      "sampleRate": 44100,
+      "channels": 1,
+      "durationSeconds": 0.44
+    },
+    {
+      "id": "sounds/mini_game_round.ogg",
+      "kind": "audio",
+      "format": "ogg-vorbis",
+      "bytes": 4551,
+      "sha256": "772d8c9ca2a7f416183f7e44281ada90a4594cdbddcd1dc76494db6d4d9bf0b1",
+      "sampleRate": 44100,
+      "channels": 1,
+      "durationSeconds": 0.17
+    },
+    {
+      "id": "sounds/mini_game_win.ogg",
+      "kind": "audio",
+      "format": "ogg-vorbis",
+      "bytes": 5160,
+      "sha256": "78f251f5b314367e730bcdb7ba9a35f18a38831c082733de0914b3cf1e0c73e7",
+      "sampleRate": 44100,
+      "channels": 1,
+      "durationSeconds": 0.46
+    },
+    {
+      "id": "sounds/notification.ogg",
+      "kind": "audio",
+      "format": "ogg-vorbis",
+      "bytes": 4555,
+      "sha256": "64cda26a78082a84fe111c6c330303b077b1a94f675bd00af35de52923e67cd7",
+      "sampleRate": 44100,
+      "channels": 1,
+      "durationSeconds": 0.2
+    },
+    {
+      "id": "sounds/raid_boss_appear.ogg",
+      "kind": "audio",
+      "format": "ogg-vorbis",
+      "bytes": 11492,
+      "sha256": "f58016d83c310477e8f51243ff56cbf0c16c8a6c051fca43a9ccb0eb77885e64",
+      "sampleRate": 44100,
+      "channels": 1,
+      "durationSeconds": 0.73
+    },
+    {
+      "id": "sounds/raid_complete.ogg",
+      "kind": "audio",
+      "format": "ogg-vorbis",
+      "bytes": 5695,
+      "sha256": "f1edae49ce6e41c4b37683eee121a1f3feeb9c31c9a41eb98527dfd1d3ac7cf3",
+      "sampleRate": 44100,
+      "channels": 1,
+      "durationSeconds": 0.7
+    },
+    {
+      "id": "sounds/raid_start.ogg",
+      "kind": "audio",
+      "format": "ogg-vorbis",
+      "bytes": 13219,
+      "sha256": "f5fcf7b10848cbc0fc644e768a27d2f6882f8ffcfb1aa1d092becae403b9d269",
+      "sampleRate": 44100,
+      "channels": 1,
+      "durationSeconds": 0.8
+    },
+    {
+      "id": "sounds/raid_treasure.ogg",
+      "kind": "audio",
+      "format": "ogg-vorbis",
+      "bytes": 4911,
+      "sha256": "ff128dc101264bca9f9a168fa7d8e9e88e5ca44d50723212a48da274631e7461",
+      "sampleRate": 44100,
+      "channels": 1,
+      "durationSeconds": 0.48
+    },
+    {
+      "id": "sounds/rank_up.ogg",
+      "kind": "audio",
+      "format": "ogg-vorbis",
+      "bytes": 4745,
+      "sha256": "ca7121f05c39c8f8447429581149278aa6ba3311dc93a277c7b6ff9f353a2a9a",
+      "sampleRate": 44100,
+      "channels": 1,
+      "durationSeconds": 0.4
+    },
+    {
+      "id": "sounds/reveal.ogg",
+      "kind": "audio",
+      "format": "ogg-vorbis",
+      "bytes": 4734,
+      "sha256": "8c811dd0f30c3dde19cf804b65c01afc306067eba7ea1b957db975fccae236eb",
+      "sampleRate": 44100,
+      "channels": 1,
+      "durationSeconds": 0.4
+    },
+    {
+      "id": "sounds/reward_collect.ogg",
+      "kind": "audio",
+      "format": "ogg-vorbis",
+      "bytes": 4617,
+      "sha256": "8869feaa262052fa9421bdd2365519fe924f8d7b33f41580925b024ac0d478c5",
+      "sampleRate": 44100,
+      "channels": 1,
+      "durationSeconds": 0.19
+    },
+    {
+      "id": "sounds/special_ability.ogg",
+      "kind": "audio",
+      "format": "ogg-vorbis",
+      "bytes": 6810,
+      "sha256": "794f35640787479f9e5e30822e4269dfda060b592b270470eb2f5f9e1e15e748",
+      "sampleRate": 44100,
+      "channels": 1,
+      "durationSeconds": 0.5
+    },
+    {
+      "id": "sounds/spin.ogg",
+      "kind": "audio",
+      "format": "ogg-vorbis",
+      "bytes": 4891,
+      "sha256": "08419f236ac7857b20b5ca50df7789006c05205dffbab1c752207c32153808e4",
+      "sampleRate": 44100,
+      "channels": 1,
+      "durationSeconds": 0.44997732426303855
+    },
+    {
+      "id": "sounds/streak_bonus.ogg",
+      "kind": "audio",
+      "format": "ogg-vorbis",
+      "bytes": 4487,
+      "sha256": "ad7f76f27e24c50d4013acbee16204187ac8851536f139a59f8600b23ed91ea0",
+      "sampleRate": 44100,
+      "channels": 1,
+      "durationSeconds": 0.32
+    },
+    {
+      "id": "sounds/tap.ogg",
+      "kind": "audio",
+      "format": "ogg-vorbis",
+      "bytes": 4128,
+      "sha256": "1c7a91a060b328d7eb2392e98d78841b0813f8244df6a0a032ebd4f5d3a7314f",
+      "sampleRate": 44100,
+      "channels": 1,
+      "durationSeconds": 0.07
+    },
+    {
+      "id": "sounds/tournament_champion.ogg",
+      "kind": "audio",
+      "format": "ogg-vorbis",
+      "bytes": 11351,
+      "sha256": "14bac245b9828fa2c26550d788d8d6307d558dbd0835baf7c01f28135944accd",
+      "sampleRate": 44100,
+      "channels": 1,
+      "durationSeconds": 1.13
+    },
+    {
+      "id": "sounds/tournament_start.ogg",
+      "kind": "audio",
+      "format": "ogg-vorbis",
+      "bytes": 11859,
+      "sha256": "599b21b61c98a1cf2be311b0ceed23f1c4c035bb05c06bd45e69f4b57a396368",
+      "sampleRate": 44100,
+      "channels": 1,
+      "durationSeconds": 0.65
+    },
+    {
+      "id": "sounds/tournament_win.ogg",
+      "kind": "audio",
+      "format": "ogg-vorbis",
+      "bytes": 6416,
+      "sha256": "1a331e73816e526918dd4fd5cde3f3b83eb01bbdf560ce4f4a69f9b534cd52e9",
+      "sampleRate": 44100,
+      "channels": 1,
+      "durationSeconds": 0.76
+    },
+    {
+      "id": "sounds/treasure_found.ogg",
+      "kind": "audio",
+      "format": "ogg-vorbis",
+      "bytes": 5067,
+      "sha256": "9ef49534c129d2f5eb9134b348c1fe25bccd72fc8f1f4882f3e1ccb04435c498",
+      "sampleRate": 44100,
+      "channels": 1,
+      "durationSeconds": 0.55
+    },
+    {
+      "id": "sounds/treasury_deposit.ogg",
+      "kind": "audio",
+      "format": "ogg-vorbis",
+      "bytes": 4764,
+      "sha256": "d73275b9beea41651fde04da6327495da4e5500d6df50a28403818e732b9673e",
+      "sampleRate": 44100,
+      "channels": 1,
+      "durationSeconds": 0.22
+    },
+    {
+      "id": "sounds/win_effect.ogg",
+      "kind": "audio",
+      "format": "ogg-vorbis",
+      "bytes": 5156,
+      "sha256": "73182ca5f7e8a7e9973ee8c215828b87488c79aa101a98515e45573c76642978",
+      "sampleRate": 44100,
+      "channels": 1,
+      "durationSeconds": 0.49
+    },
+    {
+      "id": "sounds/wrong.ogg",
+      "kind": "audio",
+      "format": "ogg-vorbis",
+      "bytes": 7571,
+      "sha256": "0f40f8d998473706449f3e28e5d16eb63fe0c75f538c5cf796e918dc8b8893ff",
+      "sampleRate": 44100,
+      "channels": 1,
+      "durationSeconds": 0.3
+    },
+    {
+      "id": "template/email1.html",
+      "kind": "data",
+      "bytes": 20758,
+      "sha256": "2a2af7633001e2d605d2f73ac43877b9ad1eeed3cf6ecd06ac96aca157898b83"
+    },
+    {
+      "id": "template/email2.html",
+      "kind": "data",
+      "bytes": 18422,
+      "sha256": "33e65b7a3bcaed7707edfe7f0912c29ad53963c322ba4dade9d08f5e8a54a239"
+    },
+    {
+      "id": "template/email3.html",
+      "kind": "data",
+      "bytes": 22049,
+      "sha256": "b1fbc780187e3a9c6472906112df54d51eea8320ae0d88ff5b2b79779bd3abc6"
+    },
+    {
+      "id": "template/email4.html",
+      "kind": "data",
+      "bytes": 18579,
+      "sha256": "c2d20af3d6809e06934f55a3f431a2f10b406ae8004d711e9719969705f8cb21"
+    },
+    {
+      "id": "template/email5.html",
+      "kind": "data",
+      "bytes": 12246,
+      "sha256": "f4f74a056325b64d59d1d3e88b2426fff2f4d4fdf9b50cbab85d615e60be3deb"
+    },
+    {
+      "id": "template/email6.html",
+      "kind": "data",
+      "bytes": 18782,
+      "sha256": "e7715c48c9cfe9f2378900862432a979aa4805cd3388c7f3b852e60a51960bcf"
+    },
+    {
+      "id": "wakeword/MODEL_CARD.md",
+      "kind": "data",
+      "bytes": 5890,
+      "sha256": "39ec44fc3fe9698d0c125a612a6c60abcf64fdd42356efe4b27d9bf6691f1b82"
+    },
+    {
+      "id": "wakeword/embedding_model.onnx",
+      "kind": "model",
+      "bytes": 1326578,
+      "sha256": "70d164290c1d095d1d4ee149bc5e00543250a7316b59f31d056cff7bd3075c1f"
+    },
+    {
+      "id": "wakeword/melspectrogram.onnx",
+      "kind": "model",
+      "bytes": 1087958,
+      "sha256": "ba2b0e0f8b7b875369a2c89cb13360ff53bac436f2895cced9f479fa65eb176f"
+    },
+    {
+      "id": "wakeword/zerotwo.onnx",
+      "kind": "model",
+      "bytes": 3951701,
+      "sha256": "c2f4705a3ac1646560442701438cc77313e87354626448705f2fdc69f53da5fb"
+    }
+  ]
+}

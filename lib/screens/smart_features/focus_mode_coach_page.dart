@@ -14,7 +14,8 @@ class FocusModeCoachPage extends StatefulWidget {
   State<FocusModeCoachPage> createState() => _FocusModeCoachPageState();
 }
 
-class _FocusModeCoachPageState extends State<FocusModeCoachPage> with SingleTickerProviderStateMixin {
+class _FocusModeCoachPageState extends State<FocusModeCoachPage>
+    with SingleTickerProviderStateMixin {
   late TabController _tabController;
   final FocusModeService _service = FocusModeService.instance;
   FocusSession? _activeSession;
@@ -41,8 +42,7 @@ class _FocusModeCoachPageState extends State<FocusModeCoachPage> with SingleTick
   @override
   void initState() {
     super.initState();
-    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.recordUsage('focus_mode'));
+    unawaited(AppDB.instance.recordUsage('focus_mode'));
     _tabController = TabController(length: 3, vsync: this);
     _loadData();
     _checkActiveSession();
@@ -84,7 +84,9 @@ AppDB.instance.recordUsage('focus_mode'));
           _remainingSeconds = session.plannedDuration - session.actualTime;
         });
       } else {
-        final elapsed = DateTime.now().difference(session.startTime).inSeconds - session.actualTime;
+        final elapsed =
+            DateTime.now().difference(session.startTime).inSeconds -
+            session.actualTime;
         if (!mounted) return;
         setState(() {
           _activeSession = session;
@@ -105,7 +107,11 @@ AppDB.instance.recordUsage('focus_mode'));
         if (!mounted) return;
         setState(() {
           _elapsedSeconds++;
-          _remainingSeconds = (_activeSession!.plannedDuration - _elapsedSeconds).clamp(0, _activeSession!.plannedDuration);
+          _remainingSeconds =
+              (_activeSession!.plannedDuration - _elapsedSeconds).clamp(
+                0,
+                _activeSession!.plannedDuration,
+              );
         });
         if (_remainingSeconds <= 0) {
           _completeSession();
@@ -204,7 +210,9 @@ AppDB.instance.recordUsage('focus_mode'));
               value: progress,
               strokeWidth: 8,
               backgroundColor: Colors.white.withValues(alpha: 0.1),
-              valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFF00BCD4)),
+              valueColor: const AlwaysStoppedAnimation<Color>(
+                Color(0xFF00BCD4),
+              ),
             ),
           ),
           Column(
@@ -251,7 +259,6 @@ AppDB.instance.recordUsage('focus_mode'));
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // TODO(i18n): wrap with AppLocalizations
                   Text(
                     'Focus Goal',
                     style: GoogleFonts.outfit(
@@ -265,18 +272,22 @@ AppDB.instance.recordUsage('focus_mode'));
                     style: GoogleFonts.outfit(color: Colors.white),
                     decoration: InputDecoration(
                       hintText: 'What are you focusing on?',
-                      hintStyle: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38)),
+                      hintStyle: GoogleFonts.outfit(
+                        color: Colors.white.withValues(alpha: 0.38),
+                      ),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
                         borderSide: BorderSide.none,
                       ),
                       filled: true,
                       fillColor: Colors.white.withValues(alpha: 0.06),
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 14,
+                      ),
                     ),
                   ),
                   const SizedBox(height: 20),
-                  // TODO(i18n): wrap with AppLocalizations
                   Text(
                     'Duration',
                     style: GoogleFonts.outfit(
@@ -290,21 +301,31 @@ AppDB.instance.recordUsage('focus_mode'));
                     children: _durationOptions.map((duration) {
                       final isSelected = _selectedDuration == duration;
                       return GestureDetector(
-                        onTap: () => setState(() => _selectedDuration = duration),
+                        onTap: () =>
+                            setState(() => _selectedDuration = duration),
                         child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 20,
+                            vertical: 12,
+                          ),
                           decoration: BoxDecoration(
-                            color: isSelected ? const Color(0xFF00BCD4) : Colors.white.withValues(alpha: 0.06),
+                            color: isSelected
+                                ? const Color(0xFF00BCD4)
+                                : Colors.white.withValues(alpha: 0.06),
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(
-                              color: isSelected ? const Color(0xFF00BCD4) : Colors.white12,
+                              color: isSelected
+                                  ? const Color(0xFF00BCD4)
+                                  : Colors.white12,
                             ),
                           ),
                           child: Text(
                             '${duration}m',
                             style: GoogleFonts.outfit(
                               color: isSelected ? Colors.black : Colors.white,
-                              fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
+                              fontWeight: isSelected
+                                  ? FontWeight.w600
+                                  : FontWeight.normal,
                             ),
                           ),
                         ),
@@ -325,7 +346,6 @@ AppDB.instance.recordUsage('focus_mode'));
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // TODO(i18n): wrap with AppLocalizations
                   Text(
                     'Ambient Sounds',
                     style: GoogleFonts.outfit(
@@ -341,22 +361,35 @@ AppDB.instance.recordUsage('focus_mode'));
                       return GestureDetector(
                         onTap: () {
                           HapticGate.run(HapticFeedback.selectionClick);
-                          setState(() => _selectedSound = isSelected ? '' : entry.key);
+                          setState(
+                            () => _selectedSound = isSelected ? '' : entry.key,
+                          );
                         },
                         child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 10,
+                          ),
                           decoration: BoxDecoration(
-                            color: isSelected ? const Color(0xFF00BCD4).withValues(alpha: 0.2) : Colors.white.withValues(alpha: 0.04),
+                            color: isSelected
+                                ? const Color(0xFF00BCD4).withValues(alpha: 0.2)
+                                : Colors.white.withValues(alpha: 0.04),
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(
-                              color: isSelected ? const Color(0xFF00BCD4) : Colors.white12,
+                              color: isSelected
+                                  ? const Color(0xFF00BCD4)
+                                  : Colors.white12,
                             ),
                           ),
-                          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               Icon(
                                 _getSoundIcon(entry.key),
-                                color: isSelected ? const Color(0xFF00BCD4) : Colors.white.withValues(alpha: 0.54),
+                                color: isSelected
+                                    ? const Color(0xFF00BCD4)
+                                    : Colors.white.withValues(alpha: 0.54),
                                 size: 28,
                               ),
                               const SizedBox(height: 4),
@@ -364,7 +397,9 @@ AppDB.instance.recordUsage('focus_mode'));
                                 entry.value,
                                 style: GoogleFonts.outfit(
                                   fontSize: 12,
-                                  color: isSelected ? const Color(0xFF00BCD4) : Colors.white.withValues(alpha: 0.54),
+                                  color: isSelected
+                                      ? const Color(0xFF00BCD4)
+                                      : Colors.white.withValues(alpha: 0.54),
                                 ),
                               ),
                             ],
@@ -390,8 +425,7 @@ AppDB.instance.recordUsage('focus_mode'));
                   ),
                   disabledBackgroundColor: Colors.white.withValues(alpha: 0.06),
                 ),
-                child: // TODO(i18n): wrap with AppLocalizations
- Text(
+                child: Text(
                   'Start Focus',
                   style: GoogleFonts.outfit(
                     fontSize: 16,
@@ -411,7 +445,11 @@ AppDB.instance.recordUsage('focus_mode'));
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.format_quote, color: Color(0xFF00BCD4), size: 20),
+                    const Icon(
+                      Icons.format_quote,
+                      color: Color(0xFF00BCD4),
+                      size: 20,
+                    ),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
@@ -444,14 +482,18 @@ AppDB.instance.recordUsage('focus_mode'));
               borderRadius: BorderRadius.circular(16),
               border: Border.all(color: Colors.white12),
             ),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Row(
-                  
                   children: [
                     _buildStatItem('Elapsed', _formatDuration(_elapsedSeconds)),
                     _buildStatItem('Goal', _goal),
-                    _buildStatItem('Distractions', '${_service.getDistractionCount()}'),
+                    _buildStatItem(
+                      'Distractions',
+                      '${_service.getDistractionCount()}',
+                    ),
                   ],
                 ),
               ],
@@ -470,10 +512,12 @@ AppDB.instance.recordUsage('focus_mode'));
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 14),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 32,
+                      vertical: 14,
+                    ),
                   ),
-                  child: // TODO(i18n): wrap with AppLocalizations
- Text(
+                  child: Text(
                     'Resume',
                     style: GoogleFonts.outfit(fontWeight: FontWeight.w600),
                   ),
@@ -487,10 +531,12 @@ AppDB.instance.recordUsage('focus_mode'));
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 14),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 32,
+                      vertical: 14,
+                    ),
                   ),
-                  child: // TODO(i18n): wrap with AppLocalizations
- Text(
+                  child: Text(
                     'Pause',
                     style: GoogleFonts.outfit(fontWeight: FontWeight.w600),
                   ),
@@ -504,10 +550,12 @@ AppDB.instance.recordUsage('focus_mode'));
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 14),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 32,
+                      vertical: 14,
+                    ),
                   ),
-                  child: // TODO(i18n): wrap with AppLocalizations
- Text(
+                  child: Text(
                     'End',
                     style: GoogleFonts.outfit(fontWeight: FontWeight.w600),
                   ),
@@ -529,7 +577,10 @@ AppDB.instance.recordUsage('focus_mode'));
                 children: [
                   Row(
                     children: [
-                      Icon(_getSoundIcon(_selectedSound), color: const Color(0xFF00BCD4)),
+                      Icon(
+                        _getSoundIcon(_selectedSound),
+                        color: const Color(0xFF00BCD4),
+                      ),
                       const SizedBox(width: 12),
                       Text(
                         _ambientSounds[_selectedSound] ?? '',
@@ -542,7 +593,9 @@ AppDB.instance.recordUsage('focus_mode'));
                       setState(() => _isSoundPlaying = !_isSoundPlaying);
                     },
                     icon: Icon(
-                      _isSoundPlaying ? Icons.pause_circle_filled : Icons.play_circle_filled,
+                      _isSoundPlaying
+                          ? Icons.pause_circle_filled
+                          : Icons.play_circle_filled,
                       color: const Color(0xFF00BCD4),
                       size: 32,
                     ),
@@ -581,10 +634,12 @@ AppDB.instance.recordUsage('focus_mode'));
   Widget _buildHistoryTab() {
     if (_sessionHistory.isEmpty) {
       return Center(
-        child: // TODO(i18n): wrap with AppLocalizations
- Text(
+        child: Text(
           'No focus sessions yet',
-          style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 16),
+          style: GoogleFonts.outfit(
+            color: Colors.white.withValues(alpha: 0.54),
+            fontSize: 16,
+          ),
         ),
       );
     }
@@ -677,7 +732,9 @@ AppDB.instance.recordUsage('focus_mode'));
 
   Widget _buildStatsTab() {
     if (_stats.isEmpty) {
-      return const Center(child: CircularProgressIndicator(color: Color(0xFF00BCD4)));
+      return const Center(
+        child: CircularProgressIndicator(color: Color(0xFF00BCD4)),
+      );
     }
     final weekStats = _stats['week'] ?? {};
     final allTimeStats = _stats['allTime'] ?? {};
@@ -686,7 +743,6 @@ AppDB.instance.recordUsage('focus_mode'));
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // TODO(i18n): wrap with AppLocalizations
           Text(
             'This Week',
             style: GoogleFonts.outfit(
@@ -736,7 +792,6 @@ AppDB.instance.recordUsage('focus_mode'));
             ],
           ),
           const SizedBox(height: 24),
-          // TODO(i18n): wrap with AppLocalizations
           Text(
             'Daily Focus (Last 7 Days)',
             style: GoogleFonts.outfit(
@@ -756,30 +811,46 @@ AppDB.instance.recordUsage('focus_mode'));
             ),
             child: _dailyFocus.isEmpty
                 ? Center(
-                    child: // TODO(i18n): wrap with AppLocalizations
- Text(
+                    child: Text(
                       'No data yet',
-                      style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54)),
+                      style: GoogleFonts.outfit(
+                        color: Colors.white.withValues(alpha: 0.54),
+                      ),
                     ),
                   )
                 : BarChart(
                     BarChartData(
                       alignment: BarChartAlignment.spaceAround,
-                      maxY: _dailyFocus.values.isEmpty ? 100 : _dailyFocus.values.reduce((a, b) => a > b ? a : b).toDouble() + 60,
+                      maxY: _dailyFocus.values.isEmpty
+                          ? 100
+                          : _dailyFocus.values
+                                    .reduce((a, b) => a > b ? a : b)
+                                    .toDouble() +
+                                60,
                       barTouchData: const BarTouchData(enabled: false),
                       titlesData: FlTitlesData(
-                        leftTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                        rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                        topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                        leftTitles: const AxisTitles(
+                          sideTitles: SideTitles(showTitles: false),
+                        ),
+                        rightTitles: const AxisTitles(
+                          sideTitles: SideTitles(showTitles: false),
+                        ),
+                        topTitles: const AxisTitles(
+                          sideTitles: SideTitles(showTitles: false),
+                        ),
                         bottomTitles: AxisTitles(
                           sideTitles: SideTitles(
                             showTitles: true,
                             getTitlesWidget: (value, meta) {
                               final keys = _dailyFocus.keys.toList();
-                              if (value.toInt() >= 0 && value.toInt() < keys.length) {
+                              if (value.toInt() >= 0 &&
+                                  value.toInt() < keys.length) {
                                 return Text(
                                   keys[value.toInt()],
-                                  style: GoogleFonts.outfit(fontSize: 10, color: Colors.white.withValues(alpha: 0.54)),
+                                  style: GoogleFonts.outfit(
+                                    fontSize: 10,
+                                    color: Colors.white.withValues(alpha: 0.54),
+                                  ),
                                 );
                               }
                               return const Text('');
@@ -789,26 +860,30 @@ AppDB.instance.recordUsage('focus_mode'));
                       ),
                       gridData: const FlGridData(show: false),
                       borderData: FlBorderData(show: false),
-                      barGroups: _dailyFocus.entries.toList().asMap().entries.map((entry) {
-                        final index = entry.key;
-                        final value = entry.value.value;
-                        return BarChartGroupData(
-                          x: index,
-                          barRods: [
-                            BarChartRodData(
-                              toY: value.toDouble(),
-                              color: const Color(0xFF00BCD4),
-                              width: 20,
-                              borderRadius: BorderRadius.circular(4),
-                            ),
-                          ],
-                        );
-                      }).toList(),
+                      barGroups: _dailyFocus.entries
+                          .toList()
+                          .asMap()
+                          .entries
+                          .map((entry) {
+                            final index = entry.key;
+                            final value = entry.value.value;
+                            return BarChartGroupData(
+                              x: index,
+                              barRods: [
+                                BarChartRodData(
+                                  toY: value.toDouble(),
+                                  color: const Color(0xFF00BCD4),
+                                  width: 20,
+                                  borderRadius: BorderRadius.circular(4),
+                                ),
+                              ],
+                            );
+                          })
+                          .toList(),
                     ),
                   ),
           ),
           const SizedBox(height: 24),
-          // TODO(i18n): wrap with AppLocalizations
           Text(
             'All Time',
             style: GoogleFonts.outfit(
@@ -825,15 +900,29 @@ AppDB.instance.recordUsage('focus_mode'));
               borderRadius: BorderRadius.circular(16),
               border: Border.all(color: Colors.white12),
             ),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                _buildStatsRow('Total Focus Time', _formatDuration(allTimeStats['totalTime'] ?? 0)),
+                _buildStatsRow(
+                  'Total Focus Time',
+                  _formatDuration(allTimeStats['totalTime'] ?? 0),
+                ),
                 const SizedBox(height: 12),
-                _buildStatsRow('Total Sessions', '${allTimeStats['sessions'] ?? 0}'),
+                _buildStatsRow(
+                  'Total Sessions',
+                  '${allTimeStats['sessions'] ?? 0}',
+                ),
                 const SizedBox(height: 12),
-                _buildStatsRow('Average Session', _formatDuration(allTimeStats['avgDuration'] ?? 0)),
+                _buildStatsRow(
+                  'Average Session',
+                  _formatDuration(allTimeStats['avgDuration'] ?? 0),
+                ),
                 const SizedBox(height: 12),
-                _buildStatsRow('Longest Streak', '${allTimeStats['streak'] ?? 0} days'),
+                _buildStatsRow(
+                  'Longest Streak',
+                  '${allTimeStats['streak'] ?? 0} days',
+                ),
               ],
             ),
           ),
@@ -935,8 +1024,7 @@ AppDB.instance.recordUsage('focus_mode'));
           icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white),
           onPressed: () => Navigator.pop(context),
         ),
-        title: // TODO(i18n): wrap with AppLocalizations
- Text(
+        title: Text(
           'Focus Mode Coach',
           style: GoogleFonts.outfit(
             fontSize: 20,
@@ -959,7 +1047,9 @@ AppDB.instance.recordUsage('focus_mode'));
         ),
       ),
       body: _isLoading
-          ? const Center(child: CircularProgressIndicator(color: Color(0xFF00BCD4)))
+          ? const Center(
+              child: CircularProgressIndicator(color: Color(0xFF00BCD4)),
+            )
           : TabBarView(
               controller: _tabController,
               children: [
@@ -971,12 +1061,6 @@ AppDB.instance.recordUsage('focus_mode'));
     );
   }
 
-  @override
-  void dispose() {
-    _timer?.cancel();
-    _tabController.dispose();
-    super.dispose();
-  }
 }
 
 extension FocusSessionCopyWith on FocusSession {

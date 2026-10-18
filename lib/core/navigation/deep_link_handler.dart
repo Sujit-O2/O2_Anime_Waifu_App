@@ -1,0 +1,3 @@
+class DeepLinkHandler {
+  void handleLink() {}
+}

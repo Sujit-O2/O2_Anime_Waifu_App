@@ -49,7 +49,9 @@ class _SmartPhotoMemoryPageState extends State<SmartPhotoMemoryPage>
     if (_pathCtrl.text.trim().isEmpty || seed.isEmpty) return;
     HapticGate.run(HapticFeedback.mediumImpact);
     final caption = await _service.generateCaption(
-        imagePath: _pathCtrl.text.trim(), aiResponse: seed);
+      imagePath: _pathCtrl.text.trim(),
+      aiResponse: seed,
+    );
     await _service.addMemory(
       imagePath: _pathCtrl.text.trim(),
       aiCaption: caption,
@@ -77,9 +79,13 @@ class _SmartPhotoMemoryPageState extends State<SmartPhotoMemoryPage>
             ),
           ),
         ),
-        title: Text(/* TODO(i18n) */ 'Smart Photo Memory',
-            style: GoogleFonts.outfit(
-                fontWeight: FontWeight.bold, color: cs.onPrimary)),
+        title: Text(
+          /* TODO(i18n) */ 'Smart Photo Memory',
+          style: GoogleFonts.outfit(
+            fontWeight: FontWeight.bold,
+            color: cs.onPrimary,
+          ),
+        ),
         iconTheme: IconThemeData(color: cs.onPrimary),
         bottom: TabBar(
           controller: _tabs,
@@ -151,11 +157,13 @@ class _GalleryTab extends StatelessWidget {
                 selected: filterMood == null,
                 onTap: () => onFilterChanged(null),
               ),
-              ...MoodType.values.map((m) => _FilterChip(
-                    label: '${m.emoji} ${m.label}',
-                    selected: filterMood == m,
-                    onTap: () => onFilterChanged(filterMood == m ? null : m),
-                  )),
+              ...MoodType.values.map(
+                (m) => _FilterChip(
+                  label: '${m.emoji} ${m.label}',
+                  selected: filterMood == m,
+                  onTap: () => onFilterChanged(filterMood == m ? null : m),
+                ),
+              ),
             ],
           ),
         ),
@@ -165,14 +173,23 @@ class _GalleryTab extends StatelessWidget {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.photo_library_outlined,
-                          size: 64, color: Colors.grey),
+                      const Icon(
+                        Icons.photo_library_outlined,
+                        size: 64,
+                        color: Colors.grey,
+                      ),
                       const SizedBox(height: 12),
-                      Text(/* TODO(i18n) */ 'No memories yet',
-                          style: GoogleFonts.outfit(
-                              fontSize: 18, color: Colors.grey)),
-                      Text(/* TODO(i18n) */ 'Add your first photo memory',
-                          style: GoogleFonts.outfit(color: Colors.grey)),
+                      Text(
+                        /* TODO(i18n) */ 'No memories yet',
+                        style: GoogleFonts.outfit(
+                          fontSize: 18,
+                          color: Colors.grey,
+                        ),
+                      ),
+                      Text(
+                        /* TODO(i18n) */ 'Add your first photo memory',
+                        style: GoogleFonts.outfit(color: Colors.grey),
+                      ),
                     ],
                   ),
                 )
@@ -183,7 +200,8 @@ class _GalleryTab extends StatelessWidget {
                     final memory = memories[index];
                     return Card(
                       shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16)),
+                        borderRadius: BorderRadius.circular(16),
+                      ),
                       child: Padding(
                         padding: const EdgeInsets.all(14),
                         child: Row(
@@ -197,35 +215,40 @@ class _GalleryTab extends StatelessWidget {
                                 borderRadius: BorderRadius.circular(12),
                               ),
                               child: Center(
-                                child: Text(memory.detectedMood.emoji,
-                                    style:
-                                        const TextStyle(fontSize: 28)),
+                                child: Text(
+                                  memory.detectedMood.emoji,
+                                  style: const TextStyle(fontSize: 28),
+                                ),
                               ),
                             ),
                             const SizedBox(width: 12),
                             Expanded(
                               child: Column(
-                                crossAxisAlignment:
-                                    CrossAxisAlignment.start,
+                                crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text(memory.aiCaption,
-                                      style: GoogleFonts.outfit(
-                                          fontWeight: FontWeight.w600)),
+                                  Text(
+                                    memory.aiCaption,
+                                    style: GoogleFonts.outfit(
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
                                   if (memory.userNote != null) ...[
                                     const SizedBox(height: 4),
-                                    Text(memory.userNote!,
-                                        style: GoogleFonts.outfit(
-                                            color: cs.onSurface
-                                                .withAlpha(153),
-                                            fontSize: 12)),
+                                    Text(
+                                      memory.userNote!,
+                                      style: GoogleFonts.outfit(
+                                        color: cs.onSurface.withAlpha(153),
+                                        fontSize: 12,
+                                      ),
+                                    ),
                                   ],
                                   const SizedBox(height: 4),
                                   Text(
                                     _formatDate(memory.timestamp),
                                     style: GoogleFonts.outfit(
-                                        fontSize: 11,
-                                        color: cs.onSurface
-                                            .withAlpha(120)),
+                                      fontSize: 11,
+                                      color: cs.onSurface.withAlpha(120),
+                                    ),
                                   ),
                                 ],
                               ),
@@ -242,19 +265,20 @@ class _GalleryTab extends StatelessWidget {
                                         : null,
                                   ),
                                   onPressed: () async {
-                                    HapticGate.run(HapticFeedback.selectionClick);
-                                    await service
-                                        .toggleFavorite(memory.id);
+                                    HapticGate.run(
+                                      HapticFeedback.selectionClick,
+                                    );
+                                    await service.toggleFavorite(memory.id);
                                     onRefresh();
                                   },
                                 ),
                                 IconButton(
                                   icon: const Icon(
-                                      Icons.delete_outline_rounded),
+                                    Icons.delete_outline_rounded,
+                                  ),
                                   onPressed: () async {
                                     HapticGate.run(HapticFeedback.mediumImpact);
-                                    await service
-                                        .deleteMemory(memory.id);
+                                    await service.deleteMemory(memory.id);
                                     onRefresh();
                                   },
                                 ),
@@ -281,8 +305,11 @@ class _FilterChip extends StatelessWidget {
   final bool selected;
   final VoidCallback onTap;
 
-  const _FilterChip(
-      {required this.label, required this.selected, required this.onTap});
+  const _FilterChip({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -318,21 +345,26 @@ class _AddMemoryTab extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       children: [
         Card(
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
           child: Padding(
             padding: const EdgeInsets.all(16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(/* TODO(i18n) */ 'Add Photo Memory',
-                    style: GoogleFonts.outfit(
-                        fontWeight: FontWeight.bold, fontSize: 16)),
+                Text(
+                  /* TODO(i18n) */ 'Add Photo Memory',
+                  style: GoogleFonts.outfit(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                  ),
+                ),
                 const SizedBox(height: 4),
                 Text(
-                    /* TODO(i18n) */ 'Describe the photo and its emotional context to generate an AI caption',
-                    style: GoogleFonts.outfit(
-                        color: Colors.grey, fontSize: 12)),
+                  /* TODO(i18n) */ 'Describe the photo and its emotional context to generate an AI caption',
+                  style: GoogleFonts.outfit(color: Colors.grey, fontSize: 12),
+                ),
                 const SizedBox(height: 16),
                 TextField(
                   controller: pathCtrl,
@@ -340,7 +372,8 @@ class _AddMemoryTab extends StatelessWidget {
                     labelText: 'Photo path or identifier',
                     prefixIcon: const Icon(Icons.image_rounded),
                     border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12)),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -353,7 +386,8 @@ class _AddMemoryTab extends StatelessWidget {
                     hintText:
                         'e.g. happy, smiling, beautiful sunset, loving moment',
                     border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12)),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -363,7 +397,8 @@ class _AddMemoryTab extends StatelessWidget {
                     labelText: 'Personal note (optional)',
                     prefixIcon: const Icon(Icons.note_rounded),
                     border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12)),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -372,9 +407,10 @@ class _AddMemoryTab extends StatelessWidget {
                   child: FilledButton.icon(
                     onPressed: onAdd,
                     icon: const Icon(Icons.add_photo_alternate_rounded),
-                    label: Text(/* TODO(i18n) */ 'Add Memory',
-                        style: GoogleFonts.outfit(
-                            fontWeight: FontWeight.w600)),
+                    label: Text(
+                      /* TODO(i18n) */ 'Add Memory',
+                      style: GoogleFonts.outfit(fontWeight: FontWeight.w600),
+                    ),
                   ),
                 ),
               ],
@@ -401,8 +437,9 @@ class _InsightsTab extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       children: [
         Card(
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
           color: cs.primaryContainer,
           child: Padding(
             padding: const EdgeInsets.all(16),
@@ -414,8 +451,9 @@ class _InsightsTab extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         Card(
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
           color: cs.secondaryContainer,
           child: Padding(
             padding: const EdgeInsets.all(16),
@@ -427,39 +465,48 @@ class _InsightsTab extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         if (total > 0) ...[
-          Text(/* TODO(i18n) */ 'Mood Breakdown',
-              style: GoogleFonts.outfit(
-                  fontWeight: FontWeight.bold, fontSize: 16)),
+          Text(
+            /* TODO(i18n) */ 'Mood Breakdown',
+            style: GoogleFonts.outfit(
+              fontWeight: FontWeight.bold,
+              fontSize: 16,
+            ),
+          ),
           const SizedBox(height: 8),
-          ...stats.entries
-              .where((e) => e.value > 0)
-              .map((entry) {
+          ...stats.entries.where((e) => e.value > 0).map((entry) {
             final pct = total > 0 ? entry.value / total : 0.0;
             return Card(
               shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16)),
+                borderRadius: BorderRadius.circular(16),
+              ),
               child: Padding(
                 padding: const EdgeInsets.symmetric(
-                    horizontal: 16, vertical: 12),
+                  horizontal: 16,
+                  vertical: 12,
+                ),
                 child: Row(
                   children: [
-                    Text(entry.key.emoji,
-                        style: const TextStyle(fontSize: 24)),
+                    Text(entry.key.emoji, style: const TextStyle(fontSize: 24)),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Row(
-                            mainAxisAlignment:
-                                MainAxisAlignment.spaceBetween,
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Text(entry.key.label,
-                                  style: GoogleFonts.outfit(
-                                      fontWeight: FontWeight.w600)),
-                              Text(/* TODO(i18n) */ '${entry.value}',
-                                  style: GoogleFonts.outfit(
-                                      color: cs.onSurface.withAlpha(153))),
+                              Text(
+                                entry.key.label,
+                                style: GoogleFonts.outfit(
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              Text(
+                                /* TODO(i18n) */ '${entry.value}',
+                                style: GoogleFonts.outfit(
+                                  color: cs.onSurface.withAlpha(153),
+                                ),
+                              ),
                             ],
                           ),
                           const SizedBox(height: 6),

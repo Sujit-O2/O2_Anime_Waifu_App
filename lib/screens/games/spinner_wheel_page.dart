@@ -27,8 +27,10 @@ class _SpinnerWheelPageState extends State<SpinnerWheelPage>
   void initState() {
     super.initState();
     unawaited(AppDB.instance.recordUsage('spinner_wheel'));
-    _spinCtrl =
-        AnimationController(vsync: this, duration: const Duration(seconds: 3));
+    _spinCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 3),
+    );
     _spinCtrl.addStatusListener((s) {
       if (s == AnimationStatus.completed) {
         HapticFeedback.heavyImpact();
@@ -36,7 +38,7 @@ class _SpinnerWheelPageState extends State<SpinnerWheelPage>
         final stopAngle = _spinAnim.value % (2 * pi);
         final idx =
             (segments - (stopAngle / (2 * pi / segments)).floor() % segments) %
-                segments;
+            segments;
         setState(() {
           _result = _options[idx.clamp(0, _options.length - 1)];
           _spinning = false;
@@ -57,8 +59,10 @@ class _SpinnerWheelPageState extends State<SpinnerWheelPage>
     HapticFeedback.mediumImpact();
     final extra = 2 * pi * (3 + _rng.nextInt(5));
     final end = _currentAngle + extra;
-    _spinAnim = Tween<double>(begin: _currentAngle, end: end)
-        .animate(CurvedAnimation(parent: _spinCtrl, curve: Curves.easeOut));
+    _spinAnim = Tween<double>(
+      begin: _currentAngle,
+      end: end,
+    ).animate(CurvedAnimation(parent: _spinCtrl, curve: Curves.easeOut));
     _currentAngle = end;
     setState(() {
       _spinning = true;
@@ -104,241 +108,316 @@ class _SpinnerWheelPageState extends State<SpinnerWheelPage>
         opacity: 0.09,
         tint: const Color(0xFF0A0714),
         child: SafeArea(
-            child: Column(children: [
-          // Header
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
-            child: Row(children: [
-              GestureDetector(
-                onTap: () => Navigator.pop(context),
-                child: Container(
-                  width: 36,
-                  height: 36,
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.06),
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: Colors.white12),
-                  ),
-                  child: Icon(Icons.arrow_back_ios_new,
-                      color: Colors.white.withValues(alpha: 0.60), size: 16),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Text('SPINNER WHEEL',
-                  style: GoogleFonts.outfit(
-                      color: Colors.white,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: 1.5) /* TODO(i18n) */),
-            ]),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            child: WaifuCommentary(
-              mood: _result != null ? 'achievement' : 'neutral',
-            ),
-          ),
-          Row(
+          child: Column(
             children: [
-              Expanded(
-                child: StatCard(
-                  title: 'Options',
-                  value: '${_options.length}',
-                  icon: Icons.list_alt_rounded,
-                  color: V2Theme.secondaryColor,
-                ),
-              ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                child: StatCard(
-                  title: 'Status',
-                  value: _spinning ? 'Spinning' : 'Ready',
-                  icon: Icons.refresh_rounded,
-                  color: V2Theme.primaryColor,
-                ),
-              ),
-            ],
-          ),
-
-          // Wheel
-          Expanded(
-            child: AnimatedBuilder(
-              animation: _spinCtrl,
-              builder: (ctx, _) => Center(
-                child: Column(mainAxisSize: MainAxisSize.min, children: [
-                  SizedBox(
-                    width: 260,
-                    height: 260,
-                    child: Stack(alignment: Alignment.center, children: [
-                      Transform.rotate(
-                        angle: _spinning
-                            ? (_spinAnim.value)
-                            : _currentAngle % (2 * pi),
-                        child: CustomPaint(
-                          size: const Size(260, 260),
-                          painter: _WheelPainter(_options, _segColors),
-                        ),
-                      ),
-                      // Center pin
-                      Container(
-                        width: 24,
-                        height: 24,
-                        decoration: const BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: Colors.white,
-                        ),
-                      ),
-                    ]),
-                  ),
-                  // Pointer arrow
-                  const Icon(Icons.arrow_drop_up_rounded,
-                      color: Colors.white, size: 40),
-                ]),
-              ),
-            ),
-          ),
-
-          // Result
-          if (_result != null)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24),
-              child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(16),
-                  color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
-                  border: Border.all(
-                      color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.3)),
-                ),
-                child:
-                    Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                  const Text('??', style: TextStyle(fontSize: 22) /* TODO(i18n) */),
-                  const SizedBox(width: 12),
-                  Text(_result!,
-                      style: GoogleFonts.outfit(
-                          color: Colors.white,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700)),
-                ]),
-              ),
-            ),
-
-          // Spin button
-          GestureDetector(
-            behavior: HitTestBehavior.translucent,
-            onTap: _spinning ? null : _spin,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(24, 14, 24, 8),
-              child: SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: _spinning ? null : _spin,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Theme.of(context).colorScheme.primary,
-                    foregroundColor: Colors.white,
-                    disabledBackgroundColor:
-                        Theme.of(context).colorScheme.primary.withValues(alpha: 0.3),
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14)),
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                  ),
-                  child: Text(_spinning ? 'Spinning...' : 'SPIN!',
-                      style: GoogleFonts.outfit(
-                          fontSize: 16, fontWeight: FontWeight.w900)),
-                ),
-              ),
-            ),
-          ),
-
-          // Options list
-          SizedBox(
-            height: 130,
-            child: Column(children: [
+              // Header
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Row(children: [
-                  Expanded(
-                    child: TextField(
-                      controller: _textCtrl,
-                      style:
-                          GoogleFonts.outfit(color: Colors.white, fontSize: 13),
-                      cursorColor: Theme.of(context).colorScheme.primary,
-                      decoration: InputDecoration(
-                        hintText: 'Add option...',
-                        hintStyle: GoogleFonts.outfit(
-                            color: Colors.white.withValues(alpha: 0.30), fontSize: 12),
-                        filled: true,
-                        fillColor: Colors.white.withValues(alpha: 0.05),
-                        border: OutlineInputBorder(
+                padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
+                child: Row(
+                  children: [
+                    GestureDetector(
+                      onTap: () => Navigator.pop(context),
+                      child: Container(
+                        width: 36,
+                        height: 36,
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.06),
                           borderRadius: BorderRadius.circular(10),
-                          borderSide: BorderSide.none,
+                          border: Border.all(color: Colors.white12),
                         ),
-                        contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 8),
-                        isDense: true,
+                        child: Icon(
+                          Icons.arrow_back_ios_new,
+                          color: Colors.white.withValues(alpha: 0.60),
+                          size: 16,
+                        ),
                       ),
+                    ),
+                    const SizedBox(width: 12),
+                    Text(
+                      'SPINNER WHEEL',
+                      style: GoogleFonts.outfit(
+                        color: Colors.white,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: 1.5,
+                      ) /* TODO(i18n) */,
+                    ),
+                  ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 8,
+                ),
+                child: WaifuCommentary(
+                  mood: _result != null ? 'achievement' : 'neutral',
+                ),
+              ),
+              Row(
+                children: [
+                  Expanded(
+                    child: StatCard(
+                      title: 'Options',
+                      value: '${_options.length}',
+                      icon: Icons.list_alt_rounded,
+                      color: V2Theme.secondaryColor,
                     ),
                   ),
                   const SizedBox(width: 8),
-                  GestureDetector(
-                    onTap: _addOption,
-                    child: Container(
-                      width: 36,
-                      height: 36,
-                      decoration: BoxDecoration(
-                        color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.15),
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(
-                            color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.4)),
-                      ),
-                      child: Icon(Icons.add_rounded,
-                          color: Theme.of(context).colorScheme.primary, size: 20),
+                  Expanded(
+                    child: StatCard(
+                      title: 'Status',
+                      value: _spinning ? 'Spinning' : 'Ready',
+                      icon: Icons.refresh_rounded,
+                      color: V2Theme.primaryColor,
                     ),
                   ),
-                ]),
+                ],
               ),
-              const SizedBox(height: 8),
+
+              // Wheel
               Expanded(
-                child: ListView.builder(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  itemCount: _options.length,
-                  itemBuilder: (ctx, i) => GestureDetector(
-                    onLongPress: () => _removeOption(i),
-                    child: Container(
-                      margin: const EdgeInsets.only(right: 8),
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 10, vertical: 4),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(10),
-                        color: _segColors[i % _segColors.length]
-                            .withValues(alpha: 0.1),
-                        border: Border.all(
-                            color: _segColors[i % _segColors.length]
-                                .withValues(alpha: 0.3)),
-                      ),
-                      child: Row(mainAxisSize: MainAxisSize.min, children: [
-                        Text(_options[i],
-                            style: GoogleFonts.outfit(
-                                color: _segColors[i % _segColors.length],
-                                fontSize: 11,
-                                fontWeight: FontWeight.w600)),
-                        const SizedBox(width: 4),
-                        Icon(Icons.close,
-                            color: _segColors[i % _segColors.length]
-                                .withValues(alpha: 0.5),
-                            size: 12),
-                      ]),
+                child: AnimatedBuilder(
+                  animation: _spinCtrl,
+                  builder: (ctx, _) => Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        SizedBox(
+                          width: 260,
+                          height: 260,
+                          child: Stack(
+                            alignment: Alignment.center,
+                            children: [
+                              Transform.rotate(
+                                angle: _spinning
+                                    ? (_spinAnim.value)
+                                    : _currentAngle % (2 * pi),
+                                child: CustomPaint(
+                                  size: const Size(260, 260),
+                                  painter: _WheelPainter(_options, _segColors),
+                                ),
+                              ),
+                              // Center pin
+                              Container(
+                                width: 24,
+                                height: 24,
+                                decoration: const BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        // Pointer arrow
+                        const Icon(
+                          Icons.arrow_drop_up_rounded,
+                          color: Colors.white,
+                          size: 40,
+                        ),
+                      ],
                     ),
                   ),
                 ),
               ),
-            ]),
+
+              // Result
+              if (_result != null)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 14,
+                    ),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(16),
+                      color: Theme.of(
+                        context,
+                      ).colorScheme.primary.withValues(alpha: 0.1),
+                      border: Border.all(
+                        color: Theme.of(
+                          context,
+                        ).colorScheme.primary.withValues(alpha: 0.3),
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Text(
+                          '??',
+                          style: TextStyle(fontSize: 22) /* TODO(i18n) */,
+                        ),
+                        const SizedBox(width: 12),
+                        Text(
+                          _result!,
+                          style: GoogleFonts.outfit(
+                            color: Colors.white,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+
+              // Spin button
+              GestureDetector(
+                behavior: HitTestBehavior.translucent,
+                onTap: _spinning ? null : _spin,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 14, 24, 8),
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton(
+                      onPressed: _spinning ? null : _spin,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Theme.of(context).colorScheme.primary,
+                        foregroundColor: Colors.white,
+                        disabledBackgroundColor: Theme.of(
+                          context,
+                        ).colorScheme.primary.withValues(alpha: 0.3),
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                      ),
+                      child: Text(
+                        _spinning ? 'Spinning...' : 'SPIN!',
+                        style: GoogleFonts.outfit(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+
+              // Options list
+              SizedBox(
+                height: 130,
+                child: Column(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: TextField(
+                              controller: _textCtrl,
+                              style: GoogleFonts.outfit(
+                                color: Colors.white,
+                                fontSize: 13,
+                              ),
+                              cursorColor: Theme.of(
+                                context,
+                              ).colorScheme.primary,
+                              decoration: InputDecoration(
+                                hintText: 'Add option...',
+                                hintStyle: GoogleFonts.outfit(
+                                  color: Colors.white.withValues(alpha: 0.30),
+                                  fontSize: 12,
+                                ),
+                                filled: true,
+                                fillColor: Colors.white.withValues(alpha: 0.05),
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(10),
+                                  borderSide: BorderSide.none,
+                                ),
+                                contentPadding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 8,
+                                ),
+                                isDense: true,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          GestureDetector(
+                            onTap: _addOption,
+                            child: Container(
+                              width: 36,
+                              height: 36,
+                              decoration: BoxDecoration(
+                                color: Theme.of(
+                                  context,
+                                ).colorScheme.primary.withValues(alpha: 0.15),
+                                borderRadius: BorderRadius.circular(10),
+                                border: Border.all(
+                                  color: Theme.of(
+                                    context,
+                                  ).colorScheme.primary.withValues(alpha: 0.4),
+                                ),
+                              ),
+                              child: Icon(
+                                Icons.add_rounded,
+                                color: Theme.of(context).colorScheme.primary,
+                                size: 20,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Expanded(
+                      child: ListView.builder(
+                        scrollDirection: Axis.horizontal,
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        itemCount: _options.length,
+                        itemBuilder: (ctx, i) => GestureDetector(
+                          onLongPress: () => _removeOption(i),
+                          child: Container(
+                            margin: const EdgeInsets.only(right: 8),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(10),
+                              color: _segColors[i % _segColors.length]
+                                  .withValues(alpha: 0.1),
+                              border: Border.all(
+                                color: _segColors[i % _segColors.length]
+                                    .withValues(alpha: 0.3),
+                              ),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  _options[i],
+                                  style: GoogleFonts.outfit(
+                                    color: _segColors[i % _segColors.length],
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                const SizedBox(width: 4),
+                                Icon(
+                                  Icons.close,
+                                  color: _segColors[i % _segColors.length]
+                                      .withValues(alpha: 0.5),
+                                  size: 12,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 16),
+            ],
           ),
-          const SizedBox(height: 16),
-        ])),
+        ),
       ),
     );
   }
@@ -363,15 +442,25 @@ class _WheelPainter extends CustomPainter {
       final paint = Paint()
         ..color = color.withValues(alpha: 0.18)
         ..style = PaintingStyle.fill;
-      canvas.drawArc(Rect.fromCircle(center: Offset(cx, cy), radius: r), start,
-          sweep, true, paint);
+      canvas.drawArc(
+        Rect.fromCircle(center: Offset(cx, cy), radius: r),
+        start,
+        sweep,
+        true,
+        paint,
+      );
       // Border
       final border = Paint()
         ..color = color.withValues(alpha: 0.4)
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.5;
-      canvas.drawArc(Rect.fromCircle(center: Offset(cx, cy), radius: r), start,
-          sweep, true, border);
+      canvas.drawArc(
+        Rect.fromCircle(center: Offset(cx, cy), radius: r),
+        start,
+        sweep,
+        true,
+        border,
+      );
 
       // Text
       final angle = start + sweep / 2;
@@ -380,8 +469,11 @@ class _WheelPainter extends CustomPainter {
       final tp = TextPainter(
         text: TextSpan(
           text: options[i],
-          style:
-              TextStyle(color: color, fontSize: 9, fontWeight: FontWeight.w700),
+          style: TextStyle(
+            color: color,
+            fontSize: 9,
+            fontWeight: FontWeight.w700,
+          ),
         ),
         textDirection: TextDirection.ltr,
       );
@@ -394,17 +486,15 @@ class _WheelPainter extends CustomPainter {
     }
     // Outer ring
     canvas.drawCircle(
-        Offset(cx, cy),
-        r,
-        Paint()
-          ..color = Colors.white.withValues(alpha: 0.1)
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 2);
+      Offset(cx, cy),
+      r,
+      Paint()
+        ..color = Colors.white.withValues(alpha: 0.1)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2,
+    );
   }
 
   @override
   bool shouldRepaint(_WheelPainter old) => true;
 }
-
-
-

@@ -1,3 +1,4 @@
+import 'package:anime_waifu/core/async/safe_async.dart';
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:async';
 import 'package:anime_waifu/utils/app_logger.dart';
@@ -5,13 +6,15 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:anime_waifu/services/ai_personalization/personality_engine.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
+import 'package:anime_waifu/services/notifications/notification_policy.dart';
+import 'package:anime_waifu/services/notifications_email/smart_notification_service.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
-
 
 /// ─────────────────────────────────────────────────────────────────────────────
 /// ProactiveEngineService — startup-level proactive AI.
@@ -24,12 +27,18 @@ import 'package:anime_waifu/services/user_profile/affection_service.dart';
 ///   • Mood shift       — respond to personality trait changes
 ///   • Task nudge       — remind about incomplete tasks
 ///   • Study/focus      — detect long sessions, suggest break
+///   • Win-back         — reach out after a long absence (P2/P9)
+///
+/// SAFETY-013 / NOTIF-020: every OS notification is gated by
+/// [NotificationPolicy] — consent, quiet hours, sleep mode, foreground state.
+/// In-app listeners still receive messages while the app is open, because that
+/// is not an interruption.
 ///
 /// Usage:
 ///ProactiveEngineService.instance.start();   // call once in main
 ///ProactiveEngineService.instance.dispose(); // call on app close
 /// ─────────────────────────────────────────────────────────────────────────────
-class ProactiveEngineService {
+class ProactiveEngineService with WidgetsBindingObserver {
   static final ProactiveEngineService instance = ProactiveEngineService._();
   ProactiveEngineService._();
 
@@ -44,18 +53,52 @@ class ProactiveEngineService {
   static const _randomIntervalKey = 'proactive_random_enabled';
   static const _nextMsgTimeKey = 'pe2_next_msg_time';
 
+  /// Triggers that are allowed at most once per day. The rest are throttled by
+  /// [_minGapMin] plus a shared OS-notification cooldown.
+  static const Set<String> _dailyTriggers = <String>{
+    'morning',
+    'night',
+    'streakGuard',
+    'moodShift',
+    'taskNudge',
+  };
+
   // ── Prefs keys ─────────────────────────────────────────────────────────────
   static const _lastMsgKey = 'pe2_last_msg_ms';
   static const _lastChatKey = 'pe2_last_chat_ms';
   static const _morningDoneKey = 'pe2_morning_done_date';
   static const _nightDoneKey = 'pe2_night_done_date';
   static const _streakWarnKey = 'pe2_streak_warn_date';
+  static const _osNotifClaimPrefix = 'pe2_os_notif_';
+  static const _osNotifCooldownKey = 'pe2_os_notif_last_ms';
+  static const _winBackClaimPrefix = 'pe2_winback_';
+
+  /// A companion nudge must never be more intrusive than the app's own
+  /// `NotifChannels.proactive` channel: visible in the tray with the signature
+  /// sound, but no heads-up, no vibration, no `Importance.max` interruption.
+  /// `max` is reserved for alarms/calls (`NotifChannels.reminder`).
+  static const Importance osNotificationImportance = Importance.defaultImportance;
+  static const Priority osNotificationPriority = Priority.defaultPriority;
+  static const Duration osNotificationCooldown = Duration(minutes: 30);
 
   // ── State ──────────────────────────────────────────────────────────────────
   Timer? _timer;
   bool _running = false;
   bool _startupSuppress = true;
+  bool _checkInFlight = false;
+  bool _appInForeground = false;
   final _rng = Random();
+
+  /// Counters that make the gate observable (tests + diagnostics).
+  int osNotificationsPosted = 0;
+  int osNotificationsSuppressed = 0;
+  int osNotificationsDeduplicated = 0;
+  NotificationBlockReason? lastBlockReason;
+
+  /// Test seam: when set it replaces the platform `show()` call so the gating
+  /// can be asserted without a real notification plugin.
+  @visibleForTesting
+  ProactiveOsNotificationSink? osNotificationSink;
 
   /// Callbacks invoked when a proactive message should be shown.
   /// Multiple listeners supported (e.g. chat screen + dashboard).
@@ -78,6 +121,9 @@ class ProactiveEngineService {
   final _notif = FlutterLocalNotificationsPlugin();
   bool _notifReady = false;
 
+  String get _channelId => '${WaifuProfiles.current.id}_checkin_v3';
+  String get _channelName => '${WaifuProfiles.current.name} Messages';
+
   Future<void> _initNotifications() async {
     const android = AndroidInitializationSettings('@mipmap/ic_launcher');
     const ios = DarwinInitializationSettings(
@@ -86,27 +132,60 @@ class ProactiveEngineService {
       requestSoundPermission: false,
     );
     const initSettings = InitializationSettings(android: android, iOS: ios);
-    await _notif.initialize(settings: initSettings);
+    try {
+      await _notif.initialize(settings: initSettings);
 
-    final channel = AndroidNotificationChannel(
+      final androidPlugin = _notif
+          .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin
+          >();
+
+      // Android never updates an existing channel in place, so the previous
+      // `Importance.max` channel is deleted and a new id carries the new level.
+      await _deleteLegacyChannels(androidPlugin);
+
+      final channel = AndroidNotificationChannel(
+        _channelId,
+        _channelName,
+        description: 'Proactive messages from ${WaifuProfiles.current.name}',
+        importance: osNotificationImportance,
+        playSound: true,
+        sound: const RawResourceAndroidNotificationSound('dar'),
+        enableVibration: false,
+        enableLights: false,
+      );
+
+      await androidPlugin?.createNotificationChannel(channel);
+      _notifReady = true;
+    } catch (e, st) {
+      _notifReady = false;
+      if (kDebugMode)
+        AppLogger.debug(
+          'Auto',
+          '[ProactiveEngine] Notification init failed: $e\n$st',
+        );
+    }
+  }
+
+  Future<void> _deleteLegacyChannels(
+    AndroidFlutterLocalNotificationsPlugin? androidPlugin,
+  ) async {
+    if (androidPlugin == null) return;
+    for (final id in <String>[
+      '${WaifuProfiles.current.id}_checkin',
+      '${WaifuProfiles.current.id}_checkin_v1',
       '${WaifuProfiles.current.id}_checkin_v2',
-      '${WaifuProfiles.current.name} Messages',
-      description: 'Proactive messages from ${WaifuProfiles.current.name}',
-      importance: Importance.max,
-      playSound: true,
-      sound: const RawResourceAndroidNotificationSound('dar'),
-      enableVibration: true,
-      enableLights: true,
-      ledColor: WaifuProfiles.current.accentColor,
-    );
-
-    await _notif
-        .resolvePlatformSpecificImplementation<
-          AndroidFlutterLocalNotificationsPlugin
-        >()
-        ?.createNotificationChannel(channel);
-
-    _notifReady = true;
+    ]) {
+      try {
+        await androidPlugin.deleteNotificationChannel(channelId: id);
+      } catch (e) {
+        if (kDebugMode)
+          AppLogger.debug(
+            'Auto',
+            '[ProactiveEngine] Legacy channel delete failed ($id): $e',
+          );
+      }
+    }
   }
 
   // ── Public API ─────────────────────────────────────────────────────────────
@@ -114,14 +193,40 @@ class ProactiveEngineService {
     if (_running) return;
     _running = true;
     await _initNotifications();
+    try {
+      WidgetsBinding.instance.addObserver(this);
+      _appInForeground =
+          WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
+    } catch (e) {
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[ProactiveEngine] Lifecycle observer: $e');
+    }
     _timer = Timer.periodic(
       const Duration(seconds: _checkIntervalSec),
       (_) => _check(),
     );
   }
 
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    _appInForeground = state == AppLifecycleState.resumed;
+    if (_appInForeground) {
+      // Refreshes the win-back clock so "away for 20h" is measured from real
+      // foreground time, not just from the last cold start.
+      safeUnawaited(
+        () => SmartNotificationService.instance.recordUserForeground(),
+        context: 'ProactiveEngine.recordUserForeground',
+      );
+    }
+  }
+
   void dispose() {
     _timer?.cancel();
+    try {
+      WidgetsBinding.instance.removeObserver(this);
+    } catch (_) {
+      // Binding already torn down — nothing to detach.
+    }
     _running = false;
   }
 
@@ -137,125 +242,218 @@ class ProactiveEngineService {
   // ── Core check loop ────────────────────────────────────────────────────────
   Future<void> _check() async {
     if (!_running) return;
-    if (_startupSuppress) {
-      _startupSuppress = false;
-      return;
-    }
+    // A timer tick and a foreground tick can overlap; without this the same
+    // trigger would pass the "already done today?" check twice and notify
+    // twice (NOTIF-012).
+    if (_checkInFlight) return;
+    _checkInFlight = true;
     try {
-      final p = PrefsCache.instance;
-      final now = DateTime.now();
-      final hour = now.hour;
-
-      // Read last message time once at the start to avoid TOCTOU races
-      final lastMsgMs = p.getInt(_lastMsgKey) ?? 0;
-      final gapMin = now
-          .difference(DateTime.fromMillisecondsSinceEpoch(lastMsgMs))
-          .inMinutes;
-
-      // Pre-compute today string once for all daily checks
-      final today =
-          '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
-
-      // ── Always check priority messages first (morning, night, streak, idle)
-      if (gapMin >= _minGapMin) {
-        // ── Priority 1: Morning greeting (7–9 AM, once per day) ─────────────
-        if (hour >= 7 && hour < 9) {
-          final doneDate = p.getString(_morningDoneKey) ?? '';
-          if (doneDate != today) {
-            await _send(p, _morningMessage(), ProactiveTrigger.morning);
-            await p.setString(_morningDoneKey, today);
-            return;
-          }
-        }
-
-        // ── Priority 2: Night check-in (22–23, once per day) ────────────────
-        if (hour >= 22 && hour < 23) {
-          final doneDate = p.getString(_nightDoneKey) ?? '';
-          if (doneDate != today) {
-            await _send(p, _nightMessage(), ProactiveTrigger.night);
-            await p.setString(_nightDoneKey, today);
-            return;
-          }
-        }
-
-        // ── Priority 3: Streak guard (warn if streak at risk) ───────────────
-        final streak =AffectionService.instance.streakDays;
-        if (streak > 2) {
-          final warnDate = p.getString(_streakWarnKey) ?? '';
-          if (warnDate != today && hour >= 20) {
-            await _send(
-              p,
-              '🔥 Your $streak-day streak is at risk! Chat with me before midnight to keep it alive, darling.',
-              ProactiveTrigger.streakGuard,
-            );
-            await p.setString(_streakWarnKey, today);
-            return;
-          }
-        }
-
-        // ── Priority 4: Idle detection ───────────────────────────────────────
-        final lastChatMs = p.getInt(_lastChatKey) ?? 0;
-        final idleMin = now
-            .difference(DateTime.fromMillisecondsSinceEpoch(lastChatMs))
-            .inMinutes;
-        if (idleMin >= _idleThresholdMin) {
-          await _send(p, _idleMessage(idleMin), ProactiveTrigger.idle);
-          return;
-        }
-
-        // ── Priority 5: Mood-based message ───────────────────────────────────
-        try {
-          final mood = // TODO(Architecture): Migrate PersonalityEngine.instance to DI
-PersonalityEngine.instance.mood;
-          if (mood == WaifuMood.jealous || mood == WaifuMood.sad) {
-            await _send(p, _moodMessage(mood), ProactiveTrigger.moodShift);
-            return;
-          }
-        } catch (_, st) {
-          // PersonalityEngine not ready yet — skip mood check
-        }
-
-        // ── Priority 6: Task nudge ────────────────────────────────────────────
-        final tasks = p.getStringList('los_tasks') ?? [];
-        final pending = tasks.where((t) => !t.endsWith('|||1')).length;
-        if (pending > 0 && hour >= 18) {
-          await _send(
-            p,
-            "📋 You still have $pending task${pending > 1 ? 's' : ''} pending today. Want to knock them out together?",
-            ProactiveTrigger.taskNudge,
-          );
-          return;
-        }
+      if (_startupSuppress) {
+        _startupSuppress = false;
+        return;
       }
-
-      // ── Random interval check — fires alongside priority checks ──────────
-      // Only fire random messages if no priority message was sent this cycle
-      // Reuse gapMin from above (read once at start to avoid TOCTOU)
-      final useRandom = p.getBool(_randomIntervalKey) ?? true;
-      if (useRandom && gapMin >= _minGapMin) {
-        final nextMsgTime = p.getInt(_nextMsgTimeKey) ?? 0;
-        if (nextMsgTime == 0) {
-          final hours =
-              _minIntervalHours +
-              _rng.nextDouble() * (_maxIntervalHours - _minIntervalHours);
-          final nextTime = now.add(Duration(minutes: (hours * 60).round()));
-          await p.setInt(_nextMsgTimeKey, nextTime.millisecondsSinceEpoch);
-        } else if (now.millisecondsSinceEpoch >= nextMsgTime) {
-          await _send(
-            p,
-            _randomCheckInMessage(),
-            ProactiveTrigger.randomCheckIn,
-          );
-          final nextHours =
-              _minIntervalHours +
-              _rng.nextDouble() * (_maxIntervalHours - _minIntervalHours);
-          final nextTime = now.add(Duration(minutes: (nextHours * 60).round()));
-          await p.setInt(_nextMsgTimeKey, nextTime.millisecondsSinceEpoch);
-        }
-      }
+      await _runCheck();
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[ProactiveEngine] Check failed: $e\n$st');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[ProactiveEngine] Check failed: $e\n$st');
+    } finally {
+      _checkInFlight = false;
     }
+  }
+
+  Future<void> _runCheck() async {
+    final p = PrefsCache.instance;
+    final now = await NotificationPolicy.currentTime();
+
+    // The user's master "Proactive AI" switch: off means nothing is generated,
+    // in-app or in the tray.
+    if (!NotificationPolicy.kindEnabled(NotificationKind.proactive)) return;
+
+    final sent = await _runProactiveCheck(p, now);
+    // Win-back only when the regular engine had nothing to say, so a user never
+    // receives two nudges back to back.
+    if (sent) return;
+    await _deliverWinBack(now);
+  }
+
+  /// Returns true when a message was delivered this cycle.
+  Future<bool> _runProactiveCheck(SharedPreferences p, DateTime now) async {
+    final hour = now.hour;
+
+    // Read last message time once at the start to avoid TOCTOU races
+    final lastMsgMs = p.getInt(_lastMsgKey) ?? 0;
+    final gapMin = now
+        .difference(DateTime.fromMillisecondsSinceEpoch(lastMsgMs))
+        .inMinutes;
+
+    // Pre-compute today string once for all daily checks
+    final today = NotificationPolicy.dayKey(now);
+
+    // ── Always check priority messages first (morning, night, streak, idle)
+    if (gapMin >= _minGapMin) {
+      // ── Priority 1: Morning greeting (7–9 AM, once per day) ─────────────
+      if (hour >= 7 && hour < 9) {
+        final doneDate = p.getString(_morningDoneKey) ?? '';
+        if (doneDate != today) {
+          final delivered = await _send(
+            p,
+            _morningMessage(),
+            ProactiveTrigger.morning,
+            now: now,
+          );
+          // Only burn the daily slot when the user actually got the message.
+          if (delivered) await p.setString(_morningDoneKey, today);
+          return delivered;
+        }
+      }
+
+      // ── Priority 2: Night check-in (22–23, once per day) ────────────────
+      // 22:00–23:00 sits inside the default quiet hours, so this normally
+      // reaches the user in-app only (SAFETY-013).
+      if (hour >= 22 && hour < 23) {
+        final doneDate = p.getString(_nightDoneKey) ?? '';
+        if (doneDate != today) {
+          final delivered = await _send(
+            p,
+            _nightMessage(),
+            ProactiveTrigger.night,
+            now: now,
+          );
+          if (delivered) await p.setString(_nightDoneKey, today);
+          return delivered;
+        }
+      }
+
+      // ── Priority 3: Streak guard (warn if streak at risk) ───────────────
+      final streak = AffectionService.instance.streakDays;
+      if (streak > 2) {
+        final warnDate = p.getString(_streakWarnKey) ?? '';
+        if (warnDate != today && hour >= 20) {
+          final delivered = await _send(
+            p,
+            '🔥 Your $streak-day streak is at risk! Chat with me before midnight to keep it alive, darling.',
+            ProactiveTrigger.streakGuard,
+            now: now,
+          );
+          if (delivered) await p.setString(_streakWarnKey, today);
+          return delivered;
+        }
+      }
+
+      // ── Priority 4: Idle detection ───────────────────────────────────────
+      final lastChatMs = p.getInt(_lastChatKey) ?? 0;
+      final idleMin = now
+          .difference(DateTime.fromMillisecondsSinceEpoch(lastChatMs))
+          .inMinutes;
+      if (idleMin >= _idleThresholdMin) {
+        return _send(p, _idleMessage(idleMin), ProactiveTrigger.idle, now: now);
+      }
+
+      // ── Priority 5: Mood-based message ───────────────────────────────────
+      try {
+        final mood = PersonalityEngine.instance.mood;
+        if (mood == WaifuMood.jealous || mood == WaifuMood.sad) {
+          return await _send(
+            p,
+            _moodMessage(mood),
+            ProactiveTrigger.moodShift,
+            now: now,
+          );
+        }
+      } catch (_) {
+        // PersonalityEngine not ready yet — skip mood check
+      }
+
+      // ── Priority 6: Task nudge ────────────────────────────────────────────
+      final tasks = p.getStringList('los_tasks') ?? [];
+      final pending = tasks.where((t) => !t.endsWith('|||1')).length;
+      if (pending > 0 && hour >= 18) {
+        return _send(
+          p,
+          "📋 You still have $pending task${pending > 1 ? 's' : ''} pending today. Want to knock them out together?",
+          ProactiveTrigger.taskNudge,
+          now: now,
+        );
+      }
+    }
+
+    // ── Random interval check — fires alongside priority checks ──────────
+    // Only fire random messages if no priority message was sent this cycle
+    // Reuse gapMin from above (read once at start to avoid TOCTOU)
+    final useRandom =
+        (p.getBool(_randomIntervalKey) ?? true) &&
+        NotificationPolicy.proactiveRandomEnabled;
+    if (useRandom && gapMin >= _minGapMin) {
+      final nextMsgTime = p.getInt(_nextMsgTimeKey) ?? 0;
+      if (nextMsgTime == 0) {
+        final hours =
+            _minIntervalHours +
+            _rng.nextDouble() * (_maxIntervalHours - _minIntervalHours);
+        final nextTime = now.add(Duration(minutes: (hours * 60).round()));
+        await p.setInt(_nextMsgTimeKey, nextTime.millisecondsSinceEpoch);
+      } else if (now.millisecondsSinceEpoch >= nextMsgTime) {
+        final delivered = await _send(
+          p,
+          _randomCheckInMessage(now),
+          ProactiveTrigger.randomCheckIn,
+          now: now,
+        );
+        final nextHours =
+            _minIntervalHours +
+            _rng.nextDouble() * (_maxIntervalHours - _minIntervalHours);
+        final nextTime = now.add(Duration(minutes: (nextHours * 60).round()));
+        await p.setInt(_nextMsgTimeKey, nextTime.millisecondsSinceEpoch);
+        return delivered;
+      }
+    }
+    return false;
+  }
+
+  /// Win-back engine (P2/P9). Returns true when a nudge was delivered so the
+  /// regular proactive check skips this cycle (one interruption at a time).
+  Future<bool> _deliverWinBack(DateTime now) async {
+    final service = SmartNotificationService.instance;
+    final plan = await service.planWinBackNudge(
+      appInForeground: _appInForeground,
+      now: now,
+    );
+    if (plan == null) return false;
+
+    // Shares the OS cooldown with the other nudges so a win-back cannot stack
+    // up right behind a morning greeting.
+    if (!await NotificationPolicy.claimWithCooldown(
+      _osNotifCooldownKey,
+      osNotificationCooldown,
+      now: now,
+    )) {
+      osNotificationsDeduplicated++;
+      return false;
+    }
+    final claimKey =
+        '$_winBackClaimPrefix${plan.kind.name}_${NotificationPolicy.dayKey(now)}';
+    if (!await NotificationPolicy.claimOncePerDay(claimKey, now: now)) {
+      osNotificationsDeduplicated++;
+      await NotificationPolicy.releaseClaim(_osNotifCooldownKey);
+      return false;
+    }
+    final posted = await _postOsNotification(
+      title: plan.title,
+      body: plan.body,
+      trigger: plan.kind == NotificationKind.winBackStreak
+          ? ProactiveTrigger.streakGuard
+          : ProactiveTrigger.randomCheckIn,
+      claimKey: claimKey,
+    );
+    if (!posted) {
+      await NotificationPolicy.releaseClaim(_osNotifCooldownKey);
+      return false;
+    }
+    if (plan.kind == NotificationKind.winBackStreak) {
+      await service.markStreakReminderSent();
+    } else {
+      await service.markCheckInSent();
+    }
+    return true;
   }
 
   // ── Large icon cache (loaded once, reused for every notification) ─────────
@@ -267,13 +465,16 @@ PersonalityEngine.instance.mood;
       ByteData data;
       try {
         data = await rootBundle.load(WaifuProfiles.current.avatar);
-      } catch (_, st) {
+      } catch (_) {
         data = await rootBundle.load(WaifuProfiles.current.avatar);
       }
       _cachedLargeIcon = data.buffer.asUint8List();
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
-        AppLogger.debug('Auto', '[ProactiveEngine] Failed to load large icon: $e');
+        AppLogger.debug(
+          'Auto',
+          '[ProactiveEngine] Failed to load large icon: $e',
+        );
     }
   }
 
@@ -285,78 +486,210 @@ PersonalityEngine.instance.mood;
     try {
       final data = await rootBundle.load(WaifuProfiles.current.notificationGif);
       _cachedBigPicture = data.buffer.asUint8List();
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
-        AppLogger.debug('Auto', '[ProactiveEngine] Failed to load big picture: $e');
+        AppLogger.debug(
+          'Auto',
+          '[ProactiveEngine] Failed to load big picture: $e',
+        );
     }
   }
 
   // ── Send helpers ───────────────────────────────────────────────────────────
-  // K7/timezone: this is an immediate `show()` — no `tz.local` involvement, so
-  // no time-zone initialisation is required here. A future `zonedSchedule`
-  // must first await `NotificationService().ensureTimeZoneInitialized()`.
-  Future<void> _send(
+  /// Delivers [msg] and returns whether the user actually received it (an
+  /// in-app listener took it, or the OS notification went out). Returning
+  /// `false` for a blocked notification is what lets the caller keep its daily
+  /// slot instead of silently swallowing the nudge for the whole day.
+  ///
+  /// K7/timezone: the OS notification is an immediate `show()`, so no
+  /// `tz.local` involvement is required here — the quiet-hours decision itself
+  /// is time-zone aware (see [NotificationPolicy.currentTime]). A future
+  /// `zonedSchedule` must first await
+  /// `NotificationService().ensureTimeZoneInitialized()`.
+  Future<bool> _send(
     SharedPreferences p,
     String msg,
-    ProactiveTrigger trigger,
-  ) async {
-    await p.setInt(_lastMsgKey, DateTime.now().millisecondsSinceEpoch);
-    // In-app callbacks (all registered listeners)
+    ProactiveTrigger trigger, {
+    DateTime? now,
+  }) async {
+    final at = now ?? await NotificationPolicy.currentTime();
+    await p.setInt(_lastMsgKey, at.millisecondsSinceEpoch);
+
+    // In-app callbacks (all registered listeners). These are not interruptions:
+    // the user is already looking at the app, so they keep working while the
+    // OS notification is suppressed.
+    var deliveredInApp = false;
     for (final cb in List.of(_listeners)) {
       try {
         cb(msg, trigger);
-      } catch (e, st) {
-        if (kDebugMode) AppLogger.debug('Auto', '[ProactiveEngine] Listener error: $e');
+        deliveredInApp = true;
+      } catch (e) {
+        if (kDebugMode)
+          AppLogger.debug('Auto', '[ProactiveEngine] Listener error: $e');
       }
     }
-    // Push notification (when app is backgrounded)
-    if (_notifReady) {
+
+    final posted = await _tryPostOsNotification(msg, trigger, at);
+    if (kDebugMode) AppLogger.debug('Auto', '[ProactiveEngine] $trigger: $msg');
+    return deliveredInApp || posted;
+  }
+
+  /// Runs every interruption boundary before a notification is posted.
+  Future<bool> _tryPostOsNotification(
+    String msg,
+    ProactiveTrigger trigger,
+    DateTime now,
+  ) async {
+    final decision = await NotificationPolicy.resolve(
+      NotificationKind.proactive,
+      now: now,
+      appInForeground: _appInForeground,
+    );
+    lastBlockReason = decision.reason;
+    if (decision.isBlocked) {
+      osNotificationsSuppressed++;
+      if (kDebugMode) {
+        AppLogger.debug(
+          'Auto',
+          '[ProactiveEngine] OS notification suppressed ($trigger): '
+          '${decision.reason.name}',
+        );
+      }
+      return false;
+    }
+
+    if (_dailyTriggers.contains(trigger.name)) {
+      // Every nudge shares one cooldown so two different triggers cannot both
+      // land in the tray within the same window (NOTIF-012).
+      if (!await NotificationPolicy.claimWithCooldown(
+        _osNotifCooldownKey,
+        osNotificationCooldown,
+        now: now,
+      )) {
+        osNotificationsDeduplicated++;
+        return false;
+      }
+      final claimKey =
+          '$_osNotifClaimPrefix${trigger.name}_${NotificationPolicy.dayKey(now)}';
+      if (!await NotificationPolicy.claimOncePerDay(claimKey, now: now)) {
+        osNotificationsDeduplicated++;
+        await NotificationPolicy.releaseClaim(_osNotifCooldownKey);
+        return false;
+      }
+      final posted = await _postOsNotification(
+        title: '${WaifuProfiles.current.name} 💕',
+        body: msg,
+        trigger: trigger,
+        claimKey: claimKey,
+      );
+      if (!posted) await NotificationPolicy.releaseClaim(_osNotifCooldownKey);
+      return posted;
+    }
+
+    // Non-daily triggers share a cooldown so an idle nudge and a random
+    // check-in cannot stack up in the same tray refresh.
+    if (!await NotificationPolicy.claimWithCooldown(
+      _osNotifCooldownKey,
+      osNotificationCooldown,
+      now: now,
+    )) {
+      osNotificationsDeduplicated++;
+      return false;
+    }
+    return _postOsNotification(
+      title: '${WaifuProfiles.current.name} 💕',
+      body: msg,
+      trigger: trigger,
+      claimKey: _osNotifCooldownKey,
+    );
+  }
+
+  /// Posts the notification. [claimKey] is released whenever the post does not
+  /// happen (plugin unavailable, permission denied, platform error) so the slot
+  /// can be retried later instead of being burned for the day.
+  Future<bool> _postOsNotification({
+    required String title,
+    required String body,
+    required ProactiveTrigger trigger,
+    required String claimKey,
+  }) async {
+    final sink = osNotificationSink;
+    if (sink != null) {
+      await sink(title, body, trigger);
+      osNotificationsPosted++;
+      return true;
+    }
+    if (!_notifReady) {
+      await NotificationPolicy.releaseClaim(claimKey);
+      return false;
+    }
+    if (!await NotificationPolicy.osNotificationsAllowed(_notif)) {
+      await NotificationPolicy.releaseClaim(claimKey);
+      return false;
+    }
+    try {
       await _loadLargeIcon();
       await _loadBigPicture();
 
-      final w = WaifuProfiles.current;
       await _notif.show(
         id: trigger.index,
-        title: '${w.name} 💕',
-        body: msg,
+        title: title,
+        body: body,
         notificationDetails: NotificationDetails(
-          android: AndroidNotificationDetails(
-            '${w.id}_checkin_v2',
-            '${w.name} Messages',
-            channelDescription: 'Proactive messages from ${w.name}',
-            importance: Importance.max,
-            priority: Priority.high,
-            playSound: true,
-            sound: const RawResourceAndroidNotificationSound('dar'),
-            icon: '@drawable/ic_stat_waifu',
-            color: w.accentColor,
-            largeIcon: _cachedLargeIcon != null
-                ? ByteArrayAndroidBitmap(_cachedLargeIcon!)
-                : null,
-            ticker: msg,
-            styleInformation: _cachedBigPicture != null
-                ? BigPictureStyleInformation(
-                    ByteArrayAndroidBitmap(_cachedBigPicture!),
-                    contentTitle: '${w.name} 💕',
-                    summaryText: msg,
-                  )
-                : _cachedLargeIcon != null
-                ? BigPictureStyleInformation(
-                    ByteArrayAndroidBitmap(_cachedLargeIcon!),
-                    contentTitle: '${w.name} 💕',
-                    summaryText: msg,
-                  )
-                : null,
-            vibrationPattern: Int64List.fromList([0, 120, 80, 120, 200, 400]),
-            when: DateTime.now().millisecondsSinceEpoch,
-            showWhen: true,
-            category: AndroidNotificationCategory.message,
-            autoCancel: true,
-          ),
+          android: buildOsNotificationDetails(body),
         ),
       );
+      osNotificationsPosted++;
+      return true;
+    } catch (e, st) {
+      if (kDebugMode) {
+        AppLogger.debug(
+          'Auto',
+          '[ProactiveEngine] Notification post failed: $e\n$st',
+        );
+      }
+      await NotificationPolicy.releaseClaim(claimKey);
+      return false;
     }
-    if (kDebugMode) AppLogger.debug('Auto', '[ProactiveEngine] $trigger: $msg');
+  }
+
+  /// The OS-level description of a companion nudge. Exposed for tests so the
+  /// importance/priority regression is locked down.
+  @visibleForTesting
+  AndroidNotificationDetails buildOsNotificationDetails(String msg) {
+    final w = WaifuProfiles.current;
+    return AndroidNotificationDetails(
+      _channelId,
+      _channelName,
+      channelDescription: 'Proactive messages from ${w.name}',
+      importance: osNotificationImportance,
+      priority: osNotificationPriority,
+      playSound: true,
+      sound: const RawResourceAndroidNotificationSound('dar'),
+      icon: '@drawable/ic_stat_waifu',
+      color: w.accentColor,
+      largeIcon: _cachedLargeIcon != null
+          ? ByteArrayAndroidBitmap(_cachedLargeIcon!)
+          : null,
+      ticker: msg,
+      styleInformation: _cachedBigPicture != null
+          ? BigPictureStyleInformation(
+              ByteArrayAndroidBitmap(_cachedBigPicture!),
+              contentTitle: '${w.name} 💕',
+              summaryText: msg,
+            )
+          : _cachedLargeIcon != null
+          ? BigPictureStyleInformation(
+              ByteArrayAndroidBitmap(_cachedLargeIcon!),
+              contentTitle: '${w.name} 💕',
+              summaryText: msg,
+            )
+          : null,
+      when: DateTime.now().millisecondsSinceEpoch,
+      showWhen: true,
+      category: AndroidNotificationCategory.message,
+      autoCancel: true,
+    );
   }
 
   // ── Message generators ─────────────────────────────────────────────────────
@@ -396,8 +729,8 @@ PersonalityEngine.instance.mood;
     );
   }
 
-  String _randomCheckInMessage() {
-    final hour = DateTime.now().hour;
+  String _randomCheckInMessage(DateTime now) {
+    final hour = now.hour;
     final isMorning = hour >= 6 && hour < 12;
     final isAfternoon = hour >= 12 && hour < 18;
     final isEvening = hour >= 18 && hour < 22;
@@ -458,6 +791,11 @@ PersonalityEngine.instance.mood;
 }
 
 // ── Trigger types ──────────────────────────────────────────────────────────────
+
+/// Replacement for the platform `show()` call, used by tests.
+typedef ProactiveOsNotificationSink =
+    Future<void> Function(String title, String body, ProactiveTrigger trigger);
+
 enum ProactiveTrigger {
   morning,
   night,

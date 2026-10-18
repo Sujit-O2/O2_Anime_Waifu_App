@@ -1,0 +1,3 @@
+class CurationService {
+  void favoriteContent() {}
+}

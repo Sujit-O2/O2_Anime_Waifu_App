@@ -17,18 +17,18 @@ class HiAnimeProvider implements AnimeProvider {
   static const String _jikanBase = 'https://api.jikan.moe/v4';
 
   Map<String, String> get _headers => const {
-        'User-Agent': 'Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36',
-        'Accept': 'application/json',
-      };
+    'User-Agent': 'Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36',
+    'Accept': 'application/json',
+  };
 
   @override
-  String get name => 'HiAnime';
+  String get name => 'Jikan';
 
   @override
   Future<List<AnimeItem>> searchAnime(String title, {int limit = 24}) async {
     try {
       final q = Uri.encodeQueryComponent(title);
-      final uri = Uri.parse('$_jikanBase/anime?q=$q&limit=$limit&sfw=false');
+      final uri = Uri.parse('$_jikanBase/anime?q=$q&limit=$limit&sfw=true');
       final resp = await secureHttpClient
           .get(uri, headers: _headers)
           .timeout(const Duration(seconds: 12));
@@ -37,8 +37,9 @@ class HiAnimeProvider implements AnimeProvider {
       final json = jsonDecode(resp.body) as Map<String, dynamic>;
       final data = json['data'] as List? ?? [];
       return data.whereType<Map<String, dynamic>>().map(_fromJikan).toList();
-    } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[HiAnime] searchAnime failed: $e');
+    } catch (e) {
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[HiAnime] searchAnime failed: $e');
       return [];
     }
   }
@@ -47,7 +48,7 @@ class HiAnimeProvider implements AnimeProvider {
   Future<List<AnimeItem>> getTrending({int limit = 24}) async {
     try {
       final uri = Uri.parse(
-        '$_jikanBase/top/anime?filter=airing&limit=$limit&sfw=false',
+        '$_jikanBase/top/anime?filter=airing&limit=$limit&sfw=true',
       );
       final resp = await secureHttpClient
           .get(uri, headers: _headers)
@@ -57,8 +58,9 @@ class HiAnimeProvider implements AnimeProvider {
       final json = jsonDecode(resp.body) as Map<String, dynamic>;
       final data = json['data'] as List? ?? [];
       return data.whereType<Map<String, dynamic>>().map(_fromJikan).toList();
-    } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[HiAnime] getTrending failed: $e');
+    } catch (e) {
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[HiAnime] getTrending failed: $e');
       return [];
     }
   }
@@ -67,7 +69,7 @@ class HiAnimeProvider implements AnimeProvider {
   Future<List<AnimeItem>> getPopular({int limit = 24}) async {
     try {
       final uri = Uri.parse(
-        '$_jikanBase/top/anime?filter=bypopularity&limit=$limit&sfw=false',
+        '$_jikanBase/top/anime?filter=bypopularity&limit=$limit&sfw=true',
       );
       final resp = await secureHttpClient
           .get(uri, headers: _headers)
@@ -77,8 +79,9 @@ class HiAnimeProvider implements AnimeProvider {
       final json = jsonDecode(resp.body) as Map<String, dynamic>;
       final data = json['data'] as List? ?? [];
       return data.whereType<Map<String, dynamic>>().map(_fromJikan).toList();
-    } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[HiAnime] getPopular failed: $e');
+    } catch (e) {
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[HiAnime] getPopular failed: $e');
       return [];
     }
   }
@@ -100,8 +103,9 @@ class HiAnimeProvider implements AnimeProvider {
       if (episodes.isNotEmpty) {
         return episodes;
       }
-    } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[HiAnime] getEpisodes failed: $e');
+    } catch (e) {
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[HiAnime] getEpisodes failed: $e');
     }
 
     return _jikanEpisodes(animeId);
@@ -112,10 +116,7 @@ class HiAnimeProvider implements AnimeProvider {
       try {
         final q = Uri.encodeQueryComponent(title);
         final resp = await secureHttpClient
-            .get(
-              Uri.parse('$host/anime/search?q=$q'),
-              headers: _headers,
-            )
+            .get(Uri.parse('$host/anime/search?q=$q'), headers: _headers)
             .timeout(const Duration(seconds: 10));
         if (resp.statusCode != 200) {
           continue;
@@ -132,8 +133,12 @@ class HiAnimeProvider implements AnimeProvider {
         if (id != null && id.isNotEmpty) {
           return id;
         }
-      } catch (e, st) {
-        if (kDebugMode) AppLogger.debug('Auto', '[HiAnime] searchHiAnimeId attempt failed: $e');
+      } catch (e) {
+        if (kDebugMode)
+          AppLogger.debug(
+            'Auto',
+            '[HiAnime] searchHiAnimeId attempt failed: $e',
+          );
         continue;
       }
     }
@@ -141,7 +146,8 @@ class HiAnimeProvider implements AnimeProvider {
   }
 
   Future<List<AnimeEpisode>> getEpisodesByProviderId(
-      String providerAnimeId) async {
+    String providerAnimeId,
+  ) async {
     for (final host in _apiHosts) {
       try {
         final resp = await secureHttpClient
@@ -167,8 +173,12 @@ class HiAnimeProvider implements AnimeProvider {
         if (episodes.isNotEmpty) {
           return episodes;
         }
-      } catch (e, st) {
-        if (kDebugMode) AppLogger.debug('Auto', '[HiAnime] getEpisodesByProviderId attempt failed: $e');
+      } catch (e) {
+        if (kDebugMode)
+          AppLogger.debug(
+            'Auto',
+            '[HiAnime] getEpisodesByProviderId attempt failed: $e',
+          );
         continue;
       }
     }
@@ -197,8 +207,9 @@ class HiAnimeProvider implements AnimeProvider {
           ),
         );
       }
-    } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[HiAnime] _jikanEpisodes failed: $e');
+    } catch (e) {
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[HiAnime] _jikanEpisodes failed: $e');
     }
     return episodes;
   }
@@ -261,7 +272,8 @@ class HiAnimeProvider implements AnimeProvider {
                       url: source['url']?.toString() ?? '',
                       quality:
                           source['quality']?.toString() ?? 'auto ($category)',
-                      isM3U8: source['isM3U8'] as bool? ??
+                      isM3U8:
+                          source['isM3U8'] as bool? ??
                           (source['url']?.toString().contains('.m3u8') ?? true),
                       headers: linksJson['headers'] is Map
                           ? Map<String, String>.from(
@@ -275,14 +287,22 @@ class HiAnimeProvider implements AnimeProvider {
               if (sources.isNotEmpty) {
                 return sources;
               }
-            } catch (e, st) {
-              if (kDebugMode) AppLogger.debug('Auto', '[HiAnime] episode-srcs attempt failed: $e');
+            } catch (e) {
+              if (kDebugMode)
+                AppLogger.debug(
+                  'Auto',
+                  '[HiAnime] episode-srcs attempt failed: $e',
+                );
               continue;
             }
           }
         }
-      } catch (e, st) {
-        if (kDebugMode) AppLogger.debug('Auto', '[HiAnime] getVideoSourcesForType attempt failed: $e');
+      } catch (e) {
+        if (kDebugMode)
+          AppLogger.debug(
+            'Auto',
+            '[HiAnime] getVideoSourcesForType attempt failed: $e',
+          );
         continue;
       }
     }
@@ -303,7 +323,8 @@ class HiAnimeProvider implements AnimeProvider {
       id: '${value['mal_id']}',
       title: value['title'] as String? ?? 'Unknown',
       description: value['synopsis'] as String? ?? '',
-      coverUrl: jpg['large_image_url'] as String? ??
+      coverUrl:
+          jpg['large_image_url'] as String? ??
           jpg['image_url'] as String? ??
           '',
       status: value['status'] as String? ?? 'Unknown',
@@ -315,10 +336,7 @@ class HiAnimeProvider implements AnimeProvider {
 
   Future<List<String>> _fetchJikanTitles(String animeId) async {
     final resp = await secureHttpClient
-        .get(
-          Uri.parse('$_jikanBase/anime/$animeId'),
-          headers: _headers,
-        )
+        .get(Uri.parse('$_jikanBase/anime/$animeId'), headers: _headers)
         .timeout(const Duration(seconds: 10));
     if (resp.statusCode != 200) {
       return [];
@@ -353,15 +371,18 @@ class HiAnimeProvider implements AnimeProvider {
         if (decoded is List) {
           return decoded;
         }
-      } catch (e, st) {
-        if (kDebugMode) AppLogger.debug('Auto', '[HiAnime] _pickList decode failed: $e');
+      } catch (e) {
+        if (kDebugMode)
+          AppLogger.debug('Auto', '[HiAnime] _pickList decode failed: $e');
       }
     }
     return const [];
   }
 
   Map<String, dynamic> _pickBestAnimeMatch(
-      String title, List<dynamic> results) {
+    String title,
+    List<dynamic> results,
+  ) {
     final normalizedQuery = _normalizeTitle(title);
     Map<String, dynamic>? best;
     var bestScore = -1;
@@ -386,8 +407,9 @@ class HiAnimeProvider implements AnimeProvider {
   }
 
   AnimeEpisode _toEpisode(dynamic value) {
-    final episode =
-        value is Map<String, dynamic> ? value : const <String, dynamic>{};
+    final episode = value is Map<String, dynamic>
+        ? value
+        : const <String, dynamic>{};
     final number =
         _asInt(episode['number']) ?? _asInt(episode['episodeNo']) ?? 0;
     return AnimeEpisode(
@@ -408,5 +430,3 @@ class HiAnimeProvider implements AnimeProvider {
     return value.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), ' ').trim();
   }
 }
-
-

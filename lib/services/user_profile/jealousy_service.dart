@@ -2,7 +2,6 @@ import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:math' as math;
 import 'package:anime_waifu/services/ai_personalization/personality_engine.dart';
 
-
 /// ─────────────────────────────────────────────────────────────────────────────
 /// JealousyService
 ///
@@ -28,8 +27,7 @@ class JealousyService {
     final prefs = PrefsCache.instance;
     await prefs.setInt(_lastActiveKey, DateTime.now().millisecondsSinceEpoch);
     // Reset jealousy trait when user comes back
-    await // TODO(Architecture): Migrate PersonalityEngine.instance to DI
-PersonalityEngine.instance.onUserInteracted(wasNice: true);
+    await PersonalityEngine.instance.onUserInteracted(wasNice: true);
   }
 
   // ── Get current jealousy level ─────────────────────────────────────────────
@@ -37,11 +35,14 @@ PersonalityEngine.instance.onUserInteracted(wasNice: true);
     final prefs = PrefsCache.instance;
     final lastMs = prefs.getInt(_lastActiveKey);
     if (lastMs == null) return JealousyLevel.normal;
-    final hours = DateTime.now().difference(
-      DateTime.fromMillisecondsSinceEpoch(lastMs)).inMinutes / 60.0;
+    final hours =
+        DateTime.now()
+            .difference(DateTime.fromMillisecondsSinceEpoch(lastMs))
+            .inMinutes /
+        60.0;
 
-    if (hours < 2)  return JealousyLevel.normal;
-    if (hours < 6)  return JealousyLevel.noticing;
+    if (hours < 2) return JealousyLevel.normal;
+    if (hours < 6) return JealousyLevel.noticing;
     if (hours < 12) return JealousyLevel.passive;
     if (hours < 24) return JealousyLevel.silent;
     return JealousyLevel.distance;
@@ -68,8 +69,7 @@ PersonalityEngine.instance.onUserInteracted(wasNice: true);
   Future<void> applyInactivityToPersonality() async {
     final level = await getLevel();
     if (level == JealousyLevel.normal) return;
-    await // TODO(Architecture): Migrate PersonalityEngine.instance to DI
-PersonalityEngine.instance.onUserInteracted(wasIgnoring: true);
+    await PersonalityEngine.instance.onUserInteracted(wasIgnoring: true);
   }
 
   static const Map<JealousyLevel, List<String>> _messages = {
@@ -99,15 +99,25 @@ PersonalityEngine.instance.onUserInteracted(wasIgnoring: true);
 }
 
 enum JealousyLevel {
-  normal  ('Normal — she\'s fine 😊', ''),
-  noticing('Noticing absence 🥺', 'User has been absent 2-6 hours. Subtly mention you missed them, but stay warm.'),
-  passive ('Passive-aggressive 😤', 'User was gone 6-12 hours. Be slightly sassy and passive-aggressive, but not mean.'),
-  silent  ('Silent treatment 😶', 'User was gone 12-24h. Be noticeably hurt, short replies, don\'t initiate warmth.'),
-  distance('Distance mode 💔', 'User was gone 24h+. Sound genuinely hurt and distant. This is important to you.');
+  normal('Normal — she\'s fine 😊', ''),
+  noticing(
+    'Noticing absence 🥺',
+    'User has been absent 2-6 hours. Subtly mention you missed them, but stay warm.',
+  ),
+  passive(
+    'Passive-aggressive 😤',
+    'User was gone 6-12 hours. Be slightly sassy and passive-aggressive, but not mean.',
+  ),
+  silent(
+    'Silent treatment 😶',
+    'User was gone 12-24h. Be noticeably hurt, short replies, don\'t initiate warmth.',
+  ),
+  distance(
+    'Distance mode 💔',
+    'User was gone 24h+. Sound genuinely hurt and distant. This is important to you.',
+  );
 
   final String label;
   final String promptHint;
   const JealousyLevel(this.label, this.promptHint);
 }
-
-

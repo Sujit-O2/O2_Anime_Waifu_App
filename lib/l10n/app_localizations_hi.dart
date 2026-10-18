@@ -478,4 +478,48 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get adminToolSystemLogsSubtitle =>
       'रीयल-टाइम लॉग और डायग्नोस्टिक स्ट्रीम';
+
+  @override
+  String get no_connection => 'कोई कनेक्शन नहीं';
+
+  @override
+  String get recording_started => 'रिकॉर्डिंग शुरू हुई';
+
+  @override
+  String get recording_stopped => 'रिकॉर्डिंग बंद हुई';
+
+  @override
+  String get sending => 'भेजा जा रहा है...';
+
+  @override
+  String get sent => 'भेजा गया';
+
+  @override
+  String get failed_to_send => 'भेजने में विफल';
+
+  @override
+  String get delete => 'हटाएं';
+
+  @override
+  String get close => 'बंद करें';
+
+  @override
+  String get error_generic => 'Something went wrong. Please try again.';
+
+  @override
+  String itemCount(num count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.compact(
+      locale: localeName,
+    );
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString items',
+      one: 'One item',
+      zero: 'No items',
+    );
+    return '$_temp0';
+  }
 }

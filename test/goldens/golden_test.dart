@@ -25,7 +25,9 @@ Widget _buildStubBubble({required bool isUser, required String text}) {
     decoration: BoxDecoration(
       gradient: isUser
           ? const LinearGradient(colors: [Color(0xFFFF0057), Color(0xFF8B00FF)])
-          : const LinearGradient(colors: [Color(0xFF1A0025), Color(0xFF2A0035)]),
+          : const LinearGradient(
+              colors: [Color(0xFF1A0025), Color(0xFF2A0035)],
+            ),
       borderRadius: BorderRadius.only(
         topLeft: const Radius.circular(18),
         topRight: const Radius.circular(18),
@@ -47,7 +49,7 @@ void main() {
   });
 
   group('PremiumChatBubble golden tests', () {
-    testGoldenWidget('user bubble — short message', (tester) async {
+    testGoldens('user bubble — short message', (tester) async {
       await tester.pumpWidgetBuilder(
         Padding(
           padding: const EdgeInsets.all(16),
@@ -61,7 +63,7 @@ void main() {
       await screenMatchesGolden(tester, 'premium_chat_bubble_user_short');
     });
 
-    testGoldenWidget('ai bubble — short message', (tester) async {
+    testGoldens('ai bubble — short message', (tester) async {
       await tester.pumpWidgetBuilder(
         Padding(
           padding: const EdgeInsets.all(16),
@@ -78,7 +80,7 @@ void main() {
       await screenMatchesGolden(tester, 'premium_chat_bubble_ai_short');
     });
 
-    testGoldenWidget('user bubble — long message wraps correctly', (tester) async {
+    testGoldens('user bubble — long message wraps correctly', (tester) async {
       await tester.pumpWidgetBuilder(
         Padding(
           padding: const EdgeInsets.all(16),
@@ -96,8 +98,9 @@ void main() {
       await screenMatchesGolden(tester, 'premium_chat_bubble_user_long');
     });
 
-    testGoldenWidget('ai bubble — empty message renders without overflow',
-        (tester) async {
+    testGoldens('ai bubble — empty message renders without overflow', (
+      tester,
+    ) async {
       await tester.pumpWidgetBuilder(
         Padding(
           padding: const EdgeInsets.all(16),

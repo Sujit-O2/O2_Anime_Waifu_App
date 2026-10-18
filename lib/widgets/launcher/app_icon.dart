@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/launcher/android_bridge.dart';
 import 'package:anime_waifu/config/launcher_colors.dart';
+import 'dart:async';
 
 /// AppIcon — renders a real Android app launcher icon for [packageName],
 /// with a colored letter-tile fallback while loading / when unavailable.
@@ -30,10 +31,9 @@ class AppIcon extends StatefulWidget {
   static Future<Uint8List?> _load(String pkg) {
     if (_cache.containsKey(pkg)) return Future.value(_cache[pkg]);
     return _inflight.putIfAbsent(pkg, () async {
-      final bytes = await // TODO(Architecture): Migrate AndroidBridge.instance to DI
-AndroidBridge.instance.getAppIcon(pkg);
+      final bytes = await AndroidBridge.instance.getAppIcon(pkg);
       _cache[pkg] = bytes;
-      _inflight.remove(pkg);
+      unawaited(_inflight.remove(pkg));
       return bytes;
     });
   }
@@ -79,8 +79,12 @@ class _AppIconState extends State<AppIcon> {
   Color get _fallbackColor {
     final hash = widget.name.hashCode;
     const colors = [
-      LauncherColors.accent, LauncherColors.secondary, LauncherColors.cyan,
-      LauncherColors.gold, LauncherColors.green, Color(0xFFE11D48),
+      LauncherColors.accent,
+      LauncherColors.secondary,
+      LauncherColors.cyan,
+      LauncherColors.gold,
+      LauncherColors.green,
+      Color(0xFFE11D48),
     ];
     return colors[hash.abs() % colors.length];
   }
@@ -126,8 +130,9 @@ class _AppIconState extends State<AppIcon> {
                 height: widget.size * 0.3,
                 child: CircularProgressIndicator(
                   strokeWidth: 1.5,
-                  valueColor:
-                      AlwaysStoppedAnimation(color.withValues(alpha: 0.5)),
+                  valueColor: AlwaysStoppedAnimation(
+                    color.withValues(alpha: 0.5),
+                  ),
                 ),
               )
             : Text(
