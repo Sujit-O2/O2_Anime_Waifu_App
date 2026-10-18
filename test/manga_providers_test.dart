@@ -18,6 +18,8 @@ void main() {
 
     expect(mangaSources, hasLength(6));
     expect(manhwaSources, hasLength(4));
+    expect(mangaSources[1], MangaSource.mangabuddy);
+    expect(mangaSources[2], MangaSource.mangapill);
 
     expect(mangaSources.toSet(), {
       MangaSource.dex,
@@ -68,6 +70,25 @@ void main() {
       expect(name, isNotEmpty);
       expect(name.contains('Unknown'), isFalse);
     }
+  });
+
+  test('MangaPill image requests include its required origin headers', () {
+    final headers = MangaService.coverImageHeaders(MangaSource.mangapill);
+    expect(headers['Referer'], 'https://mangapill.com/');
+    expect(headers['User-Agent'], contains('Mozilla/5.0'));
+    expect(MangaService.coverImageHeaders(MangaSource.dex), isEmpty);
+    expect(
+      MangaService.coverImageHeadersForUrl(
+        'https://cdn.readdetectiveconan.com/file/mangapill/i/123.jpeg',
+      ),
+      headers,
+    );
+    expect(
+      MangaService.coverImageHeadersForUrl(
+        'https://uploads.mangadex.org/covers/id/cover.jpg',
+      ),
+      isEmpty,
+    );
   });
 
   test('MangaDex applies the selected category to catalog requests', () async {

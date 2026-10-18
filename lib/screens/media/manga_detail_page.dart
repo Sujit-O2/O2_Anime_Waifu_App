@@ -304,6 +304,7 @@ class _MangaDetailPageState extends State<MangaDetailPage> {
                 children: [
                   CachedNetworkImage(
                     imageUrl: manga.coverUrl!,
+                    httpHeaders: MangaService.coverImageHeaders(widget.source),
                     fit: BoxFit.cover,
                     width: double.infinity,
                     height: double.infinity,
@@ -360,6 +361,9 @@ class _MangaDetailPageState extends State<MangaDetailPage> {
                           // layout instead of the source resolution.
                           ? CachedNetworkImage(
                               imageUrl: manga.coverUrl!,
+                              httpHeaders: MangaService.coverImageHeaders(
+                                widget.source,
+                              ),
                               width: double.infinity,
                               height: double.infinity,
                               fit: BoxFit.cover,

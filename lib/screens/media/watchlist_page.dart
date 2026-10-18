@@ -16,6 +16,7 @@ import 'package:anime_waifu/services/database_storage/app_db.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
 import 'package:anime_waifu/core/async/safe_async.dart';
+import 'package:anime_waifu/services/anime_media/manga_service.dart';
 
 /// Watchlist v2 — Tabbed anime/manga favorites with search, grid/list toggle,
 /// animated cards, empty states, swipe-to-remove with undo, and stats overview.
@@ -81,10 +82,7 @@ class _WatchlistPageState extends State<WatchlistPage>
     } else {
       await WatchlistService.removeManga(item.id);
     }
-    safeUnawaited(
-      () => _load(),
-      context: 'watchlist_page.loadAfterRemove',
-    );
+    safeUnawaited(() => _load(), context: 'watchlist_page.loadAfterRemove');
   }
 
   Future<void> _savePrefs() async {
@@ -368,6 +366,9 @@ class _WatchlistPageState extends State<WatchlistPage>
                     item.coverUrl.isNotEmpty
                         ? AppCachedImage(
                             url: item.coverUrl,
+                            httpHeaders: MangaService.coverImageHeadersForUrl(
+                              item.coverUrl,
+                            ),
                             width: double.infinity,
                             height: double.infinity,
                             fit: BoxFit.cover,
@@ -480,6 +481,9 @@ class _WatchlistPageState extends State<WatchlistPage>
                 child: item.coverUrl.isNotEmpty
                     ? AppCachedImage(
                         url: item.coverUrl,
+                        httpHeaders: MangaService.coverImageHeadersForUrl(
+                          item.coverUrl,
+                        ),
                         width: 50,
                         height: 70,
                         fit: BoxFit.cover,

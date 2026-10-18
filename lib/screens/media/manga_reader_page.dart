@@ -358,6 +358,7 @@ class _MangaReaderPageState extends State<MangaReaderPage> {
             .clamp(1, 4096);
         return CachedNetworkImage(
           imageUrl: url,
+          httpHeaders: MangaService.coverImageHeaders(widget.source),
           width: width,
           memCacheWidth: cacheWidth,
           fadeInDuration: const Duration(milliseconds: 120),
@@ -418,6 +419,7 @@ class _MangaReaderPageState extends State<MangaReaderPage> {
           return Center(
             child: CachedNetworkImage(
               imageUrl: url,
+              httpHeaders: MangaService.coverImageHeaders(widget.source),
               width: width,
               height: height,
               fit: fitWidth ? BoxFit.fitWidth : BoxFit.contain,
