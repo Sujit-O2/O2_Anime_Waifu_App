@@ -2,22 +2,44 @@ import 'package:anime_waifu/services/anime_media/manga_service.dart';
 import 'package:anime_waifu/services/manga_providers/comick_provider.dart';
 import 'package:anime_waifu/services/manga_providers/hmanga_provider.dart';
 import 'package:anime_waifu/services/manga_providers/manga_dex_provider.dart';
+import 'package:anime_waifu/services/manga_providers/mangapill_provider.dart';
+import 'package:anime_waifu/services/manga_providers/mangafire_provider.dart';
+import 'package:anime_waifu/services/manga_providers/mangabuddy_provider.dart';
+import 'package:anime_waifu/services/manga_providers/mangago_provider.dart';
 import 'package:anime_waifu/services/manga_providers/nhentai_provider.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
 void main() {
-  test('Manga and Manhwa each expose two curated providers', () {
+  test('Manga and Manhwa expose their curated providers', () {
     final mangaSources = kCategorySources[MangaCategory.manga]!;
     final manhwaSources = kCategorySources[MangaCategory.manhwa]!;
 
-    expect(mangaSources, hasLength(2));
-    expect(manhwaSources, hasLength(2));
+    expect(mangaSources, hasLength(6));
+    expect(manhwaSources, hasLength(4));
 
-    const maintainedSources = {MangaSource.dex, MangaSource.comick};
-    expect(mangaSources.toSet(), maintainedSources);
-    expect(manhwaSources.toSet(), maintainedSources);
+    expect(mangaSources.toSet(), {
+      MangaSource.dex,
+      MangaSource.comick,
+      MangaSource.mangapill,
+      MangaSource.mangafire,
+      MangaSource.mangabuddy,
+      MangaSource.mangago,
+    });
+    expect(manhwaSources.toSet(), {
+      MangaSource.dex,
+      MangaSource.comick,
+      MangaSource.mangafire,
+      MangaSource.mangabuddy,
+    });
+    expect(MangaService.sourceDisplayName(MangaSource.mangapill), 'MangaPill');
+    expect(MangaService.sourceDisplayName(MangaSource.mangafire), 'MangaFire');
+    expect(
+      MangaService.sourceDisplayName(MangaSource.mangabuddy),
+      'MangaBuddy',
+    );
+    expect(MangaService.sourceDisplayName(MangaSource.mangago), 'MangaGo');
   });
 
   test('Adult section restores NHentai and maintained catalog sources', () {
@@ -157,7 +179,189 @@ void main() {
     );
     await hmanga.searchManga('test', limit: 24, offset: 24);
     expect(hmangaRequests.single.queryParameters['p'], '2');
+
+    final mangaPillRequests = <Uri>[];
+    final mangaPill = MangaPillProvider(
+      client: MockClient((request) async {
+        mangaPillRequests.add(request.url);
+        return http.Response('<html></html>', 200);
+      }),
+    );
+    await mangaPill.searchManga('test', limit: 24, offset: 24);
+    expect(mangaPillRequests.single.queryParameters['page'], '2');
   });
+
+  test('MangaPill parses catalog entries and chapter reader pages', () async {
+    final requests = <Uri>[];
+    final provider = MangaPillProvider(
+      client: MockClient((request) async {
+        requests.add(request.url);
+        if (request.url.path == '/search') {
+          return http.Response(
+            '<a href="/manga/3069/naruto"><img '
+            'data-src="https://cdn.example/naruto.jpg" alt="Naruto"></a>'
+            '<a href="/manga/3069/naruto"><div>Naruto</div></a>',
+            200,
+          );
+        }
+        if (request.url.path == '/manga/3069/naruto') {
+          return http.Response(
+            '<a href="/chapters/3069-10700000/naruto-chapter-700" '
+            'title="Chapter 700">Chapter 700</a>',
+            200,
+          );
+        }
+        return http.Response(
+          '<img class="js-page" data-src="https://cdn.example/page-1.jpg">'
+          '<img class="js-page" data-src="javascript:alert(1)">',
+          200,
+        );
+      }),
+    );
+
+    final results = await provider.searchManga(
+      'Naruto',
+      category: MangaCategory.manga,
+    );
+    final chapters = await provider.getChapters(results.single.id);
+    final pages = await provider.getChapterPages(chapters.single.id);
+
+    expect(results, hasLength(1));
+    expect(results.single.title, 'Naruto');
+    expect(results.single.coverUrl, 'https://cdn.example/naruto.jpg');
+    expect(chapters.single.chapter, '700');
+    expect(pages!.pageUrls, ['https://cdn.example/page-1.jpg']);
+    expect(requests.first.queryParameters, {
+      'q': 'Naruto',
+      'page': '1',
+      'type': 'manga',
+    });
+  });
+
+  test(
+    'MangaFire sends explicit category filters and parses chapter pages',
+    () async {
+      final requests = <Uri>[];
+      final provider = MangaFireProvider(
+        client: MockClient((request) async {
+          requests.add(request.url);
+          if (request.url.path.endsWith('/titles')) {
+            return http.Response(
+              '{"items":[{"id":"solo-leveling","title":"Solo Leveling",'
+              '"type":"manhwa","poster":{"medium":"https://cdn.example/cover.jpg"},'
+              '"genres":[{"name":"Action"}]}]}',
+              200,
+            );
+          }
+          if (request.url.path.endsWith('/chapters')) {
+            return http.Response(
+              '{"items":[{"id":"ch-1","chapter":"1","title":"Start"}]}',
+              200,
+            );
+          }
+          return http.Response(
+            '{"data":{"pages":[{"url":"https://cdn.example/page-1.jpg"}]}}',
+            200,
+          );
+        }),
+      );
+
+      final items = await provider.searchManga(
+        'solo leveling',
+        category: MangaCategory.manhwa,
+      );
+      final chapters = await provider.getChapters(items.single.id);
+      final pages = await provider.getChapterPages(chapters.single.id);
+
+      expect(items.single.title, 'Solo Leveling');
+      expect(items.single.coverUrl, 'https://cdn.example/cover.jpg');
+      expect(requests.first.queryParametersAll['types[]'], ['manhwa']);
+      expect(chapters.single.chapter, '1');
+      expect(pages!.pageUrls, ['https://cdn.example/page-1.jpg']);
+    },
+  );
+
+  test(
+    'MangaBuddy strictly filters catalog cards by their source type',
+    () async {
+      final requests = <Uri>[];
+      final provider = MangaBuddyProvider(
+        client: MockClient((request) async {
+          requests.add(request.url);
+          return http.Response(
+            '<div><a href="/series/test-one.ABC123">'
+            '<img alt="Cover of Manga Entry" '
+            'src="https://cdn.example/manga.jpg"></a>'
+            '<span>manga</span></div>'
+            '<div><a href="/series/test-two.DEF456">'
+            '<img alt="Cover of Manhwa Entry" '
+            'src="https://cdn.example/manhwa.jpg"></a>'
+            '<span>manhwa</span></div>',
+            200,
+          );
+        }),
+      );
+
+      final manga = await provider.getTrending(category: MangaCategory.manga);
+      final manhwa = await provider.searchManga(
+        'test',
+        category: MangaCategory.manhwa,
+        offset: 24,
+      );
+
+      expect(manga.map((item) => item.title), ['Manga Entry']);
+      expect(manhwa.map((item) => item.title), ['Manhwa Entry']);
+      expect(requests.first.queryParameters['type'], 'manga');
+      expect(requests.last.queryParameters['type'], 'manhwa');
+      expect(requests.last.queryParameters['page'], '2');
+    },
+  );
+
+  test('MangaGo limits its catalog to the Manga category', () async {
+    final requests = <Uri>[];
+    final provider = MangaGoProvider(
+      client: MockClient((request) async {
+        requests.add(request.url);
+        return http.Response(
+          '<ul id="search_list"><li><a '
+          'href="/read-manga/test_manga/" title="Test Manga">'
+          '<img src="https://cdn.example/manga.jpg" '
+          'alt="Test Manga"></a></li></ul>',
+          200,
+        );
+      }),
+    );
+
+    final items = await provider.getTrending(category: MangaCategory.manga);
+    final manhwa = await provider.getTrending(category: MangaCategory.manhwa);
+
+    expect(items.single.title, 'Test Manga');
+    expect(items.single.id, '/read-manga/test_manga/');
+    expect(manhwa, isEmpty);
+    expect(requests, hasLength(1));
+    expect(requests.single.path, '/list/latest/all/1/');
+  });
+
+  test(
+    'MangaGo falls back to its web reader for protected page URLs',
+    () async {
+      final provider = MangaGoProvider(
+        client: MockClient(
+          (_) async => http.Response('<div id="pic_container"></div>', 200),
+        ),
+      );
+
+      final pages = await provider.getChapterPages(
+        '/read-manga/test_manga/uu/nml_chapter-1/pg-1/',
+      );
+
+      expect(pages!.pageUrls, isEmpty);
+      expect(
+        pages.readerUrl,
+        'https://www.mangago.me/read-manga/test_manga/uu/nml_chapter-1/pg-1/',
+      );
+    },
+  );
 
   test(
     'NHentai searches, paginates and skips malformed catalog rows',

@@ -1,5 +1,9 @@
 import 'package:anime_waifu/models/manga_models.dart';
 import 'package:anime_waifu/services/manga_providers/comick_provider.dart';
+import 'package:anime_waifu/services/manga_providers/mangapill_provider.dart';
+import 'package:anime_waifu/services/manga_providers/mangafire_provider.dart';
+import 'package:anime_waifu/services/manga_providers/mangabuddy_provider.dart';
+import 'package:anime_waifu/services/manga_providers/mangago_provider.dart';
 import 'package:anime_waifu/services/manga_providers/manga_dex_provider.dart';
 import 'package:anime_waifu/services/manga_providers/manga_provider.dart';
 import 'package:anime_waifu/services/manga_providers/hmanga_provider.dart';
@@ -11,6 +15,10 @@ export 'package:anime_waifu/models/manga_models.dart';
 enum MangaSource {
   dex,
   comick,
+  mangapill,
+  mangafire,
+  mangabuddy,
+  mangago,
   mangapark,
   // Retained only so old reading-history rows keep their original source.
   nhentai,
@@ -91,10 +99,22 @@ extension MangaCategoryX on MangaCategory {
 }
 
 /// Which [MangaSource] entries belong to each [MangaCategory].
-/// Each category exposes the two maintained catalog providers.
+/// Each category exposes its curated catalog providers.
 const Map<MangaCategory, List<MangaSource>> kCategorySources = {
-  MangaCategory.manga: [MangaSource.dex, MangaSource.comick],
-  MangaCategory.manhwa: [MangaSource.dex, MangaSource.comick],
+  MangaCategory.manga: [
+    MangaSource.dex,
+    MangaSource.comick,
+    MangaSource.mangapill,
+    MangaSource.mangafire,
+    MangaSource.mangabuddy,
+    MangaSource.mangago,
+  ],
+  MangaCategory.manhwa: [
+    MangaSource.dex,
+    MangaSource.comick,
+    MangaSource.mangafire,
+    MangaSource.mangabuddy,
+  ],
   MangaCategory.adult: [
     MangaSource.nhentai,
     MangaSource.hmanga,
@@ -115,6 +135,10 @@ class MangaService {
 
   static final MangaDexProvider _dexProvider = MangaDexProvider();
   static final ComickProvider _comickProvider = ComickProvider();
+  static final MangaPillProvider _mangaPillProvider = MangaPillProvider();
+  static final MangaFireProvider _mangaFireProvider = MangaFireProvider();
+  static final MangaBuddyProvider _mangaBuddyProvider = MangaBuddyProvider();
+  static final MangaGoProvider _mangaGoProvider = MangaGoProvider();
   static final NhentaiProvider _nhentaiProvider = NhentaiProvider();
   static final HmangaProvider _hmangaProvider = HmangaProvider();
 
@@ -124,6 +148,14 @@ class MangaService {
         return _dexProvider;
       case MangaSource.comick:
         return _comickProvider;
+      case MangaSource.mangapill:
+        return _mangaPillProvider;
+      case MangaSource.mangafire:
+        return _mangaFireProvider;
+      case MangaSource.mangabuddy:
+        return _mangaBuddyProvider;
+      case MangaSource.mangago:
+        return _mangaGoProvider;
       case MangaSource.nhentai:
         return _nhentaiProvider;
       case MangaSource.hmanga:
@@ -145,6 +177,14 @@ class MangaService {
         return 'MangaDex';
       case MangaSource.comick:
         return 'ComicK';
+      case MangaSource.mangapill:
+        return 'MangaPill';
+      case MangaSource.mangafire:
+        return 'MangaFire';
+      case MangaSource.mangabuddy:
+        return 'MangaBuddy';
+      case MangaSource.mangago:
+        return 'MangaGo';
       case MangaSource.nhentai:
         return 'NHentai';
       case MangaSource.hmanga:

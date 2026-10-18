@@ -7,6 +7,7 @@ import 'package:anime_waifu/services/anime_media/manga_reading_history_service.d
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class MangaReaderPage extends StatefulWidget {
@@ -32,6 +33,7 @@ class _MangaReaderPageState extends State<MangaReaderPage> {
   final ScrollController _listController = ScrollController();
 
   List<String> _pages = <String>[];
+  String? _sourceReaderUrl;
   List<GlobalKey> _verticalPageKeys = <GlobalKey>[];
   bool _loading = true;
   bool _barsVisible = true;
@@ -112,6 +114,7 @@ class _MangaReaderPageState extends State<MangaReaderPage> {
           .where((url) => url.isNotEmpty)
           .toList();
       _pages = validPages;
+      _sourceReaderUrl = result?.readerUrl;
       _verticalPageKeys = List<GlobalKey>.generate(
         validPages.length,
         (_) => GlobalKey(),
@@ -121,7 +124,7 @@ class _MangaReaderPageState extends State<MangaReaderPage> {
         _currentPage = _pages.length - 1;
       }
     });
-    if (_pages.isNotEmpty) {
+    if (_pages.isNotEmpty || _sourceReaderUrl != null) {
       try {
         await MangaReadingHistoryService.record(
           manga: widget.manga,
@@ -264,52 +267,58 @@ class _MangaReaderPageState extends State<MangaReaderPage> {
                 strokeWidth: 2.4,
               ),
             )
+          : _sourceReaderUrl != null
+          ? InAppWebView(
+              initialUrlRequest: URLRequest(url: WebUri(_sourceReaderUrl!)),
+            )
           : _pages.isEmpty
           ? _buildEmptyState()
           : (_verticalMode ? _buildVerticalReader() : _buildHorizontalReader()),
     );
     return Scaffold(
       backgroundColor: Colors.black,
-      body: GestureDetector(
-        onTap: _toggleBars,
-        child: _verticalMode
-            ? Column(
-                children: <Widget>[
-                  _collapsibleReaderBar(
-                    visible: _barsVisible,
-                    alignment: Alignment.topCenter,
-                    child: _buildTopBar(mood),
-                  ),
-                  Expanded(child: readerContent),
-                  _collapsibleReaderBar(
-                    visible: _barsVisible,
-                    alignment: Alignment.bottomCenter,
-                    child: _buildBottomBar(),
-                  ),
-                ],
-              )
-            : Stack(
-                children: <Widget>[
-                  Positioned.fill(child: readerContent),
-                  AnimatedPositioned(
-                    duration: const Duration(milliseconds: 220),
-                    curve: Curves.easeOutCubic,
-                    top: _barsVisible ? 0 : -180,
-                    left: 0,
-                    right: 0,
-                    child: _buildTopBar(mood),
-                  ),
-                  AnimatedPositioned(
-                    duration: const Duration(milliseconds: 220),
-                    curve: Curves.easeOutCubic,
-                    bottom: _barsVisible ? 0 : -180,
-                    left: 0,
-                    right: 0,
-                    child: _buildBottomBar(),
-                  ),
-                ],
-              ),
-      ),
+      body: _sourceReaderUrl != null
+          ? readerContent
+          : GestureDetector(
+              onTap: _toggleBars,
+              child: _verticalMode
+                  ? Column(
+                      children: <Widget>[
+                        _collapsibleReaderBar(
+                          visible: _barsVisible,
+                          alignment: Alignment.topCenter,
+                          child: _buildTopBar(mood),
+                        ),
+                        Expanded(child: readerContent),
+                        _collapsibleReaderBar(
+                          visible: _barsVisible,
+                          alignment: Alignment.bottomCenter,
+                          child: _buildBottomBar(),
+                        ),
+                      ],
+                    )
+                  : Stack(
+                      children: <Widget>[
+                        Positioned.fill(child: readerContent),
+                        AnimatedPositioned(
+                          duration: const Duration(milliseconds: 220),
+                          curve: Curves.easeOutCubic,
+                          top: _barsVisible ? 0 : -180,
+                          left: 0,
+                          right: 0,
+                          child: _buildTopBar(mood),
+                        ),
+                        AnimatedPositioned(
+                          duration: const Duration(milliseconds: 220),
+                          curve: Curves.easeOutCubic,
+                          bottom: _barsVisible ? 0 : -180,
+                          left: 0,
+                          right: 0,
+                          child: _buildBottomBar(),
+                        ),
+                      ],
+                    ),
+            ),
     );
   }
 
