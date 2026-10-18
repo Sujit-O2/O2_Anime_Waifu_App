@@ -70,8 +70,9 @@ class _DevConfigSheetState extends State<DevConfigSheet> {
     _ttsApiController = TextEditingController(text: widget.initialTtsApiKey);
     _ttsModelController = TextEditingController(text: widget.initialTtsModel);
     _ttsVoiceController = TextEditingController(text: widget.initialTtsVoice);
-    _brevoApiController =
-        TextEditingController(text: widget.initialBrevoApiKey);
+    _brevoApiController = TextEditingController(
+      text: widget.initialBrevoApiKey,
+    );
   }
 
   @override
@@ -89,16 +90,16 @@ class _DevConfigSheetState extends State<DevConfigSheet> {
   }
 
   Map<String, String> _getValues() => {
-        'apiKey': _keyController.text.trim(),
-        'model': _modelController.text.trim(),
-        'apiUrl': _urlController.text.trim(),
-        'systemQuery': _queryController.text.trim(),
-        'wakeKey': _wakeKeyController.text.trim(),
-        'ttsApiKey': _ttsApiController.text.trim(),
-        'ttsModel': _ttsModelController.text.trim(),
-        'ttsVoice': _ttsVoiceController.text.trim(),
-        'brevoApiKey': _brevoApiController.text.trim(),
-      };
+    'apiKey': _keyController.text.trim(),
+    'model': _modelController.text.trim(),
+    'apiUrl': _urlController.text.trim(),
+    'systemQuery': _queryController.text.trim(),
+    'wakeKey': _wakeKeyController.text.trim(),
+    'ttsApiKey': _ttsApiController.text.trim(),
+    'ttsModel': _ttsModelController.text.trim(),
+    'ttsVoice': _ttsVoiceController.text.trim(),
+    'brevoApiKey': _brevoApiController.text.trim(),
+  };
 
   InputDecoration _dec(String label, String hint) {
     return InputDecoration(
@@ -178,8 +179,10 @@ class _DevConfigSheetState extends State<DevConfigSheet> {
               },
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 180),
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
                   color: selected
                       ? tokens.glowColor.withValues(alpha: 0.85)
@@ -200,8 +203,7 @@ class _DevConfigSheetState extends State<DevConfigSheet> {
                         ? Colors.white
                         : Colors.white.withValues(alpha: 0.75),
                     fontSize: 11,
-                    fontWeight:
-                        selected ? FontWeight.w700 : FontWeight.w400,
+                    fontWeight: selected ? FontWeight.w700 : FontWeight.w400,
                   ),
                 ),
               ),
@@ -234,13 +236,13 @@ class _DevConfigSheetState extends State<DevConfigSheet> {
             const SizedBox(height: 4),
             Text(
               'Leave fields empty to use default .env values.',
-              style: TextStyle(color: Colors.white.withValues(alpha: 0.54), fontSize: 12),
+              style: TextStyle(
+                color: Colors.white.withValues(alpha: 0.54),
+                fontSize: 12,
+              ),
             ),
             const SizedBox(height: 12),
-            _sectionTitle(
-              'Chat API',
-              'Main LLM for chat completions',
-            ),
+            _sectionTitle('Chat API', 'Main LLM for chat completions'),
             _exampleBox(
               'API Key: gsk_xxx...\n'
               'Model: meta-llama/llama-4-maverick-17b-128e-instruct\n'
@@ -251,7 +253,9 @@ class _DevConfigSheetState extends State<DevConfigSheet> {
               controller: _keyController,
               style: const TextStyle(color: Colors.white),
               decoration: _dec(
-                  'Chat API Key', 'gsk_xxx... (Groq/OpenAI-compatible)'),
+                'Chat API Key',
+                'gsk_xxx... (Groq/OpenAI-compatible)',
+              ),
             ),
             const SizedBox(height: 14),
 
@@ -281,25 +285,20 @@ class _DevConfigSheetState extends State<DevConfigSheet> {
             TextField(
               controller: _urlController,
               style: const TextStyle(color: Colors.white),
-              decoration: _dec(
-                'Chat URL',
-                ApiConfig.groqChatUrl,
-              ),
+              decoration: _dec('Chat URL', ApiConfig.groqChatUrl),
             ),
             const SizedBox(height: 10),
             TextField(
               controller: _queryController,
               style: const TextStyle(color: Colors.white),
-              decoration: _dec('System Prompt Override', 'Leave empty for default'),
+              decoration: _dec(
+                'System Prompt Override',
+                'Leave empty for default',
+              ),
             ),
             const SizedBox(height: 10),
-            _sectionTitle(
-              'Wake Word',
-              'Picovoice wake word detection',
-            ),
-            _exampleBox(
-              'AccessKey: your-picovoice-key',
-            ),
+            _sectionTitle('Wake Word', 'Picovoice wake word detection'),
+            _exampleBox('AccessKey: your-picovoice-key'),
             const SizedBox(height: 8),
             TextField(
               controller: _wakeKeyController,
@@ -307,10 +306,7 @@ class _DevConfigSheetState extends State<DevConfigSheet> {
               decoration: _dec('Wake Word Key', 'Picovoice AccessKey'),
             ),
             const SizedBox(height: 10),
-            _sectionTitle(
-              'Text-to-Speech',
-              'Voice synthesis service',
-            ),
+            _sectionTitle('Text-to-Speech', 'Voice synthesis service'),
             _exampleBox(
               'API Key: glq_xxx...\n'
               'Model: canopylabs/orpheus-v1-english\n'
@@ -342,9 +338,7 @@ class _DevConfigSheetState extends State<DevConfigSheet> {
               'Email Service (Brevo)',
               'SMTP email service for notifications',
             ),
-            _exampleBox(
-              'BREVO_API_KEY: xkeysib-xxx',
-            ),
+            _exampleBox('BREVO_API_KEY: xkeysib-xxx'),
             const SizedBox(height: 8),
             TextField(
               controller: _brevoApiController,
@@ -374,7 +368,7 @@ class _DevConfigSheetState extends State<DevConfigSheet> {
                   ),
                 ),
               ],
-            )
+            ),
           ],
         ),
       ),

@@ -25,7 +25,8 @@ class SecureKeyService {
     try {
       await _storage.write(key: key, value: value);
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', 'SecureKeyService write error: $e\n$st');
+      if (kDebugMode)
+        AppLogger.debug('Auto', 'SecureKeyService write error: $e\n$st');
     }
   }
 
@@ -34,7 +35,8 @@ class SecureKeyService {
     try {
       return await _storage.read(key: key);
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', 'SecureKeyService read error: $e\n$st');
+      if (kDebugMode)
+        AppLogger.debug('Auto', 'SecureKeyService read error: $e\n$st');
       return null;
     }
   }
@@ -44,7 +46,8 @@ class SecureKeyService {
     try {
       await _storage.delete(key: key);
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', 'SecureKeyService delete error: $e\n$st');
+      if (kDebugMode)
+        AppLogger.debug('Auto', 'SecureKeyService delete error: $e\n$st');
     }
   }
 

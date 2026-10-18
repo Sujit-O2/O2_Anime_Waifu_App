@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/config/launcher_colors.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
+import 'package:anime_waifu/widgets/launcher_home_action_scope.dart';
 
 /// LauncherShell wraps the O2 Launcher home, existing chat, and settings
 /// into a bottom-tab navigation shell with animated transitions.
@@ -111,8 +112,9 @@ class _LauncherShellState extends State<LauncherShell> {
   /// global `SystemChrome.setSystemUIOverlayStyle` call.
   static SystemUiOverlayStyle _overlayStyleFor(BuildContext context) {
     final Brightness brightness = Theme.of(context).brightness;
-    final Brightness icons =
-        brightness == Brightness.dark ? Brightness.light : Brightness.dark;
+    final Brightness icons = brightness == Brightness.dark
+        ? Brightness.light
+        : Brightness.dark;
     return SystemUiOverlayStyle(
       statusBarColor: Colors.transparent,
       statusBarIconBrightness: icons,
@@ -127,7 +129,9 @@ class _LauncherShellState extends State<LauncherShell> {
 
   void _showExitHint() {
     if (!mounted) return;
-    final ScaffoldMessengerState? messenger = ScaffoldMessenger.maybeOf(context);
+    final ScaffoldMessengerState? messenger = ScaffoldMessenger.maybeOf(
+      context,
+    );
     if (messenger == null) return;
     messenger
       ..hideCurrentSnackBar()
@@ -216,52 +220,16 @@ class _LauncherShellState extends State<LauncherShell> {
               backgroundColor: Theme.of(context).scaffoldBackgroundColor,
               body: Stack(
                 children: [
-                  IndexedStack(
-                    index: _currentIndex,
-                    children: [
-                      _buildTab(0),
-                      _buildTab(1),
-                    ],
-                  ),
-                  // Back-to-launcher button on the Chat tab. The bottom nav is
-                  // hidden there, so without this there's no visible way home.
-                   if (_currentIndex == 1)
-                    PositionedDirectional(
-                      top: MediaQuery.of(context).padding.top +
-                          kToolbarHeight +
-                          8,
-                      end: 16,
-                      child: GestureDetector(
-                        onTap: () {
-                          HapticGate.run(HapticFeedback.lightImpact);
-                          _switchTab(0);
-                        },
-                        child: Container(
-                          width: 48,
-                          height: 48,
-                          decoration: BoxDecoration(
-                            color: Colors.black.withValues(alpha: 0.5),
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: Colors.white.withValues(alpha: 0.2),
-                              width: 0.5,
-                            ),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.4),
-                                blurRadius: 8,
-                                spreadRadius: -2,
-                              ),
-                            ],
-                          ),
-                          child: Icon(
-                            Icons.home_rounded,
-                            color: Colors.white.withValues(alpha: 0.9),
-                            size: 20,
-                          ),
-                        ),
-                      ),
+                  LauncherHomeActionScope(
+                    onHome: () {
+                      HapticGate.run(HapticFeedback.lightImpact);
+                      _switchTab(0);
+                    },
+                    child: IndexedStack(
+                      index: _currentIndex,
+                      children: [_buildTab(0), _buildTab(1)],
                     ),
+                  ),
                 ],
               ),
               bottomNavigationBar: _showAppDrawer || _currentIndex == 1
@@ -273,8 +241,7 @@ class _LauncherShellState extends State<LauncherShell> {
             ),
 
             // App drawer overlay with animated entrance
-            if (_showAppDrawer)
-              _AppDrawerOverlay(onClose: _closeAppsDrawer),
+            if (_showAppDrawer) _AppDrawerOverlay(onClose: _closeAppsDrawer),
           ],
         ),
       ),
@@ -392,11 +359,7 @@ class _NavItem extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              icon,
-              color: color,
-              size: isSelected ? 23 : 21,
-            ),
+            Icon(icon, color: color, size: isSelected ? 23 : 21),
             const SizedBox(height: 4),
             Text(
               label,
@@ -484,7 +447,8 @@ class _AppDrawerOverlayState extends State<_AppDrawerOverlay>
                 ),
                 PositionedDirectional(
                   top: MediaQuery.of(context).padding.top + 8,
-                  end: 16,                    child: GestureDetector(
+                  end: 16,
+                  child: GestureDetector(
                     onTap: _close,
                     child: Container(
                       width: 48,

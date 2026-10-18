@@ -44,7 +44,8 @@ class OfflineFirstDatabaseService {
   static const int kMaxBackups = 3;
   static const Duration kPersistDebounce = Duration(milliseconds: 250);
 
-  static String get _indexKey => versionedKey('offline_local_index', kStoreVersion);
+  static String get _indexKey =>
+      versionedKey('offline_local_index', kStoreVersion);
   static String get _metaKey => versionedKey('offline_meta', kStoreVersion);
   static String get _deadLetterKey =>
       versionedKey('offline_dead_letters', kStoreVersion);
@@ -75,7 +76,7 @@ class OfflineFirstDatabaseService {
   final Map<String, DateTime> _tombstones = <String, DateTime>{};
   // AB135: per-collection reactive streams.
   final Map<String, StreamController<List<Map<String, dynamic>>>>
-      _collectionControllers =
+  _collectionControllers =
       <String, StreamController<List<Map<String, dynamic>>>>{};
 
   bool _isOnline = true;
@@ -100,7 +101,11 @@ class OfflineFirstDatabaseService {
       _prefs = PrefsCache.instance;
     } catch (e, st) {
       AppLogger.warn(
-          'OfflineDB', 'PrefsCache unavailable, SQLite-only: $e', e, st);
+        'OfflineDB',
+        'PrefsCache unavailable, SQLite-only: $e',
+        e,
+        st,
+      );
       _prefs = null;
     }
     await _loadLocalData();
@@ -108,12 +113,10 @@ class OfflineFirstDatabaseService {
     await _loadDeadLetters();
     _listenConnectivity();
     _linkInternetDoctor();
-    // TODO(Architecture): Migrate DegradedModeController.instance to DI
-DegradedModeController.instance.setStatus(_isOnline
-        ? DegradedModeStatus.online
-        : DegradedModeStatus.offline);
-    // TODO(Architecture): Migrate DisposableRegistry.instance to DI
-DisposableRegistry.instance.register(() async => dispose());
+    DegradedModeController.instance.setStatus(
+      _isOnline ? DegradedModeStatus.online : DegradedModeStatus.offline,
+    );
+    DisposableRegistry.instance.register(() async => dispose());
     AppLogger.debug('OfflineDB', 'Service initialized (v$kStoreVersion)');
   }
 
@@ -122,12 +125,13 @@ DisposableRegistry.instance.register(() async => dispose());
     if (_isDisposed) return;
     final changed = _isOnline != isOnline;
     _isOnline = isOnline;
-    // TODO(Architecture): Migrate DegradedModeController.instance to DI
-DegradedModeController.instance.setStatus(isOnline
-        ? (_pendingSyncs.isEmpty
-            ? DegradedModeStatus.online
-            : DegradedModeStatus.degraded)
-        : DegradedModeStatus.offline);
+    DegradedModeController.instance.setStatus(
+      isOnline
+          ? (_pendingSyncs.isEmpty
+                ? DegradedModeStatus.online
+                : DegradedModeStatus.degraded)
+          : DegradedModeStatus.offline,
+    );
     if (isOnline && _pendingSyncs.isNotEmpty && changed) {
       unawaited(syncPendingData());
     }
@@ -140,25 +144,22 @@ DegradedModeController.instance.setStatus(isOnline
   void _listenConnectivity() {
     try {
       _connectivitySub?.cancel();
-      _connectivitySub = Connectivity()
-          .onConnectivityChanged
-          .listen((List<ConnectivityResult> results) async {
+      _connectivitySub = Connectivity().onConnectivityChanged.listen((
+        List<ConnectivityResult> results,
+      ) async {
         if (_isDisposed) return;
         try {
-          final online = !results.contains(ConnectivityResult.none) &&
-              results.isNotEmpty;
+          final online =
+              !results.contains(ConnectivityResult.none) && results.isNotEmpty;
           // Empty event on some platforms means "check manually".
-          final effectiveOnline =
-              results.isEmpty ? _isOnline : online;
+          final effectiveOnline = results.isEmpty ? _isOnline : online;
           await setOnlineStatus(effectiveOnline);
         } catch (e, st) {
-          AppLogger.warn(
-              'OfflineDB', 'Connectivity event failed: $e', e, st);
+          AppLogger.warn('OfflineDB', 'Connectivity event failed: $e', e, st);
         }
       });
     } catch (e, st) {
-      AppLogger.warn(
-          'OfflineDB', 'Connectivity listen unavailable: $e', e, st);
+      AppLogger.warn('OfflineDB', 'Connectivity listen unavailable: $e', e, st);
     }
   }
 
@@ -166,8 +167,9 @@ DegradedModeController.instance.setStatus(isOnline
   void _linkInternetDoctor() {
     try {
       _doctorSub?.cancel();
-      _doctorSub =InternetDoctorService.instance.onDiagnosis
-          .listen((InternetDiagnosis diagnosis) async {
+      _doctorSub = InternetDoctorService.instance.onDiagnosis.listen((
+        InternetDiagnosis diagnosis,
+      ) async {
         if (_isDisposed) return;
         try {
           if (diagnosis.overall == DiagnosisStatus.offline) {
@@ -175,17 +177,16 @@ DegradedModeController.instance.setStatus(isOnline
           } else if (diagnosis.isOnline) {
             await setOnlineStatus(true);
           } else if (diagnosis.overall == DiagnosisStatus.degraded) {
-            DegradedModeController.instance
-                .setStatus(DegradedModeStatus.degraded);
+            DegradedModeController.instance.setStatus(
+              DegradedModeStatus.degraded,
+            );
           }
         } catch (e, st) {
-          AppLogger.warn(
-              'OfflineDB', 'InternetDoctor link failed: $e', e, st);
+          AppLogger.warn('OfflineDB', 'InternetDoctor link failed: $e', e, st);
         }
       });
     } catch (e, st) {
-      AppLogger.warn(
-          'OfflineDB', 'InternetDoctor link unavailable: $e', e, st);
+      AppLogger.warn('OfflineDB', 'InternetDoctor link unavailable: $e', e, st);
     }
   }
 
@@ -201,8 +202,9 @@ DegradedModeController.instance.setStatus(isOnline
     final safeCollection = collection.trim().isEmpty
         ? 'default'
         : collection.trim();
-    final safeDocId =
-        docId.trim().isEmpty ? 'doc_${DateTime.now().microsecondsSinceEpoch}' : docId.trim();
+    final safeDocId = docId.trim().isEmpty
+        ? 'doc_${DateTime.now().microsecondsSinceEpoch}'
+        : docId.trim();
     final storeKey = offlineStoreKey(safeCollection, safeDocId);
     final existing = _localStore[storeKey];
     // AB118: tick vector clock on every mutation.
@@ -240,8 +242,7 @@ DegradedModeController.instance.setStatus(isOnline
     if (_isOnline) {
       await _addPendingSync(record);
     } else {
-      // TODO(Architecture): Migrate DegradedModeController.instance to DI
-DegradedModeController.instance.setStatus(DegradedModeStatus.offline);
+      DegradedModeController.instance.setStatus(DegradedModeStatus.offline);
       AppLogger.debug('OfflineDB', 'Queued offline: $storeKey');
     }
   }
@@ -270,7 +271,8 @@ DegradedModeController.instance.setStatus(DegradedModeStatus.offline);
     Map<String, dynamic>? where,
   }) async {
     try {
-      final keys = _collectionIndex[collection] ??
+      final keys =
+          _collectionIndex[collection] ??
           _localStore.keys
               .where((k) => _localStore[k]?.collection == collection)
               .toSet();
@@ -314,8 +316,7 @@ DegradedModeController.instance.setStatus(DegradedModeStatus.offline);
     _dirtyKeys.add(storeKey);
     _schedulePersist();
     try {
-      await // TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.delete(_recordKey(storeKey));
+      await AppDB.instance.delete(_recordKey(storeKey));
       await _flushIndex();
     } catch (e, st) {
       AppLogger.warn('OfflineDB', 'Delete persist failed: $e', e, st);
@@ -341,8 +342,7 @@ AppDB.instance.delete(_recordKey(storeKey));
   /// backoff (AB138) and transient/permanent split (AB132).
   Future<SyncResult> syncPendingData() async {
     if (!_isOnline) {
-      // TODO(Architecture): Migrate DegradedModeController.instance to DI
-DegradedModeController.instance.setStatus(DegradedModeStatus.offline);
+      DegradedModeController.instance.setStatus(DegradedModeStatus.offline);
       return SyncResult(
         success: false,
         synced: 0,
@@ -367,10 +367,7 @@ DegradedModeController.instance.setStatus(DegradedModeStatus.offline);
       var index = 0;
       while (index < _pendingSyncs.length) {
         if (!_isOnline || _isDisposed) break;
-        final chunk = _pendingSyncs
-            .skip(index)
-            .take(kSyncChunkSize)
-            .toList();
+        final chunk = _pendingSyncs.skip(index).take(kSyncChunkSize).toList();
         for (final sync in chunk) {
           try {
             await _simulateCloudSync(sync);
@@ -388,10 +385,16 @@ DegradedModeController.instance.setStatus(DegradedModeStatus.offline);
               }
             }
             AppLogger.debug(
-                'OfflineDB', 'Synced: ${sync.collection}/${sync.docId}');
+              'OfflineDB',
+              'Synced: ${sync.collection}/${sync.docId}',
+            );
           } catch (e, st) {
             AppLogger.warn(
-                'OfflineDB', 'Sync failed for ${sync.docId}: $e', e, st);
+              'OfflineDB',
+              'Sync failed for ${sync.docId}: $e',
+              e,
+              st,
+            );
             // AB132: permanent validation errors never retry — dead-letter now.
             if (!isTransientError(e)) {
               _moveToDeadLetter(sync, 'permanent: $e');
@@ -421,16 +424,25 @@ DegradedModeController.instance.setStatus(DegradedModeStatus.offline);
       _lastSyncTime = DateTime.now();
       await _savePendingSyncs();
       await _saveDeadLetters();
-      // TODO(Architecture): Migrate DegradedModeController.instance to DI
-DegradedModeController.instance.setStatus(_pendingSyncs.isEmpty
-          ? DegradedModeStatus.online
-          : DegradedModeStatus.degraded);
+      DegradedModeController.instance.setStatus(
+        _pendingSyncs.isEmpty
+            ? DegradedModeStatus.online
+            : DegradedModeStatus.degraded,
+      );
       return SyncResult(
-          success: failed == 0, synced: synced, failed: failed, errors: errors);
+        success: failed == 0,
+        synced: synced,
+        failed: failed,
+        errors: errors,
+      );
     } catch (e, st) {
       AppLogger.warn('OfflineDB', 'syncPendingData failed: $e', e, st);
       return SyncResult(
-          success: false, synced: synced, failed: failed, errors: [...errors, '$e']);
+        success: false,
+        synced: synced,
+        failed: failed,
+        errors: [...errors, '$e'],
+      );
     } finally {
       _isSyncing = false;
     }
@@ -509,8 +521,7 @@ DegradedModeController.instance.setStatus(_pendingSyncs.isEmpty
         final key = offlineStoreKey(collection, docId);
         final existing = _localStore[key];
         if (existing != null) {
-          final incomingClock =
-              VectorClock.fromJson(valid['vectorClock']);
+          final incomingClock = VectorClock.fromJson(valid['vectorClock']);
           final existingClock = VectorClock.fromJson(existing.vectorClock);
           if (existingClock.happensBefore(incomingClock)) {
             // incoming wins
@@ -526,14 +537,13 @@ DegradedModeController.instance.setStatus(_pendingSyncs.isEmpty
           data: data,
           timestamp: timestamp,
           isSynced: false,
-          vectorClock: (StrictJson.asStringMap(valid['vectorClock']) ?? {})
-              .map((k, v) => MapEntry(k, v is int ? v : 0)),
+          vectorClock: (StrictJson.asStringMap(valid['vectorClock']) ?? {}).map(
+            (k, v) => MapEntry(k, v is int ? v : 0),
+          ),
           lastWriter: _nodeId,
         );
         _localStore[key] = localRecord;
-        _collectionIndex
-            .putIfAbsent(collection, () => <String>{})
-            .add(key);
+        _collectionIndex.putIfAbsent(collection, () => <String>{}).add(key);
         unawaited(_persistSingle(key, localRecord));
         imported++;
       }
@@ -551,7 +561,8 @@ DegradedModeController.instance.setStatus(_pendingSyncs.isEmpty
     if (_isDisposed) return;
     final storeSnapshot = Map<String, LocalRecord>.from(_localStore);
     final indexSnapshot = <String, Set<String>>{
-      for (final e in _collectionIndex.entries) e.key: Set<String>.from(e.value)
+      for (final e in _collectionIndex.entries)
+        e.key: Set<String>.from(e.value),
     };
     final pendingSnapshot = List<SyncRecord>.from(_pendingSyncs);
     try {
@@ -559,7 +570,10 @@ DegradedModeController.instance.setStatus(_pendingSyncs.isEmpty
         if (op.type == 'set') {
           final data = StrictJson.asStringMap(op.data) ?? <String, dynamic>{};
           await setLocal(
-              collection: op.collection, docId: op.docId, data: data);
+            collection: op.collection,
+            docId: op.docId,
+            data: data,
+          );
         } else if (op.type == 'delete') {
           await deleteLocal(collection: op.collection, docId: op.docId);
         } else {
@@ -567,7 +581,9 @@ DegradedModeController.instance.setStatus(_pendingSyncs.isEmpty
         }
       }
       AppLogger.debug(
-          'OfflineDB', 'Batch operation completed: ${operations.length} items');
+        'OfflineDB',
+        'Batch operation completed: ${operations.length} items',
+      );
     } catch (e, st) {
       // Rollback in-memory + queue state, then re-persist the snapshot keys.
       _localStore
@@ -583,8 +599,12 @@ DegradedModeController.instance.setStatus(_pendingSyncs.isEmpty
         await _savePendingSyncs();
         await _flushIndex();
       } catch (persistError, persistSt) {
-        AppLogger.warn('OfflineDB',
-            'Batch rollback persist failed: $persistError', persistError, persistSt);
+        AppLogger.warn(
+          'OfflineDB',
+          'Batch rollback persist failed: $persistError',
+          persistError,
+          persistSt,
+        );
       }
       AppLogger.warn('OfflineDB', 'Batch rolled back: $e', e, st);
       rethrow;
@@ -603,9 +623,11 @@ DegradedModeController.instance.setStatus(_pendingSyncs.isEmpty
     }
     // Emit current snapshot on next microtask if anyone listens.
     final current = controller;
-    unawaited(_snapshotFor(collection).then((snapshot) {
-      addIfListening(current, snapshot);
-    }));
+    unawaited(
+      _snapshotFor(collection).then((snapshot) {
+        addIfListening(current, snapshot);
+      }),
+    );
     return controller.stream;
   }
 
@@ -618,8 +640,7 @@ DegradedModeController.instance.setStatus(_pendingSyncs.isEmpty
       try {
         out.add(await _decryptIfNeeded(record));
       } catch (e, st) {
-        AppLogger.warn(
-            'OfflineDB', 'Snapshot decrypt failed: $e', e, st);
+        AppLogger.warn('OfflineDB', 'Snapshot decrypt failed: $e', e, st);
       }
     }
     return out;
@@ -630,9 +651,11 @@ DegradedModeController.instance.setStatus(_pendingSyncs.isEmpty
     if (controller == null || controller.isClosed) return;
     // AB146: guarded emit.
     if (!controller.hasListener) return;
-    unawaited(_snapshotFor(collection).then((snapshot) {
-      addIfListening(controller, snapshot);
-    }));
+    unawaited(
+      _snapshotFor(collection).then((snapshot) {
+        addIfListening(controller, snapshot);
+      }),
+    );
   }
 
   Future<List<DeadLetterRecord>> getDeadLetters() async =>
@@ -640,8 +663,7 @@ DegradedModeController.instance.setStatus(_pendingSyncs.isEmpty
 
   Future<void> retryDeadLetter(String storeKey) async {
     try {
-      final index =
-          _deadLetters.indexWhere((d) => d.storeKey == storeKey);
+      final index = _deadLetters.indexWhere((d) => d.storeKey == storeKey);
       if (index < 0) return;
       final dead = _deadLetters.removeAt(index);
       dead.record.syncAttempts = 0;
@@ -657,18 +679,22 @@ DegradedModeController.instance.setStatus(_pendingSyncs.isEmpty
 
   void _moveToDeadLetter(SyncRecord sync, String reason) {
     try {
-      _deadLetters.add(DeadLetterRecord(
-        storeKey: offlineStoreKey(sync.collection, sync.docId),
-        record: sync,
-        reason: reason,
-        failedAt: DateTime.now(),
-      ));
+      _deadLetters.add(
+        DeadLetterRecord(
+          storeKey: offlineStoreKey(sync.collection, sync.docId),
+          record: sync,
+          reason: reason,
+          failedAt: DateTime.now(),
+        ),
+      );
       // Cap dead letters to 200 to bound disk.
       while (_deadLetters.length > 200) {
         _deadLetters.removeAt(0);
       }
-      AppLogger.warn('OfflineDB',
-          'Dead-lettered ${sync.collection}/${sync.docId}: $reason');
+      AppLogger.warn(
+        'OfflineDB',
+        'Dead-lettered ${sync.collection}/${sync.docId}: $reason',
+      );
       unawaited(_saveDeadLetters());
     } catch (e, st) {
       AppLogger.warn('OfflineDB', 'Dead-letter save failed: $e', e, st);
@@ -682,18 +708,21 @@ DegradedModeController.instance.setStatus(_pendingSyncs.isEmpty
     try {
       final key = offlineStoreKey(record.collection, record.docId);
       _pendingSyncs.removeWhere(
-          (s) => offlineStoreKey(s.collection, s.docId) == key);
-      _pendingSyncs.add(SyncRecord(
-        collection: record.collection,
-        docId: record.docId,
-        data: Map<String, dynamic>.from(record.data),
-        timestamp: record.timestamp,
-        isSynced: record.isSynced,
-        syncAttempts: 0,
-        operation: record.operation,
-        vectorClock: Map<String, int>.from(record.vectorClock),
-        lastWriter: record.lastWriter,
-      ));
+        (s) => offlineStoreKey(s.collection, s.docId) == key,
+      );
+      _pendingSyncs.add(
+        SyncRecord(
+          collection: record.collection,
+          docId: record.docId,
+          data: Map<String, dynamic>.from(record.data),
+          timestamp: record.timestamp,
+          isSynced: record.isSynced,
+          syncAttempts: 0,
+          operation: record.operation,
+          vectorClock: Map<String, int>.from(record.vectorClock),
+          lastWriter: record.lastWriter,
+        ),
+      );
       await _savePendingSyncs();
     } catch (e, st) {
       AppLogger.warn('OfflineDB', '_addPendingSync failed: $e', e, st);
@@ -718,8 +747,7 @@ DegradedModeController.instance.setStatus(_pendingSyncs.isEmpty
   Future<void> _persistSingle(String storeKey, LocalRecord record) async {
     try {
       final payload = await _encryptIfNeeded(record);
-      await // TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.set(_recordKey(storeKey), jsonEncode(payload));
+      await AppDB.instance.set(_recordKey(storeKey), jsonEncode(payload));
     } catch (e, st) {
       AppLogger.warn('OfflineDB', 'Single persist failed: $e', e, st);
     }
@@ -747,10 +775,8 @@ AppDB.instance.set(_recordKey(storeKey), jsonEncode(payload));
         final indexPayload = <String, dynamic>{
           for (final e in _collectionIndex.entries) e.key: e.value.toList(),
         };
-        await // TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.set(_indexKey, jsonEncode(indexPayload));
-        await // TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.setMap(_metaKey, <String, dynamic>{
+        await AppDB.instance.set(_indexKey, jsonEncode(indexPayload));
+        await AppDB.instance.setMap(_metaKey, <String, dynamic>{
           'lastSync': _lastSyncTime.toIso8601String(),
           'isOnline': _isOnline,
           'version': kStoreVersion,
@@ -767,12 +793,19 @@ AppDB.instance.setMap(_metaKey, <String, dynamic>{
     if (!_sensitiveCollections.contains(record.collection)) return json;
     try {
       // AB133: AES-GCM vault for sensitive collections.
-      final sealed =
-          await EncryptedStore.seal(jsonEncode(record.data));
-      return <String, dynamic>{...json, 'data': <String, dynamic>{}, 'sealed': sealed};
+      final sealed = await EncryptedStore.seal(jsonEncode(record.data));
+      return <String, dynamic>{
+        ...json,
+        'data': <String, dynamic>{},
+        'sealed': sealed,
+      };
     } catch (e, st) {
       AppLogger.warn(
-          'OfflineDB', 'Encrypt failed, storing plaintext: $e', e, st);
+        'OfflineDB',
+        'Encrypt failed, storing plaintext: $e',
+        e,
+        st,
+      );
       return json;
     }
   }
@@ -800,22 +833,17 @@ AppDB.instance.setMap(_metaKey, <String, dynamic>{
         for (var i = 0; i < _pendingSyncs.length; i += kPendingChunkSize) {
           chunks.add(_pendingSyncs.skip(i).take(kPendingChunkSize).toList());
         }
-        await AppDB.instance
-            .set(_pendingCountKey, chunks.length.toString());
+        await AppDB.instance.set(_pendingCountKey, chunks.length.toString());
         for (var i = 0; i < chunks.length; i++) {
-          final payload =
-              chunks[i].map((s) => s.toJson()).toList();
-          await // TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.set(_pendingChunkKey(i), jsonEncode(payload));
+          final payload = chunks[i].map((s) => s.toJson()).toList();
+          await AppDB.instance.set(_pendingChunkKey(i), jsonEncode(payload));
         }
         // Drop stale chunks from a previously longer queue.
         var extra = chunks.length;
         while (true) {
-          final probe = await // TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.get(_pendingChunkKey(extra));
+          final probe = await AppDB.instance.get(_pendingChunkKey(extra));
           if (probe == null) break;
-          await // TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.delete(_pendingChunkKey(extra));
+          await AppDB.instance.delete(_pendingChunkKey(extra));
           extra++;
           if (extra > chunks.length + 10) break;
         }
@@ -828,8 +856,7 @@ AppDB.instance.delete(_pendingChunkKey(extra));
   Future<void> _loadPendingSyncs() async {
     _pendingSyncs.clear();
     try {
-      final countRaw = await // TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.get(_pendingCountKey);
+      final countRaw = await AppDB.instance.get(_pendingCountKey);
       var chunks = int.tryParse(countRaw ?? '') ?? 0;
       if (chunks <= 0) {
         // Fallback: legacy single-key or prefs payloads (AB131 migration).
@@ -838,15 +865,18 @@ AppDB.instance.get(_pendingCountKey);
       }
       chunks = chunks.clamp(0, 200);
       for (var i = 0; i < chunks; i++) {
-        final raw = await // TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.get(_pendingChunkKey(i));
+        final raw = await AppDB.instance.get(_pendingChunkKey(i));
         if (raw == null || raw.isEmpty) continue;
         List<dynamic> outer;
         try {
           outer = jsonDecode(raw) as List<dynamic>;
         } catch (e, st) {
-          AppLogger.warn('OfflineDB',
-              'Pending chunk $i corrupt, skipping: $e', e, st);
+          AppLogger.warn(
+            'OfflineDB',
+            'Pending chunk $i corrupt, skipping: $e',
+            e,
+            st,
+          );
           continue;
         }
         for (final item in outer) {
@@ -858,7 +888,11 @@ AppDB.instance.get(_pendingChunkKey(i));
             _pendingSyncs.add(SyncRecord.fromJson(map));
           } catch (e, st) {
             AppLogger.warn(
-                'OfflineDB', 'Skipping corrupt pending sync: $e', e, st);
+              'OfflineDB',
+              'Skipping corrupt pending sync: $e',
+              e,
+              st,
+            );
           }
         }
       }
@@ -869,13 +903,12 @@ AppDB.instance.get(_pendingChunkKey(i));
 
   Future<void> _migrateLegacyPendingSyncs() async {
     try {
-      final legacySingle = await // TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.get('pending_syncs');
+      final legacySingle = await AppDB.instance.get('pending_syncs');
       List<dynamic>? items;
       if (legacySingle != null && legacySingle.isNotEmpty) {
         try {
           items = jsonDecode(legacySingle) as List<dynamic>;
-        } catch (_, st) {
+        } catch (_) {
           items = null;
         }
       }
@@ -896,7 +929,11 @@ AppDB.instance.get('pending_syncs');
           _pendingSyncs.add(SyncRecord.fromJson(map));
         } catch (e, st) {
           AppLogger.warn(
-              'OfflineDB', 'Skipping legacy corrupt sync: $e', e, st);
+            'OfflineDB',
+            'Skipping legacy corrupt sync: $e',
+            e,
+            st,
+          );
         }
       }
       if (_pendingSyncs.isNotEmpty) await _savePendingSyncs();
@@ -908,8 +945,7 @@ AppDB.instance.get('pending_syncs');
   Future<void> _saveDeadLetters() async {
     try {
       final payload = _deadLetters.map((d) => d.toJson()).toList();
-      await // TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.set(_deadLetterKey, jsonEncode(payload));
+      await AppDB.instance.set(_deadLetterKey, jsonEncode(payload));
     } catch (e, st) {
       AppLogger.warn('OfflineDB', 'Dead-letter persist failed: $e', e, st);
     }
@@ -917,8 +953,7 @@ AppDB.instance.set(_deadLetterKey, jsonEncode(payload));
 
   Future<void> _loadDeadLetters() async {
     try {
-      final raw = await // TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.get(_deadLetterKey);
+      final raw = await AppDB.instance.get(_deadLetterKey);
       if (raw == null || raw.isEmpty) return;
       final outer = jsonDecode(raw) as List<dynamic>;
       for (final item in outer) {
@@ -928,7 +963,11 @@ AppDB.instance.get(_deadLetterKey);
           _deadLetters.add(DeadLetterRecord.fromJson(map));
         } catch (e, st) {
           AppLogger.warn(
-              'OfflineDB', 'Skipping corrupt dead letter: $e', e, st);
+            'OfflineDB',
+            'Skipping corrupt dead letter: $e',
+            e,
+            st,
+          );
         }
       }
     } catch (e, st) {
@@ -939,35 +978,30 @@ AppDB.instance.get(_deadLetterKey);
   /// AB125: rotating backup snapshots — recovery from corrupted stores.
   Future<void> _maybeSnapshot() async {
     try {
-      final raw = await // TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.get(_backupListKey);
+      final raw = await AppDB.instance.get(_backupListKey);
       List<String> backups = <String>[];
       if (raw != null && raw.isNotEmpty) {
         try {
           final decoded = jsonDecode(raw) as List<dynamic>;
           backups = decoded.map((e) => '$e').toList();
-        } catch (_, st) {
+        } catch (_) {
           backups = <String>[];
         }
       }
       final export = await exportLocalData();
       final key =
           '${versionedKey('offline_backup', kStoreVersion)}_${DateTime.now().millisecondsSinceEpoch}';
-      await // TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.set(key, export);
+      await AppDB.instance.set(key, export);
       backups.add(key);
       while (backups.length > kMaxBackups) {
         final oldest = backups.removeAt(0);
         try {
-          await // TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.delete(oldest);
+          await AppDB.instance.delete(oldest);
         } catch (e, st) {
-          AppLogger.warn(
-              'OfflineDB', 'Backup trim failed: $e', e, st);
+          AppLogger.warn('OfflineDB', 'Backup trim failed: $e', e, st);
         }
       }
-      await // TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.set(_backupListKey, jsonEncode(backups));
+      await AppDB.instance.set(_backupListKey, jsonEncode(backups));
     } catch (e, st) {
       AppLogger.warn('OfflineDB', 'Snapshot failed: $e', e, st);
     }
@@ -975,14 +1009,14 @@ AppDB.instance.set(_backupListKey, jsonEncode(backups));
 
   Future<bool> restoreFromBackup() async {
     try {
-      final raw = await // TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.get(_backupListKey);
+      final raw = await AppDB.instance.get(_backupListKey);
       if (raw == null || raw.isEmpty) return false;
-      final backups = (jsonDecode(raw) as List<dynamic>).map((e) => '$e').toList();
+      final backups = (jsonDecode(raw) as List<dynamic>)
+          .map((e) => '$e')
+          .toList();
       if (backups.isEmpty) return false;
       final latest = backups.last;
-      final payload = await // TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.get(latest);
+      final payload = await AppDB.instance.get(latest);
       if (payload == null || payload.isEmpty) return false;
       _localStore.clear();
       _collectionIndex.clear();
@@ -999,24 +1033,25 @@ AppDB.instance.get(latest);
     _localStore.clear();
     _collectionIndex.clear();
     try {
-      final indexRaw = await // TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.get(_indexKey);
+      final indexRaw = await AppDB.instance.get(_indexKey);
       Set<String> keys = <String>{};
       if (indexRaw != null && indexRaw.isNotEmpty) {
         try {
-          final decoded =
-              StrictJson.asStringMap(jsonDecode(indexRaw)) ?? {};
+          final decoded = StrictJson.asStringMap(jsonDecode(indexRaw)) ?? {};
           for (final entry in decoded.entries) {
             final list = entry.value;
             if (list is List) {
-              _collectionIndex[entry.key] =
-                  list.map((e) => '$e').toSet();
+              _collectionIndex[entry.key] = list.map((e) => '$e').toSet();
               keys.addAll(list.map((e) => '$e'));
             }
           }
         } catch (e, st) {
           AppLogger.warn(
-              'OfflineDB', 'Index corrupt, falling back to scan: $e', e, st);
+            'OfflineDB',
+            'Index corrupt, falling back to scan: $e',
+            e,
+            st,
+          );
         }
       }
       if (keys.isEmpty) {
@@ -1029,44 +1064,52 @@ AppDB.instance.get(_indexKey);
       final keyList = keys.toList();
       for (final key in keyList) {
         try {
-          final raw = await // TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.get(_recordKey(key));
+          final raw = await AppDB.instance.get(_recordKey(key));
           if (raw != null && raw.isNotEmpty) raws.add('$key|||$raw');
         } catch (e, st) {
           AppLogger.warn(
-              'OfflineDB', 'Record fetch failed for $key: $e', e, st);
+            'OfflineDB',
+            'Record fetch failed for $key: $e',
+            e,
+            st,
+          );
         }
       }
       final decoded = raws.length > 100
-          ? await ComputeService.run(() => raws
-              .map((line) {
-                final sep = line.indexOf('|||');
-                if (sep < 0) return null;
-                try {
-                  final map = StrictJson.safeDecodeMap(
-                      line.substring(sep + 3));
+          ? await ComputeService.run(
+              () => raws
+                  .map((line) {
+                    final sep = line.indexOf('|||');
+                    if (sep < 0) return null;
+                    try {
+                      final map = StrictJson.safeDecodeMap(
+                        line.substring(sep + 3),
+                      );
+                      if (map == null) return null;
+                      return <String, dynamic>{
+                        'key': line.substring(0, sep),
+                        'value': map,
+                      };
+                    } catch (_) {
+                      return null;
+                    }
+                  })
+                  .whereType<Map<String, dynamic>>()
+                  .toList(),
+            )
+          : raws
+                .map((line) {
+                  final sep = line.indexOf('|||');
+                  if (sep < 0) return null;
+                  final map = StrictJson.safeDecodeMap(line.substring(sep + 3));
                   if (map == null) return null;
                   return <String, dynamic>{
                     'key': line.substring(0, sep),
                     'value': map,
                   };
-                } catch (_, st) {
-                  return null;
-                }
-              })
-              .whereType<Map<String, dynamic>>()
-              .toList())
-          : raws.map((line) {
-              final sep = line.indexOf('|||');
-              if (sep < 0) return null;
-              final map =
-                  StrictJson.safeDecodeMap(line.substring(sep + 3));
-              if (map == null) return null;
-              return <String, dynamic>{
-                'key': line.substring(0, sep),
-                'value': map,
-              };
-            }).whereType<Map<String, dynamic>>().toList();
+                })
+                .whereType<Map<String, dynamic>>()
+                .toList();
       for (final entry in decoded) {
         try {
           final key = '${entry['key']}';
@@ -1078,8 +1121,7 @@ AppDB.instance.get(_recordKey(key));
               .putIfAbsent(record.collection, () => <String>{})
               .add(key);
         } catch (e, st) {
-          AppLogger.warn(
-              'OfflineDB', 'Skipping corrupt record: $e', e, st);
+          AppLogger.warn('OfflineDB', 'Skipping corrupt record: $e', e, st);
         }
       }
     } catch (e, st) {
@@ -1098,8 +1140,7 @@ AppDB.instance.get(_recordKey(key));
         try {
           final decoded = StrictJson.safeDecodeMap(item);
           if (decoded == null) continue;
-          final value =
-              StrictJson.asStringMap(decoded['value']);
+          final value = StrictJson.asStringMap(decoded['value']);
           if (value == null) continue;
           final record = LocalRecord.fromJson(value);
           final key = offlineStoreKey(record.collection, record.docId);
@@ -1110,13 +1151,19 @@ AppDB.instance.get(_recordKey(key));
           unawaited(_persistSingle(key, record));
         } catch (e, st) {
           AppLogger.warn(
-              'OfflineDB', 'Skipping legacy corrupt record: $e', e, st);
+            'OfflineDB',
+            'Skipping legacy corrupt record: $e',
+            e,
+            st,
+          );
         }
       }
       await _prefs!.remove('local_store');
       await _flushIndex();
-      AppLogger.info('OfflineDB',
-          'Migrated ${_localStore.length} records off SharedPreferences');
+      AppLogger.info(
+        'OfflineDB',
+        'Migrated ${_localStore.length} records off SharedPreferences',
+      );
     } catch (e, st) {
       AppLogger.warn('OfflineDB', 'Legacy migration failed: $e', e, st);
     }
@@ -1150,7 +1197,11 @@ AppDB.instance.get(_recordKey(key));
         await controller.close();
       } catch (e, st) {
         AppLogger.warn(
-            'OfflineDB', 'Collection stream close failed: $e', e, st);
+          'OfflineDB',
+          'Collection stream close failed: $e',
+          e,
+          st,
+        );
       }
     }
     _collectionControllers.clear();
@@ -1166,8 +1217,10 @@ AppDB.instance.get(_recordKey(key));
         'tombstones': _tombstones.length,
         'is_online': _isOnline,
         'last_sync_time': _lastSyncTime.toIso8601String(),
-        'collections':
-            _localStore.values.map((r) => r.collection).toSet().toList(),
+        'collections': _localStore.values
+            .map((r) => r.collection)
+            .toSet()
+            .toList(),
         'store_version': kStoreVersion,
       };
     } catch (e, st) {
@@ -1184,8 +1237,7 @@ AppDB.instance.get(_recordKey(key));
       final remoteClock = VectorClock.fromJson(remote.vectorClock);
       if (localClock.happensBefore(remoteClock)) return remote;
       if (remoteClock.happensBefore(localClock)) return local;
-      final localServer =
-          local.serverTimestamp ?? local.timestamp;
+      final localServer = local.serverTimestamp ?? local.timestamp;
       final remoteServer = remote.serverTimestamp ?? remote.timestamp;
       return remoteServer.isAfter(localServer) ? remote : local;
     } catch (e, st) {
@@ -1225,24 +1277,27 @@ class LocalRecord {
   }) : vectorClock = vectorClock ?? <String, int>{};
 
   Map<String, dynamic> toJson() => <String, dynamic>{
-        'collection': collection,
-        'docId': docId,
-        'data': data,
-        'timestamp': timestamp.toIso8601String(),
-        'isSynced': isSynced,
-        'attempts': syncAttempts,
-        'operation': operation,
-        'vectorClock': vectorClock,
-        'serverTimestamp': serverTimestamp?.toIso8601String(),
-        'lastWriter': lastWriter,
-        if (sealed != null) 'sealed': sealed,
-      };
+    'collection': collection,
+    'docId': docId,
+    'data': data,
+    'timestamp': timestamp.toIso8601String(),
+    'isSynced': isSynced,
+    'attempts': syncAttempts,
+    'operation': operation,
+    'vectorClock': vectorClock,
+    'serverTimestamp': serverTimestamp?.toIso8601String(),
+    'lastWriter': lastWriter,
+    if (sealed != null) 'sealed': sealed,
+  };
 
   factory LocalRecord.fromJson(Map<String, dynamic> json) {
     // AB139 strict boundary: wrong types throw here and are skipped upstream.
-    final data = StrictJson.asStringMap(json['sealed'] != null
-            ? (json['data'] is Map ? json['data'] : <String, dynamic>{})
-            : json['data']) ??
+    final data =
+        StrictJson.asStringMap(
+          json['sealed'] != null
+              ? (json['data'] is Map ? json['data'] : <String, dynamic>{})
+              : json['data'],
+        ) ??
         <String, dynamic>{};
     final clockRaw = StrictJson.asStringMap(json['vectorClock']);
     final clock = <String, int>{};
@@ -1255,12 +1310,10 @@ class LocalRecord {
       collection: '${json['collection'] ?? 'default'}',
       docId: '${json['docId'] ?? 'unknown'}',
       data: data,
-      timestamp:
-          StrictJson.asDateTime(json['timestamp']) ?? DateTime.now(),
+      timestamp: StrictJson.asDateTime(json['timestamp']) ?? DateTime.now(),
       isSynced: json['isSynced'] as bool? ?? false,
-      syncAttempts: json['attempts'] as int? ??
-          int.tryParse('${json['attempts']}') ??
-          0,
+      syncAttempts:
+          json['attempts'] as int? ?? int.tryParse('${json['attempts']}') ?? 0,
       operation: json['operation'] == 'delete' ? 'delete' : 'set',
       vectorClock: clock,
       serverTimestamp: StrictJson.asDateTime(json['serverTimestamp']),
@@ -1318,11 +1371,11 @@ class DeadLetterRecord {
   });
 
   Map<String, dynamic> toJson() => <String, dynamic>{
-        'storeKey': storeKey,
-        'record': record.toJson(),
-        'reason': reason,
-        'failedAt': failedAt.toIso8601String(),
-      };
+    'storeKey': storeKey,
+    'record': record.toJson(),
+    'reason': reason,
+    'failedAt': failedAt.toIso8601String(),
+  };
 
   factory DeadLetterRecord.fromJson(Map<String, dynamic> json) {
     final recordMap =
@@ -1331,8 +1384,7 @@ class DeadLetterRecord {
       storeKey: '${json['storeKey'] ?? ''}',
       record: SyncRecord.fromJson(recordMap),
       reason: '${json['reason'] ?? 'unknown'}',
-      failedAt:
-          StrictJson.asDateTime(json['failedAt']) ?? DateTime.now(),
+      failedAt: StrictJson.asDateTime(json['failedAt']) ?? DateTime.now(),
     );
   }
 }

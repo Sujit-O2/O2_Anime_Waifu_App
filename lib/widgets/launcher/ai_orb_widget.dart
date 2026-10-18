@@ -105,10 +105,12 @@ class AiOrbWidget extends StatelessWidget {
                       shape: BoxShape.circle,
                       gradient: RadialGradient(
                         colors: [
-                          LauncherColors.accent
-                              .withValues(alpha: 0.08 + pulse * 0.06),
-                          LauncherColors.secondary
-                              .withValues(alpha: 0.04 + pulse * 0.03),
+                          LauncherColors.accent.withValues(
+                            alpha: 0.08 + pulse * 0.06,
+                          ),
+                          LauncherColors.secondary.withValues(
+                            alpha: 0.04 + pulse * 0.03,
+                          ),
                           Colors.transparent,
                         ],
                       ),
@@ -124,8 +126,7 @@ class AiOrbWidget extends StatelessWidget {
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         border: Border.all(
-                          color:
-                              LauncherColors.accent.withValues(alpha: 0.12),
+                          color: LauncherColors.accent.withValues(alpha: 0.12),
                           width: 1,
                         ),
                       ),
@@ -141,7 +142,9 @@ class AiOrbWidget extends StatelessWidget {
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         border: Border.all(
-                          color: LauncherColors.secondary.withValues(alpha: 0.1),
+                          color: LauncherColors.secondary.withValues(
+                            alpha: 0.1,
+                          ),
                           width: 0.8,
                         ),
                       ),
@@ -156,8 +159,9 @@ class AiOrbWidget extends StatelessWidget {
                       shape: BoxShape.circle,
                       gradient: RadialGradient(
                         colors: [
-                          LauncherColors.accent
-                              .withValues(alpha: 0.7 + pulse * 0.15),
+                          LauncherColors.accent.withValues(
+                            alpha: 0.7 + pulse * 0.15,
+                          ),
                           const Color(0xFF9333EA).withValues(alpha: 0.5),
                           const Color(0xFF1E0030).withValues(alpha: 0.9),
                         ],
@@ -165,14 +169,16 @@ class AiOrbWidget extends StatelessWidget {
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: LauncherColors.accent
-                              .withValues(alpha: 0.35 + pulse * 0.15),
+                          color: LauncherColors.accent.withValues(
+                            alpha: 0.35 + pulse * 0.15,
+                          ),
                           blurRadius: 50 + pulse * 20,
                           spreadRadius: -5,
                         ),
                         BoxShadow(
-                          color: LauncherColors.secondary
-                              .withValues(alpha: 0.25 + pulse * 0.1),
+                          color: LauncherColors.secondary.withValues(
+                            alpha: 0.25 + pulse * 0.1,
+                          ),
                           blurRadius: 70 + pulse * 25,
                           spreadRadius: -10,
                         ),
@@ -192,8 +198,9 @@ class AiOrbWidget extends StatelessWidget {
                           ),
                           boxShadow: [
                             BoxShadow(
-                              color: Colors.white
-                                  .withValues(alpha: 0.2 + pulse * 0.1),
+                              color: Colors.white.withValues(
+                                alpha: 0.2 + pulse * 0.1,
+                              ),
                               blurRadius: 20,
                             ),
                           ],
@@ -243,7 +250,9 @@ class AiOrbWidget extends StatelessWidget {
           ),
         ),
         child: SafeArea(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.center,
             mainAxisSize: MainAxisSize.min,
             children: [
               const SizedBox(height: 8),
@@ -283,8 +292,7 @@ class AiOrbWidget extends StatelessWidget {
                 color: LauncherColors.cyan,
                 onTap: () {
                   Navigator.pop(context);
-                  // TODO(Architecture): Migrate AndroidBridge.instance to DI
-AndroidBridge.instance.openApp('com.android.camera');
+                  AndroidBridge.instance.openApp('com.android.camera');
                 },
               ),
               _orbMenuItem(

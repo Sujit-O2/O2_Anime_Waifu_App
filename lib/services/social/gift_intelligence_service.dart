@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/foundation.dart';
 
-
 /// 🎁 Gift Intelligence Service
 ///
 /// Suggest personalized gifts based on conversations, occasions, and budget.
@@ -22,7 +21,10 @@ class GiftIntelligenceService {
   Future<void> initialize() async {
     await _loadData();
     if (kDebugMode)
-      AppLogger.debug('Auto', '[GiftIntelligence] Initialized with $_totalIdeas gift ideas');
+      AppLogger.debug(
+        'Auto',
+        '[GiftIntelligence] Initialized with $_totalIdeas gift ideas',
+      );
   }
 
   Future<GiftIdea> generateGiftIdea({
@@ -39,8 +41,12 @@ class GiftIntelligenceService {
       budget: budget,
       interests: interests,
       relationship: relationship,
-      suggestedGifts:
-          _generateSuggestions(forPerson, occasion, budget, interests),
+      suggestedGifts: _generateSuggestions(
+        forPerson,
+        occasion,
+        budget,
+        interests,
+      ),
       createdAt: DateTime.now(),
       used: false,
     );
@@ -57,12 +63,19 @@ class GiftIntelligenceService {
     await _saveData();
 
     if (kDebugMode)
-      AppLogger.debug('Auto', '[GiftIntelligence] Generated gift idea for: $forPerson');
+      AppLogger.debug(
+        'Auto',
+        '[GiftIntelligence] Generated gift idea for: $forPerson',
+      );
     return idea;
   }
 
   List<String> _generateSuggestions(
-      String person, String occasion, double budget, List<String> interests) {
+    String person,
+    String occasion,
+    double budget,
+    List<String> interests,
+  ) {
     final suggestions = <String>[];
 
     // Budget-based suggestions
@@ -235,7 +248,10 @@ class GiftIntelligenceService {
     await _saveData();
 
     if (kDebugMode)
-      AppLogger.debug('Auto', '[GiftIntelligence] Gift marked as given: $giftId');
+      AppLogger.debug(
+        'Auto',
+        '[GiftIntelligence] Gift marked as given: $giftId',
+      );
   }
 
   List<GiftIdea> getGiftIdeasForPerson(String person) {
@@ -254,14 +270,17 @@ class GiftIntelligenceService {
     }
 
     final givenGifts = _giftIdeas.where((g) => g.used).length;
-    final avgBudget = _giftIdeas.fold<double>(0, (sum, g) => sum + g.budget) /
+    final avgBudget =
+        _giftIdeas.fold<double>(0, (sum, g) => sum + g.budget) /
         _giftIdeas.length;
 
     final positiveReactions = _giftIdeas
-        .where((g) =>
-            g.recipientReaction?.toLowerCase().contains('love') == true ||
-            g.recipientReaction?.toLowerCase().contains('like') == true ||
-            g.recipientReaction?.toLowerCase().contains('happy') == true)
+        .where(
+          (g) =>
+              g.recipientReaction?.toLowerCase().contains('love') == true ||
+              g.recipientReaction?.toLowerCase().contains('like') == true ||
+              g.recipientReaction?.toLowerCase().contains('happy') == true,
+        )
         .length;
 
     final buffer = StringBuffer();
@@ -271,8 +290,8 @@ class GiftIntelligenceService {
     buffer.writeln('• Average Budget: \$${avgBudget.toStringAsFixed(2)}');
 
     if (givenGifts > 0) {
-      final satisfactionRate =
-          (positiveReactions / givenGifts * 100).toStringAsFixed(0);
+      final satisfactionRate = (positiveReactions / givenGifts * 100)
+          .toStringAsFixed(0);
       buffer.writeln('• Recipient Satisfaction: $satisfactionRate%');
     }
 
@@ -307,8 +326,12 @@ class GiftIntelligenceService {
       return 'Add some interests for $person to get personalized recommendations!';
     }
 
-    final suggestions =
-        _generateSuggestions(person, 'general', budget, personInterests);
+    final suggestions = _generateSuggestions(
+      person,
+      'general',
+      budget,
+      personInterests,
+    );
 
     if (suggestions.isEmpty) {
       return 'No specific recommendations available. Try adding more interests.';
@@ -316,7 +339,8 @@ class GiftIntelligenceService {
 
     final buffer = StringBuffer();
     buffer.writeln(
-        '🎯 Personalized Recommendations for $person (\$${budget.toStringAsFixed(2)} budget):');
+      '🎯 Personalized Recommendations for $person (\$${budget.toStringAsFixed(2)} budget):',
+    );
     buffer.writeln('');
     buffer.writeln('Based on interests: ${personInterests.join(", ")}');
     buffer.writeln('');
@@ -329,7 +353,9 @@ class GiftIntelligenceService {
   }
 
   Future<void> addPersonPreference(
-      String person, List<String> interests) async {
+    String person,
+    List<String> interests,
+  ) async {
     if (!_personPreferences.containsKey(person)) {
       _personPreferences[person] = [];
     }
@@ -338,7 +364,10 @@ class GiftIntelligenceService {
     await _saveData();
 
     if (kDebugMode)
-      AppLogger.debug('Auto', '[GiftIntelligence] Added preferences for: $person');
+      AppLogger.debug(
+        'Auto',
+        '[GiftIntelligence] Added preferences for: $person',
+      );
   }
 
   Future<void> _saveData() async {
@@ -351,8 +380,9 @@ class GiftIntelligenceService {
         'personPreferences': _personPreferences,
       };
       await prefs.setString(_storageKey, jsonEncode(data));
-    } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[GiftIntelligence] Save error: $e');
+    } catch (e) {
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[GiftIntelligence] Save error: $e');
     }
   }
 
@@ -365,8 +395,11 @@ class GiftIntelligenceService {
         final data = jsonDecode(jsonString) as Map<String, dynamic>;
 
         _giftIdeas.clear();
-        _giftIdeas.addAll((data['giftIdeas'] as List<dynamic>)
-            .map((g) => GiftIdea.fromJson(g as Map<String, dynamic>)));
+        _giftIdeas.addAll(
+          (data['giftIdeas'] as List<dynamic>).map(
+            (g) => GiftIdea.fromJson(g as Map<String, dynamic>),
+          ),
+        );
 
         _totalIdeas = data['totalIdeas'] as int;
         _giftsGiven = data['giftsGiven'] as int;
@@ -379,8 +412,9 @@ class GiftIntelligenceService {
           ),
         );
       }
-    } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[GiftIntelligence] Load error: $e');
+    } catch (e) {
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[GiftIntelligence] Load error: $e');
     }
   }
 }
@@ -433,31 +467,30 @@ class GiftIdea {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'forPerson': forPerson,
-        'occasion': occasion,
-        'budget': budget,
-        'interests': interests,
-        'relationship': relationship,
-        'suggestedGifts': suggestedGifts,
-        'createdAt': createdAt.toIso8601String(),
-        'used': used,
-        'recipientReaction': recipientReaction,
-        'givenAt': givenAt?.toIso8601String(),
-      };
+    'id': id,
+    'forPerson': forPerson,
+    'occasion': occasion,
+    'budget': budget,
+    'interests': interests,
+    'relationship': relationship,
+    'suggestedGifts': suggestedGifts,
+    'createdAt': createdAt.toIso8601String(),
+    'used': used,
+    'recipientReaction': recipientReaction,
+    'givenAt': givenAt?.toIso8601String(),
+  };
 
   factory GiftIdea.fromJson(Map<String, dynamic> json) => GiftIdea(
-        id: json['id'],
-        forPerson: json['forPerson'],
-        occasion: json['occasion'],
-        budget: (json['budget'] as num).toDouble(),
-        interests: List<String>.from(json['interests'] ?? []),
-        relationship: json['relationship'],
-        suggestedGifts: List<String>.from(json['suggestedGifts'] ?? []),
-        createdAt: DateTime.parse(json['createdAt']),
-        used: json['used'] ?? false,
-        recipientReaction: json['recipientReaction'],
-        givenAt:
-            json['givenAt'] != null ? DateTime.parse(json['givenAt']) : null,
-      );
+    id: json['id'],
+    forPerson: json['forPerson'],
+    occasion: json['occasion'],
+    budget: (json['budget'] as num).toDouble(),
+    interests: List<String>.from(json['interests'] ?? []),
+    relationship: json['relationship'],
+    suggestedGifts: List<String>.from(json['suggestedGifts'] ?? []),
+    createdAt: DateTime.parse(json['createdAt']),
+    used: json['used'] ?? false,
+    recipientReaction: json['recipientReaction'],
+    givenAt: json['givenAt'] != null ? DateTime.parse(json['givenAt']) : null,
+  );
 }

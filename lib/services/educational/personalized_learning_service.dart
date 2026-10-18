@@ -1,7 +1,7 @@
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
+import 'package:anime_waifu/services/games_gamification/game_reward_ledger.dart';
 import 'dart:convert';
 import 'package:anime_waifu/utils/app_logger.dart';
-
 
 /// 🎯 Personalized Learning Paths Service
 ///
@@ -20,10 +20,16 @@ class PersonalizedLearningService {
   int _totalSessions = 0;
 
   static const String _storageKey = 'personalized_learning_v1';
+  static const int sessionCompletionPoints = 10;
+  static const int moduleCompletionPoints = 5;
+  static const int pathCompletionBonusPoints = 15;
 
   Future<void> initialize() async {
     await _loadData();
-    AppLogger.debug('PersonalizedLearning', 'Initialized with $_totalPaths paths');
+    AppLogger.debug(
+      'PersonalizedLearning',
+      'Initialized with $_totalPaths paths',
+    );
   }
 
   Future<LearningPath> createLearningPath({
@@ -81,9 +87,7 @@ class PersonalizedLearningService {
     );
 
     final path = _paths[pathIndex];
-    _paths[pathIndex] = path.copyWith(
-      modules: [...path.modules, module],
-    );
+    _paths[pathIndex] = path.copyWith(modules: [...path.modules, module]);
 
     await _saveData();
 
@@ -119,12 +123,17 @@ class PersonalizedLearningService {
 
     await _saveData();
 
-    AppLogger.debug('PersonalizedLearning', 'Generated recommendation: ${recommendation.title}');
+    AppLogger.debug(
+      'PersonalizedLearning',
+      'Generated recommendation: ${recommendation.title}',
+    );
     return recommendation;
   }
 
   String _generateRecommendationTitle(
-      SkillCategory category, DifficultyLevel difficulty) {
+    SkillCategory category,
+    DifficultyLevel difficulty,
+  ) {
     final titles = {
       SkillCategory.programming: {
         DifficultyLevel.beginner: 'Introduction to Programming Fundamentals',
@@ -172,7 +181,9 @@ class PersonalizedLearningService {
   }
 
   String _generateRecommendationDescription(
-      SkillCategory category, DifficultyLevel difficulty) {
+    SkillCategory category,
+    DifficultyLevel difficulty,
+  ) {
     final descriptions = {
       SkillCategory.programming:
           'Master the art of coding and software development',
@@ -212,7 +223,9 @@ class PersonalizedLearningService {
   }
 
   List<String> _generateResources(
-      SkillCategory category, DifficultyLevel difficulty) {
+    SkillCategory category,
+    DifficultyLevel difficulty,
+  ) {
     final resources = <String>[];
 
     switch (category) {
@@ -302,7 +315,9 @@ class PersonalizedLearningService {
   }
 
   double _calculateRelevanceScore(
-      List<String> interests, List<String> completedTopics) {
+    List<String> interests,
+    List<String> completedTopics,
+  ) {
     double score = 5.0; // Base score
 
     // Increase score based on interests alignment
@@ -317,7 +332,9 @@ class PersonalizedLearningService {
   }
 
   List<String> _generatePrerequisites(
-      SkillCategory category, DifficultyLevel difficulty) {
+    SkillCategory category,
+    DifficultyLevel difficulty,
+  ) {
     final prerequisites = <String>[];
 
     if (difficulty != DifficultyLevel.beginner) {
@@ -401,9 +418,15 @@ class PersonalizedLearningService {
     required String recommendationId,
     required String userId,
   }) async {
-    final recommendationIndex =
-        _recommendations.indexWhere((r) => r.id == recommendationId);
+    final recommendationIndex = _recommendations.indexWhere(
+      (r) => r.id == recommendationId,
+    );
     if (recommendationIndex == -1) return;
+    final recommendation = _recommendations[recommendationIndex];
+    if (recommendation.status == RecommendationStatus.completed ||
+        recommendation.status == RecommendationStatus.inProgress) {
+      return;
+    }
 
     final session = LearningSession(
       id: DateTime.now().millisecondsSinceEpoch.toString(),
@@ -420,18 +443,23 @@ class PersonalizedLearningService {
     _totalSessions++;
 
     // Update recommendation status
-    final recommendation = _recommendations[recommendationIndex];
     _recommendations[recommendationIndex] = recommendation.copyWith(
       status: RecommendationStatus.inProgress,
     );
 
     await _saveData();
 
-    AppLogger.debug('PersonalizedLearning', 'Started learning session: $recommendationId');
+    AppLogger.debug(
+      'PersonalizedLearning',
+      'Started learning session: $recommendationId',
+    );
   }
 
   Future<void> updateSessionProgress(
-      String sessionId, int progress, String notes) async {
+    String sessionId,
+    int progress,
+    String notes,
+  ) async {
     final sessionIndex = _sessions.indexWhere((s) => s.id == sessionId);
     if (sessionIndex == -1) return;
 
@@ -443,7 +471,10 @@ class PersonalizedLearningService {
 
     await _saveData();
 
-    AppLogger.debug('PersonalizedLearning', 'Updated session progress: $sessionId');
+    AppLogger.debug(
+      'PersonalizedLearning',
+      'Updated session progress: $sessionId',
+    );
   }
 
   Future<void> completeSession(String sessionId) async {
@@ -451,14 +482,17 @@ class PersonalizedLearningService {
     if (sessionIndex == -1) return;
 
     final session = _sessions[sessionIndex];
+    if (session.completed) return;
     _sessions[sessionIndex] = session.copyWith(
       endTime: DateTime.now(),
+      progress: 100,
       completed: true,
     );
 
     // Update recommendation status
-    final recommendationIndex =
-        _recommendations.indexWhere((r) => r.id == session.recommendationId);
+    final recommendationIndex = _recommendations.indexWhere(
+      (r) => r.id == session.recommendationId,
+    );
     if (recommendationIndex != -1) {
       final recommendation = _recommendations[recommendationIndex];
       _recommendations[recommendationIndex] = recommendation.copyWith(
@@ -467,22 +501,31 @@ class PersonalizedLearningService {
     }
 
     await _saveData();
+    await GameRewardLedger.claim(
+      'learning_session',
+      sessionId,
+      sessionCompletionPoints,
+    );
 
     AppLogger.debug('PersonalizedLearning', 'Completed session: $sessionId');
   }
 
   Future<void> addModuleToPathAndComplete(
-      String pathId, String moduleId) async {
+    String pathId,
+    String moduleId,
+  ) async {
     final pathIndex = _paths.indexWhere((p) => p.id == pathId);
     if (pathIndex == -1) return;
 
     final path = _paths[pathIndex];
     final moduleIndex = path.modules.indexWhere((m) => m.id == moduleId);
     if (moduleIndex == -1) return;
+    if (path.modules[moduleIndex].completed) return;
 
     final updatedModules = List<LearningModule>.from(path.modules);
-    updatedModules[moduleIndex] =
-        updatedModules[moduleIndex].copyWith(completed: true);
+    updatedModules[moduleIndex] = updatedModules[moduleIndex].copyWith(
+      completed: true,
+    );
 
     final completedModules = updatedModules.where((m) => m.completed).length;
     final progress = (completedModules / updatedModules.length * 100).round();
@@ -495,8 +538,23 @@ class PersonalizedLearningService {
     );
 
     await _saveData();
+    await GameRewardLedger.claim(
+      'learning_module',
+      '$pathId:$moduleId',
+      moduleCompletionPoints,
+    );
+    if (progress >= 100) {
+      await GameRewardLedger.claim(
+        'learning_path',
+        pathId,
+        pathCompletionBonusPoints,
+      );
+    }
 
-    AppLogger.debug('PersonalizedLearning', 'Completed module in path: $pathId');
+    AppLogger.debug(
+      'PersonalizedLearning',
+      'Completed module in path: $pathId',
+    );
   }
 
   List<LearningPath> getPathsByCategory(SkillCategory category) {
@@ -504,7 +562,8 @@ class PersonalizedLearningService {
   }
 
   List<ContentRecommendation> getRecommendationsByCategory(
-      SkillCategory category) {
+    SkillCategory category,
+  ) {
     return _recommendations.where((r) => r.category == category).toList();
   }
 
@@ -515,26 +574,31 @@ class PersonalizedLearningService {
   String getLearningPathRecommendations(String userId) {
     final buffer = StringBuffer();
     buffer.writeln(
-        '🎯 Personalized Learning Path Recommendations for User $userId:');
+      '🎯 Personalized Learning Path Recommendations for User $userId:',
+    );
     buffer.writeln('');
 
     final pendingRecommendations = _recommendations
-        .where((r) =>
-            r.userId == userId && r.status == RecommendationStatus.pending)
+        .where(
+          (r) => r.userId == userId && r.status == RecommendationStatus.pending,
+        )
         .toList();
 
     if (pendingRecommendations.isEmpty) {
       buffer.writeln(
-          'No pending recommendations. Generate new ones based on your interests!');
+        'No pending recommendations. Generate new ones based on your interests!',
+      );
     } else {
       for (final recommendation in pendingRecommendations.take(5)) {
         buffer.writeln('📚 ${recommendation.title}');
         buffer.writeln('   Category: ${recommendation.category.label}');
         buffer.writeln('   Difficulty: ${recommendation.difficulty.label}');
         buffer.writeln(
-            '   Estimated Time: ${recommendation.estimatedTime} minutes');
+          '   Estimated Time: ${recommendation.estimatedTime} minutes',
+        );
         buffer.writeln(
-            '   Relevance Score: ${recommendation.relevanceScore.toStringAsFixed(1)}/10');
+          '   Relevance Score: ${recommendation.relevanceScore.toStringAsFixed(1)}/10',
+        );
         buffer.writeln('   Type: ${recommendation.contentType.label}');
         buffer.writeln('');
       }
@@ -548,8 +612,9 @@ class PersonalizedLearningService {
       return 'No learning paths or recommendations yet. Start your learning journey!';
     }
 
-    final inProgressPaths =
-        _paths.where((p) => p.status == PathStatus.inProgress).length;
+    final inProgressPaths = _paths
+        .where((p) => p.status == PathStatus.inProgress)
+        .length;
     final activeSessions = getActiveSessions().length;
 
     final byCategory = <SkillCategory, int>{};
@@ -584,15 +649,17 @@ class PersonalizedLearningService {
       final prefs = PrefsCache.instance;
       final data = {
         'paths': _paths.take(20).map((p) => p.toJson()).toList(),
-        'recommendations':
-            _recommendations.take(50).map((r) => r.toJson()).toList(),
+        'recommendations': _recommendations
+            .take(50)
+            .map((r) => r.toJson())
+            .toList(),
         'sessions': _sessions.take(50).map((s) => s.toJson()).toList(),
         'totalPaths': _totalPaths,
         'totalRecommendations': _totalRecommendations,
         'totalSessions': _totalSessions,
       };
       await prefs.setString(_storageKey, jsonEncode(data));
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug('PersonalizedLearning', 'Save error: $e');
     }
   }
@@ -606,23 +673,31 @@ class PersonalizedLearningService {
         final data = jsonDecode(jsonString) as Map<String, dynamic>;
 
         _paths.clear();
-        _paths.addAll((data['paths'] as List<dynamic>? ?? [])
-            .map((p) => LearningPath.fromJson(p as Map<String, dynamic>)));
+        _paths.addAll(
+          (data['paths'] as List<dynamic>? ?? []).map(
+            (p) => LearningPath.fromJson(p as Map<String, dynamic>),
+          ),
+        );
 
         _recommendations.clear();
         _recommendations.addAll(
-            (data['recommendations'] as List<dynamic>? ?? []).map((r) =>
-                ContentRecommendation.fromJson(r as Map<String, dynamic>)));
+          (data['recommendations'] as List<dynamic>? ?? []).map(
+            (r) => ContentRecommendation.fromJson(r as Map<String, dynamic>),
+          ),
+        );
 
         _sessions.clear();
-        _sessions.addAll((data['sessions'] as List<dynamic>? ?? [])
-            .map((s) => LearningSession.fromJson(s as Map<String, dynamic>)));
+        _sessions.addAll(
+          (data['sessions'] as List<dynamic>? ?? []).map(
+            (s) => LearningSession.fromJson(s as Map<String, dynamic>),
+          ),
+        );
 
         _totalPaths = data['totalPaths'] as int? ?? 0;
         _totalRecommendations = data['totalRecommendations'] as int? ?? 0;
         _totalSessions = data['totalSessions'] as int? ?? 0;
       }
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug('PersonalizedLearning', 'Load error: $e');
     }
   }
@@ -683,47 +758,47 @@ class LearningPath {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'title': title,
-        'description': description,
-        'category': category.name,
-        'difficulty': difficulty.name,
-        'estimatedHours': estimatedHours,
-        'topics': topics,
-        'prerequisites': prerequisites,
-        'modules': modules.map((m) => m.toJson()).toList(),
-        'status': status.name,
-        'progress': progress,
-        'currentModule': currentModule,
-        'createdAt': createdAt.toIso8601String(),
-      };
+    'id': id,
+    'title': title,
+    'description': description,
+    'category': category.name,
+    'difficulty': difficulty.name,
+    'estimatedHours': estimatedHours,
+    'topics': topics,
+    'prerequisites': prerequisites,
+    'modules': modules.map((m) => m.toJson()).toList(),
+    'status': status.name,
+    'progress': progress,
+    'currentModule': currentModule,
+    'createdAt': createdAt.toIso8601String(),
+  };
 
   factory LearningPath.fromJson(Map<String, dynamic> json) => LearningPath(
-        id: json['id'],
-        title: json['title'],
-        description: json['description'],
-        category: SkillCategory.values.firstWhere(
-          (e) => e.name == json['category'],
-          orElse: () => SkillCategory.communication,
-        ),
-        difficulty: DifficultyLevel.values.firstWhere(
-          (e) => e.name == json['difficulty'],
-          orElse: () => DifficultyLevel.beginner,
-        ),
-        estimatedHours: json['estimatedHours'],
-        topics: List<String>.from(json['topics'] ?? []),
-        prerequisites: List<String>.from(json['prerequisites'] ?? []),
-        modules: (json['modules'] as List<dynamic>? ?? [])
-            .map((m) => LearningModule.fromJson(m as Map<String, dynamic>))
-            .toList(),
-        status: PathStatus.values.firstWhere(
-          (e) => e.name == json['status'],
-          orElse: () => PathStatus.notStarted,
-        ),
-        progress: json['progress'] ?? 0,
-        currentModule: json['currentModule'] ?? 0,
-        createdAt: DateTime.parse(json['createdAt']),
-      );
+    id: json['id'],
+    title: json['title'],
+    description: json['description'],
+    category: SkillCategory.values.firstWhere(
+      (e) => e.name == json['category'],
+      orElse: () => SkillCategory.communication,
+    ),
+    difficulty: DifficultyLevel.values.firstWhere(
+      (e) => e.name == json['difficulty'],
+      orElse: () => DifficultyLevel.beginner,
+    ),
+    estimatedHours: json['estimatedHours'],
+    topics: List<String>.from(json['topics'] ?? []),
+    prerequisites: List<String>.from(json['prerequisites'] ?? []),
+    modules: (json['modules'] as List<dynamic>? ?? [])
+        .map((m) => LearningModule.fromJson(m as Map<String, dynamic>))
+        .toList(),
+    status: PathStatus.values.firstWhere(
+      (e) => e.name == json['status'],
+      orElse: () => PathStatus.notStarted,
+    ),
+    progress: json['progress'] ?? 0,
+    currentModule: json['currentModule'] ?? 0,
+    createdAt: DateTime.parse(json['createdAt']),
+  );
 }
 
 class LearningModule {
@@ -745,9 +820,7 @@ class LearningModule {
     required this.createdAt,
   });
 
-  LearningModule copyWith({
-    bool? completed,
-  }) {
+  LearningModule copyWith({bool? completed}) {
     return LearningModule(
       id: id,
       title: title,
@@ -760,24 +833,24 @@ class LearningModule {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'title': title,
-        'description': description,
-        'resources': resources,
-        'estimatedMinutes': estimatedMinutes,
-        'completed': completed,
-        'createdAt': createdAt.toIso8601String(),
-      };
+    'id': id,
+    'title': title,
+    'description': description,
+    'resources': resources,
+    'estimatedMinutes': estimatedMinutes,
+    'completed': completed,
+    'createdAt': createdAt.toIso8601String(),
+  };
 
   factory LearningModule.fromJson(Map<String, dynamic> json) => LearningModule(
-        id: json['id'],
-        title: json['title'],
-        description: json['description'],
-        resources: List<String>.from(json['resources'] ?? []),
-        estimatedMinutes: json['estimatedMinutes'],
-        completed: json['completed'] ?? false,
-        createdAt: DateTime.parse(json['createdAt']),
-      );
+    id: json['id'],
+    title: json['title'],
+    description: json['description'],
+    resources: List<String>.from(json['resources'] ?? []),
+    estimatedMinutes: json['estimatedMinutes'],
+    completed: json['completed'] ?? false,
+    createdAt: DateTime.parse(json['createdAt']),
+  );
 }
 
 class ContentRecommendation {
@@ -813,9 +886,7 @@ class ContentRecommendation {
     required this.createdAt,
   });
 
-  ContentRecommendation copyWith({
-    RecommendationStatus? status,
-  }) {
+  ContentRecommendation copyWith({RecommendationStatus? status}) {
     return ContentRecommendation(
       id: id,
       userId: userId,
@@ -835,21 +906,21 @@ class ContentRecommendation {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'userId': userId,
-        'category': category.name,
-        'difficulty': difficulty.name,
-        'title': title,
-        'description': description,
-        'contentType': contentType.name,
-        'resources': resources,
-        'estimatedTime': estimatedTime,
-        'relevanceScore': relevanceScore,
-        'prerequisites': prerequisites,
-        'learningOutcomes': learningOutcomes,
-        'status': status.name,
-        'createdAt': createdAt.toIso8601String(),
-      };
+    'id': id,
+    'userId': userId,
+    'category': category.name,
+    'difficulty': difficulty.name,
+    'title': title,
+    'description': description,
+    'contentType': contentType.name,
+    'resources': resources,
+    'estimatedTime': estimatedTime,
+    'relevanceScore': relevanceScore,
+    'prerequisites': prerequisites,
+    'learningOutcomes': learningOutcomes,
+    'status': status.name,
+    'createdAt': createdAt.toIso8601String(),
+  };
 
   factory ContentRecommendation.fromJson(Map<String, dynamic> json) =>
       ContentRecommendation(
@@ -922,15 +993,15 @@ class LearningSession {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'recommendationId': recommendationId,
-        'userId': userId,
-        'startTime': startTime.toIso8601String(),
-        'endTime': endTime?.toIso8601String(),
-        'progress': progress,
-        'notes': notes,
-        'completed': completed,
-      };
+    'id': id,
+    'recommendationId': recommendationId,
+    'userId': userId,
+    'startTime': startTime.toIso8601String(),
+    'endTime': endTime?.toIso8601String(),
+    'progress': progress,
+    'notes': notes,
+    'completed': completed,
+  };
 
   factory LearningSession.fromJson(Map<String, dynamic> json) =>
       LearningSession(
@@ -938,8 +1009,9 @@ class LearningSession {
         recommendationId: json['recommendationId'],
         userId: json['userId'],
         startTime: DateTime.parse(json['startTime']),
-        endTime:
-            json['endTime'] != null ? DateTime.parse(json['endTime']) : null,
+        endTime: json['endTime'] != null
+            ? DateTime.parse(json['endTime'])
+            : null,
         progress: json['progress'],
         notes: json['notes'] ?? '',
         completed: json['completed'] ?? false,

@@ -17,10 +17,8 @@ abstract final class QaToolsService {
   /// Evicts in-memory + disk image caches (Flutter + cached_network_image).
   static Future<String> clearImageCaches(BuildContext context) async {
     try {
-      // TODO(Architecture): Migrate PaintingBinding.instance to DI
-PaintingBinding.instance.imageCache.clear();
-      // TODO(Architecture): Migrate PaintingBinding.instance to DI
-PaintingBinding.instance.imageCache.clearLiveImages();
+      PaintingBinding.instance.imageCache.clear();
+      PaintingBinding.instance.imageCache.clearLiveImages();
       await DefaultCacheManager().emptyCache();
       await CachedNetworkImage.evictFromCache('');
     } catch (e, st) {
@@ -59,11 +57,9 @@ PaintingBinding.instance.imageCache.clearLiveImages();
   /// [wipe] is explicitly true from the dev menu confirm dialog.
   static Future<String> dumpLocalDbs({bool wipe = false}) async {
     try {
-      final summary = await // TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.debugSummary();
+      final summary = await AppDB.instance.debugSummary();
       if (wipe) {
-        await // TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.clearEphemeral();
+        await AppDB.instance.clearEphemeral();
         return 'DBs dumped + ephemeral rows wiped. $summary';
       }
       return 'DB snapshot. $summary';

@@ -1,4 +1,3 @@
-import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -39,7 +38,7 @@ class _CountdownWidgetState extends State<CountdownWidget> {
       _name = p.getString(_kName) ?? '';
       final ms = p.getInt(_kDate);
       if (ms != null) _target = DateTime.fromMillisecondsSinceEpoch(ms);
-    } catch (_, st) {
+    } catch (_) {
       // Prefs unavailable — keep empty state, never throw.
     }
     if (mounted) setState(() {});
@@ -75,7 +74,8 @@ class _CountdownWidgetState extends State<CountdownWidget> {
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
       builder: (ctx) {
-        DateTime picked = _target ?? DateTime.now().add(const Duration(days: 7));
+        DateTime picked =
+            _target ?? DateTime.now().add(const Duration(days: 7));
         return StatefulBuilder(
           builder: (ctx, setSheet) => Padding(
             padding: EdgeInsets.only(
@@ -86,32 +86,45 @@ class _CountdownWidgetState extends State<CountdownWidget> {
               padding: const EdgeInsets.all(LauncherWidgetSpacing.xlarge),
               decoration: BoxDecoration(
                 color: LauncherColors.darkSurface,
-                borderRadius: BorderRadius.circular(LauncherWidgetSpacing.radiusXLarge),
+                borderRadius: BorderRadius.circular(
+                  LauncherWidgetSpacing.radiusXLarge,
+                ),
                 border: Border.all(
-                    color: _purple.withValues(alpha: 0.3), width: 0.5),
+                  color: _purple.withValues(alpha: 0.3),
+                  width: 0.5,
+                ),
               ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Set countdown',
-                      style: GoogleFonts.outfit(
-                          color: Colors.white,
-                          fontSize: LauncherWidgetSpacing.fontLarge,
-                          fontWeight: FontWeight.w700)),
+                  Text(
+                    'Set countdown',
+                    style: GoogleFonts.outfit(
+                      color: Colors.white,
+                      fontSize: LauncherWidgetSpacing.fontLarge,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                   const SizedBox(height: LauncherWidgetSpacing.large),
                   TextField(
                     controller: nameCtrl,
-                    style: GoogleFonts.outfit(color: Colors.white, fontSize: LauncherWidgetSpacing.fontTitle),
+                    style: GoogleFonts.outfit(
+                      color: Colors.white,
+                      fontSize: LauncherWidgetSpacing.fontTitle,
+                    ),
                     cursorColor: _purple,
                     decoration: InputDecoration(
                       hintText: 'Event name (e.g. Birthday)',
                       hintStyle: GoogleFonts.outfit(
-                          color: Colors.white.withValues(alpha: 0.3)),
+                        color: Colors.white.withValues(alpha: 0.3),
+                      ),
                       filled: true,
                       fillColor: Colors.white.withValues(alpha: 0.05),
                       border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(LauncherWidgetSpacing.radiusLarge),
+                        borderRadius: BorderRadius.circular(
+                          LauncherWidgetSpacing.radiusLarge,
+                        ),
                         borderSide: BorderSide.none,
                       ),
                     ),
@@ -128,20 +141,31 @@ class _CountdownWidgetState extends State<CountdownWidget> {
                       if (d != null) setSheet(() => picked = d);
                     },
                     child: Container(
-                      padding: const EdgeInsets.all(LauncherWidgetSpacing.medium),
+                      padding: const EdgeInsets.all(
+                        LauncherWidgetSpacing.medium,
+                      ),
                       decoration: BoxDecoration(
                         color: Colors.white.withValues(alpha: 0.05),
-                        borderRadius: BorderRadius.circular(LauncherWidgetSpacing.radiusLarge),
+                        borderRadius: BorderRadius.circular(
+                          LauncherWidgetSpacing.radiusLarge,
+                        ),
                       ),
                       child: Row(
                         children: [
-                          const Icon(Icons.event_rounded,
-                              color: _purple, size: LauncherWidgetSpacing.iconLarge - 2),
-                          const SizedBox(width: LauncherWidgetSpacing.itemSpacing),
+                          const Icon(
+                            Icons.event_rounded,
+                            color: _purple,
+                            size: LauncherWidgetSpacing.iconLarge - 2,
+                          ),
+                          const SizedBox(
+                            width: LauncherWidgetSpacing.itemSpacing,
+                          ),
                           Text(
                             '${picked.day}/${picked.month}/${picked.year}',
                             style: GoogleFonts.outfit(
-                                color: Colors.white, fontSize: LauncherWidgetSpacing.fontTitle),
+                              color: Colors.white,
+                              fontSize: LauncherWidgetSpacing.fontTitle,
+                            ),
                           ),
                         ],
                       ),
@@ -154,15 +178,22 @@ class _CountdownWidgetState extends State<CountdownWidget> {
                         child: GestureDetector(
                           onTap: () => Navigator.pop(ctx, false),
                           child: Container(
-                            padding: const EdgeInsets.symmetric(vertical: LauncherWidgetSpacing.medium),
+                            padding: const EdgeInsets.symmetric(
+                              vertical: LauncherWidgetSpacing.medium,
+                            ),
                             alignment: Alignment.center,
                             decoration: BoxDecoration(
                               color: Colors.white.withValues(alpha: 0.05),
-                              borderRadius: BorderRadius.circular(LauncherWidgetSpacing.radiusLarge),
+                              borderRadius: BorderRadius.circular(
+                                LauncherWidgetSpacing.radiusLarge,
+                              ),
                             ),
-                            child: Text('Cancel',
-                                style: GoogleFonts.outfit(
-                                    color: Colors.white.withValues(alpha: 0.6))),
+                            child: Text(
+                              'Cancel',
+                              style: GoogleFonts.outfit(
+                                color: Colors.white.withValues(alpha: 0.6),
+                              ),
+                            ),
                           ),
                         ),
                       ),
@@ -176,18 +207,25 @@ class _CountdownWidgetState extends State<CountdownWidget> {
                             Navigator.pop(ctx, true);
                           },
                           child: Container(
-                            padding: const EdgeInsets.symmetric(vertical: LauncherWidgetSpacing.medium),
+                            padding: const EdgeInsets.symmetric(
+                              vertical: LauncherWidgetSpacing.medium,
+                            ),
                             alignment: Alignment.center,
                             decoration: BoxDecoration(
                               gradient: const LinearGradient(
                                 colors: [LauncherColors.accent, _purple],
                               ),
-                              borderRadius: BorderRadius.circular(LauncherWidgetSpacing.radiusLarge),
+                              borderRadius: BorderRadius.circular(
+                                LauncherWidgetSpacing.radiusLarge,
+                              ),
                             ),
-                            child: Text('Save',
-                                style: GoogleFonts.outfit(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.w700)),
+                            child: Text(
+                              'Save',
+                              style: GoogleFonts.outfit(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
                           ),
                         ),
                       ),
@@ -221,8 +259,11 @@ class _CountdownWidgetState extends State<CountdownWidget> {
                 accentColor: _purple,
               ),
               const Spacer(),
-              Icon(Icons.edit_rounded,
-                  color: Colors.white.withValues(alpha: 0.3), size: LauncherWidgetSpacing.iconMedium - 2),
+              Icon(
+                Icons.edit_rounded,
+                color: Colors.white.withValues(alpha: 0.3),
+                size: LauncherWidgetSpacing.iconMedium - 2,
+              ),
             ],
           ),
           const SizedBox(height: LauncherWidgetSpacing.headerSpacing),
@@ -266,18 +307,24 @@ class _CountdownWidgetState extends State<CountdownWidget> {
 
   Widget _buildEmpty() {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: LauncherWidgetSpacing.small),
+      padding: const EdgeInsets.symmetric(
+        vertical: LauncherWidgetSpacing.small,
+      ),
       child: Row(
         children: [
-          Icon(Icons.add_circle_outline_rounded,
-              color: Colors.white.withValues(alpha: 0.35), size: LauncherWidgetSpacing.iconLarge - 2),
+          Icon(
+            Icons.add_circle_outline_rounded,
+            color: Colors.white.withValues(alpha: 0.35),
+            size: LauncherWidgetSpacing.iconLarge - 2,
+          ),
           const SizedBox(width: LauncherWidgetSpacing.small),
           Expanded(
             child: Text(
               'Tap to set an event to count down to',
               style: GoogleFonts.outfit(
-                  color: Colors.white.withValues(alpha: 0.45),
-                  fontSize: LauncherWidgetSpacing.fontBody),
+                color: Colors.white.withValues(alpha: 0.45),
+                fontSize: LauncherWidgetSpacing.fontBody,
+              ),
             ),
           ),
         ],

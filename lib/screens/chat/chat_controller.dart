@@ -4,6 +4,8 @@ import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/widgets/liveliness_widgets.dart';
 
+export 'chat_controller_delegate.dart';
+
 /// ChatController — pure business-logic helpers extracted from `lib/main.dart`
 /// as the first step of the God Object split (ALL_ISSUES.md:307 / #5).
 ///
@@ -136,10 +138,9 @@ class ChatController {
 
   /// Pure predicate extracted from `_ChatHomePageState._updateMoodLabel`.
   ///
-  /// The original method did `if (label != _currentMoodLabel) setState(...)`
-  /// after reading `// TODO(Architecture): Migrate PersonalityEngine.instance to DI
-PersonalityEngine.instance.mood.label`. The pure decision
-  /// is whether an update is needed.
+  /// The original method compared a new mood label against the current one and
+  /// only refreshed UI when they differed. This helper preserves that pure
+  /// decision without touching the widget tree or engine singleton.
   static bool shouldUpdateMoodLabel(String currentLabel, String newLabel) =>
       currentLabel != newLabel;
 
@@ -190,10 +191,7 @@ PersonalityEngine.instance.mood.label`. The pure decision
     }
     if (text.isEmpty) return null;
     final safeRole = role == 'user' ? 'user' : 'assistant';
-    return {
-      'role': safeRole,
-      'content': text,
-    };
+    return {'role': safeRole, 'content': text};
   }
 
   /// Decodes a JSON-encoded pending-queue string into a list.
@@ -204,7 +202,9 @@ PersonalityEngine.instance.mood.label`. The pure decision
     try {
       final decoded = jsonDecode(raw);
       if (decoded is List) return decoded;
-    } catch (e, st) { AppLogger.warn('ChatController', 'Caught: $e', e, st); }
+    } catch (e, st) {
+      AppLogger.warn('ChatController', 'Caught: $e', e, st);
+    }
     return const [];
   }
 
@@ -238,6 +238,7 @@ PersonalityEngine.instance.mood.label`. The pure decision
     }
     return remaining;
   }
+
   static bool canStartManualMic({
     required bool isBusy,
     required bool isSpeaking,
@@ -275,7 +276,7 @@ PersonalityEngine.instance.mood.label`. The pure decision
       'hey there',
       'hello there',
       'hi there',
-      'hey there!'
+      'hey there!',
     };
 
     return greetings.contains(value) ||
@@ -319,7 +320,8 @@ PersonalityEngine.instance.mood.label`. The pure decision
   }) {
     if (lastSendAt == null) return true;
     final elapsed = now.difference(lastSendAt);
-    if (elapsed.isNegative) return true; // clock moved back — do not lock the UI
+    if (elapsed.isNegative)
+      return true; // clock moved back — do not lock the UI
     return elapsed >= minInterval;
   }
 
@@ -330,7 +332,11 @@ PersonalityEngine.instance.mood.label`. The pure decision
     required DateTime now,
     Duration minInterval = minimumSendInterval,
   }) {
-    if (canSendNow(lastSendAt: lastSendAt, now: now, minInterval: minInterval)) {
+    if (canSendNow(
+      lastSendAt: lastSendAt,
+      now: now,
+      minInterval: minInterval,
+    )) {
       return null;
     }
     final remaining = minInterval - now.difference(lastSendAt!);
@@ -352,8 +358,7 @@ PersonalityEngine.instance.mood.label`. The pure decision
   /// image-only send, or whitespace). [recoverFailedContent] treats it as
   /// non-retryable so retry is a no-op instead of refilling the composer with
   /// an engine message.
-  static const String optimisticEmptyFailureBody =
-      'Message could not be sent.';
+  static const String optimisticEmptyFailureBody = 'Message could not be sent.';
 
   /// Builds the content of a user message that failed to send, preserving the
   /// original text so the retry path can resend it verbatim.
@@ -384,6 +389,6 @@ PersonalityEngine.instance.mood.label`. The pure decision
   /// The persisted id an optimistic message is promoted to on success.
   static String confirmedIdFor(String pendingId) =>
       pendingId.startsWith(pendingIdPrefix)
-          ? pendingId.substring(pendingIdPrefix.length)
-          : pendingId;
+      ? pendingId.substring(pendingIdPrefix.length)
+      : pendingId;
 }

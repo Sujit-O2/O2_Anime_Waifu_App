@@ -42,7 +42,10 @@ class SafeBottomScroll extends StatelessWidget {
 /// Sliver-adapter: bottom padding for CustomScrollView / ListView usage.
 class ScrollBottomPadding extends StatelessWidget {
   final double height;
-  const ScrollBottomPadding({super.key, this.height = AppSpacing.scrollBottomExtra});
+  const ScrollBottomPadding({
+    super.key,
+    this.height = AppSpacing.scrollBottomExtra,
+  });
 
   @override
   Widget build(BuildContext context) {

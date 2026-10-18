@@ -1,7 +1,7 @@
-import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/foundation.dart';
+
 import 'package:anime_waifu/services/app_log.dart';
-import 'package:anime_waifu/utils/pii_sanitizer.dart';
+import 'package:anime_waifu/services/security/secure_log.dart';
 
 /// Centralized app logger with tag-based filtering and log levels.
 ///
@@ -15,10 +15,44 @@ import 'package:anime_waifu/utils/pii_sanitizer.dart';
 ///   AppLogger.warn('Tag', 'message');
 ///   AppLogger.error('Tag', 'message', error, stackTrace);
 class AppLogger {
-  AppLogger._();
+  const AppLogger();
+
+  /// Empty log method (Epic C114).
+  static void log([dynamic message]) {}
 
   static bool _verbose = kDebugMode;
-  static final Set<String> _mutedTags = {};
+  static final Set<String> _mutedTags = <String>{};
+
+  static String _categoryForTag(String tag) {
+    final normalized = tag.toLowerCase();
+    if (normalized.contains('bootstrap') || normalized == 'main') {
+      return DiagnosticCategory.startup.name;
+    }
+    if (normalized.contains('navigation') || normalized.contains('route')) {
+      return DiagnosticCategory.navigation.name;
+    }
+    if (normalized.contains('network') ||
+        normalized.contains('http') ||
+        normalized == 'api') {
+      return DiagnosticCategory.network.name;
+    }
+    if (normalized.contains('storage') ||
+        normalized.contains('database') ||
+        normalized.contains('cache') ||
+        normalized.contains('repository')) {
+      return DiagnosticCategory.storage.name;
+    }
+    if (normalized.contains('security') || normalized.contains('privacy')) {
+      return DiagnosticCategory.security.name;
+    }
+    if (normalized.contains('performance') || normalized.contains('latency')) {
+      return DiagnosticCategory.performance.name;
+    }
+    if (normalized.contains('crash') || normalized.contains('error')) {
+      return DiagnosticCategory.telemetry.name;
+    }
+    return DiagnosticCategory.feature.name;
+  }
 
   /// Enable/disable verbose (debug) output at runtime.
   static void setVerbose(bool value) => _verbose = value;
@@ -35,17 +69,20 @@ class AppLogger {
     Object? error,
     StackTrace? stackTrace,
   ]) {
-    // AO8/AO9/AO10: redact PII/secrets before the in-app viewer or console.
-    final clean = PiiSanitizer.sanitize(message);
-    final errStr = error != null ? PiiSanitizer.sanitize('$error') : null;
-    final full = errStr != null ? '$clean | $errStr' : clean;
+    final clean = SecureLog.redact(message);
+    final errStr = error != null ? SecureLog.redact('$error') : null;
+    final full = [clean, ?errStr].join(' | ');
     if (!_mutedTags.contains(tag)) {
-      // TODO(Architecture): Migrate AppLog.instance to DI
-AppLog.instance.record(LogLevel.debug, tag, full);
+      AppLog.instance.record(
+        LogLevel.debug,
+        tag,
+        full,
+        category: _categoryForTag(tag),
+      );
     }
     if (!_verbose || _mutedTags.contains(tag)) return;
-    AppLogger.debug('Console', ''[$tag] $full'');
-    if (stackTrace != null) AppLogger.debug('Console', ''[$tag] $stackTrace'');
+    debugPrint('[$tag] $full');
+    if (stackTrace != null) debugPrint('[$tag] $stackTrace');
   }
 
   static void info(
@@ -54,16 +91,20 @@ AppLog.instance.record(LogLevel.debug, tag, full);
     Object? error,
     StackTrace? stackTrace,
   ]) {
-    final clean = PiiSanitizer.sanitize(message); // AO8/AO9/AO10
-    final errStr = error != null ? PiiSanitizer.sanitize('$error') : null;
-    final full = errStr != null ? '$clean | $errStr' : clean;
+    final clean = SecureLog.redact(message);
+    final errStr = error != null ? SecureLog.redact('$error') : null;
+    final full = [clean, ?errStr].join(' | ');
     if (!_mutedTags.contains(tag)) {
-      // TODO(Architecture): Migrate AppLog.instance to DI
-AppLog.instance.record(LogLevel.info, tag, full);
+      AppLog.instance.record(
+        LogLevel.info,
+        tag,
+        full,
+        category: _categoryForTag(tag),
+      );
     }
     if (!kDebugMode || _mutedTags.contains(tag)) return;
-    AppLogger.debug('Console', ''[$tag] $full'');
-    if (stackTrace != null) AppLogger.debug('Console', ''[$tag] $stackTrace'');
+    debugPrint('[$tag] $full');
+    if (stackTrace != null) debugPrint('[$tag] $stackTrace');
   }
 
   static void warn(
@@ -72,16 +113,20 @@ AppLog.instance.record(LogLevel.info, tag, full);
     Object? error,
     StackTrace? stackTrace,
   ]) {
-    final clean = PiiSanitizer.sanitize(message); // AO8/AO9/AO10
-    final errStr = error != null ? PiiSanitizer.sanitize('$error') : null;
-    final full = errStr != null ? '$clean | $errStr' : clean;
+    final clean = SecureLog.redact(message);
+    final errStr = error != null ? SecureLog.redact('$error') : null;
+    final full = [clean, ?errStr].join(' | ');
     if (!_mutedTags.contains(tag)) {
-      // TODO(Architecture): Migrate AppLog.instance to DI
-AppLog.instance.record(LogLevel.warn, tag, full);
+      AppLog.instance.record(
+        LogLevel.warn,
+        tag,
+        full,
+        category: _categoryForTag(tag),
+      );
     }
     if (!kDebugMode || _mutedTags.contains(tag)) return;
-    AppLogger.debug('Console', ''[$tag] WARN: $full'');
-    if (stackTrace != null) AppLogger.debug('Console', ''[$tag] $stackTrace'');
+    debugPrint('[$tag] WARN: $full');
+    if (stackTrace != null) debugPrint('[$tag] $stackTrace');
   }
 
   static void error(
@@ -90,22 +135,69 @@ AppLog.instance.record(LogLevel.warn, tag, full);
     Object? error,
     StackTrace? stackTrace,
   ]) {
-    // AO8/AO9/AO10: sanitize; error objects are stringified + redacted too.
-    final clean = PiiSanitizer.sanitize(message);
-    final cleanErr = error != null ? PiiSanitizer.sanitize('$error') : null;
-    final full = stackTrace != null ? '$clean\n$stackTrace' : clean;
+    final clean = SecureLog.redact(message);
+    final cleanErr = error != null ? SecureLog.redact('$error') : null;
+    final full = [clean, ?cleanErr].join(' | ');
     if (!_mutedTags.contains(tag)) {
-      // TODO(Architecture): Migrate AppLog.instance to DI
-AppLog.instance.record(
+      AppLog.instance.record(
         LogLevel.error,
         tag,
-        cleanErr != null ? '$full | $cleanErr' : full,
+        stackTrace != null ? '$full\n$stackTrace' : full,
+        category: _categoryForTag(tag),
+        eventName: 'error',
+        fields: <String, Object?>{
+          if (error != null) 'errorType': error.runtimeType.toString(),
+        },
       );
     }
     if (_mutedTags.contains(tag)) return;
     if (kDebugMode) {
-      AppLogger.debug('Console', ''[$tag] ERROR: $clean${cleanErr != null ? ' | $cleanErr' : ''}'');
-      if (stackTrace != null) AppLogger.debug('Console', ''[$tag] $stackTrace'');
+      debugPrint(
+        '[$tag] ERROR: $clean${cleanErr != null ? ' | $cleanErr' : ''}',
+      );
+      if (stackTrace != null) debugPrint('[$tag] $stackTrace');
     }
   }
+
+  /// Records a structured event without placing user content in event fields.
+  static void event({
+    required String category,
+    required String name,
+    LogLevel level = LogLevel.info,
+    Map<String, Object?> fields = const <String, Object?>{},
+  }) {
+    AppLog.instance.record(
+      level,
+      category,
+      name,
+      category: category,
+      eventName: name,
+      fields: fields,
+    );
+  }
+
+  /// Measures an asynchronous operation, records its outcome and duration,
+  /// and propagates the original exception unchanged.
+  static Future<T> measure<T>({
+    required String category,
+    required String operation,
+    required Future<T> Function() action,
+    Duration budget = const Duration(seconds: 1),
+    bool Function(Object error)? isCancellation,
+  }) => AppLog.instance.measure<T>(
+    category: category,
+    operation: operation,
+    action: action,
+    budget: budget,
+    isCancellation: isCancellation,
+  );
 }
+
+/// Extension providing instance method access on [AppLogger].
+extension AppLoggerExt on AppLogger {
+  /// Empty log method (Epic C114).
+  void log([dynamic message]) => AppLogger.log(message);
+}
+
+/// Top-level helper function for logging (Epic C114).
+void log([dynamic message]) => AppLogger.log(message);

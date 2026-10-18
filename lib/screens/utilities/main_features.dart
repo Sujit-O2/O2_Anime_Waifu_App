@@ -1,4 +1,3 @@
-import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:io';
 
 import 'package:anime_waifu/models/chat_message.dart';
@@ -23,7 +22,7 @@ class ChatFeatureHelpers {
       Directory? dir;
       try {
         dir = await getExternalStorageDirectory();
-      } catch (_, st) {
+      } catch (_) {
         dir = await getTemporaryDirectory();
       }
       dir ??= await getTemporaryDirectory();
@@ -57,7 +56,7 @@ class ChatFeatureHelpers {
             'My chat with Zero Two 💕  exported ${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}',
       );
       return 'Chat exported! 📄 ${messages.length} messages saved, Darling~';
-    } catch (e, st) {
+    } catch (e) {
       return 'Export failed: $e';
     }
   }
@@ -73,27 +72,27 @@ class ChatFeatureHelpers {
       if (recent.length < 3) {
         return 'Not enough conversation to summarize yet, Darling!';
       }
-      final transcript = recent.map((m) {
-        final roleLabel =
-            m.role == 'user' ? 'User' : WaifuProfiles.current.name;
-        return '$roleLabel: ${m.content}';
-      }).join('\n');
+      final transcript = recent
+          .map((m) {
+            final roleLabel = m.role == 'user'
+                ? 'User'
+                : WaifuProfiles.current.name;
+            return '$roleLabel: ${m.content}';
+          })
+          .join('\n');
       final summaryPayload = [
         {
           'role': 'system',
           'content':
               'You are Zero Two. Summarize the following conversation in 2–3 compact sentences, speaking in first person as Zero Two.',
         },
-        {
-          'role': 'user',
-          'content': transcript,
-        }
+        {'role': 'user', 'content': transcript},
       ];
       final summary = await apiService.sendConversation(summaryPayload);
       return summary.isNotEmpty
           ? '📋 **Summary:**\n$summary'
           : 'I couldn\'t summarize that, Darling. Try again?';
-    } catch (e, st) {
+    } catch (e) {
       return 'Summary failed, Darling: $e';
     }
   }

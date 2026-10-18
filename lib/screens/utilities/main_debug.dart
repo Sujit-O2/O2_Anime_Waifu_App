@@ -1,3 +1,4 @@
+import 'package:anime_waifu/core/api_config.dart';
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:async';
 import 'package:anime_waifu/utils/app_logger.dart';
@@ -41,7 +42,6 @@ import 'package:anime_waifu/utils/tts.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
@@ -154,7 +154,8 @@ class _DebugPanelState extends State<DebugPanel> {
   Timer? get _idleTimer => widget.idleTimer;
   int get _navIndex => widget.navIndex;
   AppLifecycleState get _appLifecycleState => widget.appLifecycleState;
-  bool get _isInForeground => widget.appLifecycleState == AppLifecycleState.resumed;
+  bool get _isInForeground =>
+      widget.appLifecycleState == AppLifecycleState.resumed;
   bool get _backgroundWakeEnabled => true;
 
   void updateState(void Function() fn) {
@@ -176,7 +177,10 @@ class _DebugPanelState extends State<DebugPanel> {
     }
     final key = _devApiKeyOverride.trim().isNotEmpty
         ? _devApiKeyOverride
-        : (dotenv.env['API_KEY'] ?? '');
+        : ((const bool.hasEnvironment('API_KEY')
+                ? const String.fromEnvironment('API_KEY')
+                : null) ??
+            ApiConfig.fallbackApiKey);
     final nextStatus = key.isNotEmpty ? 'Systems Online' : 'API Key Error';
     if (_apiKeyStatus == nextStatus) return;
     _cp.apiKeyStatus = nextStatus;
@@ -199,8 +203,7 @@ class _DebugPanelState extends State<DebugPanel> {
     }
     if (!mounted) return;
     setState(() => _notifHistory.clear());
-    await // TODO(Architecture): Migrate PrefsCache.instance to DI
-PrefsCache.instance.remove('notif_history');
+    await PrefsCache.instance.remove('notif_history');
   }
 
   Future<void> _sendProactiveBackgroundNotification() async {
@@ -262,15 +265,13 @@ PrefsCache.instance.remove('notif_history');
   Future<void> _setChatTextSize(String size) => _sp.setChatTextSize(size);
   Future<void> _setSleepMode(bool v) async {
     _cp.sleepModeEnabled = v;
-    await // TODO(Architecture): Migrate PrefsCache.instance to DI
-PrefsCache.instance.setBool('sleep_mode_enabled_v1', v);
+    await PrefsCache.instance.setBool('sleep_mode_enabled_v1', v);
     if (mounted) setState(() {});
   }
 
   Future<void> _setPersona(String persona) async {
     _cp.selectedPersona = persona;
-    await // TODO(Architecture): Migrate PrefsCache.instance to DI
-PrefsCache.instance.setString('selected_persona_v1', persona);
+    await PrefsCache.instance.setString('selected_persona_v1', persona);
     if (mounted) setState(() {});
   }
 
@@ -278,7 +279,7 @@ PrefsCache.instance.setString('selected_persona_v1', persona);
   Widget build(BuildContext context) {
     return _buildDebugPage();
   }
-// ── Page: Debug ──────────────────────────────────────────────────────────────
+  // ── Page: Debug ──────────────────────────────────────────────────────────────
 
   Widget _buildDebugPage() {
     final tokens = Theme.of(context).extension<AppDesignTokens>()!;
@@ -290,17 +291,25 @@ PrefsCache.instance.setString('selected_persona_v1', persona);
           SizedBox(height: MediaQuery.paddingOf(context).top + 60),
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 6),
-            child: Text('DEBUG PANEL' /* TODO(i18n): extract string */,
-                style: GoogleFonts.outfit(
-                    color: Colors.white,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 2)),
+            child: Text(
+              'DEBUG PANEL' /* TODO(i18n): extract string */,
+              style: GoogleFonts.outfit(
+                color: Colors.white,
+                fontSize: 16,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 2,
+              ),
+            ),
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
-            child: Text('All features — live status & quick tests' /* TODO(i18n): extract string */,
-                style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 12)),
+            child: Text(
+              'All features — live status & quick tests' /* TODO(i18n): extract string */,
+              style: GoogleFonts.outfit(
+                color: Colors.white.withValues(alpha: 0.38),
+                fontSize: 12,
+              ),
+            ),
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
@@ -321,13 +330,13 @@ PrefsCache.instance.setString('selected_persona_v1', persona);
                     status: _wakeWordReady
                         ? 'Ready'
                         : _wakeInitInProgress
-                            ? 'Initializing...'
-                            : 'Offline',
+                        ? 'Initializing...'
+                        : 'Offline',
                     color: _wakeWordReady
                         ? Colors.greenAccent
                         : _wakeInitInProgress
-                            ? Colors.orangeAccent
-                            : Colors.grey,
+                        ? Colors.orangeAccent
+                        : Colors.grey,
                     icon: Icons.hearing,
                     extra:
                         'Enabled: $_wakeWordEnabledByUser | Running: ${_wakeWordService.isRunning}',
@@ -347,7 +356,9 @@ PrefsCache.instance.setString('selected_persona_v1', persona);
                   _debugStatusCard(
                     label: 'TTS (Voice)',
                     status: _isSpeaking ? 'Speaking' : 'Idle',
-                    color: _isSpeaking ? Colors.orangeAccent : Colors.white.withValues(alpha: 0.54),
+                    color: _isSpeaking
+                        ? Colors.orangeAccent
+                        : Colors.white.withValues(alpha: 0.54),
                     icon: Icons.volume_up_outlined,
                     extra:
                         'Voice: ${_devTtsVoiceOverride.isNotEmpty ? _devTtsVoiceOverride : "aisha"} | Dual: $_dualVoiceEnabled',
@@ -389,8 +400,9 @@ PrefsCache.instance.setString('selected_persona_v1', persona);
                   _debugStatusCard(
                     label: 'Wife Mode (Proactive)',
                     status: _proactiveEnabled ? 'Active' : 'Disabled',
-                    color:
-                        _proactiveEnabled ? tokens.glowColor : Colors.white.withValues(alpha: 0.38),
+                    color: _proactiveEnabled
+                        ? tokens.glowColor
+                        : Colors.white.withValues(alpha: 0.38),
                     icon: Icons.favorite,
                     extra:
                         'Mode: ${_proactiveRandomEnabled ? "Random" : "Manual interval ${_proactiveIntervalSeconds}s"}',
@@ -398,8 +410,9 @@ PrefsCache.instance.setString('selected_persona_v1', persona);
 
                   _debugStatusCard(
                     label: 'Idle Timer',
-                    status:
-                        _idleTimer?.isActive == true ? 'Active' : 'Inactive',
+                    status: _idleTimer?.isActive == true
+                        ? 'Active'
+                        : 'Inactive',
                     color: _idleTimer?.isActive == true
                         ? Colors.greenAccent
                         : Colors.white.withValues(alpha: 0.38),
@@ -411,8 +424,9 @@ PrefsCache.instance.setString('selected_persona_v1', persona);
                   _debugStatusCard(
                     label: 'Dual Voice',
                     status: _dualVoiceEnabled ? 'Enabled' : 'Disabled',
-                    color:
-                        _dualVoiceEnabled ? Colors.cyanAccent : Colors.white.withValues(alpha: 0.38),
+                    color: _dualVoiceEnabled
+                        ? Colors.cyanAccent
+                        : Colors.white.withValues(alpha: 0.38),
                     icon: Icons.record_voice_over_outlined,
                     extra:
                         'Secondary: $_dualVoiceSecondary | Turn: $_dualVoiceTurn',
@@ -421,8 +435,9 @@ PrefsCache.instance.setString('selected_persona_v1', persona);
                   _debugStatusCard(
                     label: 'Lite Mode',
                     status: _liteModeEnabled ? 'On' : 'Off',
-                    color:
-                        _liteModeEnabled ? Colors.amberAccent : Colors.white.withValues(alpha: 0.38),
+                    color: _liteModeEnabled
+                        ? Colors.amberAccent
+                        : Colors.white.withValues(alpha: 0.38),
                     icon: Icons.speed_outlined,
                     extra: 'Reduces animations and background effects',
                   ),
@@ -485,8 +500,8 @@ PrefsCache.instance.setString('selected_persona_v1', persona);
                     color: _responseLengthMode == 'Detailed'
                         ? Colors.cyanAccent
                         : _responseLengthMode == 'Short'
-                            ? Colors.amberAccent
-                            : Colors.white.withValues(alpha: 0.54),
+                        ? Colors.amberAccent
+                        : Colors.white.withValues(alpha: 0.54),
                     icon: Icons.short_text,
                     extra:
                         'Chat Text Size: $_chatTextSize | Mode wired into system prompt',
@@ -494,13 +509,15 @@ PrefsCache.instance.setString('selected_persona_v1', persona);
 
                   _debugStatusCard(
                     label: 'Dev Config Overrides',
-                    status: (_devApiKeyOverride.isNotEmpty ||
+                    status:
+                        (_devApiKeyOverride.isNotEmpty ||
                             _devModelOverride.isNotEmpty ||
                             _devApiUrlOverride.isNotEmpty ||
                             _devSystemQuery.isNotEmpty)
                         ? 'Overrides Active'
                         : 'Using Defaults',
-                    color: (_devApiKeyOverride.isNotEmpty ||
+                    color:
+                        (_devApiKeyOverride.isNotEmpty ||
                             _devModelOverride.isNotEmpty ||
                             _devApiUrlOverride.isNotEmpty ||
                             _devSystemQuery.isNotEmpty)
@@ -552,8 +569,9 @@ PrefsCache.instance.setString('selected_persona_v1', persona);
 
                   _debugStatusCard(
                     label: 'Image Attach (Vision)',
-                    status:
-                        _selectedImage != null ? 'Image selected' : 'No image',
+                    status: _selectedImage != null
+                        ? 'Image selected'
+                        : 'No image',
                     color: _selectedImage != null
                         ? Colors.orangeAccent
                         : Colors.white.withValues(alpha: 0.38),
@@ -590,8 +608,8 @@ PrefsCache.instance.setString('selected_persona_v1', persona);
                     label: '🎵 Music Player',
                     status: MusicPlayerService().currentSong.value != null
                         ? (MusicPlayerService().isPlaying.value
-                            ? 'Playing'
-                            : 'Paused')
+                              ? 'Playing'
+                              : 'Paused')
                         : 'Idle',
                     color: MusicPlayerService().isPlaying.value
                         ? Colors.purpleAccent
@@ -644,7 +662,9 @@ PrefsCache.instance.setString('selected_persona_v1', persona);
                   _debugStatusCard(
                     label: '🔎 Chat Search',
                     status: _isChatSearchActive ? 'Active' : 'Hidden',
-                    color: _isChatSearchActive ? Colors.blue : Colors.white.withValues(alpha: 0.38),
+                    color: _isChatSearchActive
+                        ? Colors.blue
+                        : Colors.white.withValues(alpha: 0.38),
                     icon: Icons.search_rounded,
                     extra: 'Tap SEARCH chip in chat header to activate',
                   ),
@@ -672,13 +692,13 @@ PrefsCache.instance.setString('selected_persona_v1', persona);
                     status: _sp.backgroundHealthScore >= 80
                         ? 'Healthy'
                         : _sp.backgroundHealthScore >= 50
-                            ? 'Warning'
-                            : 'Needs Check',
+                        ? 'Warning'
+                        : 'Needs Check',
                     color: _sp.backgroundHealthScore >= 80
                         ? Colors.lightGreenAccent
                         : _sp.backgroundHealthScore >= 50
-                            ? Colors.amberAccent
-                            : Colors.redAccent,
+                        ? Colors.amberAccent
+                        : Colors.redAccent,
                     icon: Icons.storage_rounded,
                     extra:
                         'Background health: ${_sp.backgroundHealthScore}/100 · Use cleanup actions to keep cache + temp usage compact',
@@ -689,8 +709,7 @@ PrefsCache.instance.setString('selected_persona_v1', persona);
                     status: 'Daily',
                     color: Colors.tealAccent,
                     icon: Icons.cleaning_services_outlined,
-                    extra:
-                        'Auto cache maintenance runs once every 24 hours',
+                    extra: 'Auto cache maintenance runs once every 24 hours',
                   ),
 
                   _debugStatusCard(
@@ -712,67 +731,101 @@ PrefsCache.instance.setString('selected_persona_v1', persona);
                     runSpacing: 8,
                     children: [
                       // Wake Word
-                      _debugActionBtn('Test Wake', Icons.record_voice_over,
-                          () => _testTriggerWakeWord()),
                       _debugActionBtn(
-                          'Reinit Wake', Icons.refresh, () => _initWakeWord()),
-                      _debugActionBtn('Wake Debug', Icons.bug_report,
-                          () => Navigator.pushNamed(context, '/wake-debug')),
+                        'Test Wake',
+                        Icons.record_voice_over,
+                        () => _testTriggerWakeWord(),
+                      ),
+                      _debugActionBtn(
+                        'Reinit Wake',
+                        Icons.refresh,
+                        () => _initWakeWord(),
+                      ),
+                      _debugActionBtn(
+                        'Wake Debug',
+                        Icons.bug_report,
+                        () => Navigator.pushNamed(context, '/wake-debug'),
+                      ),
 
                       // System Tests
                       _debugActionBtn(
-                          'Simulate Exception',
-                          Icons.warning_amber_rounded,
-                          () => throw Exception(
-                              'Simulated test exception from Debug page')),
+                        'Simulate Exception',
+                        Icons.warning_amber_rounded,
+                        () => throw Exception(
+                          'Simulated test exception from Debug page',
+                        ),
+                      ),
                       _debugActionBtn(
-                          'Trigger Battery Intent', Icons.battery_alert_rounded,
-                          () async {
-                        try {
-                          await const MethodChannel(
-                                  'anime_waifu/assistant_mode')
-                              .invokeMethod('triggerBatteryIntent');
-                        } catch (e, st) {
-                          if (mounted) {
-                            ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                                content: Text('Battery intent error: $e' /* TODO(i18n): extract string */)));
+                        'Trigger Battery Intent',
+                        Icons.battery_alert_rounded,
+                        () async {
+                          try {
+                            await const MethodChannel(
+                              'anime_waifu/assistant_mode',
+                            ).invokeMethod('triggerBatteryIntent');
+                          } catch (e) {
+                            if (mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    'Battery intent error: $e' /* TODO(i18n): extract string */,
+                                  ),
+                                ),
+                              );
+                            }
                           }
-                        }
-                      }),
+                        },
+                      ),
 
                       // TTS
                       _debugActionBtn(
-                          'Test TTS',
-                          Icons.volume_up,
-                          () => _speakAssistantText(
-                              'Hello Darling, all systems online!' /* TODO(i18n): extract string */)),
-                      _debugActionBtn('Stop TTS', Icons.volume_off,
-                          () => _stopTts()),
+                        'Test TTS',
+                        Icons.volume_up,
+                        () => _speakAssistantText(
+                          'Hello Darling, all systems online!' /* TODO(i18n): extract string */,
+                        ),
+                      ),
+                      _debugActionBtn(
+                        'Stop TTS',
+                        Icons.volume_off,
+                        () => _stopTts(),
+                      ),
 
                       // API
-                      _debugActionBtn('Check API', Icons.cloud_done_outlined,
-                          () async {
-                        _checkApiKey();
-                        if (mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                              content: Text('API: $_apiKeyStatus' /* TODO(i18n): extract string */),
-                              duration: const Duration(seconds: 2)));
-                        }
-                      }),
+                      _debugActionBtn(
+                        'Check API',
+                        Icons.cloud_done_outlined,
+                        () async {
+                          _checkApiKey();
+                          if (mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  'API: $_apiKeyStatus' /* TODO(i18n): extract string */,
+                                ),
+                                duration: const Duration(seconds: 2),
+                              ),
+                            );
+                          }
+                        },
+                      ),
 
                       // Notifications
-                      _debugActionBtn('Test Notif', Icons.notifications_active,
-                          () => _sendProactiveBackgroundNotification()),
-                      _debugActionBtn('Quick Test Notif', Icons.bolt_rounded,
-                          () {
+                      _debugActionBtn(
+                        'Test Notif',
+                        Icons.notifications_active,
+                        () => _sendProactiveBackgroundNotification(),
+                      ),
+                      _debugActionBtn('Quick Test Notif', Icons.bolt_rounded, () {
                         final testMessages = [
                           'Miss me, ${WaifuProfiles.currentPetName}? 💕',
                           '${WaifuProfiles.currentPetName}, come back to me~',
                           'I\'m waiting for you~ 🌸',
                           'Don\'t forget about me, okay? 😤',
                         ];
-                        final msg = testMessages[
-                            DateTime.now().millisecond % testMessages.length];
+                        final msg =
+                            testMessages[DateTime.now().millisecond %
+                                testMessages.length];
                         updateState(() {
                           _notifHistory.insert(0, {
                             'msg': msg,
@@ -781,66 +834,96 @@ PrefsCache.instance.setString('selected_persona_v1', persona);
                         });
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
-                            content: Row(children: [
-                              Icon(Icons.notifications_active,
-                                  color: tokens.glowColor, size: 16),
-                              const SizedBox(width: 8),
-                              Text('Test notification added!' /* TODO(i18n): extract string */,
-                                  style: GoogleFonts.outfit(fontSize: 12)),
-                            ]),
+                            content: Row(
+                              children: [
+                                Icon(
+                                  Icons.notifications_active,
+                                  color: tokens.glowColor,
+                                  size: 16,
+                                ),
+                                const SizedBox(width: 8),
+                                Text(
+                                  'Test notification added!' /* TODO(i18n): extract string */,
+                                  style: GoogleFonts.outfit(fontSize: 12),
+                                ),
+                              ],
+                            ),
                             backgroundColor: Colors.black87,
                             duration: const Duration(seconds: 2),
                             behavior: SnackBarBehavior.floating,
                             shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(10)),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
                           ),
                         );
                       }),
                       _debugActionBtn(
-                          'Show In-App Notif',
-                          Icons.announcement_outlined,
-                          () => _showInAppNotificationPopup(
-                              'Test in-app notification!')),
+                        'Show In-App Notif',
+                        Icons.announcement_outlined,
+                        () => _showInAppNotificationPopup(
+                          'Test in-app notification!',
+                        ),
+                      ),
                       _debugActionBtn(
-                          'Clear Notif History',
-                          Icons.delete_sweep_outlined,
-                          () => _clearNotifHistory()),
+                        'Clear Notif History',
+                        Icons.delete_sweep_outlined,
+                        () => _clearNotifHistory(),
+                      ),
 
                       // Idle / Proactive
-                      _debugActionBtn('Send Wife Msg', Icons.favorite,
-                          () => _sendProactiveBackgroundNotification()),
                       _debugActionBtn(
-                          'Trigger Idle', Icons.timer, () => _onIdleTimeout()),
+                        'Send Wife Msg',
+                        Icons.favorite,
+                        () => _sendProactiveBackgroundNotification(),
+                      ),
+                      _debugActionBtn(
+                        'Trigger Idle',
+                        Icons.timer,
+                        () => _onIdleTimeout(),
+                      ),
 
                       // Memory
-                      _debugActionBtn('Clear Chat', Icons.delete_outline,
-                          () => unawaited(_clearMemory())),
+                      _debugActionBtn(
+                        'Clear Chat',
+                        Icons.delete_outline,
+                        () => unawaited(_clearMemory()),
+                      ),
 
                       // New Settings Quick Actions
-                      _debugActionBtn('Toggle Timestamps', Icons.access_time,
-                          () => _toggleShowTimestamps()),
-                      _debugActionBtn('Toggle Haptics', Icons.vibration,
-                          () => _toggleHapticFeedback()),
                       _debugActionBtn(
-                          'Toggle Auto-Scroll',
-                          Icons.vertical_align_bottom,
-                          () => _toggleAutoScrollChat()),
-                      _debugActionBtn('Cycle Response Length', Icons.short_text,
-                          () {
-                        final modes = ['Normal', 'Short', 'Detailed'];
-                        final next = modes[
-                            (modes.indexOf(_responseLengthMode) + 1) %
-                                modes.length];
-                        _setResponseLength(next);
-                      }),
+                        'Toggle Timestamps',
+                        Icons.access_time,
+                        () => _toggleShowTimestamps(),
+                      ),
+                      _debugActionBtn(
+                        'Toggle Haptics',
+                        Icons.vibration,
+                        () => _toggleHapticFeedback(),
+                      ),
+                      _debugActionBtn(
+                        'Toggle Auto-Scroll',
+                        Icons.vertical_align_bottom,
+                        () => _toggleAutoScrollChat(),
+                      ),
+                      _debugActionBtn(
+                        'Cycle Response Length',
+                        Icons.short_text,
+                        () {
+                          final modes = ['Normal', 'Short', 'Detailed'];
+                          final next =
+                              modes[(modes.indexOf(_responseLengthMode) + 1) %
+                                  modes.length];
+                          _setResponseLength(next);
+                        },
+                      ),
                       _debugActionBtn('Cycle Text Size', Icons.text_fields, () {
                         final sizes = ['Medium', 'Small', 'Large'];
-                        final next = sizes[
-                            (sizes.indexOf(_chatTextSize) + 1) % sizes.length];
+                        final next =
+                            sizes[(sizes.indexOf(_chatTextSize) + 1) %
+                                sizes.length];
                         _setChatTextSize(next);
                       }),
-                      _debugActionBtn('Quick Test Notif', Icons.bolt_rounded,
-                          () {
+                      _debugActionBtn('Quick Test Notif', Icons.bolt_rounded, () {
                         updateState(() {
                           _notifHistory.insert(0, {
                             'msg': 'Debug test: System check-in complete! 💕',
@@ -849,292 +932,409 @@ PrefsCache.instance.setString('selected_persona_v1', persona);
                         });
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
-                            content: Text('Test notification injected' /* TODO(i18n): extract string */),
+                            content: Text(
+                              'Test notification injected' /* TODO(i18n): extract string */,
+                            ),
                             duration: Duration(seconds: 2),
                           ),
                         );
                       }),
                       // Feature Tests
-                      _debugActionBtn('Test Weather', Icons.cloud_rounded,
-                          () async {
-                        final result =
-                            await WeatherService.getWeather('Bhubaneswar');
-                        if (mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                              content: Text(result),
-                              duration: const Duration(seconds: 4)));
-                        }
-                      }),
                       _debugActionBtn(
-                          'Toggle Sleep Mode',
-                          Icons.nightlight_round,
-                          () => _setSleepMode(!_sleepModeEnabled)),
-                      _debugActionBtn(
-                          'Cycle Persona', Icons.theater_comedy_rounded, () {
-                        final personas = [
-                          'Default',
-                          'Tsundere',
-                          'Shy',
-                          'Yandere'
-                        ];
-                        final next = personas[
-                            (personas.indexOf(_selectedPersona) + 1) %
-                                personas.length];
-                        _setPersona(next);
-                      }),
-                      _debugActionBtn(
-                          'Refresh Memory', Icons.psychology_rounded, () async {
-                        await _refreshMemoryCache();
-                        if (mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                              content: Text(_cachedMemoryBlock.isEmpty
-                                  ? 'Memory empty'
-                                  : 'Memory refreshed: ${_cachedMemoryBlock.length} chars'),
-                              duration: const Duration(seconds: 2)));
-                        }
-                      }),
-                      _debugActionBtn(
-                          'Reset Dev Config', Icons.settings_backup_restore,
-                          () {
-                        updateState(() {
-                          _sp.devApiKeyOverride = '';
-                          _sp.devModelOverride = '';
-                          _sp.devApiUrlOverride = '';
-                          _sp.devSystemQuery = '';
-                          _sp.devTtsVoiceOverride = '';
-                          _sp.devTtsApiKeyOverride = '';
-                          _sp.devTtsModelOverride = '';
-                          _sp.devWakeKeyOverride = '';
-                          _sp.devBrevoApiKeyOverride = '';
-                        });
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                              content: Text('Dev config reset to defaults' /* TODO(i18n): extract string */),
-                              duration: Duration(seconds: 2)),
-                        );
-                      }),
-
-                      // ── NEW FEATURE TESTS ─────────────────────────────────
-                      _debugActionBtn('🎵 Play Music', Icons.play_arrow_rounded,
-                          () async {
-                        final svc = MusicPlayerService();
-                        await svc.init();
-                        if (svc.songList.value.isNotEmpty) {
-                          await svc.playSongAt(0);
-                          if (mounted) {
-                            Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                    builder: (_) => const MusicPlayerPage()));
-                          }
-                        } else {
+                        'Test Weather',
+                        Icons.cloud_rounded,
+                        () async {
+                          final result = await WeatherService.getWeather(
+                            'Bhubaneswar',
+                          );
                           if (mounted) {
                             ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                    content: Text(
-                                        'No local music found on device' /* TODO(i18n): extract string */)));
+                              SnackBar(
+                                content: Text(result),
+                                duration: const Duration(seconds: 4),
+                              ),
+                            );
                           }
-                        }
-                      }),
-                      _debugActionBtn('⏸️ Pause Music', Icons.pause_rounded,
-                          () => MusicPlayerService().playPause()),
-                      _debugActionBtn('🖼️ Test Draw', Icons.auto_fix_high,
-                          () async {
-                        final imgRes = await ImageGenService.generateImage(
-                            'anime cat girl');
-                        if (mounted) {
-                          final msg = imgRes != null
-                              ? '✅ Image generated (${imgRes.bytes.length} bytes)'
-                              : '❌ Generation failed';
-                          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                              content: Text(msg),
-                              duration: const Duration(seconds: 3)));
-                        }
-                      }),
-                      _debugActionBtn('📞 Test Contacts', Icons.contacts,
-                          () async {
-                        final result =
-                            await ContactsLookupService.findContact('John');
-                        if (mounted) {
-                          ScaffoldMessenger.of(context)
-                              .showSnackBar(SnackBar(content: Text(result)));
-                        }
-                      }),
+                        },
+                      ),
+                      _debugActionBtn(
+                        'Toggle Sleep Mode',
+                        Icons.nightlight_round,
+                        () => _setSleepMode(!_sleepModeEnabled),
+                      ),
+                      _debugActionBtn(
+                        'Cycle Persona',
+                        Icons.theater_comedy_rounded,
+                        () {
+                          final personas = [
+                            'Default',
+                            'Tsundere',
+                            'Shy',
+                            'Yandere',
+                          ];
+                          final next =
+                              personas[(personas.indexOf(_selectedPersona) +
+                                      1) %
+                                  personas.length];
+                          _setPersona(next);
+                        },
+                      ),
+                      _debugActionBtn(
+                        'Refresh Memory',
+                        Icons.psychology_rounded,
+                        () async {
+                          await _refreshMemoryCache();
+                          if (mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  _cachedMemoryBlock.isEmpty
+                                      ? 'Memory empty'
+                                      : 'Memory refreshed: ${_cachedMemoryBlock.length} chars',
+                                ),
+                                duration: const Duration(seconds: 2),
+                              ),
+                            );
+                          }
+                        },
+                      ),
+                      _debugActionBtn(
+                        'Reset Dev Config',
+                        Icons.settings_backup_restore,
+                        () {
+                          updateState(() {
+                            _sp.devApiKeyOverride = '';
+                            _sp.devModelOverride = '';
+                            _sp.devApiUrlOverride = '';
+                            _sp.devSystemQuery = '';
+                            _sp.devTtsVoiceOverride = '';
+                            _sp.devTtsApiKeyOverride = '';
+                            _sp.devTtsModelOverride = '';
+                            _sp.devWakeKeyOverride = '';
+                            _sp.devBrevoApiKeyOverride = '';
+                          });
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text(
+                                'Dev config reset to defaults' /* TODO(i18n): extract string */,
+                              ),
+                              duration: Duration(seconds: 2),
+                            ),
+                          );
+                        },
+                      ),
+
+                      // ── NEW FEATURE TESTS ─────────────────────────────────
+                      _debugActionBtn(
+                        '🎵 Play Music',
+                        Icons.play_arrow_rounded,
+                        () async {
+                          final svc = MusicPlayerService();
+                          await svc.init();
+                          if (svc.songList.value.isNotEmpty) {
+                            await svc.playSongAt(0);
+                            if (mounted) {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => const MusicPlayerPage(),
+                                ),
+                              );
+                            }
+                          } else {
+                            if (mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text(
+                                    'No local music found on device' /* TODO(i18n): extract string */,
+                                  ),
+                                ),
+                              );
+                            }
+                          }
+                        },
+                      ),
+                      _debugActionBtn(
+                        '⏸️ Pause Music',
+                        Icons.pause_rounded,
+                        () => MusicPlayerService().playPause(),
+                      ),
+                      _debugActionBtn(
+                        '🖼️ Test Draw',
+                        Icons.auto_fix_high,
+                        () async {
+                          final imgRes = await ImageGenService.generateImage(
+                            'anime cat girl',
+                          );
+                          if (mounted) {
+                            final msg = imgRes != null
+                                ? '✅ Image generated (${imgRes.bytes.length} bytes)'
+                                : '❌ Generation failed';
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(msg),
+                                duration: const Duration(seconds: 3),
+                              ),
+                            );
+                          }
+                        },
+                      ),
+                      _debugActionBtn(
+                        '📞 Test Contacts',
+                        Icons.contacts,
+                        () async {
+                          final result =
+                              await ContactsLookupService.findContact('John');
+                          if (mounted) {
+                            ScaffoldMessenger.of(
+                              context,
+                            ).showSnackBar(SnackBar(content: Text(result)));
+                          }
+                        },
+                      ),
                       _debugActionBtn('⏰ Test Alarm', Icons.alarm, () async {
-                        final t =
-                            DateTime.now().add(const Duration(minutes: 1));
-                        final result =
-                            await WaifuAlarmService.setAlarm(t, WaifuProfiles.current.name);
+                        final t = DateTime.now().add(
+                          const Duration(minutes: 1),
+                        );
+                        final result = await WaifuAlarmService.setAlarm(
+                          t,
+                          WaifuProfiles.current.name,
+                        );
                         if (mounted) {
-                          ScaffoldMessenger.of(context)
-                              .showSnackBar(SnackBar(content: Text(result)));
+                          ScaffoldMessenger.of(
+                            context,
+                          ).showSnackBar(SnackBar(content: Text(result)));
                         }
                       }),
                       _debugActionBtn('🎮 RPS Game', Icons.sports_esports, () {
                         final r = MiniGameService.playRPS('rock');
                         if (mounted) {
-                          ScaffoldMessenger.of(context)
-                              .showSnackBar(SnackBar(content: Text(r.toString())));
+                          ScaffoldMessenger.of(
+                            context,
+                          ).showSnackBar(SnackBar(content: Text(r.toString())));
                         }
                       }),
                       _debugActionBtn('🎮 Trivia', Icons.quiz_rounded, () {
                         final q = MiniGameService.getNextTrivia();
                         if (mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
                               content: Text(q),
-                              duration: const Duration(seconds: 5)));
-                        }
-                      }),
-                      _debugActionBtn('📱 Refresh Widgets', Icons.sync_rounded,
-                          () async {
-                        await HomeWidgetService.forceUpdateAll();
-                        if (mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-                              content: Text(
-                                  'Sent force-refresh to all Android widgets!' /* TODO(i18n): extract string */)));
-                        }
-                      }),
-                      _debugActionBtn(
-                          '💾 Check Storage', Icons.data_object_rounded,
-                          () async {
-                        final prefs = PrefsCache.instance;
-                        final keys = prefs.getKeys().length;
-                        if (mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                              content: Text(
-                                  'Preferences: $keys total keys stored in memory' /* TODO(i18n): extract string */)));
-                        }
-                      }),
-                      _debugActionBtn(
-                          '🧹 Quick Cleanup',
-                          Icons.cleaning_services_outlined, () async {
-                        await _runQuickStorageCleanup();
-                        if (mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text('Quick cleanup complete' /* TODO(i18n): extract string */),
-                              duration: Duration(seconds: 2),
+                              duration: const Duration(seconds: 5),
                             ),
                           );
                         }
                       }),
                       _debugActionBtn(
-                          '🗑️ Deep Cleanup', Icons.delete_sweep_outlined,
-                          () async {
-                        await _runDeepStorageCleanup();
-                        if (mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text('Deep cleanup complete' /* TODO(i18n): extract string */),
-                              duration: Duration(seconds: 2),
+                        '📱 Refresh Widgets',
+                        Icons.sync_rounded,
+                        () async {
+                          await HomeWidgetService.forceUpdateAll();
+                          if (mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text(
+                                  'Sent force-refresh to all Android widgets!' /* TODO(i18n): extract string */,
+                                ),
+                              ),
+                            );
+                          }
+                        },
+                      ),
+                      _debugActionBtn(
+                        '💾 Check Storage',
+                        Icons.data_object_rounded,
+                        () async {
+                          final prefs = PrefsCache.instance;
+                          final keys = prefs.getKeys().length;
+                          if (mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  'Preferences: $keys total keys stored in memory' /* TODO(i18n): extract string */,
+                                ),
+                              ),
+                            );
+                          }
+                        },
+                      ),
+                      _debugActionBtn(
+                        '🧹 Quick Cleanup',
+                        Icons.cleaning_services_outlined,
+                        () async {
+                          await _runQuickStorageCleanup();
+                          if (mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text(
+                                  'Quick cleanup complete' /* TODO(i18n): extract string */,
+                                ),
+                                duration: Duration(seconds: 2),
+                              ),
+                            );
+                          }
+                        },
+                      ),
+                      _debugActionBtn(
+                        '🗑️ Deep Cleanup',
+                        Icons.delete_sweep_outlined,
+                        () async {
+                          await _runDeepStorageCleanup();
+                          if (mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text(
+                                  'Deep cleanup complete' /* TODO(i18n): extract string */,
+                                ),
+                                duration: Duration(seconds: 2),
+                              ),
+                            );
+                          }
+                        },
+                      ),
+                      _debugActionBtn(
+                        '⚔️ Boss Battles',
+                        Icons.sports_martial_arts_rounded,
+                        () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const BossBattlePage(),
+                          ),
+                        ),
+                      ),
+                      _debugActionBtn(
+                        '🧩 Anime Wordle',
+                        Icons.grid_on_rounded,
+                        () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const AnimeWordlePage(),
+                          ),
+                        ),
+                      ),
+                      _debugActionBtn(
+                        '🎴 Gacha Cards',
+                        Icons.style_rounded,
+                        () => Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (_) => const GachaPage()),
+                        ),
+                      ),
+                      _debugActionBtn(
+                        '🇯🇵 Manga Translate',
+                        Icons.translate_rounded,
+                        () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const MangaTranslatorPage(),
+                          ),
+                        ),
+                      ),
+                      _debugActionBtn(
+                        '🎨 AI Art Gen',
+                        Icons.brush_rounded,
+                        () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const AiArtGeneratorPage(),
+                          ),
+                        ),
+                      ),
+                      _debugActionBtn(
+                        '🎥 Streamers Hub',
+                        Icons.live_tv_rounded,
+                        () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const WebStreamersHubPage(),
+                          ),
+                        ),
+                      ),
+                      _debugActionBtn(
+                        '📺 Anime Section',
+                        Icons.movie_rounded,
+                        () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const AnimeSectionPage(),
+                          ),
+                        ),
+                      ),
+                      _debugActionBtn(
+                        '📚 Manga Section',
+                        Icons.menu_book_rounded,
+                        () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const MangaSectionPage(),
+                          ),
+                        ),
+                      ),
+                      _debugActionBtn(
+                        '🕸️ HiAnime Web',
+                        Icons.language_rounded,
+                        () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const HiAnimeWebviewPage(
+                              source: AnimeWebSource.hianime,
                             ),
-                          );
-                        }
-                      }),
+                          ),
+                        ),
+                      ),
                       _debugActionBtn(
-                          '⚔️ Boss Battles',
-                          Icons.sports_martial_arts_rounded,
-                          () => Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                  builder: (_) => const BossBattlePage()))),
+                        '🎯 Anime Recommender',
+                        Icons.recommend_rounded,
+                        () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const AnimeRecommenderPage(),
+                          ),
+                        ),
+                      ),
                       _debugActionBtn(
-                          '🧩 Anime Wordle',
-                          Icons.grid_on_rounded,
-                          () => Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                  builder: (_) => const AnimeWordlePage()))),
+                        '🎮 Minigames Hub',
+                        Icons.videogame_asset_rounded,
+                        () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const GamesHubPage(),
+                          ),
+                        ),
+                      ),
                       _debugActionBtn(
-                          '🎴 Gacha Cards',
-                          Icons.style_rounded,
-                          () => Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                  builder: (_) => const GachaPage()))),
+                        '📖 Story Adventure',
+                        Icons.auto_stories_rounded,
+                        () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const StoryAdventurePage(),
+                          ),
+                        ),
+                      ),
                       _debugActionBtn(
-                          '🇯🇵 Manga Translate',
-                          Icons.translate_rounded,
-                          () => Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                  builder: (_) =>
-                                      const MangaTranslatorPage()))),
+                        '💖 Virtual Date',
+                        Icons.favorite_rounded,
+                        () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const VirtualDatePage(),
+                          ),
+                        ),
+                      ),
                       _debugActionBtn(
-                          '🎨 AI Art Gen',
-                          Icons.brush_rounded,
-                          () => Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                  builder: (_) => const AiArtGeneratorPage()))),
-                      _debugActionBtn(
-                          '🎥 Streamers Hub',
-                          Icons.live_tv_rounded,
-                          () => Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                  builder: (_) =>
-                                      const WebStreamersHubPage()))),
-                      _debugActionBtn(
-                          '📺 Anime Section',
-                          Icons.movie_rounded,
-                          () => Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                  builder: (_) => const AnimeSectionPage()))),
-                      _debugActionBtn(
-                          '📚 Manga Section',
-                          Icons.menu_book_rounded,
-                          () => Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                  builder: (_) => const MangaSectionPage()))),
-                      _debugActionBtn(
-                          '🕸️ HiAnime Web',
-                          Icons.language_rounded,
-                          () => Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                  builder: (_) => const HiAnimeWebviewPage(
-                                      source: AnimeWebSource.hianime)))),
-                      _debugActionBtn(
-                          '🎯 Anime Recommender',
-                          Icons.recommend_rounded,
-                          () => Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                  builder: (_) =>
-                                      const AnimeRecommenderPage()))),
-                      _debugActionBtn(
-                          '🎮 Minigames Hub',
-                          Icons.videogame_asset_rounded,
-                          () => Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                  builder: (_) => const GamesHubPage()))),
-                      _debugActionBtn(
-                          '📖 Story Adventure',
-                          Icons.auto_stories_rounded,
-                          () => Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                  builder: (_) => const StoryAdventurePage()))),
-                      _debugActionBtn(
-                          '💖 Virtual Date',
-                          Icons.favorite_rounded,
-                          () => Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                  builder: (_) => const VirtualDatePage()))),
-                      _debugActionBtn(
-                          '👥 Character DB',
-                          Icons.recent_actors_rounded,
-                          () => Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                  builder: (_) => const CharacterDatabasePage(
-                                      animeId: '1',
-                                      animeTitle: 'Cowboy Bebop')))),
+                        '👥 Character DB',
+                        Icons.recent_actors_rounded,
+                        () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const CharacterDatabasePage(
+                              animeId: '1',
+                              animeTitle: 'Cowboy Bebop',
+                            ),
+                          ),
+                        ),
+                      ),
                     ],
                   ),
                 ],
@@ -1147,9 +1347,14 @@ PrefsCache.instance.setString('selected_persona_v1', persona);
   }
 
   Widget _debugSectionLabel(String label) {
-    return Text(label,
-        style: GoogleFonts.outfit(
-            color: Colors.white.withValues(alpha: 0.38), fontSize: 11, letterSpacing: 2));
+    return Text(
+      label,
+      style: GoogleFonts.outfit(
+        color: Colors.white.withValues(alpha: 0.38),
+        fontSize: 11,
+        letterSpacing: 2,
+      ),
+    );
   }
 
   Widget _buildDebugHero() {
@@ -1162,7 +1367,8 @@ PrefsCache.instance.setString('selected_persona_v1', persona);
           fit: StackFit.expand,
           children: [
             Image.asset(
-              WaifuProfiles.current.debugGif, cacheWidth: 300,
+              WaifuProfiles.current.debugGif,
+              cacheWidth: 300,
               fit: BoxFit.cover,
               filterQuality: FilterQuality.low,
               errorBuilder: (_, _, _) => const SizedBox.shrink(),
@@ -1239,15 +1445,22 @@ PrefsCache.instance.setString('selected_persona_v1', persona);
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(label,
-                    style: GoogleFonts.outfit(
-                        color: Colors.white.withValues(alpha: 0.7),
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600)),
+                Text(
+                  label,
+                  style: GoogleFonts.outfit(
+                    color: Colors.white.withValues(alpha: 0.7),
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
                 if (extra != null)
-                  Text(extra,
-                      style: GoogleFonts.outfit(
-                          color: Colors.white.withValues(alpha: 0.38), fontSize: 10)),
+                  Text(
+                    extra,
+                    style: GoogleFonts.outfit(
+                      color: Colors.white.withValues(alpha: 0.38),
+                      fontSize: 10,
+                    ),
+                  ),
               ],
             ),
           ),
@@ -1258,9 +1471,14 @@ PrefsCache.instance.setString('selected_persona_v1', persona);
               borderRadius: BorderRadius.circular(8),
               border: Border.all(color: color.withValues(alpha: 0.3)),
             ),
-            child: Text(status,
-                style: GoogleFonts.outfit(
-                    color: color, fontSize: 11, fontWeight: FontWeight.w700)),
+            child: Text(
+              status,
+              style: GoogleFonts.outfit(
+                color: color,
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
           ),
         ],
       ),
@@ -1288,10 +1506,19 @@ PrefsCache.instance.setString('selected_persona_v1', persona);
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(icon, color: Colors.white.withValues(alpha: 0.54), size: 16),
+                  Icon(
+                    icon,
+                    color: Colors.white.withValues(alpha: 0.54),
+                    size: 16,
+                  ),
                   const SizedBox(width: 6),
-                  Text(label,
-                      style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 12)),
+                  Text(
+                    label,
+                    style: GoogleFonts.outfit(
+                      color: Colors.white.withValues(alpha: 0.7),
+                      fontSize: 12,
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -1325,8 +1552,9 @@ PrefsCache.instance.setString('selected_persona_v1', persona);
     for (final entity in entities) {
       try {
         entity.deleteSync(recursive: true);
-      } catch (e, st) {
-        if (kDebugMode) AppLogger.debug('Auto', '[Debug] Temp cleanup delete failed: $e');
+      } catch (e) {
+        if (kDebugMode)
+          AppLogger.debug('Auto', '[Debug] Temp cleanup delete failed: $e');
       }
     }
   }

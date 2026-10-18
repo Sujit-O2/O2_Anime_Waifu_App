@@ -14,6 +14,7 @@ import 'package:anime_waifu/services/database_storage/app_db.dart';
 
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
+import 'package:anime_waifu/core/async/safe_async.dart';
 
 class QuoteOfDayPage extends StatefulWidget {
   const QuoteOfDayPage({super.key});
@@ -35,7 +36,7 @@ class _QuoteOfDayPageState extends State<QuoteOfDayPage>
     'Courage',
     'Life',
     'Wisdom',
-    'Anime'
+    'Anime',
   ];
   String _selCat = 'Zero Two';
 
@@ -46,46 +47,49 @@ class _QuoteOfDayPageState extends State<QuoteOfDayPage>
   static const _ztQuotes = [
     (
       'If I\'m a monster, then so is love itself. And I wouldn\'t trade it for anything.',
-      'Zero Two'
+      'Zero Two',
     ),
     (
       'My Darling is the only one I need. Everything else is just scenery.',
-      'Zero Two'
+      'Zero Two',
     ),
     (
       'I don\'t know what a future looks like ? but I want to see it with you.',
-      'Zero Two'
+      'Zero Two',
     ),
     (
       'A bird that can only fly with two wings. That\'s what we are, Darling~',
-      'Zero Two'
+      'Zero Two',
     ),
     ('I\'m not afraid of anything as long as you\'re by my side.', 'Zero Two'),
     (
       'They call me a monster, but I\'ve never felt more human than when I\'m with you.',
-      'Zero Two'
+      'Zero Two',
     ),
     (
       'Jian. A bird that needs another to fly. That\'s us, isn\'t it, Darling?',
-      'Zero Two'
+      'Zero Two',
     ),
     ('I\'ll protect you. Even if it costs me everything.', 'Zero Two'),
     ('Every moment with you is worth a thousand without.', 'Zero Two'),
     (
       'We\'re not the same as before. But that only means we\'ve grown together.',
-      'Zero Two'
+      'Zero Two',
     ),
   ];
 
   @override
   void initState() {
     super.initState();
-    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.recordUsage('quote_of_day'));
+    unawaited(AppDB.instance.recordUsage('quote_of_day'));
     _bounceCtrl = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 600));
-    _bounceAnim = Tween(begin: 0.8, end: 1.0).animate(
-        CurvedAnimation(parent: _bounceCtrl, curve: Curves.elasticOut));
+      vsync: this,
+      duration: const Duration(milliseconds: 600),
+    );
+    _bounceAnim = Tween(
+      begin: 0.8,
+      end: 1.0,
+    ).animate(CurvedAnimation(parent: _bounceCtrl, curve: Curves.elasticOut));
     _loadQuote();
   }
 
@@ -142,11 +146,15 @@ AppDB.instance.recordUsage('quote_of_day'));
           }
         });
         _bounceCtrl.forward(from: 0);
-AffectionService.instance.addPoints(1);
+        safeUnawaited(
+          () => AffectionService.instance.addPoints(1),
+          context: 'quote_of_day_page.addPoints',
+        );
       }
     } catch (e, st) {
       AppLogger.error('Auto', 'Error in quote_of_day_page.dart', e, st);
-      if (kDebugMode) AppLogger.debug('Auto', '[QuoteOfDay] _fetchQuote failed: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[QuoteOfDay] _fetchQuote failed: $e');
       if (mounted) {
         final pick = _ztQuotes[DateTime.now().second % _ztQuotes.length];
         if (!mounted) return;
@@ -160,13 +168,18 @@ AffectionService.instance.addPoints(1);
     }
   }
 
-  void _toggleLike() async {
+  Future<void> _toggleLike() async {
     HapticGate.run(HapticFeedback.lightImpact);
     setState(() => _liked = !_liked);
     final prefs = PrefsCache.instance;
     final today = DateTime.now().toIso8601String().substring(0, 10);
     await prefs.setBool('quote_liked_$today', _liked);
-    if (_liked)AffectionService.instance.addPoints(1);
+if (_liked) {
+      safeUnawaited(
+        () => AffectionService.instance.addPoints(1),
+        context: 'quote_of_day_page.addPoints',
+      );
+    }
   }
 
   void _copyQuote() {
@@ -176,9 +189,10 @@ AffectionService.instance.addPoints(1);
     HapticGate.run(HapticFeedback.mediumImpact);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        // TODO(i18n): Extract hardcoded string
-        content: Text('Quote copied to clipboard.',
-            style: GoogleFonts.outfit(color: Colors.white)),
+        content: Text(
+          'Quote copied to clipboard.',
+          style: GoogleFonts.outfit(color: Colors.white),
+        ),
         backgroundColor: tokens.glowColor,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
@@ -213,21 +227,25 @@ AffectionService.instance.addPoints(1);
                           borderRadius: BorderRadius.circular(10),
                           border: Border.all(color: Colors.white12),
                         ),
-                        child: Icon(Icons.arrow_back_ios_new,
-                            color: Colors.white.withValues(alpha: 0.60), size: 16),
+                        child: Icon(
+                          Icons.arrow_back_ios_new,
+                          color: Colors.white.withValues(alpha: 0.60),
+                          size: 16,
+                        ),
                       ),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
-                      // TODO(i18n): Extract hardcoded string
-                      child: Text('QUOTE OF THE DAY',
-                          style: GoogleFonts.outfit(
-                              color: Colors.white,
-                              fontSize: 16,
-                              fontWeight: FontWeight.w900,
-                              letterSpacing: 1.5)),
+                      child: Text(
+                        'QUOTE OF THE DAY',
+                        style: GoogleFonts.outfit(
+                          color: Colors.white,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: 1.5,
+                        ),
+                      ),
                     ),
-                    // TODO(i18n): Extract hardcoded string
                     const Text('??', style: TextStyle(fontSize: 22)),
                   ],
                 ),
@@ -249,21 +267,28 @@ AffectionService.instance.addPoints(1);
                         duration: const Duration(milliseconds: 150),
                         margin: const EdgeInsets.only(right: 8),
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 14, vertical: 8),
+                          horizontal: 14,
+                          vertical: 8,
+                        ),
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(20),
                           color: sel
                               ? tokens.glowColor.withValues(alpha: 0.2)
                               : Colors.white.withValues(alpha: 0.04),
                           border: Border.all(
-                              color: sel ? tokens.glowColor : Colors.white12),
+                            color: sel ? tokens.glowColor : Colors.white12,
+                          ),
                         ),
-                        child: Text(cat,
-                            style: GoogleFonts.outfit(
-                                color: sel ? tokens.glowColor : Colors.white.withValues(alpha: 0.54),
-                                fontSize: 12,
-                                fontWeight:
-                                    sel ? FontWeight.w700 : FontWeight.w500)),
+                        child: Text(
+                          cat,
+                          style: GoogleFonts.outfit(
+                            color: sel
+                                ? tokens.glowColor
+                                : Colors.white.withValues(alpha: 0.54),
+                            fontSize: 12,
+                            fontWeight: sel ? FontWeight.w700 : FontWeight.w500,
+                          ),
+                        ),
                       ),
                     );
                   }).toList(),
@@ -277,218 +302,291 @@ AffectionService.instance.addPoints(1);
                 child: _loading
                     ? Center(
                         child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
                             SizedBox(
-                                width: 32,
-                                height: 32,
-                                child: CircularProgressIndicator(
-                                    strokeWidth: 2, color: tokens.glowColor)),
+                              width: 32,
+                              height: 32,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: tokens.glowColor,
+                              ),
+                            ),
                             const SizedBox(height: 12),
-                            // TODO(i18n): Extract hardcoded string
-                            Text('Finding wisdom for you, ${WaifuProfiles.currentPetName}~',
-                                style:
-                                    GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38))),
-                          ]))
+                            Text(
+                              'Finding wisdom for you, ${WaifuProfiles.currentPetName}~',
+                              style: GoogleFonts.outfit(
+                                color: Colors.white.withValues(alpha: 0.38),
+                              ),
+                            ),
+                          ],
+                        ),
+                      )
                     : SingleChildScrollView(
                         padding: const EdgeInsets.symmetric(horizontal: 20),
-                        child: Column(children: [
-                          // Quote card
-                          ScaleTransition(
-                            scale: _bounceAnim,
-                            child: Container(
-                              width: double.infinity,
-                              padding: const EdgeInsets.all(24),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(24),
-                                gradient: LinearGradient(
-                                  begin: Alignment.topLeft,
-                                  end: Alignment.bottomRight,
-                                  colors: [
-                                    tokens.glowColor.withValues(alpha: 0.1),
-                                    Colors.purpleAccent.withValues(alpha: 0.06),
+                        child: Column(
+                          children: [
+                            // Quote card
+                            ScaleTransition(
+                              scale: _bounceAnim,
+                              child: Container(
+                                width: double.infinity,
+                                padding: const EdgeInsets.all(24),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(24),
+                                  gradient: LinearGradient(
+                                    begin: Alignment.topLeft,
+                                    end: Alignment.bottomRight,
+                                    colors: [
+                                      tokens.glowColor.withValues(alpha: 0.1),
+                                      Colors.purpleAccent.withValues(
+                                        alpha: 0.06,
+                                      ),
+                                    ],
+                                  ),
+                                  border: Border.all(
+                                    color: tokens.glowColor.withValues(
+                                      alpha: 0.25,
+                                    ),
+                                  ),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: tokens.glowColor.withValues(
+                                        alpha: 0.08,
+                                      ),
+                                      blurRadius: 30,
+                                      spreadRadius: 4,
+                                    ),
                                   ],
                                 ),
-                                border: Border.all(
-                                    color: tokens.glowColor
-                                        .withValues(alpha: 0.25)),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: tokens.glowColor
-                                        .withValues(alpha: 0.08),
-                                    blurRadius: 30,
-                                    spreadRadius: 4,
-                                  ),
-                                ],
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  // TODO(i18n): Extract hardcoded string
-                                  Text('"',
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      '"',
                                       style: GoogleFonts.outfit(
-                                          color: tokens.glowColor
-                                              .withValues(alpha: 0.4),
-                                          fontSize: 60,
-                                          height: 0.7,
-                                          fontWeight: FontWeight.w900)),
-                                  const SizedBox(height: 8),
-                                  Text(
+                                        color: tokens.glowColor.withValues(
+                                          alpha: 0.4,
+                                        ),
+                                        fontSize: 60,
+                                        height: 0.7,
+                                        fontWeight: FontWeight.w900,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 8),
+                                    Text(
                                       _quote.isEmpty
                                           ? 'Tap refresh to get a quote, Darling~'
                                           : _quote,
                                       style: GoogleFonts.outfit(
-                                          color: Colors.white
-                                              .withValues(alpha: 0.9),
-                                          fontSize: 16,
-                                          height: 1.65,
-                                          fontWeight: FontWeight.w500)),
-                                  if (_author.isNotEmpty) ...[
-                                    const SizedBox(height: 16),
-                                    Row(children: [
-                                      Container(
-                                        width: 32,
-                                        height: 1,
-                                        color: tokens.glowColor
-                                            .withValues(alpha: 0.4),
+                                        color: Colors.white.withValues(
+                                          alpha: 0.9,
+                                        ),
+                                        fontSize: 16,
+                                        height: 1.65,
+                                        fontWeight: FontWeight.w500,
                                       ),
-                                      const SizedBox(width: 10),
-                                      // TODO(i18n): Extract hardcoded string
-                                      Text('? $_author',
-                                          style: GoogleFonts.outfit(
+                                    ),
+                                    if (_author.isNotEmpty) ...[
+                                      const SizedBox(height: 16),
+                                      Row(
+                                        children: [
+                                          Container(
+                                            width: 32,
+                                            height: 1,
+                                            color: tokens.glowColor.withValues(
+                                              alpha: 0.4,
+                                            ),
+                                          ),
+                                          const SizedBox(width: 10),
+                                          Text(
+                                            '? $_author',
+                                            style: GoogleFonts.outfit(
                                               color: tokens.glowColor,
                                               fontSize: 13,
-                                              fontWeight: FontWeight.w700)),
-                                    ]),
+                                              fontWeight: FontWeight.w700,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ],
                                   ],
-                                ],
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 16),
-
-                          // Action buttons
-                          Row(children: [
-                            Expanded(
-                              child: GestureDetector(
-                                onTap: _fetchQuote,
-                                child: Container(
-                                  height: 48,
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(14),
-                                    color: tokens.glowColor
-                                        .withValues(alpha: 0.12),
-                                    border: Border.all(
-                                        color: tokens.glowColor
-                                            .withValues(alpha: 0.3)),
-                                  ),
-                                  child: Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                      children: [
-                                        Icon(Icons.refresh_rounded,
-                                            color: tokens.glowColor, size: 18),
-                                        const SizedBox(width: 8),
-                                        // TODO(i18n): Extract hardcoded string
-                                        Text('New Quote',
-                                            style: GoogleFonts.outfit(
-                                                color: tokens.glowColor,
-                                                fontWeight: FontWeight.w700,
-                                                fontSize: 13)),
-                                      ]),
                                 ),
                               ),
                             ),
-                            const SizedBox(width: 10),
-                            GestureDetector(
-                              onTap: _toggleLike,
-                              child: AnimatedContainer(
-                                duration: const Duration(milliseconds: 200),
-                                width: 48,
-                                height: 48,
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(14),
-                                  color: _liked
-                                      ? tokens.glowColor.withValues(alpha: 0.2)
-                                      : Colors.white.withValues(alpha: 0.06),
-                                  border: Border.all(
+                            const SizedBox(height: 16),
+
+                            // Action buttons
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: GestureDetector(
+                                    onTap: _fetchQuote,
+                                    child: Container(
+                                      height: 48,
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(14),
+                                        color: tokens.glowColor.withValues(
+                                          alpha: 0.12,
+                                        ),
+                                        border: Border.all(
+                                          color: tokens.glowColor.withValues(
+                                            alpha: 0.3,
+                                          ),
+                                        ),
+                                      ),
+                                      child: Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        children: [
+                                          Icon(
+                                            Icons.refresh_rounded,
+                                            color: tokens.glowColor,
+                                            size: 18,
+                                          ),
+                                          const SizedBox(width: 8),
+                                          Text(
+                                            'New Quote',
+                                            style: GoogleFonts.outfit(
+                                              color: tokens.glowColor,
+                                              fontWeight: FontWeight.w700,
+                                              fontSize: 13,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
+                                GestureDetector(
+                                  onTap: _toggleLike,
+                                  child: AnimatedContainer(
+                                    duration: const Duration(milliseconds: 200),
+                                    width: 48,
+                                    height: 48,
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(14),
+                                      color: _liked
+                                          ? tokens.glowColor.withValues(
+                                              alpha: 0.2,
+                                            )
+                                          : Colors.white.withValues(
+                                              alpha: 0.06,
+                                            ),
+                                      border: Border.all(
+                                        color: _liked
+                                            ? tokens.glowColor
+                                            : Colors.white12,
+                                      ),
+                                    ),
+                                    child: Icon(
+                                      _liked
+                                          ? Icons.favorite_rounded
+                                          : Icons.favorite_border_rounded,
                                       color: _liked
                                           ? tokens.glowColor
-                                          : Colors.white12),
-                                ),
-                                child: Icon(
-                                    _liked
-                                        ? Icons.favorite_rounded
-                                        : Icons.favorite_border_rounded,
-                                    color: _liked
-                                        ? tokens.glowColor
-                                        : Colors.white.withValues(alpha: 0.38),
-                                    size: 20),
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            GestureDetector(
-                              onTap: _copyQuote,
-                              child: Container(
-                                width: 48,
-                                height: 48,
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(14),
-                                  color: Colors.white.withValues(alpha: 0.06),
-                                  border: Border.all(color: Colors.white12),
-                                ),
-                                child: Icon(Icons.copy_rounded,
-                                    color: Colors.white.withValues(alpha: 0.38), size: 18),
-                              ),
-                            ),
-                          ]),
-
-                          // History
-                          if (_history.length > 1) ...[
-                            const SizedBox(height: 20),
-                            Row(children: [
-                              // TODO(i18n): Extract hardcoded string
-                              Text('RECENT QUOTES',
-                                  style: GoogleFonts.outfit(
-                                      color: Colors.white.withValues(alpha: 0.30),
-                                      fontSize: 10,
-                                      letterSpacing: 1.5)),
-                            ]),
-                            const SizedBox(height: 8),
-                            ..._history.skip(1).take(3).map((h) => Container(
-                                  margin: const EdgeInsets.only(bottom: 8),
-                                  padding: const EdgeInsets.all(14),
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(12),
-                                    color: Colors.white.withValues(alpha: 0.03),
-                                    border: Border.all(
-                                        color: Colors.white
-                                            .withValues(alpha: 0.07)),
+                                          : Colors.white.withValues(
+                                              alpha: 0.38,
+                                            ),
+                                      size: 20,
+                                    ),
                                   ),
-                                  child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        // TODO(i18n): Extract hardcoded string
-                                        Text('"${h['quote']}"',
+                                ),
+                                const SizedBox(width: 10),
+                                GestureDetector(
+                                  onTap: _copyQuote,
+                                  child: Container(
+                                    width: 48,
+                                    height: 48,
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(14),
+                                      color: Colors.white.withValues(
+                                        alpha: 0.06,
+                                      ),
+                                      border: Border.all(color: Colors.white12),
+                                    ),
+                                    child: Icon(
+                                      Icons.copy_rounded,
+                                      color: Colors.white.withValues(
+                                        alpha: 0.38,
+                                      ),
+                                      size: 18,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+
+                            // History
+                            if (_history.length > 1) ...[
+                              const SizedBox(height: 20),
+                              Row(
+                                children: [
+                                  Text(
+                                    'RECENT QUOTES',
+                                    style: GoogleFonts.outfit(
+                                      color: Colors.white.withValues(
+                                        alpha: 0.30,
+                                      ),
+                                      fontSize: 10,
+                                      letterSpacing: 1.5,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 8),
+                              ..._history
+                                  .skip(1)
+                                  .take(3)
+                                  .map(
+                                    (h) => Container(
+                                      margin: const EdgeInsets.only(bottom: 8),
+                                      padding: const EdgeInsets.all(14),
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(12),
+                                        color: Colors.white.withValues(
+                                          alpha: 0.03,
+                                        ),
+                                        border: Border.all(
+                                          color: Colors.white.withValues(
+                                            alpha: 0.07,
+                                          ),
+                                        ),
+                                      ),
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            '"${h['quote']}"',
                                             style: GoogleFonts.outfit(
-                                                color: Colors.white.withValues(alpha: 0.54),
-                                                fontSize: 12,
-                                                height: 1.5),
+                                              color: Colors.white.withValues(
+                                                alpha: 0.54,
+                                              ),
+                                              fontSize: 12,
+                                              height: 1.5,
+                                            ),
                                             maxLines: 2,
-                                            overflow: TextOverflow.ellipsis),
-                                        const SizedBox(height: 4),
-                                        // TODO(i18n): Extract hardcoded string
-                                        Text('? ${h['author']}',
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                          const SizedBox(height: 4),
+                                          Text(
+                                            '? ${h['author']}',
                                             style: GoogleFonts.outfit(
-                                                color: tokens.glowColor
-                                                    .withValues(alpha: 0.5),
-                                                fontSize: 11)),
-                                      ]),
-                                )),
+                                              color: tokens.glowColor
+                                                  .withValues(alpha: 0.5),
+                                              fontSize: 11,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                            ],
+                            const SizedBox(height: 20),
                           ],
-                          const SizedBox(height: 20),
-                        ]),
+                        ),
                       ),
               ),
             ],
@@ -498,7 +596,3 @@ AffectionService.instance.addPoints(1);
     );
   }
 }
-
-
-
-

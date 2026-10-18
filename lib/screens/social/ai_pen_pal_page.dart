@@ -3,7 +3,6 @@ import 'package:anime_waifu/core/di/service_locator.dart';
 import 'dart:convert';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:isolate';
-import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -13,6 +12,7 @@ import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/core/app_config.dart';
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
+import 'package:anime_waifu/services/profile/profile_service.dart';
 
 class AiPenPalPage extends StatefulWidget {
   const AiPenPalPage({super.key});
@@ -32,7 +32,6 @@ class _AiPenPalPageState extends State<AiPenPalPage>
   static const _characters = [
     {'name': 'Zero Two', 'emoji': '💜', 'color': 0xFFFF0057},
     {'name': 'Rem', 'emoji': '💙', 'color': 0xFF2196F3},
-    {'name': 'Miku', 'emoji': '🤍', 'color': 0xFF00BCD4},
     {'name': 'Hinata', 'emoji': '🧡', 'color': 0xFFFF6D00},
     {'name': 'Makise', 'emoji': '❤️', 'color': 0xFFF44336},
   ];
@@ -40,7 +39,10 @@ class _AiPenPalPageState extends State<AiPenPalPage>
   @override
   void initState() {
     super.initState();
-    _envelopeCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 1500))..repeat(reverse: true);
+    _envelopeCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1500),
+    )..repeat(reverse: true);
     _loadLetters();
   }
 
@@ -60,7 +62,13 @@ class _AiPenPalPageState extends State<AiPenPalPage>
       _letters = decoded.map((e) => Map<String, dynamic>.from(e)).toList();
       _letters.sort((a, b) => (b['time'] as int).compareTo(a['time'] as int));
     } catch (e, st) {
-      AppLogger.error('Error in lib/screens/social/ai_pen_pal_page.dart', error: e, stackTrace: st); AppLogger.debug('Auto', '[PenPal] _loadLetters decode failed: $e');
+      AppLogger.error(
+        'Error in lib/screens/social/ai_pen_pal_page.dart',
+        '',
+        e,
+        st,
+      );
+      AppLogger.debug('Auto', '[PenPal] _loadLetters decode failed: $e');
     }
     if (mounted) setState(() {});
   }
@@ -76,7 +84,9 @@ class _AiPenPalPageState extends State<AiPenPalPage>
 
     final char = _characters.firstWhere((c) => c['name'] == _selectedCharacter);
     final letter = {
-      'from': _nameCtrl.text.trim().isEmpty ? 'Anonymous' : _nameCtrl.text.trim(),
+      'from': _nameCtrl.text.trim().isEmpty
+          ? 'Anonymous'
+          : _nameCtrl.text.trim(),
       'to': _selectedCharacter,
       'message': _messageCtrl.text.trim(),
       'emoji': char['emoji'],
@@ -108,6 +118,12 @@ class _AiPenPalPageState extends State<AiPenPalPage>
         final apiKey = rawKey.split(',').first.trim();
         if (apiKey.isEmpty) throw Exception('No API key');
         final userMsg = letter['message'] as String;
+        final profileStyle = await ProfileService.instance
+            .getActiveConversationStyle();
+        final systemPrompt = [
+          'You are $_selectedCharacter, a warm anime pen pal. Reply affectionately in 1-3 sentences, staying in character.',
+          ?profileStyle,
+        ].join('\n\n');
         final resp = await secureHttpClient
             .post(
               Uri.parse(ApiConfig.groqChatUrl),
@@ -118,11 +134,7 @@ class _AiPenPalPageState extends State<AiPenPalPage>
               body: jsonEncode({
                 'model': 'openai/gpt-oss-120b',
                 'messages': [
-                  {
-                    'role': 'system',
-                    'content':
-                        'You are $_selectedCharacter, a warm anime pen pal. Reply affectionately in 1-3 sentences, staying in character.',
-                  },
+                  {'role': 'system', 'content': systemPrompt},
                   {'role': 'user', 'content': userMsg},
                 ],
                 'temperature': 0.8,
@@ -131,7 +143,9 @@ class _AiPenPalPageState extends State<AiPenPalPage>
             )
             .timeout(const Duration(seconds: 12));
         if (resp.statusCode == 200) {
-          final data = await Isolate.run(() => jsonDecode(resp.body) as Map<String, dynamic>);
+          final data = await Isolate.run(
+            () => jsonDecode(resp.body) as Map<String, dynamic>,
+          );
           final choices = data['choices'] as List<dynamic>?;
           final content = choices != null && choices.isNotEmpty
               ? (choices[0]['message']?['content'] as String?)?.trim()
@@ -145,13 +159,23 @@ class _AiPenPalPageState extends State<AiPenPalPage>
           throw Exception('AI status ${resp.statusCode}');
         }
       } catch (e, st) {
-      AppLogger.error('Error in lib/screens/social/ai_pen_pal_page.dart', error: e, stackTrace: st); AppLogger.debug('Auto', '[PenPal] AI fallback: $e');
-        replyText = fallbackReplies[DateTime.now().millisecond % fallbackReplies.length];
+        AppLogger.error(
+          'Error in lib/screens/social/ai_pen_pal_page.dart',
+          '',
+          e,
+          st,
+        );
+        AppLogger.debug('Auto', '[PenPal] AI fallback: $e');
+        replyText =
+            fallbackReplies[DateTime.now().millisecond %
+                fallbackReplies.length];
       }
       if (!mounted) return;
       final reply = {
         'from': _selectedCharacter,
-        'to': _nameCtrl.text.trim().isEmpty ? 'Anonymous' : _nameCtrl.text.trim(),
+        'to': _nameCtrl.text.trim().isEmpty
+            ? 'Anonymous'
+            : _nameCtrl.text.trim(),
         'message': replyText,
         'emoji': char['emoji'],
         'color': char['color'],
@@ -178,12 +202,17 @@ class _AiPenPalPageState extends State<AiPenPalPage>
           ),
         ),
         child: SafeArea(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
               _buildHeader(tokens, theme),
               _buildCharacterSelector(tokens, theme),
               Expanded(child: _buildLettersList(tokens)),
-              if (_composing) _buildComposeArea(tokens, theme) else _buildComposeButton(tokens, theme),
+              if (_composing)
+                _buildComposeArea(tokens, theme)
+              else
+                _buildComposeButton(tokens, theme),
             ],
           ),
         ),
@@ -198,7 +227,11 @@ class _AiPenPalPageState extends State<AiPenPalPage>
         children: [
           IconButton(
             onPressed: () => Navigator.pop(context),
-            icon: Icon(Icons.arrow_back_ios_new, color: tokens.onSurface, size: 20),
+            icon: Icon(
+              Icons.arrow_back_ios_new,
+              color: tokens.onSurface,
+              size: 20,
+            ),
           ),
           const SizedBox(width: 8),
           AnimatedBuilder(
@@ -206,18 +239,28 @@ class _AiPenPalPageState extends State<AiPenPalPage>
             builder: (_, _) {
               return Transform.scale(
                 scale: 1.0 + _envelopeCtrl.value * 0.08,
-                child: Icon(Icons.mail_outline, color: theme.colorScheme.primary, size: 24),
+                child: Icon(
+                  Icons.mail_outline,
+                  color: theme.colorScheme.primary,
+                  size: 24,
+                ),
               );
             },
           ),
           const SizedBox(width: 8),
-          // TODO(i18n): wrap with AppLocalizations
           Text(
             'AI Pen Pal',
-            style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 20, fontWeight: FontWeight.w800),
+            style: GoogleFonts.outfit(
+              color: tokens.onSurface,
+              fontSize: 20,
+              fontWeight: FontWeight.w800,
+            ),
           ),
           const Spacer(),
-          Text('${_letters.length} letters', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 12)),
+          Text(
+            '${_letters.length} letters',
+            style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 12),
+          ),
         ],
       ),
     );
@@ -234,30 +277,50 @@ class _AiPenPalPageState extends State<AiPenPalPage>
           final c = _characters[i];
           final selected = _selectedCharacter == c['name'];
           return GestureDetector(
-            onTap: () => setState(() => _selectedCharacter = c['name'] as String),
+            onTap: () =>
+                setState(() => _selectedCharacter = c['name'] as String),
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 200),
               margin: const EdgeInsets.symmetric(horizontal: 4),
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(20),
-                color: selected ? Color(c['color'] as int).withValues(alpha: 0.2) : tokens.panelElevated,
+                color: selected
+                    ? Color(c['color'] as int).withValues(alpha: 0.2)
+                    : tokens.panelElevated,
                 border: Border.all(
                   color: selected ? Color(c['color'] as int) : tokens.outline,
                 ),
-                boxShadow: selected ? [
-                  BoxShadow(color: Color(c['color'] as int).withValues(alpha: 0.2), blurRadius: 12, spreadRadius: 1),
-                ] : null,
+                boxShadow: selected
+                    ? [
+                        BoxShadow(
+                          color: Color(
+                            c['color'] as int,
+                          ).withValues(alpha: 0.2),
+                          blurRadius: 12,
+                          spreadRadius: 1,
+                        ),
+                      ]
+                    : null,
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(c['emoji'] as String, style: const TextStyle(fontSize: 16)),
+                  Text(
+                    c['emoji'] as String,
+                    style: const TextStyle(fontSize: 16),
+                  ),
                   const SizedBox(width: 6),
-                  Text(c['name'] as String, style: GoogleFonts.outfit(
-                    color: selected ? Color(c['color'] as int) : tokens.textSoft,
-                    fontSize: 12, fontWeight: FontWeight.w600,
-                  )),
+                  Text(
+                    c['name'] as String,
+                    style: GoogleFonts.outfit(
+                      color: selected
+                          ? Color(c['color'] as int)
+                          : tokens.textSoft,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -275,15 +338,15 @@ class _AiPenPalPageState extends State<AiPenPalPage>
           children: [
             Icon(Icons.mail_outline, size: 64, color: tokens.textMuted),
             const SizedBox(height: 12),
-            // TODO(i18n): wrap with AppLocalizations
-            // TODO(i18n): wrap with AppLocalizations
-            // TODO(i18n): wrap with AppLocalizations
-            Text('No letters yet', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 16)),
+            Text(
+              'No letters yet',
+              style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 16),
+            ),
             const SizedBox(height: 4),
-            // TODO(i18n): wrap with AppLocalizations
-            // TODO(i18n): wrap with AppLocalizations
-            // TODO(i18n): wrap with AppLocalizations
-            Text('Write your first letter to $_selectedCharacter!', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 12)),
+            Text(
+              'Write your first letter to $_selectedCharacter!',
+              style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 12),
+            ),
           ],
         ),
       );
@@ -316,7 +379,10 @@ class _AiPenPalPageState extends State<AiPenPalPage>
               children: [
                 Row(
                   children: [
-                    Text(letter['emoji'] ?? '', style: const TextStyle(fontSize: 20)),
+                    Text(
+                      letter['emoji'] ?? '',
+                      style: const TextStyle(fontSize: 20),
+                    ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Column(
@@ -324,29 +390,46 @@ class _AiPenPalPageState extends State<AiPenPalPage>
                         children: [
                           Text(
                             '${letter['from']} → ${letter['to']}',
-                            style: GoogleFonts.outfit(color: tokens.onSurface, fontWeight: FontWeight.w700, fontSize: 13),
+                            style: GoogleFonts.outfit(
+                              color: tokens.onSurface,
+                              fontWeight: FontWeight.w700,
+                              fontSize: 13,
+                            ),
                           ),
                           Text(
                             '${time.day}/${time.month}/${time.year} • ${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}',
-                            style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 10),
+                            style: GoogleFonts.outfit(
+                              color: tokens.textMuted,
+                              fontSize: 10,
+                            ),
                           ),
                         ],
                       ),
                     ),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 3,
+                      ),
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(8),
-                        color: isAI ? charColor.withValues(alpha: 0.15) : const Color(0xFF4CAF50).withValues(alpha: 0.15),
+                        color: isAI
+                            ? charColor.withValues(alpha: 0.15)
+                            : const Color(0xFF4CAF50).withValues(alpha: 0.15),
                         boxShadow: [
-                          BoxShadow(color: (isAI ? charColor : const Color(0xFF4CAF50)).withValues(alpha: 0.1), blurRadius: 6),
+                          BoxShadow(
+                            color: (isAI ? charColor : const Color(0xFF4CAF50))
+                                .withValues(alpha: 0.1),
+                            blurRadius: 6,
+                          ),
                         ],
                       ),
                       child: Text(
                         isAI ? 'Reply' : 'You',
                         style: GoogleFonts.outfit(
                           color: isAI ? charColor : const Color(0xFF4CAF50),
-                          fontSize: 10, fontWeight: FontWeight.w700,
+                          fontSize: 10,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
                     ),
@@ -358,12 +441,22 @@ class _AiPenPalPageState extends State<AiPenPalPage>
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(12),
-                    color: isAI ? charColor.withValues(alpha: 0.08) : tokens.panelMuted,
-                    border: Border.all(color: isAI ? charColor.withValues(alpha: 0.2) : tokens.outline),
+                    color: isAI
+                        ? charColor.withValues(alpha: 0.08)
+                        : tokens.panelMuted,
+                    border: Border.all(
+                      color: isAI
+                          ? charColor.withValues(alpha: 0.2)
+                          : tokens.outline,
+                    ),
                   ),
                   child: Text(
                     letter['message'] ?? '',
-                    style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 14, height: 1.5),
+                    style: GoogleFonts.outfit(
+                      color: tokens.onSurface,
+                      fontSize: 14,
+                      height: 1.5,
+                    ),
                   ),
                 ),
               ],
@@ -393,15 +486,21 @@ class _AiPenPalPageState extends State<AiPenPalPage>
         color: tokens.panelElevated,
         border: Border(top: BorderSide(color: tokens.outline)),
       ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        mainAxisAlignment: MainAxisAlignment.center,
         mainAxisSize: MainAxisSize.min,
         children: [
           Row(
             children: [
-              // TODO(i18n): wrap with AppLocalizations
-              // TODO(i18n): wrap with AppLocalizations
-              // TODO(i18n): wrap with AppLocalizations
-              Text('To: $_selectedCharacter', style: GoogleFonts.outfit(color: tokens.textSoft, fontSize: 12, fontWeight: FontWeight.w600)),
+              Text(
+                'To: $_selectedCharacter',
+                style: GoogleFonts.outfit(
+                  color: tokens.textSoft,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
               const Spacer(),
               GestureDetector(
                 onTap: () => setState(() => _composing = false),
@@ -418,7 +517,10 @@ class _AiPenPalPageState extends State<AiPenPalPage>
               hintStyle: GoogleFonts.outfit(color: tokens.textMuted),
               border: InputBorder.none,
               isDense: true,
-              contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 8,
+                vertical: 6,
+              ),
             ),
           ),
           const SizedBox(height: 4),
@@ -429,12 +531,18 @@ class _AiPenPalPageState extends State<AiPenPalPage>
                   controller: _messageCtrl,
                   maxLines: 3,
                   minLines: 1,
-                  style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 14),
+                  style: GoogleFonts.outfit(
+                    color: tokens.onSurface,
+                    fontSize: 14,
+                  ),
                   decoration: InputDecoration(
                     hintText: 'Write your letter...',
                     hintStyle: GoogleFonts.outfit(color: tokens.textMuted),
                     border: InputBorder.none,
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 6,
+                    ),
                   ),
                 ),
               ),
@@ -447,10 +555,17 @@ class _AiPenPalPageState extends State<AiPenPalPage>
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     gradient: LinearGradient(
-                      colors: [theme.colorScheme.primary, theme.colorScheme.primary.withValues(alpha: 0.8)],
+                      colors: [
+                        theme.colorScheme.primary,
+                        theme.colorScheme.primary.withValues(alpha: 0.8),
+                      ],
                     ),
                     boxShadow: [
-                      BoxShadow(color: theme.colorScheme.primary.withValues(alpha: 0.3), blurRadius: 12, offset: const Offset(0, 4)),
+                      BoxShadow(
+                        color: theme.colorScheme.primary.withValues(alpha: 0.3),
+                        blurRadius: 12,
+                        offset: const Offset(0, 4),
+                      ),
                     ],
                   ),
                   child: const Icon(Icons.send, color: Colors.white, size: 20),

@@ -56,7 +56,11 @@ class _AppDrawerPageState extends State<AppDrawerPage> {
         onlyLaunchable: true,
         includeIcons: true,
       );
-      apps.sort((a, b) => (a.appName ?? '').toLowerCase().compareTo((b.appName ?? '').toLowerCase()));
+      apps.sort(
+        (a, b) => (a.appName ?? '').toLowerCase().compareTo(
+          (b.appName ?? '').toLowerCase(),
+        ),
+      );
       if (mounted) {
         setState(() {
           _allApps = apps;
@@ -66,7 +70,7 @@ class _AppDrawerPageState extends State<AppDrawerPage> {
         });
       }
     } catch (e, st) {
-      AppLogger.error('AppDrawerPage._loadApps', error: e, stackTrace: st);
+      AppLogger.error('AppDrawerPage._loadApps', '', e, st);
       if (mounted) {
         setState(() {
           _isLoading = false;
@@ -86,7 +90,10 @@ class _AppDrawerPageState extends State<AppDrawerPage> {
             _filteredApps = _allApps;
           } else {
             _filteredApps = _allApps
-                .where((app) => (app.appName ?? '').toLowerCase().contains(_searchQuery))
+                .where(
+                  (app) =>
+                      (app.appName ?? '').toLowerCase().contains(_searchQuery),
+                )
                 .toList();
           }
         });
@@ -108,45 +115,85 @@ class _AppDrawerPageState extends State<AppDrawerPage> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
               decoration: BoxDecoration(
-                gradient: LinearGradient(colors: [Colors.white.withValues(alpha: 0.08), Colors.white.withValues(alpha: 0.04)]),
+                gradient: LinearGradient(
+                  colors: [
+                    Colors.white.withValues(alpha: 0.08),
+                    Colors.white.withValues(alpha: 0.04),
+                  ],
+                ),
                 borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: LauncherColors.secondary.withValues(alpha: 0.14), width: 0.9),
-                boxShadow: [BoxShadow(color: LauncherColors.secondary.withValues(alpha: 0.08), blurRadius: 18, spreadRadius: -8)],
+                border: Border.all(
+                  color: LauncherColors.secondary.withValues(alpha: 0.14),
+                  width: 0.9,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: LauncherColors.secondary.withValues(alpha: 0.08),
+                    blurRadius: 18,
+                    spreadRadius: -8,
+                  ),
+                ],
               ),
               child: Row(
                 children: [
                   GestureDetector(
-                    onTap: () => widget.onClose != null ? widget.onClose!() : Navigator.of(context).pop(),
+                    onTap: () => widget.onClose != null
+                        ? widget.onClose!()
+                        : Navigator.of(context).pop(),
                     child: Container(
                       width: 42,
                       height: 42,
                       decoration: BoxDecoration(
                         color: LauncherColors.secondary.withValues(alpha: 0.14),
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: LauncherColors.secondary.withValues(alpha: 0.18), width: 0.8),
+                        border: Border.all(
+                          color: LauncherColors.secondary.withValues(
+                            alpha: 0.18,
+                          ),
+                          width: 0.8,
+                        ),
                       ),
-                      child: Icon(Icons.keyboard_arrow_down_rounded, color: Colors.white.withValues(alpha: 0.85), size: 20),
+                      child: Icon(
+                        Icons.keyboard_arrow_down_rounded,
+                        color: Colors.white.withValues(alpha: 0.85),
+                        size: 20,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
-                      // TODO(i18n):
                       'All Apps',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.outfit(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w700, letterSpacing: 0.2),
+                      style: GoogleFonts.outfit(
+                        color: Colors.white,
+                        fontSize: 17,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.2,
+                      ),
                     ),
                   ),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 9,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: LauncherColors.secondary.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: LauncherColors.secondary.withValues(alpha: 0.18)),
+                      border: Border.all(
+                        color: LauncherColors.secondary.withValues(alpha: 0.18),
+                      ),
                     ),
-                    child: Text(// TODO(i18n):
-'${_allApps.length}', style: GoogleFonts.orbitron(color: LauncherColors.secondary.withValues(alpha: 0.9), fontSize: 11, fontWeight: FontWeight.w700)),
+                    child: Text(
+                      '${_allApps.length}',
+                      style: GoogleFonts.orbitron(
+                        color: LauncherColors.secondary.withValues(alpha: 0.9),
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -159,7 +206,12 @@ class _AppDrawerPageState extends State<AppDrawerPage> {
             child: Container(
               height: 46,
               decoration: BoxDecoration(
-                gradient: LinearGradient(colors: [Colors.white.withValues(alpha: 0.07), Colors.white.withValues(alpha: 0.04)]),
+                gradient: LinearGradient(
+                  colors: [
+                    Colors.white.withValues(alpha: 0.07),
+                    Colors.white.withValues(alpha: 0.04),
+                  ],
+                ),
                 borderRadius: BorderRadius.circular(18),
                 border: Border.all(
                   color: LauncherColors.secondary.withValues(alpha: 0.14),
@@ -184,9 +236,7 @@ class _AppDrawerPageState extends State<AppDrawerPage> {
                         fontSize: 14,
                       ),
                       decoration: InputDecoration(
-                        // TODO(i18n):
-                        hintText: // TODO(i18n):
-'Search apps...',
+                        hintText: 'Search apps...',
                         hintStyle: GoogleFonts.outfit(
                           color: Colors.white.withValues(alpha: 0.3),
                           fontSize: 14,

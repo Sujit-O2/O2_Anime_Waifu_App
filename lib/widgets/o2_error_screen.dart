@@ -32,7 +32,7 @@ class O2ErrorScreen extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final canvas =
         Theme.of(context).extension<AppDesignTokens>()?.panelMuted ??
-            Theme.of(context).scaffoldBackgroundColor;
+        Theme.of(context).scaffoldBackgroundColor;
     return Material(
       color: canvas,
       child: Center(

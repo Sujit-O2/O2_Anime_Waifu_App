@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/foundation.dart';
 
-
 /// 🤝 Meeting Intelligence Service
 ///
 /// Auto-summarize meetings, extract action items, and follow up on commitments.
@@ -24,7 +23,10 @@ class MeetingIntelligenceService {
   Future<void> initialize() async {
     await _loadData();
     if (kDebugMode)
-      AppLogger.debug('Auto', '[MeetingIntelligence] Initialized with $_totalMeetings meetings');
+      AppLogger.debug(
+        'Auto',
+        '[MeetingIntelligence] Initialized with $_totalMeetings meetings',
+      );
   }
 
   Future<Meeting> createMeeting({
@@ -53,7 +55,8 @@ class MeetingIntelligenceService {
 
     await _saveData();
 
-    if (kDebugMode) AppLogger.debug('Auto', '[MeetingIntelligence] Created meeting: $title');
+    if (kDebugMode)
+      AppLogger.debug('Auto', '[MeetingIntelligence] Created meeting: $title');
     return meeting;
   }
 
@@ -73,7 +76,10 @@ class MeetingIntelligenceService {
     await _saveData();
 
     if (kDebugMode)
-      AppLogger.debug('Auto', '[MeetingIntelligence] Transcript recorded for: ${meeting.title}');
+      AppLogger.debug(
+        'Auto',
+        '[MeetingIntelligence] Transcript recorded for: ${meeting.title}',
+      );
   }
 
   Future<MeetingSummary> generateMeetingSummary(String meetingId) async {
@@ -126,7 +132,10 @@ class MeetingIntelligenceService {
     await _saveData();
 
     if (kDebugMode)
-      AppLogger.debug('Auto', '[MeetingIntelligence] Summary generated for: ${meeting.title}');
+      AppLogger.debug(
+        'Auto',
+        '[MeetingIntelligence] Summary generated for: ${meeting.title}',
+      );
 
     return meetingSummary;
   }
@@ -143,20 +152,25 @@ class MeetingIntelligenceService {
     buffer.writeln('Meeting Summary: ${meeting.title}');
     buffer.writeln('');
     buffer.writeln(
-        'Duration: ${meeting.endTime.difference(meeting.startTime).inMinutes} minutes');
+      'Duration: ${meeting.endTime.difference(meeting.startTime).inMinutes} minutes',
+    );
     buffer.writeln('Participants: ${meeting.participants}');
     buffer.writeln('');
     buffer.writeln('Overview:');
     buffer.writeln(
-        'This meeting covered ${lines.length} main topics with approximately $wordCount words exchanged.');
-    buffer
-        .writeln('The discussion focused on key objectives and deliverables.');
+      'This meeting covered ${lines.length} main topics with approximately $wordCount words exchanged.',
+    );
+    buffer.writeln(
+      'The discussion focused on key objectives and deliverables.',
+    );
     buffer.writeln('');
     buffer.writeln('Next Steps:');
     buffer.writeln(
-        'Action items have been identified and assigned to relevant participants.');
-    buffer
-        .writeln('Follow-up meeting recommended in 1 week to review progress.');
+      'Action items have been identified and assigned to relevant participants.',
+    );
+    buffer.writeln(
+      'Follow-up meeting recommended in 1 week to review progress.',
+    );
 
     return buffer.toString();
   }
@@ -176,7 +190,7 @@ class MeetingIntelligenceService {
       'need',
       'require',
       'decide',
-      'agree'
+      'agree',
     ];
 
     for (final line in lines) {
@@ -203,7 +217,7 @@ class MeetingIntelligenceService {
       'approved',
       'will',
       'shall',
-      'resolved'
+      'resolved',
     ];
 
     for (final line in lines) {
@@ -231,7 +245,7 @@ class MeetingIntelligenceService {
       'will do',
       'action item',
       'todo',
-      'task'
+      'task',
     ];
 
     for (final line in lines) {
@@ -259,7 +273,7 @@ class MeetingIntelligenceService {
       'satisfied',
       'success',
       'achieve',
-      'positive'
+      'positive',
     ];
     final negativeWords = [
       'bad',
@@ -269,7 +283,7 @@ class MeetingIntelligenceService {
       'difficult',
       'challenge',
       'delay',
-      'negative'
+      'negative',
     ];
 
     final positiveCount = positiveWords.where((w) => text.contains(w)).length;
@@ -314,7 +328,9 @@ class MeetingIntelligenceService {
   }
 
   Future<ActionItem> _createActionItem(
-      String meetingId, String description) async {
+    String meetingId,
+    String description,
+  ) async {
     final actionItem = ActionItem(
       id: DateTime.now().millisecondsSinceEpoch.toString(),
       meetingId: meetingId,
@@ -333,7 +349,9 @@ class MeetingIntelligenceService {
   }
 
   Future<void> updateActionItemStatus(
-      String actionItemId, ActionStatus status) async {
+    String actionItemId,
+    ActionStatus status,
+  ) async {
     final itemIndex = _actionItems.indexWhere((a) => a.id == actionItemId);
     if (itemIndex == -1) return;
 
@@ -347,7 +365,10 @@ class MeetingIntelligenceService {
     await _saveData();
 
     if (kDebugMode)
-      AppLogger.debug('Auto', '[MeetingIntelligence] Action item updated: $actionItemId');
+      AppLogger.debug(
+        'Auto',
+        '[MeetingIntelligence] Action item updated: $actionItemId',
+      );
   }
 
   Future<void> assignActionItem(String actionItemId, String assignee) async {
@@ -377,7 +398,10 @@ class MeetingIntelligenceService {
     await _saveData();
 
     if (kDebugMode)
-      AppLogger.debug('Auto', '[MeetingIntelligence] Follow-up scheduled for: ${meeting.title}');
+      AppLogger.debug(
+        'Auto',
+        '[MeetingIntelligence] Follow-up scheduled for: ${meeting.title}',
+      );
   }
 
   List<Meeting> getMeetingsByDateRange(DateTime start, DateTime end) {
@@ -394,7 +418,8 @@ class MeetingIntelligenceService {
     final now = DateTime.now();
     return _actionItems
         .where(
-            (a) => a.status == ActionStatus.pending && a.dueDate.isBefore(now))
+          (a) => a.status == ActionStatus.pending && a.dueDate.isBefore(now),
+        )
         .toList();
   }
 
@@ -403,8 +428,9 @@ class MeetingIntelligenceService {
       return 'No meetings recorded yet.';
     }
 
-    final completedMeetings =
-        _meetings.where((m) => m.status == MeetingStatus.completed).length;
+    final completedMeetings = _meetings
+        .where((m) => m.status == MeetingStatus.completed)
+        .length;
     final pendingActionItems = getPendingActionItems().length;
     final overdueActionItems = getOverdueActionItems().length;
 
@@ -434,8 +460,9 @@ class MeetingIntelligenceService {
         'completedActionItems': _completedActionItems,
       };
       await prefs.setString(_storageKey, jsonEncode(data));
-    } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[MeetingIntelligence] Save error: $e');
+    } catch (e) {
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[MeetingIntelligence] Save error: $e');
     }
   }
 
@@ -448,19 +475,26 @@ class MeetingIntelligenceService {
         final data = jsonDecode(jsonString) as Map<String, dynamic>;
 
         _meetings.clear();
-        _meetings.addAll((data['meetings'] as List<dynamic>)
-            .map((m) => Meeting.fromJson(m as Map<String, dynamic>)));
+        _meetings.addAll(
+          (data['meetings'] as List<dynamic>).map(
+            (m) => Meeting.fromJson(m as Map<String, dynamic>),
+          ),
+        );
 
         _actionItems.clear();
-        _actionItems.addAll((data['actionItems'] as List<dynamic>)
-            .map((a) => ActionItem.fromJson(a as Map<String, dynamic>)));
+        _actionItems.addAll(
+          (data['actionItems'] as List<dynamic>).map(
+            (a) => ActionItem.fromJson(a as Map<String, dynamic>),
+          ),
+        );
 
         _totalMeetings = data['totalMeetings'] as int;
         _totalActionItems = data['totalActionItems'] as int;
         _completedActionItems = data['completedActionItems'] as int;
       }
-    } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[MeetingIntelligence] Load error: $e');
+    } catch (e) {
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[MeetingIntelligence] Load error: $e');
     }
   }
 }
@@ -526,46 +560,46 @@ class Meeting {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'title': title,
-        'participants': participants,
-        'startTime': startTime.toIso8601String(),
-        'endTime': endTime.toIso8601String(),
-        'type': type.name,
-        'status': status.name,
-        'summary': summary,
-        'keyPoints': keyPoints,
-        'decisions': decisions,
-        'transcript': transcript,
-        'followUpDate': followUpDate?.toIso8601String(),
-        'followUpNotes': followUpNotes,
-        'createdAt': createdAt.toIso8601String(),
-      };
+    'id': id,
+    'title': title,
+    'participants': participants,
+    'startTime': startTime.toIso8601String(),
+    'endTime': endTime.toIso8601String(),
+    'type': type.name,
+    'status': status.name,
+    'summary': summary,
+    'keyPoints': keyPoints,
+    'decisions': decisions,
+    'transcript': transcript,
+    'followUpDate': followUpDate?.toIso8601String(),
+    'followUpNotes': followUpNotes,
+    'createdAt': createdAt.toIso8601String(),
+  };
 
   factory Meeting.fromJson(Map<String, dynamic> json) => Meeting(
-        id: json['id'],
-        title: json['title'],
-        participants: json['participants'],
-        startTime: DateTime.parse(json['startTime']),
-        endTime: DateTime.parse(json['endTime']),
-        type: MeetingType.values.firstWhere(
-          (e) => e.name == json['type'],
-          orElse: () => MeetingType.other,
-        ),
-        status: MeetingStatus.values.firstWhere(
-          (e) => e.name == json['status'],
-          orElse: () => MeetingStatus.scheduled,
-        ),
-        summary: json['summary'] ?? '',
-        keyPoints: List<String>.from(json['keyPoints'] ?? []),
-        decisions: List<String>.from(json['decisions'] ?? []),
-        transcript: json['transcript'],
-        followUpDate: json['followUpDate'] != null
-            ? DateTime.parse(json['followUpDate'])
-            : null,
-        followUpNotes: json['followUpNotes'],
-        createdAt: DateTime.parse(json['createdAt']),
-      );
+    id: json['id'],
+    title: json['title'],
+    participants: json['participants'],
+    startTime: DateTime.parse(json['startTime']),
+    endTime: DateTime.parse(json['endTime']),
+    type: MeetingType.values.firstWhere(
+      (e) => e.name == json['type'],
+      orElse: () => MeetingType.other,
+    ),
+    status: MeetingStatus.values.firstWhere(
+      (e) => e.name == json['status'],
+      orElse: () => MeetingStatus.scheduled,
+    ),
+    summary: json['summary'] ?? '',
+    keyPoints: List<String>.from(json['keyPoints'] ?? []),
+    decisions: List<String>.from(json['decisions'] ?? []),
+    transcript: json['transcript'],
+    followUpDate: json['followUpDate'] != null
+        ? DateTime.parse(json['followUpDate'])
+        : null,
+    followUpNotes: json['followUpNotes'],
+    createdAt: DateTime.parse(json['createdAt']),
+  );
 }
 
 class MeetingSummary {
@@ -609,10 +643,7 @@ class ActionItem {
     required this.createdAt,
   });
 
-  ActionItem copyWith({
-    String? assignedTo,
-    ActionStatus? status,
-  }) {
+  ActionItem copyWith({String? assignedTo, ActionStatus? status}) {
     return ActionItem(
       id: id,
       meetingId: meetingId,
@@ -626,32 +657,32 @@ class ActionItem {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'meetingId': meetingId,
-        'description': description,
-        'assignedTo': assignedTo,
-        'dueDate': dueDate.toIso8601String(),
-        'priority': priority.name,
-        'status': status.name,
-        'createdAt': createdAt.toIso8601String(),
-      };
+    'id': id,
+    'meetingId': meetingId,
+    'description': description,
+    'assignedTo': assignedTo,
+    'dueDate': dueDate.toIso8601String(),
+    'priority': priority.name,
+    'status': status.name,
+    'createdAt': createdAt.toIso8601String(),
+  };
 
   factory ActionItem.fromJson(Map<String, dynamic> json) => ActionItem(
-        id: json['id'],
-        meetingId: json['meetingId'],
-        description: json['description'],
-        assignedTo: json['assignedTo'],
-        dueDate: DateTime.parse(json['dueDate']),
-        priority: ActionPriority.values.firstWhere(
-          (e) => e.name == json['priority'],
-          orElse: () => ActionPriority.medium,
-        ),
-        status: ActionStatus.values.firstWhere(
-          (e) => e.name == json['status'],
-          orElse: () => ActionStatus.pending,
-        ),
-        createdAt: DateTime.parse(json['createdAt']),
-      );
+    id: json['id'],
+    meetingId: json['meetingId'],
+    description: json['description'],
+    assignedTo: json['assignedTo'],
+    dueDate: DateTime.parse(json['dueDate']),
+    priority: ActionPriority.values.firstWhere(
+      (e) => e.name == json['priority'],
+      orElse: () => ActionPriority.medium,
+    ),
+    status: ActionStatus.values.firstWhere(
+      (e) => e.name == json['status'],
+      orElse: () => ActionStatus.pending,
+    ),
+    createdAt: DateTime.parse(json['createdAt']),
+  );
 }
 
 enum MeetingType {
@@ -660,7 +691,7 @@ enum MeetingType {
   planning,
   clientMeeting,
   oneOnOne,
-  other
+  other,
 }
 
 enum MeetingStatus { scheduled, recorded, summarized, completed, cancelled }

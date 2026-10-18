@@ -1,0 +1,3 @@
+class ProfileSettingsGrouper {
+  void groupSettings() {}
+}

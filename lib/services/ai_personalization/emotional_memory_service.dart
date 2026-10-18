@@ -18,17 +18,17 @@ class EmotionalMemoryService {
   static final EmotionalMemoryService instance = EmotionalMemoryService._();
   EmotionalMemoryService._();
 
-  static const int _maxMemories    = 80;
-  static const int _contextLimit   = 6;   // max memories injected per prompt
+  static const int _maxMemories = 80;
+  static const int _contextLimit = 6; // max memories injected per prompt
   DateTime? _lastPruneTime;
   Completer<void>? _pruneCompleter;
 
   CollectionReference<Map<String, dynamic>>? get _col {
-    final uid = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
-FirebaseAuth.instance.currentUser?.uid;
+    final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return null;
     return FirebaseFirestore.instance
-        .collection('users').doc(uid)
+        .collection('users')
+        .doc(uid)
         .collection('emotional_memories');
   }
 
@@ -37,23 +37,24 @@ FirebaseAuth.instance.currentUser?.uid;
   Future<void> saveMemory({
     required String text,
     required MemoryEmotion emotion,
-    required double importance,  // 0.0 – 1.0
+    required double importance, // 0.0 – 1.0
     String waifuId = 'zero_two',
   }) async {
     try {
       final col = _col;
       if (col == null) return;
       await col.add({
-        'text':       text.length > 300 ? text.substring(0, 300) : text,
-        'emotion':    emotion.name,
+        'text': text.length > 300 ? text.substring(0, 300) : text,
+        'emotion': emotion.name,
         'importance': importance.clamp(0.0, 1.0),
-        'waifuId':    waifuId,
-        'timestamp':  FieldValue.serverTimestamp(),
-        'pinned':     false,
+        'waifuId': waifuId,
+        'timestamp': FieldValue.serverTimestamp(),
+        'pinned': false,
       });
       await _pruneIfNeeded();
-    } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[EmotionalMem] saveMemory failed: $e');
+    } catch (e) {
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[EmotionalMem] saveMemory failed: $e');
     }
   }
 
@@ -61,8 +62,9 @@ FirebaseAuth.instance.currentUser?.uid;
   Future<void> setImportance(String docId, double importance) async {
     try {
       await _col?.doc(docId).update({'importance': importance.clamp(0.0, 1.0)});
-    } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[EmotionalMem] setImportance failed: $e');
+    } catch (e) {
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[EmotionalMem] setImportance failed: $e');
     }
   }
 
@@ -70,8 +72,9 @@ FirebaseAuth.instance.currentUser?.uid;
   Future<void> pinMemory(String docId) async {
     try {
       await _col?.doc(docId).update({'importance': 1.0, 'pinned': true});
-    } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[EmotionalMem] pinMemory failed: $e');
+    } catch (e) {
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[EmotionalMem] pinMemory failed: $e');
     }
   }
 
@@ -79,8 +82,9 @@ FirebaseAuth.instance.currentUser?.uid;
   Future<void> forgetMemory(String docId) async {
     try {
       await _col?.doc(docId).delete();
-    } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[EmotionalMem] forgetMemory failed: $e');
+    } catch (e) {
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[EmotionalMem] forgetMemory failed: $e');
     }
   }
 
@@ -95,11 +99,13 @@ FirebaseAuth.instance.currentUser?.uid;
           ?.orderBy('timestamp', descending: true)
           .limit(100)
           .get();
-      final list = snap?.docs.map((d) => EmotionalMemory.fromDoc(d)).toList() ?? [];
+      final list =
+          snap?.docs.map((d) => EmotionalMemory.fromDoc(d)).toList() ?? [];
       // Enforce hard cap; future: migrate paginated history to SQLite (#135/#299).
       return StorageMigration.capList(list, cap: _maxMemories);
-    } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[EmotionalMem] getAllMemories failed: $e');
+    } catch (e) {
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[EmotionalMem] getAllMemories failed: $e');
       return [];
     }
   }
@@ -112,8 +118,9 @@ FirebaseAuth.instance.currentUser?.uid;
           .limit(_contextLimit)
           .get();
       return snap?.docs.map((d) => EmotionalMemory.fromDoc(d)).toList() ?? [];
-    } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[EmotionalMem] getTopMemories failed: $e');
+    } catch (e) {
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[EmotionalMem] getTopMemories failed: $e');
       return [];
     }
   }
@@ -124,14 +131,22 @@ FirebaseAuth.instance.currentUser?.uid;
     try {
       final mems = await getTopMemories();
       if (mems.isEmpty) return '';
-      final buf = StringBuffer('\n// [Emotional Memories — reference naturally when relevant]:\n');
+      final buf = StringBuffer(
+        '\n// [Emotional Memories — reference naturally when relevant]:\n',
+      );
       for (final m in mems) {
-        buf.writeln('${m.emotion.emoji} "${m.text}" (importance: ${(m.importance * 10).round()}/10)');
+        buf.writeln(
+          '${m.emotion.emoji} "${m.text}" (importance: ${(m.importance * 10).round()}/10)',
+        );
       }
       buf.writeln();
       return buf.toString();
-    } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[EmotionalMem] buildMemoryContextBlock failed: $e');
+    } catch (e) {
+      if (kDebugMode)
+        AppLogger.debug(
+          'Auto',
+          '[EmotionalMem] buildMemoryContextBlock failed: $e',
+        );
       return '';
     }
   }
@@ -140,25 +155,78 @@ FirebaseAuth.instance.currentUser?.uid;
   /// Simple keyword-based emotion tagger. Returns (emotion, importance).
   static (MemoryEmotion, double) detectEmotion(String text) {
     final lower = text.toLowerCase();
-    if (_containsAny(lower, ['love', 'adore', 'cherish', 'miss you', 'i love'])) {
+    if (_containsAny(lower, [
+      'love',
+      'adore',
+      'cherish',
+      'miss you',
+      'i love',
+    ])) {
       return (MemoryEmotion.love, 0.9);
     }
-    if (_containsAny(lower, ['sorry', 'forgive', 'hurt', 'cry', 'disappointed'])) {
+    if (_containsAny(lower, [
+      'sorry',
+      'forgive',
+      'hurt',
+      'cry',
+      'disappointed',
+    ])) {
       return (MemoryEmotion.sad, 0.8);
     }
     if (_containsAny(lower, ['angry', 'mad', 'upset', 'hate', 'frustrated'])) {
       return (MemoryEmotion.angry, 0.75);
     }
-    if (_containsAny(lower, ['scared', 'afraid', 'anxious', 'worried', 'nervous'])) {
+    if (_containsAny(lower, [
+      'scared',
+      'afraid',
+      'anxious',
+      'worried',
+      'nervous',
+    ])) {
       return (MemoryEmotion.scared, 0.65);
     }
-    if (_containsAny(lower, ['happy', 'excited', 'amazing', 'great', 'wonderful', 'yay'])) {
+    if (_containsAny(lower, [
+      'happy',
+      'excited',
+      'amazing',
+      'great',
+      'wonderful',
+      'yay',
+    ])) {
       return (MemoryEmotion.happy, 0.6);
     }
     if (_containsAny(lower, ['haha', 'lol', 'funny', 'laugh', 'lmao'])) {
       return (MemoryEmotion.amused, 0.4);
     }
     return (MemoryEmotion.neutral, 0.2);
+  }
+
+  /// Builds a short, ephemeral tone hint from the latest user message.
+  ///
+  /// The keyword tagger is intentionally treated as uncertain: the prompt asks
+  /// the companion to respond to the user's words, not claim to know their
+  /// feelings. This hint is not persisted as a memory.
+  static String buildResponseGuidance(String userText) {
+    final (emotion, importance) = detectEmotion(userText);
+    if (emotion == MemoryEmotion.neutral || importance < 0.5) return '';
+
+    final guidance = switch (emotion) {
+      MemoryEmotion.sad =>
+        'A possible sadness cue appeared in the latest message. Acknowledge the words gently, offer to listen, and ask whether they want comfort or practical help. Do not minimize or diagnose.',
+      MemoryEmotion.angry =>
+        'A possible frustration cue appeared in the latest message. Stay calm, acknowledge the specific concern, and ask what would help. Do not become defensive or escalate.',
+      MemoryEmotion.scared =>
+        'A possible worry or fear cue appeared in the latest message. Respond calmly, validate the concern without amplifying it, and offer one practical next step if appropriate.',
+      MemoryEmotion.love =>
+        'The latest message contains an affectionate cue. Respond warmly and naturally without making exaggerated promises or pressuring the user.',
+      MemoryEmotion.happy =>
+        "The latest message contains a positive cue. Share the user's enthusiasm lightly and stay connected to what they said.",
+      MemoryEmotion.amused =>
+        "The latest message contains a playful cue. Match the light tone while still answering the user's request.",
+      MemoryEmotion.neutral => '',
+    };
+    if (guidance.isEmpty) return '';
+    return '\n// [CURRENT TURN TONE — tentative cue only]: $guidance\n';
   }
 
   static bool _containsAny(String text, List<String> keywords) =>
@@ -171,11 +239,15 @@ FirebaseAuth.instance.currentUser?.uid;
     if (_pruneCompleter != null) {
       try {
         await _pruneCompleter!.future;
-      } catch (e, st) { AppLogger.warn('EmotionalMemory', 'Caught: $e', e, st); }
+      } catch (e, st) {
+        AppLogger.warn('EmotionalMemory', 'Caught: $e', e, st);
+      }
       return;
     }
     final now = DateTime.now();
-    if (_lastPruneTime != null && now.difference(_lastPruneTime!) < const Duration(minutes: 5)) return;
+    if (_lastPruneTime != null &&
+        now.difference(_lastPruneTime!) < const Duration(minutes: 5))
+      return;
     _pruneCompleter = Completer<void>();
     try {
       final snap = await _col?.orderBy('timestamp', descending: false).get();
@@ -186,11 +258,14 @@ FirebaseAuth.instance.currentUser?.uid;
       final toDelete = snap.docs
           .where((d) => (d.data()['pinned'] as bool?) != true)
           .take(snap.docs.length - _maxMemories);
-      for (final doc in toDelete) { await doc.reference.delete(); }
+      for (final doc in toDelete) {
+        await doc.reference.delete();
+      }
       _lastPruneTime = now;
       if (!_pruneCompleter!.isCompleted) _pruneCompleter!.complete();
-    } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[EmotionalMem] _pruneIfNeeded failed: $e');
+    } catch (e) {
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[EmotionalMem] _pruneIfNeeded failed: $e');
       if (!_pruneCompleter!.isCompleted) _pruneCompleter!.completeError(e);
     } finally {
       _pruneCompleter = null;
@@ -223,8 +298,12 @@ class EmotionalMemory {
     final d = doc.data();
     if (d == null) {
       return EmotionalMemory(
-        id: doc.id, text: '', emotion: MemoryEmotion.neutral,
-        importance: 0.0, waifuId: 'zero_two', pinned: false,
+        id: doc.id,
+        text: '',
+        emotion: MemoryEmotion.neutral,
+        importance: 0.0,
+        waifuId: 'zero_two',
+        pinned: false,
       );
     }
     final emotionStr = d['emotion'] as String? ?? 'neutral';
@@ -234,29 +313,30 @@ class EmotionalMemory {
     );
     final ts = d['timestamp'];
     return EmotionalMemory(
-      id:         doc.id,
-      text:       (d['text'] as String?) ?? '',
-      emotion:    emotion,
-      importance: ((d['importance'] as num?)?.toDouble() ?? 0.2).clamp(0.0, 1.0),
-      waifuId:    (d['waifuId'] as String?) ?? 'zero_two',
-      timestamp:  ts is Timestamp ? ts.toDate() : null,
-      pinned:     (d['pinned'] as bool?) ?? false,
+      id: doc.id,
+      text: (d['text'] as String?) ?? '',
+      emotion: emotion,
+      importance: ((d['importance'] as num?)?.toDouble() ?? 0.2).clamp(
+        0.0,
+        1.0,
+      ),
+      waifuId: (d['waifuId'] as String?) ?? 'zero_two',
+      timestamp: ts is Timestamp ? ts.toDate() : null,
+      pinned: (d['pinned'] as bool?) ?? false,
     );
   }
 }
 
 enum MemoryEmotion {
-  love   ('Love',    '💕'),
-  happy  ('Happy',   '😊'),
-  sad    ('Sad',     '😢'),
-  angry  ('Angry',   '😠'),
-  scared ('Scared',  '😨'),
-  amused ('Amused',  '😂'),
+  love('Love', '💕'),
+  happy('Happy', '😊'),
+  sad('Sad', '😢'),
+  angry('Angry', '😠'),
+  scared('Scared', '😨'),
+  amused('Amused', '😂'),
   neutral('Neutral', '💭');
 
   final String label;
   final String emoji;
   const MemoryEmotion(this.label, this.emoji);
 }
-
-

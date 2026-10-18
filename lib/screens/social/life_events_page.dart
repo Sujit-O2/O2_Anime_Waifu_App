@@ -19,7 +19,10 @@ class _LifeEventsPageState extends State<LifeEventsPage>
   @override
   void initState() {
     super.initState();
-    _sparkCtrl = AnimationController(vsync: this, duration: const Duration(seconds: 3))..repeat();
+    _sparkCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 3),
+    )..repeat();
     _load();
   }
 
@@ -32,7 +35,12 @@ class _LifeEventsPageState extends State<LifeEventsPage>
   Future<void> _load() async {
     final data = await LifeEventsService.instance.loadData();
     final events = await LifeEventsService.instance.loadAllEvents();
-    if (mounted) setState(() { _data = data; _events = events; _loading = false; });
+    if (mounted)
+      setState(() {
+        _data = data;
+        _events = events;
+        _loading = false;
+      });
   }
 
   @override
@@ -47,9 +55,8 @@ class _LifeEventsPageState extends State<LifeEventsPage>
 
   // Header is now handled by FeaturePageV2
 
-  Widget _buildLoader() => const Center(
-    child: CircularProgressIndicator(strokeWidth: 2),
-  );
+  Widget _buildLoader() =>
+      const Center(child: CircularProgressIndicator(strokeWidth: 2));
 
   Widget _buildContent() {
     return ListView(
@@ -64,10 +71,15 @@ class _LifeEventsPageState extends State<LifeEventsPage>
         if (_events.isNotEmpty) ...[
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
-            child: Text('MOMENTS',
-                style: GoogleFonts.outfit(
-                    color: Colors.white.withValues(alpha: 0.54), fontSize: 11,
-                    fontWeight: FontWeight.w800, letterSpacing: 1.5)),
+            child: Text(
+              'MOMENTS',
+              style: GoogleFonts.outfit(
+                color: Colors.white.withValues(alpha: 0.54),
+                fontSize: 11,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 1.5,
+              ),
+            ),
           ),
           ..._events.map((e) => _EventCard(event: e)),
         ] else
@@ -92,37 +104,52 @@ class _LifeEventsPageState extends State<LifeEventsPage>
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
-          border: Border.all(color: Theme.of(context).colorScheme.secondary.withValues(alpha: 0.4)),
+          border: Border.all(
+            color: Theme.of(
+              context,
+            ).colorScheme.secondary.withValues(alpha: 0.4),
+          ),
           boxShadow: [
             BoxShadow(
-              color: Theme.of(context).colorScheme.secondary.withValues(alpha: 0.15 + _sparkCtrl.value * 0.08),
+              color: Theme.of(context).colorScheme.secondary.withValues(
+                alpha: 0.15 + _sparkCtrl.value * 0.08,
+              ),
               blurRadius: 24,
             ),
           ],
         ),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
-          Row( children: [
-            _StatItem(value: '$days', label: 'Days Together', emoji: '📅'),
-            _divider(),
-            _StatItem(
-              value: _data?.firstChatDate != null
-                  ? _formatShortDate(_data!.firstChatDate!)
-                  : '—',
-              label: 'First Chat', emoji: '💬',
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Row(
+              children: [
+                _StatItem(value: '$days', label: 'Days Together', emoji: '📅'),
+                _divider(),
+                _StatItem(
+                  value: _data?.firstChatDate != null
+                      ? _formatShortDate(_data!.firstChatDate!)
+                      : '—',
+                  label: 'First Chat',
+                  emoji: '💬',
+                ),
+                _divider(),
+                _StatItem(
+                  value: _data?.firstLoveYouDate != null ? '💕' : '—',
+                  label: '"I love you"',
+                  emoji: '',
+                ),
+              ],
             ),
-            _divider(),
-            _StatItem(
-              value: _data?.firstLoveYouDate != null ? '💕' : '—',
-              label: '"I love you"', emoji: '',
-            ),
-          ]),
-        ]),
+          ],
+        ),
       ),
     );
   }
 
   Widget _divider() => Container(
-    width: 1, height: 40,
+    width: 1,
+    height: 40,
     color: Colors.white.withValues(alpha: 0.1),
   );
 
@@ -138,50 +165,89 @@ class _LifeEventsPageState extends State<LifeEventsPage>
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(14),
         color: const Color(0xFFFFD700).withValues(alpha: 0.08),
-        border: Border.all(color: const Color(0xFFFFD700).withValues(alpha: 0.3)),
+        border: Border.all(
+          color: const Color(0xFFFFD700).withValues(alpha: 0.3),
+        ),
       ),
-      child: Row(children: [
-        const Text('🎯', style: TextStyle(fontSize: 24)),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('Next: Day $next Milestone',
-                style: GoogleFonts.outfit(
-                    color: const Color(0xFFFFD700), fontSize: 13, fontWeight: FontWeight.bold)),
-            Text('$daysLeft day${daysLeft == 1 ? '' : 's'} to go',
-                style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 11)),
-          ]),
-        ),
-        // Progress
-        SizedBox(
-          width: 60, height: 60,
-          child: Stack(alignment: Alignment.center, children: [
-            CircularProgressIndicator(
-              value: days / next,
-              backgroundColor: Colors.white10,
-              valueColor: const AlwaysStoppedAnimation(Color(0xFFFFD700)),
-              strokeWidth: 4,
+      child: Row(
+        children: [
+          const Text('🎯', style: TextStyle(fontSize: 24)),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Next: Day $next Milestone',
+                  style: GoogleFonts.outfit(
+                    color: const Color(0xFFFFD700),
+                    fontSize: 13,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                Text(
+                  '$daysLeft day${daysLeft == 1 ? '' : 's'} to go',
+                  style: GoogleFonts.outfit(
+                    color: Colors.white.withValues(alpha: 0.54),
+                    fontSize: 11,
+                  ),
+                ),
+              ],
             ),
-            Text('${((days / next) * 100).round()}%',
-                style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 10)),
-          ]),
-        ),
-      ]),
+          ),
+          // Progress
+          SizedBox(
+            width: 60,
+            height: 60,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                CircularProgressIndicator(
+                  value: days / next,
+                  backgroundColor: Colors.white10,
+                  valueColor: const AlwaysStoppedAnimation(Color(0xFFFFD700)),
+                  strokeWidth: 4,
+                ),
+                Text(
+                  '${((days / next) * 100).round()}%',
+                  style: GoogleFonts.outfit(
+                    color: Colors.white.withValues(alpha: 0.7),
+                    fontSize: 10,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 
   Widget _buildEmptyState() => Center(
-    child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-      const SizedBox(height: 40),
-      const Text('🌱', style: TextStyle(fontSize: 48)),
-      const SizedBox(height: 12),
-      Text('Your story is just beginning...',
-          style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38))),
-      const SizedBox(height: 8),
-      Text('Milestones and meaningful moments\nwill appear here as your bond grows.',
+    child: Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        const SizedBox(height: 40),
+        const Text('🌱', style: TextStyle(fontSize: 48)),
+        const SizedBox(height: 12),
+        Text(
+          'Your story is just beginning...',
+          style: GoogleFonts.outfit(
+            color: Colors.white.withValues(alpha: 0.38),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          'Milestones and meaningful moments\nwill appear here as your bond grows.',
           textAlign: TextAlign.center,
-          style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.24), fontSize: 12, height: 1.5)),
-    ]),
+          style: GoogleFonts.outfit(
+            color: Colors.white.withValues(alpha: 0.24),
+            fontSize: 12,
+            height: 1.5,
+          ),
+        ),
+      ],
+    ),
   );
 
   String _formatShortDate(DateTime dt) =>
@@ -192,19 +258,33 @@ class _StatItem extends StatelessWidget {
   final String value;
   final String label;
   final String emoji;
-  const _StatItem({required this.value, required this.label, required this.emoji});
+  const _StatItem({
+    required this.value,
+    required this.label,
+    required this.emoji,
+  });
 
   @override
   Widget build(BuildContext context) => Column(
     children: [
       if (emoji.isNotEmpty) Text(emoji, style: const TextStyle(fontSize: 18)),
       const SizedBox(height: 4),
-      Text(value,
-          style: GoogleFonts.outfit(
-              color: Colors.white, fontSize: 20, fontWeight: FontWeight.w900)),
-      Text(label,
-          textAlign: TextAlign.center,
-          style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 10)),
+      Text(
+        value,
+        style: GoogleFonts.outfit(
+          color: Colors.white,
+          fontSize: 20,
+          fontWeight: FontWeight.w900,
+        ),
+      ),
+      Text(
+        label,
+        textAlign: TextAlign.center,
+        style: GoogleFonts.outfit(
+          color: Colors.white.withValues(alpha: 0.38),
+          fontSize: 10,
+        ),
+      ),
     ],
   );
 }
@@ -223,40 +303,66 @@ class _EventCard extends StatelessWidget {
         color: event.type.color.withValues(alpha: 0.06),
         border: Border.all(color: event.type.color.withValues(alpha: 0.25)),
       ),
-      child: Row(children: [
-        Text(event.type.emoji, style: const TextStyle(fontSize: 22)),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(event.description,
-                style: GoogleFonts.outfit(
-                    color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600),
-                maxLines: 2, overflow: TextOverflow.ellipsis),
-            if (event.date != null)
-              Text(
-                _formatDate(event.date!),
-                style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 10),
-              ),
-          ]),
-        ),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-          decoration: BoxDecoration(
-            color: event.type.color.withValues(alpha: 0.15),
-            borderRadius: BorderRadius.circular(8),
+      child: Row(
+        children: [
+          Text(event.type.emoji, style: const TextStyle(fontSize: 22)),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  event.description,
+                  style: GoogleFonts.outfit(
+                    color: Colors.white,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                if (event.date != null)
+                  Text(
+                    _formatDate(event.date!),
+                    style: GoogleFonts.outfit(
+                      color: Colors.white.withValues(alpha: 0.38),
+                      fontSize: 10,
+                    ),
+                  ),
+              ],
+            ),
           ),
-          child: Text(event.type.label,
-              style: GoogleFonts.outfit(color: event.type.color, fontSize: 9)),
-        ),
-      ]),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+            decoration: BoxDecoration(
+              color: event.type.color.withValues(alpha: 0.15),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Text(
+              event.type.label,
+              style: GoogleFonts.outfit(color: event.type.color, fontSize: 9),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
   String _formatDate(DateTime dt) {
-    const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    const months = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
+    ];
     return '${months[dt.month - 1]} ${dt.day}, ${dt.year}';
   }
 }
-
-
-

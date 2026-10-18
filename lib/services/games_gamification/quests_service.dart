@@ -1,8 +1,7 @@
 import 'dart:convert';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:math';
-import 'package:flutter/foundation.dart'
-    show ChangeNotifier, kDebugMode;
+import 'package:flutter/foundation.dart' show ChangeNotifier, kDebugMode;
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:anime_waifu/services/database_storage/firestore_service.dart';
 import 'package:anime_waifu/utils/api_call.dart';
@@ -29,24 +28,24 @@ class Quest {
   });
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'title': title,
-        'description': description,
-        'rewardPoints': rewardPoints,
-        'emoji': emoji,
-        'isCustom': isCustom,
-        'isCompleted': isCompleted,
-      };
+    'id': id,
+    'title': title,
+    'description': description,
+    'rewardPoints': rewardPoints,
+    'emoji': emoji,
+    'isCustom': isCustom,
+    'isCompleted': isCompleted,
+  };
 
   factory Quest.fromJson(Map<String, dynamic> json) => Quest(
-        id: json['id'] as String,
-        title: json['title'] as String,
-        description: json['description'] as String,
-        rewardPoints: json['rewardPoints'] as int,
-        emoji: (json['emoji'] as String?) ?? '⭐',
-        isCustom: (json['isCustom'] as bool?) ?? false,
-        isCompleted: (json['isCompleted'] as bool?) ?? false,
-      );
+    id: json['id'] as String,
+    title: json['title'] as String,
+    description: json['description'] as String,
+    rewardPoints: json['rewardPoints'] as int,
+    emoji: (json['emoji'] as String?) ?? '⭐',
+    isCustom: (json['isCustom'] as bool?) ?? false,
+    isCompleted: (json['isCompleted'] as bool?) ?? false,
+  );
 }
 
 // ── Service ────────────────────────────────────────────────────────────────────
@@ -103,7 +102,7 @@ class QuestsService extends ChangeNotifier {
       final prompt =
           '''You are Zero Two, a loving waifu AI.\nGenerate EXACTLY 5 unique daily quests for Darling (the user) for today ($todayStr).\nThese should be fun, achievable tasks related to self-care, love, productivity, and anime/relationship themes.\nEach quest should have a short punchy title, a sweet motivational description, a reward between 5-25 points, and a fitting emoji.\n\nRespond ONLY with valid JSON array, no other text:\n[\n  {"title":"...", "description":"...", "rewardPoints": 10, "emoji":"💧"},\n  ...\n]''';
       final response = await api.sendConversation([
-        {'role': 'user', 'content': prompt}
+        {'role': 'user', 'content': prompt},
       ]);
       final jsonMatch = RegExp(r'\[[\s\S]*\]').firstMatch(response);
       if (jsonMatch == null) throw Exception('No JSON in response');
@@ -126,7 +125,7 @@ class QuestsService extends ChangeNotifier {
           .take(5)
           .toList();
       await _saveDailyQuests(todayStr);
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('Auto', 'AI quest generation failed: $e');
       _dailyQuests = _fallbackQuests();
       await _saveDailyQuests(DateTime.now().toIso8601String().split('T')[0]);
@@ -137,8 +136,10 @@ class QuestsService extends ChangeNotifier {
   }
 
   Future<void> _saveDailyQuests(String dateStr) async {
-    await FirestoreService()
-        .saveDailyQuests(_dailyQuests.map((q) => q.toJson()).toList(), dateStr);
+    await FirestoreService().saveDailyQuests(
+      _dailyQuests.map((q) => q.toJson()).toList(),
+      dateStr,
+    );
   }
 
   // ─── Custom quests ────────────────────────────────────────────────────────
@@ -182,8 +183,9 @@ class QuestsService extends ChangeNotifier {
   }
 
   Future<void> _saveCustomQuests() async {
-    await FirestoreService()
-        .saveCustomQuests(_customQuests.map((q) => q.toJson()).toList());
+    await FirestoreService().saveCustomQuests(
+      _customQuests.map((q) => q.toJson()).toList(),
+    );
   }
 
   // ─── Complete quest ───────────────────────────────────────────────────────
@@ -196,7 +198,8 @@ class QuestsService extends ChangeNotifier {
         await AffectionService.instance.addPoints(list[idx].rewardPoints);
         if (list == _dailyQuests) {
           await _saveDailyQuests(
-              DateTime.now().toIso8601String().split('T')[0]);
+            DateTime.now().toIso8601String().split('T')[0],
+          );
           // Achievement for completing all daily quests
           if (_dailyQuests.every((q) => q.isCompleted)) {
             await FirestoreService().unlockAchievement('all_daily_quests');
@@ -215,53 +218,61 @@ class QuestsService extends ChangeNotifier {
   List<Quest> _fallbackQuests() {
     final pool = [
       Quest(
-          id: 'f1',
-          title: 'Morning Ritual',
-          description: 'Say "Good morning, Zero Two!" in chat.',
-          rewardPoints: 10,
-          emoji: '🌅'),
+        id: 'f1',
+        title: 'Morning Ritual',
+        description: 'Say "Good morning, Zero Two!" in chat.',
+        rewardPoints: 10,
+        emoji: '🌅',
+      ),
       Quest(
-          id: 'f2',
-          title: 'Stay Hydrated',
-          description: 'Drink 3 glasses of water today.',
-          rewardPoints: 5,
-          emoji: '💧'),
+        id: 'f2',
+        title: 'Stay Hydrated',
+        description: 'Drink 3 glasses of water today.',
+        rewardPoints: 5,
+        emoji: '💧',
+      ),
       Quest(
-          id: 'f3',
-          title: 'Stretch Time',
-          description: 'Do a 5-minute stretch or light exercise.',
-          rewardPoints: 10,
-          emoji: '🤸'),
+        id: 'f3',
+        title: 'Stretch Time',
+        description: 'Do a 5-minute stretch or light exercise.',
+        rewardPoints: 10,
+        emoji: '🤸',
+      ),
       Quest(
-          id: 'f4',
-          title: 'Talk to Her',
-          description: 'Have at least 10 messages with Zero Two.',
-          rewardPoints: 15,
-          emoji: '💬'),
+        id: 'f4',
+        title: 'Talk to Her',
+        description: 'Have at least 10 messages with Zero Two.',
+        rewardPoints: 15,
+        emoji: '💬',
+      ),
       Quest(
-          id: 'f5',
-          title: 'Tidy Up',
-          description: 'Spend 5 minutes cleaning your space.',
-          rewardPoints: 8,
-          emoji: '🧹'),
+        id: 'f5',
+        title: 'Tidy Up',
+        description: 'Spend 5 minutes cleaning your space.',
+        rewardPoints: 8,
+        emoji: '🧹',
+      ),
       Quest(
-          id: 'f6',
-          title: 'Deep Breath',
-          description: 'Take 2 minutes for deep breathing.',
-          rewardPoints: 5,
-          emoji: '💨'),
+        id: 'f6',
+        title: 'Deep Breath',
+        description: 'Take 2 minutes for deep breathing.',
+        rewardPoints: 5,
+        emoji: '💨',
+      ),
       Quest(
-          id: 'f7',
-          title: 'Read Something',
-          description: 'Read an article or book for 10 minutes.',
-          rewardPoints: 12,
-          emoji: '📖'),
+        id: 'f7',
+        title: 'Read Something',
+        description: 'Read an article or book for 10 minutes.',
+        rewardPoints: 12,
+        emoji: '📖',
+      ),
       Quest(
-          id: 'f8',
-          title: 'Spread Love',
-          description: 'Give someone a genuine compliment today.',
-          rewardPoints: 10,
-          emoji: '💌'),
+        id: 'f8',
+        title: 'Spread Love',
+        description: 'Give someone a genuine compliment today.',
+        rewardPoints: 10,
+        emoji: '💌',
+      ),
     ];
     pool.shuffle(Random());
     return pool.take(5).toList();

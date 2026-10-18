@@ -127,9 +127,10 @@ class _AnimatedBubbleState extends State<_AnimatedBubble>
       begin: Offset(widget.isUser ? 0.08 : -0.08, 0.04),
       end: Offset.zero,
     ).animate(CurvedAnimation(parent: _ctrl, curve: Curves.easeOutCubic));
-    _scaleAnim = Tween<double>(begin: 0.92, end: 1.0).animate(
-      CurvedAnimation(parent: _ctrl, curve: Curves.easeOutBack),
-    );
+    _scaleAnim = Tween<double>(
+      begin: 0.92,
+      end: 1.0,
+    ).animate(CurvedAnimation(parent: _ctrl, curve: Curves.easeOutBack));
     _ctrl.forward();
   }
 
@@ -150,8 +151,9 @@ class _AnimatedBubbleState extends State<_AnimatedBubble>
         position: _slideAnim,
         child: ScaleTransition(
           scale: _scaleAnim,
-          alignment:
-              widget.isUser ? Alignment.centerRight : Alignment.centerLeft,
+          alignment: widget.isUser
+              ? Alignment.centerRight
+              : Alignment.centerLeft,
           child: GestureDetector(
             onLongPress: () {
               HapticGate.run(HapticFeedback.mediumImpact);
@@ -388,8 +390,11 @@ class _QuickReplyChipsState extends State<_QuickReplyChips>
           final delay = i * 0.12;
           final anim = CurvedAnimation(
             parent: _ctrl,
-            curve: Interval(delay, (delay + 0.5).clamp(0.0, 1.0),
-                curve: Curves.easeOutBack),
+            curve: Interval(
+              delay,
+              (delay + 0.5).clamp(0.0, 1.0),
+              curve: Curves.easeOutBack,
+            ),
           );
           return ScaleTransition(
             scale: anim,
@@ -455,16 +460,19 @@ class _QuickReplyChipState extends State<_QuickReplyChip> {
           decoration: BoxDecoration(
             gradient: LinearGradient(
               colors: [
-                theme.colorScheme.primary
-                    .withValues(alpha: _pressed ? 0.2 : 0.1),
-                theme.colorScheme.primary
-                    .withValues(alpha: _pressed ? 0.08 : 0.03),
+                theme.colorScheme.primary.withValues(
+                  alpha: _pressed ? 0.2 : 0.1,
+                ),
+                theme.colorScheme.primary.withValues(
+                  alpha: _pressed ? 0.08 : 0.03,
+                ),
               ],
             ),
             borderRadius: BorderRadius.circular(22),
             border: Border.all(
-              color: theme.colorScheme.primary
-                  .withValues(alpha: _pressed ? 0.5 : 0.3),
+              color: theme.colorScheme.primary.withValues(
+                alpha: _pressed ? 0.5 : 0.3,
+              ),
               width: 1.5,
             ),
             boxShadow: _pressed
@@ -566,12 +574,14 @@ class _TypingIndicatorState extends State<_TypingIndicator>
               _BouncingDot(color: theme.colorScheme.primary, delay: 0),
               const SizedBox(width: 5),
               _BouncingDot(
-                  color: theme.colorScheme.primary.withValues(alpha: 0.7),
-                  delay: 150),
+                color: theme.colorScheme.primary.withValues(alpha: 0.7),
+                delay: 150,
+              ),
               const SizedBox(width: 5),
               _BouncingDot(
-                  color: theme.colorScheme.primary.withValues(alpha: 0.4),
-                  delay: 300),
+                color: theme.colorScheme.primary.withValues(alpha: 0.4),
+                delay: 300,
+              ),
               const SizedBox(width: 12),
               Text(
                 '${WaifuProfiles.current.name} is thinking...',
@@ -612,9 +622,10 @@ class _BouncingDotState extends State<_BouncingDot>
       vsync: this,
       duration: const Duration(milliseconds: 700),
     );
-    _bounceAnim = Tween<double>(begin: 0.0, end: -6.0).animate(
-      CurvedAnimation(parent: _ctrl, curve: Curves.easeInOut),
-    );
+    _bounceAnim = Tween<double>(
+      begin: 0.0,
+      end: -6.0,
+    ).animate(CurvedAnimation(parent: _ctrl, curve: Curves.easeInOut));
     Future.delayed(Duration(milliseconds: widget.delay), () {
       if (mounted) _ctrl.repeat(reverse: true);
     });

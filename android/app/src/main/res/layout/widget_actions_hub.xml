@@ -6,9 +6,10 @@
 
     <!-- Zero Two Background -->
     <ImageView
+        android:id="@+id/widget_bg"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:src="@drawable/zt_bg"
+        android:src="@drawable/zt_bg2"
         android:scaleType="centerCrop"
         android:alpha="0.50" />
 

@@ -2,7 +2,6 @@ import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:convert';
 import 'package:anime_waifu/utils/app_logger.dart';
 
-
 /// 📊 Skill Gap Analyzer Service
 ///
 /// Identify areas for improvement based on conversations and goals.
@@ -20,7 +19,10 @@ class SkillGapAnalyzerService {
 
   Future<void> initialize() async {
     await _loadData();
-    AppLogger.debug('SkillGapAnalyzer', 'Initialized with $_totalAssessments assessments');
+    AppLogger.debug(
+      'SkillGapAnalyzer',
+      'Initialized with $_totalAssessments assessments',
+    );
   }
 
   Future<SkillAssessment> createAssessment({
@@ -56,17 +58,16 @@ class SkillGapAnalyzerService {
     required double score,
     required String notes,
   }) async {
-    final assessmentIndex =
-        _assessments.indexWhere((a) => a.id == assessmentId);
+    final assessmentIndex = _assessments.indexWhere(
+      (a) => a.id == assessmentId,
+    );
     if (assessmentIndex == -1) return;
 
     final assessment = _assessments[assessmentIndex];
     final updatedScores = Map<String, double>.from(assessment.scores);
     updatedScores[skillArea] = score.clamp(0.0, 10.0);
 
-    _assessments[assessmentIndex] = assessment.copyWith(
-      scores: updatedScores,
-    );
+    _assessments[assessmentIndex] = assessment.copyWith(scores: updatedScores);
 
     // Create skill gap if score is low
     if (score < 6.0) {
@@ -137,7 +138,10 @@ class SkillGapAnalyzerService {
   }
 
   Future<void> updateGoalProgress(
-      String goalId, double progress, int completedSteps) async {
+    String goalId,
+    double progress,
+    int completedSteps,
+  ) async {
     final goalIndex = _goals.indexWhere((g) => g.id == goalId);
     if (goalIndex == -1) return;
 
@@ -156,8 +160,9 @@ class SkillGapAnalyzerService {
   }
 
   Future<void> completeAssessment(String assessmentId) async {
-    final assessmentIndex =
-        _assessments.indexWhere((a) => a.id == assessmentId);
+    final assessmentIndex = _assessments.indexWhere(
+      (a) => a.id == assessmentId,
+    );
     if (assessmentIndex == -1) return;
 
     final assessment = _assessments[assessmentIndex];
@@ -191,8 +196,8 @@ class SkillGapAnalyzerService {
       final status = score >= 8.0
           ? '✅'
           : score >= 6.0
-              ? '⚠️'
-              : '❌';
+          ? '⚠️'
+          : '❌';
 
       buffer.writeln('$status ${entry.key}: ${score.toStringAsFixed(1)}/10');
       buffer.writeln('   $bar');
@@ -201,7 +206,7 @@ class SkillGapAnalyzerService {
 
     final avgScore =
         assessment.scores.values.fold<double>(0, (sum, s) => sum + s) /
-            assessment.scores.length;
+        assessment.scores.length;
     buffer.writeln('Average Score: ${avgScore.toStringAsFixed(1)}/10');
 
     return buffer.toString();
@@ -212,14 +217,18 @@ class SkillGapAnalyzerService {
       return 'No skill gaps identified yet. Complete some assessments to get started!';
     }
 
-    final criticalGaps =
-        _skillGaps.where((g) => g.priority == GapPriority.critical).length;
-    final highGaps =
-        _skillGaps.where((g) => g.priority == GapPriority.high).length;
-    final mediumGaps =
-        _skillGaps.where((g) => g.priority == GapPriority.medium).length;
-    final lowGaps =
-        _skillGaps.where((g) => g.priority == GapPriority.low).length;
+    final criticalGaps = _skillGaps
+        .where((g) => g.priority == GapPriority.critical)
+        .length;
+    final highGaps = _skillGaps
+        .where((g) => g.priority == GapPriority.high)
+        .length;
+    final mediumGaps = _skillGaps
+        .where((g) => g.priority == GapPriority.medium)
+        .length;
+    final lowGaps = _skillGaps
+        .where((g) => g.priority == GapPriority.low)
+        .length;
 
     final buffer = StringBuffer();
     buffer.writeln('🎯 Skill Gap Report:');
@@ -233,11 +242,13 @@ class SkillGapAnalyzerService {
 
     if (criticalGaps > 0) {
       buffer.writeln('🚨 Critical Priority Gaps:');
-      for (final gap in _skillGaps
-          .where((g) => g.priority == GapPriority.critical)
-          .take(3)) {
+      for (final gap
+          in _skillGaps
+              .where((g) => g.priority == GapPriority.critical)
+              .take(3)) {
         buffer.writeln(
-            '• ${gap.skillArea}: ${gap.currentLevel.toStringAsFixed(1)}/10 (Target: ${gap.targetLevel}/10)');
+          '• ${gap.skillArea}: ${gap.currentLevel.toStringAsFixed(1)}/10 (Target: ${gap.targetLevel}/10)',
+        );
       }
       buffer.writeln('');
     }
@@ -247,7 +258,8 @@ class SkillGapAnalyzerService {
       for (final gap
           in _skillGaps.where((g) => g.priority == GapPriority.high).take(3)) {
         buffer.writeln(
-            '• ${gap.skillArea}: ${gap.currentLevel.toStringAsFixed(1)}/10 (Target: ${gap.targetLevel}/10)');
+          '• ${gap.skillArea}: ${gap.currentLevel.toStringAsFixed(1)}/10 (Target: ${gap.targetLevel}/10)',
+        );
       }
       buffer.writeln('');
     }
@@ -316,7 +328,8 @@ class SkillGapAnalyzerService {
     buffer.writeln('In Progress: ${inProgressAssessments.length}');
     buffer.writeln('Total Skill Gaps Identified: ${_skillGaps.length}');
     buffer.writeln(
-        'Active Learning Goals: ${_goals.where((g) => g.status == GoalStatus.inProgress).length}');
+      'Active Learning Goals: ${_goals.where((g) => g.status == GoalStatus.inProgress).length}',
+    );
     buffer.writeln('');
 
     if (completedAssessments.isNotEmpty) {
@@ -342,8 +355,8 @@ class SkillGapAnalyzerService {
         final trend = score >= 8.0
             ? '📈'
             : score >= 6.0
-                ? '➡️'
-                : '📉';
+            ? '➡️'
+            : '📉';
         buffer.writeln('  $trend ${entry.key}: ${score.toStringAsFixed(1)}/10');
       }
     }
@@ -367,7 +380,7 @@ class SkillGapAnalyzerService {
         'totalAssessments': _totalAssessments,
       };
       await prefs.setString(_storageKey, jsonEncode(data));
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug('SkillGapAnalyzer', 'Save error: $e');
     }
   }
@@ -381,20 +394,29 @@ class SkillGapAnalyzerService {
         final data = jsonDecode(jsonString) as Map<String, dynamic>;
 
         _assessments.clear();
-        _assessments.addAll((data['assessments'] as List<dynamic>? ?? [])
-            .map((a) => SkillAssessment.fromJson(a as Map<String, dynamic>)));
+        _assessments.addAll(
+          (data['assessments'] as List<dynamic>? ?? []).map(
+            (a) => SkillAssessment.fromJson(a as Map<String, dynamic>),
+          ),
+        );
 
         _skillGaps.clear();
-        _skillGaps.addAll((data['skillGaps'] as List<dynamic>? ?? [])
-            .map((g) => SkillGap.fromJson(g as Map<String, dynamic>)));
+        _skillGaps.addAll(
+          (data['skillGaps'] as List<dynamic>? ?? []).map(
+            (g) => SkillGap.fromJson(g as Map<String, dynamic>),
+          ),
+        );
 
         _goals.clear();
-        _goals.addAll((data['goals'] as List<dynamic>? ?? [])
-            .map((g) => LearningGoal.fromJson(g as Map<String, dynamic>)));
+        _goals.addAll(
+          (data['goals'] as List<dynamic>? ?? []).map(
+            (g) => LearningGoal.fromJson(g as Map<String, dynamic>),
+          ),
+        );
 
         _totalAssessments = data['totalAssessments'] as int? ?? 0;
       }
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug('SkillGapAnalyzer', 'Load error: $e');
     }
   }
@@ -442,16 +464,16 @@ class SkillAssessment {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'title': title,
-        'description': description,
-        'skillAreas': skillAreas.map((s) => s.name).toList(),
-        'type': type.name,
-        'status': status.name,
-        'scores': scores,
-        'completedAt': completedAt?.toIso8601String(),
-        'createdAt': createdAt.toIso8601String(),
-      };
+    'id': id,
+    'title': title,
+    'description': description,
+    'skillAreas': skillAreas.map((s) => s.name).toList(),
+    'type': type.name,
+    'status': status.name,
+    'scores': scores,
+    'completedAt': completedAt?.toIso8601String(),
+    'createdAt': createdAt.toIso8601String(),
+  };
 
   factory SkillAssessment.fromJson(Map<String, dynamic> json) =>
       SkillAssessment(
@@ -459,10 +481,12 @@ class SkillAssessment {
         title: json['title'],
         description: json['description'],
         skillAreas: (json['skillAreas'] as List<dynamic>? ?? [])
-            .map((s) => SkillArea.values.firstWhere(
-                  (e) => e.name == s,
-                  orElse: () => SkillArea.communication,
-                ))
+            .map(
+              (s) => SkillArea.values.firstWhere(
+                (e) => e.name == s,
+                orElse: () => SkillArea.communication,
+              ),
+            )
             .toList(),
         type: AssessmentType.values.firstWhere(
           (e) => e.name == json['type'],
@@ -504,34 +528,34 @@ class SkillGap {
   });
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'assessmentId': assessmentId,
-        'skillArea': skillArea,
-        'currentLevel': currentLevel,
-        'targetLevel': targetLevel,
-        'priority': priority.name,
-        'notes': notes,
-        'status': status.name,
-        'createdAt': createdAt.toIso8601String(),
-      };
+    'id': id,
+    'assessmentId': assessmentId,
+    'skillArea': skillArea,
+    'currentLevel': currentLevel,
+    'targetLevel': targetLevel,
+    'priority': priority.name,
+    'notes': notes,
+    'status': status.name,
+    'createdAt': createdAt.toIso8601String(),
+  };
 
   factory SkillGap.fromJson(Map<String, dynamic> json) => SkillGap(
-        id: json['id'],
-        assessmentId: json['assessmentId'],
-        skillArea: json['skillArea'],
-        currentLevel: (json['currentLevel'] as num).toDouble(),
-        targetLevel: (json['targetLevel'] as num).toDouble(),
-        priority: GapPriority.values.firstWhere(
-          (e) => e.name == json['priority'],
-          orElse: () => GapPriority.medium,
-        ),
-        notes: json['notes'] ?? '',
-        status: GapStatus.values.firstWhere(
-          (e) => e.name == json['status'],
-          orElse: () => GapStatus.identified,
-        ),
-        createdAt: DateTime.parse(json['createdAt']),
-      );
+    id: json['id'],
+    assessmentId: json['assessmentId'],
+    skillArea: json['skillArea'],
+    currentLevel: (json['currentLevel'] as num).toDouble(),
+    targetLevel: (json['targetLevel'] as num).toDouble(),
+    priority: GapPriority.values.firstWhere(
+      (e) => e.name == json['priority'],
+      orElse: () => GapPriority.medium,
+    ),
+    notes: json['notes'] ?? '',
+    status: GapStatus.values.firstWhere(
+      (e) => e.name == json['status'],
+      orElse: () => GapStatus.identified,
+    ),
+    createdAt: DateTime.parse(json['createdAt']),
+  );
 }
 
 class LearningGoal {
@@ -582,35 +606,35 @@ class LearningGoal {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'title': title,
-        'description': description,
-        'skillArea': skillArea,
-        'currentScore': currentScore,
-        'targetScore': targetScore,
-        'deadline': deadline.toIso8601String(),
-        'steps': steps,
-        'completedSteps': completedSteps,
-        'status': status.name,
-        'createdAt': createdAt.toIso8601String(),
-      };
+    'id': id,
+    'title': title,
+    'description': description,
+    'skillArea': skillArea,
+    'currentScore': currentScore,
+    'targetScore': targetScore,
+    'deadline': deadline.toIso8601String(),
+    'steps': steps,
+    'completedSteps': completedSteps,
+    'status': status.name,
+    'createdAt': createdAt.toIso8601String(),
+  };
 
   factory LearningGoal.fromJson(Map<String, dynamic> json) => LearningGoal(
-        id: json['id'],
-        title: json['title'],
-        description: json['description'],
-        skillArea: json['skillArea'],
-        currentScore: (json['currentScore'] as num).toDouble(),
-        targetScore: (json['targetScore'] as num).toDouble(),
-        deadline: DateTime.parse(json['deadline']),
-        steps: List<String>.from(json['steps'] ?? []),
-        completedSteps: json['completedSteps'] ?? 0,
-        status: GoalStatus.values.firstWhere(
-          (e) => e.name == json['status'],
-          orElse: () => GoalStatus.inProgress,
-        ),
-        createdAt: DateTime.parse(json['createdAt']),
-      );
+    id: json['id'],
+    title: json['title'],
+    description: json['description'],
+    skillArea: json['skillArea'],
+    currentScore: (json['currentScore'] as num).toDouble(),
+    targetScore: (json['targetScore'] as num).toDouble(),
+    deadline: DateTime.parse(json['deadline']),
+    steps: List<String>.from(json['steps'] ?? []),
+    completedSteps: json['completedSteps'] ?? 0,
+    status: GoalStatus.values.firstWhere(
+      (e) => e.name == json['status'],
+      orElse: () => GoalStatus.inProgress,
+    ),
+    createdAt: DateTime.parse(json['createdAt']),
+  );
 }
 
 enum SkillArea {
@@ -633,7 +657,7 @@ enum AssessmentType {
   selfAssessment,
   peerReview,
   performanceReview,
-  skillsTest
+  skillsTest,
 }
 
 enum AssessmentStatus { planning, inProgress, completed }

@@ -52,9 +52,9 @@ class _SmartReplyPageState extends State<SmartReplyPage> {
   Future<void> _select(SmartReplySuggestion suggestion) async {
     await _service.recordUsage(suggestion.text, _message.text.trim());
     if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Learned: ${suggestion.text}')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Learned: ${suggestion.text}')));
       setState(() {});
     }
   }
@@ -63,8 +63,7 @@ class _SmartReplyPageState extends State<SmartReplyPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const // TODO(i18n): extract string
- Text('Smart Reply'),
+        title: const Text('Smart Reply'),
         backgroundColor: Colors.orange.shade700,
       ),
       body: _loading
@@ -77,7 +76,10 @@ class _SmartReplyPageState extends State<SmartReplyPage> {
                   child: const Padding(
                     padding: EdgeInsets.all(16),
                     child: Text(
-                      'Replies are ranked by context, sentiment, time, and your selected style.',
+                      'Replies are template suggestions ranked by keyword '
+                      'context, sentiment, time and your chosen style. The '
+                      'match score below is that ranking, not a model '
+                      'confidence — nothing was generated or sent anywhere.',
                     ),
                   ),
                 ),
@@ -103,23 +105,28 @@ class _SmartReplyPageState extends State<SmartReplyPage> {
                 FilledButton.icon(
                   onPressed: _generate,
                   icon: const Icon(Icons.auto_awesome_rounded),
-                  label: const // TODO(i18n): extract string
- Text('Generate Replies'),
+                  label: const Text('Generate Replies'),
                 ),
                 const SizedBox(height: 16),
-                ..._suggestions.map((suggestion) => Card(
-                      child: ListTile(
-                        title: Text(suggestion.text),
-                        subtitle: Text(
-                          '${suggestion.type.name} • ${(suggestion.confidence * 100).round()}%',
-                        ),
-                        trailing: IconButton(
-                          tooltip: 'Use and learn',
-                          icon: const Icon(Icons.check_rounded),
-                          onPressed: () => _select(suggestion),
-                        ),
+                ..._suggestions.map(
+                  (suggestion) => Card(
+                    child: ListTile(
+                      title: Text(suggestion.text),
+                      // P13: `SmartReplySuggestion.confidence` is a template
+                      // base score plus keyword/sentiment bonuses used for
+                      // sorting — calling it "confidence" overstated it.
+                      subtitle: Text(
+                        '${suggestion.type.name} • match '
+                        '${(suggestion.confidence * 100).round()}%',
                       ),
-                    )),
+                      trailing: IconButton(
+                        tooltip: 'Use and learn',
+                        icon: const Icon(Icons.check_rounded),
+                        onPressed: () => _select(suggestion),
+                      ),
+                    ),
+                  ),
+                ),
               ],
             ),
     );

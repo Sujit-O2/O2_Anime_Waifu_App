@@ -1,11 +1,11 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart' show kDebugMode, visibleForTesting;
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:anime_waifu/models/waifu_profile.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:http/http.dart' as http;
 
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
@@ -31,18 +31,19 @@ class _EmailOutboxItem {
   final DateTime queuedAt;
 
   Map<String, dynamic> toJson() => {
-        'to': to,
-        'subject': subject,
-        'body': body,
-        'queuedAt': queuedAt.toIso8601String(),
-      };
+    'to': to,
+    'subject': subject,
+    'body': body,
+    'queuedAt': queuedAt.toIso8601String(),
+  };
 
   factory _EmailOutboxItem.fromJson(Map<String, dynamic> json) {
     return _EmailOutboxItem(
       to: json['to'] as String,
       subject: json['subject'] as String,
       body: json['body'] as String,
-      queuedAt: DateTime.tryParse(json['queuedAt'] as String? ?? '') ??
+      queuedAt:
+          DateTime.tryParse(json['queuedAt'] as String? ?? '') ??
           DateTime.now(),
     );
   }
@@ -72,7 +73,7 @@ class EmailSendResult {
 /// (`BREVO_API_KEY`, `SENDER_EMAIL`, `SENDER_NAME`).
 class EmailService {
   EmailService._({http.Client? client})
-      : _client = client ?? CertificatePinningClient();
+    : _client = client ?? CertificatePinningClient();
   static final EmailService instance = EmailService._();
 
   @visibleForTesting
@@ -95,18 +96,18 @@ class EmailService {
   String get _brevoApiKey {
     if (_brevoApiKeyOverride.trim().isNotEmpty)
       return _brevoApiKeyOverride.trim();
-    return dotenv.env['BREVO_API_KEY'] ?? '';
+    return (const bool.hasEnvironment('BREVO_API_KEY') ? const String.fromEnvironment('BREVO_API_KEY') : null) ?? '';
   }
 
   String get _senderEmail {
     if (_senderEmailOverride.trim().isNotEmpty)
       return _senderEmailOverride.trim();
-    return dotenv.env['SENDER_EMAIL'] ?? '';
+    return (const bool.hasEnvironment('SENDER_EMAIL') ? const String.fromEnvironment('SENDER_EMAIL') : null) ?? '';
   }
 
   String get _senderName {
     if (_senderNameOverride.isNotEmpty) return _senderNameOverride;
-    return dotenv.env['SENDER_NAME'] ?? WaifuProfiles.current.name;
+    return (const bool.hasEnvironment('SENDER_NAME') ? const String.fromEnvironment('SENDER_NAME') : null) ?? WaifuProfiles.current.name;
   }
 
   // ── Configured checks ───────────────────────────────────────────────────
@@ -200,15 +201,18 @@ class EmailService {
       if (brevoResult.statusCode == null ||
           brevoResult.message.contains('timed out') ||
           brevoResult.message.contains('network')) {
-        _enqueueOutbox(_EmailOutboxItem(
-          to: normalizedTo,
-          subject: subject,
-          body: body,
-          queuedAt: DateTime.now(),
-        ));
-        return EmailSendResult(
+        _enqueueOutbox(
+          _EmailOutboxItem(
+            to: normalizedTo,
+            subject: subject,
+            body: body,
+            queuedAt: DateTime.now(),
+          ),
+        );
+        return const EmailSendResult(
           success: false,
-          message: '📥 No connection — email queued and will retry automatically.',
+          message:
+              '📥 No connection — email queued and will retry automatically.',
           provider: EmailProvider.brevo,
         );
       }
@@ -216,15 +220,18 @@ class EmailService {
     }
 
     // ── No provider configured — queue so it can be sent once configured.
-    _enqueueOutbox(_EmailOutboxItem(
-      to: normalizedTo,
-      subject: subject,
-      body: body,
-      queuedAt: DateTime.now(),
-    ));
+    _enqueueOutbox(
+      _EmailOutboxItem(
+        to: normalizedTo,
+        subject: subject,
+        body: body,
+        queuedAt: DateTime.now(),
+      ),
+    );
     return const EmailSendResult(
       success: false,
-      message: '📥 No email provider configured — email queued. '
+      message:
+          '📥 No email provider configured — email queued. '
           'Add BREVO_API_KEY to your .env file or Dev Config.',
     );
   }
@@ -234,7 +241,8 @@ class EmailService {
     return sendMail(
       to: recipient ?? 'sujitswain077@gmail.com',
       subject: '💌 ${WaifuProfiles.current.name} — Email Test ✨',
-      body: 'Heya ${WaifuProfiles.currentPetName} 💘 This is a test email. '
+      body:
+          'Heya ${WaifuProfiles.currentPetName} 💘 This is a test email. '
           'If you received this, the email system is working perfectly!',
       skipRateLimit: true,
     );
@@ -244,14 +252,13 @@ class EmailService {
 
   List<_EmailOutboxItem> _loadOutbox() {
     try {
-      final raw = // TODO(Architecture): Migrate PrefsCache.instance to DI
-PrefsCache.instance.getString(_outboxKey);
+      final raw = PrefsCache.instance.getString(_outboxKey);
       if (raw == null || raw.isEmpty) return <_EmailOutboxItem>[];
       final list = jsonDecode(raw) as List<dynamic>;
       return list
           .map((e) => _EmailOutboxItem.fromJson(e as Map<String, dynamic>))
           .toList();
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.warn('Email', 'Failed to read outbox queue: $e');
       return <_EmailOutboxItem>[];
     }
@@ -259,9 +266,11 @@ PrefsCache.instance.getString(_outboxKey);
 
   Future<void> _saveOutbox(List<_EmailOutboxItem> items) async {
     try {
-      await PrefsCache.instance
-          .setString(_outboxKey, jsonEncode(items.map((e) => e.toJson()).toList()));
-    } catch (e, st) {
+      await PrefsCache.instance.setString(
+        _outboxKey,
+        jsonEncode(items.map((e) => e.toJson()).toList()),
+      );
+    } catch (e) {
       AppLogger.warn('Email', 'Failed to persist outbox queue: $e');
     }
   }
@@ -302,7 +311,10 @@ PrefsCache.instance.getString(_outboxKey);
     }
     await _saveOutbox(remaining);
     if (kDebugMode && sent > 0) {
-      AppLogger.info('Email', 'Outbox flushed: $sent sent, ${remaining.length} pending');
+      AppLogger.info(
+        'Email',
+        'Outbox flushed: $sent sent, ${remaining.length} pending',
+      );
     }
     return remaining.length;
   }
@@ -325,27 +337,37 @@ PrefsCache.instance.getString(_outboxKey);
     }
 
     try {
-      final res = await _client
-          .post(
-            Uri.parse('https://api.brevo.com/v3/smtp/email'),
-            headers: {
-              'api-key': apiKey,
-              'Content-Type': 'application/json; charset=utf-8',
-              'Accept': 'application/json',
-            },
-            body: jsonEncode({
-              'sender': {
-                'name': _senderName,
-                'email': senderEmail,
-              },
-              'to': [
-                {'email': to},
-              ],
-              'subject': subject,
-              'htmlContent': html,
-            }),
-          )
-          .timeout(_requestTimeout);
+      http.Response? _res;
+      for (int attempt = 1; attempt <= 3; attempt++) {
+        try {
+          _res = await _client
+              .post(
+                Uri.parse('https://api.brevo.com/v3/smtp/email'),
+                headers: {
+                  'api-key': apiKey,
+                  'Content-Type': 'application/json; charset=utf-8',
+                  'Accept': 'application/json',
+                },
+                body: jsonEncode({
+                  'sender': {'name': _senderName, 'email': senderEmail},
+                  'to': [
+                    {'email': to},
+                  ],
+                  'subject': subject,
+                  'htmlContent': html,
+                }),
+              )
+              .timeout(_requestTimeout);
+          break;
+        } on TimeoutException {
+          if (attempt == 3) rethrow;
+          await Future.delayed(Duration(seconds: 1 << (attempt - 1)));
+        } on SocketException {
+          if (attempt == 3) rethrow;
+          await Future.delayed(Duration(seconds: 1 << (attempt - 1)));
+        }
+      }
+      final res = _res!;
 
       if (res.statusCode == 201) {
         if (kDebugMode) AppLogger.info('Email', '✅ Brevo: mail sent to $to');
@@ -361,7 +383,7 @@ PrefsCache.instance.getString(_outboxKey);
       try {
         final errBody = jsonDecode(res.body) as Map<String, dynamic>;
         errMsg = errBody['message'] ?? errMsg;
-      } catch (_, st) {
+      } catch (_) {
         if (kDebugMode)
           AppLogger.warn('Email', 'Failed to parse Brevo error body');
       }
@@ -403,7 +425,7 @@ PrefsCache.instance.getString(_outboxKey);
         message: '❌ Brevo request timed out.',
         provider: EmailProvider.brevo,
       );
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.error('Email', 'Brevo exception', e);
       return EmailSendResult(
         success: false,
@@ -435,7 +457,7 @@ PrefsCache.instance.getString(_outboxKey);
       return htmlTemplate
           .replaceAll('{{body}}', body)
           .replaceAll('{{year}}', DateTime.now().year.toString());
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.warn('Email', 'Template not found, using plain HTML: $e');
       final safeBody = body

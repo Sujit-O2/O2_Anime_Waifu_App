@@ -9,7 +9,6 @@ import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/services/games_gamification/game_progress_db.dart';
 
-
 class RockPaperScissorsPage extends StatefulWidget {
   const RockPaperScissorsPage({super.key});
 
@@ -72,13 +71,16 @@ class _RockPaperScissorsPageState extends State<RockPaperScissorsPage>
       vsync: this,
       duration: const Duration(milliseconds: 600),
     );
-    _bounceAnim = CurvedAnimation(parent: _bounceCtrl, curve: Curves.elasticOut);
-    
+    _bounceAnim = CurvedAnimation(
+      parent: _bounceCtrl,
+      curve: Curves.elasticOut,
+    );
+
     _pulseCtrl = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 400),
     )..repeat(reverse: true);
-    
+
     _loadStats();
   }
 
@@ -132,18 +134,21 @@ class _RockPaperScissorsPageState extends State<RockPaperScissorsPage>
     // Dramatic pause for suspense
     await Future<void>.delayed(const Duration(milliseconds: 800));
     final int zChoice = Random().nextInt(3);
-    
+
     if (!mounted) return;
     setState(() {
-        _zeroChoice = zChoice;
+      _zeroChoice = zChoice;
     });
-    
+
     // Slight pause to process what 02 picked before displaying outcome
     await Future<void>.delayed(const Duration(milliseconds: 300));
-    
 
     final int diff = (choice - zChoice + 3) % 3;
-    final String outcome = diff == 0 ? 'draw' : diff == 1 ? 'win' : 'lose';
+    final String outcome = diff == 0
+        ? 'draw'
+        : diff == 1
+        ? 'win'
+        : 'lose';
 
     if (outcome == 'win') {
       _playerWins++;
@@ -160,7 +165,14 @@ class _RockPaperScissorsPageState extends State<RockPaperScissorsPage>
     } else if (outcome == 'lose') {
       // No lives system - just track score
     }
-    unawaited(GameProgressDB.instance.save('rps', level: _level, bestScore: _bestScore, totalPlayed: _playerWins + _zeroWins + _draws));
+    unawaited(
+      GameProgressDB.instance.save(
+        'rps',
+        level: _level,
+        bestScore: _bestScore,
+        totalPlayed: _playerWins + _zeroWins + _draws,
+      ),
+    );
 
     final List<String> choices = _comments[outcome]!;
     final String comment = choices[Random().nextInt(choices.length)];
@@ -201,16 +213,24 @@ class _RockPaperScissorsPageState extends State<RockPaperScissorsPage>
                         Text(
                           'Match status',
                           style: GoogleFonts.outfit(
-                            color: Colors.white.withValues(alpha: 0.7) /* TODO(i18n) */,
+                            color: Colors.white.withValues(
+                              alpha: 0.7,
+                            ) /* TODO(i18n) */,
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
                         const SizedBox(height: 6),
                         Text(
-                          _result == null ? 'Choose your move' : _resultText(_result!, primary),
+                          _result == null
+                              ? 'Choose your move'
+                              : _resultText(_result!, primary),
                           style: GoogleFonts.outfit(
-                            color: _result == 'win' ? Colors.greenAccent : _result == 'lose' ? primary : Colors.amberAccent,
+                            color: _result == 'win'
+                                ? Colors.greenAccent
+                                : _result == 'lose'
+                                ? primary
+                                : Colors.amberAccent,
                             fontSize: 20,
                             fontWeight: FontWeight.w800,
                           ),
@@ -219,7 +239,9 @@ class _RockPaperScissorsPageState extends State<RockPaperScissorsPage>
                         Text(
                           'Select an element to challenge ${WaifuProfiles.current.name}.',
                           style: GoogleFonts.outfit(
-                            color: Colors.white.withValues(alpha: 0.60) /* TODO(i18n) */,
+                            color: Colors.white.withValues(
+                              alpha: 0.60,
+                            ) /* TODO(i18n) */,
                             fontSize: 12,
                             height: 1.35,
                           ),
@@ -229,7 +251,9 @@ class _RockPaperScissorsPageState extends State<RockPaperScissorsPage>
                   ),
                   const SizedBox(width: 16),
                   ProgressRing(
-                    progress: (_playerWins + _zeroWins + _draws) / 12, // arbitrary display scaling
+                    progress:
+                        (_playerWins + _zeroWins + _draws) /
+                        12, // arbitrary display scaling
                     foreground: primary,
                     child: Icon(
                       Icons.sports_esports_rounded,
@@ -247,59 +271,56 @@ class _RockPaperScissorsPageState extends State<RockPaperScissorsPage>
             child: WaifuCommentary(mood: _commentaryMood),
           ),
           const SizedBox(height: 12),
-          AnimatedEntry(
-            index: 3,
-            child: _buildArena(primary),
-          ),
+          AnimatedEntry(index: 3, child: _buildArena(primary)),
           const SizedBox(height: 12),
           AnimatedEntry(
-              index: 4,
-              child: Column(
+            index: 4,
+            child: Column(
+              children: [
+                Row(
                   children: [
-                    Row(
-                        children: [
-                          Expanded(
-                            child: StatCard(
-                              title: 'You',
-                              value: '$_playerWins',
-                              icon: Icons.person_rounded,
-                              color: Colors.greenAccent,
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: StatCard(
-                              title: WaifuProfiles.current.name,
-                              value: '$_zeroWins',
-                              icon: Icons.favorite_rounded,
-                              color: primary,
-                            ),
-                          ),
-                        ],
+                    Expanded(
+                      child: StatCard(
+                        title: 'You',
+                        value: '$_playerWins',
+                        icon: Icons.person_rounded,
+                        color: Colors.greenAccent,
                       ),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: StatCard(
-                              title: 'Draws',
-                              value: '$_draws',
-                              icon: Icons.remove_rounded,
-                              color: Colors.amberAccent,
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: StatCard(
-                              title: 'Round',
-                              value: '${_playerWins + _zeroWins + _draws + 1}',
-                              icon: Icons.timer_rounded,
-                              color: V2Theme.secondaryColor,
-                            ),
-                          ),
-                        ],
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: StatCard(
+                        title: WaifuProfiles.current.name,
+                        value: '$_zeroWins',
+                        icon: Icons.favorite_rounded,
+                        color: primary,
                       ),
-                  ]
-              ),
+                    ),
+                  ],
+                ),
+                Row(
+                  children: [
+                    Expanded(
+                      child: StatCard(
+                        title: 'Draws',
+                        value: '$_draws',
+                        icon: Icons.remove_rounded,
+                        color: Colors.amberAccent,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: StatCard(
+                        title: 'Round',
+                        value: '${_playerWins + _zeroWins + _draws + 1}',
+                        icon: Icons.timer_rounded,
+                        color: V2Theme.secondaryColor,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: 12),
           if (_result != null)
@@ -309,7 +330,10 @@ class _RockPaperScissorsPageState extends State<RockPaperScissorsPage>
                 margin: EdgeInsets.zero,
                 child: Row(
                   children: [
-                    Icon(Icons.chat_bubble_rounded, color: Colors.white.withValues(alpha: 0.7)),
+                    Icon(
+                      Icons.chat_bubble_rounded,
+                      color: Colors.white.withValues(alpha: 0.7),
+                    ),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
@@ -347,13 +371,15 @@ class _RockPaperScissorsPageState extends State<RockPaperScissorsPage>
                             ? primary
                             : Colors.white.withValues(alpha: 0.24),
                       ),
-                      boxShadow: _playerChoice == i ? [
-                          BoxShadow(
-                              color: primary.withValues(alpha: 0.3),
-                              blurRadius: 12,
-                              spreadRadius: 2,
-                          )
-                      ] : [],
+                      boxShadow: _playerChoice == i
+                          ? [
+                              BoxShadow(
+                                color: primary.withValues(alpha: 0.3),
+                                blurRadius: 12,
+                                spreadRadius: 2,
+                              ),
+                            ]
+                          : [],
                     ),
                     child: Center(
                       child: Text(
@@ -372,57 +398,106 @@ class _RockPaperScissorsPageState extends State<RockPaperScissorsPage>
   }
 
   Widget _buildArena(Color primary) {
-      return GlassCard(
-          margin: EdgeInsets.zero,
-          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
-              children: [
-                  Text('ARENA', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7) /* TODO(i18n) */, fontSize: 13, fontWeight: FontWeight.bold, letterSpacing: 2)),
-                  const SizedBox(height: 24),
-                  Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                      children: [
-                          // Player Choice
-                          Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
-                              children: [
-                                  Text('You', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54) /* TODO(i18n) */, fontSize: 13)),
-                                  const SizedBox(height: 12),
-                                  if (_playerChoice != null)
-                                      ScaleTransition(
-                                          scale: _playerChoice != null && !_revealing ? _bounceAnim : const AlwaysStoppedAnimation(1.0),
-                                          child: Text(_emojis[_playerChoice!], style: const TextStyle(fontSize: 48)),
-                                      )
-                                  else
-                                      Icon(Icons.help_outline, color: Colors.white.withValues(alpha: 0.24), size: 48),
-                                  
-                              ]
-                          ),
-                          Text('VS', style: GoogleFonts.outfit(color: primary, fontSize: 24, fontWeight: FontWeight.w900, fontStyle: FontStyle.italic) /* TODO(i18n) */),
-                          
-                          // 02 Choice
-                          Column(
-                              children: [
-                                  Text(WaifuProfiles.current.name, style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 13)),
-                                  const SizedBox(height: 12),
-                                  if (_zeroChoice != null)
-                                      ScaleTransition(
-                                          scale: _bounceAnim,
-                                          child: Text(_emojis[_zeroChoice!], style: const TextStyle(fontSize: 48)),
-                                      )
-                                  else if (_revealing)
-                                      FadeTransition(
-                                          opacity: _pulseCtrl,
-                                          child: Icon(Icons.sync_rounded, color: primary, size: 48)
-                                      )
-                                  else 
-                                      Icon(Icons.help_outline, color: Colors.white.withValues(alpha: 0.24), size: 48),
-                              ]
-                          )
-                      ]
+    return GlassCard(
+      margin: EdgeInsets.zero,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text(
+            'ARENA',
+            style: GoogleFonts.outfit(
+              color: Colors.white.withValues(alpha: 0.7) /* TODO(i18n) */,
+              fontSize: 13,
+              fontWeight: FontWeight.bold,
+              letterSpacing: 2,
+            ),
+          ),
+          const SizedBox(height: 24),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: [
+              // Player Choice
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    'You',
+                    style: GoogleFonts.outfit(
+                      color: Colors.white.withValues(
+                        alpha: 0.54,
+                      ) /* TODO(i18n) */,
+                      fontSize: 13,
+                    ),
                   ),
-                  const SizedBox(height: 16),
-              ]
-          )
-      );
+                  const SizedBox(height: 12),
+                  if (_playerChoice != null)
+                    ScaleTransition(
+                      scale: _playerChoice != null && !_revealing
+                          ? _bounceAnim
+                          : const AlwaysStoppedAnimation(1.0),
+                      child: Text(
+                        _emojis[_playerChoice!],
+                        style: const TextStyle(fontSize: 48),
+                      ),
+                    )
+                  else
+                    Icon(
+                      Icons.help_outline,
+                      color: Colors.white.withValues(alpha: 0.24),
+                      size: 48,
+                    ),
+                ],
+              ),
+              Text(
+                'VS',
+                style: GoogleFonts.outfit(
+                  color: primary,
+                  fontSize: 24,
+                  fontWeight: FontWeight.w900,
+                  fontStyle: FontStyle.italic,
+                ) /* TODO(i18n) */,
+              ),
+
+              // 02 Choice
+              Column(
+                children: [
+                  Text(
+                    WaifuProfiles.current.name,
+                    style: GoogleFonts.outfit(
+                      color: Colors.white.withValues(alpha: 0.54),
+                      fontSize: 13,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  if (_zeroChoice != null)
+                    ScaleTransition(
+                      scale: _bounceAnim,
+                      child: Text(
+                        _emojis[_zeroChoice!],
+                        style: const TextStyle(fontSize: 48),
+                      ),
+                    )
+                  else if (_revealing)
+                    FadeTransition(
+                      opacity: _pulseCtrl,
+                      child: Icon(Icons.sync_rounded, color: primary, size: 48),
+                    )
+                  else
+                    Icon(
+                      Icons.help_outline,
+                      color: Colors.white.withValues(alpha: 0.24),
+                      size: 48,
+                    ),
+                ],
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+        ],
+      ),
+    );
   }
 
   String _resultText(String result, Color primary) {
@@ -436,6 +511,3 @@ class _RockPaperScissorsPageState extends State<RockPaperScissorsPage>
     }
   }
 }
-
-
-

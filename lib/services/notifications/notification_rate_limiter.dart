@@ -27,8 +27,8 @@ class NotificationRateLimiter {
   NotificationRateLimiter._({
     int maxPerMinute = 3,
     Duration window = const Duration(minutes: 1),
-  })  : _maxPerMinute = maxPerMinute,
-        _window = window;
+  }) : _maxPerMinute = maxPerMinute,
+       _window = window;
 
   static final NotificationRateLimiter instance = NotificationRateLimiter._();
 
@@ -36,11 +36,7 @@ class NotificationRateLimiter {
   factory NotificationRateLimiter.withLimits({
     int maxPerMinute = 3,
     Duration window = const Duration(minutes: 1),
-  }) =>
-      NotificationRateLimiter._(
-        maxPerMinute: maxPerMinute,
-        window: window,
-      );
+  }) => NotificationRateLimiter._(maxPerMinute: maxPerMinute, window: window);
 
   static const String _tag = 'NotifRateLimiter';
 
@@ -127,7 +123,10 @@ class NotificationRateLimiter {
   /// after a user manually clears notifications).
   void reset(NotifCategory category) {
     _timestamps.remove(category);
-    AppLogger.info(_tag, 'Reset rate-limit state for category=${category.name}');
+    AppLogger.info(
+      _tag,
+      'Reset rate-limit state for category=${category.name}',
+    );
   }
 
   /// Resets rate-limit state for every category.

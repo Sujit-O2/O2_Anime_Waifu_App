@@ -44,13 +44,15 @@ class _PomodoroPageState extends State<PomodoroPage>
   @override
   void initState() {
     super.initState();
-    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.recordUsage('pomodoro'));
+    unawaited(AppDB.instance.recordUsage('pomodoro'));
     _pulseCtrl = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 900))
-      ..repeat(reverse: true);
-    _pulseAnim = Tween<double>(begin: 0.97, end: 1.03)
-        .animate(CurvedAnimation(parent: _pulseCtrl, curve: Curves.easeInOut));
+      vsync: this,
+      duration: const Duration(milliseconds: 900),
+    )..repeat(reverse: true);
+    _pulseAnim = Tween<double>(
+      begin: 0.97,
+      end: 1.03,
+    ).animate(CurvedAnimation(parent: _pulseCtrl, curve: Curves.easeInOut));
     _remaining = _workMins * 60;
     _loadLog();
     _restoreTimerState();
@@ -75,11 +77,13 @@ AppDB.instance.recordUsage('pomodoro'));
 
   /// Snapshot timer state for [_restoreTimerState].
   void _persistTimerState() {
-    unawaited(_stateStore.save(
-      remainingSeconds: _remaining,
-      running: _running,
-      extra: {'isBreak': _isBreak, 'session': _session},
-    ));
+    unawaited(
+      _stateStore.save(
+        remainingSeconds: _remaining,
+        running: _running,
+        extra: {'isBreak': _isBreak, 'session': _session},
+      ),
+    );
   }
 
   @override
@@ -94,19 +98,25 @@ AppDB.instance.recordUsage('pomodoro'));
     try {
       final raw = p.getString('pomodoro_log') ?? '[]';
       if (!mounted) return;
-      final decoded = await Isolate.run(() => (jsonDecode(raw) as List)
-          .map((e) => Map<String, dynamic>.from(e as Map))
-          .toList());
+      final decoded = await Isolate.run(
+        () => (jsonDecode(raw) as List)
+            .map((e) => Map<String, dynamic>.from(e as Map))
+            .toList(),
+      );
       if (!mounted) return;
       setState(() {
         _log = decoded;
         _logLoadError = null;
       });
     } catch (e, st) {
-      AppLogger.error('PomodoroPage._loadLog: decode failed', error: e, stackTrace: st);
-      if (kDebugMode) AppLogger.debug('Auto', '[Pomodoro] _loadLog decode failed: $e');
+      AppLogger.error('PomodoroPage._loadLog: decode failed', '', e, st);
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[Pomodoro] _loadLog decode failed: $e');
       if (!mounted) return;
-      setState(() => _logLoadError = 'Saved sessions corrupted — showing empty log. Error: $e');
+      setState(
+        () => _logLoadError =
+            'Saved sessions corrupted — showing empty log. Error: $e',
+      );
     }
   }
 
@@ -118,8 +128,8 @@ AppDB.instance.recordUsage('pomodoro'));
 
   int get _totalSeconds => _isBreak
       ? (_session % 4 == 0 && _session > 0
-          ? _longBreakMins * 60
-          : _shortBreakMins * 60)
+            ? _longBreakMins * 60
+            : _shortBreakMins * 60)
       : _workMins * 60;
 
   void _start() {
@@ -204,7 +214,8 @@ AppDB.instance.recordUsage('pomodoro'));
 
   double get _progress => _totalSeconds > 0 ? _remaining / _totalSeconds : 0;
 
-  Color get _themeColor => _isBreak ? Colors.greenAccent : Theme.of(context).colorScheme.primary;
+  Color get _themeColor =>
+      _isBreak ? Colors.greenAccent : Theme.of(context).colorScheme.primary;
 
   @override
   Widget build(BuildContext context) {
@@ -214,347 +225,469 @@ AppDB.instance.recordUsage('pomodoro'));
         opacity: 0.09,
         tint: Theme.of(context).scaffoldBackgroundColor,
         child: SafeArea(
-            child: Column(children: [
-          // Header
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
-            child: Row(children: [
-              GestureDetector(
-                onTap: () {
-                  _timer?.cancel();
-                  Navigator.pop(context);
-                },
-                child: Container(
-                    width: 36,
-                    height: 36,
-                    decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.06),
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: Colors.white12)),
-                    child: Icon(Icons.arrow_back_ios_new,
-                        color: Colors.white.withValues(alpha: 0.60), size: 16)),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                  child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                    // TODO(i18n): Wrap strings with AppLocalizations
-                    Text('POMODORO TIMER',
-                        style: GoogleFonts.outfit(
-                            color: Colors.white,
-                            fontSize: 16,
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: 1.5)),
-                    // TODO(i18n): Wrap strings with AppLocalizations
-                    Text(
-                        '$_session sessions completed${_session >= 4 ? ' ??' : ''}',
-                        style: GoogleFonts.outfit(
-                            color: _themeColor.withValues(alpha: 0.7),
-                            fontSize: 10)),
-                  ])),
-            ]),
-          ),
-
-          const SizedBox(height: 12),
-
-          // Mode indicator
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  _modeChip('Work', !_isBreak),
-                  const SizedBox(width: 8),
-                  _modeChip('Short Break',
-                      _isBreak && (_session % 4 != 0 || _session == 0)),
-                  const SizedBox(width: 8),
-                  _modeChip('Long Break',
-                      _isBreak && _session % 4 == 0 && _session > 0),
-                ]),
-          ),
-
-          const SizedBox(height: 16),
-
-          // Timer circle
-          AnimatedBuilder(
-            animation: _pulseAnim,
-            builder: (ctx, _) => Transform.scale(
-              scale: _running ? _pulseAnim.value : 1.0,
-              child: Container(
-                width: 220,
-                height: 220,
-                decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: Colors.white.withValues(alpha: 0.04),
-                    border: Border.all(
-                        color: _themeColor.withValues(alpha: 0.4), width: 2)),
-                child: Stack(alignment: Alignment.center, children: [
-                  SizedBox(
-                    width: 210,
-                    height: 210,
-                    child: CircularProgressIndicator(
-                      value: _progress,
-                      backgroundColor: Colors.white.withValues(alpha: 0.05),
-                      valueColor: AlwaysStoppedAnimation(_themeColor),
-                      strokeWidth: 8,
-                    ),
-                  ),
-                  Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(_isBreak ? '\u2615' : '\uD83D\uDC95',
-                            style: const TextStyle(fontSize: 28)),
-                        const SizedBox(height: 4),
-                        Text(_fmt(_remaining),
-                            style: GoogleFonts.outfit(
-                                color: Colors.white,
-                                fontSize: 44,
-                                fontWeight: FontWeight.w900)),
-                        Text(_isBreak ? 'BREAK' : 'FOCUS',
-                            style: GoogleFonts.outfit(
-                                color: _themeColor,
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700,
-                                letterSpacing: 2)),
-                      ]),
-                ]),
-              ),
-            ),
-          ),
-
-          const SizedBox(height: 20),
-
-          // Pomodoro dots
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: List.generate(
-                4,
-                (i) => Container(
-                      width: 14,
-                      height: 14,
-                      margin: const EdgeInsets.symmetric(horizontal: 4),
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: i < (_session % 4)
-                            ? Theme.of(context).colorScheme.primary
-                            : Colors.white.withValues(alpha: 0.1),
-                        border: Border.all(
-                            color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.4)),
-                      ),
-                    )),
-          ),
-
-          const SizedBox(height: 20),
-
-          // Controls
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
+          child: Column(
             children: [
-              _ctrlBtn(Icons.skip_previous_rounded, Colors.white.withValues(alpha: 0.38), _reset),
-              const SizedBox(width: 20),
-              _ctrlBtn(
-                _running ? Icons.pause_rounded : Icons.play_arrow_rounded,
-                _themeColor,
-                _running ? _pause : _start,
-                large: true,
-              ),
-              const SizedBox(width: 20),
-              _ctrlBtn(Icons.skip_next_rounded, Colors.white.withValues(alpha: 0.38), _skip),
-            ],
-          ),
-
-          const SizedBox(height: 16),
-
-          // Settings row
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: [
-                  _settingChip('Work', _workMins, (v) {
-                    if (!mounted) return;
-                    setState(() {
-                      _workMins = v;
-                      if (!_running && !_isBreak) _remaining = v * 60;
-                    });
-                  }),
-                  _settingChip('Short', _shortBreakMins, (v) {
-                    if (!mounted) return;
-                    setState(() => _shortBreakMins = v);
-                  }),
-                  _settingChip('Long', _longBreakMins, (v) {
-                    if (!mounted) return;
-                    setState(() => _longBreakMins = v);
-                  }),
-                ]),
-          ),
-
-          // #121: Show error UI when JSON corruption was detected.
-          if (_logLoadError != null) ...[
-            const Divider(color: Colors.white12, height: 20),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: Colors.redAccent.withValues(alpha: 0.10),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: Colors.redAccent.withValues(alpha: 0.25)),
-                ),
+              // Header
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
                 child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Icon(Icons.error_outline_rounded, color: Colors.redAccent, size: 18),
-                    const SizedBox(width: 8),
+                    GestureDetector(
+                      onTap: () {
+                        _timer?.cancel();
+                        Navigator.pop(context);
+                      },
+                      child: Container(
+                        width: 36,
+                        height: 36,
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.06),
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: Colors.white12),
+                        ),
+                        child: Icon(
+                          Icons.arrow_back_ios_new,
+                          color: Colors.white.withValues(alpha: 0.60),
+                          size: 16,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Couldn\'t load sessions',
-                              style: GoogleFonts.outfit(
-                                  color: Colors.redAccent, fontSize: 12, fontWeight: FontWeight.w700)),
-                          const SizedBox(height: 2),
-                          Text(_logLoadError!,
-                              style: GoogleFonts.outfit(
-                                  color: Colors.white.withValues(alpha: 0.6), fontSize: 11)),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    GestureDetector(
-                      onTap: () async {
-                        final p = PrefsCache.instance;
-                        await p.remove('pomodoro_log');
-                        if (!mounted) return;
-                        setState(() {
-                          _log = [];
-                          _logLoadError = null;
-                        });
-                        if (!context.mounted) return;
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Corrupted log cleared')),
-                        );
-                      },
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                        decoration: BoxDecoration(
-                          color: Colors.redAccent.withValues(alpha: 0.15),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Text('Clear',
+                          Text(
+                            'POMODORO TIMER',
                             style: GoogleFonts.outfit(
-                                color: Colors.redAccent, fontSize: 11, fontWeight: FontWeight.w700)),
+                              color: Colors.white,
+                              fontSize: 16,
+                              fontWeight: FontWeight.w900,
+                              letterSpacing: 1.5,
+                            ),
+                          ),
+                          Text(
+                            '$_session sessions completed${_session >= 4 ? ' ??' : ''}',
+                            style: GoogleFonts.outfit(
+                              color: _themeColor.withValues(alpha: 0.7),
+                              fontSize: 10,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ],
                 ),
               ),
-            ),
-            const SizedBox(height: 8),
-            if (_log.isNotEmpty)
-              Expanded(
-                child: ListView.builder(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-                  itemCount: _log.length.clamp(0, 5),
-                  itemBuilder: (ctx, i) {
-                    final l = _log[i];
-                    final d = DateTime.fromMillisecondsSinceEpoch(l['time'] as int);
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: 6),
-                      child: Row(children: [
-                        const Text('\uD83D\uDC95', style: TextStyle(fontSize: 14)),
-                        const SizedBox(width: 8),
-                        Text('Session #${l['session']}',
-                            style: GoogleFonts.outfit(
-                                color: Colors.white.withValues(alpha: 0.7), fontSize: 12)),
-                        const Spacer(),
-                        Text('${d.hour}:${d.minute.toString().padLeft(2, '0')}',
-                            style: GoogleFonts.outfit(
-                                color: Colors.white.withValues(alpha: 0.24), fontSize: 11)),
-                      ]),
-                    );
-                  },
+
+              const SizedBox(height: 12),
+
+              // Mode indicator
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    _modeChip('Work', !_isBreak),
+                    const SizedBox(width: 8),
+                    _modeChip(
+                      'Short Break',
+                      _isBreak && (_session % 4 != 0 || _session == 0),
+                    ),
+                    const SizedBox(width: 8),
+                    _modeChip(
+                      'Long Break',
+                      _isBreak && _session % 4 == 0 && _session > 0,
+                    ),
+                  ],
                 ),
-              )
-            else
-              const Spacer(),
-          ] else if (_log.isNotEmpty) ...[
-            const Divider(color: Colors.white12, height: 20),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
-              child: Row(children: [
-                Text('Recent sessions',
-                    style: GoogleFonts.outfit(
-                        color: Colors.white.withValues(alpha: 0.38), fontSize: 11)),
-                const Spacer(),
-                Text('${_log.length} total \uD83D\uDC95',
-                    style: GoogleFonts.outfit(color: _themeColor, fontSize: 11)),
-              ]),
-            ),
-            Expanded(
-              child: ListView.builder(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-                itemCount: _log.length.clamp(0, 5),
-                itemBuilder: (ctx, i) {
-                  final l = _log[i];
-                  final d = DateTime.fromMillisecondsSinceEpoch(l['time'] as int);
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 6),
-                    child: Row(children: [
-                      const Text('\uD83D\uDC95', style: TextStyle(fontSize: 14)),
-                      const SizedBox(width: 8),
-                      Text('Session #${l['session']}',
-                          style: GoogleFonts.outfit(
-                              color: Colors.white.withValues(alpha: 0.7), fontSize: 12)),
-                      const Spacer(),
-                      Text('${d.hour}:${d.minute.toString().padLeft(2, '0')}',
-                          style: GoogleFonts.outfit(
-                              color: Colors.white.withValues(alpha: 0.24), fontSize: 11)),
-                    ]),
-                  );
-                },
               ),
-            ),
-          ] else
-            const Spacer(),
-        ])),
+
+              const SizedBox(height: 16),
+
+              // Timer circle
+              AnimatedBuilder(
+                animation: _pulseAnim,
+                builder: (ctx, _) => Transform.scale(
+                  scale: _running ? _pulseAnim.value : 1.0,
+                  child: Container(
+                    width: 220,
+                    height: 220,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Colors.white.withValues(alpha: 0.04),
+                      border: Border.all(
+                        color: _themeColor.withValues(alpha: 0.4),
+                        width: 2,
+                      ),
+                    ),
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        SizedBox(
+                          width: 210,
+                          height: 210,
+                          child: CircularProgressIndicator(
+                            value: _progress,
+                            backgroundColor: Colors.white.withValues(
+                              alpha: 0.05,
+                            ),
+                            valueColor: AlwaysStoppedAnimation(_themeColor),
+                            strokeWidth: 8,
+                          ),
+                        ),
+                        Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(
+                              _isBreak ? '\u2615' : '\uD83D\uDC95',
+                              style: const TextStyle(fontSize: 28),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              _fmt(_remaining),
+                              style: GoogleFonts.outfit(
+                                color: Colors.white,
+                                fontSize: 44,
+                                fontWeight: FontWeight.w900,
+                              ),
+                            ),
+                            Text(
+                              _isBreak ? 'BREAK' : 'FOCUS',
+                              style: GoogleFonts.outfit(
+                                color: _themeColor,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 2,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 20),
+
+              // Pomodoro dots
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: List.generate(
+                  4,
+                  (i) => Container(
+                    width: 14,
+                    height: 14,
+                    margin: const EdgeInsets.symmetric(horizontal: 4),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: i < (_session % 4)
+                          ? Theme.of(context).colorScheme.primary
+                          : Colors.white.withValues(alpha: 0.1),
+                      border: Border.all(
+                        color: Theme.of(
+                          context,
+                        ).colorScheme.primary.withValues(alpha: 0.4),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 20),
+
+              // Controls
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  _ctrlBtn(
+                    Icons.skip_previous_rounded,
+                    Colors.white.withValues(alpha: 0.38),
+                    _reset,
+                  ),
+                  const SizedBox(width: 20),
+                  _ctrlBtn(
+                    _running ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                    _themeColor,
+                    _running ? _pause : _start,
+                    large: true,
+                  ),
+                  const SizedBox(width: 20),
+                  _ctrlBtn(
+                    Icons.skip_next_rounded,
+                    Colors.white.withValues(alpha: 0.38),
+                    _skip,
+                  ),
+                ],
+              ),
+
+              const SizedBox(height: 16),
+
+              // Settings row
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: [
+                    _settingChip('Work', _workMins, (v) {
+                      if (!mounted) return;
+                      setState(() {
+                        _workMins = v;
+                        if (!_running && !_isBreak) _remaining = v * 60;
+                      });
+                    }),
+                    _settingChip('Short', _shortBreakMins, (v) {
+                      if (!mounted) return;
+                      setState(() => _shortBreakMins = v);
+                    }),
+                    _settingChip('Long', _longBreakMins, (v) {
+                      if (!mounted) return;
+                      setState(() => _longBreakMins = v);
+                    }),
+                  ],
+                ),
+              ),
+
+              // #121: Show error UI when JSON corruption was detected.
+              if (_logLoadError != null) ...[
+                const Divider(color: Colors.white12, height: 20),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: Colors.redAccent.withValues(alpha: 0.10),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: Colors.redAccent.withValues(alpha: 0.25),
+                      ),
+                    ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Icon(
+                          Icons.error_outline_rounded,
+                          color: Colors.redAccent,
+                          size: 18,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Couldn\'t load sessions',
+                                style: GoogleFonts.outfit(
+                                  color: Colors.redAccent,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                _logLoadError!,
+                                style: GoogleFonts.outfit(
+                                  color: Colors.white.withValues(alpha: 0.6),
+                                  fontSize: 11,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        GestureDetector(
+                          onTap: () async {
+                            final p = PrefsCache.instance;
+                            await p.remove('pomodoro_log');
+                            if (!mounted) return;
+                            setState(() {
+                              _log = [];
+                              _logLoadError = null;
+                            });
+                            if (!context.mounted) return;
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text('Corrupted log cleared'),
+                              ),
+                            );
+                          },
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 6,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.redAccent.withValues(alpha: 0.15),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Text(
+                              'Clear',
+                              style: GoogleFonts.outfit(
+                                color: Colors.redAccent,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                if (_log.isNotEmpty)
+                  Expanded(
+                    child: ListView.builder(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                      itemCount: _log.length.clamp(0, 5),
+                      itemBuilder: (ctx, i) {
+                        final l = _log[i];
+                        final d = DateTime.fromMillisecondsSinceEpoch(
+                          l['time'] as int,
+                        );
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 6),
+                          child: Row(
+                            children: [
+                              const Text(
+                                '\uD83D\uDC95',
+                                style: TextStyle(fontSize: 14),
+                              ),
+                              const SizedBox(width: 8),
+                              Text(
+                                'Session #${l['session']}',
+                                style: GoogleFonts.outfit(
+                                  color: Colors.white.withValues(alpha: 0.7),
+                                  fontSize: 12,
+                                ),
+                              ),
+                              const Spacer(),
+                              Text(
+                                '${d.hour}:${d.minute.toString().padLeft(2, '0')}',
+                                style: GoogleFonts.outfit(
+                                  color: Colors.white.withValues(alpha: 0.24),
+                                  fontSize: 11,
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      },
+                    ),
+                  )
+                else
+                  const Spacer(),
+              ] else if (_log.isNotEmpty) ...[
+                const Divider(color: Colors.white12, height: 20),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
+                  child: Row(
+                    children: [
+                      Text(
+                        'Recent sessions',
+                        style: GoogleFonts.outfit(
+                          color: Colors.white.withValues(alpha: 0.38),
+                          fontSize: 11,
+                        ),
+                      ),
+                      const Spacer(),
+                      Text(
+                        '${_log.length} total \uD83D\uDC95',
+                        style: GoogleFonts.outfit(
+                          color: _themeColor,
+                          fontSize: 11,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Expanded(
+                  child: ListView.builder(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                    itemCount: _log.length.clamp(0, 5),
+                    itemBuilder: (ctx, i) {
+                      final l = _log[i];
+                      final d = DateTime.fromMillisecondsSinceEpoch(
+                        l['time'] as int,
+                      );
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 6),
+                        child: Row(
+                          children: [
+                            const Text(
+                              '\uD83D\uDC95',
+                              style: TextStyle(fontSize: 14),
+                            ),
+                            const SizedBox(width: 8),
+                            Text(
+                              'Session #${l['session']}',
+                              style: GoogleFonts.outfit(
+                                color: Colors.white.withValues(alpha: 0.7),
+                                fontSize: 12,
+                              ),
+                            ),
+                            const Spacer(),
+                            Text(
+                              '${d.hour}:${d.minute.toString().padLeft(2, '0')}',
+                              style: GoogleFonts.outfit(
+                                color: Colors.white.withValues(alpha: 0.24),
+                                fontSize: 11,
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ] else
+                const Spacer(),
+            ],
+          ),
+        ),
       ),
     );
   }
 
   Widget _modeChip(String label, bool active) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12),
-          color: active
-              ? _themeColor.withValues(alpha: 0.12)
-              : Colors.white.withValues(alpha: 0.04),
-          border: Border.all(color: active ? _themeColor : Colors.white12),
-        ),
-        child: Text(label,
-            style: GoogleFonts.outfit(
-                color: active ? _themeColor : Colors.white.withValues(alpha: 0.24),
-                fontSize: 10,
-                fontWeight: active ? FontWeight.w700 : FontWeight.w500)),
-      );
+    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(12),
+      color: active
+          ? _themeColor.withValues(alpha: 0.12)
+          : Colors.white.withValues(alpha: 0.04),
+      border: Border.all(color: active ? _themeColor : Colors.white12),
+    ),
+    child: Text(
+      label,
+      style: GoogleFonts.outfit(
+        color: active ? _themeColor : Colors.white.withValues(alpha: 0.24),
+        fontSize: 10,
+        fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+      ),
+    ),
+  );
 
-  Widget _ctrlBtn(IconData icon, Color color, VoidCallback onTap,
-          {bool large = false}) =>
-      GestureDetector(
-        onTap: onTap,
-        child: Container(
-          width: large ? 64 : 48,
-          height: large ? 64 : 48,
-          decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: color.withValues(alpha: 0.12),
-              border: Border.all(
-                  color: color.withValues(alpha: large ? 0.5 : 0.3))),
-          child: Icon(icon, color: color, size: large ? 32 : 22),
-        ),
-      );
+  Widget _ctrlBtn(
+    IconData icon,
+    Color color,
+    VoidCallback onTap, {
+    bool large = false,
+  }) => GestureDetector(
+    onTap: onTap,
+    child: Container(
+      width: large ? 64 : 48,
+      height: large ? 64 : 48,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: color.withValues(alpha: 0.12),
+        border: Border.all(color: color.withValues(alpha: large ? 0.5 : 0.3)),
+      ),
+      child: Icon(icon, color: color, size: large ? 32 : 22),
+    ),
+  );
 
   static const _cycleValues = [5, 10, 15, 20, 25, 45, 60];
 
@@ -574,8 +707,13 @@ AppDB.instance.recordUsage('pomodoro'));
             color: Colors.white.withValues(alpha: 0.04),
             border: Border.all(color: Colors.white12),
           ),
-          child: Text('$label: ${val}m',
-              style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 11)),
+          child: Text(
+            '$label: ${val}m',
+            style: GoogleFonts.outfit(
+              color: Colors.white.withValues(alpha: 0.54),
+              fontSize: 11,
+            ),
+          ),
         ),
       );
 }

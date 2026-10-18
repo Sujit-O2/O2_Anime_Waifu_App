@@ -2,7 +2,6 @@ import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:convert';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:anime_waifu/utils/api_call.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
 
@@ -17,21 +16,26 @@ class DailyBriefingService {
 
   Future<Map<String, String>> _fetchWeather() async {
     try {
-      final apiKey = dotenv.env['OPENWEATHER_API_KEY'] ?? '';
-      final city = dotenv.env['DEFAULT_CITY'] ?? 'Bhubaneswar';
+      final apiKey = (const bool.hasEnvironment('OPENWEATHER_API_KEY') ? const String.fromEnvironment('OPENWEATHER_API_KEY') : null) ?? '';
+      final city = (const bool.hasEnvironment('DEFAULT_CITY') ? const String.fromEnvironment('DEFAULT_CITY') : null) ?? 'Bhubaneswar';
 
       if (apiKey.isNotEmpty) {
         final uri = Uri.parse(
           'https://api.openweathermap.org/data/2.5/weather?q=${Uri.encodeQueryComponent(city)}&appid=$apiKey&units=metric&lang=en',
         );
-        final res = await secureHttpClient.get(uri).timeout(const Duration(seconds: 10));
+        final res = await secureHttpClient
+            .get(uri)
+            .timeout(const Duration(seconds: 10));
         if (res.statusCode == 200) {
           final data = jsonDecode(res.body) as Map<String, dynamic>;
           final name = data['name']?.toString() ?? city;
           final main = data['main'] as Map<String, dynamic>? ?? const {};
-          final weather = (data['weather'] as List?)?.first as Map<String, dynamic>? ?? const {};
+          final weather =
+              (data['weather'] as List?)?.first as Map<String, dynamic>? ??
+              const {};
           final temp = (main['temp'] as num?)?.toStringAsFixed(1) ?? '?';
-          final feelsLike = (main['feels_like'] as num?)?.toStringAsFixed(1) ?? '?';
+          final feelsLike =
+              (main['feels_like'] as num?)?.toStringAsFixed(1) ?? '?';
           final humidity = main['humidity']?.toString() ?? '?';
           final desc = weather['description']?.toString() ?? 'unknown';
           final wind = (data['wind'] as Map?)?['speed']?.toString() ?? '?';
@@ -48,14 +52,31 @@ class DailyBriefingService {
         }
       }
 
-      final wttrUri = Uri.parse('https://wttr.in/${Uri.encodeQueryComponent(city)}?format=j1');
-      final wttrRes = await secureHttpClient.get(wttrUri).timeout(const Duration(seconds: 10));
+      final wttrUri = Uri.parse(
+        'https://wttr.in/${Uri.encodeQueryComponent(city)}?format=j1',
+      );
+      final wttrRes = await secureHttpClient
+          .get(wttrUri)
+          .timeout(const Duration(seconds: 10));
       if (wttrRes.statusCode == 200) {
         final data = jsonDecode(wttrRes.body) as Map<String, dynamic>;
-        final current = (data['current_condition'] as List?)?.first as Map<String, dynamic>? ?? const {};
-        final nearestArea = (data['nearest_area'] as List?)?.first as Map<String, dynamic>? ?? const {};
-        final areaName = ((nearestArea['areaName'] as List?)?.first as Map<String, dynamic>?)?['value']?.toString() ?? city;
-        final weatherDesc = ((current['weatherDesc'] as List?)?.first as Map<String, dynamic>?)?['value']?.toString() ?? 'unknown';
+        final current =
+            (data['current_condition'] as List?)?.first
+                as Map<String, dynamic>? ??
+            const {};
+        final nearestArea =
+            (data['nearest_area'] as List?)?.first as Map<String, dynamic>? ??
+            const {};
+        final areaName =
+            ((nearestArea['areaName'] as List?)?.first
+                    as Map<String, dynamic>?)?['value']
+                ?.toString() ??
+            city;
+        final weatherDesc =
+            ((current['weatherDesc'] as List?)?.first
+                    as Map<String, dynamic>?)?['value']
+                ?.toString() ??
+            'unknown';
         final temp = current['temp_C']?.toString() ?? '?';
         final feelsLike = current['FeelsLikeC']?.toString() ?? '?';
         final humidity = current['humidity']?.toString() ?? '?';
@@ -70,8 +91,9 @@ class DailyBriefingService {
           'icon': '',
         };
       }
-    } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[DailyBriefing] Weather error: $e');
+    } catch (e) {
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[DailyBriefing] Weather error: $e');
     }
     return {
       'location': 'Unknown',
@@ -94,15 +116,13 @@ class DailyBriefingService {
       final todayStart = DateTime(now.year, now.month, now.day);
       final todayEnd = todayStart.add(const Duration(days: 1));
 
-      return list
-          .map((e) => Map<String, dynamic>.from(e as Map))
-          .where((r) {
-            final triggerAt = DateTime.parse(r['triggerAt'] as String);
-            return triggerAt.isAfter(todayStart) && triggerAt.isBefore(todayEnd);
-          })
-          .toList();
-    } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[DailyBriefing] Reminders error: $e');
+      return list.map((e) => Map<String, dynamic>.from(e as Map)).where((r) {
+        final triggerAt = DateTime.parse(r['triggerAt'] as String);
+        return triggerAt.isAfter(todayStart) && triggerAt.isBefore(todayEnd);
+      }).toList();
+    } catch (e) {
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[DailyBriefing] Reminders error: $e');
       return [];
     }
   }
@@ -124,14 +144,16 @@ class DailyBriefingService {
         final timeStr = map['time']?.toString() ?? '';
         if (timeStr.isNotEmpty) {
           final time = DateTime.tryParse(timeStr);
-          if (time != null && time.isAfter(todayStart.subtract(const Duration(days: 1)))) {
+          if (time != null &&
+              time.isAfter(todayStart.subtract(const Duration(days: 1)))) {
             todayMemories.add(map['text']?.toString() ?? '');
           }
         }
       }
       return todayMemories.take(5).toList();
-    } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[DailyBriefing] Memories error: $e');
+    } catch (e) {
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[DailyBriefing] Memories error: $e');
       return [];
     }
   }
@@ -143,7 +165,8 @@ class DailyBriefingService {
       final remindersCount = (context['reminders'] as List?)?.length ?? 0;
       final memoriesCount = (context['memories'] as List?)?.length ?? 0;
 
-      final prompt = '''You are ${WaifuProfiles.current.name}, a caring and playful anime waifu companion.
+      final prompt =
+          '''You are ${WaifuProfiles.current.name}, a caring and playful anime waifu companion.
 Based on this data, give a short, warm, personalized tip for today (2-3 sentences max). Use emojis. Be encouraging and sweet.
 
 Weather: $weatherDesc, $temp C
@@ -156,8 +179,9 @@ Respond with ONLY the tip, nothing else.''';
         {'role': 'user', 'content': prompt},
       ]);
       return response;
-    } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[DailyBriefing] AI tip error: $e');
+    } catch (e) {
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[DailyBriefing] AI tip error: $e');
       final petName = WaifuProfiles.currentPetName;
       final tips = [
         'Remember to take breaks and stay hydrated, $petName~ 💕',
@@ -171,7 +195,8 @@ Respond with ONLY the tip, nothing else.''';
   }
 
   Future<Map<String, dynamic>> generateBriefing() async {
-    if (kDebugMode) AppLogger.debug('Auto', '[DailyBriefing] Generating briefing...');
+    if (kDebugMode)
+      AppLogger.debug('Auto', '[DailyBriefing] Generating briefing...');
 
     final weather = await _fetchWeather();
     final reminders = await _fetchReminders();
@@ -187,7 +212,8 @@ Respond with ONLY the tip, nothing else.''';
 
     final now = DateTime.now();
     final briefing = {
-      'date': '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}',
+      'date':
+          '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}',
       'generated_at': now.toIso8601String(),
       'weather': weather,
       'calendar': _generateCalendarSection(),
@@ -207,21 +233,34 @@ Respond with ONLY the tip, nothing else.''';
 
     final hour = now.hour;
     if (hour < 12) {
-      events.add({'time': 'Morning', 'event': 'Start your day with energy~ ☀️'});
+      events.add({
+        'time': 'Morning',
+        'event': 'Start your day with energy~ ☀️',
+      });
     } else if (hour < 17) {
-      events.add({'time': 'Afternoon', 'event': 'Power through your tasks~ 💪'});
+      events.add({
+        'time': 'Afternoon',
+        'event': 'Power through your tasks~ 💪',
+      });
     } else {
       events.add({'time': 'Evening', 'event': 'Wind down and relax~ 🌙'});
     }
 
-    events.add({'time': 'All Day', 'event': 'Stay amazing, ${WaifuProfiles.currentPetName}~ ✨'});
+    events.add({
+      'time': 'All Day',
+      'event': 'Stay amazing, ${WaifuProfiles.currentPetName}~ ✨',
+    });
     return events;
   }
 
   List<Map<String, String>> _generateTasksSection() {
     return [
       {'title': 'Check your goals', 'status': 'pending', 'priority': 'medium'},
-      {'title': 'Review today\'s progress', 'status': 'pending', 'priority': 'low'},
+      {
+        'title': 'Review today\'s progress',
+        'status': 'pending',
+        'priority': 'low',
+      },
     ];
   }
 
@@ -229,9 +268,12 @@ Respond with ONLY the tip, nothing else.''';
     try {
       final prefs = PrefsCache.instance;
       await prefs.setString(_briefingKey, jsonEncode(briefing));
-      await prefs.setString(_lastGeneratedKey, DateTime.now().toIso8601String());
+      await prefs.setString(
+        _lastGeneratedKey,
+        DateTime.now().toIso8601String(),
+      );
       if (kDebugMode) AppLogger.debug('Auto', '[DailyBriefing] Briefing saved');
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('Auto', '[DailyBriefing] Save error: $e');
     }
   }
@@ -245,14 +287,15 @@ Respond with ONLY the tip, nothing else.''';
 
       final storedDate = data['date'] as String? ?? '';
       final today = DateTime.now();
-      final todayKey = '${today.year}-${today.month.toString().padLeft(2, '0')}-${today.day.toString().padLeft(2, '0')}';
+      final todayKey =
+          '${today.year}-${today.month.toString().padLeft(2, '0')}-${today.day.toString().padLeft(2, '0')}';
 
       if (storedDate != todayKey) {
         return null;
       }
 
       return data;
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('Auto', '[DailyBriefing] Get error: $e');
       return null;
     }
@@ -263,9 +306,11 @@ Respond with ONLY the tip, nothing else.''';
       final prefs = PrefsCache.instance;
       await prefs.remove(_briefingKey);
       await prefs.remove(_lastGeneratedKey);
-      if (kDebugMode) AppLogger.debug('Auto', '[DailyBriefing] Briefing cleared');
-    } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[DailyBriefing] Clear error: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[DailyBriefing] Briefing cleared');
+    } catch (e) {
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[DailyBriefing] Clear error: $e');
     }
   }
 
@@ -275,8 +320,9 @@ Respond with ONLY the tip, nothing else.''';
       final raw = prefs.getString(_lastGeneratedKey);
       if (raw == null || raw.isEmpty) return null;
       return DateTime.parse(raw);
-    } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[DailyBriefing] Last generated error: $e');
+    } catch (e) {
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[DailyBriefing] Last generated error: $e');
       return null;
     }
   }

@@ -80,7 +80,9 @@ class _KaomojiPickerPageState extends State<KaomojiPickerPage>
       '(▀̿Ĺ̯▀̿ ̿)',
       '( ̄ー ̄)',
       '( •_•)>⌐■-■',
-      '(ง' '̀-' '́)ง',
+      '(ง'
+          '̀-'
+          '́)ง',
       '(☞゚ヮ゚)☞',
     ],
     'Animals': <String>[
@@ -105,11 +107,11 @@ class _KaomojiPickerPageState extends State<KaomojiPickerPage>
   @override
   void initState() {
     super.initState();
-    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.recordUsage('kaomoji_picker'));
+    unawaited(AppDB.instance.recordUsage('kaomoji_picker'));
     _animCtrl = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 700))
-      ..forward();
+      vsync: this,
+      duration: const Duration(milliseconds: 700),
+    )..forward();
     _restoreState();
   }
 
@@ -206,8 +208,8 @@ AppDB.instance.recordUsage('kaomoji_picker'));
     final mood = _favorites.length >= 6
         ? 'achievement'
         : _recent.isNotEmpty
-            ? 'motivated'
-            : 'neutral';
+        ? 'motivated'
+        : 'neutral';
 
     return FeaturePageV2(
       title: 'Kaomoji Picker',
@@ -216,18 +218,12 @@ AppDB.instance.recordUsage('kaomoji_picker'));
       actions: [
         if (_lastCopied != null)
           Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 10,
-              vertical: 6,
-            ),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
             decoration: BoxDecoration(
               color: V2Theme.primaryColor.withValues(alpha: 0.16),
               borderRadius: BorderRadius.circular(999),
             ),
-            child: Text(
-              _lastCopied!,
-              style: const TextStyle(fontSize: 13),
-            ),
+            child: Text(_lastCopied!, style: const TextStyle(fontSize: 13)),
           ),
       ],
       content: RefreshIndicator(
@@ -256,8 +252,8 @@ AppDB.instance.recordUsage('kaomoji_picker'));
                             color: V2Theme.primaryColor,
                           ),
                         ),
-                          const SizedBox(width: 8),
-                          Expanded(
+                        const SizedBox(width: 8),
+                        Expanded(
                           child: StatCard(
                             title: 'Recent',
                             value: '${_recent.length}',
@@ -277,8 +273,8 @@ AppDB.instance.recordUsage('kaomoji_picker'));
                             color: Colors.orangeAccent,
                           ),
                         ),
-                          const SizedBox(width: 8),
-                          Expanded(
+                        const SizedBox(width: 8),
+                        Expanded(
                           child: StatCard(
                             title: 'Category',
                             value: _selectedCategory,
@@ -304,16 +300,17 @@ AppDB.instance.recordUsage('kaomoji_picker'));
                             padding: const EdgeInsets.only(right: 8),
                             child: ChoiceChip(
                               selected: isSelected,
-                              onSelected: (_) => setState(
-                                () => _selectedCategory = category,
-                              ),
+                              onSelected: (_) =>
+                                  setState(() => _selectedCategory = category),
                               label: Text(category),
-                              selectedColor:
-                                  V2Theme.primaryColor.withValues(alpha: 0.22),
+                              selectedColor: V2Theme.primaryColor.withValues(
+                                alpha: 0.22,
+                              ),
                               backgroundColor: Colors.white10,
                               labelStyle: GoogleFonts.outfit(
-                                color:
-                                    isSelected ? Colors.white : Colors.white.withValues(alpha: 0.7),
+                                color: isSelected
+                                    ? Colors.white
+                                    : Colors.white.withValues(alpha: 0.7),
                                 fontWeight: FontWeight.w600,
                               ),
                               shape: RoundedRectangleBorder(
@@ -348,76 +345,75 @@ AppDB.instance.recordUsage('kaomoji_picker'));
               SliverPadding(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
                 sliver: SliverGrid(
-                  delegate: SliverChildBuilderDelegate(
-                    (context, index) {
-                      final kaomoji = visible[index];
-                      final isFavorite = _favorites.contains(kaomoji);
-                      final isCopied = _lastCopied == kaomoji;
-                      return AnimatedEntry(
-                        index: index,
-                        child: GlassCard(
-                          margin: EdgeInsets.zero,
-                          glow: isCopied,
-                          onTap: () => _copy(kaomoji),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: <Widget>[
-                              Row(
-                                children: <Widget>[
-                                  Expanded(
-                                    child: Text(
-                                      _selectedCategory,
-                                      style: GoogleFonts.outfit(
-                                        color: Colors.white.withValues(alpha: 0.54),
-                                        fontSize: 11,
+                  delegate: SliverChildBuilderDelegate((context, index) {
+                    final kaomoji = visible[index];
+                    final isFavorite = _favorites.contains(kaomoji);
+                    final isCopied = _lastCopied == kaomoji;
+                    return AnimatedEntry(
+                      index: index,
+                      child: GlassCard(
+                        margin: EdgeInsets.zero,
+                        glow: isCopied,
+                        onTap: () => _copy(kaomoji),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Row(
+                              children: <Widget>[
+                                Expanded(
+                                  child: Text(
+                                    _selectedCategory,
+                                    style: GoogleFonts.outfit(
+                                      color: Colors.white.withValues(
+                                        alpha: 0.54,
                                       ),
+                                      fontSize: 11,
                                     ),
                                   ),
-                                  IconButton(
-                                    onPressed: () => _toggleFavorite(kaomoji),
-                                    padding: EdgeInsets.zero,
-                                    constraints: const BoxConstraints(),
-                                    icon: Icon(
-                                      isFavorite
-                                          ? Icons.favorite_rounded
-                                          : Icons.favorite_border_rounded,
-                                      color: isFavorite
-                                          ? tokens.glowColor
-                                          : Colors.white.withValues(alpha: 0.54),
-                                      size: 18,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              const Spacer(),
-                              Center(
-                                child: Text(
-                                  kaomoji,
-                                  textAlign: TextAlign.center,
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 20,
+                                ),
+                                IconButton(
+                                  onPressed: () => _toggleFavorite(kaomoji),
+                                  padding: EdgeInsets.zero,
+                                  constraints: const BoxConstraints(),
+                                  icon: Icon(
+                                    isFavorite
+                                        ? Icons.favorite_rounded
+                                        : Icons.favorite_border_rounded,
+                                    color: isFavorite
+                                        ? tokens.glowColor
+                                        : Colors.white.withValues(alpha: 0.54),
+                                    size: 18,
                                   ),
                                 ),
-                              ),
-                              const Spacer(),
-                              Text(
-                                isCopied ? 'Copied' : 'Tap to copy',
-                                style: GoogleFonts.outfit(
-                                  color: isCopied
-                                      ? V2Theme.secondaryColor
-                                      : Colors.white.withValues(alpha: 0.38),
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w600,
+                              ],
+                            ),
+                            const Spacer(),
+                            Center(
+                              child: Text(
+                                kaomoji,
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 20,
                                 ),
                               ),
-                            ],
-                          ),
+                            ),
+                            const Spacer(),
+                            Text(
+                              isCopied ? 'Copied' : 'Tap to copy',
+                              style: GoogleFonts.outfit(
+                                color: isCopied
+                                    ? V2Theme.secondaryColor
+                                    : Colors.white.withValues(alpha: 0.38),
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
                         ),
-                      );
-                    },
-                    childCount: visible.length,
-                  ),
+                      ),
+                    );
+                  }, childCount: visible.length),
                   gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 2,
                     crossAxisSpacing: 12,
@@ -432,6 +428,3 @@ AppDB.instance.recordUsage('kaomoji_picker'));
     );
   }
 }
-
-
-

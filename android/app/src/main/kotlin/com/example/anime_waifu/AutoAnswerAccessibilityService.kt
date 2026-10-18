@@ -81,6 +81,21 @@ class AutoAnswerAccessibilityService : AccessibilityService() {
         const val KEY_CONTACTS_ONLY = "auto_answer_contacts_only"
         const val KEY_ANSWERED = "auto_answer_answered_count"
 
+        // Common Indian UPI apps. Keep their windows out of the auto-answer
+        // scanner and hide any floating assistant while a payment is in use.
+        private val PAYMENT_APP_PACKAGES = setOf(
+            "com.google.android.apps.nbu.paisa.user", // Google Pay
+            "com.phonepe.app",
+            "net.one97.paytm",
+            "in.org.npci.upiapp", // BHIM
+            "in.amazon.mShop.android.shopping", // Amazon Pay
+            "com.mobikwik_new",
+            "com.freecharge.android",
+            "com.axis.mobile", // Axis Mobile / UPI
+            "com.sbi.lotusintouch", // YONO SBI
+            "com.icicibank.pockets", // iMobile / Pockets
+        )
+
         // Broad keyword list: covers en + OEM labels in multiple languages,
         // swipe hints and verb variants. All compared lowercased.
         val ANSWER_KEYWORDS = listOf(
@@ -155,6 +170,22 @@ class AutoAnswerAccessibilityService : AccessibilityService() {
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
+        val packageName = event?.packageName?.toString()
+        val isPaymentApp = packageName in PAYMENT_APP_PACKAGES
+
+        // Hide only for the payment session. The overlay permission and
+        // assistant remain enabled; restore the overlay when leaving the UPI app.
+        if (isPaymentApp) {
+            AssistantOverlayController.beginPaymentProtection("upi_accessibility")
+            cancelScheduled()
+            return
+        } else {
+            AssistantOverlayController.endPaymentProtection(
+                "upi_accessibility",
+                applicationContext
+            )
+        }
+
         if (!prefs.getBoolean(KEY_ENABLED, false)) {
             cancelScheduled()
             return

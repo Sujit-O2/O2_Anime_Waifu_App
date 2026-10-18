@@ -1,0 +1,3 @@
+class EmotionEventService {
+  void triggerEmotionalEvent() {}
+}

@@ -14,7 +14,6 @@ import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
 
-
 class BucketListPage extends StatefulWidget {
   const BucketListPage({super.key});
 
@@ -24,8 +23,7 @@ class BucketListPage extends StatefulWidget {
 
 class _BucketListPageState extends State<BucketListPage>
     with SingleTickerProviderStateMixin {
-  final FirebaseFirestore _db = // TODO(Architecture): Abstract direct Firebase call to Repository
-FirebaseFirestore.instance;
+  final FirebaseFirestore _db = FirebaseFirestore.instance;
   final FirebaseAuth _auth = FirebaseAuth.instance;
   final TextEditingController _itemCtrl = TextEditingController();
   final TextEditingController _searchCtrl = TextEditingController();
@@ -74,8 +72,7 @@ FirebaseFirestore.instance;
   @override
   void initState() {
     super.initState();
-    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.recordUsage('bucket_list'));
+    unawaited(AppDB.instance.recordUsage('bucket_list'));
     _fadeCtrl = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 420),
@@ -111,8 +108,9 @@ AppDB.instance.recordUsage('bucket_list'));
             return;
           }
         }
-      } catch (e, st) {
-        if (kDebugMode) AppLogger.debug('Auto', '[BucketList] Firestore load failed: $e');
+      } catch (e) {
+        if (kDebugMode)
+          AppLogger.debug('Auto', '[BucketList] Firestore load failed: $e');
       }
     }
 
@@ -132,7 +130,7 @@ AppDB.instance.recordUsage('bucket_list'));
       return decoded
           .map((entry) => Map<String, dynamic>.from(entry as Map))
           .toList();
-    } catch (_, st) {
+    } catch (_) {
       return <Map<String, dynamic>>[];
     }
   }
@@ -147,8 +145,9 @@ AppDB.instance.recordUsage('bucket_list'));
           'items': encoded,
           'updatedAt': FieldValue.serverTimestamp(),
         });
-      } catch (e, st) {
-        if (kDebugMode) AppLogger.debug('Auto', '[BucketList] Firestore sync failed: $e');
+      } catch (e) {
+        if (kDebugMode)
+          AppLogger.debug('Auto', '[BucketList] Firestore sync failed: $e');
       }
     }
   }
@@ -194,15 +193,11 @@ AppDB.instance.recordUsage('bucket_list'));
     if (!mounted) {
       return;
     }
-    showUndoSnackbar(
-      context,
-      'Bucket list item removed.',
-      () async {
-        if (!mounted) return;
-        setState(() => _items.insert(index, removed));
-        await _sync();
-      },
-    );
+    showUndoSnackbar(context, 'Bucket list item removed.', () async {
+      if (!mounted) return;
+      setState(() => _items.insert(index, removed));
+      await _sync();
+    });
   }
 
   @override
@@ -265,7 +260,8 @@ AppDB.instance.recordUsage('bucket_list'));
                 child: _loading
                     ? const Center(
                         child: CircularProgressIndicator(
-                            color: V2Theme.primaryColor),
+                          color: V2Theme.primaryColor,
+                        ),
                       )
                     : RefreshIndicator(
                         onRefresh: _refresh,
@@ -287,7 +283,9 @@ AppDB.instance.recordUsage('bucket_list'));
                                         Text(
                                           'Dream board',
                                           style: GoogleFonts.outfit(
-                                            color: Colors.white.withValues(alpha: 0.7),
+                                            color: Colors.white.withValues(
+                                              alpha: 0.7,
+                                            ),
                                             fontSize: 12,
                                             fontWeight: FontWeight.w600,
                                           ),
@@ -309,7 +307,9 @@ AppDB.instance.recordUsage('bucket_list'));
                                               ? 'Capture places to go, things to build, or memories you want to make.'
                                               : 'You have $_done completed milestones and ${visibleItems.length} items in the current view.',
                                           style: GoogleFonts.outfit(
-                                            color: Colors.white.withValues(alpha: 0.60),
+                                            color: Colors.white.withValues(
+                                              alpha: 0.60,
+                                            ),
                                             fontSize: 12,
                                             height: 1.35,
                                           ),
@@ -343,7 +343,9 @@ AppDB.instance.recordUsage('bucket_list'));
                                         Text(
                                           'Done',
                                           style: GoogleFonts.outfit(
-                                            color: Colors.white.withValues(alpha: 0.54),
+                                            color: Colors.white.withValues(
+                                              alpha: 0.54,
+                                            ),
                                             fontSize: 11,
                                           ),
                                         ),
@@ -365,8 +367,8 @@ AppDB.instance.recordUsage('bucket_list'));
                                     color: Colors.amberAccent,
                                   ),
                                 ),
-                          const SizedBox(width: 8),
-                          Expanded(
+                                const SizedBox(width: 8),
+                                Expanded(
                                   child: StatCard(
                                     title: 'Done',
                                     value: '$_done',
@@ -386,8 +388,8 @@ AppDB.instance.recordUsage('bucket_list'));
                                     color: V2Theme.secondaryColor,
                                   ),
                                 ),
-                          const SizedBox(width: 8),
-                          Expanded(
+                                const SizedBox(width: 8),
+                                Expanded(
                                   child: StatCard(
                                     title: 'Visible',
                                     value: '${visibleItems.length}',
@@ -422,13 +424,16 @@ AppDB.instance.recordUsage('bucket_list'));
                                       labelStyle: GoogleFonts.outfit(
                                         color: _selCat == i
                                             ? Colors.white
-                                            : Colors.white.withValues(alpha: 0.7),
+                                            : Colors.white.withValues(
+                                                alpha: 0.7,
+                                              ),
                                         fontWeight: FontWeight.w600,
                                       ),
                                       selectedColor: Colors.amberAccent
                                           .withValues(alpha: 0.24),
-                                      backgroundColor:
-                                          Colors.white.withValues(alpha: 0.06),
+                                      backgroundColor: Colors.white.withValues(
+                                        alpha: 0.06,
+                                      ),
                                       side: BorderSide(
                                         color: _selCat == i
                                             ? Colors.amberAccent
@@ -457,7 +462,9 @@ AppDB.instance.recordUsage('bucket_list'));
                                         hintText:
                                             'Add a new bucket list item...',
                                         hintStyle: GoogleFonts.outfit(
-                                          color: Colors.white.withValues(alpha: 0.30),
+                                          color: Colors.white.withValues(
+                                            alpha: 0.30,
+                                          ),
                                           fontSize: 12,
                                         ),
                                         border: InputBorder.none,
@@ -490,8 +497,9 @@ AppDB.instance.recordUsage('bucket_list'));
                                 subtitle: _items.isEmpty
                                     ? 'Capture something you want to do, build, or experience and start collecting milestones here.'
                                     : 'Try a different search term or clear the filter to see everything again.',
-                                buttonText:
-                                    _items.isEmpty ? null : 'Clear Search',
+                                buttonText: _items.isEmpty
+                                    ? null
+                                    : 'Clear Search',
                                 onButtonPressed: _items.isEmpty
                                     ? null
                                     : () {
@@ -518,10 +526,12 @@ AppDB.instance.recordUsage('bucket_list'));
                                               DismissDirection.endToStart,
                                           background: Container(
                                             margin: const EdgeInsets.only(
-                                                bottom: 10),
+                                              bottom: 10,
+                                            ),
                                             alignment: Alignment.centerRight,
                                             padding: const EdgeInsets.only(
-                                                right: 20),
+                                              right: 20,
+                                            ),
                                             decoration: BoxDecoration(
                                               borderRadius:
                                                   BorderRadius.circular(18),
@@ -537,7 +547,8 @@ AppDB.instance.recordUsage('bucket_list'));
                                               _deleteAt(realIndex),
                                           child: GlassCard(
                                             margin: const EdgeInsets.only(
-                                                bottom: 10),
+                                              bottom: 10,
+                                            ),
                                             padding: const EdgeInsets.symmetric(
                                               horizontal: 14,
                                               vertical: 12,
@@ -548,12 +559,14 @@ AppDB.instance.recordUsage('bucket_list'));
                                                 Icon(
                                                   done
                                                       ? Icons
-                                                          .check_circle_rounded
+                                                            .check_circle_rounded
                                                       : Icons
-                                                          .radio_button_unchecked_rounded,
+                                                            .radio_button_unchecked_rounded,
                                                   color: done
                                                       ? Colors.amberAccent
-                                                      : Colors.white.withValues(alpha: 0.24),
+                                                      : Colors.white.withValues(
+                                                          alpha: 0.24,
+                                                        ),
                                                   size: 22,
                                                 ),
                                                 const SizedBox(width: 12),
@@ -567,17 +580,20 @@ AppDB.instance.recordUsage('bucket_list'));
                                                         item['text']
                                                                 ?.toString() ??
                                                             '',
-                                                        style:
-                                                            GoogleFonts.outfit(
+                                                        style: GoogleFonts.outfit(
                                                           color: done
-                                                              ? Colors.white.withValues(alpha: 0.54)
+                                                              ? Colors.white
+                                                                    .withValues(
+                                                                      alpha:
+                                                                          0.54,
+                                                                    )
                                                               : Colors.white,
                                                           fontSize: 14,
                                                           fontWeight:
                                                               FontWeight.w600,
                                                           decoration: done
                                                               ? TextDecoration
-                                                                  .lineThrough
+                                                                    .lineThrough
                                                               : null,
                                                         ),
                                                       ),
@@ -588,12 +604,13 @@ AppDB.instance.recordUsage('bucket_list'));
                                                             '',
                                                         style:
                                                             GoogleFonts.outfit(
-                                                          color: Colors
-                                                              .amberAccent
-                                                              .withValues(
-                                                                  alpha: 0.65),
-                                                          fontSize: 10,
-                                                        ),
+                                                              color: Colors
+                                                                  .amberAccent
+                                                                  .withValues(
+                                                                    alpha: 0.65,
+                                                                  ),
+                                                              fontSize: 10,
+                                                            ),
                                                       ),
                                                     ],
                                                   ),

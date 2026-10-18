@@ -15,8 +15,7 @@ class EnhancedMemoryService {
   static const int _maxFacts = 30;
 
   CollectionReference<Map<String, dynamic>>? get _col {
-    final uid = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
-FirebaseAuth.instance.currentUser?.uid;
+    final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return null;
     return FirebaseFirestore.instance
         .collection('users')
@@ -34,8 +33,30 @@ FirebaseAuth.instance.currentUser?.uid;
         'value': value,
         'savedAt': FieldValue.serverTimestamp(),
       });
-    } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[EnhancedMemory] saveFact failed: $e');
+    } catch (e) {
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[EnhancedMemory] saveFact failed: $e');
+    }
+  }
+
+  /// Overwrites the value of an existing fact, or creates it when the key has
+  /// no document yet (the doc lifetime can always have ended meanwhile).
+  ///
+  /// Same persistence path as [saveFact]: a full `set` with a fresh server
+  /// timestamp, which is what bumps the fact to the end of the
+  /// `savedAt`-ordered recall window.
+  Future<void> updateFact(String key, String value) async {
+    try {
+      final col = _col;
+      if (col == null) return;
+      await col.doc(_sanitize(key)).set({
+        'key': key,
+        'value': value,
+        'savedAt': FieldValue.serverTimestamp(),
+      });
+    } catch (e) {
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[EnhancedMemory] updateFact failed: $e');
     }
   }
 
@@ -47,8 +68,9 @@ FirebaseAuth.instance.currentUser?.uid;
       final doc = await col.doc(_sanitize(key)).get();
       if (!doc.exists) return null;
       return doc.data()?['value'] as String?;
-    } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[EnhancedMemory] recallFact failed: $e');
+    } catch (e) {
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[EnhancedMemory] recallFact failed: $e');
       return null;
     }
   }
@@ -58,7 +80,10 @@ FirebaseAuth.instance.currentUser?.uid;
     try {
       final col = _col;
       if (col == null) return {};
-      final snap = await col.orderBy('savedAt', descending: false).limit(_maxFacts).get();
+      final snap = await col
+          .orderBy('savedAt', descending: false)
+          .limit(_maxFacts)
+          .get();
       final result = <String, String>{};
       for (final doc in snap.docs) {
         final key = doc.data()['key'] as String?;
@@ -66,8 +91,9 @@ FirebaseAuth.instance.currentUser?.uid;
         if (key != null && val != null) result[key] = val;
       }
       return result;
-    } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[EnhancedMemory] recallAll failed: $e');
+    } catch (e) {
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[EnhancedMemory] recallAll failed: $e');
       return {};
     }
   }
@@ -76,8 +102,9 @@ FirebaseAuth.instance.currentUser?.uid;
   Future<void> deleteFact(String key) async {
     try {
       await _col?.doc(_sanitize(key)).delete();
-    } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[EnhancedMemory] deleteFact failed: $e');
+    } catch (e) {
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[EnhancedMemory] deleteFact failed: $e');
     }
   }
 
@@ -87,14 +114,14 @@ FirebaseAuth.instance.currentUser?.uid;
       final col = _col;
       if (col == null) return;
       final snap = await col.get();
-      final batch = // TODO(Architecture): Migrate FirebaseFirestore.instance to DI
-FirebaseFirestore.instance.batch();
+      final batch = FirebaseFirestore.instance.batch();
       for (final doc in snap.docs) {
         batch.delete(doc.reference);
       }
       await batch.commit();
-    } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[EnhancedMemory] clearAll failed: $e');
+    } catch (e) {
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[EnhancedMemory] clearAll failed: $e');
     }
   }
 
@@ -104,10 +131,13 @@ FirebaseFirestore.instance.batch();
     try {
       final facts = await recallAll();
       if (facts.isEmpty) return '';
-      final lines = facts.entries.map((e) => '- ${e.key}: ${e.value}').join('\n');
+      final lines = facts.entries
+          .map((e) => '- ${e.key}: ${e.value}')
+          .join('\n');
       return '// User facts (remember these):\n$lines\n';
-    } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[EnhancedMemory] buildMemoryBlock failed: $e');
+    } catch (e) {
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[EnhancedMemory] buildMemoryBlock failed: $e');
       return '';
     }
   }
@@ -123,7 +153,6 @@ FirebaseFirestore.instance.batch();
     return jsonEncode(facts);
   }
 
-  String _sanitize(String key) => key.toLowerCase().replaceAll(RegExp(r'[^a-z0-9_]'), '_');
+  String _sanitize(String key) =>
+      key.toLowerCase().replaceAll(RegExp(r'[^a-z0-9_]'), '_');
 }
-
-

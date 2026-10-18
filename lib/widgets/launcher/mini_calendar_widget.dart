@@ -29,10 +29,16 @@ class _MiniCalendarWidgetState extends State<MiniCalendarWidget> {
 
   @override
   Widget build(BuildContext context) {
-    final daysInMonth =
-        DateTime(_currentMonth.year, _currentMonth.month + 1, 0).day;
-    final firstDayOfWeek =
-        DateTime(_currentMonth.year, _currentMonth.month, 1).weekday;
+    final daysInMonth = DateTime(
+      _currentMonth.year,
+      _currentMonth.month + 1,
+      0,
+    ).day;
+    final firstDayOfWeek = DateTime(
+      _currentMonth.year,
+      _currentMonth.month,
+      1,
+    ).weekday;
     // Monday = 1, so offset for Sunday-start calendar
     final startOffset = (firstDayOfWeek % 7);
 
@@ -58,7 +64,9 @@ class _MiniCalendarWidgetState extends State<MiniCalendarWidget> {
                   HapticGate.run(HapticFeedback.lightImpact);
                   setState(() {
                     _currentMonth = DateTime(
-                        _currentMonth.year, _currentMonth.month - 1);
+                      _currentMonth.year,
+                      _currentMonth.month - 1,
+                    );
                   });
                 },
                 child: Container(
@@ -67,7 +75,8 @@ class _MiniCalendarWidgetState extends State<MiniCalendarWidget> {
                   decoration: BoxDecoration(
                     color: Colors.white.withValues(alpha: 0.06),
                     borderRadius: BorderRadius.circular(
-                        LauncherWidgetSpacing.radiusTiny),
+                      LauncherWidgetSpacing.radiusTiny,
+                    ),
                   ),
                   child: Icon(
                     Icons.chevron_left_rounded,
@@ -83,7 +92,9 @@ class _MiniCalendarWidgetState extends State<MiniCalendarWidget> {
                   HapticGate.run(HapticFeedback.lightImpact);
                   setState(() {
                     _currentMonth = DateTime(
-                        _currentMonth.year, _currentMonth.month + 1);
+                      _currentMonth.year,
+                      _currentMonth.month + 1,
+                    );
                   });
                 },
                 child: Container(
@@ -92,7 +103,8 @@ class _MiniCalendarWidgetState extends State<MiniCalendarWidget> {
                   decoration: BoxDecoration(
                     color: Colors.white.withValues(alpha: 0.06),
                     borderRadius: BorderRadius.circular(
-                        LauncherWidgetSpacing.radiusTiny),
+                      LauncherWidgetSpacing.radiusTiny,
+                    ),
                   ),
                   child: Icon(
                     Icons.chevron_right_rounded,
@@ -136,15 +148,15 @@ class _MiniCalendarWidgetState extends State<MiniCalendarWidget> {
             itemBuilder: (context, index) {
               if (index < startOffset) return const SizedBox();
               final day = index - startOffset + 1;
-              final isToday = _currentMonth.year == _today.year &&
+              final isToday =
+                  _currentMonth.year == _today.year &&
                   _currentMonth.month == _today.month &&
                   day == _today.day;
               final isPast =
-                  _currentMonth.isBefore(
-                          DateTime(_today.year, _today.month)) ||
-                      (_currentMonth.year == _today.year &&
-                          _currentMonth.month == _today.month &&
-                          day < _today.day);
+                  _currentMonth.isBefore(DateTime(_today.year, _today.month)) ||
+                  (_currentMonth.year == _today.year &&
+                      _currentMonth.month == _today.month &&
+                      day < _today.day);
 
               return Center(
                 child: isToday
@@ -155,15 +167,17 @@ class _MiniCalendarWidgetState extends State<MiniCalendarWidget> {
                           gradient: const LinearGradient(
                             colors: [
                               LauncherColors.accent,
-                              LauncherColors.secondary
+                              LauncherColors.secondary,
                             ],
                           ),
                           borderRadius: BorderRadius.circular(
-                              LauncherWidgetSpacing.radiusSmall),
+                            LauncherWidgetSpacing.radiusSmall,
+                          ),
                           boxShadow: [
                             BoxShadow(
-                              color: LauncherColors.accent
-                                  .withValues(alpha: 0.3),
+                              color: LauncherColors.accent.withValues(
+                                alpha: 0.3,
+                              ),
                               blurRadius: 8,
                               spreadRadius: -2,
                             ),

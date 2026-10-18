@@ -37,7 +37,8 @@ class ChatBubbleRenderer extends StatelessWidget {
   final VoidCallback onEnterMultiSelectMode;
   final ValueChanged<String> onToggleMessageSelection;
   final ValueChanged<ChatMessage> onTogglePin;
-  final void Function(BuildContext context, ChatMessage msg) onShowReactionPicker;
+  final void Function(BuildContext context, ChatMessage msg)
+  onShowReactionPicker;
   final ValueChanged<String> onShowNotification;
   final ValueChanged<String> onDownloadImage;
   final String chatImageAsset;
@@ -45,7 +46,8 @@ class ChatBubbleRenderer extends StatelessWidget {
   final ImageProvider Function({
     required String assetPath,
     required String? customPath,
-  }) imageProviderFor;
+  })
+  imageProviderFor;
 
   /// L15 — retry affordance for a user message whose send failed.
   ///
@@ -108,8 +110,10 @@ class ChatBubbleRenderer extends StatelessWidget {
       customPath: effectiveChatCustomPath,
     );
     final mediaQuery = MediaQuery.of(context);
-    final avatarDecodeWidth =
-        decodePixelsForSize(32, devicePixelRatio: mediaQuery.devicePixelRatio);
+    final avatarDecodeWidth = decodePixelsForSize(
+      32,
+      devicePixelRatio: mediaQuery.devicePixelRatio,
+    );
     final prefetch = <BubbleImagePrefetch>[
       BubbleImagePrefetch(
         // Keyed on the resolved outfit rather than the message id: the avatar is
@@ -157,8 +161,10 @@ class ChatBubbleRenderer extends StatelessWidget {
       Color tone;
       switch (style.bubbleStyle) {
         case BubbleStyle.terminal:
-          tone =
-              Color.alphaBlend(Colors.black.withValues(alpha: 0.30), scaffold);
+          tone = Color.alphaBlend(
+            Colors.black.withValues(alpha: 0.30),
+            scaffold,
+          );
           break;
         case BubbleStyle.outlined:
           final fill = isUser
@@ -169,8 +175,9 @@ class ChatBubbleRenderer extends StatelessWidget {
         case BubbleStyle.luxury:
           final fill = isUser
               ? primary.withValues(alpha: isGhost ? 0.54 : 0.72)
-              : const Color(0xFF151004)
-                  .withValues(alpha: isGhost ? 0.85 : 0.96);
+              : const Color(
+                  0xFF151004,
+                ).withValues(alpha: isGhost ? 0.85 : 0.96);
           tone = Color.alphaBlend(fill, scaffold);
           break;
         case BubbleStyle.solid:
@@ -192,9 +199,9 @@ class ChatBubbleRenderer extends StatelessWidget {
     final bubbleTone = bubbleReadabilityColor();
     final onBubble = isUser
         ? (ThemeData.estimateBrightnessForColor(bubbleTone) == Brightness.dark
-            ? Colors.white
-            : Colors.black87)
-        : colors.onSurface;
+              ? Colors.white
+              : Colors.black87)
+        : const Color(0xFFE9EDF5);
     final textColor = isError
         ? Colors.redAccent
         : onBubble.withValues(alpha: isGhost ? 0.84 : 1.0);
@@ -213,11 +220,7 @@ class ChatBubbleRenderer extends StatelessWidget {
 
     final baseStyle = style
         .font(chatFontSize.clamp(10.0, 28.0), textColor)
-        .copyWith(
-      color: textColor,
-      height: 1.34,
-      shadows: [textShadow],
-    );
+        .copyWith(color: textColor, height: 1.34, shadows: [textShadow]);
 
     final textWidget = _buildTextBody(
       context: context,
@@ -228,6 +231,7 @@ class ChatBubbleRenderer extends StatelessWidget {
       baseStyle: baseStyle,
       chatSearchQuery: chatSearchQuery,
       highlightColor: Colors.yellowAccent.withValues(alpha: 0.5),
+      source: msg.source,
     );
 
     final content = Column(
@@ -240,8 +244,11 @@ class ChatBubbleRenderer extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.error_outline,
-                    color: Colors.redAccent, size: 14),
+                const Icon(
+                  Icons.error_outline,
+                  color: Colors.redAccent,
+                  size: 14,
+                ),
                 const SizedBox(width: 6),
                 // Flexible so the badge ellipsizes instead of overflowing the
                 // bubble when the label meets a narrow bubble or a large text
@@ -250,7 +257,9 @@ class ChatBubbleRenderer extends StatelessWidget {
                   child: Text(
                     'NEURAL_LINK_BROKEN',
                     overflow: TextOverflow.ellipsis,
-                    style: style.font(9, Colors.redAccent).copyWith(
+                    style: style
+                        .font(9, Colors.redAccent)
+                        .copyWith(
                           letterSpacing: 1.2,
                           fontWeight: FontWeight.bold,
                         ),
@@ -274,18 +283,24 @@ class ChatBubbleRenderer extends StatelessWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.refresh_rounded,
-                        color: Colors.redAccent, size: 13),
+                    const Icon(
+                      Icons.refresh_rounded,
+                      color: Colors.redAccent,
+                      size: 13,
+                    ),
                     const SizedBox(width: 5),
                     Text(
                       'Tap to retry',
-                      style: style.font(9, Colors.redAccent).copyWith(
-                        letterSpacing: 0.8,
-                        fontWeight: FontWeight.w600,
-                        decoration: TextDecoration.underline,
-                        decorationColor:
-                            Colors.redAccent.withValues(alpha: 0.6),
-                      ),
+                      style: style
+                          .font(9, Colors.redAccent)
+                          .copyWith(
+                            letterSpacing: 0.8,
+                            fontWeight: FontWeight.w600,
+                            decoration: TextDecoration.underline,
+                            decorationColor: Colors.redAccent.withValues(
+                              alpha: 0.6,
+                            ),
+                          ),
                     ),
                   ],
                 ),
@@ -308,8 +323,10 @@ class ChatBubbleRenderer extends StatelessWidget {
                       width: double.infinity,
                       errorBuilder: (_, _, _) => const Padding(
                         padding: EdgeInsets.all(20),
-                        child: Text('Image no longer available',
-                            style: TextStyle(color: Colors.white54)),
+                        child: Text(
+                          'Image no longer available',
+                          style: TextStyle(color: Colors.white54),
+                        ),
                       ),
                     ),
                   ),
@@ -326,9 +343,13 @@ class ChatBubbleRenderer extends StatelessWidget {
                 // AQ60: bound the decode so a 12MP camera photo does not
                 // allocate ~48MB for a 200pt bubble while scrolling.
                 cacheWidth: ImageDecodeBudget.tile(
-                    200, MediaQuery.devicePixelRatioOf(context)),
+                  200,
+                  MediaQuery.devicePixelRatioOf(context),
+                ),
                 cacheHeight: ImageDecodeBudget.tile(
-                    200, MediaQuery.devicePixelRatioOf(context)),
+                  200,
+                  MediaQuery.devicePixelRatioOf(context),
+                ),
                 errorBuilder: (_, _, _) => Container(
                   width: 200,
                   height: 60,
@@ -337,9 +358,10 @@ class ChatBubbleRenderer extends StatelessWidget {
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Center(
-                    child: Text('Image unavailable',
-                        style:
-                            TextStyle(color: tokens.textMuted, fontSize: 12)),
+                    child: Text(
+                      'Image unavailable',
+                      style: TextStyle(color: tokens.textMuted, fontSize: 12),
+                    ),
                   ),
                 ),
               ),
@@ -359,7 +381,7 @@ class ChatBubbleRenderer extends StatelessWidget {
                     children: [
                       InteractiveViewer(
                         child: Image.network(
-                          msg.imageUrl!, cacheWidth: 300,
+                          msg.imageUrl!,
                           fit: BoxFit.contain,
                           width: double.infinity,
                           errorBuilder: (_, _, _) =>
@@ -377,8 +399,11 @@ class ChatBubbleRenderer extends StatelessWidget {
                               radius: 16,
                               child: IconButton(
                                 padding: EdgeInsets.zero,
-                                icon: Icon(Icons.download_rounded,
-                                    color: colors.onSurface, size: 18),
+                                icon: Icon(
+                                  Icons.download_rounded,
+                                  color: colors.onSurface,
+                                  size: 18,
+                                ),
                                 onPressed: () {
                                   // L19: saving an attachment is a file write.
                                   O2Haptics.light();
@@ -392,8 +417,11 @@ class ChatBubbleRenderer extends StatelessWidget {
                               radius: 16,
                               child: IconButton(
                                 padding: EdgeInsets.zero,
-                                icon: Icon(Icons.close,
-                                    color: colors.onSurface, size: 18),
+                                icon: Icon(
+                                  Icons.close,
+                                  color: colors.onSurface,
+                                  size: 18,
+                                ),
                                 onPressed: () => Navigator.pop(context),
                               ),
                             ),
@@ -408,15 +436,19 @@ class ChatBubbleRenderer extends StatelessWidget {
             child: ClipRRect(
               borderRadius: BorderRadius.circular(12),
               child: Image.network(
-                msg.imageUrl!, cacheWidth: 300,
+                msg.imageUrl!,
                 width: 240,
                 height: 240,
                 fit: BoxFit.cover,
                 // AQ60: cap the decode at the rendered size.
                 cacheWidth: ImageDecodeBudget.tile(
-                    240, MediaQuery.devicePixelRatioOf(context)),
+                  240,
+                  MediaQuery.devicePixelRatioOf(context),
+                ),
                 cacheHeight: ImageDecodeBudget.tile(
-                    240, MediaQuery.devicePixelRatioOf(context)),
+                  240,
+                  MediaQuery.devicePixelRatioOf(context),
+                ),
                 loadingBuilder: (ctx, child, progress) {
                   if (progress == null) return child;
                   return SizedBox(
@@ -426,7 +458,7 @@ class ChatBubbleRenderer extends StatelessWidget {
                       child: CircularProgressIndicator(
                         value: progress.expectedTotalBytes != null
                             ? progress.cumulativeBytesLoaded /
-                                progress.expectedTotalBytes!
+                                  progress.expectedTotalBytes!
                             : null,
                         color: primary,
                         strokeWidth: 2,
@@ -442,13 +474,23 @@ class ChatBubbleRenderer extends StatelessWidget {
                       color: Colors.white.withValues(alpha: 0.07),
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
-                        Icon(Icons.broken_image_outlined,
-                            color: textColor.withValues(alpha: 0.4), size: 32),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.broken_image_outlined,
+                          color: textColor.withValues(alpha: 0.4),
+                          size: 32,
+                        ),
                         const SizedBox(height: 6),
-                        Text('Image failed to load',
-                            style: style.font(
-                                10, textColor.withValues(alpha: 0.5))),
+                        Text(
+                          'Image failed to load',
+                          style: style.font(
+                            10,
+                            textColor.withValues(alpha: 0.5),
+                          ),
+                        ),
                       ],
                     ),
                   );
@@ -495,19 +537,26 @@ class ChatBubbleRenderer extends StatelessWidget {
                 child: msg.reaction != null
                     ? Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 7, vertical: 2),
+                          horizontal: 7,
+                          vertical: 2,
+                        ),
                         decoration: BoxDecoration(
                           color: Colors.cyanAccent.withValues(alpha: 0.15),
                           borderRadius: BorderRadius.circular(10),
                           border: Border.all(
-                              color:
-                                  Colors.cyanAccent.withValues(alpha: 0.35)),
+                            color: Colors.cyanAccent.withValues(alpha: 0.35),
+                          ),
                         ),
-                        child: Text(msg.reaction!,
-                            style: const TextStyle(fontSize: 14)),
+                        child: Text(
+                          msg.reaction!,
+                          style: const TextStyle(fontSize: 14),
+                        ),
                       )
-                    : Icon(Icons.add_reaction_outlined,
-                        size: 14, color: textColor.withValues(alpha: 0.3)),
+                    : Icon(
+                        Icons.add_reaction_outlined,
+                        size: 14,
+                        color: textColor.withValues(alpha: 0.3),
+                      ),
               ),
             ],
           ),
@@ -526,11 +575,9 @@ class ChatBubbleRenderer extends StatelessWidget {
                 const SizedBox(width: 8),
                 Text(
                   'THINKING...',
-                  style:
-                      style.font(9, primary.withValues(alpha: 0.7)).copyWith(
-                            letterSpacing: 2,
-                            fontWeight: FontWeight.bold,
-                          ),
+                  style: style
+                      .font(9, primary.withValues(alpha: 0.7))
+                      .copyWith(letterSpacing: 2, fontWeight: FontWeight.bold),
                 ),
               ],
             ),
@@ -585,8 +632,9 @@ class ChatBubbleRenderer extends StatelessWidget {
             ),
             boxShadow: [
               BoxShadow(
-                color: (isUser ? primary : Colors.cyanAccent)
-                    .withValues(alpha: isGhost ? 0.15 : 0.35),
+                color: (isUser ? primary : Colors.cyanAccent).withValues(
+                  alpha: isGhost ? 0.15 : 0.35,
+                ),
                 blurRadius: 20,
                 spreadRadius: 1,
               ),
@@ -613,19 +661,21 @@ class ChatBubbleRenderer extends StatelessWidget {
               colors: isUser
                   ? [
                       primary.withValues(alpha: 0.80),
-                      primary.withValues(alpha: 0.60)
+                      primary.withValues(alpha: 0.60),
                     ]
                   : [const Color(0xFF1A1200), const Color(0xFF120D00)],
             ),
             border: Border.all(
-              color:
-                  isUser ? primary : Colors.cyanAccent.withValues(alpha: 0.4),
+              color: isUser
+                  ? primary
+                  : Colors.cyanAccent.withValues(alpha: 0.4),
               width: 1.2,
             ),
             boxShadow: [
               BoxShadow(
-                color: (isUser ? primary : Colors.cyanAccent)
-                    .withValues(alpha: 0.2),
+                color: (isUser ? primary : Colors.cyanAccent).withValues(
+                  alpha: 0.2,
+                ),
                 blurRadius: 24,
                 offset: const Offset(0, 8),
                 spreadRadius: 2,
@@ -647,11 +697,14 @@ class ChatBubbleRenderer extends StatelessWidget {
       case BubbleStyle.solid:
         final bgColor = isUser
             ? primary.withValues(alpha: isGhost ? 0.5 : 0.9)
-            : Colors.white.withValues(alpha: 0.06);
+            // Keep the companion body opaque enough that a vivid wallpaper or
+            // aurora behind the chat cannot tint it green or muddy the text.
+            : const Color(0xFF202630);
         final borderColor = style.borderColor(primary);
         final hasAccentBar = style.leftAccentBar && !isUser;
 
         final solidBubble = Container(
+          key: isUser ? null : const ValueKey('chat-ai-bubble-surface'),
           constraints: BoxConstraints(maxWidth: maxW),
           decoration: BoxDecoration(
             borderRadius: radius,
@@ -679,8 +732,9 @@ class ChatBubbleRenderer extends StatelessWidget {
                   spreadRadius: 0,
                 ),
               BoxShadow(
-                color: (isUser ? primary : Colors.cyanAccent)
-                    .withValues(alpha: isGhost ? 0.08 : 0.15),
+                color: (isUser ? primary : Colors.cyanAccent).withValues(
+                  alpha: isGhost ? 0.08 : 0.15,
+                ),
                 blurRadius: 10,
                 offset: const Offset(0, 4),
                 spreadRadius: -2,
@@ -708,8 +762,9 @@ class ChatBubbleRenderer extends StatelessWidget {
                         decoration: BoxDecoration(
                           color: primary.withValues(alpha: 0.6),
                           borderRadius: const BorderRadius.vertical(
-                              top: Radius.circular(12),
-                              bottom: Radius.circular(12)),
+                            top: Radius.circular(12),
+                            bottom: Radius.circular(12),
+                          ),
                         ),
                       ),
                     ),
@@ -720,10 +775,12 @@ class ChatBubbleRenderer extends StatelessWidget {
         break;
 
       case BubbleStyle.glassmorphic:
-        final aiGlassTop =
-            Colors.black.withValues(alpha: isGhost ? 0.20 : 0.38);
-        final aiGlassBottom =
-            Colors.black.withValues(alpha: isGhost ? 0.12 : 0.28);
+        final aiGlassTop = Colors.black.withValues(
+          alpha: isGhost ? 0.20 : 0.38,
+        );
+        final aiGlassBottom = Colors.black.withValues(
+          alpha: isGhost ? 0.12 : 0.28,
+        );
         bubble = Container(
           constraints: BoxConstraints(maxWidth: maxW),
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
@@ -753,16 +810,18 @@ class ChatBubbleRenderer extends StatelessWidget {
             ),
             boxShadow: [
               BoxShadow(
-                color: (isUser ? primary : Colors.cyanAccent)
-                    .withValues(alpha: isGhost ? 0.18 : 0.28),
+                color: (isUser ? primary : Colors.cyanAccent).withValues(
+                  alpha: isGhost ? 0.18 : 0.28,
+                ),
                 blurRadius: 22,
                 offset: const Offset(0, 8),
                 spreadRadius: 2,
               ),
               if (!isUser)
                 BoxShadow(
-                  color: Colors.cyanAccent
-                      .withValues(alpha: isGhost ? 0.08 : 0.15),
+                  color: Colors.cyanAccent.withValues(
+                    alpha: isGhost ? 0.08 : 0.15,
+                  ),
                   blurRadius: 30,
                   offset: const Offset(0, 10),
                   spreadRadius: 1,
@@ -806,14 +865,19 @@ class ChatBubbleRenderer extends StatelessWidget {
                       borderRadius: BorderRadius.circular(14),
                       color: Colors.cyanAccent.withValues(alpha: 0.18),
                       border: Border.all(
-                          color: Colors.cyanAccent.withValues(alpha: 0.7),
-                          width: 1.5),
+                        color: Colors.cyanAccent.withValues(alpha: 0.7),
+                        width: 1.5,
+                      ),
                     ),
-                    alignment:
-                        isUser ? Alignment.centerRight : Alignment.centerLeft,
+                    alignment: isUser
+                        ? Alignment.centerRight
+                        : Alignment.centerLeft,
                     padding: const EdgeInsets.symmetric(horizontal: 10),
-                    child: const Icon(Icons.check_circle_rounded,
-                        color: Colors.cyanAccent, size: 18),
+                    child: const Icon(
+                      Icons.check_circle_rounded,
+                      color: Colors.cyanAccent,
+                      size: 18,
+                    ),
                   ),
                 ),
               ),
@@ -823,105 +887,109 @@ class ChatBubbleRenderer extends StatelessWidget {
     }
 
     if (!isUser) {
-      return wrapWithSelection(Align(
-        alignment: Alignment.centerLeft,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: screenWidth - 12),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                
-                children: [
-                  Container(
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: primary.withValues(alpha: 0.3),
-                          blurRadius: 8,
-                          spreadRadius: 1,
-                        ),
-                      ],
-                    ),
-                    child: ClipOval(
-                      child: Image(
-                        // L4/L22: decode the 32pt avatar at device resolution
-                        // instead of the full-size source image. (The bare
-                        // `Image` widget takes no cacheWidth — only the
-                        // file/asset/network constructors do — so the provider
-                        // is wrapped explicitly.)
-                        image: ResizeImage(
-                          avatarProvider,
-                          width: avatarDecodeWidth,
-                        ),
-                        width: 32,
-                        height: 32,
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, _, _) => Container(
+      return wrapWithSelection(
+        Align(
+          alignment: Alignment.centerLeft,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: screenWidth - 12),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+
+                  children: [
+                    Container(
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        boxShadow: [
+                          BoxShadow(
+                            color: primary.withValues(alpha: 0.3),
+                            blurRadius: 8,
+                            spreadRadius: 1,
+                          ),
+                        ],
+                      ),
+                      child: ClipOval(
+                        child: Image(
+                          // L4/L22: decode the 32pt avatar at device resolution
+                          // instead of the full-size source image. (The bare
+                          // `Image` widget takes no cacheWidth — only the
+                          // file/asset/network constructors do — so the provider
+                          // is wrapped explicitly.)
+                          image: ResizeImage(
+                            avatarProvider,
+                            width: avatarDecodeWidth,
+                          ),
                           width: 32,
                           height: 32,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            gradient: LinearGradient(
-                              colors: [
-                                primary,
-                                primary.withValues(alpha: 0.6)
-                              ],
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, _, _) => Container(
+                            width: 32,
+                            height: 32,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              gradient: LinearGradient(
+                                colors: [
+                                  primary,
+                                  primary.withValues(alpha: 0.6),
+                                ],
+                              ),
                             ),
-                          ),
-                          alignment: Alignment.center,
-                          child: const Icon(
-                            Icons.face,
-                            size: 18,
-                            color: Colors.white,
+                            alignment: Alignment.center,
+                            child: const Icon(
+                              Icons.face,
+                              size: 18,
+                              color: Colors.white,
+                            ),
                           ),
                         ),
                       ),
                     ),
-                  ),
-                  const SizedBox(width: 10),
-                  Flexible(child: bubbleWithSpacing),
-                ],
-              ),
-              Padding(
-                padding: const EdgeInsets.only(left: 42, top: 2),
-                child: Text(
-                  formatChatTime(msg.timestamp),
-                  style: GoogleFonts.outfit(
-                    fontSize: 10,
-                    color: colors.onSurface.withValues(alpha: 0.35),
+                    const SizedBox(width: 10),
+                    Flexible(child: bubbleWithSpacing),
+                  ],
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(left: 42, top: 2),
+                  child: Text(
+                    formatChatTime(msg.timestamp),
+                    style: GoogleFonts.outfit(
+                      fontSize: 10,
+                      color: colors.onSurface.withValues(alpha: 0.35),
+                    ),
                   ),
                 ),
-              ),
-            ],
-          ),
-        ),
-      ));
-    }
-
-    return wrapWithSelection(Align(
-      alignment: Alignment.centerRight,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          bubbleWithSpacing,
-          Padding(
-            padding: const EdgeInsets.only(right: 4, top: 2),
-            child: Text(
-              formatChatTime(msg.timestamp),
-              style: GoogleFonts.outfit(
-                fontSize: 10,
-                color: colors.onSurface.withValues(alpha: 0.35),
-              ),
+              ],
             ),
           ),
-        ],
+        ),
+      );
+    }
+
+    return wrapWithSelection(
+      Align(
+        alignment: Alignment.centerRight,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            bubbleWithSpacing,
+            Padding(
+              padding: const EdgeInsets.only(right: 4, top: 2),
+              child: Text(
+                formatChatTime(msg.timestamp),
+                style: GoogleFonts.outfit(
+                  fontSize: 10,
+                  color: colors.onSurface.withValues(alpha: 0.35),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
-    ));
+    );
   }
 
   /// L12/L14 — the bubble body.
@@ -955,6 +1023,7 @@ class ChatBubbleRenderer extends StatelessWidget {
     required TextStyle baseStyle,
     required String chatSearchQuery,
     required Color highlightColor,
+    MessageSource? source,
   }) {
     // Error bodies are engine-generated notices, never user markdown, and they
     // must stay plain so the prefix-stripped text reads as one sentence.
@@ -975,6 +1044,7 @@ class ChatBubbleRenderer extends StatelessWidget {
         fontSize: baseStyle.fontSize ?? 14,
         textColor: baseStyle.color ?? Theme.of(context).colorScheme.onSurface,
         selectable: true,
+        source: source,
       );
     }
 

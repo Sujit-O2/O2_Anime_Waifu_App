@@ -65,17 +65,24 @@ class SecureEncryption {
       final mac = hmacInstance.convert([...iv.bytes, ...encrypted.bytes]);
 
       // Return: v2$base64(salt + iv + mac + ciphertext)
-      final result = Uint8List.fromList([...salt, ...iv.bytes, ...mac.bytes, ...encrypted.bytes]);
+      final result = Uint8List.fromList([
+        ...salt,
+        ...iv.bytes,
+        ...mac.bytes,
+        ...encrypted.bytes,
+      ]);
       return '$_v2Prefix${base64Encode(result)}';
-    } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[SecureEncryption] Encrypt error: $e');
+    } catch (e) {
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[SecureEncryption] Encrypt error: $e');
       rethrow; // Fail securely — never return plaintext
     }
   }
 
   /// AB7: true when [encrypted] was produced by an older key-derivation
   /// version and should be re-encrypted via [rotatePassword] on next access.
-  static bool needsMigration(String encrypted) => !encrypted.startsWith(_v2Prefix);
+  static bool needsMigration(String encrypted) =>
+      !encrypted.startsWith(_v2Prefix);
 
   /// AB7: re-encrypts [encrypted] from [oldPassword] to [newPassword].
   /// Throws if the old password cannot decrypt (fail-closed, never writes
@@ -86,7 +93,11 @@ class SecureEncryption {
     String newPassword,
   ) {
     if (newPassword.isEmpty) {
-      throw ArgumentError.value(newPassword, 'newPassword', 'must not be empty');
+      throw ArgumentError.value(
+        newPassword,
+        'newPassword',
+        'must not be empty',
+      );
     }
     final plain = decrypt(encrypted, oldPassword);
     if (plain == null) {
@@ -114,7 +125,10 @@ class SecureEncryption {
 
     // Fallback: try legacy SHA-256-keystream decryption
     if (kDebugMode) {
-      AppLogger.debug('Auto', '[SecureEncryption] AES decrypt failed, trying legacy SHA-256 method');
+      AppLogger.debug(
+        'Auto',
+        '[SecureEncryption] AES decrypt failed, trying legacy SHA-256 method',
+      );
     }
     return _decryptLegacy(encrypted, password);
   }
@@ -130,14 +144,20 @@ class SecureEncryption {
 
       // Extract components
       if (decoded.length < _saltSize + _ivSize + 32 + _ivSize) {
-        if (kDebugMode) AppLogger.debug('Auto', '[SecureEncryption] Invalid ciphertext length');
+        if (kDebugMode)
+          AppLogger.debug(
+            'Auto',
+            '[SecureEncryption] Invalid ciphertext length',
+          );
         return null;
       }
 
       final salt = decoded.sublist(0, _saltSize);
       final ivBytes = decoded.sublist(_saltSize, _saltSize + _ivSize);
-      final macBytes =
-          decoded.sublist(_saltSize + _ivSize, _saltSize + _ivSize + 32);
+      final macBytes = decoded.sublist(
+        _saltSize + _ivSize,
+        _saltSize + _ivSize + 32,
+      );
       final ciphertext = decoded.sublist(_saltSize + _ivSize + 32);
 
       // Derive keys (iteration count must match the encrypting version)
@@ -151,7 +171,10 @@ class SecureEncryption {
 
       if (!_constantTimeEquals(macBytes, expectedMac.bytes)) {
         if (kDebugMode) {
-          AppLogger.debug('Auto', '[SecureEncryption] HMAC verification failed — trying legacy');
+          AppLogger.debug(
+            'Auto',
+            '[SecureEncryption] HMAC verification failed — trying legacy',
+          );
         }
         return null;
       }
@@ -161,10 +184,14 @@ class SecureEncryption {
       final encrypter = encrypt.Encrypter(
         encrypt.AES(encrypt.Key(encKey), mode: encrypt.AESMode.cbc),
       );
-      final decrypted = encrypter.decryptBytes(encrypt.Encrypted(ciphertext), iv: iv);
+      final decrypted = encrypter.decryptBytes(
+        encrypt.Encrypted(ciphertext),
+        iv: iv,
+      );
       return utf8.decode(decrypted);
-    } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[SecureEncryption] AES decrypt error: $e');
+    } catch (e) {
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[SecureEncryption] AES decrypt error: $e');
       return null;
     }
   }
@@ -189,10 +216,12 @@ class SecureEncryption {
       }
 
       final plainText = utf8.decode(decrypted);
-      if (kDebugMode) AppLogger.debug('Auto', '[SecureEncryption] Legacy decrypt succeeded');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[SecureEncryption] Legacy decrypt succeeded');
       return plainText;
-    } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[SecureEncryption] Legacy decrypt error: $e');
+    } catch (e) {
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[SecureEncryption] Legacy decrypt error: $e');
       return null;
     }
   }

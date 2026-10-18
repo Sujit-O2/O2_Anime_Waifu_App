@@ -6,7 +6,6 @@ import 'package:anime_waifu/services/ai_personalization/self_reflection_service.
 import 'package:anime_waifu/services/ai_personalization/emotional_moment_engine.dart';
 import 'package:anime_waifu/services/utilities_core/presence_message_generator.dart';
 
-
 /// ─────────────────────────────────────────────────────────────────────────────
 /// SelfInitiatedTopicsService
 ///
@@ -20,7 +19,8 @@ import 'package:anime_waifu/services/utilities_core/presence_message_generator.d
 /// ALL messages are AI-generated — zero hardcoded strings.
 /// ─────────────────────────────────────────────────────────────────────────────
 class SelfInitiatedTopicsService {
-  static final SelfInitiatedTopicsService instance = SelfInitiatedTopicsService._();
+  static final SelfInitiatedTopicsService instance =
+      SelfInitiatedTopicsService._();
   SelfInitiatedTopicsService._();
 
   final _rand = math.Random();
@@ -40,24 +40,25 @@ class SelfInitiatedTopicsService {
     final lastMs = prefs.getInt(_lastInitiateKey) ?? 0;
     final nowMs = DateTime.now().millisecondsSinceEpoch;
     // Rate limit: at most once per 90 minutes
-    if (nowMs - lastMs < const Duration(minutes: 90).inMilliseconds) return null;
+    if (nowMs - lastMs < const Duration(minutes: 90).inMilliseconds)
+      return null;
 
     String? message;
 
     // Priority 1: Unresolved conversation thread follow-up
-    final unresolvedThread = // TODO(Architecture): Migrate ConversationThreadMemory.instance to DI
-ConversationThreadMemory.instance.getUnresolvedThread();
+    final unresolvedThread = ConversationThreadMemory.instance
+        .getUnresolvedThread();
     if (unresolvedThread != null && _rand.nextDouble() > 0.4) {
-      message = // TODO(Architecture): Migrate ConversationThreadMemory.instance to DI
-ConversationThreadMemory.instance.buildFollowUpLine(unresolvedThread);
+      message = ConversationThreadMemory.instance.buildFollowUpLine(
+        unresolvedThread,
+      );
     }
 
     // Priority 2: Self-reflection observation
     message ??= await SelfReflectionService.instance.popNextObservation();
 
     // Priority 3: Emotional moment initiation
-    message ??= await // TODO(Architecture): Migrate EmotionalMomentEngine.instance to DI
-EmotionalMomentEngine.instance.checkForMoment();
+    message ??= await EmotionalMomentEngine.instance.checkForMoment();
 
     // Priority 4: AI-generated absence message
     message ??= await _generateAbsenceMessage(silenceDuration, personaName);
@@ -67,14 +68,12 @@ EmotionalMomentEngine.instance.checkForMoment();
   }
 
   Future<String?> _generateAbsenceMessage(Duration silence, String name) async {
-    return // TODO(Architecture): Migrate PresenceMessageGenerator.instance to DI
-PresenceMessageGenerator.instance.generate(
+    return PresenceMessageGenerator.instance.generate(
       messageType: 'absence',
       personaName: name,
       context: {'hours': silence.inHours},
     );
   }
-
 }
 
 /// ─────────────────────────────────────────────────────────────────────────────
@@ -129,9 +128,17 @@ class SilenceHandlingSystem {
   bool _isEmotionallyHeavy(String text) {
     final t = text.toLowerCase();
     const heavyKeywords = [
-      'i love', 'i miss', 'i\'m scared', 'i was thinking',
-      'can i ask', 'something serious', 'be honest', 'i care',
-      'i\'m worried', 'don\'t forget', 'i noticed',
+      'i love',
+      'i miss',
+      'i\'m scared',
+      'i was thinking',
+      'can i ask',
+      'something serious',
+      'be honest',
+      'i care',
+      'i\'m worried',
+      'don\'t forget',
+      'i noticed',
     ];
     return heavyKeywords.any((k) => t.contains(k));
   }
@@ -158,5 +165,3 @@ class SilenceHandlingSystem {
     }
   }
 }
-
-

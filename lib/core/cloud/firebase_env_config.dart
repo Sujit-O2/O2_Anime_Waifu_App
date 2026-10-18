@@ -1,0 +1,3 @@
+class FirebaseEnvConfig {
+  void getEnv() {}
+}

@@ -7,7 +7,6 @@ import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/screens/utilities/login_screen.dart';
 import 'package:anime_waifu/screens/utilities/onboarding_flow.dart';
-import 'package:anime_waifu/screens/utilities/profile_setup_page.dart';
 import 'package:anime_waifu/screens/utilities/companion_selection_page.dart';
 import 'package:anime_waifu/main.dart' show firebaseInitFailed;
 
@@ -20,7 +19,7 @@ import 'package:anime_waifu/main.dart' show firebaseInitFailed;
 class AuthGuardScreen extends StatefulWidget {
   final Widget child;
   const AuthGuardScreen({super.key, required this.child});
-  
+
   @override
   State<AuthGuardScreen> createState() => _AuthGuardScreenState();
 }
@@ -93,9 +92,10 @@ class _AuthGuardScreenState extends State<AuthGuardScreen> {
       case AuthGateState.unauthenticated:
         return LoginScreen(onDone: _authGate.onLoginComplete);
       case AuthGateState.onboarding:
-        return OnboardingFlow(onComplete: _authGate.onOnboardingComplete);
-      case AuthGateState.profileSetup:
-        return ProfileSetupPage(onComplete: _authGate.onProfileSetupComplete);
+        return OnboardingFlow(
+          onComplete: _authGate.onOnboardingComplete,
+          onSkip: _authGate.onOnboardingSkipped,
+        );
       case AuthGateState.personaSelection:
         return CompanionSelectionPage(
           isStandalone: false,
@@ -110,7 +110,12 @@ class _AuthGuardScreenState extends State<AuthGuardScreen> {
     try {
       return widget.child;
     } catch (e, st) {
-      AppLogger.error('AuthGuardScreen', 'FirstLaunchGate child error: $e', e, st);
+      AppLogger.error(
+        'AuthGuardScreen',
+        'FirstLaunchGate child error: $e',
+        e,
+        st,
+      );
       final theme = Theme.of(context);
       final ColorScheme scheme = theme.colorScheme;
       return Scaffold(
@@ -124,11 +129,7 @@ class _AuthGuardScreenState extends State<AuthGuardScreen> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(
-                      Icons.error_outline,
-                      color: scheme.error,
-                      size: 48,
-                    ),
+                    Icon(Icons.error_outline, color: scheme.error, size: 48),
                     const SizedBox(height: 16),
                     Text(
                       AppLocalizations.of(context).errorGeneric,

@@ -56,15 +56,9 @@ class _WellnessRemindersPageState extends State<WellnessRemindersPage> {
   /// user, but it still has to be visible in Crashlytics.
   Future<void> _recordUsage() async {
     try {
-      await // TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.recordUsage('wellness_reminders');
+      await AppDB.instance.recordUsage('wellness_reminders');
     } catch (e, st) {
-      AppLogger.warn(
-        'WellnessReminders',
-        'usage tracking failed',
-        e,
-        st,
-      );
+      AppLogger.warn('WellnessReminders', 'usage tracking failed', e, st);
     }
   }
 
@@ -98,7 +92,12 @@ AppDB.instance.recordUsage('wellness_reminders');
       await prefs.setInt('morning_time_hour', _morningTime.hour);
       await prefs.setInt('morning_time_min', _morningTime.minute);
     } catch (e, st) {
-      AppLogger.error('WellnessReminders', 'failed to persist reminders', e, st);
+      AppLogger.error(
+        'WellnessReminders',
+        'failed to persist reminders',
+        e,
+        st,
+      );
     }
   }
 
@@ -190,18 +189,13 @@ AppDB.instance.recordUsage('wellness_reminders');
                     await _save();
                   },
                   activeColor: color,
-                  inactiveThumbColor:
-                      scheme.onSurface.withValues(alpha: 0.38),
-                  inactiveTrackColor:
-                      scheme.onSurface.withValues(alpha: 0.12),
+                  inactiveThumbColor: scheme.onSurface.withValues(alpha: 0.38),
+                  inactiveTrackColor: scheme.onSurface.withValues(alpha: 0.12),
                 ),
               ],
             ),
           ),
-          if (extra != null && value) ...[
-            const SizedBox(height: 12),
-            extra,
-          ],
+          if (extra != null && value) ...[const SizedBox(height: 12), extra],
         ],
       ),
     );
@@ -370,7 +364,9 @@ AppDB.instance.recordUsage('wellness_reminders');
                   Expanded(
                     child: StatCard(
                       title: 'Morning',
-                      value: _morningBriefing ? _morningTime.format(context) : 'Off',
+                      value: _morningBriefing
+                          ? _morningTime.format(context)
+                          : 'Off',
                       icon: Icons.wb_sunny_rounded,
                       color: Colors.amberAccent,
                     ),

@@ -29,24 +29,23 @@ class EmailPayload {
   final String? replyTo;
 
   Map<String, dynamic> toJson() => {
-        'to': to,
-        'subject': subject,
-        'body': body,
-        if (senderName != null) 'senderName': senderName,
-        if (replyTo != null) 'replyTo': replyTo,
-      };
+    'to': to,
+    'subject': subject,
+    'body': body,
+    if (senderName != null) 'senderName': senderName,
+    if (replyTo != null) 'replyTo': replyTo,
+  };
 
   factory EmailPayload.fromJson(Map<String, dynamic> json) => EmailPayload(
-        to: json['to'] as String,
-        subject: json['subject'] as String,
-        body: json['body'] as String,
-        senderName: json['senderName'] as String?,
-        replyTo: json['replyTo'] as String?,
-      );
+    to: json['to'] as String,
+    subject: json['subject'] as String,
+    body: json['body'] as String,
+    senderName: json['senderName'] as String?,
+    replyTo: json['replyTo'] as String?,
+  );
 
   @override
-  String toString() =>
-      'EmailPayload(to=$to, subject=$subject)';
+  String toString() => 'EmailPayload(to=$to, subject=$subject)';
 }
 
 /// Status of a row in the outbox table.
@@ -127,9 +126,7 @@ class EmailOutboxQueue {
         error_message  TEXT
       )
     ''');
-    await db.execute(
-      'CREATE INDEX idx_outbox_status ON $_table (status)',
-    );
+    await db.execute('CREATE INDEX idx_outbox_status ON $_table (status)');
     AppLogger.info(_tag, 'Schema created: table=$_table');
   }
 
@@ -146,7 +143,10 @@ class EmailOutboxQueue {
       'retry_count': 0,
       'created_at': DateTime.now().millisecondsSinceEpoch,
     });
-    AppLogger.info(_tag, 'Enqueued id=$id to=${{payload.to}} subject="${payload.subject}"');
+    AppLogger.info(
+      _tag,
+      'Enqueued id=$id to=${{payload.to}} subject="${payload.subject}"',
+    );
     return id;
   }
 
@@ -201,10 +201,7 @@ class EmailOutboxQueue {
         final retries = (row['retry_count'] as int? ?? 0) + 1;
         if (retries >= maxRetries) {
           await _markFailed(id, errorMsg ?? 'Max retries reached');
-          AppLogger.error(
-            _tag,
-            'Giving up on id=$id after $retries attempts',
-          );
+          AppLogger.error(_tag, 'Giving up on id=$id after $retries attempts');
         } else {
           await _incrementRetry(id, errorMsg);
         }
@@ -234,8 +231,7 @@ class EmailOutboxQueue {
   /// Deletes all rows with status=sent older than [before].
   Future<int> purgeSent({Duration olderThan = const Duration(days: 7)}) async {
     final db = await _database;
-    final cutoff =
-        DateTime.now().subtract(olderThan).millisecondsSinceEpoch;
+    final cutoff = DateTime.now().subtract(olderThan).millisecondsSinceEpoch;
     final count = await db.delete(
       _table,
       where: 'status = ? AND created_at < ?',
@@ -274,11 +270,7 @@ class EmailOutboxQueue {
              error_message = ?
        WHERE id = ?
       ''',
-      [
-        DateTime.now().millisecondsSinceEpoch,
-        errorMessage,
-        id,
-      ],
+      [DateTime.now().millisecondsSinceEpoch, errorMessage, id],
     );
     AppLogger.info(_tag, 'Incremented retry for id=$id error=$errorMessage');
   }
@@ -312,9 +304,7 @@ class EmailOutboxQueue {
       ),
       status: status,
       retryCount: row['retry_count'] as int? ?? 0,
-      createdAt: DateTime.fromMillisecondsSinceEpoch(
-        row['created_at'] as int,
-      ),
+      createdAt: DateTime.fromMillisecondsSinceEpoch(row['created_at'] as int),
       lastAttemptAt: row['last_attempt'] != null
           ? DateTime.fromMillisecondsSinceEpoch(row['last_attempt'] as int)
           : null,

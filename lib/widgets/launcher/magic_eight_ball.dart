@@ -24,7 +24,9 @@ class _MagicEightBallState extends State<MagicEightBall>
   final _random = math.Random();
 
   static List<(String, Color)> get _responses {
-    final pcc = WaifuProfiles.currentPetName[0].toUpperCase() + WaifuProfiles.currentPetName.substring(1);
+    final pcc =
+        WaifuProfiles.currentPetName[0].toUpperCase() +
+        WaifuProfiles.currentPetName.substring(1);
     return [
       ('It is certain~! ✨', LauncherColors.cyan),
       ('Without a doubt! 💕', LauncherColors.accent),
@@ -34,7 +36,10 @@ class _MagicEightBallState extends State<MagicEightBall>
       ('Don\'t count on it 😤', LauncherColors.red),
       ('My sources say yes! 🌟', const Color(0xFF10B981)),
       ('Very doubtful... 😒', LauncherColors.chipGray),
-      ('${WaifuProfiles.current.name} says GO FOR IT! 🔥', LauncherColors.accent),
+      (
+        '${WaifuProfiles.current.name} says GO FOR IT! 🔥',
+        LauncherColors.accent,
+      ),
       ('I think not, $pcc~ 💅', const Color(0xFFA855F7)),
       ('Signs point to yes! ✨', LauncherColors.cyan),
       ('Better not tell you now 🤫', LauncherColors.gold),
@@ -83,10 +88,7 @@ class _MagicEightBallState extends State<MagicEightBall>
         animation: _shakeController,
         builder: (context, child) {
           final shake = math.sin(_shakeController.value * 6 * math.pi) * 4;
-          return Transform.translate(
-            offset: Offset(shake, 0),
-            child: child,
-          );
+          return Transform.translate(offset: Offset(shake, 0), child: child);
         },
         child: PremiumGlassCard(
           accentColor: _responseColor,
@@ -98,15 +100,86 @@ class _MagicEightBallState extends State<MagicEightBall>
                 accentColor: _responseColor,
               ),
               const SizedBox(height: LauncherWidgetSpacing.headerSpacing),
-              AnimatedDefaultTextStyle(
-                duration: const Duration(milliseconds: 300),
-                style: GoogleFonts.outfit(
-                  color: _responseColor,
-                  fontSize: LauncherWidgetSpacing.fontSubtitle,
-                  fontWeight: FontWeight.w600,
+              SizedBox(
+                width: 154,
+                height: 154,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: const RadialGradient(
+                      center: Alignment(-0.35, -0.45),
+                      radius: 0.9,
+                      colors: [
+                        Color(0xFF4B5368),
+                        Color(0xFF151722),
+                        Color(0xFF05060A),
+                      ],
+                      stops: [0, 0.38, 1],
+                    ),
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.2),
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.55),
+                        blurRadius: 18,
+                        offset: const Offset(0, 9),
+                      ),
+                      BoxShadow(
+                        color: _responseColor.withValues(alpha: 0.17),
+                        blurRadius: 24,
+                        spreadRadius: -5,
+                      ),
+                    ],
+                  ),
+                  child: Center(
+                    child: ClipPath(
+                      clipper: const _EightBallWindowClipper(),
+                      child: Container(
+                        width: 94,
+                        height: 82,
+                        alignment: Alignment.center,
+                        padding: const EdgeInsets.fromLTRB(17, 21, 17, 10),
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: [
+                              _responseColor.withValues(alpha: 0.92),
+                              const Color(0xFF17213D),
+                            ],
+                          ),
+                        ),
+                        child: AnimatedSwitcher(
+                          duration: const Duration(milliseconds: 250),
+                          child: Text(
+                            _response,
+                            key: ValueKey(_response),
+                            maxLines: 3,
+                            textAlign: TextAlign.center,
+                            overflow: TextOverflow.fade,
+                            style: GoogleFonts.outfit(
+                              color: Colors.white,
+                              fontSize: 10,
+                              height: 1.05,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
-                textAlign: TextAlign.center,
-                child: Text(_response),
+              ),
+              const SizedBox(height: LauncherWidgetSpacing.small),
+              Text(
+                'TAP THE BALL TO ASK',
+                style: GoogleFonts.outfit(
+                  color: Colors.white.withValues(alpha: 0.42),
+                  fontSize: LauncherWidgetSpacing.fontTiny,
+                  letterSpacing: 1.2,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ],
           ),
@@ -114,4 +187,20 @@ class _MagicEightBallState extends State<MagicEightBall>
       ),
     );
   }
+}
+
+class _EightBallWindowClipper extends CustomClipper<Path> {
+  const _EightBallWindowClipper();
+
+  @override
+  Path getClip(Size size) => Path()
+    ..moveTo(size.width / 2, 0)
+    ..lineTo(size.width, size.height * 0.72)
+    ..quadraticBezierTo(size.width, size.height, size.width * 0.76, size.height)
+    ..lineTo(size.width * 0.24, size.height)
+    ..quadraticBezierTo(0, size.height, 0, size.height * 0.72)
+    ..close();
+
+  @override
+  bool shouldReclip(covariant _EightBallWindowClipper oldClipper) => false;
 }

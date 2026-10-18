@@ -27,31 +27,32 @@ class WhySnapshot {
   });
 
   Map<String, dynamic> toMap() => {
-        'timestamp': timestamp.toIso8601String(),
-        'batteryLevel': batteryLevel,
-        'batteryDelta': batteryDelta,
-        'cpuLoad': cpuLoad,
-        'networkMbps': networkMbps,
-        'screenOnRatio': screenOnRatio,
-        'backgroundProcCount': backgroundProcCount,
-        'bluetoothOn': bluetoothOn ? 1 : 0,
-        'gpsOn': gpsOn ? 1 : 0,
-        'temperatureC': temperatureC,
-      };
+    'timestamp': timestamp.toIso8601String(),
+    'batteryLevel': batteryLevel,
+    'batteryDelta': batteryDelta,
+    'cpuLoad': cpuLoad,
+    'networkMbps': networkMbps,
+    'screenOnRatio': screenOnRatio,
+    'backgroundProcCount': backgroundProcCount,
+    'bluetoothOn': bluetoothOn ? 1 : 0,
+    'gpsOn': gpsOn ? 1 : 0,
+    'temperatureC': temperatureC,
+  };
 
   factory WhySnapshot.fromMap(Map<String, dynamic> m) => WhySnapshot(
-        timestamp: DateTime.tryParse(m['timestamp'] as String? ?? '') ??
-            DateTime.fromMillisecondsSinceEpoch(0),
-        batteryLevel: (m['batteryLevel'] as num? ?? 0).toInt(),
-        batteryDelta: (m['batteryDelta'] as num? ?? 0).toInt(),
-        cpuLoad: (m['cpuLoad'] as num? ?? 0).toDouble(),
-        networkMbps: (m['networkMbps'] as num? ?? 0).toDouble(),
-        screenOnRatio: (m['screenOnRatio'] as num? ?? 0).toDouble(),
-        backgroundProcCount: (m['backgroundProcCount'] as num? ?? 0).toInt(),
-        bluetoothOn: (m['bluetoothOn'] as num? ?? 0) == 1,
-        gpsOn: (m['gpsOn'] as num? ?? 0) == 1,
-        temperatureC: (m['temperatureC'] as num? ?? 0).toDouble(),
-      );
+    timestamp:
+        DateTime.tryParse(m['timestamp'] as String? ?? '') ??
+        DateTime.fromMillisecondsSinceEpoch(0),
+    batteryLevel: (m['batteryLevel'] as num? ?? 0).toInt(),
+    batteryDelta: (m['batteryDelta'] as num? ?? 0).toInt(),
+    cpuLoad: (m['cpuLoad'] as num? ?? 0).toDouble(),
+    networkMbps: (m['networkMbps'] as num? ?? 0).toDouble(),
+    screenOnRatio: (m['screenOnRatio'] as num? ?? 0).toDouble(),
+    backgroundProcCount: (m['backgroundProcCount'] as num? ?? 0).toInt(),
+    bluetoothOn: (m['bluetoothOn'] as num? ?? 0) == 1,
+    gpsOn: (m['gpsOn'] as num? ?? 0) == 1,
+    temperatureC: (m['temperatureC'] as num? ?? 0).toDouble(),
+  );
 
   /// Signal columns the correlation engine ranks.
   static const List<String> signals = [
@@ -65,13 +66,13 @@ class WhySnapshot {
   ];
 
   double signal(String name) => switch (name) {
-        'cpuLoad' => cpuLoad,
-        'networkMbps' => networkMbps,
-        'screenOnRatio' => screenOnRatio,
-        'backgroundProcCount' => backgroundProcCount.toDouble(),
-        'bluetoothOn' => bluetoothOn ? 1 : 0,
-        'gpsOn' => gpsOn ? 1 : 0,
-        'temperatureC' => temperatureC,
-        _ => 0,
-      };
+    'cpuLoad' => cpuLoad,
+    'networkMbps' => networkMbps,
+    'screenOnRatio' => screenOnRatio,
+    'backgroundProcCount' => backgroundProcCount.toDouble(),
+    'bluetoothOn' => bluetoothOn ? 1 : 0,
+    'gpsOn' => gpsOn ? 1 : 0,
+    'temperatureC' => temperatureC,
+    _ => 0,
+  };
 }

@@ -2,14 +2,12 @@ import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:convert';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:math';
-import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/widgets/premium_ui_kit.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
-
 
 class CalorieTrackerPage extends StatefulWidget {
   const CalorieTrackerPage({super.key});
@@ -25,15 +23,24 @@ class _CalorieTrackerPageState extends State<CalorieTrackerPage>
   final int _dailyGoal = 2000;
   late AnimationController _progressCtrl;
 
-  static const _mealTypes = ['🌅 Breakfast', '☀️ Lunch', '🌙 Dinner', '🍎 Snack'];
+  static const _mealTypes = [
+    '🌅 Breakfast',
+    '☀️ Lunch',
+    '🌙 Dinner',
+    '🍎 Snack',
+  ];
   int _selectedMeal = 0;
 
-  int get _totalCalories => _foods.fold(0, (sum, f) => sum + (f['calories'] as int? ?? 0));
+  int get _totalCalories =>
+      _foods.fold(0, (sum, f) => sum + (f['calories'] as int? ?? 0));
 
   @override
   void initState() {
     super.initState();
-    _progressCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 1200));
+    _progressCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1200),
+    );
     _loadFoods().then((_) => _progressCtrl.forward());
   }
 
@@ -68,13 +75,13 @@ class _CalorieTrackerPageState extends State<CalorieTrackerPage>
     final raw = prefs.getString('calorie_entries') ?? '[]';
     final today = DateTime.now();
     try {
-      final decoded = /* TODO(perf): use compute for large jsonDecode */ jsonDecode(raw) as List;
+      final decoded = jsonDecode(raw) as List;
       _foods = decoded
           .map((e) => Map<String, dynamic>.from(e))
           .where((f) => _isSameDay(f['date'], today))
           .toList();
     } catch (e, st) {
-      AppLogger.error('Catch error', error: e, stackTrace: st);
+      AppLogger.error('Catch error', '', e, st);
     }
     if (mounted) setState(() {});
   }
@@ -84,9 +91,13 @@ class _CalorieTrackerPageState extends State<CalorieTrackerPage>
     final all = prefs.getString('calorie_entries') ?? '[]';
     List<Map<String, dynamic>> allFoods = [];
     try {
-      allFoods = (/* TODO(perf): use compute for large jsonDecode */ jsonDecode(all) as List).map((e) => Map<String, dynamic>.from(e)).toList();
+      allFoods =
+          ( /* TODO(perf): use compute for large jsonDecode */ jsonDecode(all)
+                  as List)
+              .map((e) => Map<String, dynamic>.from(e))
+              .toList();
     } catch (e, st) {
-      AppLogger.error('Catch error', error: e, stackTrace: st);
+      AppLogger.error('Catch error', '', e, st);
     }
     final today = DateTime.now();
     allFoods.removeWhere((f) => _isSameDay(f['date'], today));
@@ -128,7 +139,9 @@ class _CalorieTrackerPageState extends State<CalorieTrackerPage>
           ),
         ),
         child: SafeArea(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
               _buildHeader(tokens, theme),
               _buildCalorieSummary(tokens, theme, progress),
@@ -149,28 +162,48 @@ class _CalorieTrackerPageState extends State<CalorieTrackerPage>
         children: [
           IconButton(
             onPressed: () => Navigator.pop(context),
-            icon: Icon(Icons.arrow_back_ios_new, color: tokens.onSurface, size: 20),
+            icon: Icon(
+              Icons.arrow_back_ios_new,
+              color: tokens.onSurface,
+              size: 20,
+            ),
           ),
           const SizedBox(width: 8),
           Icon(Icons.restaurant, color: theme.colorScheme.primary, size: 24),
           const SizedBox(width: 8),
-          /* TODO(i18n) */ Text('Calorie Tracker', style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 20, fontWeight: FontWeight.w800)),
+          /* TODO(i18n) */ Text(
+            'Calorie Tracker',
+            style: GoogleFonts.outfit(
+              color: tokens.onSurface,
+              fontSize: 20,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
         ],
       ),
     );
   }
 
-  Widget _buildCalorieSummary(AppDesignTokens tokens, ThemeData theme, double progress) {
+  Widget _buildCalorieSummary(
+    AppDesignTokens tokens,
+    ThemeData theme,
+    double progress,
+  ) {
     return GlassCard(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       glow: true,
-      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
           AnimatedBuilder(
             animation: _progressCtrl,
             builder: (_, _) {
-              final animProgress = Curves.easeOutCubic.transform(_progressCtrl.value) * progress;
-              final ringColor = progress > 1.0 ? tokens.glowColor : theme.colorScheme.primary;
+              final animProgress =
+                  Curves.easeOutCubic.transform(_progressCtrl.value) * progress;
+              final ringColor = progress > 1.0
+                  ? tokens.glowColor
+                  : theme.colorScheme.primary;
               return SizedBox(
                 width: 120,
                 height: 120,
@@ -184,7 +217,10 @@ class _CalorieTrackerPageState extends State<CalorieTrackerPage>
                         shape: BoxShape.circle,
                         boxShadow: [
                           BoxShadow(
-                            color: ringColor.withValues(alpha: 0.15 + sin(_progressCtrl.value * pi) * 0.05),
+                            color: ringColor.withValues(
+                              alpha:
+                                  0.15 + sin(_progressCtrl.value * pi) * 0.05,
+                            ),
                             blurRadius: 24,
                             spreadRadius: 4,
                           ),
@@ -204,8 +240,21 @@ class _CalorieTrackerPageState extends State<CalorieTrackerPage>
                     Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text('$_totalCalories', style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 28, fontWeight: FontWeight.w800)),
-                        Text('/ $_dailyGoal kcal', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 12)),
+                        Text(
+                          '$_totalCalories',
+                          style: GoogleFonts.outfit(
+                            color: tokens.onSurface,
+                            fontSize: 28,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        Text(
+                          '/ $_dailyGoal kcal',
+                          style: GoogleFonts.outfit(
+                            color: tokens.textMuted,
+                            fontSize: 12,
+                          ),
+                        ),
                       ],
                     ),
                   ],
@@ -217,9 +266,24 @@ class _CalorieTrackerPageState extends State<CalorieTrackerPage>
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
-              _macroItem('Remaining', '${_dailyGoal - _totalCalories}', const Color(0xFF4CAF50), tokens),
-              _macroItem('Eaten', '$_totalCalories', theme.colorScheme.primary, tokens),
-              _macroItem('Goal', '$_dailyGoal', const Color(0xFFFFEB3B), tokens),
+              _macroItem(
+                'Remaining',
+                '${_dailyGoal - _totalCalories}',
+                const Color(0xFF4CAF50),
+                tokens,
+              ),
+              _macroItem(
+                'Eaten',
+                '$_totalCalories',
+                theme.colorScheme.primary,
+                tokens,
+              ),
+              _macroItem(
+                'Goal',
+                '$_dailyGoal',
+                const Color(0xFFFFEB3B),
+                tokens,
+              ),
             ],
           ),
         ],
@@ -227,11 +291,26 @@ class _CalorieTrackerPageState extends State<CalorieTrackerPage>
     );
   }
 
-  Widget _macroItem(String label, String value, Color color, AppDesignTokens tokens) {
+  Widget _macroItem(
+    String label,
+    String value,
+    Color color,
+    AppDesignTokens tokens,
+  ) {
     return Column(
       children: [
-        Text(value, style: GoogleFonts.outfit(color: color, fontSize: 18, fontWeight: FontWeight.w800)),
-        Text(label, style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 10)),
+        Text(
+          value,
+          style: GoogleFonts.outfit(
+            color: color,
+            fontSize: 18,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        Text(
+          label,
+          style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 10),
+        ),
       ],
     );
   }
@@ -253,15 +332,31 @@ class _CalorieTrackerPageState extends State<CalorieTrackerPage>
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(20),
-                color: selected ? theme.colorScheme.primary.withValues(alpha: 0.2) : tokens.panelElevated,
-                border: Border.all(color: selected ? theme.colorScheme.primary : tokens.outline),
-                boxShadow: selected ? [
-                  BoxShadow(color: theme.colorScheme.primary.withValues(alpha: 0.15), blurRadius: 8),
-                ] : null,
+                color: selected
+                    ? theme.colorScheme.primary.withValues(alpha: 0.2)
+                    : tokens.panelElevated,
+                border: Border.all(
+                  color: selected ? theme.colorScheme.primary : tokens.outline,
+                ),
+                boxShadow: selected
+                    ? [
+                        BoxShadow(
+                          color: theme.colorScheme.primary.withValues(
+                            alpha: 0.15,
+                          ),
+                          blurRadius: 8,
+                        ),
+                      ]
+                    : null,
               ),
-              child: Text(_mealTypes[i], style: GoogleFonts.outfit(
-                color: selected ? theme.colorScheme.primary : tokens.textSoft, fontSize: 12, fontWeight: FontWeight.w600,
-              )),
+              child: Text(
+                _mealTypes[i],
+                style: GoogleFonts.outfit(
+                  color: selected ? theme.colorScheme.primary : tokens.textSoft,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
             ),
           );
         },
@@ -314,9 +409,18 @@ class _CalorieTrackerPageState extends State<CalorieTrackerPage>
               height: 44,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                gradient: LinearGradient(colors: [theme.colorScheme.primary, theme.colorScheme.primary.withValues(alpha: 0.8)]),
+                gradient: LinearGradient(
+                  colors: [
+                    theme.colorScheme.primary,
+                    theme.colorScheme.primary.withValues(alpha: 0.8),
+                  ],
+                ),
                 boxShadow: [
-                  BoxShadow(color: theme.colorScheme.primary.withValues(alpha: 0.3), blurRadius: 12, offset: const Offset(0, 4)),
+                  BoxShadow(
+                    color: theme.colorScheme.primary.withValues(alpha: 0.3),
+                    blurRadius: 12,
+                    offset: const Offset(0, 4),
+                  ),
                 ],
               ),
               child: const Icon(Icons.add, color: Colors.white, size: 22),
@@ -330,12 +434,17 @@ class _CalorieTrackerPageState extends State<CalorieTrackerPage>
   Widget _buildFoodList(AppDesignTokens tokens, ThemeData theme) {
     if (_foods.isEmpty) {
       return Center(
-        child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          mainAxisAlignment: MainAxisAlignment.center,
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(Icons.restaurant_menu, size: 48, color: tokens.textMuted),
             const SizedBox(height: 8),
-            /* TODO(i18n) */ Text('No food logged today', style: GoogleFonts.outfit(color: tokens.textMuted)),
+            /* TODO(i18n) */ Text(
+              'No food logged today',
+              style: GoogleFonts.outfit(color: tokens.textMuted),
+            ),
           ],
         ),
       );
@@ -361,18 +470,43 @@ class _CalorieTrackerPageState extends State<CalorieTrackerPage>
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             child: Row(
               children: [
-                Text(((food['meal']?.toString() ?? '🍽').length >= 2 ? (food['meal']?.toString() ?? '🍽').substring(0, 2) : (food['meal']?.toString() ?? '🍽')), style: const TextStyle(fontSize: 20)),
+                Text(
+                  ((food['meal']?.toString() ?? '🍽').length >= 2
+                      ? (food['meal']?.toString() ?? '🍽').substring(0, 2)
+                      : (food['meal']?.toString() ?? '🍽')),
+                  style: const TextStyle(fontSize: 20),
+                ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(food['name'] ?? '', style: GoogleFonts.outfit(color: tokens.onSurface, fontWeight: FontWeight.w600, fontSize: 14)),
-                      Text(food['meal'] ?? '', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 11)),
+                      Text(
+                        food['name'] ?? '',
+                        style: GoogleFonts.outfit(
+                          color: tokens.onSurface,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 14,
+                        ),
+                      ),
+                      Text(
+                        food['meal'] ?? '',
+                        style: GoogleFonts.outfit(
+                          color: tokens.textMuted,
+                          fontSize: 11,
+                        ),
+                      ),
                     ],
                   ),
                 ),
-                Text('${food['calories']} kcal', style: GoogleFonts.outfit(color: theme.colorScheme.primary, fontWeight: FontWeight.w700, fontSize: 14)),
+                Text(
+                  '${food['calories']} kcal',
+                  style: GoogleFonts.outfit(
+                    color: theme.colorScheme.primary,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 14,
+                  ),
+                ),
               ],
             ),
           ),

@@ -1,0 +1,3 @@
+class MultiLanguageService {
+  void switchLanguage() {}
+}

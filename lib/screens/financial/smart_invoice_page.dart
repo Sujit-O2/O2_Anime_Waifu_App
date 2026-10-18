@@ -19,7 +19,8 @@ class _SmartInvoicePageState extends State<SmartInvoicePage> {
   final String _currency = '\$';
   int _taxPercent = 0;
 
-  double get _subtotal => _items.fold(0, (sum, i) => sum + (i['amount'] as double));
+  double get _subtotal =>
+      _items.fold(0, (sum, i) => sum + (i['amount'] as double));
   double get _tax => _subtotal * _taxPercent / 100;
   double get _total => _subtotal + _tax;
 
@@ -32,7 +33,8 @@ class _SmartInvoicePageState extends State<SmartInvoicePage> {
   }
 
   void _addItem() {
-    if (_descCtrl.text.trim().isEmpty || _amountCtrl.text.trim().isEmpty) return;
+    if (_descCtrl.text.trim().isEmpty || _amountCtrl.text.trim().isEmpty)
+      return;
     HapticGate.run(HapticFeedback.mediumImpact);
     setState(() {
       _items.add({
@@ -54,12 +56,18 @@ class _SmartInvoicePageState extends State<SmartInvoicePage> {
     buffer.writeln('          INVOICE');
     buffer.writeln('═══════════════════════════');
     buffer.writeln('');
-    buffer.writeln('Client: ${_clientCtrl.text.isEmpty ? 'N/A' : _clientCtrl.text}');
-    buffer.writeln('Date: ${DateTime.now().day}/${DateTime.now().month}/${DateTime.now().year}');
+    buffer.writeln(
+      'Client: ${_clientCtrl.text.isEmpty ? 'N/A' : _clientCtrl.text}',
+    );
+    buffer.writeln(
+      'Date: ${DateTime.now().day}/${DateTime.now().month}/${DateTime.now().year}',
+    );
     buffer.writeln('');
     buffer.writeln('───────────────────────────');
     for (final item in _items) {
-      buffer.writeln('${item['desc']}    $_currency${item['amount'].toStringAsFixed(2)}');
+      buffer.writeln(
+        '${item['desc']}    $_currency${item['amount'].toStringAsFixed(2)}',
+      );
     }
     buffer.writeln('───────────────────────────');
     buffer.writeln('Subtotal:  $_currency${_subtotal.toStringAsFixed(2)}');
@@ -70,7 +78,13 @@ class _SmartInvoicePageState extends State<SmartInvoicePage> {
 
     Clipboard.setData(ClipboardData(text: buffer.toString()));
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(/* TODO(i18n) */ 'Invoice copied!', style: GoogleFonts.outfit()), backgroundColor: const Color(0xFF4CAF50)),
+      SnackBar(
+        content: Text(
+          /* TODO(i18n) */ 'Invoice copied!',
+          style: GoogleFonts.outfit(),
+        ),
+        backgroundColor: const Color(0xFF4CAF50),
+      ),
     );
   }
 
@@ -89,13 +103,17 @@ class _SmartInvoicePageState extends State<SmartInvoicePage> {
           ),
         ),
         child: SafeArea(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
               _buildHeader(tokens, theme),
               Expanded(
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.all(16),
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       _buildClientField(tokens),
                       const SizedBox(height: 12),
@@ -107,7 +125,12 @@ class _SmartInvoicePageState extends State<SmartInvoicePage> {
                       const SizedBox(height: 12),
                       _buildSummary(tokens, theme),
                       const SizedBox(height: 16),
-                      PremiumButton(text: 'Copy Invoice', icon: Icons.copy, onPressed: _copyInvoice, width: double.infinity),
+                      PremiumButton(
+                        text: 'Copy Invoice',
+                        icon: Icons.copy,
+                        onPressed: _copyInvoice,
+                        width: double.infinity,
+                      ),
                     ],
                   ),
                 ),
@@ -126,7 +149,11 @@ class _SmartInvoicePageState extends State<SmartInvoicePage> {
         children: [
           IconButton(
             onPressed: () => Navigator.pop(context),
-            icon: Icon(Icons.arrow_back_ios_new, color: tokens.onSurface, size: 20),
+            icon: Icon(
+              Icons.arrow_back_ios_new,
+              color: tokens.onSurface,
+              size: 20,
+            ),
           ),
           const SizedBox(width: 8),
           Container(
@@ -135,10 +162,21 @@ class _SmartInvoicePageState extends State<SmartInvoicePage> {
               borderRadius: BorderRadius.circular(10),
               color: theme.colorScheme.primary.withValues(alpha: 0.12),
             ),
-            child: Icon(Icons.receipt_long, color: theme.colorScheme.primary, size: 20),
+            child: Icon(
+              Icons.receipt_long,
+              color: theme.colorScheme.primary,
+              size: 20,
+            ),
           ),
           const SizedBox(width: 10),
-          Text(/* TODO(i18n) */ 'Smart Invoice', style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 20, fontWeight: FontWeight.w800)),
+          Text(
+            /* TODO(i18n) */ 'Smart Invoice',
+            style: GoogleFonts.outfit(
+              color: tokens.onSurface,
+              fontSize: 20,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
         ],
       ),
     );
@@ -154,7 +192,10 @@ class _SmartInvoicePageState extends State<SmartInvoicePage> {
           hintText: 'Client name...',
           hintStyle: GoogleFonts.outfit(color: tokens.textMuted),
           border: InputBorder.none,
-          contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 12,
+            vertical: 8,
+          ),
         ),
       ),
     );
@@ -197,8 +238,15 @@ class _SmartInvoicePageState extends State<SmartInvoicePage> {
             onTap: _addItem,
             child: Container(
               padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(shape: BoxShape.circle, color: theme.colorScheme.primary.withValues(alpha: 0.2)),
-              child: Icon(Icons.add, color: theme.colorScheme.primary, size: 18),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: theme.colorScheme.primary.withValues(alpha: 0.2),
+              ),
+              child: Icon(
+                Icons.add,
+                color: theme.colorScheme.primary,
+                size: 18,
+              ),
             ),
           ),
         ],
@@ -209,17 +257,17 @@ class _SmartInvoicePageState extends State<SmartInvoicePage> {
   Widget _buildItemsList(AppDesignTokens tokens, ThemeData theme) {
     if (_items.isEmpty) return const SizedBox.shrink();
     return GlassCard(
-      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        mainAxisAlignment: MainAxisAlignment.center,
         children: _items.asMap().entries.map((entry) {
           final i = entry.key;
           final item = entry.value;
           return TweenAnimationBuilder<double>(
             tween: Tween(begin: 0.0, end: 1.0),
             duration: const Duration(milliseconds: 300),
-            builder: (_, opacity, child) => Opacity(
-              opacity: opacity,
-              child: child,
-            ),
+            builder: (_, opacity, child) =>
+                Opacity(opacity: opacity, child: child),
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 6),
               child: Row(
@@ -234,10 +282,22 @@ class _SmartInvoicePageState extends State<SmartInvoicePage> {
                   ),
                   const SizedBox(width: 10),
                   Expanded(
-                    child: Text(item['desc'], style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 13)),
+                    child: Text(
+                      item['desc'],
+                      style: GoogleFonts.outfit(
+                        color: tokens.onSurface,
+                        fontSize: 13,
+                      ),
+                    ),
                   ),
-                  Text(/* TODO(i18n) */ '$_currency${(item['amount'] as double).toStringAsFixed(2)}',
-                      style: GoogleFonts.outfit(color: theme.colorScheme.primary, fontWeight: FontWeight.w700, fontSize: 13)),
+                  Text(
+                    /* TODO(i18n) */ '$_currency${(item['amount'] as double).toStringAsFixed(2)}',
+                    style: GoogleFonts.outfit(
+                      color: theme.colorScheme.primary,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 13,
+                    ),
+                  ),
                   IconButton(
                     onPressed: () => _removeItem(i),
                     icon: Icon(Icons.close, color: tokens.textMuted, size: 16),
@@ -257,20 +317,34 @@ class _SmartInvoicePageState extends State<SmartInvoicePage> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(/* TODO(i18n) */ 'Tax Rate', style: GoogleFonts.outfit(color: tokens.textSoft, fontSize: 14)),
+          Text(
+            /* TODO(i18n) */ 'Tax Rate',
+            style: GoogleFonts.outfit(color: tokens.textSoft, fontSize: 14),
+          ),
           Row(
             children: [
               IconButton(
-                onPressed: () => setState(() => _taxPercent = (_taxPercent - 1).clamp(0, 50)),
+                onPressed: () => setState(
+                  () => _taxPercent = (_taxPercent - 1).clamp(0, 50),
+                ),
                 icon: Icon(Icons.remove, color: tokens.textMuted, size: 18),
               ),
               Container(
                 width: 48,
                 alignment: Alignment.center,
-                child: Text(/* TODO(i18n) */ '$_taxPercent%', style: GoogleFonts.outfit(color: tokens.onSurface, fontWeight: FontWeight.w700, fontSize: 16)),
+                child: Text(
+                  /* TODO(i18n) */ '$_taxPercent%',
+                  style: GoogleFonts.outfit(
+                    color: tokens.onSurface,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 16,
+                  ),
+                ),
               ),
               IconButton(
-                onPressed: () => setState(() => _taxPercent = (_taxPercent + 1).clamp(0, 50)),
+                onPressed: () => setState(
+                  () => _taxPercent = (_taxPercent + 1).clamp(0, 50),
+                ),
                 icon: Icon(Icons.add, color: tokens.textMuted, size: 18),
               ),
             ],
@@ -283,32 +357,60 @@ class _SmartInvoicePageState extends State<SmartInvoicePage> {
   Widget _buildSummary(AppDesignTokens tokens, ThemeData theme) {
     return GlassCard(
       glow: true,
-      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          _summaryRow('Subtotal', '$_currency${_subtotal.toStringAsFixed(2)}', tokens),
+          _summaryRow(
+            'Subtotal',
+            '$_currency${_subtotal.toStringAsFixed(2)}',
+            tokens,
+          ),
           Divider(color: tokens.outline),
-          _summaryRow('Tax ($_taxPercent%)', '$_currency${_tax.toStringAsFixed(2)}', tokens),
+          _summaryRow(
+            'Tax ($_taxPercent%)',
+            '$_currency${_tax.toStringAsFixed(2)}',
+            tokens,
+          ),
           Divider(color: tokens.outline),
-          _summaryRow('Total', '$_currency${_total.toStringAsFixed(2)}', tokens, isTotal: true),
+          _summaryRow(
+            'Total',
+            '$_currency${_total.toStringAsFixed(2)}',
+            tokens,
+            isTotal: true,
+          ),
         ],
       ),
     );
   }
 
-  Widget _summaryRow(String label, String value, AppDesignTokens tokens, {bool isTotal = false}) {
+  Widget _summaryRow(
+    String label,
+    String value,
+    AppDesignTokens tokens, {
+    bool isTotal = false,
+  }) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: GoogleFonts.outfit(
-            color: isTotal ? tokens.onSurface : tokens.textSoft,
-            fontSize: isTotal ? 18 : 14, fontWeight: isTotal ? FontWeight.w800 : FontWeight.w600,
-          )),
-          Text(value, style: GoogleFonts.outfit(
-            color: isTotal ? const Color(0xFFFFEB3B) : tokens.onSurface,
-            fontSize: isTotal ? 18 : 14, fontWeight: FontWeight.w700,
-          )),
+          Text(
+            label,
+            style: GoogleFonts.outfit(
+              color: isTotal ? tokens.onSurface : tokens.textSoft,
+              fontSize: isTotal ? 18 : 14,
+              fontWeight: isTotal ? FontWeight.w800 : FontWeight.w600,
+            ),
+          ),
+          Text(
+            value,
+            style: GoogleFonts.outfit(
+              color: isTotal ? const Color(0xFFFFEB3B) : tokens.onSurface,
+              fontSize: isTotal ? 18 : 14,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
         ],
       ),
     );

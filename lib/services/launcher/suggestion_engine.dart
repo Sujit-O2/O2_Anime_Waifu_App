@@ -17,8 +17,8 @@ class SuggestionEngine {
   }
 
   static String resolveUserName() {
-    returnUserProfileService.instance.name.isNotEmpty
-        ?UserProfileService.instance.name
+    return UserProfileService.instance.name.isNotEmpty
+        ? UserProfileService.instance.name
         : '';
   }
 
@@ -38,8 +38,9 @@ class SuggestionEngine {
       final bridge = AndroidBridge.instance;
       final hour = DateTime.now().hour;
 
-      final hourly =
-          await LauncherMemoryService.instance.getHourlySuggestions(hour);
+      final hourly = await LauncherMemoryService.instance.getHourlySuggestions(
+        hour,
+      );
       for (var i = 0; i < hourly.length; i++) {
         add(
           hourly[i]['package_name'] as String? ?? '',
@@ -56,11 +57,17 @@ class SuggestionEngine {
 
       final recents = await bridge.getRecentApps(limit: 8);
       for (var i = 0; i < recents.length; i++) {
-        add(recents[i].packageName, recents[i].name,
-            (recents.length - i) * 0.8);
+        add(
+          recents[i].packageName,
+          recents[i].name,
+          (recents.length - i) * 0.8,
+        );
       }
-    } catch (e, st) {
-      AppLogger.debug('Auto', 'SuggestionEngine.loadSmartSuggestions failed: $e');
+    } catch (e) {
+      AppLogger.debug(
+        'Auto',
+        'SuggestionEngine.loadSmartSuggestions failed: $e',
+      );
     }
 
     final ranked = scores.entries.toList()
@@ -72,8 +79,7 @@ class SuggestionEngine {
     }).toList();
 
     fresh.add("What's the weather?");
-    fresh
-        .add(notificationCount > 0 ? 'Check notifications' : 'Set a reminder');
+    fresh.add(notificationCount > 0 ? 'Check notifications' : 'Set a reminder');
 
     return fresh;
   }

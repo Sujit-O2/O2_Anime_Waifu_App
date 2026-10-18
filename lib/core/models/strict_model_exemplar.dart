@@ -43,8 +43,8 @@ class StrictKeyValue {
 
   /// Serializes to a JSON-compatible map with fixed key order.
   Map<String, dynamic> toJson() => <String, dynamic>{
-        'key': key,
-        'value': value,
-        'updatedAtMs': updatedAtMs,
-      };
+    'key': key,
+    'value': value,
+    'updatedAtMs': updatedAtMs,
+  };
 }

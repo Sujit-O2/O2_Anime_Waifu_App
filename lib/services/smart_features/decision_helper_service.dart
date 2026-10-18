@@ -1,7 +1,6 @@
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:convert';
 
-
 class DecisionOption {
   final String id;
   final String text;
@@ -18,20 +17,20 @@ class DecisionOption {
   });
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'text': text,
-        'pros': pros,
-        'cons': cons,
-        'score': score,
-      };
+    'id': id,
+    'text': text,
+    'pros': pros,
+    'cons': cons,
+    'score': score,
+  };
 
   factory DecisionOption.fromJson(Map<String, dynamic> json) => DecisionOption(
-        id: json['id'],
-        text: json['text'],
-        pros: List<String>.from(json['pros'] ?? []),
-        cons: List<String>.from(json['cons'] ?? []),
-        score: json['score']?.toDouble(),
-      );
+    id: json['id'],
+    text: json['text'],
+    pros: List<String>.from(json['pros'] ?? []),
+    cons: List<String>.from(json['cons'] ?? []),
+    score: json['score']?.toDouble(),
+  );
 }
 
 class DecisionResult {
@@ -50,21 +49,22 @@ class DecisionResult {
   });
 
   factory DecisionResult.fromJson(Map<String, dynamic> json) => DecisionResult(
-        recommendation: json['recommendation'],
-        reasoning: json['reasoning'],
-        scores: Map<String, double>.from(
-            json['scores']?.map((k, v) => MapEntry(k, v.toDouble())) ?? {}),
-        riskLevel: json['riskLevel'],
-        keyFactors: List<String>.from(json['keyFactors'] ?? []),
-      );
+    recommendation: json['recommendation'],
+    reasoning: json['reasoning'],
+    scores: Map<String, double>.from(
+      json['scores']?.map((k, v) => MapEntry(k, v.toDouble())) ?? {},
+    ),
+    riskLevel: json['riskLevel'],
+    keyFactors: List<String>.from(json['keyFactors'] ?? []),
+  );
 
   Map<String, dynamic> toJson() => {
-        'recommendation': recommendation,
-        'reasoning': reasoning,
-        'scores': scores,
-        'riskLevel': riskLevel,
-        'keyFactors': keyFactors,
-      };
+    'recommendation': recommendation,
+    'reasoning': reasoning,
+    'scores': scores,
+    'riskLevel': riskLevel,
+    'keyFactors': keyFactors,
+  };
 }
 
 class DecisionRecord {
@@ -85,26 +85,26 @@ class DecisionRecord {
   });
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'question': question,
-        'options': options.map((e) => e.toJson()).toList(),
-        'result': result?.toJson(),
-        'createdAt': createdAt.toIso8601String(),
-        'status': status,
-      };
+    'id': id,
+    'question': question,
+    'options': options.map((e) => e.toJson()).toList(),
+    'result': result?.toJson(),
+    'createdAt': createdAt.toIso8601String(),
+    'status': status,
+  };
 
   factory DecisionRecord.fromJson(Map<String, dynamic> json) => DecisionRecord(
-        id: json['id'],
-        question: json['question'],
-        options: (json['options'] as List)
-            .map((e) => DecisionOption.fromJson(e))
-            .toList(),
-        result: json['result'] != null
-            ? DecisionResult.fromJson(json['result'])
-            : null,
-        createdAt: DateTime.parse(json['createdAt']),
-        status: json['status'],
-      );
+    id: json['id'],
+    question: json['question'],
+    options: (json['options'] as List)
+        .map((e) => DecisionOption.fromJson(e))
+        .toList(),
+    result: json['result'] != null
+        ? DecisionResult.fromJson(json['result'])
+        : null,
+    createdAt: DateTime.parse(json['createdAt']),
+    status: json['status'],
+  );
 }
 
 class DecisionHelperService {
@@ -118,9 +118,7 @@ class DecisionHelperService {
     final raw = prefs.getString(_storageKey);
     if (raw == null) return [];
     final List<dynamic> decoded = jsonDecode(raw);
-    return decoded
-        .map((e) => DecisionRecord.fromJson(e))
-        .toList()
+    return decoded.map((e) => DecisionRecord.fromJson(e)).toList()
       ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
   }
 
@@ -137,7 +135,9 @@ class DecisionHelperService {
   }
 
   Future<DecisionResult> analyzeDecision(
-      String question, List<DecisionOption> options) async {
+    String question,
+    List<DecisionOption> options,
+  ) async {
     await Future.delayed(const Duration(seconds: 3));
 
     final scores = <String, double>{};
@@ -148,13 +148,14 @@ class DecisionHelperService {
     }
 
     final bestOption = options.reduce(
-        (a, b) => (scores[a.id] ?? 0) > (scores[b.id] ?? 0) ? a : b);
+      (a, b) => (scores[a.id] ?? 0) > (scores[b.id] ?? 0) ? a : b,
+    );
 
     final risk = scores.values.any((s) => s < 30)
         ? 'High'
         : scores.values.any((s) => s < 50)
-            ? 'Medium'
-            : 'Low';
+        ? 'Medium'
+        : 'Low';
 
     return DecisionResult(
       recommendation: bestOption.text,

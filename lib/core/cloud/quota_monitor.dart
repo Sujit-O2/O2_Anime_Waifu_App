@@ -1,0 +1,3 @@
+class QuotaMonitor {
+  void monitorQuotas() {}
+}

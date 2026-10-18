@@ -16,6 +16,7 @@ class WaifuActionsHubWidgetProvider : HomeWidgetProvider() {
         for (id in appWidgetIds) {
             val pendingIntent = WidgetSupport.launchAppPendingIntent(context, id + 4000)
             val views = RemoteViews(context.packageName, R.layout.widget_actions_hub)
+            WidgetSupport.setWaifuBackground(context, views, R.id.widget_bg)
             WidgetSupport.wireClicks(
                 views,
                 pendingIntent,

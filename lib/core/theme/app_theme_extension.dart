@@ -60,6 +60,7 @@ class AppThemeTokens extends ThemeExtension<AppThemeTokens> {
     // ── Glass / blur tokens ───────────────────────────────────────────────
     /// Sigma for `BackdropFilter.blur` on glass surfaces.
     this.glassSigma = 18,
+
     /// Alpha for the top glass sheen highlight strip.
     this.glassShineAlpha = 0.16,
     // ── Animation duration tokens ─────────────────────────────────────────
@@ -116,24 +117,24 @@ class AppThemeTokens extends ThemeExtension<AppThemeTokens> {
   /// Safe fallback when [ThemeData.extensions] has not been populated yet
   /// (e.g. before [MaterialApp] mounts).
   factory AppThemeTokens.fallback() => const AppThemeTokens(
-        panel: Color(0xFF1A0025),
-        panelElevated: Color(0xFF2A0035),
-        panelMuted: Color(0xFF0D0018),
-        outline: Color(0x33FF0057),
-        outlineStrong: Color(0x66FF0057),
-        textMuted: Color(0x99FFFFFF),
-        textSoft: Color(0xCCFFFFFF),
-        onSurface: Color(0xFFFFFFFF),
-        tertiary: Color(0xFFAA00FF),
-        glowColor: Color(0xFFFF0057),
-        shadowColor: Color(0x66000000),
-        heroGradient: LinearGradient(
-          colors: [Color(0xFFFF0057), Color(0xFFAA00FF)],
-        ),
-        glassGradient: LinearGradient(
-          colors: [Color(0x22FF0057), Color(0x11AA00FF)],
-        ),
-      );
+    panel: Color(0xFF1A0025),
+    panelElevated: Color(0xFF2A0035),
+    panelMuted: Color(0xFF0D0018),
+    outline: Color(0x33FF0057),
+    outlineStrong: Color(0x66FF0057),
+    textMuted: Color(0x99FFFFFF),
+    textSoft: Color(0xCCFFFFFF),
+    onSurface: Color(0xFFFFFFFF),
+    tertiary: Color(0xFFAA00FF),
+    glowColor: Color(0xFFFF0057),
+    shadowColor: Color(0x66000000),
+    heroGradient: LinearGradient(
+      colors: [Color(0xFFFF0057), Color(0xFFAA00FF)],
+    ),
+    glassGradient: LinearGradient(
+      colors: [Color(0x22FF0057), Color(0x11AA00FF)],
+    ),
+  );
 
   // ── AD5: copyWith ─────────────────────────────────────────────────────────
 
@@ -207,7 +208,8 @@ class AppThemeTokens extends ThemeExtension<AppThemeTokens> {
   ) {
     if (other is! AppThemeTokens) return this;
 
-    Color _lerpColor(Color a, Color b) => Color.lerp(a, b, t) ?? (t < 0.5 ? a : b);
+    Color _lerpColor(Color a, Color b) =>
+        Color.lerp(a, b, t) ?? (t < 0.5 ? a : b);
     double _lerpDouble(double a, double b) => a + (b - a) * t;
 
     LinearGradient _lerpGradient(LinearGradient a, LinearGradient b) {

@@ -1,0 +1,3 @@
+class PreferenceSync {
+  void syncActive() {}
+}

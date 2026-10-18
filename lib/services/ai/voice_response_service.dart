@@ -33,7 +33,7 @@ class VoiceResponseService {
           })
           .where((v) => v['name']!.isNotEmpty)
           .toList();
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug('VoiceResponse', 'getVoices error: $e');
       return const [];
     }
@@ -68,7 +68,7 @@ class VoiceResponseService {
         _isSpeaking = false;
         AppLogger.info('VoiceResponse', 'Speech error: $msg');
       });
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.info('VoiceResponse', 'Init error: $e');
     }
   }
@@ -87,7 +87,7 @@ class VoiceResponseService {
     try {
       final cleanText = text.replaceAll(RegExp(r'\*.*?\*'), '').trim();
       await _flutterTts.speak(cleanText);
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.info('VoiceResponse', 'Speak error: $e');
       _isSpeaking = false;
     }
@@ -96,7 +96,7 @@ class VoiceResponseService {
   Future<void> stop() async {
     try {
       await _flutterTts.stop();
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug('VoiceResponse', 'Stop error: $e');
     }
     _isSpeaking = false;
@@ -105,7 +105,7 @@ class VoiceResponseService {
   Future<void> pause() async {
     try {
       await _flutterTts.pause();
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug('VoiceResponse', 'Pause error: $e');
     }
   }
@@ -150,7 +150,7 @@ class VoiceResponseService {
       _flutterTts.setProgressHandler((_, _, _, _) {});
       _flutterTts.setCompletionHandler(() {});
       _flutterTts.setErrorHandler((_) {});
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug('VoiceResponse', 'Dispose error: $e');
     }
     _isSpeaking = false;

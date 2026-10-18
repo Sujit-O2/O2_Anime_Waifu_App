@@ -1,0 +1,3 @@
+class DataPolicyEnforcer {
+  void checkPolicy() {}
+}

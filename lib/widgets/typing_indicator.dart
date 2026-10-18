@@ -3,7 +3,7 @@ import 'package:anime_waifu/models/waifu_profile.dart';
 import 'dart:math' as math;
 
 /// 💬 Typing Indicator Widget
-/// 
+///
 /// Shows "Zero Two is thinking..." with animated dots for natural conversation flow.
 /// Includes mood-aware variations and smooth animations.
 class TypingIndicator extends StatefulWidget {
@@ -44,61 +44,58 @@ class _TypingIndicatorState extends State<TypingIndicator>
     // Staggered animations for each dot
     _dot1 = TweenSequence<double>([
       TweenSequenceItem(
-        tween: Tween<double>(begin: 0.0, end: -8.0)
-            .chain(CurveTween(curve: Curves.easeOut)),
+        tween: Tween<double>(
+          begin: 0.0,
+          end: -8.0,
+        ).chain(CurveTween(curve: Curves.easeOut)),
         weight: 25,
       ),
       TweenSequenceItem(
-        tween: Tween<double>(begin: -8.0, end: 0.0)
-            .chain(CurveTween(curve: Curves.easeIn)),
+        tween: Tween<double>(
+          begin: -8.0,
+          end: 0.0,
+        ).chain(CurveTween(curve: Curves.easeIn)),
         weight: 25,
       ),
-      TweenSequenceItem(
-        tween: ConstantTween<double>(0.0),
-        weight: 50,
-      ),
+      TweenSequenceItem(tween: ConstantTween<double>(0.0), weight: 50),
     ]).animate(_controller);
 
     _dot2 = TweenSequence<double>([
+      TweenSequenceItem(tween: ConstantTween<double>(0.0), weight: 16.67),
       TweenSequenceItem(
-        tween: ConstantTween<double>(0.0),
-        weight: 16.67,
-      ),
-      TweenSequenceItem(
-        tween: Tween<double>(begin: 0.0, end: -8.0)
-            .chain(CurveTween(curve: Curves.easeOut)),
+        tween: Tween<double>(
+          begin: 0.0,
+          end: -8.0,
+        ).chain(CurveTween(curve: Curves.easeOut)),
         weight: 25,
       ),
       TweenSequenceItem(
-        tween: Tween<double>(begin: -8.0, end: 0.0)
-            .chain(CurveTween(curve: Curves.easeIn)),
+        tween: Tween<double>(
+          begin: -8.0,
+          end: 0.0,
+        ).chain(CurveTween(curve: Curves.easeIn)),
         weight: 25,
       ),
-      TweenSequenceItem(
-        tween: ConstantTween<double>(0.0),
-        weight: 33.33,
-      ),
+      TweenSequenceItem(tween: ConstantTween<double>(0.0), weight: 33.33),
     ]).animate(_controller);
 
     _dot3 = TweenSequence<double>([
+      TweenSequenceItem(tween: ConstantTween<double>(0.0), weight: 33.33),
       TweenSequenceItem(
-        tween: ConstantTween<double>(0.0),
-        weight: 33.33,
-      ),
-      TweenSequenceItem(
-        tween: Tween<double>(begin: 0.0, end: -8.0)
-            .chain(CurveTween(curve: Curves.easeOut)),
+        tween: Tween<double>(
+          begin: 0.0,
+          end: -8.0,
+        ).chain(CurveTween(curve: Curves.easeOut)),
         weight: 25,
       ),
       TweenSequenceItem(
-        tween: Tween<double>(begin: -8.0, end: 0.0)
-            .chain(CurveTween(curve: Curves.easeIn)),
+        tween: Tween<double>(
+          begin: -8.0,
+          end: 0.0,
+        ).chain(CurveTween(curve: Curves.easeIn)),
         weight: 25,
       ),
-      TweenSequenceItem(
-        tween: ConstantTween<double>(0.0),
-        weight: 16.67,
-      ),
+      TweenSequenceItem(tween: ConstantTween<double>(0.0), weight: 16.67),
     ]).animate(_controller);
   }
 
@@ -117,70 +114,77 @@ class _TypingIndicatorState extends State<TypingIndicator>
       label: widget.customText ?? '${WaifuProfiles.current.name} is typing',
       liveRegion: true,
       child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          if (widget.showAvatar) ...[
-            _buildAvatar(theme),
-            const SizedBox(width: 8),
-          ],
-          Flexible(
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              decoration: BoxDecoration(
-                color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.6),
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(
-                  color: theme.colorScheme.outline.withValues(alpha: 0.3),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            if (widget.showAvatar) ...[
+              _buildAvatar(theme),
+              const SizedBox(width: 8),
+            ],
+            Flexible(
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
                 ),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (widget.customText != null) ...[
-                    Flexible(
-                      child: Text(
-                        widget.customText!,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
-                          fontStyle: FontStyle.italic,
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.surfaceContainerHighest.withValues(
+                    alpha: 0.6,
+                  ),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(
+                    color: theme.colorScheme.outline.withValues(alpha: 0.3),
+                  ),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (widget.customText != null) ...[
+                      Flexible(
+                        child: Text(
+                          widget.customText!,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: theme.colorScheme.onSurface.withValues(
+                              alpha: 0.7,
+                            ),
+                            fontStyle: FontStyle.italic,
+                          ),
                         ),
                       ),
+                      const SizedBox(width: 8),
+                    ],
+                    AnimatedBuilder(
+                      animation: _controller,
+                      builder: (context, child) {
+                        return Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Transform.translate(
+                              offset: Offset(0, _dot1.value),
+                              child: _buildDot(dotColor),
+                            ),
+                            const SizedBox(width: 4),
+                            Transform.translate(
+                              offset: Offset(0, _dot2.value),
+                              child: _buildDot(dotColor),
+                            ),
+                            const SizedBox(width: 4),
+                            Transform.translate(
+                              offset: Offset(0, _dot3.value),
+                              child: _buildDot(dotColor),
+                            ),
+                          ],
+                        );
+                      },
                     ),
-                    const SizedBox(width: 8),
                   ],
-                  AnimatedBuilder(
-                    animation: _controller,
-                    builder: (context, child) {
-                      return Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Transform.translate(
-                            offset: Offset(0, _dot1.value),
-                            child: _buildDot(dotColor),
-                          ),
-                          const SizedBox(width: 4),
-                          Transform.translate(
-                            offset: Offset(0, _dot2.value),
-                            child: _buildDot(dotColor),
-                          ),
-                          const SizedBox(width: 4),
-                          Transform.translate(
-                            offset: Offset(0, _dot3.value),
-                            child: _buildDot(dotColor),
-                          ),
-                        ],
-                      );
-                    },
-                  ),
-                ],
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
-    ),
     );
   }
 
@@ -250,11 +254,7 @@ class CompactTypingIndicator extends StatefulWidget {
   final Color? color;
   final double size;
 
-  const CompactTypingIndicator({
-    super.key,
-    this.color,
-    this.size = 8.0,
-  });
+  const CompactTypingIndicator({super.key, this.color, this.size = 8.0});
 
   @override
   State<CompactTypingIndicator> createState() => _CompactTypingIndicatorState();
@@ -288,32 +288,33 @@ class _CompactTypingIndicatorState extends State<CompactTypingIndicator>
       label: 'Typing indicator',
       liveRegion: true,
       child: AnimatedBuilder(
-      animation: _controller,
-      builder: (context, child) {
-        return Row(
-          mainAxisSize: MainAxisSize.min,
-          children: List.generate(3, (index) {
-            final delay = index * 0.2;
-            final opacity = (math.sin((_controller.value * 2 * math.pi) - delay) + 1) / 2;
-            
-            return Padding(
-              padding: EdgeInsets.only(right: index < 2 ? 4 : 0),
-              child: Opacity(
-                opacity: 0.3 + (opacity * 0.7),
-                child: Container(
-                  width: widget.size,
-                  height: widget.size,
-                  decoration: BoxDecoration(
-                    color: dotColor,
-                    shape: BoxShape.circle,
+        animation: _controller,
+        builder: (context, child) {
+          return Row(
+            mainAxisSize: MainAxisSize.min,
+            children: List.generate(3, (index) {
+              final delay = index * 0.2;
+              final opacity =
+                  (math.sin((_controller.value * 2 * math.pi) - delay) + 1) / 2;
+
+              return Padding(
+                padding: EdgeInsets.only(right: index < 2 ? 4 : 0),
+                child: Opacity(
+                  opacity: 0.3 + (opacity * 0.7),
+                  child: Container(
+                    width: widget.size,
+                    height: widget.size,
+                    decoration: BoxDecoration(
+                      color: dotColor,
+                      shape: BoxShape.circle,
+                    ),
                   ),
                 ),
-              ),
-            );
-          }),
-        );
-      },
-    ),
+              );
+            }),
+          );
+        },
+      ),
     );
   }
 }

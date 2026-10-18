@@ -1,0 +1,3 @@
+class ProfileConflictResolver {
+  void resolveConflict() {}
+}
