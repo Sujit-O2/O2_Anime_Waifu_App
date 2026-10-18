@@ -1,19 +1,17 @@
 import 'package:anime_waifu/services/database_storage/offline_first_database_service.dart';
 import 'package:anime_waifu/services/user_profile/enhanced_user_profile_service.dart';
-import 'package:anime_waifu/services/utilities_core/monetization_service.dart';
 
 import 'orchestrator_service_status.dart';
 
 /// Domain orchestrator for data & persistence (Tier 2 of the mega facade).
 ///
-/// Owns [OfflineFirstDatabaseService], [EnhancedUserProfileService] and
-/// [MonetizationService]: lifecycle, readiness statuses, getters, plus the
-/// profile/mood slices of `processMegaInteraction` and the `monetization`
-/// slice of `generateMegaDashboard`.
+/// Owns [OfflineFirstDatabaseService] and [EnhancedUserProfileService]:
+/// lifecycle, readiness statuses, plus the profile/mood slices of
+/// `processMegaInteraction` and the `monetization` slice of
+/// `generateMegaDashboard`.
 class DataOrchestrator {
   late OfflineFirstDatabaseService _offlineDb;
   late EnhancedUserProfileService _userProfile;
-  late MonetizationService _monetization;
 
   final Map<String, ServiceStatus> _status = {};
 
@@ -21,17 +19,14 @@ class DataOrchestrator {
 
   OfflineFirstDatabaseService get offlineDb => _offlineDb;
   EnhancedUserProfileService get userProfile => _userProfile;
-  MonetizationService get monetization => _monetization;
 
   Future<void> initializeAll() async {
     _offlineDb = OfflineFirstDatabaseService();
     _userProfile = EnhancedUserProfileService();
-    _monetization = MonetizationService();
 
     await Future.wait([
       _offlineDb.initialize(),
       _userProfile.initialize(),
-      _monetization.initialize(),
     ]);
 
     _track('Monetization', 'Monetization', 'Subscription lookup (no billing SDK)');

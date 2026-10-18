@@ -17,7 +17,6 @@ class ConversationContextWidget extends StatefulWidget {
 }
 
 class _ConversationContextWidgetState extends State<ConversationContextWidget> {
-  String _affectionLabel = 'Level 1 - Acquaintance';
   String _moodLabel = '☀️ Energetic';
   bool _loaded = false;
 
@@ -32,17 +31,6 @@ class _ConversationContextWidgetState extends State<ConversationContextWidget> {
 
   void _loadContext() {
     try {
-      final affectionService = AffectionService.instance;
-      final stage = RelationshipProgressionService.instance.currentStage;
-      const stages = RelationshipProgressionService.stages;
-      final level = stages.indexOf(stage) + 1;
-      final affectionLevel = (affectionService.points / 1000.0).clamp(0.0, 1.0);
-      _affectionLabel =
-          'Level $level - ${stage.name} (${(affectionLevel * 100).round()}%)';
-    } catch (_) {
-      _affectionLabel = 'Level 1 - Acquaintance';
-    }
-    try {
       final mood = MoodService().currentMood.value;
       _moodLabel = MoodService.moodDisplay(mood);
     } catch (_) {
@@ -52,32 +40,41 @@ class _ConversationContextWidgetState extends State<ConversationContextWidget> {
 
   @override
   Widget build(BuildContext context) {
-    return PremiumGlassCard(
-      accentColor: GlassAccents.cyan,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const GlassCardHeader(
-            title: 'AI CONTEXT',
-            icon: Icons.psychology_rounded,
-            accentColor: GlassAccents.cyan,
+    final affection = AffectionService.instance;
+    return AnimatedBuilder(
+      animation: affection,
+      builder: (context, _) {
+        final stage = RelationshipProgressionService.instance.currentStage;
+        final levelLabel =
+            'Level ${affection.level} · ${stage.name} · ${affection.points} pts';
+        return PremiumGlassCard(
+          accentColor: GlassAccents.cyan,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const GlassCardHeader(
+                title: 'AI CONTEXT',
+                icon: Icons.psychology_rounded,
+                accentColor: GlassAccents.cyan,
+              ),
+              const SizedBox(height: LauncherWidgetSpacing.headerSpacing),
+              _contextRow(
+                Icons.person_outline_rounded,
+                'Persona',
+                WaifuProfiles.current.name,
+              ),
+              const SizedBox(height: LauncherWidgetSpacing.itemSpacing),
+              _contextRow(
+                Icons.favorite_outline_rounded,
+                'Affection',
+                levelLabel,
+              ),
+              const SizedBox(height: LauncherWidgetSpacing.itemSpacing),
+              _contextRow(Icons.mood_outlined, 'Mood', _moodLabel),
+            ],
           ),
-          const SizedBox(height: LauncherWidgetSpacing.headerSpacing),
-          _contextRow(
-            Icons.person_outline_rounded,
-            'Persona',
-            WaifuProfiles.current.name,
-          ),
-          const SizedBox(height: LauncherWidgetSpacing.itemSpacing),
-          _contextRow(
-            Icons.favorite_outline_rounded,
-            'Affection',
-            _affectionLabel,
-          ),
-          const SizedBox(height: LauncherWidgetSpacing.itemSpacing),
-          _contextRow(Icons.mood_outlined, 'Mood', _moodLabel),
-        ],
-      ),
+        );
+      },
     );
   }
 

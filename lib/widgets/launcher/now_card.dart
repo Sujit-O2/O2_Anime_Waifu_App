@@ -3,20 +3,16 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/config/launcher_colors.dart';
 import 'package:anime_waifu/services/launcher/android_bridge.dart';
-import 'package:anime_waifu/services/utilities_core/weather_service.dart';
 import 'package:anime_waifu/widgets/launcher/launcher_card.dart';
 
 class NowCard extends StatefulWidget {
-  final String? suggestion;
-  const NowCard({super.key, this.suggestion});
+  const NowCard({super.key});
 
   @override
   State<NowCard> createState() => _NowCardState();
 }
 
 class _NowCardState extends State<NowCard> {
-  String _temp = '--';
-  String _weatherIcon = '';
   String _nextEvent = '';
   String _battery = '--';
   bool _isCharging = false;
@@ -44,32 +40,14 @@ class _NowCardState extends State<NowCard> {
     try {
       final bridge = AndroidBridge.instance;
       final results = await Future.wait([
-        WeatherService.getWeather(),
         bridge.getBatteryInfo(),
         bridge.getTodayEvents(),
       ]);
 
       if (!mounted) return;
 
-      final weatherStr = results[0] as String;
-      final battery = results[1] as BatteryInfo;
-      final events = results[2] as List<CalendarEvent>;
-
-      String temp = '--';
-      if (weatherStr.isNotEmpty &&
-          !weatherStr.startsWith('Weather unavailable')) {
-        final regex = RegExp(r'(-?[\d.]+)\s*°?\s*([CF])');
-        final match = regex.firstMatch(weatherStr);
-        if (match != null) temp = '${match.group(1)}°';
-        _weatherIcon = weatherStr.toLowerCase().contains('rain')
-            ? '🌧'
-            : weatherStr.toLowerCase().contains('cloud')
-            ? '☁️'
-            : weatherStr.toLowerCase().contains('sun') ||
-                  weatherStr.toLowerCase().contains('clear')
-            ? '☀️'
-            : '🌤';
-      }
+      final battery = results[0] as BatteryInfo;
+      final events = results[1] as List<CalendarEvent>;
 
       final nextEvent = events.isNotEmpty
           ? '${events.first.start.hour.toString().padLeft(2, '0')}:${events.first.start.minute.toString().padLeft(2, '0')}  ${events.first.title}'
@@ -83,7 +61,6 @@ class _NowCardState extends State<NowCard> {
           : 'Good evening';
 
       setState(() {
-        _temp = temp;
         _nextEvent = nextEvent;
         _battery = '${battery.level}%';
         _isCharging = battery.isCharging;
@@ -205,107 +182,36 @@ class _NowCardState extends State<NowCard> {
             ],
           ),
           const SizedBox(height: 12),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [
-                      LauncherColors.cyan.withValues(alpha: 0.2),
-                      LauncherColors.cyan.withValues(alpha: 0.05),
-                    ],
-                  ),
-                  borderRadius: BorderRadius.circular(14),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.045),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
+            ),
+            child: Row(
+              children: [
+                Icon(
+                  Icons.event_available_rounded,
+                  size: 18,
+                  color: LauncherColors.cyan.withValues(alpha: 0.9),
                 ),
-                child: Center(
+                const SizedBox(width: 10),
+                Expanded(
                   child: Text(
-                    _weatherIcon,
-                    style: const TextStyle(fontSize: 22),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      _temp,
-                      style: GoogleFonts.outfit(
-                        fontSize: 28,
-                        fontWeight: FontWeight.w300,
-                        color: Colors.white,
-                      ),
+                    _nextEvent.isNotEmpty ? _nextEvent : 'No upcoming events',
+                    style: GoogleFonts.outfit(
+                      fontSize: 12,
+                      color: _nextEvent.isNotEmpty
+                          ? Colors.white.withValues(alpha: 0.82)
+                          : Colors.white54,
                     ),
-                    if (_nextEvent.isNotEmpty)
-                      Text(
-                        _nextEvent,
-                        style: GoogleFonts.outfit(
-                          fontSize: 11,
-                          color: Colors.white54,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                  ],
-                ),
-              ),
-              if (_nextEvent.isEmpty) ...[
-                const Spacer(),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 6,
-                  ),
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [
-                        widget.suggestion != null
-                            ? LauncherColors.secondary.withValues(alpha: 0.2)
-                            : LauncherColors.accent.withValues(alpha: 0.2),
-                        Colors.white.withValues(alpha: 0.04),
-                      ],
-                    ),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color:
-                          (widget.suggestion != null
-                                  ? LauncherColors.secondary
-                                  : LauncherColors.accent)
-                              .withValues(alpha: 0.15),
-                      width: 0.5,
-                    ),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        widget.suggestion != null
-                            ? Icons.lightbulb_rounded
-                            : Icons.auto_awesome_rounded,
-                        size: 12,
-                        color: widget.suggestion != null
-                            ? LauncherColors.secondary
-                            : LauncherColors.accent,
-                      ),
-                      const SizedBox(width: 4),
-                      Text(
-                        widget.suggestion ?? 'No events',
-                        style: GoogleFonts.outfit(
-                          fontSize: 11,
-                          color: widget.suggestion != null
-                              ? LauncherColors.secondary.withValues(alpha: 0.8)
-                              : Colors.white54,
-                        ),
-                      ),
-                    ],
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
               ],
-            ],
+            ),
           ),
           const SizedBox(height: 10),
           Row(

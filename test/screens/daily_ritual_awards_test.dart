@@ -37,7 +37,10 @@ void main() {
     Future<DailyGoalAwardResult> apply({
       required bool completing,
       required bool alreadyRewarded,
-      required String goalId,
+      // Every call site exercises the same id (the assertions below expect
+      // 'fitness'); giving it a default keeps this helper honest without
+      // threading the id through eight call sites.
+      String goalId = 'fitness',
       int points = 10,
     }) async {
       final prefs = PrefsCache.instance;

@@ -198,10 +198,10 @@ import 'package:anime_waifu/screens/utilities/star_map_page.dart';
 import 'package:anime_waifu/screens/utilities/stats_habits_page.dart';
 import 'package:anime_waifu/screens/utilities/tarot_reading_page.dart';
 import 'package:anime_waifu/screens/utilities/task_executor_page.dart';
+import 'package:anime_waifu/screens/utilities/linux_shell_page.dart';
 import 'package:anime_waifu/screens/utilities/theme_accent_page.dart';
 import 'package:anime_waifu/screens/utilities/theme_switcher_page.dart';
 import 'package:anime_waifu/screens/utilities/thought_capture_page.dart';
-import 'package:anime_waifu/screens/utilities/time_machine_page.dart';
 import 'package:anime_waifu/screens/utilities/virtual_gift_shop_page.dart';
 import 'package:anime_waifu/screens/utilities/voice_emotion_detector_page.dart';
 import 'package:anime_waifu/screens/utilities/waifu_dev_mode_page.dart';
@@ -237,8 +237,6 @@ import 'package:anime_waifu/screens/launcher/app_drawer_page.dart';
 import 'package:anime_waifu/screens/admin/crash_reporting_page.dart';
 import 'package:anime_waifu/screens/admin/performance_monitoring_page.dart';
 import 'package:anime_waifu/screens/admin/achievement_manager_page.dart';
-import 'package:anime_waifu/screens/admin/discord_integration_page.dart';
-import 'package:anime_waifu/screens/admin/cloud_sync_page.dart' as admin;
 import 'package:anime_waifu/screens/admin/ab_testing_page.dart';
 
 import 'package:flutter/material.dart';
@@ -421,8 +419,8 @@ class AppRouter {
   static const String secretNotes = '/secret-notes';
   static const String selfImprovement = '/self-improvement';
   static const String taskExecutor = '/task-executor';
+  static const String linuxShell = '/linux-shell';
   static const String thoughtCapture = '/thought-capture';
-  static const String timeMachine = '/time-machine';
   static const String voiceEmotionDetector = '/voice-emotion-detector';
   static const String waifuDevMode = '/waifu-dev-mode';
   static const String waifuXpLevel = '/waifu-xp-level';
@@ -510,8 +508,6 @@ class AppRouter {
   static const String crashReporting = '/crash-reporting';
   static const String performanceMonitoring = '/performance-monitoring';
   static const String achievementManager = '/achievement-manager';
-  static const String discordIntegration = '/discord-integration';
-  static const String adminCloudSync = '/admin-cloud-sync';
   static const String abTesting = '/ab-testing';
 
   // ── Route Map ───────────────────────────────────────────────────────────
@@ -670,8 +666,8 @@ class AppRouter {
     secretNotes: (_) => const SecretNotesPage(),
     selfImprovement: (_) => const SelfImprovementPage(),
     taskExecutor: (_) => const TaskExecutorPage(),
+    linuxShell: (_) => const LinuxShellPage(),
     thoughtCapture: (_) => const ThoughtCapturePage(),
-    timeMachine: (_) => const TimeMachinePage(),
     voiceEmotionDetector: (_) => const VoiceEmotionDetectorPage(),
     // AO33: dev mode stripped in release — kReleaseMode guard.
     waifuDevMode: (_) => DevModeGuard.isDevEnabled
@@ -753,8 +749,6 @@ class AppRouter {
     AppRouter.crashReporting: (_) => const CrashReportingPage(),
     AppRouter.performanceMonitoring: (_) => const PerformanceMonitoringPage(),
     AppRouter.achievementManager: (_) => const AchievementManagerPage(),
-    AppRouter.discordIntegration: (_) => const DiscordIntegrationPage(),
-    AppRouter.adminCloudSync: (_) => const admin.CloudSyncPage(),
     AppRouter.abTesting: (_) => const ABTestingPage(),
   };
 

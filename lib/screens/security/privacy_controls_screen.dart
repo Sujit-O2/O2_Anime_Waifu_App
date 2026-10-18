@@ -7,6 +7,7 @@ library;
 
 import 'dart:convert' show jsonEncode;
 
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -18,6 +19,12 @@ import 'package:anime_waifu/services/app_log.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 
 const String _tag = 'PrivacyControlsScreen';
+
+/// Device-only fallback uid for the data-retention store when the user is not
+/// signed in to Firebase Auth. Firestore queries keyed by this value match
+/// nothing by design; local SQLite rows key on it and stay addressable by
+/// export/erasure.
+const String _signedOutUid = 'local_signed_out_user';
 
 // ---------------------------------------------------------------------------
 // PrivacyControlsScreen
@@ -49,6 +56,12 @@ class _PrivacyControlsScreenState extends State<PrivacyControlsScreen> {
 
   bool _loading = false;
 
+  /// The signed-in Firebase Auth uid, or [_signedOutUid] when signed out.
+  String get _currentUid =>
+      FirebaseAuth.instance.currentUser?.uid ?? _signedOutUid;
+
+  bool get _signedOut => FirebaseAuth.instance.currentUser == null;
+
   @override
   void initState() {
     super.initState();
@@ -78,10 +91,17 @@ class _PrivacyControlsScreenState extends State<PrivacyControlsScreen> {
   Future<void> _exportData(BuildContext context) async {
     setState(() => _loading = true);
     try {
-      // Use a placeholder UID — in production retrieve from FirebaseAuth.
-      const uid = 'current_user';
+      if (_signedOut && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Signed out — exporting data stored on this device only.',
+            ),
+          ),
+        );
+      }
       final data =
-          await DataRetentionService.instance.exportUserData(uid);
+          await DataRetentionService.instance.exportUserData(_currentUid);
       final json = jsonEncode(data);
       await SharePlus.instance.share(
         ShareParams(
@@ -139,13 +159,17 @@ class _PrivacyControlsScreenState extends State<PrivacyControlsScreen> {
 
     setState(() => _loading = true);
     try {
-      const uid = 'current_user';
-      await DataRetentionService.instance.deleteUserData(uid);
+      final bool signedOut = _signedOut;
+      await DataRetentionService.instance.deleteUserData(_currentUid);
       AppLogger.info(_tag, 'Account deletion completed.');
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Account and all data deleted.'),
+          SnackBar(
+            content: Text(
+              signedOut
+                  ? 'Signed out — all data stored on this device was deleted.'
+                  : 'Account and all data deleted.',
+            ),
             backgroundColor: Colors.red,
           ),
         );

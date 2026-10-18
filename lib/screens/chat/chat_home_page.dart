@@ -1,5 +1,4 @@
 import 'package:anime_waifu/app.dart';
-import 'package:anime_waifu/core/api_config.dart';
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:async';
 import 'dart:convert';
@@ -32,6 +31,7 @@ import 'package:anime_waifu/services/ai_personalization/context_awareness_servic
 import 'package:anime_waifu/services/ai_personalization/emotional_memory_service.dart';
 import 'package:anime_waifu/services/ai_personalization/emotional_moment_engine.dart';
 import 'package:anime_waifu/services/ai_personalization/emotional_recovery_service.dart';
+import 'package:anime_waifu/services/ai_personalization/personality_evolution_service.dart';
 import 'package:anime_waifu/services/ai_personalization/multi_agent_brain.dart';
 import 'package:anime_waifu/services/ai_personalization/personal_world_builder.dart';
 import 'package:anime_waifu/services/ai_personalization/personality_engine.dart';
@@ -56,6 +56,7 @@ import 'package:anime_waifu/services/memory_context/rag_embedding_service.dart';
 import 'package:anime_waifu/services/memory_context/semantic_memory_service.dart';
 import 'package:anime_waifu/services/notifications_email/waifu_alarm_service.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
+import 'package:anime_waifu/widgets/milestone_celebration.dart';
 import 'package:anime_waifu/services/user_profile/habit_life_service.dart';
 import 'package:anime_waifu/services/user_profile/jealousy_service.dart';
 import 'package:anime_waifu/services/user_profile/life_events_service.dart';
@@ -93,7 +94,6 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
-import 'package:on_audio_query/on_audio_query.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:provider/provider.dart';
@@ -112,7 +112,6 @@ import 'package:anime_waifu/core/notifiers/theme_notifiers.dart'
 import 'package:anime_waifu/config/launcher_colors.dart';
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 
-import 'package:anime_waifu/main.dart';
 import 'package:anime_waifu/screens/utilities/about_page.dart';
 import 'package:anime_waifu/screens/utilities/main_debug.dart';
 import 'package:anime_waifu/screens/utilities/main_dev_config.dart';
@@ -122,6 +121,7 @@ import 'package:anime_waifu/screens/utilities/main_notifications.dart';
 import 'package:anime_waifu/screens/utilities/main_settings.dart';
 import 'package:anime_waifu/screens/utilities/videos_page.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
+import 'package:anime_waifu/widgets/launcher_home_action_scope.dart';
 
 class ChatHomePage extends StatefulWidget {
   const ChatHomePage({super.key});
@@ -137,7 +137,13 @@ class ChatHomePage extends StatefulWidget {
 // build helpers (_buildDrawer etc.) to standalone widgets. Track incremental
 // shrinkage here. Also see lib/core/storage_migration.dart (#299).
 class _ChatHomePageState extends State<ChatHomePage>
-    with TickerProviderStateMixin, WidgetsBindingObserver {
+    with
+        TickerProviderStateMixin,
+        WidgetsBindingObserver,
+        // Agent B (god-object split): the State doubles as the UI host that
+        // satisfies the ChatControllerDelegate contract; send coordination is
+        // delegated to ChatSendCoordinator below.
+        ChatControllerDelegateMixin<ChatHomePage> {
   Timer? _fastPathSafetyTimer;
   static const _defaultModel = 'openai/gpt-oss-120b';
   static final _defaultApiUrl = ApiConfig.groqChatUrl;
@@ -174,9 +180,12 @@ class _ChatHomePageState extends State<ChatHomePage>
   set _isManualMicSession(bool v) => _vp.isManualMicSession = v;
   bool _isSubmittingText = false;
 
-  /// L18: wall-clock floor between two accepted sends — swallows the
-  /// double-tap that lands after the first send already cleared its flags.
-  DateTime? _lastSendAcceptedAt;
+  /// L18 send-debounce clock + L15 optimistic-send orchestration live in
+  /// [ChatSendCoordinator]; the State satisfies the host contract through
+  /// [ChatControllerDelegateMixin] (see the delegate hooks below).
+  late final ChatSendCoordinator _sendCoordinator = ChatSendCoordinator(
+    delegate: this,
+  );
 
   /// L15: id of the optimistic user message awaiting confirmation, and the
   /// original text of every send that failed (keyed by message id so the retry
@@ -315,7 +324,6 @@ class _ChatHomePageState extends State<ChatHomePage>
   // Cached from AdaptivePerformanceEngine — updated once on init, not every build
   int _cachedParticleCount = 20;
   // Fix #48: track last shown achievement milestone to avoid missing via additive tolerance or duplicate popups.
-  int _lastShownAchievementMilestone = 0;
   Timer? _wakeInitRetryTimer;
   Timer? _wakeWatchdogTimer;
   int _wakeInitRetryCount = 0;
@@ -467,6 +475,8 @@ class _ChatHomePageState extends State<ChatHomePage>
   // ignore: unused_field
   StreamSubscription<dynamic>? _intentSub;
   StreamSubscription<dynamic>? _affectionSub;
+  StreamSubscription<int>? _milestoneSub;
+  StreamSubscription<int>? _levelUpSub;
   Timer? _shareIntentStreamTimer;
   Timer? _shareIntentInitialTimer;
 
@@ -474,13 +484,6 @@ class _ChatHomePageState extends State<ChatHomePage>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    // Fix #48: restore last shown achievement milestone to prevent re-triggering or missing after restart.
-    try {
-      _lastShownAchievementMilestone =
-          PrefsCache.instance.getInt('last_shown_achievement_milestone') ?? 0;
-    } catch (e, st) {
-      AppLogger.warn('ChatHomePage', 'Caught: $e', e, st);
-    }
     // Deep Screen Vision: Observe shared screen shots over the shoulder (fix #16, #17)
     _intentSub = ReceiveSharingIntent.instance.getMediaStream().listen((
       List<SharedMediaFile> value,
@@ -564,7 +567,24 @@ class _ChatHomePageState extends State<ChatHomePage>
     _affectionSub = AffectionService.instance.onDailyLoginBonus.listen((bonus) {
       if (!mounted) return;
       final streak = AffectionService.instance.streakDays;
-      _addNotifToHistory('🔥 Daily Streak: Day $streak! (+$bonus💖)');
+      unawaited(
+        _addNotifToHistory('🔥 Daily Streak: Day $streak! (+$bonus💖)'),
+      );
+    });
+    _milestoneSub = AffectionService.instance.onPointsMilestone.listen((
+      milestone,
+    ) {
+      if (mounted) MilestoneCelebration.show(context, milestone);
+    });
+    _levelUpSub = AffectionService.instance.onLevelUp.listen((level) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(MilestoneCelebration.levelUpMessage(level)),
+          behavior: SnackBarBehavior.floating,
+          duration: const Duration(seconds: 3),
+        ),
+      );
     });
 
     _ttsService.onStart = () {
@@ -705,7 +725,7 @@ class _ChatHomePageState extends State<ChatHomePage>
       // Send directly to API dispatcher
       try {
         unawaited(_sendToApiAndReply(readOutReply: true));
-      } catch (e, st) {
+      } catch (e) {
         if (kDebugMode) AppLogger.debug('Alarm', 'Alarm API call failed: $e');
       }
     }
@@ -724,7 +744,7 @@ class _ChatHomePageState extends State<ChatHomePage>
     final normalized = WaifuProfiles.normalize(persona);
     try {
       await WaifuProfileApplier.apply(context, normalized);
-    } catch (_, st) {
+    } catch (_) {
       final prefs = PrefsCache.instance;
       await prefs.setString(_personaPrefKey, normalized);
     }
@@ -766,7 +786,7 @@ class _ChatHomePageState extends State<ChatHomePage>
     try {
       final waifuId = WaifuProfiles.current.id;
       await FirestoreService().migrateLegacyChats(waifuId);
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug('Migration', 'Legacy chat migration skipped: $e');
     }
   }
@@ -888,7 +908,7 @@ class _ChatHomePageState extends State<ChatHomePage>
       _scrollToBottom();
       // Idle check-ins stay silent: Android posts its notification sound, but
       // must never read a full unsolicited message aloud.
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('Chat', 'Idle AI generation error: $e');
     }
   }
@@ -900,6 +920,7 @@ class _ChatHomePageState extends State<ChatHomePage>
   /// Called once on app startup — initializes all Phase 2 services.
   Future<void> _initPhase2() async {
     try {
+      await PersonalityEvolutionService.instance.initialize();
       // Record activity for jealousy system (user opened app)
       await JealousyService.instance.recordActivity();
 
@@ -974,7 +995,7 @@ class _ChatHomePageState extends State<ChatHomePage>
       }
 
       if (kDebugMode) AppLogger.debug('Phase2', 'Phase 2 initialized');
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('Phase2', 'init error: $e');
     }
   }
@@ -1043,6 +1064,10 @@ class _ChatHomePageState extends State<ChatHomePage>
       buf.write(MemoryTimelineService.instance.getTimelineContextBlock());
       buf.write(EmotionalRecoveryService.instance.getRecoveryContextBlock());
       buf.write(MultiAgentBrainService.instance.getPlanContextBlock());
+      buf.write(PersonalityEvolutionService.instance.getSystemPromptModifier());
+      buf.write(
+        EmotionalMemoryService.buildResponseGuidance(lastUserMsg.content),
+      );
 
       // Critic note from last exchange
       final prefs = PrefsCache.instance;
@@ -1055,7 +1080,7 @@ class _ChatHomePageState extends State<ChatHomePage>
       }
 
       _phase2PromptExtras = buf.toString();
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('Phase2', 'extras refresh error: $e');
       _phase2PromptExtras = '';
     }
@@ -1064,6 +1089,11 @@ class _ChatHomePageState extends State<ChatHomePage>
   /// Called after every AI reply — saves emotional memory + updates personality.
   Future<void> _phase2AfterReply(String assistantText) async {
     try {
+      final lastUserMsg = _messages.lastWhere(
+        (m) => m.role == 'user',
+        orElse: () => ChatMessage(role: '', content: ''),
+      );
+
       // Record activity (resets jealousy timer)
       await JealousyService.instance.recordActivity();
 
@@ -1087,31 +1117,28 @@ class _ChatHomePageState extends State<ChatHomePage>
       // Record user interaction in personality engine (normal positive chat)
       await PersonalityEngine.instance.onUserInteracted(wasNice: true);
 
+      if (lastUserMsg.content.trim().isNotEmpty) {
+        final (_, emotionalIntensity) = EmotionalMemoryService.detectEmotion(
+          lastUserMsg.content,
+        );
+        await PersonalityEvolutionService.instance.recordInteraction(
+          userMessage: lastUserMsg.content,
+          aiResponse: assistantText,
+          type: PersonalityEvolutionService.classifyInteraction(
+            lastUserMsg.content,
+          ),
+          emotionalIntensity: emotionalIntensity,
+        );
+      }
+
       // Check for "I love you" in the last user message
-      final lastUserMsg = _messages.lastWhere(
-        (m) => m.role == 'user',
-        orElse: () => ChatMessage(role: '', content: ''),
-      );
       if (ChatController.containsLoveDeclaration(lastUserMsg.content)) {
         await PersonalityEngine.instance.onUserInteracted(wasFlirty: true);
         await LifeEventsService.instance.recordFirstLoveYou();
       }
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('Phase2', 'after-reply error: $e');
     }
-  }
-
-  /// Checks if a message contains a love declaration.
-  bool _containsLoveDeclaration(String text) {
-    if (text.isEmpty) return false;
-    final lower = text.toLowerCase();
-    return lower.contains('i love you') ||
-        lower.contains('i luv you') ||
-        lower.contains('love u') ||
-        lower.contains('love you so much') ||
-        lower.contains('you mean everything') ||
-        lower.contains('mai tumse pyar karta') ||
-        lower.contains('i adore you');
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
@@ -1265,7 +1292,7 @@ class _ChatHomePageState extends State<ChatHomePage>
         // should fire. The onMessage callback is wired in _initProactiveEngine.
         await ProactiveEngineService.instance.checkNow();
       }
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('Proactive', 'Proactive tick error: $e');
     } finally {
       if (mounted && !_isDisposed && _proactiveEnabled) {
@@ -1303,45 +1330,6 @@ class _ChatHomePageState extends State<ChatHomePage>
     }
   }
 
-  Future<void> _sendProactiveBackgroundNotification() async {
-    // Skip if already on chat screen - ProactiveEngineService handles in-app messages
-    if (_isInForeground && _navIndex == 0) return;
-
-    try {
-      final prompt = [
-        {
-          'role': 'system',
-          'content':
-              "$_zeroTwoSystemPrompt\nGenerate a very short, playful, and loving check-up message (max 10 words) because I haven't talked to you in a while. Use '${WaifuProfiles.currentPetName[0].toUpperCase()}${WaifuProfiles.currentPetName.substring(1)}' or '${WaifuProfiles.currentPetName}'.",
-        },
-        {'role': 'user', 'content': '...'},
-      ];
-
-      final aiMessage = await _apiService
-          .sendConversation(prompt)
-          .timeout(const Duration(seconds: 20), onTimeout: () => '');
-      if (aiMessage.isEmpty) return;
-
-      _appendMessage(ChatMessage(role: 'assistant', content: aiMessage));
-      await _addNotifToHistory(aiMessage);
-
-      // We only show the notification here if we are indeed in foreground but on another screen index
-      // Native service handles the real background notifications separately.
-      if (_isInForeground && _navIndex != 0) {
-        await _assistantModeService
-            .showListeningNotification(
-              status: WaifuProfiles.current.name,
-              transcript: aiMessage,
-              pulse: true,
-            )
-            .timeout(const Duration(seconds: 5), onTimeout: () {});
-      }
-    } catch (e, st) {
-      if (kDebugMode)
-        AppLogger.debug('Proactive', 'Proactive message error: $e');
-    }
-  }
-
   void _scheduleStartupTasks() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       try {
@@ -1373,7 +1361,7 @@ class _ChatHomePageState extends State<ChatHomePage>
         // Load user profile early for system prompt customization
         try {
           await UserProfileService.instance.load();
-        } catch (e, st) {
+        } catch (e) {
           if (kDebugMode)
             AppLogger.debug('Startup', 'UserProfileService load failed: $e');
         }
@@ -1387,7 +1375,7 @@ class _ChatHomePageState extends State<ChatHomePage>
               settings['customPersonasList'],
             );
           }
-        } catch (e, st) {
+        } catch (e) {
           if (kDebugMode)
             AppLogger.debug(
               'Startup',
@@ -1420,7 +1408,7 @@ class _ChatHomePageState extends State<ChatHomePage>
           AppLogger.info('Startup', '=== Initializing wake word ===');
           try {
             await _initWakeWord();
-          } catch (e, st) {
+          } catch (e) {
             AppLogger.info('WakeWord', 'Init error: $e');
           }
           AppLogger.info('WakeWord', 'Wake word ready: $_wakeWordReady');
@@ -1428,7 +1416,7 @@ class _ChatHomePageState extends State<ChatHomePage>
             AppLogger.info('Startup', '=== Starting wake word listening ===');
             try {
               await _ensureWakeWordActive();
-            } catch (e, st) {
+            } catch (e) {
               AppLogger.info('WakeWord', 'Start error: $e');
             }
             AppLogger.info('Startup', '=== Wake word active ===');
@@ -1464,7 +1452,7 @@ class _ChatHomePageState extends State<ChatHomePage>
 
         // Prompt to set O2 Launcher as default (one-time)
         unawaited(_promptSetDefaultLauncher());
-      } catch (e, st) {
+      } catch (e) {
         if (kDebugMode) AppLogger.debug('Startup', 'Startup task error: $e');
       }
     });
@@ -1503,7 +1491,7 @@ class _ChatHomePageState extends State<ChatHomePage>
           try {
             status = await Permission.microphone.request();
             break;
-          } on PlatformException catch (e, st) {
+          } on PlatformException catch (e) {
             if (kDebugMode)
               AppLogger.debug(
                 'Permissions',
@@ -1588,7 +1576,7 @@ class _ChatHomePageState extends State<ChatHomePage>
         );
       }
       return false;
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Permissions', 'Mic permission check error: $e');
       return false;
@@ -1618,7 +1606,7 @@ class _ChatHomePageState extends State<ChatHomePage>
         ignoring = await _assistantModeService.isIgnoringBatteryOptimizations();
       }
       return ignoring;
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('General', 'Battery optimization check error: $e');
       return false;
@@ -1680,8 +1668,89 @@ class _ChatHomePageState extends State<ChatHomePage>
     });
 
     unawaited(_saveMemory());
-    // Mid-chat achievement popup on affection milestones
-    _checkAndShowAchievementPopup();
+  }
+
+  // ── ChatControllerDelegate hooks (Agent B wiring) ─────────────────────────
+  // Standard widget-tree behaviour comes from ChatControllerDelegateMixin
+  // (snackbars/toasts, haptics, rebuilds, drawer, navigation); the hooks below
+  // bind the remaining host contract to this State's own widgets and state.
+
+  @override
+  void scrollToBottom({bool animate = true}) => _scrollToBottom();
+
+  @override
+  void scrollToIndex(int index, {bool animate = true}) {
+    // Rows belong to an AnimatedList with no index-scroll affordance yet;
+    // nothing invokes index scrolls in this wave — safe no-op until the
+    // viewport controller is extracted.
+  }
+
+  @override
+  String getComposerText() => _textController.text;
+
+  @override
+  void setComposerText(String text) => _textController.text = text;
+
+  @override
+  void clearComposer() => _textController.clear();
+
+  @override
+  void focusComposer() => _chatFocusNode.requestFocus();
+
+  @override
+  void unfocusComposer() => _chatFocusNode.unfocus();
+
+  @override
+  String? getSelectedImagePath() => _selectedImage?.path;
+
+  @override
+  void setSelectedImagePath(String? path) {
+    if (mounted) {
+      setState(() => _selectedImage = path == null ? null : File(path));
+    }
+  }
+
+  @override
+  void clearSelectedImage() {
+    if (mounted) setState(() => _selectedImage = null);
+  }
+
+  @override
+  void triggerParticles(String emotion) =>
+      _particleKey.currentState?.trigger(emotion);
+
+  @override
+  void updateMood(String mood) {
+    if (!ChatController.shouldUpdateMoodLabel(_currentMoodLabel, mood)) return;
+    if (mounted) setState(() => _currentMoodLabel = mood);
+  }
+
+  @override
+  void setBusy(bool isBusy) {
+    if (mounted) {
+      setState(() => _isBusy = isBusy);
+    } else {
+      _isBusy = isBusy;
+    }
+  }
+
+  @override
+  void setSubmitting(bool isSubmitting) {
+    _isSubmittingText = isSubmitting;
+  }
+
+  @override
+  void updateVoiceTranscript(String text) {
+    _currentVoiceText = text;
+  }
+
+  @override
+  void onMessageAppended(ChatMessage message) => _appendMessage(message);
+
+  @override
+  void onOptimisticSendStarted(String pendingId) {
+    _pendingOptimisticId = pendingId;
+    _failedSendOriginals.remove(pendingId);
   }
 
   // ── L15: optimistic send reconciliation ───────────────────────────────────
@@ -1690,52 +1759,57 @@ class _ChatHomePageState extends State<ChatHomePage>
   /// successful dispatch and re-saves so Firestore holds the confirmed id too
   /// (`saveChatHistory` overwrites the whole history array, so the swap is
   /// idempotent — never a duplicate row). No-op when there is nothing pending.
+  ///
+  /// Routed through the [ChatControllerDelegate.onOptimisticSendConfirmed] hook
+  /// (the same hook [ChatSendCoordinator.handleOptimisticSuccess] notifies).
+  /// Intentionally *not* routed through `handleOptimisticSuccess` itself: this
+  /// commit also fires mid-dispatch in `_sendToApiAndReply`, where the busy/
+  /// submitting locks must survive until reply post-processing finishes —
+  /// `handleOptimisticSuccess` force-clears them unconditionally.
   void _commitOptimisticMessage() {
     final pendingId = _pendingOptimisticId;
     _pendingOptimisticId = null;
     if (pendingId == null || _isDisposed) return;
-    final idx = _messages.indexWhere((m) => m.id == pendingId);
-    if (idx == -1) return;
-    final confirmedId = ChatController.confirmedIdFor(pendingId);
-    void promote() {
-      _messages[idx] = _messages[idx].copyWith(id: confirmedId);
-    }
+    unawaited(_recordCompanionChatActivity());
+    onOptimisticSendConfirmed(
+      pendingId,
+      ChatController.confirmedIdFor(pendingId),
+    );
+  }
 
-    if (mounted) {
-      setState(promote);
-    } else {
-      promote();
+  Future<void> _recordCompanionChatActivity() async {
+    try {
+      await context.read<CompanionProfileProvider>().recordChatActivity();
+    } catch (e, st) {
+      AppLogger.warn(
+        'ChatHomePage',
+        'Could not update companion arc: $e',
+        e,
+        st,
+      );
     }
-    unawaited(_saveMemory());
   }
 
   /// Marks the optimistic user message as failed, keeping the original wording
   /// in [_failedSendOriginals] so the bubble's retry affordance can resend it
   /// verbatim. Reuses the `CONNECTION_SYNC_ERROR:` convention that
   /// `ChatBubbleRenderer` already styles as an error bubble.
+  ///
+  /// Routed through [ChatSendCoordinator.handleOptimisticFailure]: it builds
+  /// the retryable failure content via `ChatController.optimisticFailureContent`
+  /// and notifies [ChatControllerDelegate.onOptimisticSendFailed], which owns
+  /// the retry bookkeeping + in-place bubble mutation.
   void _failOptimisticMessage(String reason) {
     final pendingId = _pendingOptimisticId;
     _pendingOptimisticId = null;
     if (pendingId == null || _isDisposed) return;
     final idx = _messages.indexWhere((m) => m.id == pendingId);
     if (idx == -1) return;
-    final original = _messages[idx].content;
-    final confirmedId = ChatController.confirmedIdFor(pendingId);
-    _failedSendOriginals[confirmedId] = original;
-    void markFailed() {
-      _messages[idx] = _messages[idx].copyWith(
-        id: confirmedId,
-        content: ChatController.optimisticFailureContent(original),
-      );
-    }
-
-    if (mounted) {
-      setState(markFailed);
-    } else {
-      markFailed();
-    }
+    _sendCoordinator.handleOptimisticFailure(
+      pendingId: pendingId,
+      originalText: _messages[idx].content,
+    );
     AppLogger.debug('Chat', 'Optimistic send marked failed: $reason');
-    unawaited(_saveMemory());
   }
 
   /// L15 retry affordance: drop the failed bubble and put its text back in the
@@ -1743,7 +1817,7 @@ class _ChatHomePageState extends State<ChatHomePage>
   void _retryFailedSend(ChatMessage msg) {
     final original =
         _failedSendOriginals.remove(msg.id) ??
-        ChatController.recoverFailedContent(msg.content);
+        _sendCoordinator.recoverFailedContent(msg.content);
     if (original == null) return;
     final idx = _messages.indexWhere((m) => m.id == msg.id);
     if (idx != -1) {
@@ -1763,46 +1837,48 @@ class _ChatHomePageState extends State<ChatHomePage>
     unawaited(_saveMemory());
   }
 
-  void _checkAndShowAchievementPopup() {
-    final pts = AffectionService.instance.points;
-    // Fix #48: track last shown milestone instead of fragile additive tolerance window.
-    // This ensures milestones are not missed when points jump over the tolerance range
-    // and prevents duplicate popups when staying inside the window.
-    const milestones = [
-      AppLimits.achievement100Points,
-      AppLimits.achievement500Points,
-      AppLimits.achievement1000Points,
-    ];
-    const titles = {
-      100: '100 Points of Love!',
-      500: '500 Points – Soulmates!',
-      1000: '1000 Points – Eternal Partners!',
-    };
-    // Lazy restore if initState restoration was missed (e.g., PrefsCache not ready at init).
-    if (_lastShownAchievementMilestone == 0) {
-      try {
-        final stored = PrefsCache.instance.getInt(
-          'last_shown_achievement_milestone',
-        );
-        if (stored != null) _lastShownAchievementMilestone = stored;
-      } catch (e, st) {
-        AppLogger.warn('ChatHomePage', 'Caught: $e', e, st);
-      }
+  /// Delegate hook (Agent B wiring): promotes the pending bubble to its
+  /// persisted id. Invoked by [_commitOptimisticMessage] and, equivalently,
+  /// by [ChatSendCoordinator.handleOptimisticSuccess].
+  @override
+  void onOptimisticSendConfirmed(String pendingId, String confirmedId) {
+    final idx = _messages.indexWhere((m) => m.id == pendingId);
+    if (idx == -1) return;
+    void promote() {
+      _messages[idx] = _messages[idx].copyWith(id: confirmedId);
     }
-    for (final m in milestones) {
-      if (pts >= m && _lastShownAchievementMilestone < m) {
-        _lastShownAchievementMilestone = m;
-        try {
-          unawaited(
-            PrefsCache.instance.setInt('last_shown_achievement_milestone', m),
-          );
-        } catch (e, st) {
-          AppLogger.warn('ChatHomePage', 'Caught: $e', e, st);
-        }
-        _showAchievementPopup(titles[m]!);
-        break;
-      }
+
+    if (mounted) {
+      setState(promote);
+    } else {
+      promote();
     }
+    unawaited(_saveMemory());
+  }
+
+  /// Delegate hook (Agent B wiring): records the original wording for the
+  /// retry affordance and flips the pending bubble into the styled
+  /// `CONNECTION_SYNC_ERROR:` failure bubble in place.
+  @override
+  void onOptimisticSendFailed(String pendingId, String errorText) {
+    final idx = _messages.indexWhere((m) => m.id == pendingId);
+    if (idx == -1) return;
+    final original = _messages[idx].content;
+    final confirmedId = ChatController.confirmedIdFor(pendingId);
+    _failedSendOriginals[confirmedId] = original;
+    void markFailed() {
+      _messages[idx] = _messages[idx].copyWith(
+        id: confirmedId,
+        content: errorText,
+      );
+    }
+
+    if (mounted) {
+      setState(markFailed);
+    } else {
+      markFailed();
+    }
+    unawaited(_saveMemory());
   }
 
   // ── Quick Reply Suggestions ─────────────────────────────────────────────────
@@ -1858,7 +1934,7 @@ class _ChatHomePageState extends State<ChatHomePage>
       }
 
       if (mounted) _cp.quickReplies = chips;
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('SmartReply', 'Smart reply error: $e');
       // Fallback to simple replies on error
       if (mounted) {
@@ -1884,7 +1960,7 @@ class _ChatHomePageState extends State<ChatHomePage>
           modelOverride: modelOverride,
         );
         if (reply.isNotEmpty) return reply;
-      } catch (e, st) {
+      } catch (e) {
         if (attempt == maxAttempts) rethrow;
         final delay = Duration(milliseconds: 800 * attempt);
         if (kDebugMode)
@@ -2092,7 +2168,7 @@ class _ChatHomePageState extends State<ChatHomePage>
             }
           }
         }
-      } catch (e, st) {
+      } catch (e) {
         if (kDebugMode)
           AppLogger.debug('Messages', 'Scheduled msg check error: $e');
       }
@@ -2281,6 +2357,8 @@ class _ChatHomePageState extends State<ChatHomePage>
     _searchDebounce?.cancel();
     _scheduledMsgTimer?.cancel();
     _affectionSub?.cancel();
+    _milestoneSub?.cancel();
+    _levelUpSub?.cancel();
     // #27 FIX: dispose() is synchronous — async services must be cleaned via unawaited.
     // Fire-and-forget is intentional here: awaiting would block super.dispose() and risk
     // use-after-dispose if framework expects immediate teardown. Errors are swallowed
@@ -2310,7 +2388,7 @@ class _ChatHomePageState extends State<ChatHomePage>
     ]) {
       try {
         disposeFn();
-      } catch (e, st) {
+      } catch (e) {
         if (kDebugMode)
           AppLogger.debug('Dispose', 'singleton dispose error: $e');
       }
@@ -2397,12 +2475,12 @@ class _ChatHomePageState extends State<ChatHomePage>
       final prefs = PrefsCache.instance;
       final snapshotRaw =
           prefs.getString(PrefsKeys.pendingProactiveMessages) ?? '[]';
-      final snapshot = _decodePendingQueue(snapshotRaw);
+      final snapshot = ChatController.decodePendingQueue(snapshotRaw);
       final list = snapshot;
       if (list.isNotEmpty) {
         bool addedAny = false;
         for (var l in list) {
-          final parsed = _parsePendingEntry(l);
+          final parsed = ChatController.parsePendingEntry(l);
           if (parsed == null) continue;
           final role = parsed['role'] ?? 'assistant';
           final text = parsed['content'] ?? '';
@@ -2411,7 +2489,7 @@ class _ChatHomePageState extends State<ChatHomePage>
             final safeRole = role == 'user' ? 'user' : 'assistant';
             _appendMessage(ChatMessage(role: safeRole, content: text));
             if (safeRole == 'assistant') {
-              _addNotifToHistory(text);
+              await _addNotifToHistory(text);
             }
             addedAny = true;
           }
@@ -2422,8 +2500,8 @@ class _ChatHomePageState extends State<ChatHomePage>
         }
         final latestRaw =
             prefs.getString(PrefsKeys.pendingProactiveMessages) ?? '[]';
-        final latest = _decodePendingQueue(latestRaw);
-        final remaining = _subtractDrainedEntries(
+        final latest = ChatController.decodePendingQueue(latestRaw);
+        final remaining = ChatController.subtractDrainedEntries(
           latest: latest,
           drained: list,
         );
@@ -2432,63 +2510,12 @@ class _ChatHomePageState extends State<ChatHomePage>
           jsonEncode(remaining),
         );
       }
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Messages', 'Error reading pending messages: $e');
     } finally {
       _drainPendingInProgress = false;
     }
-  }
-
-  List<dynamic> _decodePendingQueue(String raw) {
-    try {
-      final decoded = jsonDecode(raw);
-      if (decoded is List) return decoded;
-    } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Component', 'error: $e');
-    }
-    return const [];
-  }
-
-  Map<String, String>? _parsePendingEntry(dynamic raw) {
-    String role = 'assistant';
-    String text = '';
-    if (raw is Map) {
-      role = (raw['role'] ?? 'assistant').toString().trim().toLowerCase();
-      text = (raw['content'] ?? '').toString().trim();
-    } else {
-      text = raw.toString().trim();
-    }
-    if (text.isEmpty) return null;
-    final safeRole = role == 'user' ? 'user' : 'assistant';
-    return {'role': safeRole, 'content': text};
-  }
-
-  List<Map<String, String>> _subtractDrainedEntries({
-    required List<dynamic> latest,
-    required List<dynamic> drained,
-  }) {
-    final drainedCount = <String, int>{};
-    for (final item in drained) {
-      final parsed = _parsePendingEntry(item);
-      if (parsed == null) continue;
-      final key = ChatController.pendingEntryKey(parsed);
-      drainedCount[key] = (drainedCount[key] ?? 0) + 1;
-    }
-
-    final remaining = <Map<String, String>>[];
-    for (final item in latest) {
-      final parsed = _parsePendingEntry(item);
-      if (parsed == null) continue;
-      final key = ChatController.pendingEntryKey(parsed);
-      final take = drainedCount[key] ?? 0;
-      if (take > 0) {
-        drainedCount[key] = take - 1;
-      } else {
-        remaining.add(parsed);
-      }
-    }
-    return remaining;
   }
 
   Future<void> _enterBackgroundAssistantMode() async {
@@ -2555,7 +2582,7 @@ class _ChatHomePageState extends State<ChatHomePage>
       );
       // We no longer stop the Flutter ONNX wake word engine in the background.
       // The native service will keep the process alive, and Dart will handle wake word.
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('WakeWord', 'Background wake start error: $e');
     }
@@ -2564,17 +2591,17 @@ class _ChatHomePageState extends State<ChatHomePage>
   Future<void> _initServices() async {
     try {
       await _speechService.init();
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('Speech', 'Speech init error: $e');
     }
     try {
       await MusicPlayerService.initHandler();
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('Music', 'AudioService init error: $e');
     }
     try {
       await MusicPlayerService.instance.init();
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('Music', 'Music player init error: $e');
     }
   }
@@ -2674,7 +2701,7 @@ class _ChatHomePageState extends State<ChatHomePage>
         if (keywordIndex >= 0 && keywordIndex < loaded.length) {
           wakeName = loaded[keywordIndex];
         }
-      } catch (e, st) {
+      } catch (e) {
         if (kDebugMode) AppLogger.debug('Component', 'error: $e');
       }
 
@@ -2705,7 +2732,7 @@ class _ChatHomePageState extends State<ChatHomePage>
       if (!_speechService.listening && !_isBusy) {
         await _startSttFromWake();
       }
-    } catch (e, st) {
+    } catch (e) {
       // ignore: avoid_print
       if (kDebugMode) AppLogger.debug('WakeWord', 'callback error: $e');
       await _showBackgroundListeningNotification(
@@ -2766,7 +2793,7 @@ class _ChatHomePageState extends State<ChatHomePage>
         AppLogger.info('WakeGuard', 'False trigger REJECTED: "$cleanText"');
         return false;
       }
-    } catch (e, st) {
+    } catch (e) {
       // ignore: avoid_print
       AppLogger.info('WakeGuard', 'STT verifier failed (allowing through): $e');
     }
@@ -2897,7 +2924,7 @@ class _ChatHomePageState extends State<ChatHomePage>
         onTimeout: () {},
       );
       AppLogger.info('WakeGuard', 'Wake word service started OK');
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.info('WakeWord', 'start error: $e');
       _wakeInitRetryTimer?.cancel();
       _wakeInitRetryTimer = Timer(const Duration(seconds: 4), () {
@@ -3055,7 +3082,7 @@ class _ChatHomePageState extends State<ChatHomePage>
         messagesToSave,
         personaId: _chatHistoryId,
       );
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Chat', 'Failed to save chat history: $e');
     }
@@ -3116,7 +3143,7 @@ class _ChatHomePageState extends State<ChatHomePage>
           LocalCacheService.saveMessages(saved, personaId: _chatHistoryId),
         );
       }
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.info('Firestore', 'load failed, using local cache: $e');
       saved = await LocalCacheService.loadMessages(personaId: _chatHistoryId);
       if (kDebugMode) {
@@ -3215,74 +3242,9 @@ class _ChatHomePageState extends State<ChatHomePage>
           _waifuPromptOverride = profile['promptOverride'] as String? ?? '';
         });
       }
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('Component', 'error: $e');
     }
-  }
-
-  void _showAchievementPopup(String title) {
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          decoration: BoxDecoration(
-            color: Colors.amberAccent.withValues(alpha: 0.15),
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-              color: Colors.amberAccent.withValues(alpha: 0.6),
-              width: 1.5,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.amberAccent.withValues(alpha: 0.2),
-                blurRadius: 12,
-                spreadRadius: 2,
-              ),
-            ],
-          ),
-          child: Row(
-            children: [
-              const Icon(
-                Icons.emoji_events_rounded,
-                color: Colors.amberAccent,
-                size: 28,
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      'Achievement Unlocked!',
-                      style: GoogleFonts.outfit(
-                        color: Colors.amberAccent,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    Text(
-                      title,
-                      style: GoogleFonts.outfit(
-                        color: Colors.white,
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        behavior: SnackBarBehavior.floating,
-        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-        duration: const Duration(seconds: 4),
-      ),
-    );
   }
 
   Future<void> _loadDevConfig() async {
@@ -3370,59 +3332,6 @@ class _ChatHomePageState extends State<ChatHomePage>
       await _ensureWakeWordActive();
     }
     await _setBackgroundIdleNotification();
-  }
-
-  Future<void> _clearMemory() async {
-    if (!mounted) return;
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1A0A2E),
-        title: Text(
-          'Delete All Chat?',
-          style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
-        ),
-        content: const Text(
-          'This will permanently delete all chat messages. This cannot be undone.',
-          style: TextStyle(color: Colors.white70),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text(
-              'Cancel',
-              style: TextStyle(color: Colors.white54),
-            ),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text(
-              'Delete',
-              style: TextStyle(color: Colors.redAccent),
-            ),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true) return;
-    await FirestoreService().clearChatHistory(personaId: _chatHistoryId);
-    _userMessageCount = 0;
-    _idleConsumedAtUserMessageCount = 0;
-    _idleBlockedUntilUserMessage = false;
-
-    // Animate removal for smooth UI
-    final len = _messages.length;
-    for (int i = len - 1; i >= 0; i--) {
-      _listKey.currentState?.removeItem(
-        i,
-        (context, animation) => const SizedBox.shrink(),
-        duration: const Duration(milliseconds: 300),
-      );
-    }
-
-    if (!mounted) return;
-    setState(() => _messages.clear());
-    await _ttsService.stop();
   }
 
   void _handleSpeechResult(String text, bool isFinal) {
@@ -3649,7 +3558,7 @@ class _ChatHomePageState extends State<ChatHomePage>
 
       // Proactive: resume listening after action
       await Future.delayed(const Duration(milliseconds: 600));
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('VoiceFastPath', 'Error: $e');
     } finally {
       _fastPathSafetyTimer?.cancel();
@@ -3663,23 +3572,6 @@ class _ChatHomePageState extends State<ChatHomePage>
         _isBusy = false;
       }
     }
-  }
-
-  String _buildFastGreetingReply(String text) {
-    final normalized = text.trim().toLowerCase();
-    if (normalized.isEmpty)
-      return 'Hey ${WaifuProfiles.currentPetName}~ I’m here 💕';
-
-    final base = normalized.replaceAll(RegExp(r'[^a-z0-9\s]'), '').trim();
-    if (base.startsWith('hi') ||
-        base.startsWith('hello') ||
-        base.startsWith('hey') ||
-        base.startsWith('hii') ||
-        base.startsWith('yo')) {
-      return 'Hey ${WaifuProfiles.currentPetName}~ I’m here and ready to chat 💕';
-    }
-
-    return 'Hey ${WaifuProfiles.currentPetName}~ I’m here 💕';
   }
 
   void _resetInputLock() {
@@ -3708,7 +3600,7 @@ class _ChatHomePageState extends State<ChatHomePage>
     // L18: reject a duplicate send inside the cooldown window. Kept *after* the
     // busy guard so a genuine "one at a time" notice still wins over silence.
     final now = DateTime.now();
-    if (!ChatController.canSendNow(lastSendAt: _lastSendAcceptedAt, now: now)) {
+    if (!_sendCoordinator.canSendNow(now: now)) {
       AppLogger.debug(
         'Chat',
         'Send debounced — dropped duplicate within '
@@ -3717,33 +3609,24 @@ class _ChatHomePageState extends State<ChatHomePage>
       return;
     }
 
-    var text = _textController.text.trim();
+    // L15 — optimistic send. The debounce clock, length validation/truncation,
+    // busy + submitting locks, composer/image clearing and the `pending_`
+    // bubble are all orchestrated by [ChatSendCoordinator] through the
+    // delegate hooks (empty output here means debounced or empty input —
+    // neither consumes the cooldown). `_sendToApiAndReply` reconciles the
+    // bubble once the dispatch resolves (promote to the persisted id, or flag
+    // it failed with a retry affordance).
     final image = _selectedImage;
-    if ((text.isEmpty && image == null)) return;
-    _lastSendAcceptedAt = now;
-
-    if (text.length > 5000) {
-      text = text.substring(0, 5000);
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Input truncated to 5000 characters.'),
-            duration: Duration(seconds: 2),
-          ),
-        );
-      }
-    }
+    final optimistic = _sendCoordinator.prepareAndAcceptSend(
+      rawText: _textController.text,
+      imagePath: image?.path,
+      now: now,
+    );
+    if (optimistic == null) return;
+    var text = optimistic.content;
 
     try {
-      _isSubmittingText = true;
-      if (mounted) {
-        setState(() {
-          _isBusy = true;
-        });
-      } else {
-        _isBusy = true;
-      }
-
+      _currentVoiceText = '';
       _idleBlockedUntilUserMessage = false;
       _resetIdleTimer();
       _suspendWakeWord = true;
@@ -3753,30 +3636,10 @@ class _ChatHomePageState extends State<ChatHomePage>
       }
       await _ttsService.stop();
 
-      _textController.clear();
-      _currentVoiceText = '';
-      if (mounted) setState(() => _selectedImage = null);
-
-      // L15 — optimistic send. The bubble is appended straight away under a
-      // temporary `pending_` id; `_sendToApiAndReply` reconciles it once the
-      // dispatch resolves (promote to the persisted id, or flag it failed with
-      // a retry affordance).
-      final optimistic = ChatMessage(
-        id:
-            '${ChatController.pendingIdPrefix}'
-            '${DateTime.now().microsecondsSinceEpoch}',
-        role: 'user',
-        content: text,
-        imagePath: image?.path,
-      );
-      _pendingOptimisticId = optimistic.id;
-      _failedSendOriginals.remove(optimistic.id);
-      _appendMessage(optimistic);
-
       // Record chat time for proactive idle detection
       unawaited(ProactiveEngineService.instance.recordUserChat());
 
-      _scrollToBottom();
+      // (scroll-to-bottom runs inside prepareAndAcceptSend via the delegate.)
 
       // Logic delegated to LLM via system prompt "Action: SELFIE" rule.
 
@@ -4109,7 +3972,7 @@ class _ChatHomePageState extends State<ChatHomePage>
       if (picked != null) {
         if (mounted) setState(() => _selectedImage = File(picked.path));
       }
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('General', 'Image pick error: $e');
     }
   }
@@ -4218,7 +4081,7 @@ class _ChatHomePageState extends State<ChatHomePage>
                 },
               ],
             });
-          } catch (e, st) {
+          } catch (e) {
             if (kDebugMode)
               AppLogger.debug('General', 'Failed to encode image: $e');
             payloadMessages.add(m.toApiJson());
@@ -4426,7 +4289,7 @@ class _ChatHomePageState extends State<ChatHomePage>
                       },
                       {'role': 'user', 'content': flirtyPrompt},
                     ]);
-                  } catch (e, st) {
+                  } catch (e) {
                     // Fallback if AI fails
                     assistantText =
                         'Here you go, ${WaifuProfiles.currentPetName[0].toUpperCase()}${WaifuProfiles.currentPetName.substring(1)}~ 💕';
@@ -4444,7 +4307,7 @@ class _ChatHomePageState extends State<ChatHomePage>
                 }
               }
             }
-          } catch (e, st) {
+          } catch (e) {
             if (kDebugMode) AppLogger.debug('AISelfie', 'intercept error: $e');
           }
           // If Safebooru fails, show text-only response
@@ -4453,7 +4316,9 @@ class _ChatHomePageState extends State<ChatHomePage>
         }
 
         _appendMessage(ChatMessage(role: 'assistant', content: assistantText));
-        _setQuickReplies(assistantText); // 🧠 Update quick reply chips
+        unawaited(
+          _setQuickReplies(assistantText),
+        ); // 🧠 Update quick reply chips
 
         // ── Relationship System: every successful AI reply earns affection ──
         unawaited(AffectionService.instance.recordInteraction());
@@ -4483,7 +4348,7 @@ class _ChatHomePageState extends State<ChatHomePage>
         // delivered, so the optimistic bubble becomes retryable.
         _failOptimisticMessage('empty reply / timeout');
       }
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('API', 'Error: $e');
       // L15: surface the failure on the user's own bubble too, with retry.
       _failOptimisticMessage(e.toString());
@@ -4545,7 +4410,7 @@ class _ChatHomePageState extends State<ChatHomePage>
         _suspendWakeWord = false;
         await _ensureWakeWordActive();
       }
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('General', 'start listening error: $e');
       _suspendWakeWord = false;
       if (mounted) await _ensureWakeWordActive();
@@ -4751,7 +4616,7 @@ class _ChatHomePageState extends State<ChatHomePage>
         final prefs = PrefsCache.instance;
         await prefs.setBool('true_background_proactive_enabled', true);
         await proactive_worker.configureProactiveBackgroundTask(enabled: true);
-      } catch (e, st) {
+      } catch (e) {
         if (kDebugMode)
           AppLogger.debug('WorkManager', 'auto-enable failed: $e');
       }
@@ -4828,7 +4693,7 @@ class _ChatHomePageState extends State<ChatHomePage>
         }
         await _ensureWakeWordActive();
       }
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('General', '002 Mode error: $e');
       if (mounted) {
         ScaffoldMessenger.of(
@@ -4852,7 +4717,7 @@ class _ChatHomePageState extends State<ChatHomePage>
     setState(() => _proactiveEnabled = next);
     _startProactiveTimer();
     if (next) {
-      ProactiveEngineService.instance.start();
+      unawaited(ProactiveEngineService.instance.start());
     }
 
     ScaffoldMessenger.of(context).showSnackBar(
@@ -5037,7 +4902,7 @@ class _ChatHomePageState extends State<ChatHomePage>
       await _initWakeWord();
       if (!mounted || _isDisposed) return;
       await _ensureWakeWordActive();
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('WakeWord', 'Wake word reload error: $e');
     }
   }
@@ -5106,7 +4971,7 @@ class _ChatHomePageState extends State<ChatHomePage>
         transcript: transcript,
         pulse: pulse,
       );
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Notifications', 'Notification update error: $e');
     }
@@ -5116,7 +4981,7 @@ class _ChatHomePageState extends State<ChatHomePage>
     if (_isInForeground) return;
     try {
       await _assistantModeService.setAssistantIdleNotification();
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Notifications', 'Idle notification error: $e');
     }
@@ -5141,7 +5006,7 @@ class _ChatHomePageState extends State<ChatHomePage>
     });
     try {
       await _toggleManualMicInner();
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('Mic', 'Toggle error: $e');
       // Reset stuck state on any error
       _isManualMicSession = false;
@@ -5378,7 +5243,15 @@ class _ChatHomePageState extends State<ChatHomePage>
                                             HapticGate.run(
                                               HapticFeedback.selectionClick,
                                             );
-                                          _onTitleTap();
+                                          final homeAction =
+                                              LauncherHomeActionScope.maybeOf(
+                                                context,
+                                              );
+                                          if (homeAction != null) {
+                                            homeAction.onHome();
+                                          } else {
+                                            _onTitleTap();
+                                          }
                                         },
                                         onLongPress: _openDevConfigSheet,
                                         child: Container(
@@ -5816,10 +5689,6 @@ class _ChatHomePageState extends State<ChatHomePage>
     unawaited(_handleTextInput());
   }
 
-  /// Lightweight topic classifier for SelfReflectionService behaviour tracking.
-
-  static bool _anyKw(String t, List<String> kw) => kw.any((k) => t.contains(k));
-
   /// Syncs the current PersonalityEngine mood to _currentMoodLabel
   void _updateMoodLabel() {
     try {
@@ -5827,7 +5696,7 @@ class _ChatHomePageState extends State<ChatHomePage>
       if (mounted && label != _currentMoodLabel) {
         setState(() => _currentMoodLabel = label);
       }
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('Component', 'error: $e');
     }
   }
@@ -5839,15 +5708,6 @@ class _ChatHomePageState extends State<ChatHomePage>
     if (emotion.glowColor.alpha == 0) return; // neutral — no particles
     final emotionName = ChatController.emotionName(emotion);
     _particleKey.currentState?.trigger(emotionName);
-  }
-
-  String _emotionName(EmotionBubbleTheme theme) {
-    if (theme.emoji == '💕') return 'love';
-    if (theme.emoji == '😂') return 'amused';
-    if (theme.emoji == '🥹') return 'sad';
-    if (theme.emoji == '😤') return 'angry';
-    if (theme.emoji == '✨') return 'excited';
-    return 'love';
   }
 
   Widget _buildBubble(
@@ -5952,7 +5812,7 @@ class _ChatHomePageState extends State<ChatHomePage>
           if (!await extDir.exists()) await extDir.create(recursive: true);
           final extFile = File('${extDir.path}/$fileName');
           await extFile.writeAsBytes(response.bodyBytes);
-        } catch (_, st) {
+        } catch (_) {
           // External storage may not be accessible, app-internal save is enough
         }
 
@@ -5975,7 +5835,7 @@ class _ChatHomePageState extends State<ChatHomePage>
           );
         }
       }
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('General', 'Image download error: $e');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -5993,7 +5853,6 @@ class _ChatHomePageState extends State<ChatHomePage>
   Widget _buildInputArea() {
     final theme = Theme.of(context);
     final primary = theme.colorScheme.primary;
-    final tokens = context.appTokens;
     final isListening = _speechService.listening;
     final keyboardHeight = MediaQuery.viewInsetsOf(context).bottom;
     final navPadding = MediaQuery.paddingOf(context).bottom;
@@ -6175,7 +6034,7 @@ class _ChatHomePageState extends State<ChatHomePage>
             return Map<String, String>.from(decoded);
           }
           return {'msg': s, 'ts': ''};
-        } catch (_, st) {
+        } catch (_) {
           return {'msg': s, 'ts': ''};
         }
       }).toList();
@@ -6192,44 +6051,6 @@ class _ChatHomePageState extends State<ChatHomePage>
     await prefs.setStringList('notif_history', raw);
   }
 
-  Future<void> _clearNotifHistory() async {
-    if (!mounted) return;
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1A0A2E),
-        title: Text(
-          'Clear Notifications?',
-          style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
-        ),
-        content: const Text(
-          'This will clear all notification history.',
-          style: TextStyle(color: Colors.white70),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text(
-              'Cancel',
-              style: TextStyle(color: Colors.white54),
-            ),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text(
-              'Clear',
-              style: TextStyle(color: Colors.redAccent),
-            ),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true) return;
-    setState(() => _notifHistory.clear());
-    final prefs = PrefsCache.instance;
-    await prefs.remove('notif_history');
-  }
-
   // ── Nav body switcher ─────────────────────────────────────────────────────
 }
 
@@ -6237,6 +6058,4 @@ class _ChatHomePageState extends State<ChatHomePage>
 // Components extracted to `lib/screens/chat/chat_screen_components.dart` (Epic C6)
 // Kept as type aliases for seamless backward compatibility.
 // ─────────────────────────────────────────────────────────────────────────────
-typedef _AnimatedHeart = ChatAnimatedHeart;
-typedef _TypingIndicator = ChatTypingIndicator;
 typedef _MiniMusicPlayerBar = ChatMiniMusicPlayerBar;

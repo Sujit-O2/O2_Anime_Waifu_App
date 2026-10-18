@@ -13,6 +13,7 @@ import 'package:anime_waifu/core/providers/chat_provider.dart';
 import 'package:anime_waifu/core/providers/persona_provider.dart';
 import 'package:anime_waifu/core/providers/settings_provider.dart';
 import 'package:anime_waifu/core/providers/theme_provider.dart';
+import 'package:anime_waifu/models/companion_identity.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/services/launcher_icon_service.dart';
 
@@ -115,6 +116,57 @@ class WaifuProfileApplier {
     }
 
     return profile;
+  }
+
+  /// Non-waifu companions (e.g. CustomPersona) have no dedicated visual skin,
+  /// so they ride the default waifu profile — same mapping 'Custom' has always
+  /// had (normalize() lands custom keys on `zero_two`). No theme/outfit/icon
+  /// writes are performed here; only the persona dual-write below.
+  static WaifuProfile resolveVisualIdentity(CompanionIdentity identity) =>
+      WaifuProfiles.getById(identity.id);
+
+  /// CompanionIdentity entry point: applies ANY companion.
+  ///
+  ///  • [WaifuProfile] → delegates to [apply] (full re-skin, unchanged).
+  ///  • Everything else (CustomPersona, …) keeps the current visual skin and
+  ///    dual-writes the persona key exactly like [apply] does for waifus:
+  ///    `PersonaProvider.setPersona` (persists the key into the shared
+  ///    'selected_persona_v1' slot) + `ChatProvider.selectedPersona` + a
+  ///    final re-persist so synchronous readers stay consistent.
+  static Future<WaifuProfile> applyAny(
+    BuildContext context,
+    CompanionIdentity identity, {
+    bool clearManualAccent = true,
+  }) async {
+    if (identity is WaifuProfile) {
+      return apply(context, identity.id, clearManualAccent: clearManualAccent);
+    }
+
+    final visual = resolveVisualIdentity(identity);
+
+    // Persona — persisted by setPersona itself (same as apply() step 5).
+    try {
+      await context.read<PersonaProvider>().setPersona(identity.id);
+    } catch (e, st) {
+      AppLogger.warn('WaifuProfileApplier', 'Caught: $e', e, st);
+    }
+
+    // Chat identity — copy of apply()'s dual-write pattern.
+    try {
+      context.read<ChatProvider>().selectedPersona = identity.id;
+      try {
+        await PrefsCache.instance.setString(
+          PrefsKeys.selectedPersona,
+          identity.id,
+        );
+      } catch (e, st) {
+        AppLogger.warn('WaifuProfileApplier', 'Caught: $e', e, st);
+      }
+    } catch (e, st) {
+      AppLogger.warn('WaifuProfileApplier', 'Caught: $e', e, st);
+    }
+
+    return visual;
   }
 
   /// Non-context variant for background isolates / services that can't

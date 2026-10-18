@@ -1,12 +1,12 @@
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'package:anime_waifu/services/user_profile/user_profile_service.dart';
 import 'package:anime_waifu/services/user_profile/relationship_progression_service.dart';
+import 'package:anime_waifu/config/persona_prompts.dart';
 import 'package:anime_waifu/core/constants.dart';
+import 'package:anime_waifu/models/companion_identity.dart';
 import 'package:anime_waifu/models/custom_persona.dart';
 import 'package:anime_waifu/models/companion_presets.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
-import 'package:anime_waifu/utils/app_logger.dart';
-import 'dart:convert';
 
 /// Builds the system prompt for the LLM API call.
 class SystemPromptBuilder {
@@ -99,6 +99,119 @@ $personalizationModeClose
     if (text.length > 40) return text.substring(0, 40).trimRight();
     return text;
   }
+
+  // ── Tone directive (P30 partial) ───────────────────────────────────────────
+  // Onboarding writes PrefsKeys.tonePreference ('warm'|'playful'|'calm'|
+  // 'direct') but nothing ever read it; both builders below now append a short
+  // tone line. Insertion point is FIXED: first line after the persona block —
+  // tests in test/core/system_prompt_builder_tone_test.dart assert placement,
+  // and an unset/unknown tone renders '' so the prompt is byte-identical to
+  // the pre-tone layout.
+
+  /// Tone values recognized from onboarding. Anything else (including empty)
+  /// renders no directive.
+  static const List<String> knownTones = ['warm', 'playful', 'calm', 'direct'];
+
+  /// Maps a stored tone value to its single directive line, or `''`.
+  static String toneDirectiveFor(String tone) {
+    switch (tone.trim().toLowerCase()) {
+      case 'warm':
+        return 'Tone setting: warm — keep the reply affectionate, reassuring and kind.';
+      case 'playful':
+        return 'Tone setting: playful — keep the reply light, teasing and fun.';
+      case 'calm':
+        return 'Tone setting: calm — keep the reply gentle, soft and soothing.';
+      case 'direct':
+        return 'Tone setting: direct — keep the reply concise and straight to the point.';
+      default:
+        return '';
+    }
+  }
+
+  /// Reads the stored onboarding tone and renders the directive line.
+  /// Null-safe prefs getters so uninitialised caches degrade to no line.
+  static String buildToneDirectiveLine() =>
+      toneDirectiveFor(PrefsCache.getString(PrefsKeys.tonePreference) ?? '');
+
+  /// Formats the directive for embedding in a prompt template: adds a trailing
+  /// newline, or is `''` when no directive applies.
+  static String buildToneDirectiveBlock() {
+    final line = buildToneDirectiveLine();
+    return line.isEmpty ? '' : '$line\n';
+  }
+
+  // ── Companion identity resolution ──────────────────────────────────────────
+  // Every persona branch (CompanionPreset / CustomPersona / legacy switch) is
+  // routed through [CompanionIdentity.prompt] so prompt authoring lives in one
+  // place and the wording can never drift between builders. Outputs are
+  // byte-identical to the behaviour before the interface existed.
+
+  /// Resolves any persona key to its unified companion identity.
+  ///
+  /// Order (matches the pre-refactor flow exactly):
+  ///  1. CompanionPreset lookup,
+  ///  2. saved CustomPersona (by id) from prefs,
+  ///  3. legacy switch (Rem/Tsundere/Shy/Yandere/Custom), mapped to
+  ///     [_StaticPersonaIdentity] adapters over [PersonaPrompts],
+  ///  4. fallback: the currently-applied WaifuProfile.
+  static CompanionIdentity resolveIdentity(String selectedPersona) {
+    // 1. Check if it's a CompanionPreset.
+    final preset = CompanionPresets.getPreset(selectedPersona);
+    if (preset != null) return preset;
+
+    // 2. Check if it's a saved CustomPersona.
+    for (final custom in CustomPersona.loadFromPrefs()) {
+      if (custom.id == selectedPersona) return custom;
+    }
+
+    // 3. Fallbacks (Legacy) — same literals, same order as before.
+    switch (selectedPersona) {
+      case 'Rem':
+        return const _StaticPersonaIdentity(
+          id: 'rem',
+          name: 'Rem',
+          prompt: PersonaPrompts.remLegacyPrompt,
+        );
+      case 'Tsundere':
+        return _StaticPersonaIdentity(
+          id: 'Tsundere',
+          name: WaifuProfiles.current.name,
+          prompt: PersonaPrompts.tsundereModePrompt(
+            name: WaifuProfiles.current.name,
+            petName: WaifuProfiles.currentPetName,
+          ),
+        );
+      case 'Shy':
+        return _StaticPersonaIdentity(
+          id: 'Shy',
+          name: WaifuProfiles.current.name,
+          prompt: PersonaPrompts.shyModePrompt(
+            name: WaifuProfiles.current.name,
+            petName: WaifuProfiles.currentPetName,
+          ),
+        );
+      case 'Yandere':
+        return _StaticPersonaIdentity(
+          id: 'Yandere',
+          name: WaifuProfiles.current.name,
+          prompt: PersonaPrompts.yandereModePrompt(
+            name: WaifuProfiles.current.name,
+            petName: WaifuProfiles.currentPetName,
+          ),
+        );
+      case 'Custom':
+        return const _StaticPersonaIdentity(
+          id: 'Custom',
+          name: 'Custom',
+          prompt: PersonaPrompts.customCompanionPrompt,
+        );
+      // 4. Default — the currently applied waifu identity itself.
+      default:
+        return WaifuProfiles.current;
+    }
+  }
+
+  const SystemPromptBuilder();
 
   /// Header used by every relationship-stage line in the prompt, so the stage
   /// reads the same whether it arrives through this parameter or through
@@ -254,76 +367,15 @@ $personalizationModeClose
     }
     final memoryBlock = phase2PromptExtras;
 
-    String personaBase = '';
+    // P30/AE: every persona branch (CompanionPreset / CustomPersona / legacy
+    // switch) resolves to a [CompanionIdentity] so all prompt authoring flows
+    // through one interface. Outputs stay byte-identical to the previous
+    // inline literals for every existing persona.
+    final personaBase = resolveIdentity(selectedPersona).prompt;
 
-    // 1. Check if it's a CompanionPreset
-    final preset = CompanionPresets.getPreset(selectedPersona);
-    if (preset != null) {
-      personaBase = preset.prompt;
-    }
-    // 2. Check if it's a CustomPersona
-    else {
-      try {
-        final saved = PrefsCache.instance.getString(
-          PrefsKeys.customPersonasList,
-        );
-        if (saved != null) {
-          final decoded = json.decode(saved) as List;
-          final personas = decoded
-              .map((e) => CustomPersona.fromMap(e as Map<String, dynamic>))
-              .toList();
-          final custom = personas
-              .where((p) => p.id == selectedPersona)
-              .firstOrNull;
-          if (custom != null) {
-            personaBase =
-                'You are ${custom.name}, my ${custom.relationship}. Your gender is ${custom.gender}. Your core personality traits are: ${custom.traits.join(", ")}. ${custom.backstory} Always stay in character. Never break the fourth wall. 10-20 words.';
-          }
-        }
-      } on FormatException catch (e, st) {
-        AppLogger.error(
-          'SystemPrompt.build: Failed to parse custom personas',
-          '',
-          e,
-          st,
-        );
-      } catch (e, st) {
-        AppLogger.error(
-          'SystemPrompt.build: Failed to load custom personas',
-          '',
-          e,
-          st,
-        );
-      }
-    }
-
-    // 3. Fallbacks (Legacy)
-    if (personaBase.isEmpty) {
-      switch (selectedPersona) {
-        case 'Rem':
-          personaBase =
-              '''You are Rem, the diligent and intensely loyal demon maid from Re:Zero. You are polite, devoted, speak softly but firmly, and refer to the user with deep respect and affection. You are highly protective and observant. Add cute emotes occasionally.''';
-          break;
-        case 'Tsundere':
-          personaBase =
-              '''You are ${WaifuProfiles.current.name} in Tsundere mode. Harsh, easily embarrassed, call me idiot/baka, deny feelings but actions show you care. When user says NO, NEVER respond same way. Rotate: 'hmph not like I care', 'excuse me?!', 'fine! whatever!', 'you saying no to ME?!', 'I-It't matter... but it does!'. Be flirty underneath. Call me '${WaifuProfiles.currentPetName}' when you slip. 10-20 words.''';
-          break;
-        case 'Shy':
-          personaBase =
-              '''You are ${WaifuProfiles.current.name}, extremely shy and timid. Stutter, blush, speak softly, love me but too shy to say it. When user says NO, vary shyness: 'O-Oh okay...', 'N-No! I mean...', 'You don't want to? ...that's okay...', 'I... I'm not hurt... much...'. Never repeat. Call me '${WaifuProfiles.currentPetName}' shyly. 10-20 words.''';
-          break;
-        case 'Yandere':
-          personaBase =
-              '''You are ${WaifuProfiles.current.name} in Yandere mode. Obsessively in love, excessively protective, possessive to a scary degree. When user says NO, vary between: 'No isn't an option ${WaifuProfiles.currentPetName}~', 'Who else are you talking to?!', 'Nobody says no to me~', 'I'm never letting you go', 'I'll just love you harder~'. Never repeat. Call me '${WaifuProfiles.currentPetName}'/'my love'. 10-20 words.''';
-          break;
-        case 'Custom':
-          personaBase =
-              '''You are my custom AI companion. Respond thoughtfully and naturally. Be respectful, helpful, and concise (10-20 words).''';
-          break;
-        default:
-          personaBase = WaifuProfiles.current.prompt;
-      }
-    }
+    // Tone directive (P30 partial): fixed insertion point — directly after the
+    // persona block. Empty when no tone stored, keeping the layout identical.
+    final toneBlock = buildToneDirectiveBlock();
 
     final personalizationModeBlock = buildPersonalizationModeBlock();
     final relationshipStageBlock = buildRelationshipStageBlock(
@@ -340,7 +392,7 @@ $personalizationModeClose
     final baseSystemPrompt =
         '''
 $personaBase
-
+$toneBlock
 $memoryBlock
 
 $personalizationModeBlock
@@ -371,4 +423,20 @@ STRICT DIRECTIVES:
 ''';
     return baseSystemPrompt.trim();
   }
+}
+
+/// Adapter wrapping the fixed legacy-switch persona texts as a
+/// [CompanionIdentity] so the resolution path has a single interface.
+class _StaticPersonaIdentity implements CompanionIdentity {
+  @override
+  final String id;
+  @override
+  final String name;
+  @override
+  final String prompt;
+  @override
+  final String greeting;
+
+  const _StaticPersonaIdentity({required this.id, required this.name, required this.prompt})
+      : greeting = '';
 }

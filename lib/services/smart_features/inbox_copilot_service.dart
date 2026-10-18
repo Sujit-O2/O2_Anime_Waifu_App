@@ -2,7 +2,7 @@ import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:convert';
 import 'package:anime_waifu/utils/app_logger.dart';
 
-import 'package:flutter/foundation.dart' show kDebugMode;
+import 'package:flutter/foundation.dart' show kDebugMode, visibleForTesting;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../utils/api_call.dart';
@@ -256,6 +256,10 @@ Format:
     return 'No Subject';
   }
 
+  /// AI-013 hardening — cap on AI-returned entries, so a runaway "emails"
+  /// payload can never process more than this many items per response.
+  static const int _maxAIEmailEntries = 50;
+
   void _parseAIResponse(String response, List<EmailSummary> emails) {
     String cleaned = response.trim();
     if (cleaned.startsWith('```json')) {
@@ -270,19 +274,79 @@ Format:
     cleaned = cleaned.trim();
 
     try {
-      final data = jsonDecode(cleaned) as Map<String, dynamic>;
-      final emailList = data['emails'] as List?;
-      if (emailList == null) return;
+      final decoded = jsonDecode(cleaned);
+      if (decoded is! Map<String, dynamic>) {
+        // Structurally valid JSON but wrong shape — body-based naive
+        // summaries for the whole batch (line summaries of a malformed
+        // payload are not meaningful).
+        if (kDebugMode)
+          AppLogger.debug(
+            'Auto',
+            '[InboxCopilot] Malformed payload: expected a JSON object, got '
+            '${decoded.runtimeType} — using naive summaries',
+          );
+        _naiveSummaryAll(emails);
+        return;
+      }
+
+      final emailListRaw = decoded['emails'];
+      // Existing behaviour (documented): a missing 'emails' key is treated as
+      // "nothing to update" — summaries keep their naive line summaries.
+      if (emailListRaw == null) return;
+
+      // Guard: non-List payloads (e.g. "emails": {}) are malformed, not
+      // empty — route them into the body-based naive-summary fallback
+      // instead of crashing or blanking the batch.
+      if (emailListRaw is! List) {
+        if (kDebugMode) {
+          AppLogger.debug(
+            'Auto',
+            '[InboxCopilot] Malformed payload: "emails" is '
+            '${emailListRaw.runtimeType}, expected List — using naive '
+            'summaries',
+          );
+        }
+        _naiveSummaryAll(emails);
+        return;
+      }
+
+      // Cap the item count so a bloated payload cannot churn forever.
+      final capped = emailListRaw.length > _maxAIEmailEntries;
+      if (capped && kDebugMode) {
+        AppLogger.debug(
+          'Auto',
+          '[InboxCopilot] AI returned ${emailListRaw.length} email entries — '
+          'capped to $_maxAIEmailEntries',
+        );
+      }
+
+      final emailList = emailListRaw.take(_maxAIEmailEntries);
 
       for (final item in emailList) {
-        final entry = item as Map<String, dynamic>;
-        final index = entry['index'] as int?;
-        if (index == null || index >= emails.length) continue;
+        // Reject non-Map entries outright (strings, ints, nested arrays…)
+        // instead of throwing and discarding the whole response.
+        if (item is! Map) continue;
+
+        final entry = Map<String, dynamic>.from(item);
+        final index = entry['index'] is int ? entry['index'] as int : null;
+        if (index == null || index < 0 || index >= emails.length) continue;
 
         final email = emails[index];
-        email.summary = (entry['summary'] as String?)?.trim() ?? '';
-        email.sentiment =
-            (entry['sentiment'] as String?)?.trim().toLowerCase() ?? 'neutral';
+
+        // Guard: non-String / empty summary → naive fallback for this item
+        // rather than blanking it out or poisoning the whole response.
+        final summary = _asString(entry['summary']);
+        if (summary == null || summary.isEmpty) {
+          email.summary = _naiveItemSummary(email);
+          email.sentiment = 'neutral';
+          continue;
+        }
+        email.summary = summary;
+
+        final sentiment = _asString(entry['sentiment']);
+        email.sentiment = sentiment != null
+            ? sentiment.trim().toLowerCase()
+            : 'neutral';
 
         final actionItemsRaw = entry['actionItems'];
         if (actionItemsRaw is List) {
@@ -292,21 +356,59 @@ Format:
               .toList();
         }
 
-        email.suggestedReply =
-            (entry['suggestedReply'] as String?)?.trim() ?? '';
+        // Guard: non-String suggestedReply is ignored (kept as '') — a cast
+        // crash here must never reset the whole batch.
+        final suggestedReply = _asString(entry['suggestedReply']);
+        email.suggestedReply = suggestedReply?.trim() ?? '';
       }
     } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[InboxCopilot] JSON parse error: $e');
-      final lines = response.split('\n');
-      for (int i = 0; i < lines.length && i < emails.length; i++) {
-        if (lines[i].trim().isNotEmpty) {
-          emails[i].summary = lines[i].trim();
-          emails[i].sentiment = 'neutral';
-        }
+      _naiveSummaryAll(emails, rawResponse: response);
+    }
+  }
+
+  /// Safe `String?` cast — never throws on non-String JSON values.
+  static String? _asString(Object? v) => v is String ? v : null;
+
+  /// Line-based naive summaries (the pre-existing fallback path).
+  void _naiveSummaryAll(List<EmailSummary> emails, {String? rawResponse}) {
+    final source = rawResponse ?? '';
+    final lines = source.split('\n');
+    for (int i = 0; i < lines.length && i < emails.length; i++) {
+      if (lines[i].trim().isNotEmpty) {
+        emails[i].summary = lines[i].trim();
+        emails[i].sentiment = 'neutral';
+      }
+    }
+    // Fallback lines may be shorter than the batch (or empty for blank
+    // payloads) — anything still without a summary gets one from its body.
+    for (final email in emails) {
+      if (email.summary.trim().isEmpty) {
+        email.summary = _naiveItemSummary(email);
+        email.sentiment = 'neutral';
       }
     }
   }
+
+  /// Naive per-item summary from the email's own body (AI-013 malformed-item
+  /// fallback): first meaningful line, trimmed to ~140 chars.
+  String _naiveItemSummary(EmailSummary email) {
+    final body = email.rawBody.trim();
+    if (body.isEmpty) return 'No content could be read from this email.';
+    final firstLine = body
+        .split('\n')
+        .map((l) => l.trim())
+        .where((l) => l.isNotEmpty && !l.toLowerCase().startsWith('subject:'))
+        .toList();
+    final text = firstLine.isNotEmpty ? firstLine.first : body;
+    return text.length <= 140 ? text : '${text.substring(0, 137)}...';
+  }
+
+  /// Test hook for the private parser (AI-013); not for production callers.
+  @visibleForTesting
+  void debugParseAIResponse(String response, List<EmailSummary> emails) =>
+      _parseAIResponse(response, emails);
 
   String _inferPriority(String actionItem, String subject) {
     final urgent = RegExp(

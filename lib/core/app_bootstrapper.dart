@@ -39,7 +39,26 @@ import 'package:anime_waifu/core/router/app_info_cache.dart';
 import 'package:anime_waifu/core/app_config.dart';
 
 class AppBootstrapper {
-  static Future<void> bootstrapAllServices() async {
+  /// BOOT-011 Stage A — the lazy services that must be registered and
+  /// initialized as part of the first-usable-frame critical path.
+  static const List<String> stageACriticalLazyServices = <String>[
+    'workmanager',
+    'smartNotification',
+  ];
+
+  /// BOOT-011 — breathing room between Stage A and Stage B so the first
+  /// frames render without competing with the deferred bootstrap work.
+  static const Duration stageBDelay = Duration(milliseconds: 400);
+
+  /// BOOT-011 Stage A (critical first-frame budget): router-ready signal, DI
+  /// container, timezone/app-version warmup, lazy platform service
+  /// registration and the init-critical lazy services only. Everything
+  /// non-critical lives in [bootstrapDeferredServices].
+  ///
+  /// Failure behavior is unchanged from pre-staging: DI init failures are
+  /// caught here; lazy loader failures are caught by their own registered
+  /// closures in [registerLazyPlatformServices].
+  static Future<void> bootstrapCriticalServices() async {
     // K1: this method is scheduled from a post-frame callback in `main.dart`,
     // so the root `MaterialApp` is already mounted and its Navigator can accept
     // a push. Signalling here unblocks `NotificationService`'s cold-start
@@ -47,11 +66,12 @@ class AppBootstrapper {
     // this bootstrap never runs). Idempotent, so warm starts are harmless.
     NotificationService().signalRouterReady();
 
-    // Initialize get_it DI container first
+    // Initialize get_it DI container first (must stay on the critical path —
+    // the chat screen resolves services via `di.sl`).
     try {
       await di.initServiceLocator();
       if (kDebugMode) AppLogger.debug('Bootstrap', 'DI container initialized');
-      
+
       try {
         tzdata.initializeTimeZones();
       } catch (e, st) {
@@ -69,10 +89,16 @@ class AppBootstrapper {
         AppLogger.debug('Bootstrap', 'DI container init failed: $e');
     }
     registerLazyPlatformServices();
-    await LazyServiceLoader.initCritical(const [
-      'workmanager',
-      'smartNotification',
-    ]);
+    await LazyServiceLoader.initCritical(stageACriticalLazyServices);
+  }
+
+  /// BOOT-011 Stage B (deferred, after first paint + [stageBDelay]):
+  /// proactive background health, storage maintenance, widgets, FCM and the
+  /// heavy orchestrator chain. Every item keeps its pre-staging try/catch (or
+  /// `safeUnawaited`/`catchError` guard) so a Stage B failure can never crash
+  /// startup. Work is identical to the pre-BOOT-011 single-pass bootstrap —
+  /// only the start time moved.
+  static Future<void> bootstrapDeferredServices() async {
     // AL19: fire-and-forget with guaranteed error reporting (never raw
     // `unawaited` for fallible futures).
     safeUnawaited(
@@ -154,10 +180,19 @@ class AppBootstrapper {
     }());
   }
 
+  /// Original single entry point, kept for warm-restart style callers:
+  /// Stage A immediately, Stage B right after (no [stageBDelay] — callers
+  /// that want the painted-frame friendly spacing schedule the stages
+  /// individually as `main.dart` does).
+  static Future<void> bootstrapAllServices() async {
+    await bootstrapCriticalServices();
+    await bootstrapDeferredServices();
+  }
+
   /// B10: deferred FCM bootstrap. Extracted from `main()` (where it blocked the
-  /// first frame) and invoked from [bootstrapAllServices] once the first frame
-  /// has rendered. Failures stay non-fatal: push registration is optional, so
-  /// the app continues without it.
+  /// first frame) and invoked from [bootstrapDeferredServices] once the first
+  /// frame has rendered. Failures stay non-fatal: push registration is
+  /// optional, so the app continues without it.
   static Future<void> initializeNotificationService() async {
     try {
       await NotificationService().initialize();

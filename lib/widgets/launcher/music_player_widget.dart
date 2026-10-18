@@ -196,7 +196,27 @@ class _MusicPlayerWidgetState extends State<MusicPlayerWidget> {
           const SizedBox(height: LauncherWidgetSpacing.headerSpacing),
           Row(
             children: [
-              // Album art placeholder
+              Icon(
+                _isPlaying ? Icons.graphic_eq_rounded : Icons.album_rounded,
+                color: LauncherColors.accent.withValues(alpha: 0.9),
+                size: 14,
+              ),
+              const SizedBox(width: 6),
+              Text(
+                _isPlaying ? 'PLAYING NOW' : 'READY WHEN YOU ARE',
+                style: GoogleFonts.outfit(
+                  color: Colors.white.withValues(alpha: 0.48),
+                  fontSize: LauncherWidgetSpacing.fontTiny,
+                  letterSpacing: 0.9,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: LauncherWidgetSpacing.small),
+          Row(
+            children: [
+              // Rich fallback artwork tile when Android doesn't expose album art.
               Container(
                 width: LauncherWidgetSpacing.iconContainerLarge,
                 height: LauncherWidgetSpacing.iconContainerLarge,
@@ -217,10 +237,23 @@ class _MusicPlayerWidgetState extends State<MusicPlayerWidget> {
                     ),
                   ],
                 ),
-                child: const Icon(
-                  Icons.headphones_rounded,
-                  color: Colors.white,
-                  size: LauncherWidgetSpacing.iconLarge,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    Icon(
+                      Icons.album_rounded,
+                      color: Colors.white.withValues(alpha: 0.85),
+                      size: LauncherWidgetSpacing.iconLarge,
+                    ),
+                    Container(
+                      width: 8,
+                      height: 8,
+                      decoration: const BoxDecoration(
+                        color: Colors.white,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                  ],
                 ),
               ),
               const SizedBox(width: LauncherWidgetSpacing.medium),

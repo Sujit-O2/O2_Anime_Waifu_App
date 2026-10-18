@@ -80,6 +80,102 @@ class _PersonalizedLearningPageState extends State<PersonalizedLearningPage>
     if (mounted) setState(() {});
   }
 
+  Future<void> _startSession(ContentRecommendation recommendation) async {
+    await _service.startLearningSession(
+      recommendationId: recommendation.id,
+      userId: recommendation.userId,
+    );
+    if (mounted) {
+      setState(() {});
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Learning session started')));
+    }
+  }
+
+  Future<void> _completeSession(String sessionId) async {
+    await _service.completeSession(sessionId);
+    if (mounted) {
+      setState(() {});
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Session complete · +10 learning points')),
+      );
+    }
+  }
+
+  Future<void> _addPathModule(LearningPath path) async {
+    final titleController = TextEditingController();
+    final descriptionController = TextEditingController();
+    final shouldSave = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Add learning module'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: titleController,
+              autofocus: true,
+              decoration: const InputDecoration(labelText: 'Module title'),
+            ),
+            TextField(
+              controller: descriptionController,
+              decoration: const InputDecoration(
+                labelText: 'What will you learn?',
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(
+              dialogContext,
+              titleController.text.trim().isNotEmpty,
+            ),
+            child: const Text('Add module'),
+          ),
+        ],
+      ),
+    );
+    final title = titleController.text.trim();
+    final description = descriptionController.text.trim();
+    titleController.dispose();
+    descriptionController.dispose();
+    if (shouldSave != true || title.isEmpty) return;
+    await _service.addModuleToPath(
+      pathId: path.id,
+      title: title,
+      description: description.isEmpty ? 'Learning module' : description,
+      resources: const <String>[],
+      estimatedMinutes: 20,
+    );
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _completePathModule(
+    LearningPath path,
+    LearningModule module,
+  ) async {
+    final completesPath =
+        path.modules.where((item) => !item.completed).length == 1;
+    await _service.addModuleToPathAndComplete(path.id, module.id);
+    if (!mounted) return;
+    setState(() {});
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          completesPath
+              ? 'Module complete · +5 points · learning path finished · +15 bonus'
+              : 'Module complete · +5 learning points',
+        ),
+      ),
+    );
+  }
+
   void _showCreateSheet() {
     showModalBottomSheet(
       context: context,
@@ -175,10 +271,22 @@ class _PersonalizedLearningPageState extends State<PersonalizedLearningPage>
                       child: _PathsTab(
                         service: _service,
                         onGenRec: _generateRec,
+                        onAddModule: _addPathModule,
+                        onCompleteModule: _completePathModule,
                       ),
                     ),
-                    KeepAliveTab(child: _RecsTab(service: _service)),
-                    KeepAliveTab(child: _SessionsTab(service: _service)),
+                    KeepAliveTab(
+                      child: _RecsTab(
+                        service: _service,
+                        onStart: _startSession,
+                      ),
+                    ),
+                    KeepAliveTab(
+                      child: _SessionsTab(
+                        service: _service,
+                        onComplete: _completeSession,
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -196,9 +304,16 @@ class _PersonalizedLearningPageState extends State<PersonalizedLearningPage>
 
 // ── Paths Tab ──────────────────────────────────────────────────────────────
 class _PathsTab extends StatelessWidget {
-  const _PathsTab({required this.service, required this.onGenRec});
+  const _PathsTab({
+    required this.service,
+    required this.onGenRec,
+    required this.onAddModule,
+    required this.onCompleteModule,
+  });
   final PersonalizedLearningService service;
   final VoidCallback onGenRec;
+  final ValueChanged<LearningPath> onAddModule;
+  final void Function(LearningPath, LearningModule) onCompleteModule;
 
   @override
   Widget build(BuildContext context) {
@@ -221,15 +336,27 @@ class _PathsTab extends StatelessWidget {
     return ListView.builder(
       padding: const EdgeInsets.all(16),
       itemCount: paths.length,
-      itemBuilder: (_, i) => _PathCard(path: paths[i], cs: cs),
+      itemBuilder: (_, i) => _PathCard(
+        path: paths[i],
+        cs: cs,
+        onAddModule: () => onAddModule(paths[i]),
+        onCompleteModule: (module) => onCompleteModule(paths[i], module),
+      ),
     );
   }
 }
 
 class _PathCard extends StatelessWidget {
-  const _PathCard({required this.path, required this.cs});
+  const _PathCard({
+    required this.path,
+    required this.cs,
+    required this.onAddModule,
+    required this.onCompleteModule,
+  });
   final LearningPath path;
   final ColorScheme cs;
+  final VoidCallback onAddModule;
+  final ValueChanged<LearningModule> onCompleteModule;
 
   Color get _statusColor {
     switch (path.status) {
@@ -404,6 +531,41 @@ class _PathCard extends StatelessWidget {
                     .toList(),
               ),
             ],
+            if (path.modules.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              ...path.modules.map(
+                (module) => ListTile(
+                  dense: true,
+                  contentPadding: EdgeInsets.zero,
+                  leading: Icon(
+                    module.completed
+                        ? Icons.check_circle
+                        : Icons.radio_button_unchecked,
+                    color: module.completed ? Colors.green : cs.outline,
+                  ),
+                  title: Text(module.title),
+                  subtitle: module.description.isEmpty
+                      ? null
+                      : Text(module.description, maxLines: 2),
+                  trailing: module.completed
+                      ? null
+                      : TextButton(
+                          onPressed: () => onCompleteModule(module),
+                          child: const Text('Complete · +5'),
+                        ),
+                ),
+              ),
+            ],
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton.icon(
+                onPressed: path.status == PathStatus.completed
+                    ? null
+                    : onAddModule,
+                icon: const Icon(Icons.add, size: 18),
+                label: const Text('Add module'),
+              ),
+            ),
           ],
         ),
       ),
@@ -413,8 +575,9 @@ class _PathCard extends StatelessWidget {
 
 // ── Recommendations Tab ────────────────────────────────────────────────────
 class _RecsTab extends StatelessWidget {
-  const _RecsTab({required this.service});
+  const _RecsTab({required this.service, required this.onStart});
   final PersonalizedLearningService service;
+  final ValueChanged<ContentRecommendation> onStart;
 
   @override
   Widget build(BuildContext context) {
@@ -429,15 +592,17 @@ class _RecsTab extends StatelessWidget {
     return ListView.builder(
       padding: const EdgeInsets.all(16),
       itemCount: recs.length,
-      itemBuilder: (_, i) => _RecCard(rec: recs[i], cs: cs),
+      itemBuilder: (_, i) =>
+          _RecCard(rec: recs[i], cs: cs, onStart: () => onStart(recs[i])),
     );
   }
 }
 
 class _RecCard extends StatelessWidget {
-  const _RecCard({required this.rec, required this.cs});
+  const _RecCard({required this.rec, required this.cs, required this.onStart});
   final ContentRecommendation rec;
   final ColorScheme cs;
+  final VoidCallback onStart;
 
   Color get _diffColor {
     switch (rec.difficulty) {
@@ -574,6 +739,29 @@ class _RecCard extends StatelessWidget {
                     ),
                   ),
             ],
+            const SizedBox(height: 8),
+            Align(
+              alignment: Alignment.centerRight,
+              child: FilledButton.tonalIcon(
+                onPressed:
+                    rec.status == RecommendationStatus.completed ||
+                        rec.status == RecommendationStatus.inProgress
+                    ? null
+                    : onStart,
+                icon: Icon(
+                  rec.status == RecommendationStatus.completed
+                      ? Icons.check_circle_outline
+                      : Icons.play_arrow_rounded,
+                ),
+                label: Text(
+                  rec.status == RecommendationStatus.completed
+                      ? 'Completed'
+                      : rec.status == RecommendationStatus.inProgress
+                      ? 'Session in progress'
+                      : 'Start learning',
+                ),
+              ),
+            ),
           ],
         ),
       ),
@@ -583,8 +771,9 @@ class _RecCard extends StatelessWidget {
 
 // ── Sessions Tab ───────────────────────────────────────────────────────────
 class _SessionsTab extends StatelessWidget {
-  const _SessionsTab({required this.service});
+  const _SessionsTab({required this.service, required this.onComplete});
   final PersonalizedLearningService service;
+  final ValueChanged<String> onComplete;
 
   @override
   Widget build(BuildContext context) {
@@ -621,13 +810,18 @@ class _SessionsTab extends StatelessWidget {
               /* TODO(i18n) */ '${s.progress}% • ${s.completed ? "Completed" : "In Progress"}',
               style: GoogleFonts.outfit(fontSize: 12),
             ),
-            trailing: Text(
-              _formatDate(s.startTime),
-              style: GoogleFonts.outfit(
-                fontSize: 11,
-                color: cs.onSurfaceVariant,
-              ),
-            ),
+            trailing: s.completed
+                ? Text(
+                    _formatDate(s.startTime),
+                    style: GoogleFonts.outfit(
+                      fontSize: 11,
+                      color: cs.onSurfaceVariant,
+                    ),
+                  )
+                : TextButton(
+                    onPressed: () => onComplete(s.id),
+                    child: const Text('Finish · +10'),
+                  ),
           ),
         );
       },

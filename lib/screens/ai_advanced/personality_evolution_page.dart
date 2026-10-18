@@ -1,11 +1,8 @@
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/ai_personalization/personality_evolution_service.dart';
-import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:anime_waifu/config/app_themes.dart';
-import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 class PersonalityEvolutionPage extends StatefulWidget {
   const PersonalityEvolutionPage({super.key});
@@ -36,24 +33,6 @@ class _PersonalityEvolutionPageState extends State<PersonalityEvolutionPage> {
         _modifier = _service.getSystemPromptModifier();
         _loading = false;
       });
-    }
-  }
-
-  Future<void> _record(InteractionType type) async {
-    HapticGate.run(HapticFeedback.mediumImpact);
-    await _service.recordInteraction(
-      userMessage: 'Simulated interaction',
-      aiResponse: 'Response recorded',
-      type: type,
-      emotionalIntensity: 0.7,
-    );
-    if (mounted) {
-      setState(() {
-        _traits = _service.getAllTraits();
-        _description = _service.getPersonalityDescription();
-        _modifier = _service.getSystemPromptModifier();
-      });
-      showSuccessSnackbar(context, '${type.name} interaction recorded');
     }
   }
 
@@ -90,6 +69,7 @@ class _PersonalityEvolutionPageState extends State<PersonalityEvolutionPage> {
     final primary = theme.colorScheme.primary;
     final sorted = _traits.entries.toList()
       ..sort((a, b) => b.value.compareTo(a.value));
+    final recentInteractions = _service.getRecentInteractions(limit: 7);
 
     return FeaturePageV2(
       title: 'PERSONALITY EVOLUTION',
@@ -356,7 +336,7 @@ class _PersonalityEvolutionPageState extends State<PersonalityEvolutionPage> {
                   ),
                 ],
 
-                // ── Record interaction ─────────────────────────────────────
+                // ── Real conversation stream ───────────────────────────────
                 const SizedBox(height: 16),
                 AnimatedEntry(
                   index: 4,
@@ -364,7 +344,7 @@ class _PersonalityEvolutionPageState extends State<PersonalityEvolutionPage> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'RECORD INTERACTION',
+                        'RECENT CONVERSATION PATTERNS',
                         style: GoogleFonts.outfit(
                           color: tokens.textSoft,
                           fontSize: 11,
@@ -379,50 +359,53 @@ class _PersonalityEvolutionPageState extends State<PersonalityEvolutionPage> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Personality evolves based on how you interact. Tap a type to record one.',
+                              '${_service.totalInteractions} successful chat interactions have shaped these traits. Message text is not shown in this timeline.',
                               style: GoogleFonts.outfit(
                                 color: tokens.textMuted,
                                 fontSize: 12,
                                 height: 1.4,
                               ),
                             ),
-                            const SizedBox(height: 12),
-                            Wrap(
-                              spacing: 8,
-                              runSpacing: 8,
-                              children: InteractionType.values
-                                  .map(
-                                    (t) => GestureDetector(
-                                      onTap: () => _record(t),
-                                      child: Container(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 14,
-                                          vertical: 8,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          color: primary.withValues(alpha: 0.1),
-                                          borderRadius: BorderRadius.circular(
-                                            20,
-                                          ),
-                                          border: Border.all(
-                                            color: primary.withValues(
-                                              alpha: 0.3,
-                                            ),
-                                          ),
-                                        ),
-                                        child: Text(
-                                          t.name,
-                                          style: GoogleFonts.outfit(
-                                            color: primary,
-                                            fontSize: 12,
-                                            fontWeight: FontWeight.w600,
-                                          ),
-                                        ),
-                                      ),
+                            if (recentInteractions.isEmpty)
+                              Padding(
+                                padding: const EdgeInsets.only(top: 12),
+                                child: Text(
+                                  'No conversation patterns recorded yet. They will appear here after a chat.',
+                                  style: GoogleFonts.outfit(
+                                    color: tokens.textMuted,
+                                    fontSize: 12,
+                                  ),
+                                ),
+                              )
+                            else ...[
+                              const SizedBox(height: 8),
+                              ...recentInteractions.map((interaction) {
+                                final local = interaction.timestamp.toLocal();
+                                return ListTile(
+                                  dense: true,
+                                  contentPadding: EdgeInsets.zero,
+                                  leading: Icon(
+                                    _iconFor(interaction.type),
+                                    color: primary,
+                                    size: 20,
+                                  ),
+                                  title: Text(
+                                    '${interaction.type.name[0].toUpperCase()}${interaction.type.name.substring(1)} conversation',
+                                    style: GoogleFonts.outfit(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w600,
                                     ),
-                                  )
-                                  .toList(),
-                            ),
+                                  ),
+                                  trailing: Text(
+                                    '${local.month}/${local.day}',
+                                    style: GoogleFonts.outfit(
+                                      color: tokens.textMuted,
+                                      fontSize: 11,
+                                    ),
+                                  ),
+                                );
+                              }),
+                            ],
                           ],
                         ),
                       ),
@@ -433,4 +416,14 @@ class _PersonalityEvolutionPageState extends State<PersonalityEvolutionPage> {
             ),
     );
   }
+
+  IconData _iconFor(InteractionType type) => switch (type) {
+    InteractionType.casual => Icons.chat_bubble_outline_rounded,
+    InteractionType.romantic => Icons.favorite_border_rounded,
+    InteractionType.supportive => Icons.volunteer_activism_outlined,
+    InteractionType.playful => Icons.sentiment_satisfied_alt_rounded,
+    InteractionType.serious => Icons.psychology_outlined,
+    InteractionType.question => Icons.help_outline_rounded,
+    InteractionType.gratitude => Icons.emoji_emotions_outlined,
+  };
 }

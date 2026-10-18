@@ -7,6 +7,7 @@ import 'dart:math';
 
 import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/services/app_log.dart';
+import 'package:anime_waifu/services/ai/response_gate.dart';
 import 'package:anime_waifu/services/ai_personalization/offline_ai_service.dart';
 import 'package:anime_waifu/services/database_storage/long_term_memory_db.dart';
 import 'package:anime_waifu/services/email/email_service.dart';
@@ -70,6 +71,17 @@ class _CachedResponse {
 /// Groq API
 class ApiService {
   static final _secureRandom = Random.secure();
+
+  /// C54 / AI-012 — honest sentinel for "the provider answered, but the model
+  /// produced NO text". Kept as a named constant (return contract of
+  /// [sendConversation] is unchanged) so call sites and tests can refer to it
+  /// instead of hard-coding a magic string. The empty-content path that
+  /// yields it now routes through [ResponseGate] so the condition is
+  /// classified and logged instead of silently pretending the model replied.
+  static const String emptyResponseSentinel =
+      ResponseGate.emptyResponseSentinel;
+
+  static const ResponseGate _responseGate = ResponseGate();
 
   static final ApiService _instance = ApiService._internal();
   factory ApiService() => _instance;
@@ -172,16 +184,22 @@ class ApiService {
   Future<String> sendConversation(
     List<Map<String, dynamic>> messages, {
     String? modelOverride,
+    bool includeCompanionContext = true,
   }) => AppLog.withCorrelationId<String>(
-    () => _sendConversation(messages, modelOverride: modelOverride),
+    () => _sendConversation(
+      messages,
+      modelOverride: modelOverride,
+      includeCompanionContext: includeCompanionContext,
+    ),
   );
 
   Future<String> _sendConversation(
     List<Map<String, dynamic>> messages, {
     String? modelOverride,
+    required bool includeCompanionContext,
   }) async {
     var offlineMood = 'Normal';
-    if (messages.isNotEmpty) {
+    if (includeCompanionContext && messages.isNotEmpty) {
       try {
         final activeProfile = await ProfileService.instance.getActiveProfile();
         if (activeProfile != null) {
@@ -414,7 +432,17 @@ class ApiService {
 
         final content = (msg['content'] ?? '').toString().trim();
         if (content.isEmpty) {
-          return 'No response';
+          // C54 / AI-012 guard: HTTP 200 with no model text. Validate the
+          // content through [ResponseGate] and record a diagnostic via the
+          // file's existing logger pattern, then return the named sentinel.
+          // Behavior-compatible: callers still see 'No response'.
+          final verdict = _responseGate.classify(content);
+          AppLogger.warn(
+            'API',
+            'ResponseGate(${verdict.kind.name}): provider returned no text — '
+                'returning emptyResponseSentinel. ${_responseGate.honestFallback(verdict.issues.join('; '))}',
+          );
+          return emptyResponseSentinel;
         }
 
         if (lastUserMsg.isNotEmpty) {

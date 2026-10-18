@@ -1,3 +1,0 @@
-class MonetizationService {
-  void checkPremiumState() {}
-}

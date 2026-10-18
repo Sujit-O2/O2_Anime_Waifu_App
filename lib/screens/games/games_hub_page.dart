@@ -89,10 +89,13 @@ class _GamesHubPageState extends State<GamesHubPage> {
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         body: Stack(
           children: [
-            GameBackdrop(
-              asset: _bannerAsset,
-              glowColor: primary,
-              surfaceTint: Theme.of(context).scaffoldBackgroundColor,
+            ExcludeSemantics(
+              // Decorative backdrop, skipped by screen readers.
+              child: GameBackdrop(
+                asset: _bannerAsset,
+                glowColor: primary,
+                surfaceTint: Theme.of(context).scaffoldBackgroundColor,
+              ),
             ),
             CustomScrollView(
               physics: const BouncingScrollPhysics(),
@@ -115,6 +118,7 @@ class _GamesHubPageState extends State<GamesHubPage> {
                       ).colorScheme.onSurface.withValues(alpha: 0.8),
                       size: 22,
                     ),
+                    tooltip: 'Back',
                     onPressed: () => Navigator.canPop(context)
                         ? Navigator.pop(context)
                         : Navigator.pushNamedAndRemoveUntil(
@@ -184,56 +188,69 @@ class _GamesHubPageState extends State<GamesHubPage> {
                     background: Stack(
                       fit: StackFit.expand,
                       children: [
-                        Image.asset(
-                          _bannerAsset,
-                          cacheWidth: 300,
-                          fit: BoxFit.cover,
-                          alignment: Alignment.topCenter,
-                          errorBuilder: (_, _, _) => Image.asset(
-                            o2GameFallbackAsset,
+                        ExcludeSemantics(
+                          child: Image.asset(
+                            _bannerAsset,
                             cacheWidth: 300,
                             fit: BoxFit.cover,
                             alignment: Alignment.topCenter,
-                          ),
-                        ),
-                        Container(
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                              colors: [
-                                Theme.of(context).scaffoldBackgroundColor
-                                    .withValues(alpha: 0.1),
-                                Theme.of(context).scaffoldBackgroundColor
-                                    .withValues(alpha: 0.8),
-                                Theme.of(context).scaffoldBackgroundColor
-                                    .withValues(alpha: 0.95),
-                              ],
+                            errorBuilder: (_, _, _) => Image.asset(
+                              o2GameFallbackAsset,
+                              cacheWidth: 300,
+                              fit: BoxFit.cover,
+                              alignment: Alignment.topCenter,
                             ),
                           ),
                         ),
+                        ExcludeSemantics(
+                          child: Container(
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: [
+                                  Theme.of(context).scaffoldBackgroundColor
+                                      .withValues(alpha: 0.1),
+                                  Theme.of(context).scaffoldBackgroundColor
+                                      .withValues(alpha: 0.8),
+                                  Theme.of(context).scaffoldBackgroundColor
+                                      .withValues(alpha: 0.95),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                        // Decorative ambient orbs, skipped by screen readers
                         Positioned(
                           top: -20,
                           right: -15,
-                          child: BackdropOrb(
-                            size: 160,
-                            color: primary.withValues(alpha: 0.18),
+                          child: ExcludeSemantics(
+                            child: BackdropOrb(
+                              size: 160,
+                              color: primary.withValues(alpha: 0.18),
+                            ),
                           ),
                         ),
                         Positioned(
                           bottom: -20,
                           left: -15,
-                          child: BackdropOrb(
-                            size: 120,
-                            color: Colors.cyanAccent.withValues(alpha: 0.12),
+                          child: ExcludeSemantics(
+                            child: BackdropOrb(
+                              size: 120,
+                              color: Colors.cyanAccent.withValues(alpha: 0.12),
+                            ),
                           ),
                         ),
                         Positioned(
                           top: 80,
                           right: 40,
-                          child: BackdropOrb(
-                            size: 80,
-                            color: Colors.purpleAccent.withValues(alpha: 0.15),
+                          child: ExcludeSemantics(
+                            child: BackdropOrb(
+                              size: 80,
+                              color: Colors.purpleAccent.withValues(
+                                alpha: 0.15,
+                              ),
+                            ),
                           ),
                         ),
                       ],
@@ -282,10 +299,12 @@ class _GamesHubPageState extends State<GamesHubPage> {
                                   children: [
                                     Row(
                                       children: [
-                                        Icon(
-                                          Icons.auto_awesome_rounded,
-                                          color: primary,
-                                          size: 16,
+                                        ExcludeSemantics(
+                                          child: Icon(
+                                            Icons.auto_awesome_rounded,
+                                            color: primary,
+                                            size: 16,
+                                          ),
                                         ),
                                         const SizedBox(width: 8),
                                         Text(
@@ -360,88 +379,105 @@ class _GamesHubPageState extends State<GamesHubPage> {
                             scrollDirection: Axis.horizontal,
                             children: _categories.map((cat) {
                               final sel = _selectedCategory == cat;
-                              return GestureDetector(
-                                behavior: HitTestBehavior.translucent,
-                                onTap: () =>
-                                    setState(() => _selectedCategory = cat),
-                                child: Padding(
-                                  padding: const EdgeInsets.only(right: 8),
-                                  child: Material(
-                                    color: Colors.transparent,
-                                    child: InkWell(
-                                      borderRadius: BorderRadius.circular(22),
-                                      child: AnimatedContainer(
-                                        duration: const Duration(
-                                          milliseconds: 300,
-                                        ),
-                                        curve: Curves.easeOutCubic,
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 20,
-                                          vertical: 10,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          gradient: sel
-                                              ? LinearGradient(
-                                                  colors: [
-                                                    Colors.purpleAccent
-                                                        .withValues(
-                                                          alpha: 0.25,
-                                                        ),
-                                                    Colors.purpleAccent
-                                                        .withValues(
-                                                          alpha: 0.15,
-                                                        ),
-                                                  ],
-                                                )
-                                              : LinearGradient(
-                                                  colors: [
-                                                    Theme.of(context)
-                                                        .colorScheme
-                                                        .surface
-                                                        .withValues(alpha: 0.8),
-                                                    Theme.of(context)
-                                                        .colorScheme
-                                                        .surface
-                                                        .withValues(alpha: 0.6),
-                                                  ],
-                                                ),
-                                          borderRadius: BorderRadius.circular(
-                                            22,
+                              return Semantics(
+                                // A11Y: the chip announces the filter and
+                                // whether it is currently selected.
+                                button: true,
+                                selected: sel,
+                                excludeSemantics: true,
+                                label: '$cat game category',
+                                child: GestureDetector(
+                                  behavior: HitTestBehavior.translucent,
+                                  onTap: () =>
+                                      setState(() => _selectedCategory = cat),
+                                  child: Padding(
+                                    padding: const EdgeInsets.only(right: 8),
+                                    child: Material(
+                                      color: Colors.transparent,
+                                      child: InkWell(
+                                        borderRadius: BorderRadius.circular(22),
+                                        child: AnimatedContainer(
+                                          duration: const Duration(
+                                            milliseconds: 300,
                                           ),
-                                          border: Border.all(
-                                            color: sel
-                                                ? Colors.purpleAccent
-                                                      .withValues(alpha: 0.4)
-                                                : Theme.of(
-                                                    context,
-                                                  ).colorScheme.outline,
-                                            width: sel ? 1.5 : 1,
+                                          curve: Curves.easeOutCubic,
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 20,
+                                            vertical: 10,
                                           ),
-                                          boxShadow: sel
-                                              ? [
-                                                  BoxShadow(
-                                                    color: Colors.purpleAccent
-                                                        .withValues(alpha: 0.2),
-                                                    blurRadius: 12,
-                                                    offset: const Offset(0, 4),
+                                          decoration: BoxDecoration(
+                                            gradient: sel
+                                                ? LinearGradient(
+                                                    colors: [
+                                                      Colors.purpleAccent
+                                                          .withValues(
+                                                            alpha: 0.25,
+                                                          ),
+                                                      Colors.purpleAccent
+                                                          .withValues(
+                                                            alpha: 0.15,
+                                                          ),
+                                                    ],
+                                                  )
+                                                : LinearGradient(
+                                                    colors: [
+                                                      Theme.of(context)
+                                                          .colorScheme
+                                                          .surface
+                                                          .withValues(
+                                                            alpha: 0.8,
+                                                          ),
+                                                      Theme.of(context)
+                                                          .colorScheme
+                                                          .surface
+                                                          .withValues(
+                                                            alpha: 0.6,
+                                                          ),
+                                                    ],
                                                   ),
-                                                ]
-                                              : null,
-                                        ),
-                                        child: Text(
-                                          cat.toUpperCase(),
-                                          style: GoogleFonts.outfit(
-                                            color: sel
-                                                ? Colors.white
-                                                : Theme.of(context)
-                                                      .colorScheme
-                                                      .onSurface
-                                                      .withValues(alpha: 0.8),
-                                            fontSize: 13,
-                                            fontWeight: sel
-                                                ? FontWeight.w700
-                                                : FontWeight.w500,
-                                            letterSpacing: 0.5,
+                                            borderRadius: BorderRadius.circular(
+                                              22,
+                                            ),
+                                            border: Border.all(
+                                              color: sel
+                                                  ? Colors.purpleAccent
+                                                        .withValues(alpha: 0.4)
+                                                  : Theme.of(
+                                                      context,
+                                                    ).colorScheme.outline,
+                                              width: sel ? 1.5 : 1,
+                                            ),
+                                            boxShadow: sel
+                                                ? [
+                                                    BoxShadow(
+                                                      color: Colors.purpleAccent
+                                                          .withValues(
+                                                            alpha: 0.2,
+                                                          ),
+                                                      blurRadius: 12,
+                                                      offset: const Offset(
+                                                        0,
+                                                        4,
+                                                      ),
+                                                    ),
+                                                  ]
+                                                : null,
+                                          ),
+                                          child: Text(
+                                            cat.toUpperCase(),
+                                            style: GoogleFonts.outfit(
+                                              color: sel
+                                                  ? Colors.white
+                                                  : Theme.of(context)
+                                                        .colorScheme
+                                                        .onSurface
+                                                        .withValues(alpha: 0.8),
+                                              fontSize: 13,
+                                              fontWeight: sel
+                                                  ? FontWeight.w700
+                                                  : FontWeight.w500,
+                                              letterSpacing: 0.5,
+                                            ),
                                           ),
                                         ),
                                       ),
@@ -459,14 +495,25 @@ class _GamesHubPageState extends State<GamesHubPage> {
                 SliverPadding(
                   padding: const EdgeInsets.all(20),
                   sliver: _isLoading
-                      ? SliverGrid.count(
-                          crossAxisCount: 2,
-                          mainAxisSpacing: 18,
-                          crossAxisSpacing: 18,
-                          childAspectRatio: 0.82,
-                          children: List.generate(
-                            6,
-                            (_) => const GameCardShimmer(),
+                      ? SliverToBoxAdapter(
+                          // A11Y-002: the async best-score load announces
+                          // itself while the skeleton grid fills in.
+                          child: Semantics(
+                            liveRegion: true,
+                            label: 'Loading games…',
+                            excludeSemantics: true,
+                            child: GridView.count(
+                              shrinkWrap: true,
+                              physics: const NeverScrollableScrollPhysics(),
+                              crossAxisCount: 2,
+                              mainAxisSpacing: 18,
+                              crossAxisSpacing: 18,
+                              childAspectRatio: 0.82,
+                              children: List.generate(
+                                6,
+                                (_) => const GameCardShimmer(),
+                              ),
+                            ),
                           ),
                         )
                       : SliverGrid.count(
@@ -638,113 +685,121 @@ class _GameCardState extends State<_GameCard>
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(20),
-        onTap: () {
-          HapticFeedback.lightImpact();
-          widget.onTap();
-        },
-        splashColor: widget.gradient.first.withValues(alpha: 0.1),
-        highlightColor: widget.gradient.first.withValues(alpha: 0.05),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          curve: Curves.easeOut,
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: widget.gradient,
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(
-              color: widget.gradient.last.withValues(alpha: 0.3),
-              width: 1.5,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: widget.gradient.last.withValues(alpha: 0.4),
-                blurRadius: 20,
-                offset: const Offset(0, 8),
-                spreadRadius: -2,
+    return Semantics(
+      // A11Y: each card is one playable button — title, subtitle and best
+      // score travel together instead of as three stray nodes.
+      button: true,
+      excludeSemantics: true,
+      label: 'Play ${widget.title}',
+      value: widget.bestScore > 0 ? 'Best score ${widget.bestScore}' : null,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(20),
+          onTap: () {
+            HapticFeedback.lightImpact();
+            widget.onTap();
+          },
+          splashColor: widget.gradient.first.withValues(alpha: 0.1),
+          highlightColor: widget.gradient.first.withValues(alpha: 0.05),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            curve: Curves.easeOut,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: widget.gradient,
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
               ),
-              BoxShadow(
-                color: widget.gradient.last.withValues(alpha: 0.2),
-                blurRadius: 12,
-                offset: const Offset(0, 4),
-                spreadRadius: -1,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(
+                color: widget.gradient.last.withValues(alpha: 0.3),
+                width: 1.5,
               ),
-            ],
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Stack(
-                  children: [
-                    Container(
-                      width: 52,
-                      height: 52,
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [
-                            Colors.white.withValues(alpha: 0.2),
-                            Colors.white.withValues(alpha: 0.1),
+              boxShadow: [
+                BoxShadow(
+                  color: widget.gradient.last.withValues(alpha: 0.4),
+                  blurRadius: 20,
+                  offset: const Offset(0, 8),
+                  spreadRadius: -2,
+                ),
+                BoxShadow(
+                  color: widget.gradient.last.withValues(alpha: 0.2),
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
+                  spreadRadius: -1,
+                ),
+              ],
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Stack(
+                    children: [
+                      Container(
+                        width: 52,
+                        height: 52,
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: [
+                              Colors.white.withValues(alpha: 0.2),
+                              Colors.white.withValues(alpha: 0.1),
+                            ],
+                          ),
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(
+                            color: Colors.white.withValues(alpha: 0.3),
+                            width: 1,
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.white.withValues(alpha: 0.2),
+                              blurRadius: 8,
+                              offset: const Offset(0, 3),
+                            ),
                           ],
                         ),
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.3),
-                          width: 1,
-                        ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.white.withValues(alpha: 0.2),
-                            blurRadius: 8,
-                            offset: const Offset(0, 3),
-                          ),
-                        ],
+                        child: Icon(widget.icon, color: Colors.white, size: 26),
                       ),
-                      child: Icon(widget.icon, color: Colors.white, size: 26),
+                    ],
+                  ),
+                  const Spacer(),
+                  Text(
+                    widget.title,
+                    style: GoogleFonts.outfit(
+                      color: Colors.white,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: 0.5,
                     ),
-                  ],
-                ),
-                const Spacer(),
-                Text(
-                  widget.title,
-                  style: GoogleFonts.outfit(
-                    color: Colors.white,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: 0.5,
                   ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  widget.subtitle,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.outfit(
-                    color: Colors.white.withValues(alpha: 0.85),
-                    fontSize: 12,
-                    height: 1.4,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-                if (widget.bestScore > 0) ...[
                   const SizedBox(height: 4),
                   Text(
-                    '🏆 ${widget.bestScore}',
+                    widget.subtitle,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                     style: GoogleFonts.outfit(
-                      color: Colors.white.withValues(alpha: 0.75),
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
+                      color: Colors.white.withValues(alpha: 0.85),
+                      fontSize: 12,
+                      height: 1.4,
+                      fontWeight: FontWeight.w500,
                     ),
                   ),
+                  if (widget.bestScore > 0) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      '🏆 ${widget.bestScore}',
+                      style: GoogleFonts.outfit(
+                        color: Colors.white.withValues(alpha: 0.75),
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
         ),

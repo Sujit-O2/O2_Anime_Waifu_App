@@ -4,9 +4,11 @@ import 'package:anime_waifu/core/prefs_keys.dart';
 import 'package:flutter/material.dart';
 
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
+import 'package:anime_waifu/models/chat_message.dart';
 import 'package:anime_waifu/services/ai_personalization/ai_copilot_service.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/core/snackbar_helpers.dart';
+import 'package:anime_waifu/widgets/ai_provenance_badge.dart';
 
 /// AI Copilot — thin UI over [AICopilotService].
 ///
@@ -34,10 +36,12 @@ class _AiCopilotPageState extends State<AiCopilotPage> {
   String _error = '';
   String _suggestion = '';
   String _suggestionSource = '';
+  String _suggestionReason = '';
   SentimentAnalysis? _sentiment;
   CopilotRelationshipLevel? _relationship;
   Map<String, dynamic> _stats = const {};
   List<String> _learnedTopics = const [];
+  Map<String, String> _learnedReasons = const {};
 
   @override
   void initState() {
@@ -88,6 +92,11 @@ class _AiCopilotPageState extends State<AiCopilotPage> {
         _relationship = relationship;
         _stats = stats;
         _learnedTopics = _service.getPersonalizedRecommendations(count: 6);
+        _learnedReasons = {
+          for (final rec
+              in _service.getPersonalizedRecommendationsWithReasons(count: 6))
+            rec.topic: rec.reason,
+        };
       });
     } catch (e, st) {
       AppLogger.error('AiCopilotPage', 'refresh failed', e, st);
@@ -135,6 +144,7 @@ class _AiCopilotPageState extends State<AiCopilotPage> {
       _error = '';
       _suggestion = '';
       _suggestionSource = '';
+      _suggestionReason = '';
     });
 
     try {
@@ -154,6 +164,7 @@ class _AiCopilotPageState extends State<AiCopilotPage> {
         _sentiment = sentiment;
         _suggestion = suggestion.message;
         _suggestionSource = suggestion.category;
+        _suggestionReason = suggestion.reason;
         _asking = false;
       });
       await _refresh();
@@ -285,6 +296,13 @@ class _AiCopilotPageState extends State<AiCopilotPage> {
                             style: theme.textTheme.labelMedium,
                           ),
                           const SizedBox(height: 8),
+                          AiProvenanceBadge(
+                            source: MessageSource.aiGenerated,
+                            reason: _suggestionReason.isEmpty
+                                ? null
+                                : _suggestionReason,
+                          ),
+                          const SizedBox(height: 8),
                           Text(_suggestion),
                           if (_sentiment != null) ...[
                             const Divider(height: 24),
@@ -306,6 +324,7 @@ class _AiCopilotPageState extends State<AiCopilotPage> {
                   relationship: _relationship,
                   stats: _stats,
                   learnedTopics: _learnedTopics,
+                  learnedReasons: _learnedReasons,
                   onLearn: _learnTopic,
                   onShowProfile: _showProfile,
                 ),
@@ -320,6 +339,7 @@ class _ProfileCard extends StatelessWidget {
     required this.relationship,
     required this.stats,
     required this.learnedTopics,
+    required this.learnedReasons,
     required this.onLearn,
     required this.onShowProfile,
   });
@@ -327,6 +347,7 @@ class _ProfileCard extends StatelessWidget {
   final CopilotRelationshipLevel? relationship;
   final Map<String, dynamic> stats;
   final List<String> learnedTopics;
+  final Map<String, String> learnedReasons;
   final Future<void> Function(String topic) onLearn;
   final Future<void> Function() onShowProfile;
 
@@ -373,7 +394,9 @@ class _ProfileCard extends StatelessWidget {
                     .map(
                       (String topic) => ActionChip(
                         label: Text(topic),
-                        tooltip: 'Tell the copilot you want more of "$topic"',
+                        tooltip: learnedReasons[topic] != null
+                            ? '${learnedReasons[topic]} Tap to prioritise it further.'
+                            : 'Tell the copilot you want more of "$topic"',
                         onPressed: () => onLearn(topic),
                       ),
                     )

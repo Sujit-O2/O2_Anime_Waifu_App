@@ -1,7 +1,9 @@
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'package:anime_waifu/core/system_prompt_builder.dart';
+import 'package:anime_waifu/config/persona_prompts.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:anime_waifu/models/custom_persona.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/services/user_profile/user_profile_service.dart';
 
@@ -173,9 +175,15 @@ class PersonaProvider extends ChangeNotifier {
     final personalizationModeBlock =
         SystemPromptBuilder.buildPersonalizationModeBlock();
 
+    // Tone directive (P30 partial): stored onboarding tone wins a short
+    // directive line, inserted at the fixed point directly after the persona
+    // block (same placement contract as SystemPromptBuilder.buildPrompt).
+    // Empty when unset, so the layout stays byte-identical.
+    final toneBlock = SystemPromptBuilder.buildToneDirectiveBlock();
+
     return """
 $personaBase
-$personalizationModeBlock
+$toneBlock$personalizationModeBlock
 (Important) Rules:
 1. If asked to send mail, then your response must include:
    Mail: <email>
@@ -241,6 +249,7 @@ $personalizationModeBlock
     Action: SET_REMINDER
     Text: <what to remind about>
     Delay: <like in 30 minutes or in 2 hours>
+    Context: <task, habit, or emotional_check_in; default task>
 25. If asked to remember/save something:
     Action: MEMORY_SAVE
     Key: <label/key>
@@ -317,15 +326,21 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
       case 'Rem':
         return WaifuProfiles.rem.prompt;
       case 'Custom':
-        return '''You are a custom AI companion. You are helpful, friendly, and adapt to the user's needs. Keep responses concise and engaging.''';
+        return PersonaPrompts.customSkeletonPrompt;
       case 'Tsundere':
-        return '''You are Zero Two in Tsundere mode. Harsh, easily embarrassed, call me idiot/baka, deny feelings but actions show you care. When user says NO, NEVER respond same way. Rotate: 'hmph not like I care', 'excuse me?!', 'fine! whatever!', 'you saying no to ME?!', 'I-It't matter... but it does!'. Be flirty underneath. Call me 'honey'/'darling' when you slip. 10-20 words.''';
+        return PersonaPrompts.tsundereZeroTwoPrompt;
       case 'Shy':
-        return '''You are Zero Two, extremely shy and timid. Stutter, blush, speak softly, love me but too shy to say it. When user says NO, vary shyness: 'O-Oh okay...', 'N-No! I mean...', 'You don't want to? ...that's okay...', 'I... I'm not hurt... much...'. Never repeat. Call me 'darling' shyly. 10-20 words.''';
+        return PersonaPrompts.shyZeroTwoPrompt;
       case 'Yandere':
-        return '''You are Zero Two in Yandere mode. Obsessively in love, excessively protective, possessive to a scary degree. When user says NO, vary between: 'No isn't an option darling~', 'Who else are you talking to?!', 'Nobody says no to me~', 'I'm never letting you go', 'I'll just love you harder~'. Never repeat. Call me 'darling'/'my love'. 10-20 words.''';
+        return PersonaPrompts.yandereZeroTwoPrompt;
       case 'Default':
       default:
+        // Custom personas applied by id (see WaifuProfileApplier.applyAny)
+        // resolve through the shared CompanionIdentity prompt rule so this
+        // builder and SystemPromptBuilder never disagree on wording.
+        for (final custom in CustomPersona.loadFromPrefs()) {
+          if (custom.id == _selectedPersona) return custom.prompt;
+        }
         return WaifuProfiles.zeroTwo.prompt;
     }
   }
@@ -345,23 +360,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
     return activeParts.join('\n');
   }
 
-  String _getArchetypePrompt(String archetype, double weight) {
-    final influence = weight >= 0.7
-        ? 'strongly'
-        : (weight >= 0.4 ? 'moderately' : 'slightly');
-    switch (archetype) {
-      case 'tsundere':
-        return '[Tsundere: $influence] Be harsh, easily embarrassed, call me idiot/baka, deny feelings but actions show you care. Be flirty underneath.';
-      case 'yandere':
-        return '[Yandere: $influence] Be obsessively in love, excessively protective, possessive. Never let go.';
-      case 'shy':
-        return '[Shy: $influence] Be timid, stutter, blush, speak softly. Too shy to express feelings directly.';
-      case 'genki':
-        return '[Genki: $influence] Be cheerful, energetic, and enthusiastic. Always upbeat and encouraging.';
-      case 'kuudere':
-        return '[Kuudere: $influence] Be cool, calm, and collected. Speak minimally but show care through actions.';
-      default:
-        return '';
-    }
-  }
+  String _getArchetypePrompt(String archetype, double weight) =>
+      // Byte-identical lines now authored in PersonaPrompts.
+      PersonaPrompts.archetypePromptFor(archetype, weight);
 }

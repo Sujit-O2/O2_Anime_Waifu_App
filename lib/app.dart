@@ -92,7 +92,9 @@ class _VoiceAiAppState extends State<VoiceAiApp> {
         showPerformanceOverlay: false,
         showSemanticsDebugger: false,
         builder: (context, child) =>
-            GlobalSafeArea(child: child ?? const SizedBox.shrink()),
+            // The launcher runs immersiveSticky and paints its hero behind
+            // the top edge; page headers apply their own safe insets as needed.
+            GlobalSafeArea(top: false, child: child ?? const SizedBox.shrink()),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         themeMode: themeProv.materialThemeMode,

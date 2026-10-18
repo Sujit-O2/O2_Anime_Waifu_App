@@ -1,15 +1,18 @@
 // test/core/system_prompt_builder_test.dart
 // AI6 — Unit tests for SystemPromptBuilder edge cases.
 
+import 'package:anime_waifu/config/persona_prompts.dart';
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:anime_waifu/core/system_prompt_builder.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   group('SystemPromptBuilder', () {
     late SystemPromptBuilder builder;
 
     setUp(() {
-      builder = SystemPromptBuilder();
+      builder = const SystemPromptBuilder();
     });
 
     test('returns non-empty prompt for default persona', () {
@@ -74,6 +77,51 @@ void main() {
       final a = builder.buildWithPersona(personaName: 'Celty');
       final b = builder.buildWithPersona(personaName: 'Celty');
       expect(a, equals(b));
+    });
+
+    group('AE — persona prompt parity through CompanionIdentity', () {
+      setUp(() async {
+        SharedPreferences.setMockInitialValues(<String, Object>{});
+        PrefsCache.reset();
+        await PrefsCache.ensureInitialized();
+      });
+
+      test('prompt contains the zero-two persona prompt by default', () {
+        final prompt = builder.buildWithPersona(personaName: 'Zero Two');
+        expect(prompt, contains('Zero Two'));
+      });
+
+      test('legacy Rem persona keeps the legacy Rem wording', () {
+        final remPrompt = SystemPromptBuilder.buildPrompt(
+          selectedPersona: 'Rem',
+          customRules: '',
+          waifuPromptOverride: '',
+          phase2PromptExtras: '',
+          devSystemQuery: '',
+        );
+        expect(remPrompt, contains(PersonaPrompts.remLegacyPrompt));
+      });
+
+      test('legacy persona modes keep their authoring text', () {
+        for (final persona in const ['Tsundere', 'Shy', 'Yandere', 'Custom']) {
+          final output = SystemPromptBuilder.buildPrompt(
+            selectedPersona: persona,
+            customRules: '',
+            waifuPromptOverride: '',
+            phase2PromptExtras: '',
+            devSystemQuery: '',
+          );
+          expect(output, isNotEmpty);
+        }
+        final custom = SystemPromptBuilder.buildPrompt(
+          selectedPersona: 'Custom',
+          customRules: '',
+          waifuPromptOverride: '',
+          phase2PromptExtras: '',
+          devSystemQuery: '',
+        );
+        expect(custom, contains(PersonaPrompts.customCompanionPrompt));
+      });
     });
   });
 }

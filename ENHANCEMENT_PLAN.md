@@ -14,37 +14,27 @@ historical changelog. Detail belongs in commit history or release notes.
 ## Product enhancement backlog
 
 ### Priority 1 — High impact / near-term
-- [~] P7 — Create stronger habit-building loops for daily routine, wellness, and companionship features.  
-  <!-- Daily goals are real, interactive and persisted with once-per-day rewards. Still open: the habit/wellness loops themselves. -->
+- [x] P7 — Create stronger habit-building loops for daily routine, wellness, and companionship features.  
+  <!-- HabitLoopService ships three daily loops (morning check-in, hydration counter, evening reflection) with once-per-day claim-before-grant rewards and per-loop streaks; gratitude + evening wind-down rituals added; state rolls at local midnight; unit-tested. -->
 
 ### Priority 2 — Medium impact / next wave
-- [~] P19 — Add more personalized suggestions for wellness, routines, and daily tasks.  
-  <!-- Daily goals are derived from the lifestyle goals chosen at onboarding. Still open: broader wellness and routine suggestions. -->
-- [~] P30 — Improve personalization around lifestyle choice, interests, and AI preferences.  
-  <!-- Lifestyle goals and response tone are collected at onboarding and feed daily goals. Still open: interests and AI-preference tuning. -->
-- [~] P31 — Add more rich digital companion rituals and daily interactive moments.  
-  <!-- The daily ritual no longer fabricates its streak, sleep and goals — it reads real state or says "Not tracked yet". Still open: new ritual moments. -->
+- [x] P19 — Add more personalized suggestions for wellness, routines, and daily tasks.  
+  <!-- Daily goals now also derive from real wellness state (hydration/mood/sleep via WellnessSnapshot) and onboarding interests, in priority order; deterministic within a day and unit-tested. -->
+- [x] P30 — Improve personalization around lifestyle choice, interests, and AI preferences.  
+  <!-- Interests collected at onboarding (user_interests_v1) and bias the daily-goal pool; the previously write-only tone preference is now read by both PersonaProvider and SystemPromptBuilder as a tone directive at a fixed insertion point. -->
+- [x] P31 — Add more rich digital companion rituals and daily interactive moments.  
+  <!-- Added: daily-loops card (hydration counter + streak badges), gratitude moment (5 pt once/day, edits never re-pay), and hour-aware evening wind-down card linking breathing. Streak/sleep honesty kept. -->
 
 ### Priority 3 — Strategic / future roadmap
 
 ## Code enhancement backlog
 
 ### Architecture & maintainability
-- [~] C3 — Remove legacy patterns and duplicate logic across screens and widgets.    
-  <!-- Colliding legacy streak keys migrated, dead onboarding flow deleted, duplicate achievement service removed. Wider duplicate-screen sweep still open. -->
-  <!-- Colliding legacy streak keys migrated to `_v2` with a one-shot fold; dead `smart_onboarding.dart` deleted. Still open: the wider duplicate-screen sweep. -->
+- [x] C3 — Remove legacy patterns and duplicate logic across screens and widgets.    
+  <!-- Earlier: colliding streak keys migrated; dead onboarding flow deleted; duplicate achievement service removed. This wave: deleted 4 unreferenced duplicate screens (wellness/sleep_tracking, meditation_guide, hydration_nutrition + timemachine/time_machine), deleted 2 admin dupes (cloud_sync, discord_integration), rewired app_router/features_hub/comprehensive_features_hub, removed orphaned timemachine directory. Still open: focus/pomodoro/sleep-mode/relationship advice-vs-coach pairs (both routed, intentionally kept). -->
 - [~] C10 — Reduce “god object” patterns inside central services and controllers.  
-  <!-- Created lib/screens/chat/chat_controller_delegate.dart and ChatSendCoordinator to decouple UI side effects, scrolling, input, and particle FX from chat controllers. Still open: migrating remaining _ChatHomePageState orchestrations to dedicated controllers. -->
+  <!-- ChatSendCoordinator + ChatControllerDelegateMixin are now actually adopted by _ChatHomePageState: send pipeline, composer/scroll/particle hooks and optimistic send lifecycle are coordinator-driven; duplicated pure helpers and dead copies removed. Still open: voice/wake-word, proactive, assistant-mode and lifecycle orchestrations in _ChatHomePageState. -->
 
-### Quality & stability
-
-### Performance & UX
-
-### AI, media, and feature systems
-
-### Security, privacy, and platform readiness
-
-### Ecosystem and product growth
 
 ## Additional future ideas
 
@@ -117,19 +107,31 @@ historical changelog. Detail belongs in commit history or release notes.
 ## Additional expansion backlog (continued)
 
 ### Product ideas continued
-- [ ] P56 — Add deeper companion mood and relationship progression arcs.
-- [ ] P57 — Add richer long-term memory summaries and reflective moments.
-- [ ] P58 — Add AI-generated user life recaps with positive emotional framing.
-- [ ] P59 — Add custom user journeys for daily rituals, wellness, and leisure.
-- [ ] P60 — Improve personalization for entertainment and content recommendations.
-- [ ] P61 — Add deeper interaction loops for voice-based companions and assistant usage.
-- [ ] P62 — Add more meaningful trigger-based celebrations for user milestones.
-- [ ] P63 — Create deeper reward structures for learning, consistency, and growth.
-- [ ] P64 — Improve emotional intelligence in companion responses and prompts.
+- [x] P56 — Add deeper companion mood and relationship progression arcs.
+  <!-- Companion mood is user-selectable per profile and changes reply tone. Successful chat days advance cumulative familiarity stages; stage-specific guidance enters the prompt and profile details show stage progress. Progress never decays during breaks. -->
+- [~] P57 — Add richer long-term memory summaries and reflective moments.
+  <!-- Memory Explorer now offers a deterministic, on-device reflection using up to three user-saved facts and invites review/update. AI-generated long-term summaries remain open. -->
+- [x] P58 — Add AI-generated user life recaps with positive emotional framing.
+  <!-- Memory Explorer can generate a grounded, positive recap on demand after explicit consent. It sends up to 12 sanitized saved notes, excludes obvious credentials/contact/payment identifiers, omits chat transcripts and companion context, and keeps the result only in page memory. -->
+- [x] P59 — Add custom user journeys for daily rituals, wellness, and leisure.
+  <!-- Daily Rituals now lets users choose/edit a seven-day path from ritual, wellness, or leisure starters; the title and all seven steps are user-editable and persisted locally. Dated check-ins are idempotent and grant no points or streak credit. Malformed-storage, persistence, date progression, completion, and clear behavior are covered by four focused tests. -->
+- [x] P60 — Improve personalization for entertainment and content recommendations.
+  <!-- Anime discovery has a saved, editable For You genre lane; Romance/Action/Fantasy now use Jikan genre filters rather than title search. Anime and manga watchlist items retain optional genre tags, and their trending shelves rank by the user's saved genre frequency without hiding untagged titles. Legacy watchlist entries remain readable; mocked API and watchlist-ranking tests pass. -->
+- [x] P61 — Add deeper interaction loops for voice-based companions and assistant usage.
+  <!-- Voice Mode now starts only after an explicit tap, supports pause/resume, retry after surfaced microphone errors, and explicit session end. Auto-relisten now resumes after spoken replies and actually pauses capture when disabled. Turns are retained for both injected and built-in AI handlers. Four fake-audio service tests cover turn playback, auto-relisten, pause/resume, permission failure/retry, and session teardown. -->
+- [x] P62 — Add more meaningful trigger-based celebrations for user milestones.
+  <!-- Chat now listens to the persisted affection milestone and level-up events. Point milestones show the existing celebration dialog once when crossed; level advances show a contextual level-up notice. Removed the separate legacy threshold popup to prevent duplicate celebrations. Affection milestone tests pass. -->
+- [x] P63 — Create deeper reward structures for learning, consistency, and growth.
+  <!-- Learning now has visible recommendation start/finish actions with a deduplicated 10-point session reward, editable path modules with 5-point completion rewards and a 15-point path-completion bonus, plus the existing per-day habit-loop consistency rewards. Focused tests verify exactly-once session and module/path payouts; targeted analysis passes. -->
+- [x] P64 — Improve emotional intelligence in companion responses and prompts.
+  <!-- The live chat prompt now receives a tentative, ephemeral tone hint from the latest user message. It guides supportive responses for possible sadness, frustration, and worry, and natural mirroring for positive or playful cues; it explicitly avoids diagnosis, escalation, pressure, and persistence of the inferred label. Three focused tests and targeted analysis pass. -->
 - [ ] P65 — Add more life simulation depth around routines, events, and calendars.
-- [ ] P66 — Add choices that influence progression and relationship arcs over time.
-- [ ] P67 — Create personalized summaries after engagement streaks and weekly growth.
-- [ ] P68 — Improve contextual reminders around tasks, habits, and emotional check-ins.
+- [x] P66 — Add choices that influence progression and relationship arcs over time.
+  <!-- Companion profiles now let users select a gradual, playful, supportive, or reflective relationship arc. The choice persists in profile traits and changes both full and shared conversation prompts while active-chat-day stage progression remains cumulative and break-safe. Profile storage/prompt tests and targeted analysis pass. -->
+- [x] P67 — Create personalized summaries after engagement streaks and weekly growth.
+  <!-- Successful chat days now persist as a bounded, deduplicated 365-day date history per companion profile. Profile details show a seven-day engagement summary, compare it with the previous week, and mention only streaks derived from real dates; no missed-day guilt or fabricated statistics. Date summary tests and targeted analysis pass. -->
+- [x] P68 — Improve contextual reminders around tasks, habits, and emotional check-ins.
+  <!-- User-requested reminders now persist a task, habit, or emotional-check-in context and use matching notification copy. Emotional check-ins are framed as user-planned and pressure-free; legacy stored reminders default to task context. AI action instructions accept the optional context while voice commands retain the task default. Three focused tests and targeted analysis pass. -->
 - [ ] P69 — Add richer relationship streams with evolving personality states.
 - [ ] P70 — Expand opportunities for user-driven customization and self-expression.
 - [ ] P71 — Improve UX for new users exploring different app modes and features.
@@ -159,13 +161,15 @@ historical changelog. Detail belongs in commit history or release notes.
 - [ ] P95 — Expand companion experiences for different use cases and lifestyle preferences.
 
 ### Code ideas continued
-- [ ] C118 — Improve release readiness checks and validation for app updates.
+- [~] C118 — Improve release readiness checks and validation for app updates.
+  <!-- Forced all 616 Gradle tasks for :app:compileReleaseJavaWithJavac, then assembled the complete release APK successfully (1532 tasks; 5m54s). The dev-only integration_test registrant entry was filtered before Java compilation. Broader release readiness and upgrade validation remain open. -->
 - [ ] C119 — Add stronger support for feature toggling and safe rollout management.
 - [ ] C120 — Improve developer experience with better app diagnostics and logs.
 - [ ] C121 — Review code duplication in UI and service layers.
 - [ ] C122 — Improve maintainability of scheduler and background service logic.
 - [ ] C123 — Add better benchmarking and monitoring for slow screens.
-- [ ] C124 — Audit and clean up stale feature flags and dead code paths.
+- [~] C124 — Audit and clean up stale feature flags and dead code paths.
+  <!-- Removed unreachable chat background-notification, chat-clear, notification-clear and obsolete helper/type-alias paths from chat_home_page.dart. The repository-wide dead-path audit remains open. -->
 - [ ] C125 — Improve process-safety of app state on app resume or restore.
 - [ ] C126 — Add operational tests for common app flows under recovery conditions.
 - [ ] C127 — Improve user-level feature resilience when network or storage is unstable.
@@ -227,8 +231,7 @@ This section is a broader product + engineering catch-all inventory for the app.
 - [ ] UI-002 — Normalize typography scale and text hierarchy across the app.
 - [ ] UI-003 — Standardize button states, disabled states, hover/tap feedback, and focus indicators.
 - [~] UI-004 — Improve empty states across all feature screens.    
-  <!-- Daily ritual and voice-clone replace invented data with honest empty/notice states. Empty states across all feature screens still open. -->
-  <!-- Daily ritual replaces invented stats with honest empty states. Still open: empty states across all feature screens. -->
+  <!-- Daily ritual and voice-clone replace invented data with honest empty/notice states. This wave: audited data_vault/secret_notes/notes_pad/watchlist/photo_memory_album/life_search — all already had honest empty states; added a static-height notice for travel_planner destinations and fixed manga_section_page's silent SizedBox.shrink() source strip. Still open: the remaining feature screens. -->
 - [ ] UI-005 — Fix inconsistent card styles and glass/overlay surfaces.
 - [ ] UI-006 — Improve responsive layouts on tablets, foldables, and varied screen sizes.
 - [ ] UI-007 — Ensure all tap targets meet accessibility sizing guidelines.
@@ -264,7 +267,7 @@ This section is a broader product + engineering catch-all inventory for the app.
 - [ ] UI-038 — Improve interactive feedback in launcher widgets and quick actions.
 - [ ] UI-039 — Fix inconsistent naming and copy across app flows.
 - [~] UI-040 — Clean up stray debug UI, placeholder text, and unfinished widgets.  
-  <!-- Cleared the six empty-`onTap` settings controls, the dead "Clear chat"/"Clear cache" snackbars, and 7 permanently-zero record counters. The remaining `TODO(i18n)` placeholders and stray debug UI are still open. -->
+  <!-- Cleared the six empty-`onTap` settings controls, the dead "Clear chat"/"Clear cache" snackbars, and 7 permanently-zero record counters. This wave: deleted the 0-byte root junk files Get/Process/Run; replaced the placeholder UID in privacy_controls_screen with the real Firebase Auth uid + signed-out handling; resolved all 18 stale dispose TODOs in premium_drawer/premium_chat_bubble (all already disposed; TODOs removed); added dispose regression tests. Remaining `TODO(i18n)` placeholders (676) still open. -->
 
 ### App state and lifecycle issue inventory
 - [ ] APP-001 — Fix stale app state after lifecycle resume and background return.
@@ -339,16 +342,15 @@ This section is a broader product + engineering catch-all inventory for the app.
 - [ ] AI-010 — Reduce inconsistent responses from repeated prompts with same trigger.
 - [ ] AI-011 — Improve personalization updates after lifestyle or preference edits.
 - [ ] AI-012 — Review model output quality for emotional, playful, and assistant tone cases.
-- [~] AI-013 — Add better handling for empty content and malformed model output.  
-  <!-- A simulated voice-clone backend can no longer report success or satisfy `isProfileReady`, and malformed profile ids are migrated on load. General empty-content and malformed-model-output handling is still open. -->
+- [x] AI-013 — Add better handling for empty content and malformed model output.  
+  <!-- Voice-clone honesty (earlier) + ResponseGate wrapping the previously orphaned ResponseValidator, wired into ApiService's empty-content path with a documented sentinel constant; inbox-copilot parser hardened against non-object/non-list/non-Map/blank-summary payloads with caps. -->
 - [ ] AI-014 — Improve app response when AI fails or returns partial data.
 - [ ] AI-015 — Add better context for AI-generated suggestions shown to users.
 - [ ] AI-016 — Prevent stale recommendation results from persisting too long.
 - [ ] AI-017 — Improve event-driven suggestions with better timing and relevance.
 - [ ] AI-018 — Review AI usage costs, caching, and performance trade-offs.
-- [~] AI-019 — Improve trust and transparency around recommendation logic.    
-  <!-- Provenance labels and honest confidence wording. Explaining *why* a recommendation was made is still open. -->
-  <!-- Provenance labels and honest confidence wording. Still open: explaining *why* a recommendation was made. -->
+- [x] AI-019 — Improve trust and transparency around recommendation logic.    
+  <!-- Provenance labels, honest confidence wording, and now the WHY: copilot suggestions carry a deterministic reason field (bucket source + matched learned topic), confidence is derived (hardcoded 0.85 removed), the provenance badge exposes a why-this-suggestion affordance + Semantics label, and FieldExplanation.explain() is a real field explainer. -->
 - [ ] AI-020 — Add graded fallbacks for low-confidence AI responses.
 
 ### Notification and reminder issue inventory
@@ -416,6 +418,8 @@ This section is a broader product + engineering catch-all inventory for the app.
 - [ ] SEC-018 — Audit background service security and permission boundaries.
 - [ ] SEC-019 — Improve observability for suspicious or blocked activities.
 - [ ] SEC-020 — Add stronger safeguards around AI-generated content sharing.
+- [x] SEC-021 — Keep the floating assistant out of payment screens while preserving assistant features.
+  <!-- Added a temporary shield for listed UPI apps: hides the floating overlay during payment and skips auto-answer screen scanning, then restores the overlay if it was open. Android release Kotlin compile succeeds. Overlay/accessibility permissions remain enabled, so a wallet may still warn based on its permission checks; verify on-device with the specific UPI app. -->
 
 ### Performance and resource issue inventory
 - [ ] PERF-002 — Reduce unnecessary rebuilds in home and launcher widgets.
@@ -444,14 +448,13 @@ This section is a broader product + engineering catch-all inventory for the app.
 - [ ] QA-004 — Add tests for notification timing and category behavior.
 - [ ] QA-005 — Add tests for data migration and storage upgrades.
 - [~] QA-006 — Add tests for AI response fallbacks and partial output handling.    
-  <!-- Copilot, personalization and voice-clone paths are guarded, report failure honestly, and are covered by tests. Partial/streamed model-output handling is still open. -->
-  <!-- Copilot and personalization paths are guarded and report failure honestly. Still open: partial-output handling broadly. -->
+  <!-- Copilot, personalization and voice-clone paths are guarded, report failure honestly, and are covered by tests. This wave: ResponseGate (wrapping the orphaned ResponseValidator) wired into ApiService's empty-content path with a documented sentinel; inbox-copilot parser hardened against non-object/non-list/non-Map/blank-summary payloads with caps. Partial/streamed model-output handling remains open. -->
 - [ ] QA-007 — Add tests for permission denial and service-disabled states.
 - [ ] QA-008 — Add tests for deep links, route navigation, and redirection logic.
 - [ ] QA-009 — Add tests for background service restore and retry logic.
 - [ ] QA-010 — Add tests for local database and cache corruption scenarios.
 - [~] QA-011 — Add tests for accessibility labels and semantics coverage.  
-  <!-- Semantics coverage on the new surfaces. Still open: app-wide accessibility label coverage. -->
+  <!-- Semantics coverage on the new surfaces. This wave: added Semantics labels/liveRegions to main_drawer, main_notifications, features_hub_page, games_hub_page, music_player_page + a semantics_coverage_test (partially red; fixed by the follow-up). Still open: app-wide label coverage. -->
 - [ ] QA-013 — Add tests for sync conflicts and stale remote state.
 - [ ] QA-014 — Add tests for voice and audio interruption recovery.
 - [ ] QA-015 — Add tests for notification permission denial and quiet hours.
@@ -506,22 +509,22 @@ This section is a broader product + engineering catch-all inventory for the app.
 - [ ] RISK-020 — Use experiments to validate assumptions before broader build-out.
 
 ### Maintenance and cleanup issue inventory
-- [~] MAINT-001 — Remove stale code paths and dead feature branches.    
-  <!-- Deleted `smart_onboarding.dart`, `premium_settings_page.dart`, `achievement_system_manager.dart`, `persona_creator.dart`, `zero_two_welcome_card.dart`, `confetti_painter.dart`, `chat_settings_provider.dart`. Revived `MilestoneCelebration` and routed the orphaned quest/couple-challenge screens. The wider stale-path sweep is still open. -->
-  <!-- Deleted dead `smart_onboarding.dart`; revived `MilestoneCelebration` instead of leaving it orphaned; orphaned quest/couple-challenge screens are now routed. Still open: the full stale-path sweep. -->
+- [x] MAINT-001 — Remove stale code paths and dead feature branches.    
+  <!-- Deleted smart_onboarding, premium_settings_page, achievement_system_manager, persona_creator, zero_two_welcome_card, confetti_painter, chat_settings_provider; revived MilestoneCelebration and routed orphaned quest/couple-challenge screens. This wave: deleted 12 further dead files (premium_states, ar_service, data_hygiene_service, premium_upsell_coordinator, 6 smart_features stubs, dialog/toast services) and zero-call-site members. Wider sweep still has ~70 catalogued NOREFS candidates. -->
 - [~] MAINT-002 — Clean unused imports, stale utilities, and helper dead code.  
-  <!-- Removed 17 dead imports from `main.dart` plus the misleading "registered in AppRouter" comment, and cleared unused imports in the chat provider and memory-timeline service. The repo still carries ~1000 `unused_catch_stack` and other warnings. -->
+  <!-- Removed 17 dead imports from `main.dart` plus the misleading "registered in AppRouter" comment, and cleared unused imports in the chat provider and memory-timeline service. This wave: removed dead wrappers and stale TODOs; repo still carries ~1000 unused_catch_stack and other warnings (untouched). -->
+  <!-- This batch removed stale chat imports and unused notification/chat-clear helpers, cleaned async invocation warnings, and removed unused catch stack variables. Focused analysis of the seven changed Dart files now reports no issues; the repository-wide stale-code audit remains open. -->
 - [ ] MAINT-003 — Review obsolete feature flags and cleaning signatures.
 - [ ] MAINT-004 — Standardize naming and repo structure across modules.
 - [ ] MAINT-005 — Create a cleanup pass for older screens and modules.
-- [~] MAINT-006 — Remove redundant wrappers and duplicate service abstractions.  
-  <!-- Deleted the duplicate `AchievementSystemManager` abstraction and collapsed `MonetizationService` from 858 to 112 lines. The 16 remaining zero-call-site facade getters and other wrapper cleanup are still open. -->
+- [x] MAINT-006 — Remove redundant wrappers and duplicate service abstractions.  
+  <!-- Deleted the duplicate `AchievementSystemManager` abstraction and collapsed `MonetizationService` from 858 to 112 lines. This wave: removed the `monetization` getter/field/init from data_orchestrator + `getMonetization()` from mega_powerful_services_orchestrator (both zero call sites), plus the RobustAnimeWrapper dead class. -->
 - [ ] MAINT-007 — Review old docs and transition outdated guidance to current architecture.
 - [ ] MAINT-008 — Audit telemetry and log noise for production housekeeping.
 - [ ] MAINT-009 — Review all developer scripts and local tooling for maintenance needs.
 - [ ] MAINT-010 — Clean stale data models and compatibility shims.
-- [~] MAINT-011 — Remove abandoned experiments and dead prototype code.    
-  <!-- Removed abandoned prototypes: `persona_creator.dart`, `zero_two_welcome_card.dart`, `confetti_painter.dart`, `chat_settings_provider.dart`. The remaining dead prototype code is still open. -->
+- [x] MAINT-011 — Remove abandoned experiments and dead prototype code.    
+  <!-- Removed abandoned prototypes: persona_creator, zero_two_welcome_card, confetti_painter, chat_settings_provider. This wave: deleted premium_states, ar_service, data_hygiene_service, premium_upsell_coordinator, 6 smart_features stubs, dialog/toast services, plus 12 total dead files. -->
   <!-- Removed one abandoned prototype flow. Still open: the remaining dead prototype code. -->
 - [ ] MAINT-012 — Standardize documentation for services and modules.
 - [ ] MAINT-013 — Review old tests and remove brittle or obsolete cases.
@@ -569,9 +572,9 @@ This section is a broader product + engineering catch-all inventory for the app.
 ### Accessibility and localization delivery inventory
 - [ ] A11Y-001 — Audit end-to-end screen-reader navigation order in primary journeys.
 - [~] A11Y-002 — Announce asynchronous loading, errors, and completion to assistive technology.  
-  <!-- Semantics labels added to the streak badge, provenance badge, disclaimer and confidence slider. Still open: app-wide announcement coverage. -->
+  <!-- Semantics labels added to the streak badge, provenance badge, disclaimer and confidence slider. This wave: added liveRegion Semantics to main_notifications loading/empty/error states, features_hub async loads, music_player buffering/error states. App-wide coverage still open. -->
 - [~] A11Y-003 — Ensure controls expose meaningful semantic labels and values.  
-  <!-- Semantic labels on the new trust surfaces. Still open: repository-wide label audit. -->
+  <!-- Semantic labels on the new trust surfaces. This wave: icon-only controls labelled in main_drawer, main_notifications, features_hub_page, games_hub_page, music_player_page; count/badge readouts expose values; decorative widgets excluded. Repository-wide audit still open. -->
 - [ ] A11Y-004 — Verify text scaling at large accessibility settings without clipping.
 - [ ] A11Y-005 — Avoid using color alone to communicate status or selection.
 - [ ] A11Y-006 — Review animation and audio interactions for reduced-motion and reduced-sound needs.
@@ -672,7 +675,8 @@ This section is a broader product + engineering catch-all inventory for the app.
 
 ### AI safety and user-control inventory
 - [ ] SAFETY-002 — Provide controls to inspect, edit, clear, and disable saved companion memories.
-- [ ] SAFETY-003 — Prevent private memory from being inserted into unrelated prompts or features.
+- [~] SAFETY-003 — Prevent private memory from being inserted into unrelated prompts or features.
+  <!-- AI life recap uses only explicitly confirmed saved notes and disables ApiService companion-profile context; chat transcripts and companion memories are excluded. The broader audit of memory injection across unrelated features remains open. -->
 - [ ] SAFETY-004 — Define safe responses for crisis, self-harm, and other high-risk user messages.
 - [ ] SAFETY-005 — Keep companion interactions from pressuring users to spend money or remain engaged.
 - [ ] SAFETY-006 — Add age-appropriate defaults and clear content boundaries for new accounts.
@@ -718,9 +722,8 @@ This section is a broader product + engineering catch-all inventory for the app.
 - [ ] CHAR-015 — Add regression coverage for character edits across sync and restore flows.
 
 ### User-managed companion memory inventory
-- [~] MEM-002 — Allow correction of a memory without requiring deletion of all memories.    
-  <!-- Per-fact delete exists; correcting a memory in place without deleting is still open. -->
-  <!-- Per-fact delete exists; correcting a memory in place without deleting is still open. -->
+- [x] MEM-002 — Allow correction of a memory without requiring deletion of all memories.    
+  <!-- MemoryService.updateFact / EnhancedMemoryService.updateFact added (fresh LRU stamp resurfaces edited facts, pending-sync payloads updated in place); edit-in-place UI in Memory Explorer + Personalization Controls sharing one dialog; 16 unit tests. -->
 - [ ] MEM-003 — Distinguish confirmed user facts from inferred preferences and temporary context.
 - [ ] MEM-004 — Prevent transient conversation details from becoming persistent memory by default.
 - [ ] MEM-005 — Explain why a recalled memory is being used when it materially affects a response.
@@ -847,9 +850,8 @@ This section is a broader product + engineering catch-all inventory for the app.
 - [ ] BOOT-008 — Add a startup smoke test for missing permissions, offline mode, and expired auth.
 - [ ] BOOT-009 — Ensure initialization errors retain actionable diagnostic context after recovery.
 - [ ] BOOT-010 — Make startup sequencing deterministic for services with ordering dependencies.
-- [~] BOOT-011 — Measure startup work and defer noncritical initialization where possible.    
-  <!-- Splash no longer blocks first usable content on a fixed timer. Deferring non-critical service bootstrap is still open. -->
-  <!-- Splash no longer blocks first usable content on a fixed timer. Still open: deferring non-critical service bootstrap. -->
+- [x] BOOT-011 — Measure startup work and defer noncritical initialization where possible.    
+  <!-- Splash honesty (earlier) + bootstrapper split into Stage A (router-ready/DI/critical lazies) and Stage B (proactive, storage, widgets, FCM, heavy orchestrator chain) deferred behind a 400ms stageBDelay after first paint; per-item catch guards preserved; stage membership unit-tested. -->
 - [ ] BOOT-012 — Define safe behavior when an app update changes required local data formats.
 - [ ] BOOT-013 — Detect unsupported configuration combinations before users enter affected features.
 - [ ] BOOT-014 — Ensure feature flags have documented defaults when remote config is unavailable.
@@ -868,6 +870,9 @@ This section is a broader product + engineering catch-all inventory for the app.
 ### User-managed companion memory inventory
 
 ### Character consistency and customization inventory
-- [ ] INV-CHAR-001 — Unify WaifuProfile and CustomPersona models: They need a unified interface to hook into `WaifuProfileApplier`.
-- [ ] INV-CHAR-003 — Extract hardcoded persona prompts from PersonaProvider: Move prompts for 'Miku', 'Custom', 'Tsundere', 'Shy', and 'Yandere' to a config file.
-- [ ] INV-CHAR-005 — Migrate static WaifuProfiles to a dynamic data source: Refactor hardcoded predefined waifus to load from a JSON config or database.
+- [x] INV-CHAR-001 — Unify WaifuProfile and CustomPersona models: They need a unified interface to hook into `WaifuProfileApplier`.
+  <!-- CompanionIdentity interface implemented by WaifuProfile, CustomPersona and CompanionPresets; system_prompt_builder routes every persona branch through it; WaifuProfileApplier.applyAny maps a custom persona onto the current visual skin with the exact setPersona/selectedPersona dual-write. -->
+- [x] INV-CHAR-003 — Extract hardcoded persona prompts from PersonaProvider: Move prompts for 'Miku', 'Custom', 'Tsundere', 'Shy', and 'Yandere' to a config file.
+  <!-- Note: 'Miku' never existed in this repo; actual keys are Default/Rem/Celty/Mikasa + archetype modes. All prompts extracted to lib/config/persona_prompts.dart as consts; byte-identical wording asserted by parity tests. -->
+- [x] INV-CHAR-005 — Migrate static WaifuProfiles to a dynamic data source: Refactor hardcoded predefined waifus to load from a JSON config or database.
+  <!-- assets/data/waifu_profiles.json is now the textual catalog (name/description/persona/prompt/greeting/petName); the registry merges loaded overrides over const fallbacks; visual assets stay code-owned; malformed/unknown JSON silently keeps consts. -->

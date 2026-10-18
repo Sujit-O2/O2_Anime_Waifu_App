@@ -1,4 +1,5 @@
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
+import 'package:anime_waifu/services/games_gamification/game_reward_ledger.dart';
 import 'dart:convert';
 import 'package:anime_waifu/utils/app_logger.dart';
 
@@ -19,6 +20,9 @@ class PersonalizedLearningService {
   int _totalSessions = 0;
 
   static const String _storageKey = 'personalized_learning_v1';
+  static const int sessionCompletionPoints = 10;
+  static const int moduleCompletionPoints = 5;
+  static const int pathCompletionBonusPoints = 15;
 
   Future<void> initialize() async {
     await _loadData();
@@ -418,6 +422,11 @@ class PersonalizedLearningService {
       (r) => r.id == recommendationId,
     );
     if (recommendationIndex == -1) return;
+    final recommendation = _recommendations[recommendationIndex];
+    if (recommendation.status == RecommendationStatus.completed ||
+        recommendation.status == RecommendationStatus.inProgress) {
+      return;
+    }
 
     final session = LearningSession(
       id: DateTime.now().millisecondsSinceEpoch.toString(),
@@ -434,7 +443,6 @@ class PersonalizedLearningService {
     _totalSessions++;
 
     // Update recommendation status
-    final recommendation = _recommendations[recommendationIndex];
     _recommendations[recommendationIndex] = recommendation.copyWith(
       status: RecommendationStatus.inProgress,
     );
@@ -474,8 +482,10 @@ class PersonalizedLearningService {
     if (sessionIndex == -1) return;
 
     final session = _sessions[sessionIndex];
+    if (session.completed) return;
     _sessions[sessionIndex] = session.copyWith(
       endTime: DateTime.now(),
+      progress: 100,
       completed: true,
     );
 
@@ -491,6 +501,11 @@ class PersonalizedLearningService {
     }
 
     await _saveData();
+    await GameRewardLedger.claim(
+      'learning_session',
+      sessionId,
+      sessionCompletionPoints,
+    );
 
     AppLogger.debug('PersonalizedLearning', 'Completed session: $sessionId');
   }
@@ -505,6 +520,7 @@ class PersonalizedLearningService {
     final path = _paths[pathIndex];
     final moduleIndex = path.modules.indexWhere((m) => m.id == moduleId);
     if (moduleIndex == -1) return;
+    if (path.modules[moduleIndex].completed) return;
 
     final updatedModules = List<LearningModule>.from(path.modules);
     updatedModules[moduleIndex] = updatedModules[moduleIndex].copyWith(
@@ -522,6 +538,18 @@ class PersonalizedLearningService {
     );
 
     await _saveData();
+    await GameRewardLedger.claim(
+      'learning_module',
+      '$pathId:$moduleId',
+      moduleCompletionPoints,
+    );
+    if (progress >= 100) {
+      await GameRewardLedger.claim(
+        'learning_path',
+        pathId,
+        pathCompletionBonusPoints,
+      );
+    }
 
     AppLogger.debug(
       'PersonalizedLearning',

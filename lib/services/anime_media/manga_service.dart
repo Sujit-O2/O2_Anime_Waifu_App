@@ -594,8 +594,66 @@ class MangaService {
         return '🌸 FlameScans';
       case MangaSource.luminous:
         return '🌸 Luminous';
+      case MangaSource.isekaiscan:
+        return '📖 IsekaiScan';
+      case MangaSource.manga347:
+        return '📖 Manga347';
+      case MangaSource.harimanga:
+        return '📖 HariManga';
+      case MangaSource.kunmanga:
+        return '📖 KunManga';
+      case MangaSource.s2manga:
+        return '📖 S2Manga';
+      case MangaSource.aquamanga:
+        return '📖 AquaManga';
+      case MangaSource.lilymanga:
+        return '📖 LilyManga';
+      case MangaSource.nightcomic:
+        return '📖 NightComic';
+      case MangaSource.mangaclash:
+        return '📖 MangaClash';
+      case MangaSource.mangachill:
+        return '📖 MangaChill';
+      case MangaSource.manhuaus:
+        return '🐉 ManhuaUS';
+      case MangaSource.manhwaclan:
+        return '🌸 ManhwaClan';
+      case MangaSource.toonclash:
+        return '🌸 ToonClash';
+      case MangaSource.firstkissmanga:
+        return '🌸 1stKissManga';
+      case MangaSource.hiperdex:
+        return '🌸 HiperDex';
+      case MangaSource.manhwa365:
+        return '🌸 Manhwa365';
+      case MangaSource.cozmanga:
+        return '🌸 CozManga';
+      case MangaSource.topmanhua:
+        return '🐉 TopManhua';
+      case MangaSource.manhwabuddy:
+        return '🌸 ManhwaBuddy';
+      case MangaSource.manga68:
+        return '🌸 Manga68';
+      case MangaSource.manhwafull:
+        return '🌸 ManhwaFull';
+      case MangaSource.skymanga:
+        return '🌸 SkyManga';
+      case MangaSource.manhwahentai:
+        return '🔞 ManhwaHentai';
+      case MangaSource.toonGod:
+        return '🌸 ToonGod';
+      case MangaSource.manhwalist:
+        return '🌸 ManhwaList';
+      case MangaSource.webtoontr:
+        return '🌸 WebtoonTR';
+      case MangaSource.manhwatrend:
+        return '🌸 ManhwaTrend';
+      case MangaSource.webtoonscan:
+        return '🌸 WebtoonScan';
+      case MangaSource.manhwaus:
+        return '🌸 ManhwaUS';
       default:
-        return '📖 Unknown'; // Fallback
+        return '📖 ${s.name}';
     }
   }
 

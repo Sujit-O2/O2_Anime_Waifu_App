@@ -305,6 +305,7 @@ class _MangaSectionPageState extends State<MangaSectionPage>
       PrefsCache.instance.getBool('adult_mode_enabled') ?? false;
 
   Set<String> _favoriteIds = {};
+  Map<String, int> _favoriteGenres = <String, int>{};
 
   @override
   void initState() {
@@ -347,7 +348,10 @@ class _MangaSectionPageState extends State<MangaSectionPage>
   Future<void> _loadFavorites() async {
     final watchlist = await WatchlistService.getMangaWatchlist();
     if (!mounted) return;
-    setState(() => _favoriteIds = watchlist.map((i) => i.id).toSet());
+    setState(() {
+      _favoriteIds = watchlist.map((i) => i.id).toSet();
+      _favoriteGenres = WatchlistService.genrePreferences(watchlist);
+    });
   }
 
   Future<void> _toggleFavorite(MangaItem manga) async {
@@ -364,10 +368,12 @@ class _MangaSectionPageState extends State<MangaSectionPage>
             title: manga.title,
             coverUrl: manga.coverUrl ?? '',
             type: 'manga',
+            genres: manga.tags,
           ),
         );
-        if (mounted) setState(() => _favoriteIds.add(manga.id));
+        if (mounted) await _loadFavorites();
       });
+      await _loadFavorites();
     } else {
       await WatchlistService.addManga(
         WatchlistItem(
@@ -375,14 +381,16 @@ class _MangaSectionPageState extends State<MangaSectionPage>
           title: manga.title,
           coverUrl: manga.coverUrl ?? '',
           type: 'manga',
+          genres: manga.tags,
         ),
       );
       if (!mounted) return;
       setState(() => _favoriteIds.add(manga.id));
       showUndoSnackbar(context, 'Saved ${manga.title} to shelf.', () async {
         await WatchlistService.removeManga(manga.id);
-        if (mounted) setState(() => _favoriteIds.remove(manga.id));
+        if (mounted) await _loadFavorites();
       });
+      await _loadFavorites();
     }
   }
 
@@ -429,6 +437,7 @@ class _MangaSectionPageState extends State<MangaSectionPage>
                     category: cat,
                     ct: _catThemes[cat]!,
                     favoriteIds: _favoriteIds,
+                    favoriteGenres: _favoriteGenres,
                     onToggleFavorite: _toggleFavorite,
                     pulseCtrl: _pulseCtrl,
                   ),
@@ -563,6 +572,7 @@ class _MangaTabBody extends StatefulWidget {
   final MangaCategory category;
   final _CatTheme ct;
   final Set<String> favoriteIds;
+  final Map<String, int> favoriteGenres;
   final Future<void> Function(MangaItem) onToggleFavorite;
   final AnimationController pulseCtrl;
 
@@ -570,6 +580,7 @@ class _MangaTabBody extends StatefulWidget {
     required this.category,
     required this.ct,
     required this.favoriteIds,
+    required this.favoriteGenres,
     required this.onToggleFavorite,
     required this.pulseCtrl,
   });
@@ -757,30 +768,8 @@ class _MangaTabBodyState extends State<_MangaTabBody>
       results = _applyCategorySafety(
         await MangaService.searchManga(val, limit: _pageSize, source: source),
       );
-
-      // Robust fallback: if current niche source returned no hits, query MangaDex
-      if (results.isEmpty && source != MangaSource.dex) {
-        results = _applyCategorySafety(
-          await MangaService.searchManga(
-            val,
-            limit: _pageSize,
-            source: MangaSource.dex,
-          ),
-        );
-      }
     } catch (e, st) {
       AppLogger.error('_MangaTabBody', '_performSearch', e, st);
-      if (source != MangaSource.dex) {
-        try {
-          results = _applyCategorySafety(
-            await MangaService.searchManga(
-              val,
-              limit: _pageSize,
-              source: MangaSource.dex,
-            ),
-          );
-        } catch (_) {}
-      }
     }
     if (mounted && token == _searchToken && source == _activeSource) {
       setState(() {
@@ -815,17 +804,6 @@ class _MangaTabBodyState extends State<_MangaTabBody>
             cleanName,
             limit: _pageSize,
             source: source,
-          ),
-        );
-      }
-
-      // 3. Fallback: query MangaDex tag/search
-      if (results.isEmpty && source != MangaSource.dex) {
-        results = _applyCategorySafety(
-          await MangaService.getByTag(
-            id,
-            limit: _pageSize,
-            source: MangaSource.dex,
           ),
         );
       }
@@ -878,10 +856,11 @@ class _MangaTabBodyState extends State<_MangaTabBody>
       base = _trending;
     }
 
+    var visible = base;
     if (_selectedGenreName != null) {
       final gName = _cleanGenreWord(_selectedGenreName!);
       if (gName.isNotEmpty) {
-        final filtered = base.where((m) {
+        visible = base.where((m) {
           final inTags = m.tags.any((t) {
             final ct = _cleanGenreWord(t);
             return ct.contains(gName) || gName.contains(ct);
@@ -890,10 +869,13 @@ class _MangaTabBodyState extends State<_MangaTabBody>
           final inDesc = m.description.toLowerCase().contains(gName);
           return inTags || inTitle || inDesc;
         }).toList();
-        if (filtered.isNotEmpty) return filtered;
       }
     }
-    return base;
+    return WatchlistService.rankByGenrePreferences<MangaItem>(
+      items: visible,
+      genresOf: (manga) => manga.tags,
+      preferences: widget.favoriteGenres,
+    );
   }
 
   Map<String, String> get _genres => _genresFor(_activeSource);
@@ -1017,6 +999,19 @@ class _MangaTabBodyState extends State<_MangaTabBody>
                           fontSize: 12,
                         ),
                       ),
+                      if (widget.favoriteGenres.isNotEmpty) ...[
+                        const SizedBox(height: 6),
+                        Text(
+                          'Taste-ranked from your saved genres: $_favoriteGenreSummary',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: GoogleFonts.outfit(
+                            color: ct.accent.withValues(alpha: 0.8),
+                            fontSize: 10,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
                     ],
                   ),
                 ),
@@ -1060,6 +1055,12 @@ class _MangaTabBodyState extends State<_MangaTabBody>
         ),
       ),
     );
+  }
+
+  String get _favoriteGenreSummary {
+    final entries = widget.favoriteGenres.entries.toList()
+      ..sort((a, b) => b.value.compareTo(a.value));
+    return entries.take(2).map((entry) => entry.key).join(' · ');
   }
 
   Widget _buildAdultHero(_CatTheme ct) {
@@ -1209,7 +1210,27 @@ class _MangaTabBodyState extends State<_MangaTabBody>
   // ── Source row ─────────────────────────────────────────────────────────────
 
   Widget _buildSourceRow() {
-    if (_sources.isEmpty) return const SizedBox.shrink();
+    if (_sources.isEmpty) {
+      // No configured sources for this category: keep the same reserved
+      // height as the chip row so the layout below never jumps, and say so
+      // instead of silently collapsing away.
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 4),
+        child: SizedBox(
+          height: 42,
+          child: Center(
+            child: Text(
+              'No sources available for this category yet',
+              style: GoogleFonts.outfit(
+                color: Colors.white.withValues(alpha: 0.35),
+                fontSize: 12,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ),
+        ),
+      );
+    }
     return Padding(
       padding: const EdgeInsets.only(bottom: 4),
       child: SizedBox(

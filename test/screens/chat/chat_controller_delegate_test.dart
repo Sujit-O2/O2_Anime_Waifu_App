@@ -337,5 +337,68 @@ void main() {
       coordinator.resetSendCooldown();
       expect(coordinator.lastSendAcceptedAt, isNull);
     });
+
+    // ── Agent B wiring: optimistic lifecycle as driven by the chat page ─────
+    test('success roundtrip: pending id promotes to confirmed id, locks release', () {
+      final optimistic = coordinator.prepareAndAcceptSend(
+        rawText: 'Miss you already',
+        now: t0,
+      );
+      expect(optimistic, isNotNull);
+      expect(optimistic!.id, startsWith(ChatController.pendingIdPrefix));
+      expect(delegate.startedPendingIds, [optimistic.id]);
+      expect(optimistic.content, 'Miss you already');
+
+      coordinator.handleOptimisticSuccess(
+        pendingId: optimistic.id,
+        confirmedId: ChatController.confirmedIdFor(optimistic.id),
+      );
+
+      // pending_ prefix is stripped for the persisted id.
+      expect(
+        delegate.confirmedPendingIds[optimistic.id],
+        optimistic.id.substring(ChatController.pendingIdPrefix.length),
+      );
+      expect(delegate.confirmedPendingIds.values, everyElement(isNot(startsWith(ChatController.pendingIdPrefix))));
+      expect(delegate.isSubmitting, isFalse);
+      expect(delegate.isBusy, isFalse);
+    });
+
+    test('failure roundtrip: failure content is built and original recovers', () {
+      final optimistic = coordinator.prepareAndAcceptSend(
+        rawText: 'The exact wording to retry',
+        now: t0,
+      );
+      expect(optimistic, isNotNull);
+
+      final failed = coordinator.handleOptimisticFailure(
+        pendingId: optimistic!.id,
+        originalText: optimistic.content,
+      );
+
+      // Failure content carries the retryable marker + original text.
+      expect(failed.content, startsWith(ChatController.optimisticFailurePrefix));
+      expect(
+        coordinator.recoverFailedContent(failed.content),
+        'The exact wording to retry',
+      );
+      // The bubble keeps the pending id, not a confirmed one, on failure.
+      expect(failed.id, optimistic.id);
+      expect(delegate.isSubmitting, isFalse);
+      expect(delegate.isBusy, isFalse);
+      expect(delegate.snackbars, isEmpty, reason: 'no user notice was requested');
+    });
+
+    test('image-only send accepts the optimistic message with the image path', () {
+      final optimistic = coordinator.prepareAndAcceptSend(
+        rawText: '   ',
+        imagePath: '/cache/picked.png',
+        now: t0,
+      );
+      expect(optimistic, isNotNull);
+      expect(optimistic!.content, '');
+      expect(optimistic.imagePath, '/cache/picked.png');
+      expect(delegate.composerText, '');
+    });
   });
 }

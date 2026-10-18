@@ -24,14 +24,37 @@ class _AnimeRecommenderPageState extends State<AnimeRecommenderPage>
     with SingleTickerProviderStateMixin {
   static const String _modeKey = 'anime_recommender_mode_v2';
   static const String _queryKey = 'anime_recommender_query_v2';
+  static const String _genrePreferencesKey = 'anime_recommender_genres_v1';
+  static const Map<String, int> _genreIds = <String, int>{
+    'Action': 1,
+    'Adventure': 2,
+    'Comedy': 4,
+    'Mystery': 7,
+    'Drama': 8,
+    'Fantasy': 10,
+    'Horror': 14,
+    'Romance': 22,
+    'Sci-Fi': 24,
+    'Sports': 30,
+    'Slice of Life': 36,
+  };
 
   List<Map<String, dynamic>> _animeList = [];
   bool _loading = false;
   String _mode = 'Top Anime';
+  Set<int> _selectedGenres = <int>{};
+  int _loadToken = 0;
   final _searchCtrl = TextEditingController();
   late AnimationController _fadeCtrl;
 
-  final _modes = ['Top Anime', 'Search', 'Romance', 'Action', 'Fantasy'];
+  final _modes = [
+    'For You',
+    'Top Anime',
+    'Search',
+    'Romance',
+    'Action',
+    'Fantasy',
+  ];
 
   @override
   void initState() {
@@ -53,8 +76,14 @@ class _AnimeRecommenderPageState extends State<AnimeRecommenderPage>
 
   Future<void> _restoreState() async {
     final prefs = PrefsCache.instance;
-    _mode = prefs.getString(_modeKey) ?? 'Top Anime';
+    final storedMode = prefs.getString(_modeKey) ?? 'Top Anime';
+    _mode = _modes.contains(storedMode) ? storedMode : 'Top Anime';
     _searchCtrl.text = prefs.getString(_queryKey) ?? '';
+    _selectedGenres = (prefs.getStringList(_genrePreferencesKey) ?? <String>[])
+        .map(int.tryParse)
+        .whereType<int>()
+        .where(_genreIds.values.contains)
+        .toSet();
     if (mounted) {
       setState(() {});
     }
@@ -78,6 +107,7 @@ class _AnimeRecommenderPageState extends State<AnimeRecommenderPage>
   }
 
   Future<void> _load(String mode) async {
+    final token = ++_loadToken;
     setState(() {
       _loading = true;
       _animeList = [];
@@ -94,15 +124,22 @@ class _AnimeRecommenderPageState extends State<AnimeRecommenderPage>
             : await FreeApisService.instance.searchAnime(q);
       } else if (mode == 'Top Anime') {
         results = await FreeApisService.instance.getTopAnime(limit: 12);
+      } else if (mode == 'For You') {
+        results = _selectedGenres.isEmpty
+            ? await FreeApisService.instance.getTopAnime(limit: 12)
+            : await FreeApisService.instance.getAnimeByGenres(
+                _selectedGenres,
+                limit: 12,
+              );
       } else {
-        final genre = mode == 'Romance'
-            ? 'romance'
-            : mode == 'Action'
-            ? 'action'
-            : 'fantasy';
-        results = await FreeApisService.instance.searchAnime(genre, limit: 10);
+        final genreId = _genreIds[mode];
+        results = genreId == null
+            ? await FreeApisService.instance.getTopAnime(limit: 12)
+            : await FreeApisService.instance.getAnimeByGenres(<int>[
+                genreId,
+              ], limit: 10);
       }
-      if (mounted) {
+      if (mounted && token == _loadToken) {
         setState(() => _animeList = results);
         _fadeCtrl.forward();
         safeUnawaited(
@@ -114,10 +151,27 @@ class _AnimeRecommenderPageState extends State<AnimeRecommenderPage>
       AppLogger.error('Error in anime_recommender_page.dart', '', e, st);
       if (kDebugMode)
         AppLogger.debug('Auto', '[AnimeRecommender] _load failed: $e');
-      if (mounted) setState(() => _animeList = []);
+      if (mounted && token == _loadToken) setState(() => _animeList = []);
     } finally {
-      if (mounted) setState(() => _loading = false);
+      if (mounted && token == _loadToken) setState(() => _loading = false);
     }
+  }
+
+  Future<void> _toggleGenre(String genre, bool selected) async {
+    final id = _genreIds[genre];
+    if (id == null) return;
+    setState(() {
+      if (selected) {
+        _selectedGenres.add(id);
+      } else {
+        _selectedGenres.remove(id);
+      }
+    });
+    await PrefsCache.instance.setStringList(
+      _genrePreferencesKey,
+      (_selectedGenres.toList()..sort()).map((value) => '$value').toList(),
+    );
+    if (mounted && _mode == 'For You') await _load('For You');
   }
 
   Future<void> _refresh() async {
@@ -376,9 +430,16 @@ class _AnimeRecommenderPageState extends State<AnimeRecommenderPage>
                                   ),
                                   const SizedBox(height: 6),
                                   Text(
-                                    _mode == 'Search'
-                                        ? 'Search by title or genre and refine your next binge.'
-                                        : 'Switch lanes to browse top lists or themed recommendation drops.',
+                                    switch (_mode) {
+                                      'Search' =>
+                                        'Search by title, or browse by a genre filter.',
+                                      'For You' =>
+                                        _selectedGenres.isEmpty
+                                            ? 'Choose genres below to shape your recommendations.'
+                                            : 'Ranked picks based on the genres you chose.',
+                                      _ =>
+                                        'Browse highly rated picks from this genre.',
+                                    },
                                     style: GoogleFonts.outfit(
                                       color: tokens.textSoft,
                                       fontSize: 14,
@@ -590,6 +651,87 @@ class _AnimeRecommenderPageState extends State<AnimeRecommenderPage>
                     }).toList(),
                   ),
                 ),
+
+                if (_mode == 'For You')
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 4),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                'YOUR GENRES',
+                                style: GoogleFonts.outfit(
+                                  color: tokens.textSoft,
+                                  fontSize: 11,
+                                  letterSpacing: 1.5,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ),
+                            if (_selectedGenres.isNotEmpty)
+                              TextButton(
+                                onPressed: () async {
+                                  setState(() => _selectedGenres.clear());
+                                  await PrefsCache.instance.setStringList(
+                                    _genrePreferencesKey,
+                                    <String>[],
+                                  );
+                                  if (mounted) await _load('For You');
+                                },
+                                child: const Text('Clear'),
+                              ),
+                          ],
+                        ),
+                        Text(
+                          'Pick one or more. Your choices stay on this device.',
+                          style: GoogleFonts.outfit(
+                            color: tokens.textMuted,
+                            fontSize: 11,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 2,
+                          children: _genreIds.entries
+                              .map((entry) {
+                                final selected = _selectedGenres.contains(
+                                  entry.value,
+                                );
+                                return FilterChip(
+                                  label: Text(entry.key),
+                                  selected: selected,
+                                  onSelected: (value) =>
+                                      _toggleGenre(entry.key, value),
+                                  selectedColor: Colors.deepPurpleAccent
+                                      .withValues(alpha: 0.24),
+                                  checkmarkColor: Colors.white,
+                                  labelStyle: GoogleFonts.outfit(
+                                    color: selected
+                                        ? Colors.white
+                                        : tokens.textSoft,
+                                    fontSize: 11,
+                                    fontWeight: selected
+                                        ? FontWeight.w700
+                                        : FontWeight.w500,
+                                  ),
+                                  side: BorderSide(
+                                    color: selected
+                                        ? Colors.deepPurpleAccent.withValues(
+                                            alpha: 0.65,
+                                          )
+                                        : tokens.outline,
+                                  ),
+                                );
+                              })
+                              .toList(growable: false),
+                        ),
+                      ],
+                    ),
+                  ),
 
                 const SizedBox(height: 10),
 

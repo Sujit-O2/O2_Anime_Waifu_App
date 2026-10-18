@@ -13,67 +13,119 @@ import 'package:anime_waifu/services/notifications/notification_policy.dart';
 typedef ReminderOsNotificationSink =
     Future<void> Function(String title, String body);
 
+enum ReminderContext { task, habit, emotionalCheckIn }
+
+extension ReminderContextLabel on ReminderContext {
+  String get label => switch (this) {
+    ReminderContext.task => 'Task reminder',
+    ReminderContext.habit => 'Habit reminder',
+    ReminderContext.emotionalCheckIn => 'Gentle check-in',
+  };
+}
+
 class ReminderItem {
   final String id;
   final String text;
   final DateTime triggerAt;
   final bool fired;
+  final ReminderContext context;
 
   ReminderItem({
     required this.id,
     required this.text,
     required this.triggerAt,
     this.fired = false,
+    this.context = ReminderContext.task,
   });
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'text': text,
-        'triggerAt': triggerAt.toIso8601String(),
-        'fired': fired,
-      };
+    'id': id,
+    'text': text,
+    'triggerAt': triggerAt.toIso8601String(),
+    'fired': fired,
+    'context': context.name,
+  };
 
   factory ReminderItem.fromJson(Map<String, dynamic> map) => ReminderItem(
-        id: map['id'] as String,
-        text: map['text'] as String,
-        triggerAt: DateTime.parse(map['triggerAt'] as String),
-        fired: map['fired'] as bool? ?? false,
-      );
+    id: map['id'] as String,
+    text: map['text'] as String,
+    triggerAt: DateTime.parse(map['triggerAt'] as String),
+    fired: map['fired'] as bool? ?? false,
+    context: ReminderContext.values.firstWhere(
+      (value) => value.name == map['context'],
+      orElse: () => ReminderContext.task,
+    ),
+  );
 }
 
 class ReminderService {
   static final ReminderService instance = ReminderService._();
   ReminderService._();
 
-  static const MethodChannel _assistantChannel =
-      MethodChannel('anime_waifu/assistant_mode');
+  static const MethodChannel _assistantChannel = MethodChannel(
+    'anime_waifu/assistant_mode',
+  );
   static const String _assistantRemindersKey = 'assistant_reminders_v1';
 
   static Future<String> scheduleReminder({
     required String text,
     required int delayMinutes,
+    ReminderContext context = ReminderContext.task,
   }) async {
     if (delayMinutes <= 0) return 'Delay must be at least 1 minute.';
+    final cleanText = text.trim();
+    if (cleanText.isEmpty) return 'Please add what the reminder is for.';
     final triggerAt = DateTime.now().add(Duration(minutes: delayMinutes));
     final id = 'rem_${DateTime.now().millisecondsSinceEpoch}';
 
-    final item = ReminderItem(id: id, text: text, triggerAt: triggerAt);
+    final reminderText = buildContextualReminder(context, cleanText);
+    final item = ReminderItem(
+      id: id,
+      text: reminderText,
+      triggerAt: triggerAt,
+      context: context,
+    );
     await _saveReminder(item);
 
     try {
       await _assistantChannel.invokeMethod('scheduleReminder', {
         'id': id,
-        'text': text,
+        'text': reminderText,
         'delayMs': delayMinutes * 60 * 1000,
       });
     } catch (e) {
-      if (kDebugMode) AppLogger.debug('Auto', '[Reminder] scheduleReminder native failed: $e');
+      if (kDebugMode)
+        AppLogger.debug(
+          'Auto',
+          '[Reminder] scheduleReminder native failed: $e',
+        );
     }
 
     final h = delayMinutes ~/ 60;
     final m = delayMinutes % 60;
     final timeStr = h > 0 ? '${h}h ${m}m' : '${m}m';
-    return 'Reminder set for $text in $timeStr.';
+    return '${context.label} set for $cleanText in $timeStr.';
+  }
+
+  static ReminderContext parseContext(String? value) {
+    final normalized = value?.trim().toLowerCase().replaceAll('-', '_');
+    return switch (normalized) {
+      'habit' || 'routine' => ReminderContext.habit,
+      'emotional_check_in' ||
+      'check_in' ||
+      'wellbeing' => ReminderContext.emotionalCheckIn,
+      _ => ReminderContext.task,
+    };
+  }
+
+  static String buildContextualReminder(ReminderContext context, String text) {
+    final cleanText = text.trim();
+    return switch (context) {
+      ReminderContext.task => 'Task reminder: $cleanText',
+      ReminderContext.habit => 'Habit check-in: $cleanText',
+      ReminderContext.emotionalCheckIn =>
+        'A gentle check-in you planned: $cleanText. Take it at your own pace.',
+    };
   }
 
   static Future<void> _saveReminder(ReminderItem item) async {
@@ -98,9 +150,17 @@ class ReminderService {
     final prefs = PrefsCache.instance;
     final all = await getAllReminders();
     final now = DateTime.now();
-    final pending = all.where((r) => !r.fired && r.triggerAt.isAfter(now.subtract(const Duration(hours: 1)))).toList();
+    final pending = all
+        .where(
+          (r) =>
+              !r.fired &&
+              r.triggerAt.isAfter(now.subtract(const Duration(hours: 1))),
+        )
+        .toList();
     await prefs.setString(
-        _assistantRemindersKey, jsonEncode(pending.map((r) => r.toJson()).toList()));
+      _assistantRemindersKey,
+      jsonEncode(pending.map((r) => r.toJson()).toList()),
+    );
   }
 
   static int? parseDelayMinutes(String input) {
@@ -113,7 +173,8 @@ class ReminderService {
     return mins > 0 ? mins : null;
   }
 
-  final FlutterLocalNotificationsPlugin _plugin = FlutterLocalNotificationsPlugin();
+  final FlutterLocalNotificationsPlugin _plugin =
+      FlutterLocalNotificationsPlugin();
   bool _initialized = false;
   Timer? _gratitudeTimer;
   Timer? _hydrationTimer;
@@ -141,13 +202,15 @@ class ReminderService {
   Future<void> _ensureInitialized() async {
     if (_initialized) return;
     try {
-      const AndroidInitializationSettings androidSettings = AndroidInitializationSettings('@drawable/ic_stat_waifu');
+      const AndroidInitializationSettings androidSettings =
+          AndroidInitializationSettings('@drawable/ic_stat_waifu');
       await _plugin.initialize(
         settings: const InitializationSettings(android: androidSettings),
       );
       _initialized = true;
     } catch (e) {
-      if (kDebugMode) AppLogger.debug('Auto', '[ReminderService] Init failed: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[ReminderService] Init failed: $e');
     }
   }
 
@@ -169,7 +232,10 @@ class ReminderService {
       await _startHydrationTimer();
     }
     if (kDebugMode) {
-      AppLogger.debug('Auto', '[ReminderService] Hydration ${enabled ? 'enabled' : 'disabled'}');
+      AppLogger.debug(
+        'Auto',
+        '[ReminderService] Hydration ${enabled ? 'enabled' : 'disabled'}',
+      );
     }
   }
 
@@ -177,17 +243,15 @@ class ReminderService {
     _hydrationTimer?.cancel();
     await _tickHydration();
     _hydrationTimer = Timer.periodic(const Duration(minutes: 30), (_) {
-      safeUnawaited(
-        _tickHydration,
-        context: 'ReminderService.hydrationTick',
-      );
+      safeUnawaited(_tickHydration, context: 'ReminderService.hydrationTick');
     });
   }
 
   Future<void> _tickHydration() async {
     final now = await NotificationPolicy.currentTime();
     if (now.hour < 8 || now.hour > 22) return;
-    final hourKey = 'hydr_notif_fired_${now.year}_${now.month}_${now.day}_${now.hour}';
+    final hourKey =
+        'hydr_notif_fired_${now.year}_${now.month}_${now.day}_${now.hour}';
     // Claim before posting so two overlapping ticks cannot both notify.
     if (!await NotificationPolicy.claimOnce(hourKey)) return;
     if (!await _showReminder(
@@ -219,7 +283,10 @@ class ReminderService {
       _scheduleNextGratitudeCheck();
     }
     if (kDebugMode) {
-      AppLogger.debug('Auto', '[ReminderService] Gratitude ${enabled ? 'enabled' : 'disabled'}');
+      AppLogger.debug(
+        'Auto',
+        '[ReminderService] Gratitude ${enabled ? 'enabled' : 'disabled'}',
+      );
     }
   }
 
@@ -236,7 +303,10 @@ class ReminderService {
       _scheduleNextGratitudeCheck();
     });
     if (kDebugMode) {
-      AppLogger.debug('Auto', '[ReminderService] Gratitude in ${delay.inMinutes} min');
+      AppLogger.debug(
+        'Auto',
+        '[ReminderService] Gratitude in ${delay.inMinutes} min',
+      );
     }
   }
 
@@ -250,7 +320,8 @@ class ReminderService {
 
   Future<void> _showGratitudeReminder() async {
     final now = await NotificationPolicy.currentTime();
-    final claimKey = 'gratitude_reminder_claim_${NotificationPolicy.dayKey(now)}';
+    final claimKey =
+        'gratitude_reminder_claim_${NotificationPolicy.dayKey(now)}';
     if (!await NotificationPolicy.claimOnce(claimKey)) return;
     if (!await _showReminder(
       kind: NotificationKind.gratitude,
@@ -285,7 +356,7 @@ class ReminderService {
         AppLogger.debug(
           'Auto',
           '[ReminderService] ${kind.name} notification suppressed: '
-          '${decision.reason.name}',
+              '${decision.reason.name}',
         );
       }
       return false;
@@ -323,7 +394,8 @@ class ReminderService {
       notificationsPosted++;
       return true;
     } catch (e) {
-      if (kDebugMode) AppLogger.debug('Auto', '[ReminderService] $kind notif failed: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[ReminderService] $kind notif failed: $e');
       return false;
     }
   }

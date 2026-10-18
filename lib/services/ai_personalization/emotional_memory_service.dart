@@ -201,6 +201,34 @@ class EmotionalMemoryService {
     return (MemoryEmotion.neutral, 0.2);
   }
 
+  /// Builds a short, ephemeral tone hint from the latest user message.
+  ///
+  /// The keyword tagger is intentionally treated as uncertain: the prompt asks
+  /// the companion to respond to the user's words, not claim to know their
+  /// feelings. This hint is not persisted as a memory.
+  static String buildResponseGuidance(String userText) {
+    final (emotion, importance) = detectEmotion(userText);
+    if (emotion == MemoryEmotion.neutral || importance < 0.5) return '';
+
+    final guidance = switch (emotion) {
+      MemoryEmotion.sad =>
+        'A possible sadness cue appeared in the latest message. Acknowledge the words gently, offer to listen, and ask whether they want comfort or practical help. Do not minimize or diagnose.',
+      MemoryEmotion.angry =>
+        'A possible frustration cue appeared in the latest message. Stay calm, acknowledge the specific concern, and ask what would help. Do not become defensive or escalate.',
+      MemoryEmotion.scared =>
+        'A possible worry or fear cue appeared in the latest message. Respond calmly, validate the concern without amplifying it, and offer one practical next step if appropriate.',
+      MemoryEmotion.love =>
+        'The latest message contains an affectionate cue. Respond warmly and naturally without making exaggerated promises or pressuring the user.',
+      MemoryEmotion.happy =>
+        "The latest message contains a positive cue. Share the user's enthusiasm lightly and stay connected to what they said.",
+      MemoryEmotion.amused =>
+        "The latest message contains a playful cue. Match the light tone while still answering the user's request.",
+      MemoryEmotion.neutral => '',
+    };
+    if (guidance.isEmpty) return '';
+    return '\n// [CURRENT TURN TONE — tentative cue only]: $guidance\n';
+  }
+
   static bool _containsAny(String text, List<String> keywords) =>
       keywords.any((k) => text.contains(k));
 

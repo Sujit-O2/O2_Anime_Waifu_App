@@ -310,7 +310,30 @@ class _TravelPlannerPageState extends State<TravelPlannerPage>
         const SizedBox(height: 8),
         ...DestinationType.values.map((type) {
           final destinations = _service.getDestinationsByType(type);
-          if (destinations.isEmpty) return const SizedBox.shrink();
+          if (destinations.isEmpty) {
+            // Missing section used to collapse to zero height, making it look
+            // like the category never existed. Show one honest row instead.
+            return Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Row(
+                  children: [
+                    Icon(
+                      _getDestinationIcon(type),
+                      color: Colors.blueGrey.shade300,
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        'No ${type.label} destinations yet — more coming soon',
+                        style: Theme.of(context).textTheme.bodyMedium,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          }
 
           return Card(
             child: ExpansionTile(

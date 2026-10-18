@@ -129,12 +129,6 @@ class _HiAnimeWebviewPageState extends State<HiAnimeWebviewPage> {
     }
   }
 
-  Future<void> _goHome() async {
-    await _webViewController?.loadUrl(
-      urlRequest: URLRequest(url: WebUri(_initialUrl)),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final headline = widget.animeTitle?.trim().isNotEmpty == true
@@ -394,14 +388,6 @@ class _HiAnimeWebviewPageState extends State<HiAnimeWebviewPage> {
                                     await _webViewController!.goBack();
                                   }
                                 },
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: _actionButton(
-                                icon: Icons.home_rounded,
-                                label: 'Home',
-                                onTap: _goHome,
                               ),
                             ),
                             const SizedBox(width: 8),

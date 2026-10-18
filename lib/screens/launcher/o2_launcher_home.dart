@@ -17,7 +17,6 @@ import 'package:anime_waifu/widgets/launcher/section_header.dart';
 import 'package:anime_waifu/widgets/launcher/now_card.dart';
 import 'package:anime_waifu/widgets/launcher/launcher_search_bar.dart';
 import 'package:anime_waifu/widgets/launcher/pomodoro_timer_widget.dart';
-import 'package:anime_waifu/widgets/launcher/world_clock_widget.dart';
 import 'package:anime_waifu/widgets/launcher/magic_eight_ball.dart';
 import 'package:anime_waifu/widgets/launcher/daily_quote_widget.dart';
 import 'package:anime_waifu/widgets/launcher/quick_notes_widget.dart';
@@ -29,23 +28,14 @@ import 'package:anime_waifu/widgets/launcher/activity_rings_widget.dart';
 import 'package:anime_waifu/widgets/launcher/weather_card_widget.dart';
 import 'package:anime_waifu/widgets/launcher/news_headlines_widget.dart';
 import 'package:anime_waifu/widgets/launcher/recent_apps_widget.dart';
-import 'package:anime_waifu/widgets/launcher/smart_suggestions_widget.dart';
 import 'package:anime_waifu/widgets/launcher/date_widget.dart';
-import 'package:anime_waifu/widgets/launcher/system_stats_widget.dart';
 import 'package:anime_waifu/widgets/launcher/quick_contacts_widget.dart';
-import 'package:anime_waifu/widgets/launcher/mini_calendar_widget.dart';
-import 'package:anime_waifu/widgets/launcher/upcoming_events_widget.dart';
-import 'package:anime_waifu/widgets/launcher/focus_mode_widget.dart';
 import 'package:anime_waifu/widgets/launcher/screen_time_widget.dart';
-import 'package:anime_waifu/widgets/launcher/clock_face_widget.dart';
 import 'package:anime_waifu/widgets/launcher/habit_tracker_widget.dart';
 import 'package:anime_waifu/widgets/launcher/analytics_dashboard_widget.dart';
 import 'package:anime_waifu/widgets/launcher/crypto_tracker_widget.dart';
 import 'package:anime_waifu/widgets/launcher/ai_insights_widget.dart';
-import 'package:anime_waifu/widgets/launcher/system_monitor_widget.dart';
-import 'package:anime_waifu/widgets/launcher/notes_widget.dart';
 import 'package:anime_waifu/widgets/launcher/smart_search_widget.dart';
-import 'package:anime_waifu/widgets/launcher/ai_quick_actions_widget.dart';
 import 'package:anime_waifu/widgets/launcher/conversation_context_widget.dart';
 
 import 'package:anime_waifu/widgets/launcher/launcher_greeting_hero.dart';
@@ -53,7 +43,6 @@ import 'package:anime_waifu/widgets/launcher/wellness_dashboard_widget.dart';
 import 'package:anime_waifu/widgets/launcher/expense_tracker_widget.dart';
 import 'package:anime_waifu/widgets/launcher/customizable_dock.dart';
 import 'package:anime_waifu/widgets/launcher/zero_two_companion_widget.dart';
-import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/widgets/launcher/tasks_widget.dart';
 import 'package:anime_waifu/widgets/launcher/countdown_widget.dart';
 import 'package:anime_waifu/core/providers/settings_provider.dart';
@@ -137,13 +126,16 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
   }
 
   String _userName = '';
-  final List<String> _suggestions = [];
   DateTime _now = DateTime.now();
   Timer? _clockTimer;
   int _notificationCount = 0;
   bool _showConfetti = false;
+  bool _orbMenuOpen = false;
+  Timer? _orbMenuTimer;
   final Set<int> _dismissedNotifs = {};
   bool _showScrollToTop = false;
+  double _topSearchPullDistance = 0;
+  bool _topSearchPullTriggered = false;
   double _scrollOffset = 0;
   bool _isLoadingData = false;
   Timer? _loadDataDebounce;
@@ -154,14 +146,9 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
     'search',
     'orb',
     'quick_actions',
-    'suggested_apps',
-    'suggestions',
     'now_card',
-    'today',
     'date_weather',
     'widgets',
-    'more',
-    'focus',
     'screen_time',
     'analytics',
     'notifications',
@@ -182,7 +169,7 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
     _initAnimations();
     _loadData();
     _startClock();
-    _generateSuggestions();
+    _userName = SuggestionEngine.resolveUserName();
     _initMemoryService();
     _loadWidgetOrder();
     _loadHiddenSections();
@@ -207,7 +194,6 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       try {
         await LauncherMemoryService.instance.initialize();
-        if (mounted) await _loadSmartSuggestions();
       } catch (e, st) {
         AppLogger.error('Error in o2_launcher_home.dart', '', e, st);
         AppLogger.warn('O2LauncherHome', '_initMemoryService failed: $e');
@@ -268,28 +254,6 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
         setState(() => _now = now);
       }
     });
-  }
-
-  void _generateSuggestions() {
-    _suggestions
-      ..clear()
-      ..addAll(SuggestionEngine.generateDefaults());
-    _userName = SuggestionEngine.resolveUserName();
-  }
-
-  Future<void> _loadSmartSuggestions() async {
-    if (!mounted) return;
-    final fresh = await SuggestionEngine.loadSmartSuggestions(
-      notificationCount: _notificationCount,
-    );
-    if (!mounted) return;
-    if (fresh.length >= 3) {
-      setState(() {
-        _suggestions
-          ..clear()
-          ..addAll(fresh);
-      });
-    }
   }
 
   Future<void> _loadData() async {
@@ -496,6 +460,39 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
                   ),
                 ),
               ),
+            // Pull down from the top edge to open launcher search. Keeping this
+            // gesture in the top strip avoids competing with feed refresh and
+            // only activates when the home feed is already at its top.
+            Positioned(
+              top: MediaQuery.paddingOf(context).top,
+              left: 0,
+              right: 0,
+              height: 28,
+              child: GestureDetector(
+                behavior: HitTestBehavior.translucent,
+                onVerticalDragUpdate: (details) {
+                  if (!_scrollController.hasClients ||
+                      _scrollController.position.pixels > 1 ||
+                      _topSearchPullTriggered) {
+                    return;
+                  }
+                  final delta = details.primaryDelta ?? 0;
+                  if (delta > 0) {
+                    _topSearchPullDistance += delta;
+                    if (_topSearchPullDistance >= 56) {
+                      _topSearchPullTriggered = true;
+                      _topSearchPullDistance = 0;
+                      _openSearch();
+                    }
+                  }
+                },
+                onVerticalDragEnd: (_) {
+                  _topSearchPullDistance = 0;
+                  _topSearchPullTriggered = false;
+                },
+                child: const SizedBox.expand(),
+              ),
+            ),
             // Scroll-to-top — premium glass (N10: directional so RTL mirrors it).
             PositionedDirectional(
               end: 20,
@@ -758,6 +755,80 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
   // ═══════════════════════════════════════════════════════════════════
 
   // A3: extracted to lib/screens/launcher/widgets/launcher_ai_orb.dart.
+  List<Widget> _buildOrbRadialMenu() {
+    const double r = 78;
+    final items = <({IconData icon, Color color, VoidCallback onTap})>[
+      (
+        icon: Icons.chat_rounded,
+        color: LauncherColors.secondary,
+        onTap: () {
+          setState(() => _orbMenuOpen = false);
+          widget.onOpenChat?.call();
+        },
+      ),
+      (
+        icon: Icons.mic_rounded,
+        color: LauncherColors.accent,
+        onTap: () {
+          setState(() => _orbMenuOpen = false);
+          context.read<VoiceProvider>().startManualMicCallback?.call();
+        },
+      ),
+      (
+        icon: Icons.camera_alt_rounded,
+        color: LauncherColors.cyan,
+        onTap: () {
+          setState(() => _orbMenuOpen = false);
+          unawaited(AndroidBridge.instance.openApp('com.android.camera'));
+        },
+      ),
+      (
+        icon: Icons.apps_rounded,
+        color: LauncherColors.gold,
+        onTap: () {
+          setState(() => _orbMenuOpen = false);
+          widget.onOpenAppsDrawer?.call();
+        },
+      ),
+    ];
+    final positions = <Offset>[
+      const Offset(-r, -r),
+      const Offset(r, -r),
+      const Offset(-r, r),
+      const Offset(r, r),
+    ];
+    return List.generate(items.length, (i) {
+      final it = items[i];
+      final pos = positions[i];
+      return Transform.translate(
+        offset: pos,
+        child: GestureDetector(
+          onTap: it.onTap,
+          child: Container(
+            width: 46,
+            height: 46,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: LinearGradient(
+                colors: [
+                  it.color.withValues(alpha: 0.9),
+                  it.color.withValues(alpha: 0.5),
+                ],
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: it.color.withValues(alpha: 0.45),
+                  blurRadius: 14,
+                ),
+              ],
+            ),
+            child: Icon(it.icon, color: Colors.white, size: 22),
+          ),
+        ),
+      );
+    });
+  }
+
   Widget _buildAiOrbWithVisualizer() => LauncherAiOrbWithVisualizer(
     orbPulseController: _orbPulseController,
     isListening: widget.isListening,
@@ -797,6 +868,13 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
     }
     _lastOrbTap = now;
     context.read<VoiceProvider>().startManualMicCallback?.call();
+    if (mounted) {
+      setState(() => _orbMenuOpen = true);
+      _orbMenuTimer?.cancel();
+      _orbMenuTimer = Timer(const Duration(seconds: 3), () {
+        if (mounted) setState(() => _orbMenuOpen = false);
+      });
+    }
   }
 
   void _triggerConfetti() {
@@ -989,147 +1067,6 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
   // SUGGESTIONS — premium Wrap gradient chips
   // ═══════════════════════════════════════════════════════════════════
 
-  Widget _buildSuggestions() {
-    if (_suggestions.isEmpty) return const SizedBox.shrink();
-    return RepaintBoundary(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const SectionHeader(label: 'Suggestions'),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: _suggestions
-                .map(
-                  (s) => _GradientChip(
-                    label: s,
-                    onTap: () => _handleSuggestion(s),
-                  ),
-                )
-                .toList(),
-          ),
-        ],
-      ),
-    );
-  }
-
-  // ═══════════════════════════════════════════════════════════════════
-  // TODAY — timeline accent
-  // ═══════════════════════════════════════════════════════════════════
-
-  Widget _buildTodaySection() {
-    if (_todayEvents.isEmpty) return const SizedBox.shrink();
-    return RepaintBoundary(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SectionHeader(
-            label: 'Today',
-            trailing: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.06),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Text(
-                '${_todayEvents.length}',
-                style: GoogleFonts.orbitron(
-                  color: Colors.white.withValues(alpha: 0.55),
-                  fontSize: 10,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-          ),
-          ..._todayEvents.take(3).map((event) {
-            final timeStr =
-                '${event.start.hour.toString().padLeft(2, '0')}:${event.start.minute.toString().padLeft(2, '0')}';
-            return Container(
-              margin: const EdgeInsets.only(bottom: 10),
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    Colors.white.withValues(alpha: 0.06),
-                    Colors.white.withValues(alpha: 0.03),
-                  ],
-                ),
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
-              ),
-              child: Row(
-                children: [
-                  Container(
-                    width: 3,
-                    height: 38,
-                    decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [
-                          LauncherColors.secondary,
-                          LauncherColors.secondaryDeep,
-                        ],
-                      ),
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          event.title,
-                          style: GoogleFonts.outfit(
-                            color: Colors.white.withValues(alpha: 0.9),
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        if (event.description.isNotEmpty)
-                          Text(
-                            event.description,
-                            style: GoogleFonts.outfit(
-                              color: Colors.white.withValues(alpha: 0.35),
-                              fontSize: 11,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: LauncherColors.secondary.withValues(alpha: 0.14),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Text(
-                      timeStr,
-                      style: GoogleFonts.orbitron(
-                        color: LauncherColors.secondary.withValues(alpha: 0.9),
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            );
-          }),
-        ],
-      ),
-    );
-  }
-
   // ═══════════════════════════════════════════════════════════════════
   // DATE & WEATHER ROW
   // ═══════════════════════════════════════════════════════════════════
@@ -1147,18 +1084,6 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
             Expanded(child: WeatherCardWidget()),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _buildFocusModeSection() {
-    return RepaintBoundary(
-      child: const Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SectionHeader(label: 'Focus'),
-          FocusModeWidget(),
-        ],
       ),
     );
   }
@@ -1182,101 +1107,6 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
         children: [
           SectionHeader(label: 'Digital Wellbeing'),
           ScreenTimeTrackerWidget(),
-        ],
-      ),
-    );
-  }
-
-  // #117 Previously returned empty SizedBox — now shows a "More" discovery section
-  // instead of silently rendering nothing. Keeps the 'more' widgetOrder key alive
-  // for saved prefs without having to remove the entry.
-  Widget _buildEnhancedWidgetGrid() {
-    return RepaintBoundary(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const SectionHeader(label: 'Discover More'),
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  Colors.white.withValues(alpha: 0.06),
-                  Colors.white.withValues(alpha: 0.03),
-                ],
-              ),
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.07)),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [LauncherColors.accent, LauncherColors.secondary],
-                    ),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: const Icon(
-                    Icons.explore_rounded,
-                    color: Colors.white,
-                    size: 22,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  'More widgets coming soon',
-                  style: GoogleFonts.outfit(
-                    color: Colors.white.withValues(alpha: 0.9),
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  'Customize your launcher — add Notes, Crypto, AI Insights and more from the Customize sheet. ${WaifuProfiles.currentPetName}, make it yours ♡',
-                  style: GoogleFonts.outfit(
-                    color: Colors.white.withValues(alpha: 0.45),
-                    fontSize: 12,
-                    height: 1.4,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 14),
-                GestureDetector(
-                  onTap: _openCustomizeSheet,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 8,
-                    ),
-                    decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: [
-                          LauncherColors.accent,
-                          LauncherColors.secondary,
-                        ],
-                      ),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Text(
-                      'Open Customize',
-                      style: GoogleFonts.outfit(
-                        color: Colors.white,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
         ],
       ),
     );
@@ -1474,36 +1304,26 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
           section = _buildSearchBar();
           break;
         case 'orb':
-          section = _buildAiOrbWithVisualizer();
+          section = Stack(
+            alignment: Alignment.center,
+            clipBehavior: Clip.none,
+            children: [
+              _buildAiOrbWithVisualizer(),
+              if (_orbMenuOpen) ..._buildOrbRadialMenu(),
+            ],
+          );
           break;
         case 'quick_actions':
           section = _buildQuickActionsBento();
           break;
-        case 'suggested_apps':
-          section = const SmartSuggestionsWidget();
-          break;
-        case 'suggestions':
-          section = _buildSuggestions();
-          break;
         case 'now_card':
-          section = NowCard(
-            suggestion: _suggestions.isNotEmpty ? _suggestions.first : null,
-          );
-          break;
-        case 'today':
-          if (_todayEvents.isNotEmpty) section = _buildTodaySection();
+          section = const NowCard();
           break;
         case 'date_weather':
           section = _buildDateAndWeatherRow();
           break;
         case 'widgets':
           section = _buildWidgetGrid();
-          break;
-        case 'more':
-          section = _buildEnhancedWidgetGrid();
-          break;
-        case 'focus':
-          section = _buildFocusModeSection();
           break;
         case 'screen_time':
           section = _buildScreenTimeSection();
@@ -1741,19 +1561,6 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
     );
   }
 
-  void _handleSuggestion(String suggestion) {
-    HapticGate.run(HapticFeedback.lightImpact);
-    _trackInteraction('suggestion', suggestion);
-    final lower = suggestion.toLowerCase();
-    if (lower.contains('notification')) {
-      _openNotifications();
-      return;
-    }
-    // Every other suggestion (weather, reminder, music, "open …", free text)
-    // is forwarded verbatim to the command handler.
-    widget.onCommand?.call(suggestion);
-  }
-
   // ── scroll haptics ──
   int _lastDividerIndex = -1;
   bool _scrollUpdatePending = false;
@@ -1961,93 +1768,6 @@ class _BentoTileState extends State<_BentoTile>
   }
 }
 
-class _GradientChip extends StatefulWidget {
-  final String label;
-  final VoidCallback? onTap;
-  const _GradientChip({required this.label, this.onTap});
-  @override
-  State<_GradientChip> createState() => _GradientChipState();
-}
-
-class _GradientChipState extends State<_GradientChip>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _pressController;
-  @override
-  void initState() {
-    super.initState();
-    _pressController = AnimationController(
-      duration: const Duration(milliseconds: 150),
-      vsync: this,
-    );
-  }
-
-  @override
-  void dispose() {
-    _pressController.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTapDown: (_) => _pressController.forward(),
-      onTapUp: (_) {
-        _pressController.reverse();
-        HapticGate.run(HapticFeedback.lightImpact);
-        widget.onTap?.call();
-      },
-      onTapCancel: () => _pressController.reverse(),
-      child: AnimatedBuilder(
-        animation: _pressController,
-        builder: (context, _) {
-          final t = _pressController.value;
-          final scale = 1.0 - t * 0.06;
-          return Transform.scale(
-            scale: scale,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    Colors.white.withValues(alpha: 0.06 + t * 0.04),
-                    Colors.white.withValues(alpha: 0.03 + t * 0.02),
-                  ],
-                ),
-                borderRadius: BorderRadius.circular(24),
-                border: Border.all(
-                  color: LauncherColors.secondary.withValues(
-                    alpha: 0.12 + t * 0.1,
-                  ),
-                  width: 0.8,
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: LauncherColors.secondary.withValues(
-                      alpha: 0.05 + t * 0.05,
-                    ),
-                    blurRadius: 8 + t * 4,
-                    spreadRadius: -2,
-                  ),
-                ],
-              ),
-              child: Text(
-                widget.label,
-                style: GoogleFonts.outfit(
-                  color: Colors.white.withValues(alpha: 0.75 + t * 0.15),
-                  fontSize: 12,
-                  fontWeight: FontWeight.w500,
-                ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-          );
-        },
-      ),
-    );
-  }
-}
-
 // A3: _BatteryPainter moved to launcher_top_bar.dart.
 
 // BEAST confetti overlay — owns its own controller so main launcher stays at 4 anim controllers
@@ -2175,14 +1895,9 @@ const Map<String, String> _sectionLabels = {
   'search': 'Search Bar',
   'orb': 'AI Orb',
   'quick_actions': 'Quick Actions',
-  'suggested_apps': 'Smart Suggestions',
-  'suggestions': 'Suggestions',
   'now_card': 'Now Card',
-  'today': "Today's Events",
   'date_weather': 'Date & Weather',
   'widgets': 'Widget Grid',
-  'more': 'More',
-  'focus': 'Focus Mode',
   'screen_time': 'Digital Wellbeing',
   'analytics': 'Analytics',
   'notifications': 'Notifications',
@@ -2193,14 +1908,9 @@ const Map<String, IconData> _sectionIcons = {
   'search': Icons.search_rounded,
   'orb': Icons.auto_awesome_rounded,
   'quick_actions': Icons.bolt_rounded,
-  'suggested_apps': Icons.apps_rounded,
-  'suggestions': Icons.tips_and_updates_rounded,
   'now_card': Icons.today_rounded,
-  'today': Icons.event_rounded,
   'date_weather': Icons.wb_sunny_rounded,
   'widgets': Icons.grid_view_rounded,
-  'more': Icons.more_horiz_rounded,
-  'focus': Icons.center_focus_strong_rounded,
   'screen_time': Icons.insights_rounded,
   'analytics': Icons.bar_chart_rounded,
   'notifications': Icons.notifications_rounded,
@@ -2211,38 +1921,25 @@ final Map<String, String> _widgetLabels = {
   'tasks': 'Tasks',
   'countdown': 'Countdown',
   'quick_settings': 'Quick Settings',
-  'ai_quick_actions': 'AI Quick Actions',
   'conversation_context': 'Conversation Context',
   'wellness_dashboard': 'Wellness Dashboard',
   'music_player': 'Music Player',
   'activity_rings': 'Activity Rings',
-  'world_clock': 'World Clock',
   'battery_tips': 'Battery Tips',
   'quick_notes': 'Quick Notes',
   'pomodoro': 'Pomodoro',
   'daily_quote': 'Daily Quote',
   'recent_apps': 'Recent Apps',
   'magic_ball': 'Magic 8 Ball',
-  'system_stats': 'System Stats',
-  'mini_calendar': 'Mini Calendar',
   'quick_contacts': 'Quick Contacts',
-  'upcoming_events': 'Upcoming Events',
-  'clock_face': 'Clock Face',
   'habit_tracker': 'Habit Tracker',
-  'weather_forecast': 'Weather Forecast',
   'news_headlines': 'News Headlines',
-  'weather_card': 'Weather Card',
-  'focus_mode': 'Focus Mode',
   'screen_time': 'Screen Time',
-  'date': 'Date',
   'analytics_dashboard': 'Analytics Dashboard',
   'crypto_tracker': 'Crypto Tracker',
   'ai_insights': 'AI Insights',
   'expense_tracker': 'Expense Tracker',
-  'system_monitor': 'System Monitor',
-  'notes': 'Notes',
   'smart_search': 'Smart Search',
-  'smart_home': 'Smart Home',
 };
 
 const Map<String, IconData> _widgetIcons = {
@@ -2250,38 +1947,25 @@ const Map<String, IconData> _widgetIcons = {
   'tasks': Icons.checklist_rounded,
   'countdown': Icons.timer_rounded,
   'quick_settings': Icons.settings_rounded,
-  'ai_quick_actions': Icons.auto_awesome_rounded,
   'conversation_context': Icons.forum_rounded,
   'wellness_dashboard': Icons.spa_rounded,
   'music_player': Icons.music_note_rounded,
   'activity_rings': Icons.donut_large_rounded,
-  'world_clock': Icons.public_rounded,
   'battery_tips': Icons.battery_charging_full_rounded,
   'quick_notes': Icons.sticky_note_2_rounded,
   'pomodoro': Icons.timelapse_rounded,
   'daily_quote': Icons.format_quote_rounded,
   'recent_apps': Icons.history_rounded,
   'magic_ball': Icons.circle_rounded,
-  'system_stats': Icons.memory_rounded,
-  'mini_calendar': Icons.calendar_month_rounded,
   'quick_contacts': Icons.contacts_rounded,
-  'upcoming_events': Icons.event_rounded,
-  'clock_face': Icons.schedule_rounded,
   'habit_tracker': Icons.repeat_rounded,
-  'weather_forecast': Icons.cloud_rounded,
   'news_headlines': Icons.newspaper_rounded,
-  'weather_card': Icons.cloud_queue_rounded,
-  'focus_mode': Icons.center_focus_strong_rounded,
   'screen_time': Icons.insights_rounded,
-  'date': Icons.today_rounded,
   'analytics_dashboard': Icons.bar_chart_rounded,
   'crypto_tracker': Icons.currency_bitcoin_rounded,
   'ai_insights': Icons.psychology_rounded,
   'expense_tracker': Icons.account_balance_wallet_rounded,
-  'system_monitor': Icons.monitor_heart_rounded,
-  'notes': Icons.note_alt_rounded,
   'smart_search': Icons.travel_explore_rounded,
-  'smart_home': Icons.home_rounded,
 };
 
 const List<Color> _catalogAccents = [
@@ -2298,34 +1982,24 @@ const List<String> _gridWidgetKeys = [
   'tasks',
   'countdown',
   'quick_settings',
-  'ai_quick_actions',
   'conversation_context',
   'wellness_dashboard',
   'music_player',
   'activity_rings',
-  'world_clock',
   'battery_tips',
   'quick_notes',
   'pomodoro',
   'daily_quote',
   'recent_apps',
   'magic_ball',
-  'system_stats',
-  'mini_calendar',
   'quick_contacts',
-  'upcoming_events',
-  'clock_face',
   'habit_tracker',
   'news_headlines',
-  'focus_mode',
   'screen_time',
-  'date',
   'analytics_dashboard',
   'crypto_tracker',
   'ai_insights',
   'expense_tracker',
-  'system_monitor',
-  'notes',
   'smart_search',
 ];
 
