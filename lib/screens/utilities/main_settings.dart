@@ -1,4 +1,5 @@
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
+import 'package:anime_waifu/core/app_config.dart';
 import 'dart:async';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:convert';
@@ -2519,7 +2520,7 @@ class _SettingsPageState extends State<SettingsPage> {
                       _buildAboutRow(
                         icon: Icons.tag_rounded,
                         label: 'Version',
-                        value: '19.0.2',
+                        value: di.sl<AppConfig>().appVersion,
                         color: Colors.cyanAccent,
                       ),
                       _buildAboutRow(

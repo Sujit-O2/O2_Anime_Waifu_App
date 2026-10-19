@@ -13,7 +13,7 @@ class AppConfig {
   /// C1: fallback version used until [init] resolves the real version via
   /// [PackageInfo.fromPlatform()]. Kept identical to the previous hardcoded
   /// default so UI/tests without platform channels keep working.
-  static const String fallbackAppVersion = 'v19.0.2';
+  static const String fallbackAppVersion = 'v20.0.2';
 
   /// C3: immutable ordered fallback chain for AI models. The first entry is
   /// the default used when `MODEL` is unset. Consumers should prefer reading
