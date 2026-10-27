@@ -1,3 +1,5 @@
+import 'package:anime_waifu/widgets/companion/companion_quick_card.dart';
+import 'package:anime_waifu/services/companion/autonomous_companion_engine.dart';
 // ignore_for_file: unused_import, unused_element, prefer_const_constructors, prefer_const_literals_to_create_immutables
 import 'dart:async';
 import 'dart:math' as math;
@@ -127,6 +129,7 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
   // ── Widget Order for Drag-to-Reorder ──────────────────────────────
   static const List<String> _defaultWidgetOrder = [
     'search',
+    'companion',
     'orb',
     'now_card',
     'date_weather',
@@ -1232,6 +1235,9 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
       Widget? section;
 
       switch (key) {
+        case 'companion':
+          section = const CompanionQuickCard();
+          break;
         case 'search':
           section = _buildSearchBar();
           break;
@@ -1696,6 +1702,7 @@ class _ConfettiPainter extends CustomPainter {
 // ═══════════════════════════════════════════════════════════════════════
 
 const Map<String, String> _sectionLabels = {
+  'companion': 'O2 Companion Engine',
   'search': 'Search Bar',
   'orb': 'AI Orb',
   'now_card': 'Now Card',
@@ -1707,6 +1714,7 @@ const Map<String, String> _sectionLabels = {
 };
 
 const Map<String, IconData> _sectionIcons = {
+  'companion': Icons.auto_awesome_rounded,
   'search': Icons.search_rounded,
   'orb': Icons.auto_awesome_rounded,
   'now_card': Icons.today_rounded,

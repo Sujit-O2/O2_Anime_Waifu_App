@@ -197,7 +197,7 @@ import 'package:anime_waifu/screens/utilities/smart_scanner_page.dart';
 import 'package:anime_waifu/screens/utilities/star_map_page.dart';
 import 'package:anime_waifu/screens/utilities/stats_habits_page.dart';
 import 'package:anime_waifu/screens/utilities/tarot_reading_page.dart';
-import 'package:anime_waifu/screens/utilities/task_executor_page.dart';
+import 'package:anime_waifu/screens/utilities/task_executor_page.dart';\nimport 'package:anime_waifu/screens/companion/companion_engine_page.dart';
 import 'package:anime_waifu/screens/utilities/linux_shell_page.dart';
 import 'package:anime_waifu/screens/utilities/theme_accent_page.dart';
 import 'package:anime_waifu/screens/utilities/theme_switcher_page.dart';
@@ -419,6 +419,7 @@ class AppRouter {
   static const String secretNotes = '/secret-notes';
   static const String selfImprovement = '/self-improvement';
   static const String taskExecutor = '/task-executor';
+  static const String companionEngine = '/companion-engine';
   static const String linuxShell = '/linux-shell';
   static const String thoughtCapture = '/thought-capture';
   static const String voiceEmotionDetector = '/voice-emotion-detector';
@@ -666,6 +667,7 @@ class AppRouter {
     secretNotes: (_) => const SecretNotesPage(),
     selfImprovement: (_) => const SelfImprovementPage(),
     taskExecutor: (_) => const TaskExecutorPage(),
+    companionEngine: (_) => const CompanionEnginePage(),
     linuxShell: (_) => const LinuxShellPage(),
     thoughtCapture: (_) => const ThoughtCapturePage(),
     voiceEmotionDetector: (_) => const VoiceEmotionDetectorPage(),
