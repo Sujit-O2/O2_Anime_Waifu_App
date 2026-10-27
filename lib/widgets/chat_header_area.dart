@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/config/launcher_colors.dart';
+import 'package:anime_waifu/services/avatar/avatar_lipsync_service.dart';
 
 import '../config/app_themes.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
@@ -129,7 +130,39 @@ class ChatHeaderArea extends StatelessWidget {
                   child: avatarCore,
                 )
               : avatarCore);
-    final avatarWidget = avatarWithPulse;
+    final avatarWidget = AnimatedBuilder(
+      animation: AvatarLipSyncService.instance,
+      builder: (context, child) {
+        final open = AvatarLipSyncService.instance.mouthOpen;
+        final speaking = AvatarLipSyncService.instance.isSpeaking || isSpeaking;
+        return Transform.scale(
+          scale: speaking ? (1.0 + open * 0.015) : 1.0,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              child!,
+              if (speaking)
+                Positioned(
+                  bottom: 8,
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 70),
+                    width: 10 + open * 6,
+                    height: 3 + open * 5,
+                    decoration: BoxDecoration(
+                      color: Colors.pinkAccent.withValues(alpha: 0.9),
+                      borderRadius: BorderRadius.circular(6),
+                      boxShadow: [
+                        BoxShadow(color: Colors.pinkAccent.withValues(alpha: 0.4), blurRadius: 6),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        );
+      },
+      child: avatarWithPulse,
+    );
 
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0.0, end: 1.0),
