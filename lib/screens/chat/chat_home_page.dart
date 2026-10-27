@@ -16,6 +16,7 @@ import 'package:anime_waifu/core/providers/chat_provider.dart';
 import 'package:anime_waifu/core/providers/companion_profile_provider.dart';
 import 'package:anime_waifu/services/companion/autonomous_companion_engine.dart';
 import 'package:anime_waifu/widgets/companion/companion_banner.dart';
+import 'package:anime_waifu/services/avatar/avatar_lipsync_service.dart';
 import 'package:anime_waifu/services/profile/profile_context_builder.dart';
 import 'package:anime_waifu/core/providers/settings_provider.dart';
 import 'package:anime_waifu/core/providers/voice_provider.dart';
@@ -622,6 +623,7 @@ class _ChatHomePageState extends State<ChatHomePage>
         setState(() => _isSpeaking = true);
         _animationController.repeat(reverse: true);
       }
+      AvatarLipSyncService.instance.start();
     };
 
     _ttsService.onComplete = () {
@@ -629,6 +631,7 @@ class _ChatHomePageState extends State<ChatHomePage>
         setState(() => _isSpeaking = false);
         _animationController.stop();
         _animationController.reset();
+        AvatarLipSyncService.instance.stop();
         if (_isAutoListening) {
           unawaited(_startContinuousListening());
         } else {
