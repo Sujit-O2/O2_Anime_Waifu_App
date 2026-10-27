@@ -14,6 +14,8 @@ import 'package:anime_waifu/core/system_prompt_builder.dart';
 import 'package:anime_waifu/l10n/app_localizations.dart';
 import 'package:anime_waifu/core/providers/chat_provider.dart';
 import 'package:anime_waifu/core/providers/companion_profile_provider.dart';
+import 'package:anime_waifu/services/companion/autonomous_companion_engine.dart';
+import 'package:anime_waifu/widgets/companion/companion_banner.dart';
 import 'package:anime_waifu/services/profile/profile_context_builder.dart';
 import 'package:anime_waifu/core/providers/settings_provider.dart';
 import 'package:anime_waifu/core/providers/voice_provider.dart';
@@ -490,6 +492,7 @@ class _ChatHomePageState extends State<ChatHomePage>
   @override
   void initState() {
     super.initState();
+    unawaited(AutonomousCompanionEngine.instance.initialize());
     _lifecycleScopeId = 'chat_home_${identityHashCode(this)}';
     AppStateLifecycleCoordinator.instance.registerScreenScope(
       _lifecycleScopeId,
@@ -5488,7 +5491,12 @@ class _ChatHomePageState extends State<ChatHomePage>
                             context: context,
                             navIndex: _navIndex,
                             avatarArea: _buildAvatarArea(),
-                            chatList: _buildChatList(),
+                            chatList: Column(
+                              children: [
+                                const CompanionBanner(),
+                                Expanded(child: _buildChatList()),
+                              ],
+                            ),
                             inputArea: _buildInputArea(),
                             showScrollToBottom: _showScrollToBottom,
                             onScrollToBottom: _scrollToBottom,

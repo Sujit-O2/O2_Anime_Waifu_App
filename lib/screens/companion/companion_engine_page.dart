@@ -1,0 +1,310 @@
+import 'dart:async';
+import 'dart:ui';
+import 'package:anime_waifu/models/companion/companion_plan.dart';
+import 'package:anime_waifu/models/companion/companion_state.dart';
+import 'package:anime_waifu/services/companion/autonomous_companion_engine.dart';
+import 'package:flutter/material.dart';
+
+class CompanionEnginePage extends StatefulWidget {
+  const CompanionEnginePage({super.key});
+
+  @override
+  State<CompanionEnginePage> createState() => _CompanionEnginePageState();
+}
+
+class _CompanionEnginePageState extends State<CompanionEnginePage> {
+  final _ctrl = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(AutonomousCompanionEngine.instance.initialize());
+  }
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color(0xFF0B0614),
+      body: Stack(
+        children: [
+          Container(
+            decoration: const BoxDecoration(
+              gradient: RadialGradient(
+                center: Alignment.topCenter,
+                radius: 1.2,
+                colors: [Color(0x332A1B3D), Color(0xFF0B0614)],
+              ),
+            ),
+          ),
+          SafeArea(
+            child: Column(
+              children: [
+                _header(context),
+                Expanded(
+                  child: AnimatedBuilder(
+                    animation: AutonomousCompanionEngine.instance,
+                    builder: (context, _) {
+                      final eng = AutonomousCompanionEngine.instance;
+                      final plan = eng.activePlan;
+                      final state = eng.state;
+                      return ListView(
+                        padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
+                        children: [
+                          if (plan == null) _newGoalCard(context),
+                          if (plan != null) _planCard(context, plan, state, eng),
+                        ],
+                      );
+                    },
+                  ),
+                ),
+              ],
+            ),
+          )
+        ],
+      ),
+    );
+  }
+
+  Widget _header(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
+      child: Row(
+        children: [
+          IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white)),
+          const SizedBox(width: 4),
+          const Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('AUTONOMOUS COMPANION ENGINE', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, letterSpacing: 2, fontSize: 11)),
+              Text('O2-WAIFU • Plan • Approve • Execute', style: TextStyle(color: Colors.white70, fontSize: 10)),
+            ],
+          ),
+          const Spacer(),
+          IconButton(
+            onPressed: () async {
+              await AutonomousCompanionEngine.instance.stopAndClear();
+              if (mounted) setState(() {});
+            },
+            icon: const Icon(Icons.delete_outline_rounded, color: Colors.white54),
+          )
+        ],
+      ),
+    );
+  }
+
+  Widget _newGoalCard(BuildContext context) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(18),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+        child: Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(18),
+            gradient: const LinearGradient(colors: [Color(0x33B57BFF), Color(0x151A1025)]),
+            border: Border.all(color: const Color(0x66B57BFF)),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('Give O2 a goal', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 16)),
+                const SizedBox(height: 6),
+                Text('e.g. "Prepare everything I need for tomorrow", "Summarize my day", "Set up a focus routine"', style: TextStyle(color: Colors.white.withOpacity(0.7), fontSize: 12)),
+                const SizedBox(height: 12),
+                Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(14),
+                    color: Colors.white.withOpacity(0.06),
+                    border: Border.all(color: Colors.white.withOpacity(0.16)),
+                  ),
+                  child: TextField(
+                    controller: _ctrl,
+                    style: const TextStyle(color: Colors.white),
+                    decoration: InputDecoration(
+                      hintText: 'Tell her what to do...',
+                      hintStyle: TextStyle(color: Colors.white.withOpacity(0.4)),
+                      border: InputBorder.none,
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                      suffixIcon: IconButton(
+                        icon: const Icon(Icons.auto_awesome_rounded, color: Color(0xFFB57BFF)),
+                        onPressed: () async {
+                          final text = _ctrl.text.trim();
+                          if (text.isEmpty) return;
+                          FocusScope.of(context).unfocus();
+                          try {
+                            await AutonomousCompanionEngine.instance.createPlan(text);
+                            await AutonomousCompanionEngine.instance.start();
+                            _ctrl.clear();
+                            if (mounted) setState(() {});
+                          } catch (e) {
+                            if (!mounted) return;
+                            ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Failed: $e')));
+                          }
+                        },
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    _chip('Prepare for tomorrow'),
+                    _chip('Plan my study session'),
+                    _chip('Organize reminders'),
+                    _chip('Give me a daily briefing'),
+                  ],
+                )
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _chip(String label) {
+    return GestureDetector(
+      onTap: () {
+        _ctrl.text = label;
+      },
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(999),
+          color: Colors.white.withOpacity(0.08),
+          border: Border.all(color: Colors.white.withOpacity(0.18)),
+        ),
+        child: Text(label, style: const TextStyle(color: Colors.white, fontSize: 11)),
+      ),
+    );
+  }
+
+  Widget _planCard(BuildContext context, CompanionPlan plan, CompanionRuntimeState state, AutonomousCompanionEngine eng) {
+    final needsApproval = state.mode == CompanionMode.awaitingApproval || eng.awaitingApproval;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(18),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+        child: Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(18),
+            gradient: LinearGradient(colors: needsApproval ? [const Color(0x33FF6B9D), const Color(0x151A1025)] : [const Color(0x33B57BFF), const Color(0x151A1025)]),
+            border: Border.all(color: needsApproval ? const Color(0xAAFF6B9D) : const Color(0x66B57BFF)),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(plan.goal, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 15)),
+                          const SizedBox(height: 4),
+                          Text(state.statusMessage ?? plan.reasoning, style: TextStyle(color: Colors.white.withOpacity(0.75), fontSize: 11)),
+                        ],
+                      ),
+                    ),
+                    if (state.mode == CompanionMode.executing) const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, valueColor: AlwaysStoppedAnimation(Color(0xFFB57BFF)))),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(6),
+                  child: LinearProgressIndicator(
+                    value: state.progress.clamp(0.0, 1.0),
+                    minHeight: 5,
+                    backgroundColor: Colors.white.withOpacity(0.12),
+                    valueColor: AlwaysStoppedAnimation<Color>(needsApproval ? const Color(0xFFFF6B9D) : const Color(0xFFB57BFF)),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                ...plan.steps.map((s) => _stepTile(s)),
+                if (needsApproval) ...[
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(child: _btn('Approve & Continue', const Color(0xFF22C55E), () async { await eng.approveCurrent(); if (mounted) setState(() {}); })),
+                      const SizedBox(width: 10),
+                      Expanded(child: _btn('Skip', Colors.white24, () async { await eng.skipCurrent(); if (mounted) setState(() {}); })),
+                    ],
+                  )
+                ],
+                if (state.mode == CompanionMode.paused && !needsApproval) ...[
+                  const SizedBox(height: 12),
+                  _btn('Resume', const Color(0xFFB57BFF), () async { await eng.start(); if (mounted) setState(() {}); }),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _stepTile(CompanionStep s) {
+    IconData icon;
+    Color color;
+    switch (s.status) {
+      case StepStatus.completed:
+        icon = Icons.check_circle_rounded; color = const Color(0xFF22C55E); break;
+      case StepStatus.running:
+        icon = Icons.sync_rounded; color = const Color(0xFFB57BFF); break;
+      case StepStatus.awaitingApproval:
+        icon = Icons.priority_high_rounded; color = const Color(0xFFFF6B9D); break;
+      case StepStatus.failed:
+        icon = Icons.error_rounded; color = const Color(0xFFEF4444); break;
+      case StepStatus.skipped:
+        icon = Icons.skip_next_rounded; color = Colors.white38; break;
+      default:
+        icon = Icons.radio_button_unchecked_rounded; color = Colors.white38;
+    }
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, color: color, size: 18),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(s.title, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 12)),
+                if (s.resultSummary != null && s.resultSummary!.isNotEmpty)
+                  Padding(padding: const EdgeInsets.only(top: 2), child: Text(s.resultSummary!, style: TextStyle(color: Colors.white.withOpacity(0.6), fontSize: 11))),
+                if (s.error != null && s.error!.isNotEmpty)
+                  Padding(padding: const EdgeInsets.only(top: 2), child: Text(s.error!, style: const TextStyle(color: Color(0xFFEF4444), fontSize: 11))),
+              ],
+            ),
+          ),
+          if (s.requiresApproval && s.status == StepStatus.pending)
+            Container(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4), decoration: BoxDecoration(borderRadius: BorderRadius.circular(999), color: Colors.white.withOpacity(0.08)), child: const Text('approval', style: TextStyle(color: Colors.white70, fontSize: 10))),
+        ],
+      ),
+    );
+  }
+
+  Widget _btn(String label, Color color, VoidCallback onTap) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), color: color.withOpacity(0.9)),
+        child: Center(child: Text(label, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 12))),
+      ),
+    );
+  }
+}
