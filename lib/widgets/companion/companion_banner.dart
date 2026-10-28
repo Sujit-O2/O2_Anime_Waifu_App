@@ -1,5 +1,4 @@
 import 'dart:ui';
-import 'package:anime_waifu/models/companion/companion_plan.dart';
 import 'package:anime_waifu/models/companion/companion_state.dart';
 import 'package:anime_waifu/screens/companion/companion_engine_page.dart';
 import 'package:anime_waifu/services/companion/autonomous_companion_engine.dart';

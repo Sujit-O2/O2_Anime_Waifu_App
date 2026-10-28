@@ -14,7 +14,7 @@ class AutonomousCompanionEngine extends ChangeNotifier {
   static final AutonomousCompanionEngine instance = AutonomousCompanionEngine._();
   AutonomousCompanionEngine._();
 
-  final _uuid = const Uuid();
+  static const _uuid = Uuid();
   CompanionPlan? _activePlan;
   CompanionRuntimeState _state = CompanionRuntimeState(lastUpdated: DateTime.now());
   bool _running = false;
@@ -291,7 +291,7 @@ Return the plan JSON.''';
         case StepTool.ai:
           final q = step.args['query']?.toString() ?? step.description;
           final r = await ApiService().sendConversation([{'role': 'user', 'content': q}]);
-          return r ?? 'No response';
+          return r;
         case StepTool.memory:
           return 'Memory action noted: ${step.title}';
         case StepTool.device:
@@ -300,7 +300,6 @@ Return the plan JSON.''';
         case StepTool.file:
         case StepTool.shell:
         case StepTool.custom:
-        default:
           // For now, route through agent manager as a safe fallback
           final resp = await AgentManager.instance.processIntent(step.title);
           if (resp != null) {
