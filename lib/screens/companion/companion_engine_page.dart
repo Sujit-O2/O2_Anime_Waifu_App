@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:anime_waifu/models/companion/companion_plan.dart';
 import 'package:anime_waifu/models/companion/companion_state.dart';
 import 'package:anime_waifu/services/companion/autonomous_companion_engine.dart';
+import 'package:anime_waifu/services/companion/pc_bridge_service.dart';
 import 'package:flutter/material.dart';
 
 class CompanionEnginePage extends StatefulWidget {
@@ -19,6 +20,7 @@ class _CompanionEnginePageState extends State<CompanionEnginePage> {
   void initState() {
     super.initState();
     unawaited(AutonomousCompanionEngine.instance.initialize());
+    unawaited(PcBridgeService.instance.load());
   }
 
   @override
@@ -58,6 +60,8 @@ class _CompanionEnginePageState extends State<CompanionEnginePage> {
                         children: [
                           if (plan == null) _newGoalCard(context),
                           if (plan != null) _planCard(context, plan, state, eng),
+                          const SizedBox(height: 14),
+                          _pcPairingCard(context),
                         ],
                       );
                     },
@@ -292,6 +296,100 @@ class _CompanionEnginePageState extends State<CompanionEnginePage> {
           ),
           if (s.requiresApproval && s.status == StepStatus.pending)
             Container(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4), decoration: BoxDecoration(borderRadius: BorderRadius.circular(999), color: Colors.white.withOpacity(0.08)), child: const Text('approval', style: TextStyle(color: Colors.white70, fontSize: 10))),
+        ],
+      ),
+    );
+  }
+
+  Widget _pcPairingCard(BuildContext context) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(18),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+        child: Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(18),
+            gradient: const LinearGradient(colors: [Color(0x33B57BFF), Color(0x151A1025)]),
+            border: Border.all(color: const Color(0x66B57BFF)),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    const Icon(Icons.computer_rounded, color: Color(0xFFB57BFF), size: 20),
+                    const SizedBox(width: 8),
+                    const Text('PC Companion (Fedora)', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 14)),
+                    const Spacer(),
+                    FutureBuilder<Map<String, dynamic>?>(
+                      future: PcBridgeService.instance.health(),
+                      builder: (context, snap) {
+                        final ok = snap.data != null;
+                        return Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(999),
+                            color: (ok ? const Color(0xFF22C55E) : Colors.white24).withOpacity(0.2),
+                          ),
+                          child: Text(ok ? 'Connected' : 'Not paired', style: TextStyle(color: ok ? const Color(0xFF22C55E) : Colors.white54, fontSize: 10, fontWeight: FontWeight.w600)),
+                        );
+                      },
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  PcBridgeService.instance.isPaired
+                      ? 'Paired with ${PcBridgeService.instance.host}:${PcBridgeService.instance.port}'
+                      : 'Pair your Fedora laptop to delegate heavy tasks.',
+                  style: TextStyle(color: Colors.white.withOpacity(0.7), fontSize: 11),
+                ),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    Expanded(child: _btn('Pair PC', const Color(0xFFB57BFF), () => _showPairDialog(context))),
+                    const SizedBox(width: 10),
+                    Expanded(child: _btn('Test Shell', Colors.white24, () async {
+                      final r = await PcBridgeService.instance.runShell('uname -a');
+                      if (!mounted) return;
+                      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(r ?? 'Not paired')));
+                    })),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _showPairDialog(BuildContext context) {
+    final hostCtrl = TextEditingController();
+    final portCtrl = TextEditingController(text: '8765');
+    final tokenCtrl = TextEditingController();
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: const Color(0xFF1A1025),
+        title: const Text('Pair PC Companion', style: TextStyle(color: Colors.white)),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(controller: hostCtrl, style: const TextStyle(color: Colors.white), decoration: const InputDecoration(labelText: 'Host IP', labelStyle: TextStyle(color: Colors.white54))),
+            TextField(controller: portCtrl, style: const TextStyle(color: Colors.white), decoration: const InputDecoration(labelText: 'Port', labelStyle: TextStyle(color: Colors.white54)), keyboardType: TextInputType.number),
+            TextField(controller: tokenCtrl, style: const TextStyle(color: Colors.white), decoration: const InputDecoration(labelText: 'Token', labelStyle: TextStyle(color: Colors.white54)), obscureText: true),
+          ],
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+          TextButton(onPressed: () async {
+            await PcBridgeService.instance.pair(host: hostCtrl.text.trim(), port: int.tryParse(portCtrl.text.trim()) ?? 8765, token: tokenCtrl.text.trim());
+            if (ctx.mounted) Navigator.pop(ctx);
+            if (mounted) setState(() {});
+          }, child: const Text('Pair')),
         ],
       ),
     );

@@ -1,5 +1,6 @@
 import 'dart:ui';
 import 'package:anime_waifu/services/vrm/vrm_companion_service.dart';
+import 'package:anime_waifu/services/companion/autonomous_companion_engine.dart';
 import 'package:flutter/material.dart';
 
 class VrmCompanionOverlay extends StatefulWidget {
@@ -24,10 +25,15 @@ class _VrmCompanionOverlayState extends State<VrmCompanionOverlay> {
 
   @override
   Widget build(BuildContext context) {
-    return Positioned(
-      left: _pos.dx,
-      top: _pos.dy,
-      child: GestureDetector(
+    return AnimatedBuilder(
+      animation: AutonomousCompanionEngine.instance,
+      builder: (context, _) {
+        // Rebuilds on engine state changes so overlay reacts to companion activity.
+        final _ = AutonomousCompanionEngine.instance.state.mode;
+        return Positioned(
+          left: _pos.dx,
+          top: _pos.dy,
+          child: GestureDetector(
         onPanUpdate: (d) {
           setState(() {
             _pos = Offset(_pos.dx + d.delta.dx, _pos.dy + d.delta.dy);
@@ -65,6 +71,8 @@ class _VrmCompanionOverlayState extends State<VrmCompanionOverlay> {
           ),
         ),
       ),
+    );
+      },
     );
   }
 }
