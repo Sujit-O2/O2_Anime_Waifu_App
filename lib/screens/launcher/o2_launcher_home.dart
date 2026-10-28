@@ -1,4 +1,5 @@
 import 'package:anime_waifu/widgets/companion/companion_quick_card.dart';
+import 'package:anime_waifu/widgets/vrm/vrm_companion_overlay.dart';
 import 'package:anime_waifu/services/companion/autonomous_companion_engine.dart';
 // ignore_for_file: unused_import, unused_element, prefer_const_constructors, prefer_const_literals_to_create_immutables
 import 'dart:async';
@@ -421,6 +422,8 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
                 _buildDock(),
               ],
             ),
+            // VRM floating companion overlay
+            const VrmCompanionOverlay(),
             if (_showConfetti)
               Positioned.fill(
                 child: IgnorePointer(
