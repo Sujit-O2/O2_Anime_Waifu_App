@@ -33,6 +33,14 @@ class AvatarLipSyncService extends ChangeNotifier {
     notifyListeners();
   }
 
+  @override
+  void dispose() {
+    _speaking = false;
+    _timer?.cancel();
+    _timer = null;
+    super.dispose();
+  }
+
   void stop() {
     if (!_speaking) return;
     _speaking = false;

@@ -145,7 +145,7 @@ class _CompanionEnginePageState extends State<CompanionEnginePage> {
                             if (mounted) setState(() {});
                           } catch (e) {
                             if (!mounted) return;
-                            ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Failed: $e')));
+                            if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Failed: $e')));
                           }
                         },
                       ),
