@@ -11,21 +11,44 @@ class CompanionBanner extends StatefulWidget {
   State<CompanionBanner> createState() => _CompanionBannerState();
 }
 
-class _CompanionBannerState extends State<CompanionBanner> with SingleTickerProviderStateMixin {
+class _CompanionBannerState extends State<CompanionBanner>
+    with SingleTickerProviderStateMixin {
   late AnimationController _ctrl;
   late Animation<double> _pulse;
 
   @override
   void initState() {
     super.initState();
-    _ctrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 1400))..repeat(reverse: true);
-    _pulse = Tween<double>(begin: 0.4, end: 1.0).animate(CurvedAnimation(parent: _ctrl, curve: Curves.easeInOut));
+    _ctrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1400),
+    )..repeat(reverse: true);
+    _pulse = Tween<double>(begin: 0.4, end: 1.0).animate(
+      CurvedAnimation(parent: _ctrl, curve: Curves.easeInOut),
+    );
   }
 
   @override
   void dispose() {
     _ctrl.dispose();
     super.dispose();
+  }
+
+  static String _modeLabel(CompanionMode m) {
+    switch (m) {
+      case CompanionMode.idle:
+        return 'IDLE';
+      case CompanionMode.planning:
+        return 'PLANNING';
+      case CompanionMode.executing:
+        return 'EXECUTING';
+      case CompanionMode.awaitingApproval:
+        return 'AWAITING APPROVAL';
+      case CompanionMode.paused:
+        return 'PAUSED';
+      case CompanionMode.error:
+        return 'ERROR';
+    }
   }
 
   @override
@@ -36,10 +59,40 @@ class _CompanionBannerState extends State<CompanionBanner> with SingleTickerProv
         final eng = AutonomousCompanionEngine.instance;
         final state = eng.state;
         final plan = eng.activePlan;
-        if (plan == null && state.mode == CompanionMode.idle) return const SizedBox.shrink();
+        final mode = state.mode;
+        final isWorking = mode == CompanionMode.executing ||
+            mode == CompanionMode.planning;
+        final needsApproval =
+            mode == CompanionMode.awaitingApproval || eng.awaitingApproval;
+        final isError = mode == CompanionMode.error;
+        final isPaused = mode == CompanionMode.paused;
 
-        final isWorking = state.mode == CompanionMode.executing;
-        final needsApproval = state.mode == CompanionMode.awaitingApproval || eng.awaitingApproval;
+        // Always show the banner (even idle) so it's discoverable
+        final accent = needsApproval
+            ? const Color(0xFFFF6B9D)
+            : isError
+                ? const Color(0xFFEF4444)
+                : isWorking
+                    ? const Color(0xFFB57BFF)
+                    : isPaused
+                        ? const Color(0xFFFFC107)
+                        : const Color(0xFF22C55E);
+
+        final title = needsApproval
+            ? 'O2 needs your approval'
+            : isError
+                ? 'O2 hit an error'
+                : isWorking
+                    ? 'O2 is working…'
+                    : isPaused
+                        ? 'O2 is paused'
+                        : plan != null
+                            ? 'O2 Companion — done'
+                            : 'O2 Companion';
+
+        final subtitle = state.statusMessage ??
+            plan?.goal ??
+            'Tap to give her a goal';
 
         return Padding(
           padding: const EdgeInsets.fromLTRB(12, 8, 12, 6),
@@ -51,52 +104,95 @@ class _CompanionBannerState extends State<CompanionBanner> with SingleTickerProv
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(16),
                   gradient: LinearGradient(
-                    colors: needsApproval
-                        ? [const Color(0x33FF6B9D), const Color(0x221A1025)]
-                        : isWorking
-                            ? [const Color(0x33B57BFF), const Color(0x221A1025)]
-                            : [const Color(0x22FFFFFF), const Color(0x111A1025)],
+                    colors: [
+                      accent.withOpacity(0.2),
+                      const Color(0x1A1A1025),
+                    ],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
-                  border: Border.all(
-                    color: needsApproval ? const Color(0xAAFF6B9D) : const Color(0x66B57BFF),
-                    width: 1,
-                  ),
+                  border: Border.all(color: accent.withOpacity(0.6)),
                   boxShadow: [
                     BoxShadow(
-                      color: (needsApproval ? const Color(0x66FF6B9D) : const Color(0x44B57BFF)).withOpacity(_pulse.value),
+                      color: accent.withOpacity(_pulse.value * 0.5),
                       blurRadius: 18,
                       spreadRadius: 1,
-                    )
+                    ),
                   ],
                 ),
                 child: InkWell(
                   borderRadius: BorderRadius.circular(16),
                   onTap: () {
-                    Navigator.of(context).push(MaterialPageRoute(builder: (_) => const CompanionEnginePage()));
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => const CompanionEnginePage(),
+                      ),
+                    );
                   },
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 10,
+                    ),
                     child: Row(
                       children: [
-                        _Orb(pulsing: isWorking || needsApproval, color: needsApproval ? const Color(0xFFFF6B9D) : const Color(0xFFB57BFF)),
+                        _Orb(
+                          pulsing: isWorking || needsApproval || isError,
+                          color: accent,
+                        ),
                         const SizedBox(width: 10),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Text(
-                                needsApproval ? 'O2 needs approval' : isWorking ? 'O2 is working' : 'O2 Companion',
-                                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 13),
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      title,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontWeight: FontWeight.w700,
+                                        fontSize: 13,
+                                      ),
+                                    ),
+                                  ),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 7,
+                                      vertical: 2,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(999),
+                                      color: accent.withOpacity(0.25),
+                                      border: Border.all(
+                                        color: accent.withOpacity(0.5),
+                                      ),
+                                    ),
+                                    child: Text(
+                                      _modeLabel(mode),
+                                      style: TextStyle(
+                                        color: accent,
+                                        fontSize: 9,
+                                        fontWeight: FontWeight.w800,
+                                        letterSpacing: 0.5,
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
                               const SizedBox(height: 2),
                               Text(
-                                state.statusMessage ?? plan?.goal ?? '',
+                                subtitle,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: TextStyle(color: Colors.white.withOpacity(0.8), fontSize: 11),
+                                style: TextStyle(
+                                  color: Colors.white.withOpacity(0.8),
+                                  fontSize: 11,
+                                ),
                               ),
                               if (isWorking || needsApproval) ...[
                                 const SizedBox(height: 6),
@@ -105,15 +201,20 @@ class _CompanionBannerState extends State<CompanionBanner> with SingleTickerProv
                                   child: LinearProgressIndicator(
                                     value: state.progress.clamp(0.0, 1.0),
                                     minHeight: 4,
-                                    backgroundColor: Colors.white.withOpacity(0.12),
-                                    valueColor: AlwaysStoppedAnimation<Color>(needsApproval ? const Color(0xFFFF6B9D) : const Color(0xFFB57BFF)),
+                                    backgroundColor:
+                                        Colors.white.withOpacity(0.12),
+                                    valueColor:
+                                        AlwaysStoppedAnimation<Color>(accent),
                                   ),
                                 ),
-                              ]
+                              ],
                             ],
                           ),
                         ),
-                        Icon(Icons.chevron_right_rounded, color: Colors.white.withOpacity(0.7)),
+                        Icon(
+                          Icons.chevron_right_rounded,
+                          color: Colors.white.withOpacity(0.7),
+                        ),
                       ],
                     ),
                   ),
@@ -141,8 +242,20 @@ class _Orb extends StatelessWidget {
         shape: BoxShape.circle,
         color: color,
         boxShadow: pulsing
-            ? [BoxShadow(color: color.withOpacity(0.9), blurRadius: 10, spreadRadius: 2)]
-            : [BoxShadow(color: color.withOpacity(0.5), blurRadius: 6, spreadRadius: 1)],
+            ? [
+                BoxShadow(
+                  color: color.withOpacity(0.9),
+                  blurRadius: 10,
+                  spreadRadius: 2,
+                ),
+              ]
+            : [
+                BoxShadow(
+                  color: color.withOpacity(0.5),
+                  blurRadius: 6,
+                  spreadRadius: 1,
+                ),
+              ],
       ),
     );
   }

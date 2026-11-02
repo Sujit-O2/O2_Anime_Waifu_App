@@ -1705,7 +1705,7 @@ class _ConfettiPainter extends CustomPainter {
 // ═══════════════════════════════════════════════════════════════════════
 
 const Map<String, String> _sectionLabels = {
-  'companion': 'O2 Companion Engine',
+  'companion': 'O2 Companion',
   'search': 'Search Bar',
   'orb': 'AI Orb',
   'now_card': 'Now Card',
