@@ -307,7 +307,7 @@ class ChatUiHelpers {
                   children: [
                     SizedBox(height: MediaQuery.paddingOf(context).top + 30),
                     avatarArea,
-                    chatList,
+                    Expanded(child: chatList),
                     inputArea,
                   ],
                 ),
