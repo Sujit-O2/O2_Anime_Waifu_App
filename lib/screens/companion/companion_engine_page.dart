@@ -85,8 +85,8 @@ class _CompanionEnginePageState extends State<CompanionEnginePage> {
           const Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('AUTONOMOUS COMPANION ENGINE', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, letterSpacing: 2, fontSize: 11)),
-              Text('O2-WAIFU • Plan • Approve • Execute', style: TextStyle(color: Colors.white70, fontSize: 10)),
+              Text('O2 COMPANION', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, letterSpacing: 2, fontSize: 12)),
+              Text('Plan · Approve · Execute', style: TextStyle(color: Colors.white70, fontSize: 10)),
             ],
           ),
           const Spacer(),
@@ -142,14 +142,14 @@ class _CompanionEnginePageState extends State<CompanionEnginePage> {
                           final text = _ctrl.text.trim();
                           if (text.isEmpty) return;
                           FocusScope.of(context).unfocus();
+                          final messenger = ScaffoldMessenger.of(context);
                           try {
                             await AutonomousCompanionEngine.instance.createPlan(text);
                             await AutonomousCompanionEngine.instance.start();
                             _ctrl.clear();
                             if (mounted) setState(() {});
                           } catch (e) {
-                            if (!mounted) return;
-                            if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Failed: $e')));
+                            messenger.showSnackBar(SnackBar(content: Text('Failed: $e')));
                           }
                         },
                       ),
@@ -215,7 +215,14 @@ class _CompanionEnginePageState extends State<CompanionEnginePage> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(plan.goal, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 15)),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(plan.goal, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 15)),
+                              ),
+                              _modeBadge(state.mode),
+                            ],
+                          ),
                           const SizedBox(height: 4),
                           Text(state.statusMessage ?? plan.reasoning, style: TextStyle(color: Colors.white.withOpacity(0.75), fontSize: 11)),
                         ],
@@ -255,6 +262,34 @@ class _CompanionEnginePageState extends State<CompanionEnginePage> {
           ),
         ),
       ),
+    );
+  }
+
+  Widget _modeBadge(CompanionMode m) {
+    String label;
+    Color color;
+    switch (m) {
+      case CompanionMode.idle:
+        label = 'IDLE'; color = const Color(0xFF22C55E); break;
+      case CompanionMode.planning:
+        label = 'PLANNING'; color = const Color(0xFFB57BFF); break;
+      case CompanionMode.executing:
+        label = 'EXECUTING'; color = const Color(0xFFB57BFF); break;
+      case CompanionMode.awaitingApproval:
+        label = 'APPROVAL'; color = const Color(0xFFFF6B9D); break;
+      case CompanionMode.paused:
+        label = 'PAUSED'; color = const Color(0xFFFFC107); break;
+      case CompanionMode.error:
+        label = 'ERROR'; color = const Color(0xFFEF4444); break;
+    }
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(999),
+        color: color.withOpacity(0.2),
+        border: Border.all(color: color.withOpacity(0.6)),
+      ),
+      child: Text(label, style: TextStyle(color: color, fontSize: 9, fontWeight: FontWeight.w800, letterSpacing: 0.5)),
     );
   }
 
@@ -352,9 +387,9 @@ class _CompanionEnginePageState extends State<CompanionEnginePage> {
                     Expanded(child: _btn('Pair PC', const Color(0xFFB57BFF), () => _showPairDialog(context))),
                     const SizedBox(width: 10),
                     Expanded(child: _btn('Test Shell', Colors.white24, () async {
+                      final messenger = ScaffoldMessenger.of(context);
                       final r = await PcBridgeService.instance.runShell('uname -a');
-                      if (!mounted) return;
-                      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(r ?? 'Not paired')));
+                      messenger.showSnackBar(SnackBar(content: Text(r ?? 'Not paired')));
                     })),
                   ],
                 ),
