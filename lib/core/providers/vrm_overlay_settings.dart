@@ -1,0 +1,222 @@
+import 'package:flutter/material.dart';
+
+/// Settings for the VRM Companion Overlay
+class VrmOverlaySettings extends ChangeNotifier {
+  static final VrmOverlaySettings _instance = VrmOverlaySettings._();
+  factory VrmOverlaySettings() => _instance;
+  VrmOverlaySettings._();
+
+  // Singhleton access
+  static VrmOverlaySettings get instance => _instance;
+
+  // ── Settings ──
+  bool _enabled = true;
+  bool _showOnLauncher = true;
+  bool _autoExpand = false;
+  double _opacity = 1.0;
+  bool _useLowPerformanceMode = false;
+  bool _fullScreenMode = false;
+  String? _customModelPath;
+  bool _animationsEnabled = true;
+  bool _soundsEnabled = true;
+  bool _autoLoadDefaultModel = true;
+  
+  // ── Analytics ──
+  int _expandCount = 0;
+  int _collapseCount = 0;
+  int _errorCount = 0;
+  int _loadSuccessCount = 0;
+  DateTime? _lastUsed;
+
+  // Getters
+  bool get enabled => _enabled;
+  bool get showOnLauncher => _showOnLauncher;
+  bool get autoExpand => _autoExpand;
+  double get opacity => _opacity;
+  bool get useLowPerformanceMode => _useLowPerformanceMode || _forceLowPerformance;
+  bool get fullScreenMode => _fullScreenMode;
+  String? get customModelPath => _customModelPath;
+  bool get animationsEnabled => _animationsEnabled;
+  bool get soundsEnabled => _soundsEnabled;
+  bool get autoLoadDefaultModel => _autoLoadDefaultModel;
+  bool get lowPerformanceMode => _useLowPerformanceMode || _forceLowPerformance;
+  bool get enableAnimations => _animationsEnabled;
+  
+  // Force low performance on low-end devices
+  bool _forceLowPerformance = false;
+  bool get forceLowPerformance => _forceLowPerformance;
+  set forceLowPerformance(bool value) {
+    if (_forceLowPerformance != value) {
+      _forceLowPerformance = value;
+      notifyListeners();
+    }
+  }
+
+  // Analytics getters
+  int get expandCount => _expandCount;
+  int get collapseCount => _collapseCount;
+  int get errorCount => _errorCount;
+  int get loadSuccessCount => _loadSuccessCount;
+  DateTime? get lastUsed => _lastUsed;
+
+  // Setters
+  set enabled(bool value) {
+    if (_enabled != value) {
+      _enabled = value;
+      notifyListeners();
+    }
+  }
+
+  set showOnLauncher(bool value) {
+    if (_showOnLauncher != value) {
+      _showOnLauncher = value;
+      notifyListeners();
+    }
+  }
+
+  set autoExpand(bool value) {
+    if (_autoExpand != value) {
+      _autoExpand = value;
+      notifyListeners();
+    }
+  }
+
+  set opacity(double value) {
+    if (_opacity != value) {
+      _opacity = value.clamp(0.1, 1.0);
+      notifyListeners();
+    }
+  }
+
+  set useLowPerformanceMode(bool value) {
+    if (_useLowPerformanceMode != value) {
+      _useLowPerformanceMode = value;
+      notifyListeners();
+    }
+  }
+
+  set fullScreenMode(bool value) {
+    if (_fullScreenMode != value) {
+      _fullScreenMode = value;
+      notifyListeners();
+    }
+  }
+
+  set customModelPath(String? value) {
+    if (_customModelPath != value) {
+      _customModelPath = value;
+      notifyListeners();
+    }
+  }
+
+  set animationsEnabled(bool value) {
+    if (_animationsEnabled != value) {
+      _animationsEnabled = value;
+      notifyListeners();
+    }
+  }
+
+  set soundsEnabled(bool value) {
+    if (_soundsEnabled != value) {
+      _soundsEnabled = value;
+      notifyListeners();
+    }
+  }
+
+  set autoLoadDefaultModel(bool value) {
+    if (_autoLoadDefaultModel != value) {
+      _autoLoadDefaultModel = value;
+      notifyListeners();
+    }
+  }
+
+  set enableAnimations(bool value) {
+    if (_animationsEnabled != value) {
+      _animationsEnabled = value;
+      notifyListeners();
+    }
+  }
+
+  set lowPerformanceMode(bool value) {
+    if (_useLowPerformanceMode != value) {
+      _useLowPerformanceMode = value;
+      notifyListeners();
+    }
+  }
+
+  // Analytics trackers
+  void trackExpand() {
+    _expandCount++;
+    _lastUsed = DateTime.now();
+    notifyListeners();
+  }
+
+  void trackCollapse() {
+    _collapseCount++;
+    _lastUsed = DateTime.now();
+    notifyListeners();
+  }
+
+  void trackError() {
+    _errorCount++;
+    _lastUsed = DateTime.now();
+    notifyListeners();
+  }
+
+  void trackLoadSuccess() {
+    _loadSuccessCount++;
+    _lastUsed = DateTime.now();
+    notifyListeners();
+  }
+
+  // Reset analytics
+  void resetAnalytics() {
+    _expandCount = 0;
+    _collapseCount = 0;
+    _errorCount = 0;
+    _loadSuccessCount = 0;
+    notifyListeners();
+  }
+
+  // To JSON for persistence
+  Map<String, dynamic> toJson() => {
+    'enabled': _enabled,
+    'showOnLauncher': _showOnLauncher,
+    'autoExpand': _autoExpand,
+    'opacity': _opacity,
+    'useLowPerformanceMode': _useLowPerformanceMode,
+    'fullScreenMode': _fullScreenMode,
+    'customModelPath': _customModelPath,
+    'animationsEnabled': _animationsEnabled,
+    'soundsEnabled': _soundsEnabled,
+    'autoLoadDefaultModel': _autoLoadDefaultModel,
+    'expandCount': _expandCount,
+    'collapseCount': _collapseCount,
+    'errorCount': _errorCount,
+    'loadSuccessCount': _loadSuccessCount,
+    'lastUsed': _lastUsed?.toIso8601String(),
+  };
+
+  // From JSON
+  factory VrmOverlaySettings.fromJson(Map<String, dynamic> json) {
+    final settings = VrmOverlaySettings._();
+    settings._enabled = json['enabled'] as bool? ?? true;
+    settings._showOnLauncher = json['showOnLauncher'] as bool? ?? true;
+    settings._autoExpand = json['autoExpand'] as bool? ?? false;
+    settings._opacity = (json['opacity'] as num?)?.toDouble() ?? 1.0;
+    settings._useLowPerformanceMode = json['useLowPerformanceMode'] as bool? ?? false;
+    settings._fullScreenMode = json['fullScreenMode'] as bool? ?? false;
+    settings._customModelPath = json['customModelPath'] as String?;
+    settings._animationsEnabled = json['animationsEnabled'] as bool? ?? true;
+    settings._soundsEnabled = json['soundsEnabled'] as bool? ?? true;
+    settings._autoLoadDefaultModel = json['autoLoadDefaultModel'] as bool? ?? true;
+    settings._expandCount = json['expandCount'] as int? ?? 0;
+    settings._collapseCount = json['collapseCount'] as int? ?? 0;
+    settings._errorCount = json['errorCount'] as int? ?? 0;
+    settings._loadSuccessCount = json['loadSuccessCount'] as int? ?? 0;
+    settings._lastUsed = json['lastUsed'] != null 
+        ? DateTime.parse(json['lastUsed'] as String) 
+        : null;
+    return settings;
+  }
+}
