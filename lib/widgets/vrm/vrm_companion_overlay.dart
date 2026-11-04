@@ -248,7 +248,6 @@ class _VrmCompanionOverlayState extends State<VrmCompanionOverlay> with WidgetsB
       '''
 <!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <style>html,body,#scene{width:100%;height:100%;margin:0;overflow:hidden;background:transparent}canvas{display:block}</style>
-<script type="importmap">{"imports":{"three":"https://esm.sh/three@0.160.0","three/addons/":"https://esm.sh/three@0.160.0/examples/jsm/","@pixiv/three-vrm":"https://esm.sh/@pixiv/three-vrm@2.1.0?external=three"}}</script>
 </head><body><div id="scene"></div>
 <div id="error" style="display:none;position:absolute;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.8);color:white;align-items:center;justify-content:center;font-family:Arial,sans-serif;">
   <div style="text-align:center;padding:20px;">
@@ -257,6 +256,9 @@ class _VrmCompanionOverlayState extends State<VrmCompanionOverlay> with WidgetsB
     <button id="retry-btn" onclick="window.location.reload()" style="margin-top:15px;padding:10px 20px;background:#ff2d6f;border:none;border-radius:20px;color:white;cursor:pointer;font-size:14px;">Retry</button>
   </div>
 </div>
+<script src="file:///android_asset/flutter_assets/assets/web/three/three.min.js"></script>
+<script src="file:///android_asset/flutter_assets/assets/web/three/GLTFLoader.js"></script>
+<script src="file:///android_asset/flutter_assets/assets/web/vrm/three-vrm.js"></script>
 <script>
 // Check WebGL support first
 function checkWebGL() {
@@ -267,10 +269,6 @@ function checkWebGL() {
   } catch (e) {
     return false;
   }
-}
-
-function checkOnline() {
-  return navigator.onLine;
 }
 
 function showError(title, message) {
@@ -285,58 +283,82 @@ function showError(title, message) {
 
 if (!checkWebGL()) {
   showError('Not Supported', 'WebGL is not available on this device');
-} else if (!checkOnline()) {
-  showError('Offline', 'Internet connection required for 3D renderer. Please connect and refresh.');
 } else {
   // WebGL is available, load Three.js
   document.getElementById('error').style.display = 'none';
-}</script>
-<script type="module">
-import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { VRMLoaderPlugin, VRMUtils } from '@pixiv/three-vrm';
-const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(45, innerWidth/innerHeight, 0.1, 100);
-camera.position.set(0, 1.4, 2.5);
-const renderer = new THREE.WebGLRenderer({alpha:true, antialias:${lowPerformance ? 'false' : 'true'}, powerPreference:"${lowPerformance ? 'low-power' : 'high-performance'}"});
-renderer.setPixelRatio(${lowPerformance ? '1' : 'Math.min(devicePixelRatio, 2)'}); 
-renderer.setSize(innerWidth,innerHeight);
-renderer.outputColorSpace=THREE.SRGBColorSpace;
-renderer.setClearColor(0x000000, 0);
-document.querySelector('#scene').appendChild(renderer.domElement);
-const ambient = new THREE.AmbientLight(0xffffff, 0.8);
-scene.add(ambient);
-const key = new THREE.DirectionalLight(0xfff5eb, ${lowPerformance ? '1.0' : '1.5'});
-key.position.set(1, 2, 3);
-key.castShadow = ${lowPerformance ? 'false' : 'true'};
-if (key.castShadow) {
-  key.shadow.mapSize.width = ${lowPerformance ? '512' : '1024'};
-  key.shadow.mapSize.height = ${lowPerformance ? '512' : '1024'};
-}
-scene.add(key);
-const back = new THREE.DirectionalLight(0x80c0ff, ${lowPerformance ? '0.3' : '0.5'});
-back.position.set(-1, -1, -1);
-scene.add(back);
-let vrm=null;
-const loader=new GLTFLoader(); 
-loader.register(parser=>new VRMLoaderPlugin(parser));
-loader.load(${_jsString(modelUri)}, gltf=>{
-  vrm=gltf.userData.vrm;
-  VRMUtils.removeUnnecessaryVertices(gltf.scene);
-  VRMUtils.removeUnnecessaryJoints(gltf.scene);
-  scene.add(vrm.scene);
-  vrm.scene.rotation.y=Math.PI;
-  vrm.scene.traverse(function(node) {
-    if (node.isMesh) {
-      node.frustumCulled = false;
+  
+  // Wait for Three.js to load
+  if (typeof THREE === 'undefined' || typeof THREE.GLTFLoader === 'undefined' || typeof VRMLoaderPlugin === 'undefined') {
+    showError('Loading Error', 'Required libraries not loaded. Please ensure internet connection.');
+  } else {
+    main();
+  }
+  
+  function main() {
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(45, innerWidth/innerHeight, 0.1, 100);
+    camera.position.set(0, 1.4, 2.5);
+    const renderer = new THREE.WebGLRenderer({alpha:true, antialias:${lowPerformance ? 'false' : 'true'}, powerPreference:"${lowPerformance ? 'low-power' : 'high-performance'}"});
+    renderer.setPixelRatio(${lowPerformance ? '1' : 'Math.min(devicePixelRatio, 2)'}); 
+    renderer.setSize(innerWidth,innerHeight);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.setClearColor(0x000000, 0);
+    document.querySelector('#scene').appendChild(renderer.domElement);
+    
+    const ambient = new THREE.AmbientLight(0xffffff, 0.8);
+    scene.add(ambient);
+    const key = new THREE.DirectionalLight(0xfff5eb, ${lowPerformance ? '1.0' : '1.5'});
+    key.position.set(1, 2, 3);
+    key.castShadow = ${lowPerformance ? 'false' : 'true'};
+    if (key.castShadow) {
+      key.shadow.mapSize.width = ${lowPerformance ? '512' : '1024'};
+      key.shadow.mapSize.height = ${lowPerformance ? '512' : '1024'};
     }
-  });
-  window.vrmReady=true;
-}, undefined, e=>{window.vrmError=String(e); showError('Loading Error', String(e))});
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
-const clock=new THREE.Clock(); 
-function animate(){requestAnimationFrame(animate); const dt=clock.getDelta(); if(vrm) vrm.update(dt); renderer.render(scene,camera)} 
-animate();
+    scene.add(key);
+    const back = new THREE.DirectionalLight(0x80c0ff, ${lowPerformance ? '0.3' : '0.5'});
+    back.position.set(-1, -1, -1);
+    scene.add(back);
+    
+    let vrm = null;
+    const loader = new THREE.GLTFLoader();
+    loader.register((parser) => new VRMLoaderPlugin(parser));
+    
+    loader.load(${_jsString(modelUri)}, (gltf) => {
+      vrm = gltf.userData.vrm;
+      if (vrm) {
+        VRMUtils.removeUnnecessaryVertices(gltf.scene);
+        VRMUtils.removeUnnecessaryJoints(gltf.scene);
+        scene.add(vrm.scene);
+        vrm.scene.rotation.y = Math.PI;
+        vrm.scene.traverse(function(node) {
+          if (node.isMesh) {
+            node.frustumCulled = false;
+          }
+        });
+        window.vrmReady = true;
+      } else {
+        showError('Loading Error', 'VRM model not loaded correctly');
+      }
+    }, undefined, (e) => {
+      window.vrmError = String(e);
+      showError('Loading Error', String(e));
+    });
+
+    addEventListener('resize', () => {
+      camera.aspect = innerWidth/innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(innerWidth, innerHeight);
+    });
+
+    const clock = new THREE.Clock();
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = clock.getDelta();
+      if (vrm) vrm.update(dt);
+      renderer.render(scene, camera);
+    }
+    animate();
+  }
 </script></body></html>''';
 
   String _jsString(String value) =>
