@@ -47,6 +47,7 @@ class _VrmCompanionOverlayState extends State<VrmCompanionOverlay> with WidgetsB
       await VrmAnimationService.instance.play(
         VrmAnimationType.idle,
       );
+      await _ensureLoaded();
     } catch (e, st) {
       AppLogger.error('VrmOverlay', 'Failed to initialize services', e, st);
     }
