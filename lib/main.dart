@@ -9,6 +9,7 @@ import 'dart:async';
 import 'package:anime_waifu/core/providers/app_providers.dart';
 import 'package:anime_waifu/core/router/app_info_cache.dart';
 import 'package:anime_waifu/services/app_log.dart';
+import 'package:anime_waifu/services/security_privacy/privacy_mode_service.dart';
 import 'package:anime_waifu/services/integrations/ai_receptionist_service.dart';
 // Voice call screen removed per user request
 import 'package:anime_waifu/utils/app_logger.dart';
@@ -71,11 +72,17 @@ Future<void> main() async {
     ErrorLoggingConfig.installCentralizedLayoutErrorHandler();
     AppLogger.debug('Auto', 'O2TRACE: main start');
   }
+  // FEAT-SEC-002: prefs must be readable before Firebase so a persisted
+  // zero-telemetry choice can disable Crashlytics collection at boot.
+  // (Idempotent — the later ensureInitialized() call is a no-op.)
+  await PrefsCache.ensureInitialized();
+  await PrivacyModeService.instance.init();
   try {
     await Firebase.initializeApp();
     if (kDebugMode) AppLogger.debug('Auto', 'O2TRACE: firebase ok');
     await CrashlyticsReporter.setCollectionEnabled(
-      PrivacyGuard.instance.isConsentGiven(PrivacyFeature.crashReporting),
+      !PrivacyModeService.instance.isEnabled &&
+          PrivacyGuard.instance.isConsentGiven(PrivacyFeature.crashReporting),
     );
   } catch (e, st) {
     // Offline-first: the app keeps booting on the locally cached data; the
@@ -157,7 +164,7 @@ Future<void> main() async {
               },
               budget: const Duration(seconds: 5),
             );
-          } catch (_) {
+          } catch (e) {
             // The measurement records the failure; keep deferred boot non-fatal.
           }
         }, context: 'Bootstrap.services');
