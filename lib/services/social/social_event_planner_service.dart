@@ -246,17 +246,16 @@ class SocialEventPlannerService {
     List<String>? preferredActivities,
     CommunicationStyle? communicationStyle,
   }) async {
-    if (!_preferences.containsKey(contactId)) {
-      _preferences[contactId] = ContactPreferences(
+    final prefs = _preferences.putIfAbsent(
+      contactId,
+      () => ContactPreferences(
         favoriteFoods: [],
         dislikes: [],
         preferredActivities: [],
         communicationStyle: CommunicationStyle.casual,
         lastEventAttended: null,
-      );
-    }
-
-    final prefs = _preferences[contactId]!;
+      ),
+    );
     _preferences[contactId] = ContactPreferences(
       favoriteFoods: favoriteFoods ?? prefs.favoriteFoods,
       dislikes: dislikes ?? prefs.dislikes,

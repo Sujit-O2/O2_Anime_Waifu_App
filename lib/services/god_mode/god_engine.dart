@@ -166,7 +166,7 @@ class GodEngine {
     final WhyExplanation? why = results[0] as WhyExplanation?;
     final List<dynamic> life = results[1] as List<dynamic>? ?? [];
     final Map<String, dynamic>? diff = results[2] is Map
-        ? Map<String, dynamic>.from(results[2] as Map)
+        ? Map<String, dynamic>.from(results[2] as Map<dynamic, dynamic>)
         : null;
     final List<dynamic> dlp = results[3] as List<dynamic>? ?? [];
     final InternetDiagnosis? net = results[4] as InternetDiagnosis?;

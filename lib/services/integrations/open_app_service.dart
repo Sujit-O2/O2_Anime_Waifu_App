@@ -398,9 +398,12 @@ class OpenAppService {
     final mHrs = RegExp(r'(\d+)\s*(?:hour|hr)').firstMatch(s);
     final mMin = RegExp(r'(\d+)\s*min').firstMatch(s);
     final mSec = RegExp(r'(\d+)\s*sec').firstMatch(s);
-    if (mHrs != null) total += int.parse(mHrs.group(1)!) * 3600;
-    if (mMin != null) total += int.parse(mMin.group(1)!) * 60;
-    if (mSec != null) total += int.parse(mSec.group(1)!);
+    final hStr = mHrs?.group(1);
+    if (hStr != null) total += int.parse(hStr) * 3600;
+    final mStr = mMin?.group(1);
+    if (mStr != null) total += int.parse(mStr) * 60;
+    final sStr = mSec?.group(1);
+    if (sStr != null) total += int.parse(sStr);
     return total > 0 ? total : null;
   }
 
@@ -1335,9 +1338,12 @@ $reminderText''';
     final mMin = RegExp(r'(\d+)\s*min').firstMatch(s);
     final mHrs = RegExp(r'(\d+)\s*hour').firstMatch(s);
     int total = 0;
-    if (mHrs != null) total += int.parse(mHrs.group(1)!) * 3600;
-    if (mMin != null) total += int.parse(mMin.group(1)!) * 60;
-    if (mSec != null) total += int.parse(mSec.group(1)!);
+    final hStr = mHrs?.group(1);
+    if (hStr != null) total += int.parse(hStr) * 3600;
+    final mStr = mMin?.group(1);
+    if (mStr != null) total += int.parse(mStr) * 60;
+    final sStr = mSec?.group(1);
+    if (sStr != null) total += int.parse(sStr);
     return total > 0 ? total : null;
   }
 

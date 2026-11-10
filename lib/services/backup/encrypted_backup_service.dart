@@ -96,9 +96,11 @@ class EncryptedBackupService {
 
       if (decrypted == null) return [];
 
-      final jsonData = jsonDecode(decrypted) as List<dynamic>;
-      return jsonData
-          .map((m) => ChatMessage.fromJson(m as Map<String, dynamic>))
+      final decoded = jsonDecode(decrypted);
+      if (decoded is! List) return [];
+      return decoded
+          .whereType<Map<dynamic, dynamic>>()
+          .map((m) => ChatMessage.fromJson(Map<String, dynamic>.from(m)))
           .toList();
     } catch (e) {
       AppLogger.info('EncryptedBackup', 'Failed to restore backup: $e');

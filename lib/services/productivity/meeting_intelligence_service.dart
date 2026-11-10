@@ -141,12 +141,13 @@ class MeetingIntelligenceService {
   }
 
   String _generateAISummary(Meeting meeting) {
-    if (meeting.transcript?.isEmpty ?? true) {
+    final transcript = meeting.transcript;
+    if (transcript == null || transcript.isEmpty) {
       return 'No transcript available for this meeting.';
     }
 
-    final lines = meeting.transcript!.split('\n');
-    final wordCount = meeting.transcript!.split(' ').length;
+    final lines = transcript.split('\n');
+    final wordCount = transcript.split(' ').length;
 
     final buffer = StringBuffer();
     buffer.writeln('Meeting Summary: ${meeting.title}');
@@ -176,10 +177,11 @@ class MeetingIntelligenceService {
   }
 
   List<String> _extractKeyPoints(Meeting meeting) {
-    if (meeting.transcript?.isEmpty ?? true) return [];
+    final transcript = meeting.transcript;
+    if (transcript == null || transcript.isEmpty) return [];
 
     final points = <String>[];
-    final lines = meeting.transcript!.split('\n');
+    final lines = transcript.split('\n');
 
     // Extract lines that seem important (contain keywords)
     final importantKeywords = [
@@ -206,10 +208,11 @@ class MeetingIntelligenceService {
   }
 
   List<String> _extractDecisions(Meeting meeting) {
-    if (meeting.transcript?.isEmpty ?? true) return [];
+    final transcript = meeting.transcript;
+    if (transcript == null || transcript.isEmpty) return [];
 
     final decisions = <String>[];
-    final lines = meeting.transcript!.split('\n');
+    final lines = transcript.split('\n');
 
     final decisionKeywords = [
       'decided',
@@ -233,10 +236,11 @@ class MeetingIntelligenceService {
   }
 
   List<String> _extractActionItems(Meeting meeting) {
-    if (meeting.transcript?.isEmpty ?? true) return [];
+    final transcript = meeting.transcript;
+    if (transcript == null || transcript.isEmpty) return [];
 
     final items = <String>[];
-    final lines = meeting.transcript!.split('\n');
+    final lines = transcript.split('\n');
 
     final actionKeywords = [
       'need to',
@@ -261,9 +265,10 @@ class MeetingIntelligenceService {
   }
 
   String _analyzeSentiment(Meeting meeting) {
-    if (meeting.transcript?.isEmpty ?? true) return 'neutral';
+    final transcript = meeting.transcript;
+    if (transcript == null || transcript.isEmpty) return 'neutral';
 
-    final text = meeting.transcript!.toLowerCase();
+    final text = transcript.toLowerCase();
 
     final positiveWords = [
       'good',
@@ -295,10 +300,11 @@ class MeetingIntelligenceService {
   }
 
   List<String> _extractTopics(Meeting meeting) {
-    if (meeting.transcript?.isEmpty ?? true) return [];
+    final transcript = meeting.transcript;
+    if (transcript == null || transcript.isEmpty) return [];
 
     final topics = <String>[];
-    final text = meeting.transcript!.toLowerCase();
+    final text = transcript.toLowerCase();
 
     final commonTopics = [
       'budget',

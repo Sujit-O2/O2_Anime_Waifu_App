@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:anime_waifu/config/app_palette.dart';
 
 class DateNightService {
   static const List<String> _romanticPrompts = [
@@ -26,7 +27,7 @@ class DateNightService {
 
   static BoxDecoration getDateNightDecoration() => const BoxDecoration(
     gradient: LinearGradient(
-      colors: [Color(0xFF1a0022), Color(0xFF250014), Color(0xFF4b0082)],
+      colors: [AppPalette.cFF1A0022, AppPalette.cFF250014, AppPalette.cFF4B0082],
       begin: Alignment.topLeft,
       end: Alignment.bottomRight,
     ),

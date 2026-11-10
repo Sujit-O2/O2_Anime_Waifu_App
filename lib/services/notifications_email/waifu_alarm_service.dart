@@ -36,9 +36,11 @@ class WaifuAlarmService {
 
     final amPmMatch = regexAmPm.firstMatch(text);
     if (amPmMatch != null) {
-      int hour = int.parse(amPmMatch.group(1)!);
+      final hourStr = amPmMatch.group(1);
+      if (hourStr == null) return null;
+      int hour = int.parse(hourStr);
       final min = int.tryParse(amPmMatch.group(2) ?? '0') ?? 0;
-      final amPm = amPmMatch.group(3)!.toUpperCase();
+      final amPm = (amPmMatch.group(3) ?? 'AM').toUpperCase();
       if (amPm == 'PM' && hour != 12) hour += 12;
       if (amPm == 'AM' && hour == 12) hour = 0;
       var alarm = DateTime(now.year, now.month, now.day, hour, min);
@@ -48,8 +50,11 @@ class WaifuAlarmService {
 
     final match24 = regex24.firstMatch(text);
     if (match24 != null) {
-      final hour = int.parse(match24.group(1)!);
-      final min = int.parse(match24.group(2)!);
+      final hStr = match24.group(1);
+      final mStr = match24.group(2);
+      if (hStr == null || mStr == null) return null;
+      final hour = int.parse(hStr);
+      final min = int.parse(mStr);
       var alarm = DateTime(now.year, now.month, now.day, hour, min);
       if (alarm.isBefore(now)) alarm = alarm.add(const Duration(days: 1));
       return alarm;

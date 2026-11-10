@@ -430,7 +430,7 @@ class WhyEngine {
       final v = PrefsCache.instance.getBool(_kLiteModeKey) ?? false;
       _liteModeCache = v;
       return v;
-    } catch (_) {
+    } catch (e) {
       return false;
     }
   }
@@ -443,20 +443,24 @@ class WhyEngine {
   }
 
   Future<Database> get _database async {
-    if (_db != null) return _db!;
-    _dbCompleter ??= Completer<Database>();
-    if (!_dbCompleter!.isCompleted) {
+    final db = _db;
+    if (db != null) return db;
+    final completer = _dbCompleter ??= Completer<Database>();
+    if (!completer.isCompleted) {
       try {
-        _db = await _initDb();
-        _dbCompleter!.complete(_db);
+        final opened = await _initDb();
+        _db = opened;
+        if (!completer.isCompleted) {
+          completer.complete(opened);
+        }
       } catch (e, st) {
-        if (!_dbCompleter!.isCompleted) {
-          _dbCompleter!.completeError(e, st);
+        if (!completer.isCompleted) {
+          completer.completeError(e, st);
         }
         rethrow;
       }
     }
-    return _dbCompleter!.future;
+    return completer.future;
   }
 
   Future<Database> _initDb({bool retriedCorruption = false}) async {
@@ -505,11 +509,16 @@ class WhyEngine {
         AppLogger.debug(_kTag, 'ensure timestamp index skipped: $e');
       }
       return db;
-    } on DatabaseException catch (e) {
+    } on DatabaseException catch (e, stackTrace) {
       // AB42: SQLite corruption recovery — a corrupt page (failed OTA, killed
       // write) must not brick diagnostics forever. Delete + rebuild once.
       if (!retriedCorruption && _looksCorrupt(e)) {
-        AppLogger.error(_kTag, 'why_snapshots.db corrupt — rebuilding', e);
+        AppLogger.error(
+          _kTag,
+          'why_snapshots.db corrupt — rebuilding',
+          e,
+          stackTrace,
+        );
         try {
           await deleteDatabase(path);
         } catch (delErr) {
@@ -639,14 +648,17 @@ class WhyEngine {
       _safeTemperature(),
     ]);
 
-    final BatteryInfo batt = results[0] as BatteryInfo;
-    final double cpu = results[1] as double;
-    final Map<String, dynamic> net = results[2] as Map<String, dynamic>;
-    final int screenMs = results[3] as int;
-    final int bgCount = results[4] as int;
-    final bool bt = results[5] as bool;
-    final bool gps = results[6] as bool;
-    final double temp = results[7] as double;
+    final BatteryInfo batt = results[0] as BatteryInfo? ??
+        const BatteryInfo(level: 0, isCharging: false);
+    final double cpu = (results[1] as num?)?.toDouble() ?? 0.0;
+    final Map<String, dynamic> net = (results[2] is Map)
+        ? Map<String, dynamic>.from(results[2] as Map<dynamic, dynamic>)
+        : const <String, dynamic>{};
+    final int screenMs = (results[3] as num?)?.toInt() ?? 0;
+    final int bgCount = (results[4] as num?)?.toInt() ?? 0;
+    final bool bt = results[5] as bool? ?? false;
+    final bool gps = results[6] as bool? ?? false;
+    final double temp = (results[7] as num?)?.toDouble() ?? 0.0;
 
     return WhySnapshot(
       timestampMs: DateTime.now().millisecondsSinceEpoch,
@@ -778,7 +790,7 @@ class WhyEngine {
       const ch = MethodChannel('com.o2launcher/bridge');
       final r = await ch.invokeMethod<bool>('isGpsEnabled');
       if (r != null) return r;
-    } catch (_) {
+    } catch (e) {
       // Method not implemented on older Bridge.kt — not an error.
     }
     // Fallback: treat gpsEnabled as false when permission or method missing.
@@ -799,7 +811,7 @@ class WhyEngine {
         final v = double.tryParse(r) ?? 0.0;
         return v > 100 ? v / 10.0 : v;
       }
-    } catch (_) {
+    } catch (e) {
       // Not implemented — graceful.
     }
     return 0.0;
@@ -1038,8 +1050,9 @@ class WhyEngine {
     _pollTimer = null;
     _initialized = false;
     try {
-      if (_db != null) {
-        await _db!.close();
+      final db = _db;
+      if (db != null) {
+        await db.close();
         _db = null;
         _dbCompleter = null;
       }

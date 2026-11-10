@@ -69,8 +69,9 @@ class FriendSocialSystemService {
 
   /// Mark as best friend
   Future<void> setBestFriend(String userId, bool isBest) async {
-    if (_friends.containsKey(userId)) {
-      _friends[userId]!.isBestFriend = isBest;
+    final friend = _friends[userId];
+    if (friend != null) {
+      friend.isBestFriend = isBest;
       await _saveFriendsData();
     }
   }
@@ -87,9 +88,10 @@ class FriendSocialSystemService {
 
   /// Update friend status
   Future<void> updateFriendStatus(String userId, String status) async {
-    if (_friends.containsKey(userId)) {
-      _friends[userId]!.status = status;
-      _friends[userId]!.lastSeen = DateTime.now();
+    final friend = _friends[userId];
+    if (friend != null) {
+      friend.status = status;
+      friend.lastSeen = DateTime.now();
       await _saveFriendsData();
     }
   }
@@ -331,8 +333,9 @@ class FriendSocialSystemService {
 
   /// Mark notification as read
   Future<void> markNotificationRead(String notificationId) async {
-    if (_notifications.containsKey(notificationId)) {
-      _notifications[notificationId]!.isRead = true;
+    final notif = _notifications[notificationId];
+    if (notif != null) {
+      notif.isRead = true;
     }
   }
 

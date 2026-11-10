@@ -298,10 +298,13 @@ class WhatIfResult {
       'Δh = ${deltaHours.toStringAsFixed(2)} h '
       '[${lowHours.toStringAsFixed(2)} – ${highHours.toStringAsFixed(2)}] ±15%.',
     );
-    if (extendedLifeHours != null) {
+    final exLow = extendedLow;
+    final exHigh = extendedHigh;
+    if (extendedLifeHours case final lifeH?
+        when exLow != null && exHigh != null) {
       buf.write(
-        ' At current level, battery lasts ${extendedLifeHours!.toStringAsFixed(2)} h longer '
-        '[${extendedLow!.toStringAsFixed(2)}–${extendedHigh!.toStringAsFixed(2)}].',
+        ' At current level, battery lasts ${lifeH.toStringAsFixed(2)} h longer '
+        '[${exLow.toStringAsFixed(2)}–${exHigh.toStringAsFixed(2)}].',
       );
     }
     buf.write(isHeuristic ? ' (heuristic)' : ' (learned model)');
@@ -584,7 +587,7 @@ Map<String, dynamic> _regressionIsolate(Map<String, dynamic> args) {
     } else {
       r2 = (1 - ssRes / ssTot).clamp(0.0, 1.0);
     }
-  } catch (_) {
+  } catch (e) {
     r2 = 0.0;
   }
 
@@ -741,8 +744,9 @@ class BatterySimulatorService {
 
   /// AB49: emits every newly trained (or fallback) coefficient set.
   Stream<RegressionCoefficients> get onCoefficients {
-    _coeffsController ??= StreamController<RegressionCoefficients>.broadcast();
-    return _coeffsController!.stream;
+    final ctrl = _coeffsController ??=
+        StreamController<RegressionCoefficients>.broadcast();
+    return ctrl.stream;
   }
 
   RegressionCoefficients? get latestCoefficients => _cachedCoeffs;
@@ -756,7 +760,7 @@ class BatterySimulatorService {
       final v = PrefsCache.instance.getBool('lite_mode_enabled_v1') ?? false;
       _liteModeCache = v;
       return v;
-    } catch (_) {
+    } catch (e) {
       return false;
     }
   }
@@ -815,9 +819,10 @@ class BatterySimulatorService {
       unawaited(scheduleBackgroundTraining());
 
       // Kick off a training pass in background if we have no cache or cache is old (>12h)
+      final cached = _cachedCoeffs;
       final needsTrain =
-          _cachedCoeffs == null ||
-          DateTime.now().difference(_cachedCoeffs!.trainedAt).inHours > 12;
+          cached == null ||
+          DateTime.now().difference(cached.trainedAt).inHours > 12;
       if (needsTrain) {
         // Don't block init; train async.
         unawaited(
@@ -871,7 +876,8 @@ class BatterySimulatorService {
         _cachedCoeffs = c;
         // AB49: push reactive update (guarded — controller may be closed).
         try {
-          if (_coeffsController?.isClosed == false) _coeffsController!.add(c);
+          final ctrl = _coeffsController;
+          if (ctrl != null && !ctrl.isClosed) ctrl.add(c);
         } catch (e, st) {
           AppLogger.error('Error', '', e, st);
         }
@@ -994,7 +1000,7 @@ class BatterySimulatorService {
       // Usage stats (screen time) — via AndroidBridge
       try {
         out['usageAccess'] = await AndroidBridge.instance.hasUsageAccess();
-      } catch (_) {
+      } catch (e) {
         out['usageAccess'] = false;
       }
 
@@ -1002,7 +1008,7 @@ class BatterySimulatorService {
       try {
         final s = await Permission.locationWhenInUse.status;
         out['location'] = s.isGranted || s.isLimited;
-      } catch (_) {
+      } catch (e) {
         out['location'] = false;
       }
 
@@ -1011,13 +1017,15 @@ class BatterySimulatorService {
         // permission_handler exposes bluetoothConnect on Android
         final s = await Permission.bluetoothConnect.status;
         out['bluetooth'] = s.isGranted || s.isLimited;
-      } catch (_) {
+      } catch (e, stackTrace) {
+        AppLogger.warn(_kTag, 'bluetoothConnect check failed', e, stackTrace);
         // Fallback: try bluetooth permission name via AndroidBridge check
         try {
           out['bluetooth'] = await AndroidBridge.instance
               .isBluetoothEnabled()
               .then((_) => true);
-        } catch (_) {
+        } catch (e, stackTrace) {
+          AppLogger.warn(_kTag, 'isBluetoothEnabled fallback failed', e, stackTrace);
           out['bluetooth'] = true; // best-effort, don't block model
         }
       }
@@ -1125,7 +1133,7 @@ class BatterySimulatorService {
       } finally {
         await db.close();
       }
-    } catch (_) {
+    } catch (e) {
       return 0;
     }
   }
@@ -1209,10 +1217,12 @@ class BatterySimulatorService {
     }
     if (_isTraining) {
       AppLogger.debug(_kTag, 'train already in progress — returning cached');
-      if (_cachedCoeffs != null) return _cachedCoeffs!;
+      final c1 = _cachedCoeffs;
+      if (c1 != null) return c1;
       // Wait briefly for in-flight training
       await Future<void>.delayed(const Duration(milliseconds: 300));
-      if (_cachedCoeffs != null) return _cachedCoeffs!;
+      final c2 = _cachedCoeffs;
+      if (c2 != null) return c2;
     }
     // AB50: back off after repeated failures (e.g. corrupt-cache cold start
     // boot loop). forceRefresh bypasses for explicit user retrain.
@@ -1224,7 +1234,8 @@ class BatterySimulatorService {
         _kTag,
         'train backoff active until $backoffUntil — returning cached/heuristic',
       );
-      if (_cachedCoeffs != null) return _cachedCoeffs!;
+      final c3 = _cachedCoeffs;
+      if (c3 != null) return c3;
       return _applyRemoteHeuristicOverrides(
         _heuristicCoeffs(historySpanMs: 0, sampleCount: 0),
       );
@@ -1446,18 +1457,20 @@ class BatterySimulatorService {
 
   /// Get coefficients, using cache if fresh (<12h) or training if stale/missing.
   Future<RegressionCoefficients> getCoefficients({bool useCache = true}) async {
-    if (useCache && _cachedCoeffs != null) {
-      final ageH = DateTime.now().difference(_cachedCoeffs!.trainedAt).inHours;
-      if (ageH < 12) return _cachedCoeffs!;
+    final cached = _cachedCoeffs;
+    if (useCache && cached != null) {
+      final ageH = DateTime.now().difference(cached.trainedAt).inHours;
+      if (ageH < 12) return cached;
     }
     // Try load from prefs if memory cache empty
     if (_cachedCoeffs == null) {
       await _loadCachedCoeffs();
-      if (_cachedCoeffs != null) {
+      final freshLoaded = _cachedCoeffs;
+      if (freshLoaded != null) {
         final ageH = DateTime.now()
-            .difference(_cachedCoeffs!.trainedAt)
+            .difference(freshLoaded.trainedAt)
             .inHours;
-        if (ageH < 12) return _cachedCoeffs!;
+        if (ageH < 12) return freshLoaded;
       }
     }
     return trainModel();

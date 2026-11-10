@@ -652,13 +652,14 @@ class AdvancedPerformanceMonitoring {
     try {
       var raw = await AppDB.instance.get(_metricsKey);
       // One-time migration from the legacy prefs StringList (AB104).
-      if ((raw == null || raw.isEmpty) && _prefs != null) {
+      final prefs = _prefs;
+      if ((raw == null || raw.isEmpty) && prefs != null) {
         try {
-          final legacy = _prefs!.getStringList('perf_metrics');
+          final legacy = prefs.getStringList('perf_metrics');
           if (legacy != null && legacy.isNotEmpty) {
             raw = jsonEncode(legacy);
             await AppDB.instance.set(_metricsKey, raw);
-            await _prefs!.remove('perf_metrics');
+            await prefs.remove('perf_metrics');
             AppLogger.info(
               'Performance Monitoring',
               'Migrated ${legacy.length} legacy metrics to SQLite',
@@ -678,7 +679,9 @@ class AdvancedPerformanceMonitoring {
       // the whole store.
       List<dynamic> outer;
       try {
-        outer = jsonDecode(raw) as List<dynamic>;
+        final decoded = jsonDecode(raw);
+        if (decoded is! List) return;
+        outer = decoded;
       } catch (e, st) {
         AppLogger.warn(
           'Performance Monitoring',
@@ -723,13 +726,14 @@ class AdvancedPerformanceMonitoring {
   Future<void> _loadAlerts() async {
     try {
       var raw = await AppDB.instance.get(_alertsKey);
-      if ((raw == null || raw.isEmpty) && _prefs != null) {
+      final prefs = _prefs;
+      if ((raw == null || raw.isEmpty) && prefs != null) {
         try {
-          final legacy = _prefs!.getStringList('perf_alerts');
+          final legacy = prefs.getStringList('perf_alerts');
           if (legacy != null && legacy.isNotEmpty) {
             raw = jsonEncode(legacy);
             await AppDB.instance.set(_alertsKey, raw);
-            await _prefs!.remove('perf_alerts');
+            await prefs.remove('perf_alerts');
           }
         } catch (e, st) {
           AppLogger.warn(
@@ -743,7 +747,9 @@ class AdvancedPerformanceMonitoring {
       if (raw == null || raw.isEmpty) return;
       List<dynamic> outer;
       try {
-        outer = jsonDecode(raw) as List<dynamic>;
+        final decoded = jsonDecode(raw);
+        if (decoded is! List) return;
+        outer = decoded;
       } catch (e, st) {
         AppLogger.warn(
           'Performance Monitoring',
@@ -756,9 +762,14 @@ class AdvancedPerformanceMonitoring {
       _alerts.clear();
       for (final item in outer) {
         try {
-          final map = StrictJson.asStringMap(
-            item is String ? jsonDecode(item) : item,
-          );
+          final dynamic rawItem = item is String ? () {
+            try {
+              return jsonDecode(item);
+            } catch (_) {
+              return null;
+            }
+          }() : item;
+          final map = StrictJson.asStringMap(rawItem);
           if (map == null) continue;
           _alerts.add(
             PerformanceAlert(

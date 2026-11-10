@@ -20,7 +20,7 @@ class LauncherIconService {
         'waifuId': waifuId,
       });
       return result ?? false;
-    } catch (_) {
+    } catch (e) {
       return false;
     }
   }
@@ -32,7 +32,7 @@ class LauncherIconService {
         'getActiveLauncherIcon',
       );
       return result ?? 'zero_two';
-    } catch (_) {
+    } catch (e) {
       return 'zero_two';
     }
   }
@@ -45,7 +45,7 @@ class LauncherIconService {
         'name': name,
       });
       return result ?? false;
-    } catch (_) {
+    } catch (e) {
       return false;
     }
   }

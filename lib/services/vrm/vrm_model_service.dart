@@ -20,6 +20,14 @@ class VrmModelService {
   /// Initialize - copies bundled model to cache directory
   Future<void> initialize() async {
     try {
+      final dir = await getApplicationSupportDirectory();
+      final outPath = '${dir.path}/o2_waifu.vrm';
+      final existing = File(outPath);
+      if (await existing.exists() && await existing.length() > 1024) {
+        _bundledModelPath = outPath;
+        AppLogger.info(_tag, 'Bundled VRM model already cached');
+        return;
+      }
       _bundledModelPath = await _copyBundledModel();
       AppLogger.info(_tag, 'Bundled VRM model initialized');
     } catch (e, st) {
