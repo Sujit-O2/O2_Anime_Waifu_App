@@ -110,11 +110,18 @@ class _VoiceConversationPageState extends State<VoiceConversationPage>
         }),
       );
       if (response.statusCode == 200) {
-        final data = jsonDecode(response.body) as Map<String, dynamic>;
-        final choices = data['choices'] as List<dynamic>;
-        if (choices.isNotEmpty) {
-          final message = choices[0]['message'] as Map<String, dynamic>;
-          return (message['content'] as String).trim();
+        final decoded = jsonDecode(response.body);
+        if (decoded is Map) {
+          final choices = decoded['choices'];
+          if (choices is List && choices.isNotEmpty) {
+            final firstChoice = choices.first;
+            if (firstChoice is Map) {
+              final message = firstChoice['message'];
+              if (message is Map) {
+                return (message['content']?.toString() ?? '').trim();
+              }
+            }
+          }
         }
       }
       return '';

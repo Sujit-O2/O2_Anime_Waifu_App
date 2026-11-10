@@ -390,8 +390,8 @@ class _EnhancedMemoryPageState extends State<EnhancedMemoryPage> {
                                       .map(
                                         (f) => GestureDetector(
                                           onTap: () {
-                                            _keyCtrl.text = f['key']!;
-                                            _valCtrl.text = f['value']!;
+                                            _keyCtrl.text = f['key'] ?? '';
+                                            _valCtrl.text = f['value'] ?? '';
                                           },
                                           child: Container(
                                             margin: const EdgeInsets.only(
@@ -445,7 +445,7 @@ class _EnhancedMemoryPageState extends State<EnhancedMemoryPage> {
                           itemCount: _facts.length,
                           itemBuilder: (ctx, i) {
                             final key = _facts.keys.elementAt(i);
-                            final val = _facts[key]!;
+                            final val = _facts[key] ?? '';
                             return AnimatedEntry(
                               index: i,
                               child: Dismissible(
