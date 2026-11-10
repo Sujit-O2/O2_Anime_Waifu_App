@@ -121,6 +121,7 @@ flutter:
     - assets/vrm/
     - assets/web/three/
     - assets/web/vrm/
+    - assets/models/offline_slm/
     # AO1: .env MUST NOT be bundled (extractable from APK/IPA).
     # Secrets arrive via --dart-define (see docs/SECURITY_DART_DEFINE_MIGRATION.md).
 
