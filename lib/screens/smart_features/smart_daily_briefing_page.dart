@@ -366,16 +366,17 @@ class _SmartDailyBriefingPageState extends State<SmartDailyBriefingPage>
   }
 
   Widget _buildWeatherCard() {
-    final weather = _briefing?['weather'] as Map<String, dynamic>?;
-    if (weather == null) return const SizedBox.shrink();
+    final weatherRaw = _briefing?['weather'];
+    if (weatherRaw is! Map) return const SizedBox.shrink();
+    final weather = weatherRaw.map((k, v) => MapEntry(k.toString(), v));
 
-    final temp = weather['temp'] ?? '?';
-    final feelsLike = weather['feels_like'] ?? '?';
-    final desc = weather['description'] ?? 'unknown';
-    final location = weather['location'] ?? 'Unknown';
-    final humidity = weather['humidity'] ?? '?';
-    final wind = weather['wind'] ?? '?';
-    final iconCode = weather['icon'] ?? '';
+    final temp = weather['temp']?.toString() ?? '?';
+    final feelsLike = weather['feels_like']?.toString() ?? '?';
+    final desc = weather['description']?.toString() ?? 'unknown';
+    final location = weather['location']?.toString() ?? 'Unknown';
+    final humidity = weather['humidity']?.toString() ?? '?';
+    final wind = weather['wind']?.toString() ?? '?';
+    final iconCode = weather['icon']?.toString() ?? '';
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -508,8 +509,8 @@ class _SmartDailyBriefingPageState extends State<SmartDailyBriefingPage>
   }
 
   Widget _buildCalendarCard() {
-    final calendar = _briefing?['calendar'] as List?;
-    if (calendar == null || calendar.isEmpty) return const SizedBox.shrink();
+    final calendarRaw = _briefing?['calendar'];
+    if (calendarRaw is! List || calendarRaw.isEmpty) return const SizedBox.shrink();
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -536,10 +537,9 @@ class _SmartDailyBriefingPageState extends State<SmartDailyBriefingPage>
             ],
           ),
           const SizedBox(height: 12),
-          ...calendar
-              .map<Map<String, String>>(
-                (e) => Map<String, String>.from(e as Map? ?? {}),
-              )
+          ...calendarRaw
+              .whereType<Map<dynamic, dynamic>>()
+              .map((e) => e.map((k, v) => MapEntry(k.toString(), v?.toString() ?? '')))
               .map((item) {
                 return Padding(
                   padding: const EdgeInsets.only(bottom: 8),
@@ -587,8 +587,8 @@ class _SmartDailyBriefingPageState extends State<SmartDailyBriefingPage>
   }
 
   Widget _buildTasksCard() {
-    final tasks = _briefing?['tasks'] as List?;
-    if (tasks == null || tasks.isEmpty) return const SizedBox.shrink();
+    final tasksRaw = _briefing?['tasks'];
+    if (tasksRaw is! List || tasksRaw.isEmpty) return const SizedBox.shrink();
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -615,10 +615,9 @@ class _SmartDailyBriefingPageState extends State<SmartDailyBriefingPage>
             ],
           ),
           const SizedBox(height: 12),
-          ...tasks
-              .map<Map<String, String>>(
-                (e) => Map<String, String>.from(e as Map? ?? {}),
-              )
+          ...tasksRaw
+              .whereType<Map<dynamic, dynamic>>()
+              .map((e) => e.map((k, v) => MapEntry(k.toString(), v?.toString() ?? '')))
               .map((task) {
                 final priorityColor = _priorityColor(task['priority'] ?? 'low');
                 return Container(
@@ -683,8 +682,9 @@ class _SmartDailyBriefingPageState extends State<SmartDailyBriefingPage>
   }
 
   Widget _buildRemindersCard() {
-    final reminders = _briefing?['reminders'] as List?;
-    if (reminders == null || reminders.isEmpty) {
+    final remindersRaw = _briefing?['reminders'];
+    final reminders = (remindersRaw is List) ? remindersRaw : const [];
+    if (reminders.isEmpty) {
       return Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
@@ -805,8 +805,9 @@ class _SmartDailyBriefingPageState extends State<SmartDailyBriefingPage>
   }
 
   Widget _buildMemoriesCard() {
-    final memories = _briefing?['memories'] as List?;
-    if (memories == null || memories.isEmpty) {
+    final memoriesRaw = _briefing?['memories'];
+    final memories = (memoriesRaw is List) ? memoriesRaw : const [];
+    if (memories.isEmpty) {
       return Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
@@ -919,7 +920,7 @@ class _SmartDailyBriefingPageState extends State<SmartDailyBriefingPage>
   }
 
   Widget _buildAITipCard() {
-    final aiTip = _briefing?['ai_tip'] as String?;
+    final aiTip = _briefing?['ai_tip']?.toString();
     if (aiTip == null || aiTip.isEmpty) return const SizedBox.shrink();
 
     return Container(

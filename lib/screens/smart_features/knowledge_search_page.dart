@@ -85,7 +85,7 @@ class _KnowledgeSearchPageState extends State<KnowledgeSearchPage> {
   }
 
   void _onSearchChanged() {
-    if (_debounce?.isActive ?? false) _debounce!.cancel();
+    _debounce?.cancel();
     _debounce = Timer(const Duration(milliseconds: 400), () {
       _performSearch(_searchCtrl.text);
     });
@@ -611,8 +611,9 @@ class _KnowledgeSearchPageState extends State<KnowledgeSearchPage> {
   }
 
   Widget _buildStatsRow() {
-    final sources = _stats['sources'] as Map? ?? {};
-    final total = _stats['total'] as int? ?? 0;
+    final sourcesRaw = _stats['sources'];
+    final sources = sourcesRaw is Map ? sourcesRaw : const {};
+    final total = (_stats['total'] as num?)?.toInt() ?? 0;
     return Row(
       children: [
         Text(

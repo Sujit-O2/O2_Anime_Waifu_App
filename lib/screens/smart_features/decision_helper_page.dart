@@ -67,10 +67,10 @@ class _DecisionHelperPageState extends State<DecisionHelperPage>
 
     final pros = _prosCtrl.text.isEmpty
         ? <String>[]
-        : _prosCtrl.text.split(',').map((e) => e.trim()).toList();
+        : _prosCtrl.text.split(',').map((e) => e.trim()).where((e) => e.isNotEmpty).toList();
     final cons = _consCtrl.text.isEmpty
         ? <String>[]
-        : _consCtrl.text.split(',').map((e) => e.trim()).toList();
+        : _consCtrl.text.split(',').map((e) => e.trim()).where((e) => e.isNotEmpty).toList();
 
     setState(() {
       _options.add(
@@ -475,7 +475,8 @@ class _DecisionHelperPageState extends State<DecisionHelperPage>
   }
 
   Widget _buildResultCard() {
-    final r = _result!;
+    final r = _result;
+    if (r == null) return const SizedBox.shrink();
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(

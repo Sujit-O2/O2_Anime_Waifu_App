@@ -186,7 +186,7 @@ class _LifeTimelinePageState extends State<LifeTimelinePage>
                 color: selected ? _accent : _surface,
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(
-                  color: selected ? _accent : Colors.grey[700]!,
+                  color: selected ? _accent : (Colors.grey[700] ?? Colors.grey),
                 ),
               ),
               child: Center(
