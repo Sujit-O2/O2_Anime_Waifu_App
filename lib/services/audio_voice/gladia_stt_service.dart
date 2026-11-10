@@ -7,6 +7,7 @@ import 'package:record/record.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
 import 'dart:io';
+import 'package:anime_waifu/services/audio_voice/voice_emotion_service.dart';
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 
 /// Gladia streaming STT service.
@@ -24,6 +25,12 @@ class GladiaSttService {
   Function(String)? onStatus;
   Function(String)? onError;
   Function(String, bool)? onResult;
+
+  /// FEAT-AI-004: emotion detected in the final recorded WAV (16 kHz mono PCM,
+  /// analyzed before the temp file is deleted). Null when the clip was too
+  /// short/silent to classify. [onEmotion] fires with the same value.
+  VoiceEmotion? lastEmotion;
+  Function(VoiceEmotion)? onEmotion;
 
   bool listening = false;
   bool _available = false;
@@ -47,7 +54,7 @@ class GladiaSttService {
 
   /// Returns all Gladia API keys from .env (comma-separated).
   List<String> get _allKeys {
-    final raw = (const bool.hasEnvironment('GladiaSTT') ? const String.fromEnvironment('GladiaSTT') : null) ?? '';
+    const raw = (bool.hasEnvironment('GladiaSTT') ? String.fromEnvironment('GladiaSTT') : null) ?? '';
     return raw
         .split(',')
         .map((k) => k.trim())
@@ -66,14 +73,14 @@ class GladiaSttService {
     if (!_available) await init();
     if (!_available) {
       _starting = false;
-      if (onError != null) onError!('record_permission_denied');
+      onError?.call('record_permission_denied');
       return false;
     }
 
     final keys = _allKeys;
     if (keys.isEmpty) {
       _starting = false;
-      if (onError != null) onError!('gladia_no_api_key');
+      onError?.call('gladia_no_api_key');
       return false;
     }
 
@@ -89,14 +96,15 @@ class GladiaSttService {
 
     if (wsUrl == null) {
       _starting = false;
-      if (onError != null) onError!('gladia_session_init_failed');
+      onError?.call('gladia_session_init_failed');
       return false;
     }
 
     try {
       // Connect WebSocket
-      _ws = WebSocketChannel.connect(Uri.parse(wsUrl));
-      await _ws!.ready;
+      final ws = WebSocketChannel.connect(Uri.parse(wsUrl));
+      _ws = ws;
+      await ws.ready;
 
       // Start recording PCM audio to stream
       final dir = await getTemporaryDirectory();
@@ -122,15 +130,16 @@ class GladiaSttService {
       _startAt = DateTime.now();
       _lastTranscriptAt = DateTime.now();
       _accumulatedText = '';
-      if (onStatus != null) onStatus!('listening');
+      onStatus?.call('listening');
 
       // Listen for WebSocket messages
-      _wsSub = _ws!.stream.listen(
+      _wsSub = ws.stream.listen(
         _handleWsMessage,
         onError: (error) {
-          if (kDebugMode)
+          if (kDebugMode) {
             AppLogger.debug('Auto', '[GladiaSTT] WebSocket error: $error');
-          if (onError != null) onError!('gladia_ws_error: $error');
+          }
+          onError?.call('gladia_ws_error: $error');
         },
         onDone: () {
           if (kDebugMode)
@@ -168,7 +177,7 @@ class GladiaSttService {
       if (kDebugMode) AppLogger.debug('Auto', '[GladiaSTT] Start error: $e');
       listening = false;
       _starting = false;
-      if (onError != null) onError!('gladia_start_failed: $e');
+      onError?.call('gladia_start_failed: $e');
       return false;
     }
   }
@@ -200,15 +209,17 @@ class GladiaSttService {
       final body = response.body;
 
       if (response.statusCode == 201 || response.statusCode == 200) {
-        final json = jsonDecode(body) as Map<String, dynamic>;
-        final url = json['url'] as String?;
-        if (url != null && url.isNotEmpty) {
-          if (kDebugMode)
-            AppLogger.debug(
-              'Auto',
-              '[GladiaSTT] Session created, WebSocket URL obtained',
-            );
-          return url;
+        final decoded = jsonDecode(body);
+        if (decoded is Map) {
+          final url = decoded['url']?.toString();
+          if (url != null && url.isNotEmpty) {
+            if (kDebugMode)
+              AppLogger.debug(
+                'Auto',
+                '[GladiaSTT] Session created, WebSocket URL obtained',
+              );
+            return url;
+          }
         }
       }
 
@@ -272,11 +283,22 @@ class GladiaSttService {
 
   void _handleWsMessage(dynamic message) {
     try {
-      final data = jsonDecode(message as String) as Map<String, dynamic>;
+      final textMsg = message is String
+          ? message
+          : (message is List<int>
+              ? utf8.decode(message)
+              : message?.toString() ?? '');
+      if (textMsg.isEmpty) return;
+      final decoded = jsonDecode(textMsg);
+      if (decoded is! Map) return;
+      final data = Map<String, dynamic>.from(decoded);
       final type = data['type'] as String? ?? '';
 
       if (type == 'transcript') {
-        final transcription = data['data'] as Map<String, dynamic>? ?? {};
+        final rawTranscription = data['data'];
+        final transcription = rawTranscription is Map
+            ? Map<String, dynamic>.from(rawTranscription)
+            : <String, dynamic>{};
         final isFinal = transcription['is_final'] as bool? ?? false;
 
         String text = '';
@@ -300,13 +322,13 @@ class GladiaSttService {
               _accumulatedText = text;
             }
             // Emit partial update with accumulated text
-            if (onResult != null) onResult!(_accumulatedText.trim(), false);
+            onResult?.call(_accumulatedText.trim(), false);
           } else {
             // Partial — show accumulated + current partial
             final display = _accumulatedText.isNotEmpty
                 ? '${_accumulatedText.trim()} $text'
                 : text;
-            if (onResult != null) onResult!(display.trim(), false);
+            onResult?.call(display.trim(), false);
           }
         }
       } else if (type == 'error') {
@@ -314,7 +336,7 @@ class GladiaSttService {
             data['data']?['message'] ?? data['message'] ?? 'Unknown error';
         if (kDebugMode)
           AppLogger.debug('Auto', '[GladiaSTT] Server error: $errorMsg');
-        if (onError != null) onError!('gladia_server_error: $errorMsg');
+        onError?.call('gladia_server_error: $errorMsg');
       }
     } catch (e) {
       if (kDebugMode) AppLogger.debug('Auto', '[GladiaSTT] Parse error: $e');
@@ -352,7 +374,7 @@ class GladiaSttService {
     listening = false;
     _stopping = false;
     _starting = false;
-    if (onStatus != null) onStatus!('done');
+    onStatus?.call('done');
 
     // Close WebSocket
     _wsSub?.cancel();
@@ -365,14 +387,19 @@ class GladiaSttService {
     }
     _ws = null;
 
+    // FEAT-AI-004: analyze the recorded WAV (16 kHz mono PCM) for emotion
+    // before the temp file is deleted, so chat can prefix the AI message
+    // with a comforting/enthusiastic tone and show the emotion chip.
+    _analyzeEmotionFromFile();
+
     // Emit final result
     final finalText = _accumulatedText.trim();
-    if (onResult != null) onResult!(finalText, true);
+    onResult?.call(finalText, true);
     _accumulatedText = '';
 
     // Cleanup temp file
-    if (_currentPath != null) {
-      _deleteFile(_currentPath!);
+    if (_currentPath case final path?) {
+      _deleteFile(path);
       _currentPath = null;
     }
     _startAt = null;
@@ -388,16 +415,18 @@ class GladiaSttService {
     try {
       unawaited(_ws?.sink.close());
     } catch (e) {
-      if (kDebugMode)
+      if (kDebugMode) {
         AppLogger.debug('Auto', '[GladiaSTT] cancel ws close failed: $e');
+      }
     }
     _ws = null;
 
     try {
       if (listening) await _recorder.stop();
     } catch (e) {
-      if (kDebugMode)
+      if (kDebugMode) {
         AppLogger.debug('Auto', '[GladiaSTT] cancel recorder stop failed: $e');
+      }
     }
 
     listening = false;
@@ -405,20 +434,39 @@ class GladiaSttService {
     _stopping = false;
     _accumulatedText = '';
 
-    if (_currentPath != null) {
-      _deleteFile(_currentPath!);
+    if (_currentPath case final path?) {
+      _deleteFile(path);
       _currentPath = null;
     }
     _startAt = null;
     _lastTranscriptAt = null;
 
-    if (onStatus != null) onStatus!('notListening');
+    onStatus?.call('notListening');
   }
 
   Future<bool> recover() async {
     await cancel();
     await init();
     return _available;
+  }
+
+  /// Reads the current WAV file and runs [VoiceEmotionService] on its PCM.
+  /// Best-effort: any failure (missing/locked file) leaves [lastEmotion]
+  /// null and never disturbs transcription.
+  void _analyzeEmotionFromFile() {
+    final path = _currentPath;
+    if (path == null || path.isEmpty) return;
+    try {
+      final bytes = File(path).readAsBytesSync();
+      final emotion = VoiceEmotionService.analyzeWavBytes(bytes);
+      if (emotion != null) {
+        lastEmotion = emotion;
+        onEmotion?.call(emotion);
+      }
+    } catch (e) {
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[GladiaSTT] emotion analysis failed: $e');
+    }
   }
 
   void _deleteFile(String path) {

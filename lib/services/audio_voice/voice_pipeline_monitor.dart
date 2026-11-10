@@ -39,7 +39,7 @@ class VoicePipelineMonitor {
   /// Automatically warns via [AppLogger] if [elapsed] exceeds the slow
   /// threshold of 2 seconds.
   void recordStage(PipelineStage stage, Duration elapsed) {
-    final buffer = _measurements[stage]!;
+    final buffer = _measurements.putIfAbsent(stage, () => []);
     buffer.add(elapsed);
     // Keep rolling window of last [_kMaxSessions] entries.
     if (buffer.length > _kMaxSessions) {
@@ -65,7 +65,7 @@ class VoicePipelineMonitor {
   /// Returns the mean [Duration] for [stage] across the recorded sessions.
   /// Returns [Duration.zero] if no data is available.
   Duration averageLatency(PipelineStage stage) {
-    final samples = _measurements[stage]!;
+    final samples = _measurements[stage] ?? const <Duration>[];
     if (samples.isEmpty) return Duration.zero;
     final totalMs = samples.fold<int>(
       0,

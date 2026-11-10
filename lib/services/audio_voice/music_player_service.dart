@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:anime_waifu/config/app_palette.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:math';
 import 'package:just_audio/just_audio.dart';
@@ -22,8 +23,9 @@ class MusicPlayerService extends BaseAudioHandler with SeekHandler {
   // (e.g. the launcher music widget) can't re-init audio_service, which
   // asserts with '_cacheManager == null' on double init.
   static Future<AudioHandler> initHandler() async {
-    if (_audioHandlerProxy != null) return _audioHandlerProxy!;
-    _audioHandlerProxy = await AudioService.init(
+    final existing = _audioHandlerProxy;
+    if (existing != null) return existing;
+    final initialized = await AudioService.init(
       builder: () => _instance,
       config: AudioServiceConfig(
         androidNotificationChannelId: 'com.example.anime_waifu.channel.audio',
@@ -32,10 +34,11 @@ class MusicPlayerService extends BaseAudioHandler with SeekHandler {
         androidNotificationIcon: 'mipmap/ic_launcher',
         androidNotificationOngoing: false,
         androidStopForegroundOnPause: false,
-        notificationColor: const Color(0xFF9B59B6),
+        notificationColor: AppPalette.cFF9B59B6,
       ),
     );
-    return _audioHandlerProxy!;
+    _audioHandlerProxy = initialized;
+    return initialized;
   }
 
   static MusicPlayerService get instance => _instance;
@@ -171,7 +174,7 @@ class MusicPlayerService extends BaseAudioHandler with SeekHandler {
           ProcessingState.buffering: AudioProcessingState.buffering,
           ProcessingState.ready: AudioProcessingState.ready,
           ProcessingState.completed: AudioProcessingState.completed,
-        }[_player.processingState]!,
+        }[_player.processingState] ?? AudioProcessingState.idle,
         playing: playing,
         updatePosition: _player.position,
         bufferedPosition: _player.bufferedPosition,
@@ -209,8 +212,9 @@ class MusicPlayerService extends BaseAudioHandler with SeekHandler {
     isMiniPlayerMinimized.value = false;
 
     try {
-      if (song.uri != null) {
-        await _player.setAudioSource(AudioSource.uri(Uri.parse(song.uri!)));
+      final songUri = song.uri;
+      if (songUri != null) {
+        await _player.setAudioSource(AudioSource.uri(Uri.parse(songUri)));
 
         // Build MediaItem with album art URI for system notification
         final artUri = Uri.parse(
