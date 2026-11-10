@@ -351,13 +351,46 @@ if (!checkWebGL()) {
     });
 
     const clock = new THREE.Clock();
-    function animate() {
-      requestAnimationFrame(animate);
+
+    // ── Idle-throttle & visibility-pause ──────────────────────────────────
+    // Active  : full RAF loop (up to display refresh rate)
+    // Idle    : 15 FPS cap after 10 s without pointer/touch activity
+    // Hidden  : rendering paused completely when page is not visible
+    const IDLE_TIMEOUT_MS  = 10000; // 10 s
+    const IDLE_FRAME_MS    = 1000 / 15; // ~66.7 ms between frames at 15 FPS
+    let   lastActivityTime = performance.now();
+    let   lastFrameTime    = 0;
+    let   isIdle           = false;
+    let   rafId            = null;
+
+    function resetIdle() { lastActivityTime = performance.now(); isIdle = false; }
+    document.addEventListener('pointermove', resetIdle, { passive: true });
+    document.addEventListener('pointerdown', resetIdle, { passive: true });
+    document.addEventListener('touchstart',  resetIdle, { passive: true });
+
+    function animate(now) {
+      rafId = requestAnimationFrame(animate);
+
+      // Pause when tab/screen is hidden
+      if (document.hidden) return;
+
+      // Check idle state
+      if (!isIdle && (now - lastActivityTime) > IDLE_TIMEOUT_MS) isIdle = true;
+
+      // Throttle to 15 FPS when idle
+      if (isIdle) {
+        if (now - lastFrameTime < IDLE_FRAME_MS) return;
+      }
+      lastFrameTime = now;
+
       const dt = clock.getDelta();
       if (vrm) vrm.update(dt);
       renderer.render(scene, camera);
     }
-    animate();
+    animate(performance.now());
+
+    // Resume immediately when page becomes visible again
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) resetIdle(); });
   }
 </script></body></html>''';
 

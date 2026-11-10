@@ -1,4 +1,5 @@
 import 'dart:ui';
+import 'package:anime_waifu/config/app_palette.dart';
 import 'package:anime_waifu/models/companion/companion_state.dart';
 import 'package:anime_waifu/screens/companion/companion_engine_page.dart';
 import 'package:anime_waifu/services/companion/autonomous_companion_engine.dart';
@@ -69,14 +70,14 @@ class _CompanionBannerState extends State<CompanionBanner>
 
         // Always show the banner (even idle) so it's discoverable
         final accent = needsApproval
-            ? const Color(0xFFFF6B9D)
+            ? AppPalette.cFFFF6B9D
             : isError
-                ? const Color(0xFFEF4444)
+                ? AppPalette.cFFEF4444
                 : isWorking
-                    ? const Color(0xFFB57BFF)
+                    ? AppPalette.cFFB57BFF
                     : isPaused
-                        ? const Color(0xFFFFC107)
-                        : const Color(0xFF22C55E);
+                        ? AppPalette.cFFFFC107
+                        : AppPalette.cFF22C55E;
 
         final title = needsApproval
             ? 'O2 needs your approval'
@@ -106,7 +107,7 @@ class _CompanionBannerState extends State<CompanionBanner>
                   gradient: LinearGradient(
                     colors: [
                       accent.withOpacity(0.2),
-                      const Color(0x1A1A1025),
+                      AppPalette.c1A1A1025,
                     ],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,

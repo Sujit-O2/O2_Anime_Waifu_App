@@ -1,4 +1,5 @@
 import 'dart:ui';
+import 'package:anime_waifu/config/app_palette.dart';
 import 'package:anime_waifu/models/companion/companion_state.dart';
 import 'package:anime_waifu/screens/companion/companion_engine_page.dart';
 import 'package:anime_waifu/services/companion/autonomous_companion_engine.dart';
@@ -27,16 +28,16 @@ class CompanionQuickCard extends StatelessWidget {
   static Color _modeColor(CompanionMode m) {
     switch (m) {
       case CompanionMode.idle:
-        return const Color(0xFF22C55E);
+        return AppPalette.cFF22C55E;
       case CompanionMode.planning:
       case CompanionMode.executing:
-        return const Color(0xFFB57BFF);
+        return AppPalette.cFFB57BFF;
       case CompanionMode.awaitingApproval:
-        return const Color(0xFFFF6B9D);
+        return AppPalette.cFFFF6B9D;
       case CompanionMode.paused:
-        return const Color(0xFFFFC107);
+        return AppPalette.cFFFFC107;
       case CompanionMode.error:
-        return const Color(0xFFEF4444);
+        return AppPalette.cFFEF4444;
     }
   }
 
@@ -65,7 +66,7 @@ class CompanionQuickCard extends StatelessWidget {
                   gradient: LinearGradient(
                     colors: [
                       accent.withOpacity(0.2),
-                      const Color(0x181A1025),
+                      AppPalette.c181A1025,
                     ],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
