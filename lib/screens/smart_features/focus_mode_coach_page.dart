@@ -103,14 +103,15 @@ class _FocusModeCoachPageState extends State<FocusModeCoachPage>
   void _startTimer() {
     _timer?.cancel();
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (_activeSession != null && !_activeSession!.isPaused) {
+      final session = _activeSession;
+      if (session != null && !session.isPaused) {
         if (!mounted) return;
         setState(() {
           _elapsedSeconds++;
           _remainingSeconds =
-              (_activeSession!.plannedDuration - _elapsedSeconds).clamp(
+              (session.plannedDuration - _elapsedSeconds).clamp(
                 0,
-                _activeSession!.plannedDuration,
+                session.plannedDuration,
               );
         });
         if (_remainingSeconds <= 0) {
@@ -503,7 +504,7 @@ class _FocusModeCoachPageState extends State<FocusModeCoachPage>
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              if (_activeSession!.isPaused) ...[
+              if (_activeSession?.isPaused == true) ...[
                 ElevatedButton(
                   onPressed: _resumeSession,
                   style: ElevatedButton.styleFrom(
@@ -649,6 +650,7 @@ class _FocusModeCoachPageState extends State<FocusModeCoachPage>
       itemCount: sortedSessions.length,
       itemBuilder: (context, index) {
         final session = sortedSessions[index];
+        final endTime = session.endTime;
         return Container(
           margin: const EdgeInsets.only(bottom: 12),
           padding: const EdgeInsets.all(16),
@@ -694,7 +696,7 @@ class _FocusModeCoachPageState extends State<FocusModeCoachPage>
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      '${_formatDuration(session.actualTime)} • ${session.endTime != null ? _formatDate(session.endTime!) : 'Active'}',
+                      '${_formatDuration(session.actualTime)} • ${endTime != null ? _formatDate(endTime) : 'Active'}',
                       style: GoogleFonts.outfit(
                         fontSize: 12,
                         color: Colors.white.withValues(alpha: 0.54),
