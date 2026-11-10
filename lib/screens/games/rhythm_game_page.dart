@@ -1,10 +1,12 @@
 import 'dart:async';
+import 'package:anime_waifu/config/app_palette.dart';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/config/v2_upgrade_kit.dart' hide GlassCard;
+import 'package:anime_waifu/l10n/app_localizations.dart';
 import 'package:anime_waifu/widgets/premium_ui_kit.dart';
 
 class RhythmGamePage extends StatefulWidget {
@@ -41,9 +43,9 @@ class _RhythmGamePageState extends State<RhythmGamePage>
 
   List<Color> _laneColors(BuildContext context) => [
     V2Theme.primaryColorOf(context),
-    const Color(0xFF2196F3),
-    const Color(0xFF4CAF50),
-    const Color(0xFFFFEB3B),
+    AppPalette.cFF2196F3,
+    AppPalette.cFF4CAF50,
+    AppPalette.cFFFFEB3B,
   ];
 
   @override
@@ -188,11 +190,11 @@ class _RhythmGamePageState extends State<RhythmGamePage>
           _hudItem(
             'Combo',
             '$_combo',
-            const Color(0xFFFFEB3B),
+            AppPalette.cFFFFEB3B,
             tokens,
             glow: _combo >= 5,
           ),
-          _hudItem('Level', '$_level', const Color(0xFF4CAF50), tokens),
+          _hudItem('Level', '$_level', AppPalette.cFF4CAF50, tokens),
           _hudItem('Lives', '❤️' * _lives, theme.colorScheme.error, tokens),
         ],
       ),
@@ -274,20 +276,20 @@ class _RhythmGamePageState extends State<RhythmGamePage>
               Icon(Icons.music_off, size: 48, color: tokens.textMuted),
               const SizedBox(height: 16),
               Text(
-                'Game Over',
+                AppLocalizations.of(context).gameOverTitle,
                 style: GoogleFonts.outfit(
                   color: tokens.onSurface,
                   fontSize: 24,
                   fontWeight: FontWeight.w800,
-                ) /* TODO(i18n) */,
+                ),
               ),
               const SizedBox(height: 8),
               Text(
-                'Score: $_score | Max Combo: $_maxCombo',
+                AppLocalizations.of(context).scoreMaxCombo(_score, _maxCombo),
                 style: GoogleFonts.outfit(
                   color: tokens.textSoft,
                   fontSize: 14,
-                ) /* TODO(i18n) */,
+                ),
               ),
               const SizedBox(height: 20),
               PremiumButton(
@@ -404,20 +406,20 @@ class _RhythmGamePageState extends State<RhythmGamePage>
                         ),
                         const SizedBox(height: 12),
                         Text(
-                          'Rhythm Arena',
+                          AppLocalizations.of(context).rhythmArena,
                           style: GoogleFonts.outfit(
                             color: tokens.onSurface,
                             fontSize: 20,
                             fontWeight: FontWeight.w800,
-                          ) /* TODO(i18n) */,
+                          ),
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          'Tap lanes to hit notes!',
+                          AppLocalizations.of(context).tapLanesToHit,
                           style: GoogleFonts.outfit(
                             color: tokens.textMuted,
                             fontSize: 13,
-                          ) /* TODO(i18n) */,
+                          ),
                         ),
                         const SizedBox(height: 16),
                         PremiumButton(

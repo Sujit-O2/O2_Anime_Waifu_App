@@ -5,6 +5,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import 'package:anime_waifu/l10n/app_localizations.dart';
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/services/games_gamification/game_progress_db.dart';
@@ -174,8 +175,10 @@ class _RockPaperScissorsPageState extends State<RockPaperScissorsPage>
       ),
     );
 
-    final List<String> choices = _comments[outcome]!;
-    final String comment = choices[Random().nextInt(choices.length)];
+    final List<String> choices = _comments[outcome] ?? _comments.values.first;
+    final String comment = choices.isNotEmpty
+        ? choices[Random().nextInt(choices.length)]
+        : '';
 
     if (!mounted) {
       return;
@@ -211,20 +214,19 @@ class _RockPaperScissorsPageState extends State<RockPaperScissorsPage>
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Match status',
+                          AppLocalizations.of(context).matchStatus,
                           style: GoogleFonts.outfit(
-                            color: Colors.white.withValues(
-                              alpha: 0.7,
-                            ) /* TODO(i18n) */,
+                            color: Colors.white.withValues(alpha: 0.7),
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
                         const SizedBox(height: 6),
                         Text(
-                          _result == null
-                              ? 'Choose your move'
-                              : _resultText(_result!, primary),
+                          switch (_result) {
+                            final res? => _resultText(res, primary),
+                            _ => 'Choose your move',
+                          },
                           style: GoogleFonts.outfit(
                             color: _result == 'win'
                                 ? Colors.greenAccent
@@ -237,11 +239,11 @@ class _RockPaperScissorsPageState extends State<RockPaperScissorsPage>
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          'Select an element to challenge ${WaifuProfiles.current.name}.',
+                          AppLocalizations.of(context).selectElementChallenge(
+                            WaifuProfiles.current.name,
+                          ),
                           style: GoogleFonts.outfit(
-                            color: Colors.white.withValues(
-                              alpha: 0.60,
-                            ) /* TODO(i18n) */,
+                            color: Colors.white.withValues(alpha: 0.60),
                             fontSize: 12,
                             height: 1.35,
                           ),
@@ -405,9 +407,9 @@ class _RockPaperScissorsPageState extends State<RockPaperScissorsPage>
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Text(
-            'ARENA',
+            AppLocalizations.of(context).arenaTitle,
             style: GoogleFonts.outfit(
-              color: Colors.white.withValues(alpha: 0.7) /* TODO(i18n) */,
+              color: Colors.white.withValues(alpha: 0.7),
               fontSize: 13,
               fontWeight: FontWeight.bold,
               letterSpacing: 2,
@@ -423,22 +425,20 @@ class _RockPaperScissorsPageState extends State<RockPaperScissorsPage>
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
-                    'You',
+                    AppLocalizations.of(context).youStr,
                     style: GoogleFonts.outfit(
-                      color: Colors.white.withValues(
-                        alpha: 0.54,
-                      ) /* TODO(i18n) */,
+                      color: Colors.white.withValues(alpha: 0.54),
                       fontSize: 13,
                     ),
                   ),
                   const SizedBox(height: 12),
-                  if (_playerChoice != null)
+                  if (_playerChoice case final playerChoice?)
                     ScaleTransition(
-                      scale: _playerChoice != null && !_revealing
+                      scale: !_revealing
                           ? _bounceAnim
                           : const AlwaysStoppedAnimation(1.0),
                       child: Text(
-                        _emojis[_playerChoice!],
+                        _emojis[playerChoice],
                         style: const TextStyle(fontSize: 48),
                       ),
                     )
@@ -451,13 +451,13 @@ class _RockPaperScissorsPageState extends State<RockPaperScissorsPage>
                 ],
               ),
               Text(
-                'VS',
+                AppLocalizations.of(context).vsStr,
                 style: GoogleFonts.outfit(
                   color: primary,
                   fontSize: 24,
                   fontWeight: FontWeight.w900,
                   fontStyle: FontStyle.italic,
-                ) /* TODO(i18n) */,
+                ),
               ),
 
               // 02 Choice
@@ -471,11 +471,11 @@ class _RockPaperScissorsPageState extends State<RockPaperScissorsPage>
                     ),
                   ),
                   const SizedBox(height: 12),
-                  if (_zeroChoice != null)
+                  if (_zeroChoice case final zeroChoice?)
                     ScaleTransition(
                       scale: _bounceAnim,
                       child: Text(
-                        _emojis[_zeroChoice!],
+                        _emojis[zeroChoice],
                         style: const TextStyle(fontSize: 48),
                       ),
                     )

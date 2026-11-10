@@ -1,4 +1,5 @@
 import 'dart:async' show unawaited;
+import 'package:anime_waifu/config/app_palette.dart';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -30,7 +31,7 @@ class _GachaCollectorPageState extends State<GachaCollectorPage>
       '02',
       _Rarity.ssr,
       '💗',
-      const Color(0xFFE91E63),
+      AppPalette.cFFE91E63,
       'Darling in the FRANXX',
     ),
     const _WaifuCard(
@@ -38,7 +39,7 @@ class _GachaCollectorPageState extends State<GachaCollectorPage>
       'レム',
       _Rarity.ssr,
       '💙',
-      Color(0xFF2196F3),
+      AppPalette.cFF2196F3,
       'Re:Zero',
     ),
     // SR (12% chance)
@@ -47,7 +48,7 @@ class _GachaCollectorPageState extends State<GachaCollectorPage>
       '鎖',
       _Rarity.sr,
       '🔴',
-      Color(0xFFD32F2F),
+      AppPalette.cFFD32F2F,
       'Chainsaw Man',
     ),
     const _WaifuCard(
@@ -55,7 +56,7 @@ class _GachaCollectorPageState extends State<GachaCollectorPage>
       '殺',
       _Rarity.sr,
       '🖤',
-      Color(0xFF424242),
+      AppPalette.cFF424242,
       'Spy x Family',
     ),
     const _WaifuCard(
@@ -63,7 +64,7 @@ class _GachaCollectorPageState extends State<GachaCollectorPage>
       '禰',
       _Rarity.sr,
       '🌸',
-      Color(0xFFFF9800),
+      AppPalette.cFFFF9800,
       'Demon Slayer',
     ),
     const _WaifuCard(
@@ -71,7 +72,7 @@ class _GachaCollectorPageState extends State<GachaCollectorPage>
       '桜',
       _Rarity.sr,
       '💜',
-      Color(0xFF9C27B0),
+      AppPalette.cFF9C27B0,
       'Bunny Girl Senpai',
     ),
     const _WaifuCard(
@@ -79,7 +80,7 @@ class _GachaCollectorPageState extends State<GachaCollectorPage>
       '力',
       _Rarity.sr,
       '🧡',
-      Color(0xFFFF5722),
+      AppPalette.cFFFF5722,
       'Chainsaw Man',
     ),
     // R (35% chance)
@@ -88,7 +89,7 @@ class _GachaCollectorPageState extends State<GachaCollectorPage>
       '日',
       _Rarity.r,
       '🤍',
-      Color(0xFF7986CB),
+      AppPalette.cFF7986CB,
       'Naruto',
     ),
     const _WaifuCard(
@@ -96,16 +97,16 @@ class _GachaCollectorPageState extends State<GachaCollectorPage>
       '巨',
       _Rarity.r,
       '⚔️',
-      Color(0xFF455A64),
+      AppPalette.cFF455A64,
       'Attack on Titan',
     ),
-    const _WaifuCard('Asuna', '剣', _Rarity.r, '🧡', Color(0xFFFF7043), 'SAO'),
+    const _WaifuCard('Asuna', '剣', _Rarity.r, '🧡', AppPalette.cFFFF7043, 'SAO'),
     const _WaifuCard(
       'Nami',
       '海',
       _Rarity.r,
       '🍊',
-      Color(0xFFFFA726),
+      AppPalette.cFFFFA726,
       'One Piece',
     ),
     const _WaifuCard(
@@ -113,7 +114,7 @@ class _GachaCollectorPageState extends State<GachaCollectorPage>
       '鎧',
       _Rarity.r,
       '❤️',
-      Color(0xFFC62828),
+      AppPalette.cFFC62828,
       'Fairy Tail',
     ),
     // N (50% chance)
@@ -122,16 +123,16 @@ class _GachaCollectorPageState extends State<GachaCollectorPage>
       '桜',
       _Rarity.n,
       '🌸',
-      Color(0xFFF48FB1),
+      AppPalette.cFFF48FB1,
       'Naruto',
     ),
-    const _WaifuCard('Ochako', '∞', _Rarity.n, '🤎', Color(0xFF8D6E63), 'MHA'),
+    const _WaifuCard('Ochako', '∞', _Rarity.n, '🤎', AppPalette.cFF8D6E63, 'MHA'),
     const _WaifuCard(
       'Tohru',
       '竜',
       _Rarity.n,
       '💛',
-      Color(0xFFFDD835),
+      AppPalette.cFFFDD835,
       'Dragon Maid',
     ),
     const _WaifuCard(
@@ -139,7 +140,7 @@ class _GachaCollectorPageState extends State<GachaCollectorPage>
       '氷',
       _Rarity.n,
       '🤍',
-      Color(0xFFE0E0E0),
+      AppPalette.cFFE0E0E0,
       'Re:Zero',
     ),
   ];
@@ -206,6 +207,7 @@ class _GachaCollectorPageState extends State<GachaCollectorPage>
 
   @override
   Widget build(BuildContext context) {
+    final lastPull = _lastPull;
     return FeaturePageV2(
       title: 'GACHA COLLECTION',
       subtitle: 'Unlock Rare Waifu Cards',
@@ -259,8 +261,8 @@ class _GachaCollectorPageState extends State<GachaCollectorPage>
                         ),
                       ),
                     )
-                  : _lastPull != null
-                  ? _buildRevealCard(_lastPull!)
+                  : lastPull != null
+                  ? _buildRevealCard(lastPull)
                   : Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -504,10 +506,10 @@ class _GachaCollectorPageState extends State<GachaCollectorPage>
 }
 
 enum _Rarity {
-  ssr('SSR', Color(0xFFFFD700)),
-  sr('SR', Color(0xFFE040FB)),
-  r('R', Color(0xFF42A5F5)),
-  n('N', Color(0xFF78909C));
+  ssr('SSR', AppPalette.cFFFFD700),
+  sr('SR', AppPalette.cFFE040FB),
+  r('R', AppPalette.cFF42A5F5),
+  n('N', AppPalette.cFF78909C);
 
   final String label;
   final Color borderColor;

@@ -1,7 +1,9 @@
 import 'dart:async';
+import 'package:anime_waifu/config/app_palette.dart';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:anime_waifu/l10n/app_localizations.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 
 class QuantumLeapPage extends StatefulWidget {
@@ -106,13 +108,13 @@ class _QuantumLeapPageState extends State<QuantumLeapPage>
       appBar: AppBar(
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         title: Text(
-          '⚡ Quantum Leap',
+          AppLocalizations.of(context).quantumLeapTitle,
           style: GoogleFonts.orbitron(
-            color: const Color(0xFF44DDFF) /* TODO(i18n) */,
+            color: AppPalette.cFF44DDFF,
             fontWeight: FontWeight.bold,
           ),
         ),
-        iconTheme: const IconThemeData(color: Color(0xFF44DDFF)),
+        iconTheme: const IconThemeData(color: AppPalette.cFF44DDFF),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
@@ -140,8 +142,8 @@ class _QuantumLeapPageState extends State<QuantumLeapPage>
       height: 220,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(16),
-        color: const Color(0xFF0D1020),
-        border: Border.all(color: const Color(0xFF44DDFF).withAlpha(80)),
+        color: AppPalette.cFF0D1020,
+        border: Border.all(color: AppPalette.cFF44DDFF.withAlpha(80)),
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(16),
@@ -169,7 +171,7 @@ class _QuantumLeapPageState extends State<QuantumLeapPage>
                         0xFF44DDFF,
                       ).withAlpha((150 * _portalAnim.value).toInt()),
                       border: Border.all(
-                        color: const Color(0xFF44DDFF),
+                        color: AppPalette.cFF44DDFF,
                         width: 2,
                       ),
                     ),
@@ -186,7 +188,7 @@ class _QuantumLeapPageState extends State<QuantumLeapPage>
                   Icons.person_pin,
                   color: _teleporting
                       ? Colors.transparent
-                      : const Color(0xFF44DDFF),
+                      : AppPalette.cFF44DDFF,
                   size: 24,
                 ),
               ),
@@ -196,9 +198,9 @@ class _QuantumLeapPageState extends State<QuantumLeapPage>
               bottom: 8,
               right: 12,
               child: Text(
-                'TAP FIRE TO LEAP',
+                AppLocalizations.of(context).tapFireToLeap,
                 style: GoogleFonts.orbitron(
-                  color: Colors.white.withValues(alpha: 0.24) /* TODO(i18n) */,
+                  color: Colors.white.withValues(alpha: 0.24),
                   fontSize: 10,
                 ),
               ),
@@ -213,7 +215,7 @@ class _QuantumLeapPageState extends State<QuantumLeapPage>
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: const Color(0xFF111122),
+        color: AppPalette.cFF111122,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: Colors.white12),
       ),
@@ -221,9 +223,9 @@ class _QuantumLeapPageState extends State<QuantumLeapPage>
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'LEAP MODE',
+            AppLocalizations.of(context).leapMode,
             style: GoogleFonts.orbitron(
-              color: const Color(0xFF44DDFF) /* TODO(i18n) */,
+              color: AppPalette.cFF44DDFF,
               fontSize: 11,
             ),
           ),
@@ -240,12 +242,12 @@ class _QuantumLeapPageState extends State<QuantumLeapPage>
                     padding: const EdgeInsets.symmetric(vertical: 8),
                     decoration: BoxDecoration(
                       color: selected
-                          ? const Color(0xFF44DDFF).withAlpha(40)
-                          : const Color(0xFF1A1A2A),
+                          ? AppPalette.cFF44DDFF.withAlpha(40)
+                          : AppPalette.cFF1A1A2A,
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(
                         color: selected
-                            ? const Color(0xFF44DDFF)
+                            ? AppPalette.cFF44DDFF
                             : Colors.white12,
                       ),
                     ),
@@ -287,8 +289,8 @@ class _QuantumLeapPageState extends State<QuantumLeapPage>
         ),
         style: ElevatedButton.styleFrom(
           backgroundColor: canFire
-              ? const Color(0xFF44DDFF)
-              : const Color(0xFF111122),
+              ? AppPalette.cFF44DDFF
+              : AppPalette.cFF111122,
           foregroundColor: canFire
               ? Colors.black
               : Colors.white.withValues(alpha: 0.38),
@@ -306,7 +308,7 @@ class _QuantumLeapPageState extends State<QuantumLeapPage>
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: const Color(0xFF111122),
+        color: AppPalette.cFF111122,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: Colors.white12),
       ),
@@ -314,9 +316,9 @@ class _QuantumLeapPageState extends State<QuantumLeapPage>
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'LEAP LOG',
+            AppLocalizations.of(context).leapLog,
             style: GoogleFonts.orbitron(
-              color: const Color(0xFF44DDFF) /* TODO(i18n) */,
+              color: AppPalette.cFF44DDFF,
               fontSize: 11,
             ),
           ),
@@ -328,16 +330,16 @@ class _QuantumLeapPageState extends State<QuantumLeapPage>
                 children: [
                   const Icon(
                     Icons.flash_on,
-                    color: Color(0xFF44DDFF),
+                    color: AppPalette.cFF44DDFF,
                     size: 14,
                   ),
                   const SizedBox(width: 6),
                   Text(
-                    '${log['time']}  ${log['mode']}  +${log['dist']}',
+                    AppLocalizations.of(
+                      context,
+                    ).leapLogLine(log['time'], log['mode'], log['dist']),
                     style: TextStyle(
-                      color: Colors.white.withValues(
-                        alpha: 0.54,
-                      ) /* TODO(i18n) */,
+                      color: Colors.white.withValues(alpha: 0.54),
                       fontSize: 12,
                     ),
                   ),
@@ -354,7 +356,7 @@ class _QuantumLeapPageState extends State<QuantumLeapPage>
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFF111122),
+        color: AppPalette.cFF111122,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: Colors.white12),
       ),
@@ -374,7 +376,7 @@ class _QuantumLeapPageState extends State<QuantumLeapPage>
       crossAxisAlignment: CrossAxisAlignment.center,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Icon(icon, color: const Color(0xFF44DDFF), size: 20),
+        Icon(icon, color: AppPalette.cFF44DDFF, size: 20),
         const SizedBox(height: 4),
         Text(
           value,
@@ -393,7 +395,7 @@ class _QuantumLeapPageState extends State<QuantumLeapPage>
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFF0D0D1F),
+        color: AppPalette.cFF0D0D1F,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: Colors.white10),
       ),
@@ -401,21 +403,17 @@ class _QuantumLeapPageState extends State<QuantumLeapPage>
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'ABILITY INFO',
+            AppLocalizations.of(context).abilityInfoQuantum,
             style: GoogleFonts.orbitron(
-              color: const Color(0xFF44DDFF) /* TODO(i18n) */,
+              color: AppPalette.cFF44DDFF,
               fontSize: 11,
             ),
           ),
           const SizedBox(height: 8),
           Text(
-            '• Instantly teleports you to a random position\n'
-            '• Solo Blink: personal escape/ambush tool\n'
-            '• Team Jump: teleports entire squad forward\n'
-            '• Enemy Swap: swap positions with a target\n'
-            '• 12-second cooldown — fast and tactical',
+            AppLocalizations.of(context).quantumLeapInfo,
             style: TextStyle(
-              color: Colors.white.withValues(alpha: 0.54) /* TODO(i18n) */,
+              color: Colors.white.withValues(alpha: 0.54),
               fontSize: 12,
               height: 1.6,
             ),
@@ -430,7 +428,7 @@ class _GridPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = const Color(0xFF44DDFF).withAlpha(20)
+      ..color = AppPalette.cFF44DDFF.withAlpha(20)
       ..strokeWidth = 0.5;
     for (double x = 0; x < size.width; x += 40) {
       canvas.drawLine(Offset(x, 0), Offset(x, size.height), paint);

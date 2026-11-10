@@ -1,7 +1,9 @@
 import 'dart:async';
+import 'package:anime_waifu/config/app_palette.dart';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:anime_waifu/l10n/app_localizations.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 
 class PhantomEchoPage extends StatefulWidget {
@@ -153,13 +155,13 @@ class _PhantomEchoPageState extends State<PhantomEchoPage>
       appBar: AppBar(
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         title: Text(
-          '👻 Phantom Echo',
+          AppLocalizations.of(context).phantomEchoTitle,
           style: GoogleFonts.orbitron(
-            color: const Color(0xFFCC44FF) /* TODO(i18n) */,
+            color: AppPalette.cFFCC44FF,
             fontWeight: FontWeight.bold,
           ),
         ),
-        iconTheme: const IconThemeData(color: Color(0xFFCC44FF)),
+        iconTheme: const IconThemeData(color: AppPalette.cFFCC44FF),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
@@ -189,12 +191,12 @@ class _PhantomEchoPageState extends State<PhantomEchoPage>
         borderRadius: BorderRadius.circular(16),
         gradient: RadialGradient(
           colors: _clonesActive
-              ? [const Color(0xFFCC44FF).withAlpha(50), const Color(0xFF0A0A1A)]
-              : [const Color(0xFF111122), const Color(0xFF0A0A1A)],
+              ? [AppPalette.cFFCC44FF.withAlpha(50), AppPalette.cFF0A0A1A]
+              : [AppPalette.cFF111122, AppPalette.cFF0A0A1A],
         ),
         border: Border.all(
           color: _clonesActive
-              ? const Color(0xFFCC44FF).withAlpha(180)
+              ? AppPalette.cFFCC44FF.withAlpha(180)
               : Colors.white12,
         ),
       ),
@@ -219,7 +221,7 @@ class _PhantomEchoPageState extends State<PhantomEchoPage>
               return _avatarIcon(
                 label: 'CLONE ${i + 1}',
                 opacity: active ? _shimmerAnim.value : 0.2,
-                color: const Color(0xFFCC44FF),
+                color: AppPalette.cFFCC44FF,
                 active: active,
               );
             }),
@@ -251,9 +253,9 @@ class _PhantomEchoPageState extends State<PhantomEchoPage>
           ),
           if (active && label != 'YOU')
             Text(
-              '⚔️ attacking',
+              AppLocalizations.of(context).attackingText,
               style: TextStyle(
-                color: Colors.white.withValues(alpha: 0.38) /* TODO(i18n) */,
+                color: Colors.white.withValues(alpha: 0.38),
                 fontSize: 9,
               ),
             ),
@@ -267,15 +269,15 @@ class _PhantomEchoPageState extends State<PhantomEchoPage>
       return Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: const Color(0xFF111122),
+          color: AppPalette.cFF111122,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(color: Colors.white12),
         ),
         child: Center(
           child: Text(
-            'No clones active',
+            AppLocalizations.of(context).noClonesActive,
             style: TextStyle(
-              color: Colors.white.withValues(alpha: 0.38) /* TODO(i18n) */,
+              color: Colors.white.withValues(alpha: 0.38),
               fontSize: 13,
             ),
           ),
@@ -293,11 +295,11 @@ class _PhantomEchoPageState extends State<PhantomEchoPage>
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
               color: active
-                  ? const Color(0xFFCC44FF).withAlpha(20)
-                  : const Color(0xFF111122),
+                  ? AppPalette.cFFCC44FF.withAlpha(20)
+                  : AppPalette.cFF111122,
               borderRadius: BorderRadius.circular(10),
               border: Border.all(
-                color: active ? const Color(0xFFCC44FF) : Colors.white12,
+                color: active ? AppPalette.cFFCC44FF : Colors.white12,
               ),
             ),
             child: Row(
@@ -305,7 +307,7 @@ class _PhantomEchoPageState extends State<PhantomEchoPage>
                 Icon(
                   Icons.person,
                   color: active
-                      ? const Color(0xFFCC44FF)
+                      ? AppPalette.cFFCC44FF
                       : Colors.white.withValues(alpha: 0.24),
                   size: 28,
                 ),
@@ -315,20 +317,20 @@ class _PhantomEchoPageState extends State<PhantomEchoPage>
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Clone ${clone['id']}',
+                        AppLocalizations.of(
+                          context,
+                        ).cloneId(clone['id']),
                         style: TextStyle(
                           color: active
                               ? Colors.white
-                              : Colors.white.withValues(
-                                  alpha: 0.38,
-                                ) /* TODO(i18n) */,
+                              : Colors.white.withValues(alpha: 0.38),
                           fontWeight: FontWeight.bold,
                         ),
                       ),
                       Text(
                         active ? 'Attacking enemies...' : 'Destroyed',
                         style: TextStyle(
-                          color: active ? const Color(0xFFCC44FF) : Colors.red,
+                          color: active ? AppPalette.cFFCC44FF : Colors.red,
                           fontSize: 12,
                         ),
                       ),
@@ -338,12 +340,12 @@ class _PhantomEchoPageState extends State<PhantomEchoPage>
                 if (active)
                   TextButton(
                     onPressed: () => _destroyClone(clone['id'] as int),
-                    child: const Text(
-                      'DESTROY',
-                      style: TextStyle(
+                    child: Text(
+                      AppLocalizations.of(context).destroyBtn,
+                      style: const TextStyle(
                         color: Colors.red,
                         fontSize: 11,
-                      ) /* TODO(i18n) */,
+                      ),
                     ),
                   ),
               ],
@@ -358,7 +360,7 @@ class _PhantomEchoPageState extends State<PhantomEchoPage>
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFF111122),
+        color: AppPalette.cFF111122,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: Colors.white12),
       ),
@@ -394,8 +396,8 @@ class _PhantomEchoPageState extends State<PhantomEchoPage>
         ),
         style: ElevatedButton.styleFrom(
           backgroundColor: canFire
-              ? const Color(0xFFCC44FF)
-              : const Color(0xFF111122),
+              ? AppPalette.cFFCC44FF
+              : AppPalette.cFF111122,
           foregroundColor: canFire
               ? Colors.white
               : Colors.white.withValues(alpha: 0.38),
@@ -412,7 +414,7 @@ class _PhantomEchoPageState extends State<PhantomEchoPage>
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFF111122),
+        color: AppPalette.cFF111122,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: Colors.white12),
       ),
@@ -432,7 +434,7 @@ class _PhantomEchoPageState extends State<PhantomEchoPage>
       crossAxisAlignment: CrossAxisAlignment.center,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Icon(icon, color: const Color(0xFFCC44FF), size: 20),
+        Icon(icon, color: AppPalette.cFFCC44FF, size: 20),
         const SizedBox(height: 4),
         Text(
           value,
@@ -451,7 +453,7 @@ class _PhantomEchoPageState extends State<PhantomEchoPage>
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFF0D0D1F),
+        color: AppPalette.cFF0D0D1F,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: Colors.white10),
       ),
@@ -459,21 +461,17 @@ class _PhantomEchoPageState extends State<PhantomEchoPage>
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'ABILITY INFO',
+            AppLocalizations.of(context).abilityInfoPhantom,
             style: GoogleFonts.orbitron(
-              color: const Color(0xFFCC44FF) /* TODO(i18n) */,
+              color: AppPalette.cFFCC44FF,
               fontSize: 11,
             ),
           ),
           const SizedBox(height: 8),
           Text(
-            '• Spawns 2 phantom clones that mimic your attacks\n'
-            '• Clones deal 30-70 damage every 1.5 seconds each\n'
-            '• Enemies may target clones instead of you!\n'
-            '• Clones last 6 seconds or until destroyed\n'
-            '• 40-second cooldown — high skill ceiling ability',
+            AppLocalizations.of(context).phantomEchoInfo,
             style: TextStyle(
-              color: Colors.white.withValues(alpha: 0.54) /* TODO(i18n) */,
+              color: Colors.white.withValues(alpha: 0.54),
               fontSize: 12,
               height: 1.6,
             ),

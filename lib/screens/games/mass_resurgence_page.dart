@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:anime_waifu/config/app_palette.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
@@ -142,11 +143,11 @@ class _MassResurgencePageState extends State<MassResurgencePage>
         title: Text(
           '✨ Mass Resurgence',
           style: GoogleFonts.orbitron(
-            color: const Color(0xFFFFDD44),
+            color: AppPalette.cFFFFDD44,
             fontWeight: FontWeight.bold,
           ),
         ),
-        iconTheme: const IconThemeData(color: Color(0xFFFFDD44)),
+        iconTheme: const IconThemeData(color: AppPalette.cFFFFDD44),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
@@ -182,13 +183,13 @@ class _MassResurgencePageState extends State<MassResurgencePage>
                     const Color(
                       0xFFFFDD44,
                     ).withAlpha((100 * _lightAnim.value).toInt()),
-                    const Color(0xFF0A0A1A),
+                    AppPalette.cFF0A0A1A,
                   ]
-                : [const Color(0xFF111122), const Color(0xFF0A0A1A)],
+                : [AppPalette.cFF111122, AppPalette.cFF0A0A1A],
           ),
           border: Border.all(
             color: _reviving
-                ? const Color(0xFFFFDD44).withAlpha(200)
+                ? AppPalette.cFFFFDD44.withAlpha(200)
                 : Colors.white12,
           ),
         ),
@@ -202,7 +203,7 @@ class _MassResurgencePageState extends State<MassResurgencePage>
                 _reviving ? Icons.auto_awesome : Icons.healing,
                 size: _reviving ? 70 * _lightAnim.value : 55,
                 color: _reviving
-                    ? const Color(0xFFFFDD44)
+                    ? AppPalette.cFFFFDD44
                     : Colors.white.withValues(alpha: 0.38),
               ),
               const SizedBox(height: 8),
@@ -210,7 +211,7 @@ class _MassResurgencePageState extends State<MassResurgencePage>
                 _reviving ? '✨ RISE!' : '$_deadCount fallen — ready to revive',
                 style: GoogleFonts.orbitron(
                   color: _reviving
-                      ? const Color(0xFFFFDD44)
+                      ? AppPalette.cFFFFDD44
                       : Colors.white.withValues(alpha: 0.38),
                   fontSize: 13,
                   fontWeight: FontWeight.bold,
@@ -227,7 +228,7 @@ class _MassResurgencePageState extends State<MassResurgencePage>
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: const Color(0xFF111122),
+        color: AppPalette.cFF111122,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: Colors.white12),
       ),
@@ -237,7 +238,7 @@ class _MassResurgencePageState extends State<MassResurgencePage>
           Text(
             'TEAM STATUS',
             style: GoogleFonts.orbitron(
-              color: const Color(0xFFFFDD44),
+              color: AppPalette.cFFFFDD44,
               fontSize: 11,
             ),
           ),
@@ -253,7 +254,7 @@ class _MassResurgencePageState extends State<MassResurgencePage>
                 children: [
                   Icon(
                     m['icon'] as IconData,
-                    color: dead ? Colors.red : const Color(0xFFFFDD44),
+                    color: dead ? Colors.red : AppPalette.cFFFFDD44,
                     size: 20,
                   ),
                   const SizedBox(width: 10),
@@ -291,7 +292,7 @@ class _MassResurgencePageState extends State<MassResurgencePage>
                             minHeight: 5,
                             backgroundColor: Colors.white12,
                             valueColor: AlwaysStoppedAnimation<Color>(
-                              dead ? Colors.red : const Color(0xFFFFDD44),
+                              dead ? Colors.red : AppPalette.cFFFFDD44,
                             ),
                           ),
                         ),
@@ -329,7 +330,7 @@ class _MassResurgencePageState extends State<MassResurgencePage>
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFF111122),
+        color: AppPalette.cFF111122,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: Colors.white12),
       ),
@@ -367,8 +368,8 @@ class _MassResurgencePageState extends State<MassResurgencePage>
         ),
         style: ElevatedButton.styleFrom(
           backgroundColor: canFire
-              ? const Color(0xFFFFDD44)
-              : const Color(0xFF111122),
+              ? AppPalette.cFFFFDD44
+              : AppPalette.cFF111122,
           foregroundColor: canFire
               ? Colors.black
               : Colors.white.withValues(alpha: 0.38),
@@ -385,7 +386,7 @@ class _MassResurgencePageState extends State<MassResurgencePage>
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFF111122),
+        color: AppPalette.cFF111122,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: Colors.white12),
       ),
@@ -405,7 +406,7 @@ class _MassResurgencePageState extends State<MassResurgencePage>
       crossAxisAlignment: CrossAxisAlignment.center,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Icon(icon, color: const Color(0xFFFFDD44), size: 20),
+        Icon(icon, color: AppPalette.cFFFFDD44, size: 20),
         const SizedBox(height: 4),
         Text(
           value,
@@ -424,7 +425,7 @@ class _MassResurgencePageState extends State<MassResurgencePage>
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFF0D0D1F),
+        color: AppPalette.cFF0D0D1F,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: Colors.white10),
       ),
@@ -434,7 +435,7 @@ class _MassResurgencePageState extends State<MassResurgencePage>
           Text(
             'ABILITY INFO',
             style: GoogleFonts.orbitron(
-              color: const Color(0xFFFFDD44),
+              color: AppPalette.cFFFFDD44,
               fontSize: 11,
             ),
           ),

@@ -81,17 +81,19 @@ class _AiStoryGamePageState extends State<AiStoryGamePage> {
     final prefs = PrefsCache.instance;
     final String raw = prefs.getString(_historyKey) ?? '[]';
     try {
-      final List<dynamic> decoded = jsonDecode(raw) as List<dynamic>;
-      _storyLog
-        ..clear()
-        ..addAll(
-          decoded.whereType<Map<dynamic, dynamic>>().map(
-            (Map<dynamic, dynamic> entry) => entry.map(
-              (dynamic key, dynamic value) => MapEntry(key.toString(), value),
+      final decoded = jsonDecode(raw);
+      if (decoded is List) {
+        _storyLog
+          ..clear()
+          ..addAll(
+            decoded.whereType<Map<dynamic, dynamic>>().map(
+              (Map<dynamic, dynamic> entry) => entry.map(
+                (dynamic key, dynamic value) => MapEntry(key.toString(), value),
+              ),
             ),
-          ),
-        );
-      _turnCount = _storyLog.where((entry) => entry['role'] == 'ai').length;
+          );
+        _turnCount = _storyLog.where((entry) => entry['role'] == 'ai').length;
+      }
       if (mounted) {
         setState(() {});
       }

@@ -243,7 +243,7 @@ class _LoveQuizPageState extends State<LoveQuizPage>
 
   @override
   Widget build(BuildContext context) {
-    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
+    final tokens = context.appTokens;
     return FeaturePageV2(
       title: 'LOVE QUIZ',
       subtitle: 'Test your bond with Zero Two',
@@ -303,7 +303,7 @@ class _LoveQuizPageState extends State<LoveQuizPage>
   }
 
   Widget _buildQuestion() {
-    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
+    final tokens = context.appTokens;
     final q = _questions[_currentQ];
     final options =
         (q['options'] as List?)?.map((e) => e.toString()).toList() ?? [];
@@ -680,7 +680,7 @@ class _LoveQuizPageState extends State<LoveQuizPage>
   }
 
   Widget _buildResult() {
-    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
+    final tokens = context.appTokens;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(20),

@@ -110,12 +110,15 @@ class _AnimeWordlePageState extends State<AnimeWordlePage>
           )
           .timeout(const Duration(seconds: 15));
       if (resp.statusCode == 200) {
-        final List<dynamic> list =
-            (jsonDecode(resp.body)['data'] as List<dynamic>?) ?? <dynamic>[];
-        if (list.isNotEmpty) {
-          final Map<String, dynamic> p =
-              list[rng.nextInt(list.length)] as Map<String, dynamic>;
-          _target = _AnimeTarget.fromJson(p);
+        final decoded = jsonDecode(resp.body);
+        final List<dynamic>? list = decoded is Map<String, dynamic>
+            ? decoded['data'] as List<dynamic>?
+            : null;
+        if (list != null && list.isNotEmpty) {
+          final candidate = list[rng.nextInt(list.length)];
+          if (candidate is Map) {
+            _target = _AnimeTarget.fromJson(Map<String, dynamic>.from(candidate));
+          }
         }
       }
     } catch (e, st) {
@@ -283,16 +286,19 @@ class _AnimeWordlePageState extends State<AnimeWordlePage>
           )
           .timeout(const Duration(seconds: 15));
       if (resp.statusCode == 200) {
-        final List<dynamic> list =
-            (jsonDecode(resp.body)['data'] as List<dynamic>?) ?? <dynamic>[];
+        final decoded = jsonDecode(resp.body);
+        final List<dynamic>? list = decoded is Map<String, dynamic>
+            ? decoded['data'] as List<dynamic>?
+            : null;
         if (!mounted) return;
-        setState(
-          () => _suggestions = list
-              .map(
-                (dynamic a) => _AnimeTarget.fromJson(a as Map<String, dynamic>),
-              )
-              .toList(),
-        );
+        if (list != null) {
+          setState(
+            () => _suggestions = list
+                .whereType<Map<dynamic, dynamic>>()
+                .map((a) => _AnimeTarget.fromJson(Map<String, dynamic>.from(a)))
+                .toList(),
+          );
+        }
       }
     } catch (e, st) {
       if (kDebugMode) AppLogger.error('Auto', '', e, st);
@@ -770,22 +776,47 @@ class _AnimeTarget {
     required this.type,
     required this.studio,
   });
-  factory _AnimeTarget.fromJson(Map<String, dynamic> j) => _AnimeTarget(
-    title: j['title']?.toString() ?? '',
-    year:
-        j['year'] as int? ??
-        (j['aired']?['prop']?['from']?['year'] as int?) ??
-        0,
-    episodes: j['episodes'] as int? ?? 0,
-    score: (j['score'] as num?)?.toDouble() ?? 0.0,
-    genres:
-        (j['genres'] as List<dynamic>?)
-            ?.map((dynamic g) => g['name']?.toString() ?? '')
-            .toList() ??
-        <String>[],
-    type: j['type']?.toString() ?? 'TV',
-    studio: (j['studios'] as List<dynamic>?)?.isNotEmpty == true
-        ? j['studios'][0]['name']?.toString() ?? 'Unknown'
-        : 'Unknown',
-  );
+  factory _AnimeTarget.fromJson(Map<String, dynamic> j) {
+    int parsedYear = 0;
+    if (j['year'] is num) {
+      parsedYear = (j['year'] as num).toInt();
+    } else if (j['aired'] is Map) {
+      final airedProp = (j['aired'] as Map)['prop'];
+      if (airedProp is Map) {
+        final from = airedProp['from'];
+        if (from is Map && from['year'] is num) {
+          parsedYear = (from['year'] as num).toInt();
+        }
+      }
+    }
+
+    final rawGenres = j['genres'];
+    final genresList = <String>[];
+    if (rawGenres is List) {
+      for (final g in rawGenres) {
+        if (g is Map && g['name'] != null) {
+          genresList.add(g['name'].toString());
+        }
+      }
+    }
+
+    String studioName = 'Unknown';
+    final studios = j['studios'];
+    if (studios is List && studios.isNotEmpty) {
+      final firstStudio = studios[0];
+      if (firstStudio is Map && firstStudio['name'] != null) {
+        studioName = firstStudio['name'].toString();
+      }
+    }
+
+    return _AnimeTarget(
+      title: j['title']?.toString() ?? '',
+      year: parsedYear,
+      episodes: (j['episodes'] as num?)?.toInt() ?? 0,
+      score: (j['score'] as num?)?.toDouble() ?? 0.0,
+      genres: genresList,
+      type: j['type']?.toString() ?? 'TV',
+      studio: studioName,
+    );
+  }
 }

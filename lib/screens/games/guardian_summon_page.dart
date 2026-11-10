@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:anime_waifu/config/app_palette.dart';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -189,11 +190,11 @@ class _GuardianSummonPageState extends State<GuardianSummonPage>
         title: Text(
           '🛡️ Guardian Summon',
           style: GoogleFonts.orbitron(
-            color: const Color(0xFF8844FF),
+            color: AppPalette.cFF8844FF,
             fontWeight: FontWeight.bold,
           ),
         ),
-        iconTheme: const IconThemeData(color: Color(0xFF8844FF)),
+        iconTheme: const IconThemeData(color: AppPalette.cFF8844FF),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
@@ -227,9 +228,9 @@ class _GuardianSummonPageState extends State<GuardianSummonPage>
             colors: _summonActive
                 ? [
                     color.withAlpha((60 * _glowAnim.value).toInt()),
-                    const Color(0xFF0A0A1A),
+                    AppPalette.cFF0A0A1A,
                   ]
-                : [const Color(0xFF111122), const Color(0xFF0A0A1A)],
+                : [AppPalette.cFF111122, AppPalette.cFF0A0A1A],
           ),
           border: Border.all(
             color: _summonActive ? color.withAlpha(180) : Colors.white12,
@@ -285,7 +286,7 @@ class _GuardianSummonPageState extends State<GuardianSummonPage>
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: const Color(0xFF111122),
+        color: AppPalette.cFF111122,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: Colors.white12),
       ),
@@ -295,7 +296,7 @@ class _GuardianSummonPageState extends State<GuardianSummonPage>
           Text(
             'SELECT GUARDIAN',
             style: GoogleFonts.orbitron(
-              color: const Color(0xFF8844FF),
+              color: AppPalette.cFF8844FF,
               fontSize: 11,
             ),
           ),
@@ -319,7 +320,7 @@ class _GuardianSummonPageState extends State<GuardianSummonPage>
                     vertical: 8,
                   ),
                   decoration: BoxDecoration(
-                    color: selected ? c.withAlpha(40) : const Color(0xFF1A1A2A),
+                    color: selected ? c.withAlpha(40) : AppPalette.cFF1A1A2A,
                     borderRadius: BorderRadius.circular(8),
                     border: Border.all(color: selected ? c : Colors.white12),
                   ),
@@ -358,7 +359,7 @@ class _GuardianSummonPageState extends State<GuardianSummonPage>
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFF111122),
+        color: AppPalette.cFF111122,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: Colors.white12),
       ),
@@ -371,7 +372,7 @@ class _GuardianSummonPageState extends State<GuardianSummonPage>
               Text(
                 'SUMMON METER',
                 style: GoogleFonts.orbitron(
-                  color: const Color(0xFF8844FF),
+                  color: AppPalette.cFF8844FF,
                   fontSize: 12,
                 ),
               ),
@@ -392,7 +393,7 @@ class _GuardianSummonPageState extends State<GuardianSummonPage>
               minHeight: 12,
               backgroundColor: Theme.of(context).scaffoldBackgroundColor,
               valueColor: const AlwaysStoppedAnimation<Color>(
-                Color(0xFF8844FF),
+                AppPalette.cFF8844FF,
               ),
             ),
           ),
@@ -433,7 +434,7 @@ class _GuardianSummonPageState extends State<GuardianSummonPage>
             icon: const Icon(Icons.auto_awesome),
             label: const Text('SUMMON!'),
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF8844FF),
+              backgroundColor: AppPalette.cFF8844FF,
               foregroundColor: Colors.white,
               padding: const EdgeInsets.symmetric(vertical: 14),
             ),
@@ -447,7 +448,7 @@ class _GuardianSummonPageState extends State<GuardianSummonPage>
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFF111122),
+        color: AppPalette.cFF111122,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: Colors.white12),
       ),
@@ -467,7 +468,7 @@ class _GuardianSummonPageState extends State<GuardianSummonPage>
       crossAxisAlignment: CrossAxisAlignment.center,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Icon(icon, color: const Color(0xFF8844FF), size: 20),
+        Icon(icon, color: AppPalette.cFF8844FF, size: 20),
         const SizedBox(height: 4),
         Text(
           value,
@@ -486,7 +487,7 @@ class _GuardianSummonPageState extends State<GuardianSummonPage>
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFF0D0D1F),
+        color: AppPalette.cFF0D0D1F,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: Colors.white10),
       ),
@@ -496,7 +497,7 @@ class _GuardianSummonPageState extends State<GuardianSummonPage>
           Text(
             'ABILITY INFO',
             style: GoogleFonts.orbitron(
-              color: const Color(0xFF8844FF),
+              color: AppPalette.cFF8844FF,
               fontSize: 11,
             ),
           ),
