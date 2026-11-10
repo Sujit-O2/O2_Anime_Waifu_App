@@ -1,55 +1,112 @@
+import hmac
 import os
 import subprocess
 import uuid
-from datetime import datetime
-from typing import Optional
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Annotated, Literal, Optional
 
-from fastapi import FastAPI, HTTPException, Depends, Header
-from pydantic import BaseModel
+from fastapi import Depends, FastAPI, Header, HTTPException, WebSocket, WebSocketDisconnect
+from pydantic import BaseModel, Field
 
-app = FastAPI(title="O2-WAIFU PC Companion Daemon", version="1.0.0")
+app = FastAPI(title="O2-WAIFU PC Companion Daemon", version="1.1.0")
 
-TOKEN = os.environ.get("O2_DAEMON_TOKEN", "change-me-in-production")
+TOKEN = os.environ.get("O2_DAEMON_TOKEN", "")
 PORT = int(os.environ.get("O2_DAEMON_PORT", "8765"))
+HOST = os.environ.get("O2_DAEMON_HOST", "127.0.0.1")
+SHARED_DIR = Path(os.environ.get("O2_SHARED_DIR", str(Path.home() / "O2Shared"))).expanduser().resolve()
+_tasks: dict[str, dict] = {}
+_allowed_apps = {"firefox", "chromium", "spotify", "code", "vlc"}
+_allowed_media_commands = {"play", "pause", "play-pause", "next", "previous", "stop"}
 
-# In-memory task store (replace with DB for persistence)
-_tasks: dict = {}
 
-
-def _auth(authorization: Optional[str] = Header(None)):
-    if authorization != f"Bearer {TOKEN}":
+def _auth(authorization: Annotated[Optional[str], Header()] = None):
+    if len(TOKEN) < 32:
+        raise HTTPException(status_code=503, detail="Daemon token is not configured")
+    supplied = authorization.removeprefix("Bearer ") if authorization else ""
+    if not hmac.compare_digest(supplied.encode("utf-8"), TOKEN.encode("utf-8")):
         raise HTTPException(status_code=401, detail="Unauthorized")
 
 
+class PlanStep(BaseModel):
+    action: Literal["launch_app", "media_control"]
+    app: Optional[str] = None
+    command: Optional[str] = None
+
+
 class PlanIn(BaseModel):
-    goal: str
-    steps: list = []
+    goal: str = Field(min_length=1, max_length=500)
+    steps: list[PlanStep] = Field(default_factory=list, max_length=20)
 
 
-class TaskResult(BaseModel):
-    task_id: str
-    status: str
-    output: Optional[str] = None
-    error: Optional[str] = None
+def _run_step(step: dict) -> dict:
+    if step["action"] == "launch_app":
+        app_name = (step.get("app") or "").strip().lower()
+        if app_name not in _allowed_apps:
+            raise ValueError("Application is not in the daemon allowlist")
+        command = [app_name]
+    else:
+        media_command = (step.get("command") or "").strip().lower()
+        if media_command not in _allowed_media_commands:
+            raise ValueError("Media command is not in the daemon allowlist")
+        command = ["playerctl", media_command]
+
+    result = subprocess.run(
+        command,
+        shell=False,
+        capture_output=True,
+        text=True,
+        timeout=30,
+        check=False,
+    )
+    return {
+        "command": command,
+        "stdout": result.stdout[-4000:],
+        "stderr": result.stderr[-4000:],
+        "returncode": result.returncode,
+    }
 
 
-@app.get("/health")
+@app.get("/health", dependencies=[Depends(_auth)])
 def health():
-    return {"status": "ok", "time": datetime.utcnow().isoformat(), "host": os.uname().nodename}
+    return {"status": "ok", "time": datetime.now(timezone.utc).isoformat()}
+
+
+@app.websocket("/ws")
+async def websocket_endpoint(websocket: WebSocket):
+    if len(TOKEN) < 32:
+        await websocket.close(code=1013, reason="Daemon token is not configured")
+        return
+    authorization = websocket.headers.get("authorization", "")
+    supplied = authorization.removeprefix("Bearer ")
+    if not hmac.compare_digest(supplied.encode("utf-8"), TOKEN.encode("utf-8")):
+        await websocket.close(code=4401, reason="Unauthorized")
+        return
+
+    await websocket.accept()
+    try:
+        while True:
+            message = await websocket.receive_json()
+            if message == {"type": "ping"}:
+                await websocket.send_json({"type": "pong"})
+            else:
+                await websocket.send_json({"type": "error", "message": "Unsupported message"})
+    except WebSocketDisconnect:
+        return
 
 
 @app.post("/plan/submit", dependencies=[Depends(_auth)])
 def submit_plan(plan: PlanIn):
-    pid = str(uuid.uuid4())
-    _tasks[pid] = {
-        "id": pid,
+    plan_id = str(uuid.uuid4())
+    _tasks[plan_id] = {
+        "id": plan_id,
         "goal": plan.goal,
-        "steps": plan.steps,
+        "steps": [step.model_dump() for step in plan.steps],
         "status": "queued",
-        "created_at": datetime.utcnow().isoformat(),
+        "created_at": datetime.now(timezone.utc).isoformat(),
         "result": None,
     }
-    return {"plan_id": pid, "status": "queued"}
+    return {"plan_id": plan_id, "status": "queued"}
 
 
 @app.get("/tasks", dependencies=[Depends(_auth)])
@@ -68,42 +125,41 @@ def get_task(task_id: str):
 def run_task(task_id: str):
     if task_id not in _tasks:
         raise HTTPException(status_code=404, detail="Task not found")
+
     task = _tasks[task_id]
     task["status"] = "running"
+    results = []
     try:
-        # Example: run a shell command from step args
-        cmd = task.get("steps", [{}])[0].get("args", {}).get("cmd", "echo 'no cmd'")
-        result = subprocess.run(cmd, shell=True, capture_output=True, text=True, timeout=60)
+        for step in task["steps"]:
+            result = _run_step(step)
+            results.append(result)
+            if result["returncode"] != 0:
+                task["status"] = "failed"
+                task["result"] = {"steps": results}
+                return task
         task["status"] = "completed"
-        task["result"] = {
-            "stdout": result.stdout,
-            "stderr": result.stderr,
-            "returncode": result.returncode,
-        }
-    except Exception as e:
+        task["result"] = {"steps": results}
+    except (OSError, subprocess.TimeoutExpired, ValueError) as error:
         task["status"] = "failed"
-        task["result"] = {"error": str(e)}
+        task["result"] = {"steps": results, "error": str(error)}
     return task
-
-
-@app.post("/shell", dependencies=[Depends(_auth)])
-def run_shell(cmd: str):
-    try:
-        result = subprocess.run(cmd, shell=True, capture_output=True, text=True, timeout=30)
-        return {"stdout": result.stdout, "stderr": result.stderr, "returncode": result.returncode}
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
 
 
 @app.get("/files", dependencies=[Depends(_auth)])
 def list_files(path: str = "."):
     try:
-        entries = os.listdir(path)
-        return {"path": path, "entries": entries}
-    except Exception as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        requested = (SHARED_DIR / path).resolve()
+        if requested != SHARED_DIR and SHARED_DIR not in requested.parents:
+            raise HTTPException(status_code=400, detail="Path must stay inside the shared directory")
+        entries = sorted(p.name for p in requested.iterdir())[:500]
+        return {"path": str(requested.relative_to(SHARED_DIR)), "entries": entries}
+    except HTTPException:
+        raise
+    except OSError:
+        raise HTTPException(status_code=400, detail="Shared directory is unavailable")
 
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run(app, host="0.0.0.0", port=PORT)
+
+    uvicorn.run(app, host=HOST, port=PORT)
