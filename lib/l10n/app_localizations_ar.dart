@@ -502,7 +502,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get close => 'إغلاق';
 
   @override
-  String get error_generic => 'Something went wrong. Please try again.';
+  String get error_generic => 'حدث خطأ ما. يُرجى المحاولة مرة أخرى.';
 
   @override
   String itemCount(num count) {
@@ -514,9 +514,10 @@ class AppLocalizationsAr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString items',
-      one: 'One item',
-      zero: 'No items',
+      other: '$countString عناصر',
+      two: 'عنصران',
+      one: 'عنصر واحد',
+      zero: 'لا توجد عناصر',
     );
     return '$_temp0';
   }

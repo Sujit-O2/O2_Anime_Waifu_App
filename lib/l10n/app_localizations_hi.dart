@@ -504,7 +504,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get close => 'बंद करें';
 
   @override
-  String get error_generic => 'Something went wrong. Please try again.';
+  String get error_generic => 'कुछ गलत हुआ। कृपया फिर से कोशिश करें।';
 
   @override
   String itemCount(num count) {
@@ -516,9 +516,9 @@ class AppLocalizationsHi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString items',
-      one: 'One item',
-      zero: 'No items',
+      other: '$countString आइटम',
+      one: 'एक आइटम',
+      zero: 'कोई आइटम नहीं',
     );
     return '$_temp0';
   }

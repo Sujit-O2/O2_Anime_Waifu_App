@@ -496,7 +496,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get close => '閉じる';
 
   @override
-  String get error_generic => 'Something went wrong. Please try again.';
+  String get error_generic => '問題が発生しました。もう一度お試しください。';
 
   @override
   String itemCount(num count) {
@@ -508,9 +508,9 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString items',
-      one: 'One item',
-      zero: 'No items',
+      other: '$countString個のアイテム',
+      one: '1個のアイテム',
+      zero: 'アイテムはありません',
     );
     return '$_temp0';
   }
