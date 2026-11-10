@@ -59,17 +59,20 @@ class _CustomizableDockState extends State<CustomizableDock>
     );
     if (savedJson != null && savedJson.isNotEmpty) {
       try {
-        final decoded = jsonDecode(savedJson) as List;
-        final items = decoded
-            .map((e) => DockItem.fromMap(Map<String, dynamic>.from(e)))
-            .toList();
-        if (mounted) {
-          setState(() {
-            _dockItems = items;
-          });
+        final decoded = jsonDecode(savedJson);
+        if (decoded is List) {
+          final items = decoded
+              .whereType<Map<dynamic, dynamic>>()
+              .map((e) => DockItem.fromMap(Map<String, dynamic>.from(e)))
+              .toList();
+          if (mounted) {
+            setState(() {
+              _dockItems = items;
+            });
+          }
+          return;
         }
-        return;
-      } catch (_) {
+      } catch (e) {
         // Fall through to defaults
       }
     }
@@ -398,7 +401,8 @@ class _DockItemPreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final hasApp = item.packageName != null && item.packageName!.isNotEmpty;
+    final pkg = item.packageName;
+    final hasApp = pkg != null && pkg.isNotEmpty;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -416,7 +420,7 @@ class _DockItemPreview extends StatelessWidget {
               ],
             ),
             child: AppIcon(
-              packageName: item.packageName!,
+              packageName: pkg,
               name: item.label,
               size: 48,
               borderRadius: 14,

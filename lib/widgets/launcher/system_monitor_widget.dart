@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:anime_waifu/config/app_palette.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/launcher/android_bridge.dart';
@@ -55,10 +56,10 @@ class _SystemMonitorWidgetState extends State<SystemMonitorWidget> {
       ]);
       if (!mounted) return;
 
-      final ram = results[0] as Map<String, dynamic>;
-      final storage = results[1] as Map<String, dynamic>;
-      final battery = results[2] as BatteryInfo;
-      final conn = results[3] as ConnectivityInfo;
+      final ram = results[0] as Map<String, dynamic>? ?? const <String, dynamic>{};
+      final storage = results[1] as Map<String, dynamic>? ?? const <String, dynamic>{};
+      final battery = results[2] as BatteryInfo? ?? const BatteryInfo(level: 0, isCharging: false);
+      final conn = results[3] as ConnectivityInfo? ?? const ConnectivityInfo(isConnected: false, type: 'none');
 
       setState(() {
         _memory = (ram['totalMb'] ?? 0) > 0
@@ -75,7 +76,7 @@ class _SystemMonitorWidgetState extends State<SystemMonitorWidget> {
         _network = _networkLabel(conn);
         _loaded = true;
       });
-    } catch (_) {
+    } catch (e) {
       if (mounted) setState(() => _loaded = true);
     }
   }
@@ -130,7 +131,7 @@ class _SystemMonitorWidgetState extends State<SystemMonitorWidget> {
                   'Storage',
                   _loaded ? '$_storage%' : '—',
                   Icons.storage_rounded,
-                  const Color(0xFF10B981),
+                  AppPalette.cFF10B981,
                 ),
                 _tile(
                   'Battery',

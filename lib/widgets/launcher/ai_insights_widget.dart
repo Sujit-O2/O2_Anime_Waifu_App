@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:anime_waifu/config/app_palette.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/config/launcher_colors.dart';
 import 'premium_glass_card.dart';
@@ -42,7 +43,7 @@ class _AIInsightsWidgetState extends State<AIInsightsWidget>
       gradient: const LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
-        colors: [Color(0xFF10B981), Color(0xFF059669)],
+        colors: [AppPalette.cFF10B981, AppPalette.cFF059669],
       ),
       accentColor: GlassAccents.green,
       child: Column(

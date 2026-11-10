@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:anime_waifu/config/app_palette.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -103,7 +104,7 @@ class _NewsHeadlinesWidgetState extends State<NewsHeadlinesWidget>
       gradient: const LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
-        colors: [LauncherColors.secondary, Color(0xFF7C3AED)],
+        colors: [LauncherColors.secondary, AppPalette.cFF7C3AED],
       ),
       accentColor: GlassAccents.purple,
       child: Column(

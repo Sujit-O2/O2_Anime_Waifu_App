@@ -38,16 +38,16 @@ class _CountdownWidgetState extends State<CountdownWidget> {
       _name = p.getString(_kName) ?? '';
       final ms = p.getInt(_kDate);
       if (ms != null) _target = DateTime.fromMillisecondsSinceEpoch(ms);
-    } catch (_) {
+    } catch (e) {
       // Prefs unavailable — keep empty state, never throw.
     }
     if (mounted) setState(() {});
   }
 
   int get _daysLeft {
-    if (_target == null) return 0;
+    final t = _target;
+    if (t == null) return 0;
     final now = DateTime.now();
-    final t = _target!;
     final a = DateTime(now.year, now.month, now.day);
     final b = DateTime(t.year, t.month, t.day);
     return b.difference(a).inDays;

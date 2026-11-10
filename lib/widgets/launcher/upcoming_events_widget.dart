@@ -69,7 +69,7 @@ class _UpcomingEventsWidgetState extends State<UpcomingEventsWidget>
           _isLoading = false;
         });
       }
-    } catch (_) {
+    } catch (e) {
       if (mounted) setState(() => _isLoading = false);
     }
   }

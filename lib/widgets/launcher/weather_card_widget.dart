@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:anime_waifu/config/app_palette.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/utilities_core/weather_service.dart';
@@ -53,7 +54,7 @@ class _WeatherCardWidgetState extends State<WeatherCardWidget>
           _retryTimer = Timer(const Duration(seconds: 30), _loadWeather);
         }
       }
-    } catch (_) {
+    } catch (e) {
       if (mounted) {
         setState(() {
           _weatherText = '--';
@@ -100,7 +101,7 @@ class _WeatherCardWidgetState extends State<WeatherCardWidget>
       gradient: const LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
-        colors: [LauncherColors.cyan, Color(0xFF0891B4)],
+        colors: [LauncherColors.cyan, AppPalette.cFF0891B4],
       ),
       accentColor: GlassAccents.cyan,
       child: Column(

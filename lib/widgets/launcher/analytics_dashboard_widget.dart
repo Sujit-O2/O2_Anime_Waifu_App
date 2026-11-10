@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:anime_waifu/config/app_palette.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/launcher/launcher_memory_service.dart';
@@ -55,17 +56,17 @@ class _AnalyticsDashboardWidgetState extends State<AnalyticsDashboardWidget>
     'suggestion': LauncherColors.secondary,
     'quick_actions': LauncherColors.green,
     'pomodoro': LauncherColors.red,
-    'world_clock': Color(0xFF3B82F6),
-    'magic_8ball': Color(0xFFA855F7),
-    'daily_quote': Color(0xFFEC4899),
-    'quick_notes': Color(0xFF14B8A6),
-    'battery': Color(0xFF22C55E),
-    'music': Color(0xFFF97316),
+    'world_clock': AppPalette.cFF3B82F6,
+    'magic_8ball': AppPalette.cFFA855F7,
+    'daily_quote': AppPalette.cFFEC4899,
+    'quick_notes': AppPalette.cFF14B8A6,
+    'battery': AppPalette.cFF22C55E,
+    'music': AppPalette.cFFF97316,
     'activity_rings': LauncherColors.accent,
     'habit_tracker': LauncherColors.cyan,
     'clock_face': LauncherColors.secondary,
     'focus_mode': LauncherColors.gold,
-    'screen_time': Color(0xFFEC4899),
+    'screen_time': AppPalette.cFFEC4899,
   };
 
   @override
@@ -98,7 +99,7 @@ class _AnalyticsDashboardWidgetState extends State<AnalyticsDashboardWidget>
           _isLoading = false;
         });
       }
-    } catch (_) {
+    } catch (e) {
       if (mounted) setState(() => _isLoading = false);
     }
   }
@@ -319,8 +320,8 @@ class _AnalyticsDashboardWidgetState extends State<AnalyticsDashboardWidget>
     int yesterdayCount = 0;
 
     for (final entry in _recentAnalytics) {
-      final lastTapped = entry['last_tapped'] as int;
-      final tapCount = entry['tap_count'] as int;
+      final lastTapped = (entry['last_tapped'] as num?)?.toInt() ?? 0;
+      final tapCount = (entry['tap_count'] as num?)?.toInt() ?? 0;
       final date = DateTime.fromMillisecondsSinceEpoch(lastTapped);
 
       if (date.isAfter(todayStart)) {

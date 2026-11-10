@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'package:anime_waifu/config/app_palette.dart';
 import 'package:flutter/material.dart';
 import 'package:anime_waifu/config/launcher_colors.dart';
 
@@ -90,9 +91,9 @@ class _AuroraPainter extends CustomPainter {
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [
-            Color(0xFF150024), // top — violet haze
-            Color(0xFF0A0012), // mid — deep plum
-            Color(0xFF030007), // bottom — near black
+            AppPalette.cFF150024, // top — violet haze
+            AppPalette.cFF0A0012, // mid — deep plum
+            AppPalette.cFF030007, // bottom — near black
           ],
           stops: [0.0, 0.55, 1.0],
         ).createShader(bgRect),
@@ -156,7 +157,7 @@ class _AuroraPainter extends CustomPainter {
         h * 0.85 + math.cos(progress * 1.2 * math.pi) * h * 0.04,
       ),
       radius: w * 0.5,
-      color: const Color(0xFFD6266E),
+      color: AppPalette.cFFD6266E,
       opacity: 0.06,
     );
 
@@ -174,7 +175,7 @@ class _AuroraPainter extends CustomPainter {
       LauncherColors.accent,
       LauncherColors.secondary,
       LauncherColors.cyan,
-      const Color(0xFFEC4899),
+      AppPalette.cFFEC4899,
       LauncherColors.gold,
     ];
 

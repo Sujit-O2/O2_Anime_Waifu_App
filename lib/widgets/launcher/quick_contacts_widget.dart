@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:anime_waifu/config/app_palette.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
@@ -222,7 +223,7 @@ class _QuickContactsWidgetState extends State<QuickContactsWidget> {
       LauncherColors.cyan,
       LauncherColors.gold,
       LauncherColors.green,
-      const Color(0xFFE11D48),
+      AppPalette.cFFE11D48,
     ];
     return colors[name.hashCode.abs() % colors.length];
   }
@@ -248,12 +249,12 @@ class _QuickContactsWidgetState extends State<QuickContactsWidget> {
               end: Alignment.bottomRight,
               colors: [
                 LauncherColors.surface.withValues(alpha: 0.98),
-                const Color(0xFF0A0012).withValues(alpha: 1.0),
+                AppPalette.cFF0A0012.withValues(alpha: 1.0),
               ],
             ),
             borderRadius: BorderRadius.circular(24),
             border: Border.all(
-              color: const Color(0xFFE11D48).withValues(alpha: 0.15),
+              color: AppPalette.cFFE11D48.withValues(alpha: 0.15),
               width: 0.5,
             ),
           ),
@@ -339,7 +340,7 @@ class _QuickContactsWidgetState extends State<QuickContactsWidget> {
                             padding: const EdgeInsets.symmetric(vertical: 12),
                             decoration: BoxDecoration(
                               gradient: const LinearGradient(
-                                colors: [Color(0xFFE11D48), Color(0xFFD81B60)],
+                                colors: [AppPalette.cFFE11D48, AppPalette.cFFD81B60],
                               ),
                               borderRadius: BorderRadius.circular(12),
                               boxShadow: [
@@ -373,7 +374,10 @@ class _QuickContactsWidgetState extends State<QuickContactsWidget> {
           ),
         ),
       ),
-    );
+    ).then((_) {
+      nameCtrl.dispose();
+      phoneCtrl.dispose();
+    });
   }
 
   Widget _styledField({
@@ -397,7 +401,7 @@ class _QuickContactsWidgetState extends State<QuickContactsWidget> {
         ),
         prefixIcon: Icon(
           icon,
-          color: const Color(0xFFE11D48).withValues(alpha: 0.6),
+          color: AppPalette.cFFE11D48.withValues(alpha: 0.6),
           size: 18,
         ),
         filled: true,
@@ -412,7 +416,7 @@ class _QuickContactsWidgetState extends State<QuickContactsWidget> {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Color(0xFFE11D48), width: 1.2),
+          borderSide: const BorderSide(color: AppPalette.cFFE11D48, width: 1.2),
         ),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 14,
@@ -444,7 +448,7 @@ class _QuickContactsWidgetState extends State<QuickContactsWidget> {
             end: Alignment.bottomRight,
             colors: [
               LauncherColors.surface.withValues(alpha: 0.95),
-              const Color(0xFF0A0012).withValues(alpha: 0.98),
+              AppPalette.cFF0A0012.withValues(alpha: 0.98),
             ],
           ),
           borderRadius: BorderRadius.circular(24),
@@ -588,7 +592,7 @@ class _QuickContactsWidgetState extends State<QuickContactsWidget> {
             end: Alignment.bottomRight,
             colors: [
               LauncherColors.surface.withValues(alpha: 0.95),
-              const Color(0xFF0A0012).withValues(alpha: 0.98),
+              AppPalette.cFF0A0012.withValues(alpha: 0.98),
             ],
           ),
           borderRadius: BorderRadius.circular(24),

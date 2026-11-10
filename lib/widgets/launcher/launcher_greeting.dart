@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:anime_waifu/config/app_palette.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/config/launcher_colors.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
@@ -64,7 +65,7 @@ class LauncherGreeting extends StatelessWidget {
               child: ShaderMask(
                 shaderCallback: (bounds) => const LinearGradient(
                   colors: [
-                    Color(0xFFE8E0FF),
+                    AppPalette.cFFE8E0FF,
                     LauncherColors.accent,
                     LauncherColors.secondary,
                   ],
