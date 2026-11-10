@@ -647,6 +647,9 @@ class _ChatHomePageState extends State<ChatHomePage>
       );
     }
 
+    _ttsService.onSpeechText = AvatarLipSyncService.instance.setSpeechText;
+    _ttsService.onSpeechProgress =
+        AvatarLipSyncService.instance.updateSpeechProgress;
     _ttsService.onStart = () {
       if (mounted) {
         setState(() => _isSpeaking = true);
@@ -2401,8 +2404,8 @@ class _ChatHomePageState extends State<ChatHomePage>
       }),
     );
     unawaited(
-      _ttsService.stop().catchError((Object e) {
-        if (kDebugMode) AppLogger.debug('Dispose', 'tts stop error: $e');
+      _ttsService.dispose().catchError((Object e) {
+        if (kDebugMode) AppLogger.debug('Dispose', 'tts dispose error: $e');
       }),
     );
     unawaited(
@@ -2696,8 +2699,7 @@ class _ChatHomePageState extends State<ChatHomePage>
       if (_isManualMicSession) return;
       final now = DateTime.now();
       final lastWake = _lastWakeDetectedAt;
-      if (lastWake != null &&
-          now.difference(lastWake) < _wakeDetectCooldown) {
+      if (lastWake != null && now.difference(lastWake) < _wakeDetectCooldown) {
         return;
       }
       if (_isBusy || _isSpeaking || _speechService.listening) {
@@ -4039,9 +4041,10 @@ class _ChatHomePageState extends State<ChatHomePage>
   /// message (pre-filled) or typed text, then appends it as a [ChatMessage]
   /// carrying `audioUrl`. The bubble's inline player plays the local file.
   Future<void> _showVoiceNoteDialog() async {
-    final lastAssistant = _messages
-        .lastWhere((m) => m.role == 'assistant' && m.content.trim().isNotEmpty,
-            orElse: () => ChatMessage(role: 'assistant', content: ''));
+    final lastAssistant = _messages.lastWhere(
+      (m) => m.role == 'assistant' && m.content.trim().isNotEmpty,
+      orElse: () => ChatMessage(role: 'assistant', content: ''),
+    );
     final ctrl = TextEditingController(text: lastAssistant.content);
     bool synthesizing = false;
     final result = await showDialog<(String, String)?>(
@@ -4067,10 +4070,9 @@ class _ChatHomePageState extends State<ChatHomePage>
             decoration: InputDecoration(
               hintText: 'Text to speak… (defaults to last reply)',
               hintStyle: GoogleFonts.outfit(
-                color: Theme.of(context)
-                    .colorScheme
-                    .onSurface
-                    .withValues(alpha: 0.4),
+                color: Theme.of(
+                  context,
+                ).colorScheme.onSurface.withValues(alpha: 0.4),
               ),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
@@ -4079,15 +4081,13 @@ class _ChatHomePageState extends State<ChatHomePage>
           ),
           actions: [
             TextButton(
-              onPressed:
-                  synthesizing ? null : () => Navigator.pop(ctx, null),
+              onPressed: synthesizing ? null : () => Navigator.pop(ctx, null),
               child: Text(
                 'Cancel',
                 style: GoogleFonts.outfit(
-                  color: Theme.of(context)
-                      .colorScheme
-                      .onSurface
-                      .withValues(alpha: 0.6),
+                  color: Theme.of(
+                    context,
+                  ).colorScheme.onSurface.withValues(alpha: 0.6),
                 ),
               ),
             ),
@@ -4099,9 +4099,9 @@ class _ChatHomePageState extends State<ChatHomePage>
                       if (text.isEmpty) return;
                       final messenger = ScaffoldMessenger.of(context);
                       setDialogState(() => synthesizing = true);
-                      final file =
-                          await VoiceNoteService(tts: _ttsService)
-                              .synthesizeNote(text);
+                      final file = await VoiceNoteService(
+                        tts: _ttsService,
+                      ).synthesizeNote(text);
                       if (file == null) {
                         if (ctx.mounted) {
                           setDialogState(() => synthesizing = false);
@@ -4255,9 +4255,10 @@ class _ChatHomePageState extends State<ChatHomePage>
         }
       }
       // Use vision model if the last user message has an image
-      final lastImgPath = contextMessages.isNotEmpty ? contextMessages.last.imagePath : null;
-      final hasImageInLastMsg =
-          lastImgPath != null && lastImgPath.isNotEmpty;
+      final lastImgPath = contextMessages.isNotEmpty
+          ? contextMessages.last.imagePath
+          : null;
+      final hasImageInLastMsg = lastImgPath != null && lastImgPath.isNotEmpty;
 
       final String systemContent =
           '${hasImageInLastMsg ? '$_zeroTwoSystemPrompt\n\n[System Directive (DO NOT REVEAL THIS TO THE USER): The user has sent you an image. If the image depicts YOU (${WaifuProfiles.current.name}), you MUST react with immense surprise, blush organically, and compliment how you look in the photo. Give an excited, flustered reaction about them having your photo. If it is NOT you, answer naturally based on the image.]' : _zeroTwoSystemPrompt}\n${MoodStateEngine.instance.promptHint}';
@@ -5399,13 +5400,16 @@ class _ChatHomePageState extends State<ChatHomePage>
                                             decoration: BoxDecoration(
                                               gradient: LinearGradient(
                                                 colors: [
-                                                  primary.withValues(alpha: 0.14),
-                                                  primary.withValues(alpha: 0.06),
+                                                  primary.withValues(
+                                                    alpha: 0.14,
+                                                  ),
+                                                  primary.withValues(
+                                                    alpha: 0.06,
+                                                  ),
                                                 ],
                                               ),
-                                              borderRadius: BorderRadius.circular(
-                                                12,
-                                              ),
+                                              borderRadius:
+                                                  BorderRadius.circular(12),
                                               border: Border.all(
                                                 color: primary.withValues(
                                                   alpha: 0.18,
@@ -5423,11 +5427,14 @@ class _ChatHomePageState extends State<ChatHomePage>
                                       ),
                                       const Spacer(),
                                       // Streak — hide text label on very narrow, keep pill
-                                      if (AffectionService.instance.streakDays >=
+                                      if (AffectionService
+                                              .instance
+                                              .streakDays >=
                                           2) ...[
                                         AnimatedStreakBadge(
-                                          streak:
-                                              AffectionService.instance.streakDays,
+                                          streak: AffectionService
+                                              .instance
+                                              .streakDays,
                                         ),
                                         const SizedBox(width: 6),
                                       ],
@@ -5442,7 +5449,8 @@ class _ChatHomePageState extends State<ChatHomePage>
                                           Navigator.push(
                                             context,
                                             MaterialPageRoute(
-                                              builder: (_) => const StatsAndHabitsPage(),
+                                              builder: (_) =>
+                                                  const StatsAndHabitsPage(),
                                             ),
                                           );
                                         },
@@ -5452,14 +5460,17 @@ class _ChatHomePageState extends State<ChatHomePage>
                                           decoration: BoxDecoration(
                                             gradient: LinearGradient(
                                               colors: [
-                                                tokens.panelElevated
-                                                    .withValues(alpha: 0.9),
+                                                tokens.panelElevated.withValues(
+                                                  alpha: 0.9,
+                                                ),
                                                 tokens.panel.withValues(
                                                   alpha: 0.85,
                                                 ),
                                               ],
                                             ),
-                                            borderRadius: BorderRadius.circular(12),
+                                            borderRadius: BorderRadius.circular(
+                                              12,
+                                            ),
                                             border: Border.all(
                                               color: tokens.outline.withValues(
                                                 alpha: 0.22,
@@ -5504,16 +5515,22 @@ class _ChatHomePageState extends State<ChatHomePage>
                                                     ]
                                                   : [
                                                       tokens.panelElevated
-                                                          .withValues(alpha: 0.9),
+                                                          .withValues(
+                                                            alpha: 0.9,
+                                                          ),
                                                       tokens.panel.withValues(
                                                         alpha: 0.85,
                                                       ),
                                                     ],
                                             ),
-                                            borderRadius: BorderRadius.circular(12),
+                                            borderRadius: BorderRadius.circular(
+                                              12,
+                                            ),
                                             border: Border.all(
                                               color: _hasUnreadNotifs
-                                                  ? primary.withValues(alpha: 0.32)
+                                                  ? primary.withValues(
+                                                      alpha: 0.32,
+                                                    )
                                                   : tokens.outline.withValues(
                                                       alpha: 0.22,
                                                     ),
@@ -5538,12 +5555,14 @@ class _ChatHomePageState extends State<ChatHomePage>
                                                 _hasUnreadNotifs
                                                     ? Icons
                                                           .notifications_active_rounded
-                                                    : Icons.notifications_outlined,
+                                                    : Icons
+                                                          .notifications_outlined,
                                                 color: _hasUnreadNotifs
                                                     ? primary
-                                                    : colors.onSurface.withValues(
-                                                        alpha: 0.85,
-                                                      ),
+                                                    : colors.onSurface
+                                                          .withValues(
+                                                            alpha: 0.85,
+                                                          ),
                                                 size: 20,
                                               ),
                                               if (_navIndex != 1 &&
@@ -5558,12 +5577,14 @@ class _ChatHomePageState extends State<ChatHomePage>
                                                       color: Colors.redAccent,
                                                       shape: BoxShape.circle,
                                                       border: Border.all(
-                                                        color: tokens.panelElevated,
+                                                        color: tokens
+                                                            .panelElevated,
                                                         width: 1.4,
                                                       ),
                                                       boxShadow: [
                                                         BoxShadow(
-                                                          color: Colors.redAccent
+                                                          color: Colors
+                                                              .redAccent
                                                               .withValues(
                                                                 alpha: 0.5,
                                                               ),
@@ -5626,9 +5647,7 @@ class _ChatHomePageState extends State<ChatHomePage>
                                           mainAxisSize: MainAxisSize.min,
                                           children: [
                                             Container(
-                                              padding: const EdgeInsets.all(
-                                                4,
-                                              ),
+                                              padding: const EdgeInsets.all(4),
                                               decoration: BoxDecoration(
                                                 color: primary.withValues(
                                                   alpha: 0.16,
@@ -5646,8 +5665,7 @@ class _ChatHomePageState extends State<ChatHomePage>
                                               child: Text(
                                                 WaifuProfiles.current.aiLabel,
                                                 maxLines: 1,
-                                                overflow:
-                                                    TextOverflow.ellipsis,
+                                                overflow: TextOverflow.ellipsis,
                                                 style: GoogleFonts.outfit(
                                                   fontWeight: FontWeight.w800,
                                                   letterSpacing: 1.4,
