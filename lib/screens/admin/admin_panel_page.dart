@@ -32,7 +32,7 @@ class _AdminPanelPageState extends State<AdminPanelPage>
     // AO11: non-admins must never reach cleanup/destructive actions.
     try {
       AdminGate.ensureAdmin();
-    } catch (_) {
+    } catch (e) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) Navigator.of(context).maybePop();
       });

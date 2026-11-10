@@ -78,11 +78,14 @@ class _AdminHubPageState extends State<AdminHubPage> with RestorationMixin {
         if (!mounted || confirmed != true) return;
       }
       if (!mounted) return;
-      if (tool.page != null) {
+      final page = tool.page;
+      final route = tool.route;
+      final action = tool.action;
+      if (page != null) {
         await Navigator.push(
           context,
           PageRouteBuilder(
-            pageBuilder: (context, animation, secondaryAnimation) => tool.page!,
+            pageBuilder: (context, animation, secondaryAnimation) => page,
             transitionsBuilder:
                 (context, animation, secondaryAnimation, child) {
                   return FadeTransition(
@@ -105,9 +108,9 @@ class _AdminHubPageState extends State<AdminHubPage> with RestorationMixin {
             transitionDuration: const Duration(milliseconds: 350),
           ),
         );
-      } else if (tool.route != null) {
-        await Navigator.pushNamed(context, tool.route!);
-      } else if (tool.action != null) {
+      } else if (route != null) {
+        await Navigator.pushNamed(context, route);
+      } else if (action != null) {
         _runToolAction(tool, l10n);
       }
     } catch (e, st) {
@@ -124,7 +127,9 @@ class _AdminHubPageState extends State<AdminHubPage> with RestorationMixin {
 
   void _runToolAction(AdminToolModel tool, AppLocalizations l10n) {
     try {
-      switch (tool.action!) {
+      final action = tool.action;
+      if (action == null) return;
+      switch (action) {
         case AdminToolAction.systemHealth:
           showSuccessSnackbar(context, l10n.adminSystemOk);
         case AdminToolAction.backup:

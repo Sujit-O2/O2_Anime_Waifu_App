@@ -1,4 +1,5 @@
 import 'package:anime_waifu/widgets/list_skeleton.dart';
+import 'package:anime_waifu/config/app_palette.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/utilities_core/crash_reporting_service.dart';
@@ -43,9 +44,9 @@ class _CrashReportingPageState extends State<CrashReportingPage> {
       case 'critical':
         return LauncherColors.red;
       case 'error':
-        return const Color(0xFFF97316);
+        return AppPalette.cFFF97316;
       case 'warning':
-        return const Color(0xFFEAB308);
+        return AppPalette.cFFEAB308;
       default:
         return LauncherColors.chipGray;
     }
