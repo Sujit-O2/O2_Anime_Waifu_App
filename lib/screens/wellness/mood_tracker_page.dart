@@ -1,4 +1,9 @@
 import 'dart:async' show unawaited;
+import 'package:anime_waifu/l10n/app_localizations.dart';
+import 'package:anime_waifu/config/app_palette.dart';
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
+import 'package:anime_waifu/services/wellness/hydration_nutrition_service.dart';
+import 'package:anime_waifu/services/wellness/mood_correlation.dart';
 
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
@@ -77,13 +82,13 @@ class _MoodTrackerPageState extends State<MoodTrackerPage>
   void _refreshDerived() {
     // V3 (sorted invariant) + V13 (cached weekly count).
     _entries.sort(
-      (a, b) => (b['time'] as int? ?? 0).compareTo(a['time'] as int? ?? 0),
+      (a, b) => ((b['time'] as num?)?.toInt() ?? 0).compareTo((a['time'] as num?)?.toInt() ?? 0),
     );
     final cutoff = DateTime.now()
         .subtract(const Duration(days: 7))
         .millisecondsSinceEpoch;
     _cachedWeeklyCount = _entries
-        .where((e) => (e['time'] as int? ?? 0) >= cutoff)
+        .where((e) => ((e['time'] as num?)?.toInt() ?? 0) >= cutoff)
         .length;
     _visibleCount = _visibleCount.clamp(
       0,
@@ -176,10 +181,10 @@ class _MoodTrackerPageState extends State<MoodTrackerPage>
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          'Deleted " /* TODO(i18n): extract string */${removed['label']}".',
+          'Deleted " ${removed[AppLocalizations.of(context).label]}".',
           style: GoogleFonts.outfit(color: Colors.white),
         ),
-        backgroundColor: const Color(0xFF2A2A3A),
+        backgroundColor: AppPalette.cFF2A2A3A,
         behavior: SnackBarBehavior.floating,
         action: SnackBarAction(
           label: 'UNDO',
@@ -210,9 +215,9 @@ class _MoodTrackerPageState extends State<MoodTrackerPage>
     final result = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF23232F),
+        backgroundColor: AppPalette.cFF23232F,
         title: Text(
-          'Edit note — ${entry[' /* TODO(i18n): extract string */label']}',
+          AppLocalizations.of(context).editNoteLabel(entry['label']),
           style: GoogleFonts.outfit(
             color: Colors.white,
             fontWeight: FontWeight.w700,
@@ -234,11 +239,11 @@ class _MoodTrackerPageState extends State<MoodTrackerPage>
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel' /* TODO(i18n): extract string */),
+            child: Text(AppLocalizations.of(context).cancel ),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, ctrl.text.trim()),
-            child: const Text('Save' /* TODO(i18n): extract string */),
+            child: Text(AppLocalizations.of(context).save ),
           ),
         ],
       ),
@@ -270,6 +275,127 @@ class _MoodTrackerPageState extends State<MoodTrackerPage>
   }
 
   // V8 — intl for absolute dates; short relative labels for recency.
+
+  /// FEAT-LIFE-006 — mood ↔ lifestyle correlation card.
+  ///
+  /// Reads the same stores the rest of the app writes: mood entries (label
+  /// mapped to a 1–5 rating), hydration logs (250 ml = 1 glass) and the
+  /// health-dashboard prefs for today's sleep hours / focus minutes. The
+  /// analysis itself lives in [mood_correlation.dart] and is pure.
+  Widget _buildCorrelationCard() {
+    if (_entries.isEmpty) return const SizedBox.shrink();
+    const ratings = {
+      'Happy': 5.0,
+      'Good': 4.0,
+      'Meh': 3.0,
+      'Sad': 2.0,
+      'Angry': 1.0,
+      'Tired': 2.0,
+    };
+    final moodDays = <MoodDayRating>[];
+    for (final e in _entries) {
+      final ms = (e['time'] as num?)?.toInt() ?? 0;
+      if (ms <= 0) continue;
+      moodDays.add(MoodDayRating(
+        day: DateTime.fromMillisecondsSinceEpoch(ms),
+        rating: ratings[e['label']?.toString()] ?? 3.0,
+      ));
+    }
+    final waterByDay = <DateTime, double>{};
+    for (final log
+        in HydrationNutritionService.instance.getRecentWaterLogs(limit: 365)) {
+      waterByDay.update(
+        log.timestamp,
+        (v) => v + log.amountMl / 250.0,
+        ifAbsent: () => log.amountMl / 250.0,
+      );
+    }
+    final prefs = PrefsCache.instance;
+    final today = DateTime.now();
+    final sleepVal = prefs.getDouble('health_sleep');
+    final focusVal = prefs.getInt('wellness_focus_minutes');
+    final result = analyzeMoodCorrelation(
+      moodDays: moodDays,
+      sleepHoursByDay: sleepVal == null ? const {} : {today: sleepVal},
+      waterGlassesByDay: waterByDay,
+      focusMinutesByDay: focusVal == null
+          ? const {}
+          : {today: focusVal.toDouble()},
+    );
+    String fmt(double? v, String unit) =>
+        v == null ? '—' : '${v.toStringAsFixed(1)} $unit';
+    String fmtCorr(double? r, String label) => r == null
+        ? '$label: n/a'
+        : '$label ρ=${r.toStringAsFixed(2)}';
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
+      child: GlassCard(
+        margin: EdgeInsets.zero,
+        glow: false,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Icon(Icons.insights_rounded,
+                    color: V2Theme.primaryColor, size: 16),
+                const SizedBox(width: 6),
+                Text(
+                  'Correlation & Weekly Summary',
+                  style: GoogleFonts.outfit(
+                    color: Colors.white,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(
+              result.weeklySummary,
+              style: GoogleFonts.outfit(
+                color: Colors.white.withValues(alpha: 0.72),
+                fontSize: 12,
+                height: 1.45,
+              ),
+            ),
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                _CorrelationChip(
+                    label: 'Avg mood',
+                    value: switch (result.avgMood) {
+                      final avgMood? => avgMood.toStringAsFixed(2),
+                      _ => '—',
+                    }),
+                _CorrelationChip(
+                    label: 'Avg sleep',
+                    value: fmt(result.avgSleepHours, 'h')),
+                _CorrelationChip(
+                    label: 'Avg water',
+                    value: fmt(result.avgWaterGlasses, 'glasses')),
+                _CorrelationChip(
+                    label: 'Avg focus',
+                    value: fmt(result.avgFocusMinutes, 'min')),
+                _CorrelationChip(
+                    label: fmtCorr(result.sleepCorrelation, 'Sleep'),
+                    value: 'ρ'),
+                _CorrelationChip(
+                    label: fmtCorr(result.waterCorrelation, 'Water'),
+                    value: 'ρ'),
+                _CorrelationChip(
+                    label: fmtCorr(result.focusCorrelation, 'Focus'),
+                    value: 'ρ'),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   String _formatTime(int ms) {
     final d = DateTime.fromMillisecondsSinceEpoch(ms);
     final diff = DateTime.now().difference(d);
@@ -279,7 +405,7 @@ class _MoodTrackerPageState extends State<MoodTrackerPage>
     if (diff.inDays < 7) return '${diff.inDays}d ago';
     try {
       return DateFormat.yMMMd().format(d);
-    } catch (_) {
+    } catch (e) {
       return '${d.day}/${d.month}/${d.year}';
     }
   }
@@ -297,6 +423,7 @@ class _MoodTrackerPageState extends State<MoodTrackerPage>
               _buildHeader(),
               _buildSnapshotCard(),
               _buildComposer(),
+              _buildCorrelationCard(),
               const SizedBox(height: 16),
               Expanded(child: _buildHistory()),
             ],
@@ -334,7 +461,7 @@ class _MoodTrackerPageState extends State<MoodTrackerPage>
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'MOOD TRACKER' /* TODO(i18n): extract string */,
+                  AppLocalizations.of(context).moodTracker ,
                   style: GoogleFonts.outfit(
                     color: Colors.white,
                     fontSize: 16,
@@ -343,7 +470,7 @@ class _MoodTrackerPageState extends State<MoodTrackerPage>
                   ),
                 ),
                 Text(
-                  '${_entries.length} entries synced to your timeline' /* TODO(i18n): extract string */,
+                  AppLocalizations.of(context).pEntriesSyncedToYourTimeline(_entries.length) ,
                   style: GoogleFonts.outfit(
                     color: Colors.greenAccent.withValues(alpha: 0.6),
                     fontSize: 11,
@@ -383,7 +510,7 @@ class _MoodTrackerPageState extends State<MoodTrackerPage>
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Mood snapshot' /* TODO(i18n): extract string */,
+                        AppLocalizations.of(context).moodSnapshot ,
                         style: GoogleFonts.outfit(
                           color: Colors.white.withValues(alpha: 0.7),
                           fontSize: 12,
@@ -425,7 +552,7 @@ class _MoodTrackerPageState extends State<MoodTrackerPage>
                       Text(selectedEmoji, style: const TextStyle(fontSize: 30)),
                       const SizedBox(height: 6),
                       Text(
-                        '${_entries.length}' /* TODO(i18n): extract string */,
+                        AppLocalizations.of(context).p5(_entries.length) ,
                         style: GoogleFonts.outfit(
                           color: Colors.white,
                           fontSize: 18,
@@ -433,7 +560,7 @@ class _MoodTrackerPageState extends State<MoodTrackerPage>
                         ),
                       ),
                       Text(
-                        'Entries' /* TODO(i18n): extract string */,
+                        AppLocalizations.of(context).entries ,
                         style: GoogleFonts.outfit(
                           color: Colors.white.withValues(alpha: 0.54),
                           fontSize: 11,
@@ -505,7 +632,7 @@ class _MoodTrackerPageState extends State<MoodTrackerPage>
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'How are you feeling?' /* TODO(i18n): extract string */,
+            AppLocalizations.of(context).howAreYouFeeling ,
             style: GoogleFonts.outfit(
               color: Colors.white.withValues(alpha: 0.54),
               fontSize: 12,
@@ -651,7 +778,7 @@ class _MoodTrackerPageState extends State<MoodTrackerPage>
                       ),
                     )
                   : Text(
-                      'Save Mood' /* TODO(i18n): extract string */,
+                      AppLocalizations.of(context).saveMood ,
                       style: GoogleFonts.outfit(
                         fontSize: 14,
                         fontWeight: FontWeight.w800,
@@ -715,7 +842,7 @@ class _MoodTrackerPageState extends State<MoodTrackerPage>
                     });
                   },
                   child: Text(
-                    'Load more (${_entries.length - _visibleCount} remaining)' /* TODO(i18n): extract string */,
+                    AppLocalizations.of(context).loadMorePRemaining(_entries.length - _visibleCount) ,
                     style: GoogleFonts.outfit(
                       color: Colors.white.withValues(alpha: 0.6),
                     ),
@@ -807,7 +934,7 @@ class _MoodTrackerPageState extends State<MoodTrackerPage>
                     ),
                   ),
                   Text(
-                    _formatTime((e['time'] as int?) ?? 0),
+                    _formatTime(((e['time'] as num?)?.toInt()) ?? 0),
                     style: GoogleFonts.outfit(
                       color: Colors.white.withValues(alpha: 0.24),
                       fontSize: 10,
@@ -823,6 +950,33 @@ class _MoodTrackerPageState extends State<MoodTrackerPage>
   }
 }
 
+/// FEAT-LIFE-006 — small stat chip for the correlation card.
+class _CorrelationChip extends StatelessWidget {
+  final String label;
+  final String value;
+  const _CorrelationChip({required this.label, required this.value});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.05),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+      ),
+      child: Text(
+        '$label: $value',
+        style: GoogleFonts.outfit(
+          color: Colors.white.withValues(alpha: 0.75),
+          fontSize: 11,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+    );
+  }
+}
+
 /// V18 — weekly trend chart (fl_chart). Counts per day over the last 7 days.
 class _WeeklyTrendChart extends StatelessWidget {
   final List<Map<String, dynamic>> entries;
@@ -833,7 +987,7 @@ class _WeeklyTrendChart extends StatelessWidget {
     final today = DateTime(now.year, now.month, now.day);
     final counts = List<int>.filled(7, 0);
     for (final e in entries) {
-      final ms = e['time'] as int? ?? 0;
+      final ms = (e['time'] as num?)?.toInt() ?? 0;
       if (ms <= 0) continue;
       final d = DateTime.fromMillisecondsSinceEpoch(ms);
       final day = DateTime(d.year, d.month, d.day);
@@ -858,7 +1012,7 @@ class _WeeklyTrendChart extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Weekly trend' /* TODO(i18n): extract string */,
+            AppLocalizations.of(context).weeklyTrend ,
             style: GoogleFonts.outfit(
               color: Colors.white.withValues(alpha: 0.7),
               fontSize: 12,
@@ -890,7 +1044,7 @@ class _WeeklyTrendChart extends StatelessWidget {
                         final i = value.toInt();
                         if (i < 0 || i >= 7)
                           return const Text(
-                            '' /* TODO(i18n): extract string */,
+                            '',
                           );
                         // Map bar index back to weekday label.
                         final label = dayLabels[(weekday - 7 + i + 70) % 7];

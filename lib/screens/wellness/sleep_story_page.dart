@@ -113,11 +113,14 @@ class _SleepStoryPageState extends State<SleepStoryPage>
   }
 
   void _startStory(int idx) {
+    if (idx < 0 || idx >= _stories.length) return;
+    final story = _stories[idx];
+    final steps = story['steps'] is List ? (story['steps'] as List) : const [];
     setState(() {
       _selectedStory = idx;
       _currentStep = 0;
       _playing = true;
-      _currentText = (_stories[idx]['steps'] as List)[0] as String;
+      _currentText = steps.isNotEmpty ? steps[0].toString() : '';
     });
 
     _storyTimer?.cancel();
@@ -132,7 +135,10 @@ class _SleepStoryPageState extends State<SleepStoryPage>
       final s = (meta[step] as num).toDouble() / _speechRate;
       return Duration(milliseconds: (s * 1000).clamp(2000, 30000).toInt());
     }
-    final steps = story['steps'] as List;
+    final steps = story['steps'] is List ? (story['steps'] as List) : const [];
+    if (step < 0 || step >= steps.length) {
+      return const Duration(seconds: _kMinStepSecs);
+    }
     final text = steps[step].toString();
     final words = text
         .trim()
@@ -147,24 +153,26 @@ class _SleepStoryPageState extends State<SleepStoryPage>
     );
   }
 
-  int _totalStorySecs(Map<String, dynamic> story) {
+  int _totalStorySecs(Map<dynamic, dynamic> story) {
     var total = 0;
-    final steps = story['steps'] as List;
+    final steps = story['steps'] is List ? (story['steps'] as List) : const [];
+    final storyMap = Map<String, dynamic>.from(story);
     for (var i = 0; i < steps.length; i++) {
-      total += _stepDurationFor(story, i).inSeconds;
+      total += _stepDurationFor(storyMap, i).inSeconds;
     }
     return total;
   }
 
   void _scheduleNextStep() {
+    if (_selectedStory < 0 || _selectedStory >= _stories.length) return;
     final story = _stories[_selectedStory];
     _storyTimer = Timer(_stepDurationFor(story, _currentStep), () {
       if (!mounted) return;
-      final steps = _stories[_selectedStory]['steps'] as List;
+      final steps = story['steps'] is List ? (story['steps'] as List) : const [];
       if (_currentStep < steps.length - 1) {
         setState(() {
           _currentStep++;
-          _currentText = steps[_currentStep] as String;
+          _currentText = steps[_currentStep].toString();
         });
         _scheduleNextStep();
       } else {
@@ -196,7 +204,7 @@ class _SleepStoryPageState extends State<SleepStoryPage>
     final tokens = context.appTokens;
     final theme = Theme.of(context);
     final story = _stories[_selectedStory];
-    final color = Color(story['color'] as int);
+    final color = Color((story['color'] as num?)?.toInt() ?? 0xFF2196F3);
 
     return Scaffold(
       body: Container(
@@ -269,7 +277,8 @@ class _SleepStoryPageState extends State<SleepStoryPage>
                 itemCount: _stories.length,
                 itemBuilder: (_, i) {
                   final s = _stories[i];
-                  final c = Color(s['color'] as int);
+                  final c = Color((s['color'] as num?)?.toInt() ?? 0xFF2196F3);
+                  final storySteps = s['steps'] is List ? (s['steps'] as List) : const [];
                   return GlassCard(
                     margin: const EdgeInsets.only(bottom: 12),
                     glow: true,
@@ -291,7 +300,7 @@ class _SleepStoryPageState extends State<SleepStoryPage>
                           ),
                           child: Center(
                             child: Text(
-                              s['emoji'] as String,
+                              s['emoji']?.toString() ?? '🌙',
                               style: const TextStyle(fontSize: 32),
                             ),
                           ),
@@ -302,7 +311,7 @@ class _SleepStoryPageState extends State<SleepStoryPage>
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                s['title'] as String,
+                                s['title']?.toString() ?? '',
                                 style: GoogleFonts.outfit(
                                   color: tokens.onSurface,
                                   fontWeight: FontWeight.w700,
@@ -310,7 +319,7 @@ class _SleepStoryPageState extends State<SleepStoryPage>
                                 ),
                               ),
                               Text(
-                                '${(s['steps'] as List).length} steps • ~${_totalStorySecs(s as Map<String, dynamic>)}s at ${_speechRate}x',
+                                '${storySteps.length} steps • ~${_totalStorySecs(s)}s at ${_speechRate}x',
                                 style: GoogleFonts.outfit(
                                   color: tokens.textMuted,
                                   fontSize: 12,
@@ -350,8 +359,10 @@ class _SleepStoryPageState extends State<SleepStoryPage>
     Map<String, dynamic> story,
     Color color,
   ) {
-    final steps = story['steps'] as List;
-    final progress = (_currentStep + 1) / steps.length;
+    final steps = story['steps'] is List ? (story['steps'] as List) : const [];
+    final progress = steps.isEmpty
+        ? 0.0
+        : ((_currentStep + 1) / steps.length).clamp(0.0, 1.0);
 
     return Column(
       children: [
@@ -366,7 +377,7 @@ class _SleepStoryPageState extends State<SleepStoryPage>
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  story['title'] as String,
+                  story['title']?.toString() ?? '',
                   style: GoogleFonts.outfit(
                     color: tokens.onSurface,
                     fontSize: 18,
@@ -435,7 +446,7 @@ class _SleepStoryPageState extends State<SleepStoryPage>
                       ),
                       child: Center(
                         child: Text(
-                          story['emoji'] as String,
+                          story['emoji']?.toString() ?? '',
                           style: const TextStyle(fontSize: 64),
                         ),
                       ),
