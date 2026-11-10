@@ -623,8 +623,9 @@ class CallbackChatControllerDelegate implements ChatControllerDelegate {
 
   @override
   Future<T?> navigateTo<T>(String routeName, {Object? arguments}) async {
-    if (onNavigateTo != null) {
-      final res = await onNavigateTo!(routeName, arguments: arguments);
+    final nav = onNavigateTo;
+    if (nav != null) {
+      final res = await nav(routeName, arguments: arguments);
       if (res is T) return res;
     }
     return null;
