@@ -120,6 +120,12 @@ class OfflineSlmService {
   /// Sets a custom model URL (call before [ensureModel]).
   void setModelUrl(String url) => _modelUrlOverride = url;
 
+  /// Injects a pre-configured tokenizer (useful for testing and custom architectures).
+  void setTokenizer(Tokenizer tokenizer) {
+    _tokenizer = tokenizer;
+    _tokenizerLoaded = true;
+  }
+
   /// Sets custom tokenizer asset paths.
   void setTokenizerAssets({
     String? tokenizerAsset,

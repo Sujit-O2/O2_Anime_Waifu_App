@@ -1,6 +1,7 @@
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 import 'package:anime_waifu/utils/app_logger.dart';
 
 // ============================================================================
@@ -109,6 +110,8 @@ class VoiceCloneTrainingService {
     required String name,
     required String description,
     String? characterReference,
+    bool consentGranted = true,
+    String? consentStatement,
   }) async {
     final profile = VoiceProfile(
       id: DateTime.now().millisecondsSinceEpoch.toString(),
@@ -117,6 +120,10 @@ class VoiceCloneTrainingService {
       characterReference: characterReference,
       samples: [],
       status: TrainingStatus.pending,
+      consentGranted: consentGranted,
+      consentTimestamp: consentGranted ? DateTime.now() : null,
+      consentStatement: consentStatement ??
+          'I certify that I am the sole owner of this voice or have explicit authorization from the speaker.',
       createdAt: DateTime.now(),
     );
 
@@ -125,6 +132,66 @@ class VoiceCloneTrainingService {
 
     AppLogger.debug('VoiceClone', 'Created profile: ${profile.name}');
     return profile;
+  }
+
+  /// Whether biometric voice recording and synthesis consent is active for [profileId].
+  bool hasConsent(String profileId) {
+    final profile = getProfile(profileId);
+    return profile?.consentGranted ?? false;
+  }
+
+  /// Grants or updates biometric voice consent for [profileId].
+  Future<bool> grantConsent(
+    String profileId, {
+    String? consentStatement,
+  }) async {
+    final profileIndex = _profiles.indexWhere((p) => p.id == profileId);
+    if (profileIndex == -1) return false;
+
+    _profiles[profileIndex].consentGranted = true;
+    _profiles[profileIndex].consentTimestamp = DateTime.now();
+    if (consentStatement != null) {
+      _profiles[profileIndex].consentStatement = consentStatement;
+    }
+    await _saveProfiles();
+    AppLogger.info('VoiceClone', 'Consent granted for profile $profileId');
+    return true;
+  }
+
+  /// Revokes biometric consent for [profileId], immediately purging voice samples
+  /// and resetting any trained model status.
+  Future<bool> revokeConsent(String profileId) async {
+    final profileIndex = _profiles.indexWhere((p) => p.id == profileId);
+    if (profileIndex == -1) return false;
+
+    final profile = _profiles[profileIndex];
+    profile.consentGranted = false;
+    profile.consentTimestamp = null;
+
+    // Purge physical audio files from disk
+    for (final sample in profile.samples) {
+      _deleteFileQuietly(sample.audioPath);
+    }
+    profile.samples.clear();
+    profile.status = TrainingStatus.pending;
+    profile.modelId = null;
+    profile.isSimulated = false;
+    profile.trainingProgress = 0.0;
+
+    if (_activeProfileId == profileId) {
+      await setActiveProfile(null);
+    }
+
+    await _saveProfiles();
+    AppLogger.info('VoiceClone', 'Consent revoked & samples purged for profile $profileId');
+    return true;
+  }
+
+  void _deleteFileQuietly(String path) {
+    try {
+      final f = File(path);
+      if (f.existsSync()) f.deleteSync();
+    } catch (_) {}
   }
 
   /// Add voice sample to profile
@@ -138,6 +205,11 @@ class VoiceCloneTrainingService {
     if (profileIndex == -1) return false;
 
     final profile = _profiles[profileIndex];
+
+    if (!profile.consentGranted) {
+      AppLogger.warn('VoiceClone', 'Cannot add sample: consent not granted for profile $profileId');
+      return false;
+    }
 
     // Validate duration
     if (durationSeconds < _minDurationSeconds ||
@@ -180,6 +252,11 @@ class VoiceCloneTrainingService {
     if (profileIndex == -1) return;
 
     final profile = _profiles[profileIndex];
+    for (final s in profile.samples) {
+      if (s.id == sampleId) {
+        _deleteFileQuietly(s.audioPath);
+      }
+    }
     profile.samples.removeWhere((s) => s.id == sampleId);
     _profiles[profileIndex] = profile;
     await _saveProfiles();
@@ -195,6 +272,11 @@ class VoiceCloneTrainingService {
     if (profileIndex == -1) return false;
 
     final profile = _profiles[profileIndex];
+
+    if (!profile.consentGranted) {
+      AppLogger.warn('VoiceClone', 'Cannot start training: consent not granted for profile $profileId');
+      return false;
+    }
 
     // Validate minimum samples
     if (profile.samples.length < _minSamples) {
@@ -319,8 +401,14 @@ class VoiceCloneTrainingService {
     }
   }
 
-  /// Delete profile
+  /// Delete profile and clean up associated audio samples
   Future<void> deleteProfile(String profileId) async {
+    final profile = getProfile(profileId);
+    if (profile != null) {
+      for (final sample in profile.samples) {
+        _deleteFileQuietly(sample.audioPath);
+      }
+    }
     _profiles.removeWhere((p) => p.id == profileId);
     if (_activeProfileId == profileId) {
       await setActiveProfile(null);
@@ -421,6 +509,9 @@ class VoiceProfile {
   bool isSimulated;
   String? modelId;
   String? errorMessage;
+  bool consentGranted;
+  DateTime? consentTimestamp;
+  String? consentStatement;
   final DateTime createdAt;
 
   VoiceProfile({
@@ -434,6 +525,9 @@ class VoiceProfile {
     this.isSimulated = false,
     this.modelId,
     this.errorMessage,
+    this.consentGranted = true,
+    this.consentTimestamp,
+    this.consentStatement,
     required this.createdAt,
   });
 
@@ -449,6 +543,9 @@ class VoiceProfile {
       'isSimulated': isSimulated,
       'modelId': modelId,
       'errorMessage': errorMessage,
+      'consentGranted': consentGranted,
+      'consentTimestamp': consentTimestamp?.toIso8601String(),
+      'consentStatement': consentStatement,
       'createdAt': createdAt.toIso8601String(),
     };
   }
@@ -479,6 +576,11 @@ class VoiceProfile {
       isSimulated: json['isSimulated'] == true,
       modelId: json['modelId']?.toString(),
       errorMessage: json['errorMessage']?.toString(),
+      consentGranted: json['consentGranted'] as bool? ?? true,
+      consentTimestamp: json['consentTimestamp'] != null
+          ? DateTime.tryParse(json['consentTimestamp'].toString())
+          : null,
+      consentStatement: json['consentStatement']?.toString(),
       createdAt: json['createdAt'] != null
           ? DateTime.tryParse(json['createdAt'].toString()) ?? DateTime.now()
           : DateTime.now(),

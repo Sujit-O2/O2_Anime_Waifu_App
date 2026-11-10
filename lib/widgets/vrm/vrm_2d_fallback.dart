@@ -172,15 +172,25 @@ class _Vrm2DFallbackState extends State<Vrm2DFallback>
     _mouthTimer?.cancel();
     _mouthTimer = Timer.periodic(_mouthTick, (_) {
       if (!mounted) return;
-      if (_effectiveLipSync.mouthOpen > 0) {
+      final open = _effectiveLipSync.mouthOpen;
+      if (open > 0) {
         setState(() {
-          _mouthOpen = _effectiveLipSync.mouthOpen;
+          _mouthOpen = open;
           _currentVisemes = Map<String, double>.from(
             _effectiveLipSync.visemeWeights,
           );
         });
+      } else if (_effectiveLipSync.isSpeaking || widget.speaking) {
+        // Speaking but no amplitude data yet (e.g. FlutterTts without progress
+        // callbacks). Keep mouth at a neutral open level instead of snapping
+        // to random values — avoids wild flapping during TTS pauses.
+        setState(() => _mouthOpen = 0.45);
       } else {
-        setState(() => _mouthOpen = 0.35 + _rng.nextDouble() * 0.65);
+        // Not speaking at all — close the mouth.
+        setState(() {
+          _mouthOpen = 0;
+          _currentVisemes.clear();
+        });
       }
     });
   }
@@ -284,7 +294,7 @@ class _Vrm2DFallbackState extends State<Vrm2DFallback>
                     child: TweenAnimationBuilder<double>(
                       tween: Tween<double>(
                         begin: 1.0,
-                        end: _blink ? 0.88 : 1.0,
+                        end: _blink ? 0.05 : 1.0,
                       ),
                       duration: const Duration(milliseconds: 90),
                       curve: Curves.easeOut,

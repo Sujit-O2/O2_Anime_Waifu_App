@@ -45,7 +45,6 @@ class _VrmCompanionOverlayState extends State<VrmCompanionOverlay>
 
   InAppWebViewController? _webViewController;
   bool _isLowEndDevice = false;
-  double _dragStartY = 0;
   VoidCallback? _lipSyncListener;
   VoidCallback? _companionStateListener;
   VoidCallback? _overlaySettingsListener;
@@ -1213,11 +1212,6 @@ if (!checkWebGL()) {
             final isFullScreen = VrmOverlaySettings.instance.fullScreenMode;
             return GestureDetector(
               excludeFromSemantics: true,
-              onPanStart: isFullScreen
-                  ? null
-                  : (details) {
-                      _dragStartY = details.globalPosition.dy;
-                    },
               onPanUpdate: isFullScreen
                   ? null
                   : (details) => setState(() {
@@ -1229,9 +1223,10 @@ if (!checkWebGL()) {
               onPanEnd: isFullScreen
                   ? null
                   : (details) {
-                      final dragDistance =
-                          _dragStartY - details.globalPosition.dy;
-                      if (_expanded && dragDistance > 50) {
+                      // details.velocity.pixelsPerSecond.dy < 0 means swipe upward.
+                      // Collapse the overlay on a fast upward swipe (> 300 px/s).
+                      if (_expanded &&
+                          details.velocity.pixelsPerSecond.dy < -300) {
                         _toggleExpanded();
                       }
                     },
