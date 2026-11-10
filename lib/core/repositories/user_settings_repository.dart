@@ -1,4 +1,5 @@
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
+import 'package:injectable/injectable.dart';
 import 'package:anime_waifu/core/prefs_keys.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 
@@ -7,6 +8,7 @@ abstract class IUserSettingsRepository {
   Future<void> setDefaultCity(String city);
 }
 
+@lazySingleton
 class UserSettingsRepository implements IUserSettingsRepository {
   static const String _fallbackCity = 'Bhubaneswar';
 

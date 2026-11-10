@@ -12,7 +12,6 @@ library;
 import 'dart:async' show StreamSubscription, Timer;
 
 import 'package:flutter/widgets.dart';
-import 'dart:async' show Timer;
 
 /// Tracks every [StreamSubscription] and cancels them in [dispose] (AL18).
 ///
@@ -41,7 +40,7 @@ mixin SubscriptionTrackerMixin<T extends StatefulWidget> on State<T> {
     _subscriptions.remove(subscription);
     try {
       await subscription.cancel();
-    } catch (_) {
+    } catch (e) {
       // Cancellation is best-effort during teardown.
     }
   }
@@ -52,7 +51,7 @@ mixin SubscriptionTrackerMixin<T extends StatefulWidget> on State<T> {
     for (final sub in _subscriptions) {
       try {
         sub.cancel();
-      } catch (_) {
+      } catch (e) {
         // Never let a failed cancel crash teardown.
       }
     }
@@ -109,7 +108,7 @@ mixin OwnedAnimationMixin<T extends StatefulWidget>
     for (final controller in _animations.reversed) {
       try {
         controller.dispose();
-      } catch (_) {
+      } catch (e) {
         // Never let a failed dispose crash teardown.
       }
     }
@@ -160,7 +159,9 @@ mixin TimerTrackerMixin<T extends StatefulWidget> on State<T> {
     for (final t in _timers) {
       try {
         t.cancel();
-      } catch (_) {}
+      } catch (e, stackTrace) {
+        debugPrint('Ignoring error in disposal_mixins.dart: $e $stackTrace');
+      }
     }
     _timers.clear();
   }
@@ -210,7 +211,9 @@ mixin MediaStreamMixin<T extends StatefulWidget> on State<T> {
     for (final s in _mediaStreams) {
       try {
         s.pause();
-      } catch (_) {}
+      } catch (e, stackTrace) {
+        debugPrint('Ignoring error in disposal_mixins.dart: $e $stackTrace');
+      }
     }
   }
 
@@ -220,7 +223,9 @@ mixin MediaStreamMixin<T extends StatefulWidget> on State<T> {
     for (final s in _mediaStreams) {
       try {
         s.resume();
-      } catch (_) {}
+      } catch (e, stackTrace) {
+        debugPrint('Ignoring error in disposal_mixins.dart: $e $stackTrace');
+      }
     }
   }
 
@@ -231,7 +236,9 @@ mixin MediaStreamMixin<T extends StatefulWidget> on State<T> {
     _mediaStreams.remove(subscription);
     try {
       await subscription.cancel();
-    } catch (_) {}
+    } catch (e, stackTrace) {
+        debugPrint('Ignoring error in disposal_mixins.dart: $e $stackTrace');
+      }
   }
 
   @mustCallSuper
@@ -240,7 +247,9 @@ mixin MediaStreamMixin<T extends StatefulWidget> on State<T> {
     for (final s in _mediaStreams) {
       try {
         s.cancel();
-      } catch (_) {}
+      } catch (e, stackTrace) {
+        debugPrint('Ignoring error in disposal_mixins.dart: $e $stackTrace');
+      }
     }
     _mediaStreams.clear();
     super.dispose();

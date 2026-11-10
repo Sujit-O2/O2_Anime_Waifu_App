@@ -631,8 +631,8 @@ class NotificationReminderCoordinator {
     final currentTime = now ?? DateTime.now();
 
     // Check key cooldown
-    if (_lastAlertTimestamps.containsKey(alertKey)) {
-      final lastTime = _lastAlertTimestamps[alertKey]!;
+    final lastTime = _lastAlertTimestamps[alertKey];
+    if (lastTime != null) {
       if (currentTime.difference(lastTime) < cooldown) {
         AppLogger.warn(_tag, 'Alert for $alertKey throttled: cooldown active');
         return true;
@@ -668,11 +668,14 @@ class NotificationReminderCoordinator {
     Map<String, dynamic>? payload,
   }) {
     // NOTIF-012: Check idempotency key to prevent duplicates on action retries
-    if (idempotencyKey != null && _idempotencyKeys.containsKey(idempotencyKey)) {
-      final existingId = _idempotencyKeys[idempotencyKey]!;
-      if (_scheduledReminders.containsKey(existingId)) {
-        AppLogger.info(_tag, 'Duplicate reminder suppressed via idempotency key: $idempotencyKey');
-        return _scheduledReminders[existingId]!;
+    if (idempotencyKey != null) {
+      final existingId = _idempotencyKeys[idempotencyKey];
+      if (existingId != null) {
+        final existingReminder = _scheduledReminders[existingId];
+        if (existingReminder != null) {
+          AppLogger.info(_tag, 'Duplicate reminder suppressed via idempotency key: $idempotencyKey');
+          return existingReminder;
+        }
       }
     }
 
@@ -772,8 +775,11 @@ class NotificationReminderCoordinator {
     );
 
     // Update group bucket (NOTIF-001, NOTIF-019)
-    _groupBuckets.putIfAbsent(groupId, () => NotificationGroupBucket(groupId: groupId));
-    _groupBuckets[groupId]!.add(notification);
+    final bucket = _groupBuckets.putIfAbsent(
+      groupId,
+      () => NotificationGroupBucket(groupId: groupId),
+    );
+    bucket.add(notification);
 
     // Fallback: If permission is denied or app is in foreground, dispatch to in-app stream
     if (isPermissionDenied || isForeground) {

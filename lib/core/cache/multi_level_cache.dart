@@ -16,8 +16,10 @@ import 'dart:collection';
 import 'dart:convert';
 
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
+import 'package:anime_waifu/core/isolates/isolate_helpers.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
+import 'package:flutter/foundation.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // _CacheEntry  (internal envelope)
@@ -156,7 +158,7 @@ class MultiLevelCache<K, V> {
   /// Removes [key] from all tiers.
   Future<void> invalidate(K key) async {
     _l1.remove(key);
-    PrefsCache.instance.remove(_l2Key(key));
+    await PrefsCache.instance.remove(_l2Key(key));
     await AppDB.instance.delete(_l3Key(key));
     AppLogger.debug(_tag, 'INVALIDATED [$namespace/$key]');
   }
@@ -172,10 +174,12 @@ class MultiLevelCache<K, V> {
       try {
         final keys = (jsonDecode(rawIndex) as List).cast<String>();
         for (final k in keys) {
-          PrefsCache.instance.remove(k);
+          await PrefsCache.instance.remove(k);
         }
-        PrefsCache.instance.remove(indexKey);
-      } catch (_) {}
+        await PrefsCache.instance.remove(indexKey);
+      } catch (e, stackTrace) {
+        debugPrint('Ignoring error in multi_level_cache.dart: $e $stackTrace');
+      }
     }
     // L3 — delete by prefix pattern
     await AppDB.instance.delete('${namespace}__all');
@@ -234,7 +238,10 @@ class MultiLevelCache<K, V> {
     try {
       final raw = await AppDB.instance.get(_l3Key(key));
       if (raw == null) return null;
-      final decoded = jsonDecode(raw) as Map<String, dynamic>;
+      // PERF-005: large L3 payloads (cached API responses) decode in an isolate.
+      final decoded = shouldOffloadToIsolate(raw)
+          ? await compute(decodeJsonObject, raw)
+          : decodeJsonObject(raw);
       return _CacheEntry.fromJson<V>(decoded, fromJson);
     } catch (e) {
       AppLogger.warn(_tag, 'L3 decode error for [$namespace/$key]: $e');
@@ -244,7 +251,8 @@ class MultiLevelCache<K, V> {
 
   Future<void> _writeL3(K key, _CacheEntry<V> entry) async {
     try {
-      final encoded = jsonEncode(entry.toJson(toJson));
+      // PERF-005: L3 writes are infrequent — encode in an isolate.
+      final encoded = await compute(encodeJsonValue, entry.toJson(toJson));
       await AppDB.instance.set(_l3Key(key), encoded);
     } catch (e) {
       AppLogger.warn(_tag, 'L3 write error [$namespace/$key]: $e');

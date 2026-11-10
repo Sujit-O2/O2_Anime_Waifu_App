@@ -377,11 +377,12 @@ class AppStateContainer extends StatefulWidget {
       context,
       aspect: aspect,
     );
-    assert(
-      scope != null,
-      'No AppStateContainer found in context. Ensure AppStateContainer wraps your widget tree.',
-    );
-    return scope!.controller;
+    if (scope == null) {
+      throw StateError(
+        'No AppStateContainer found in context. Ensure AppStateContainer wraps your widget tree.',
+      );
+    }
+    return scope.controller;
   }
 
   /// Reads the [AppStateController] and registers an aspect dependency, returning null if missing.
@@ -398,21 +399,23 @@ class AppStateContainer extends StatefulWidget {
   static AppStateController read(BuildContext context) {
     final scope =
         context.getInheritedWidgetOfExactType<_AppStateScope>();
-    assert(
-      scope != null,
-      'No AppStateContainer found in context. Ensure AppStateContainer wraps your widget tree.',
-    );
-    return scope!.controller;
+    if (scope == null) {
+      throw StateError(
+        'No AppStateContainer found in context. Ensure AppStateContainer wraps your widget tree.',
+      );
+    }
+    return scope.controller;
   }
 
   /// Watches and returns the full [AppState] snapshot (rebuilds on all state changes).
   static AppState watch(BuildContext context) {
     final scope = InheritedModel.inheritFrom<_AppStateScope>(context);
-    assert(
-      scope != null,
-      'No AppStateContainer found in context. Ensure AppStateContainer wraps your widget tree.',
-    );
-    return scope!.state;
+    if (scope == null) {
+      throw StateError(
+        'No AppStateContainer found in context. Ensure AppStateContainer wraps your widget tree.',
+      );
+    }
+    return scope.state;
   }
 
   /// Watches only a specific [AppStateAspect], rebuilding only when that slice changes.
@@ -421,21 +424,23 @@ class AppStateContainer extends StatefulWidget {
       context,
       aspect: aspect,
     );
-    assert(
-      scope != null,
-      'No AppStateContainer found in context. Ensure AppStateContainer wraps your widget tree.',
-    );
-    return scope!.state;
+    if (scope == null) {
+      throw StateError(
+        'No AppStateContainer found in context. Ensure AppStateContainer wraps your widget tree.',
+      );
+    }
+    return scope.state;
   }
 
   /// Selects a specific value [R] from [AppState]. Rebuilds only when [R] changes.
   static R select<R>(BuildContext context, R Function(AppState state) selector) {
     final scope = InheritedModel.inheritFrom<_AppStateScope>(context);
-    assert(
-      scope != null,
-      'No AppStateContainer found in context. Ensure AppStateContainer wraps your widget tree.',
-    );
-    return selector(scope!.state);
+    if (scope == null) {
+      throw StateError(
+        'No AppStateContainer found in context. Ensure AppStateContainer wraps your widget tree.',
+      );
+    }
+    return selector(scope.state);
   }
 
   @override
@@ -453,8 +458,9 @@ class _AppStateContainerState extends State<AppStateContainer> {
   }
 
   void _initController() {
-    if (widget.controller != null) {
-      _controller = widget.controller!;
+    final ctrl = widget.controller;
+    if (ctrl != null) {
+      _controller = ctrl;
       _ownsController = false;
     } else {
       _controller = AppStateController(initialState: widget.initialState);
@@ -573,8 +579,9 @@ class AppStateBuilder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final state = aspect != null
-        ? AppStateContainer.aspectOf(context, aspect!)
+    final asp = aspect;
+    final state = asp != null
+        ? AppStateContainer.aspectOf(context, asp)
         : AppStateContainer.watch(context);
     return builder(context, state, child);
   }
@@ -628,8 +635,9 @@ class _AppStateSelectorState<T> extends State<AppStateSelector<T>> {
     final controller = _controller;
     if (controller == null || !mounted) return;
     final newValue = widget.selector(controller.state);
-    final shouldUpdate = widget.shouldRebuild != null
-        ? widget.shouldRebuild!(_value, newValue)
+    final shouldRebuild = widget.shouldRebuild;
+    final shouldUpdate = shouldRebuild != null
+        ? shouldRebuild(_value, newValue)
         : _value != newValue;
 
     if (shouldUpdate) {
@@ -642,8 +650,9 @@ class _AppStateSelectorState<T> extends State<AppStateSelector<T>> {
   @override
   void didUpdateWidget(covariant AppStateSelector<T> oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (_controller != null) {
-      final newValue = widget.selector(_controller!.state);
+    final ctrl = _controller;
+    if (ctrl != null) {
+      final newValue = widget.selector(ctrl.state);
       if (newValue != _value) {
         _value = newValue;
       }
@@ -779,8 +788,8 @@ class AppStateView extends StatelessWidget {
 
       case AppStatePhase.error:
         final msg = state.errorMessage ?? 'An unexpected error occurred.';
-        if (errorBuilder != null) {
-          return errorBuilder!(context, msg, onRetry);
+        if (errorBuilder case final eb?) {
+          return eb(context, msg, onRetry);
         }
         return AppStateWidgets.error(
           message: msg,
@@ -788,8 +797,8 @@ class AppStateView extends StatelessWidget {
         );
 
       case AppStatePhase.maintenance:
-        if (maintenanceBuilder != null) {
-          return maintenanceBuilder!(context);
+        if (maintenanceBuilder case final mb?) {
+          return mb(context);
         }
         return AppStateWidgets.empty(
           message: 'System is under maintenance. Please check back shortly.',

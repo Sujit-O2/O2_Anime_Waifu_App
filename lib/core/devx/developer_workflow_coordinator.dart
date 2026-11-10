@@ -408,7 +408,8 @@ class DeveloperWorkflowCoordinator {
 
   /// DEVX-012: Evaluates required approvals for package dependency upgrades.
   DependencyUpgradePolicy getUpgradePolicy(DependencyUpgradeType type) {
-    return DependencyUpgradePolicy.policies[type]!;
+    return DependencyUpgradePolicy.policies[type] ??
+        DependencyUpgradePolicy.policies.values.first;
   }
 
   /// DEVX-013: Audits SPDX package license for license compliance.

@@ -80,11 +80,16 @@ class MediaDimensions {
     this.audioSampleRate,
   });
 
-  bool get hasValidImageDimensions =>
-      width != null && height != null && width! > 0 && height! > 0;
+  bool get hasValidImageDimensions {
+    final w = width;
+    final h = height;
+    return w != null && h != null && w > 0 && h > 0;
+  }
 
-  bool get hasValidAudioDimensions =>
-      durationSeconds != null && durationSeconds! > 0;
+  bool get hasValidAudioDimensions {
+    final d = durationSeconds;
+    return d != null && d > 0;
+  }
 
   Map<String, dynamic> toJson() => {
         'width': width,
@@ -464,8 +469,9 @@ class CatalogOperationsManager extends ChangeNotifier {
   /// Rolls back to previous verified catalog snapshot or bundled fallback (CONTENT-004).
   void rollbackToPrevious() {
     AppLogger.warn(_tag, 'Rolling back catalog to previous snapshot or bundled fallback (CONTENT-004)');
-    if (_previousSnapshot != null) {
-      _currentManifest = _previousSnapshot!;
+    final prev = _previousSnapshot;
+    if (prev != null) {
+      _currentManifest = prev;
       _previousSnapshot = null;
     } else {
       _currentManifest = _bundledFallbackManifest;
@@ -477,7 +483,8 @@ class CatalogOperationsManager extends ChangeNotifier {
   List<ContentItemMetadata> _deduplicateItems(List<ContentItemMetadata> incoming) {
     final Map<String, ContentItemMetadata> map = {};
     for (final item in incoming) {
-      if (!map.containsKey(item.id) || item.version > map[item.id]!.version) {
+      final existing = map[item.id];
+      if (existing == null || item.version > existing.version) {
         map[item.id] = item;
       }
     }
@@ -616,19 +623,20 @@ class CatalogOperationsManager extends ChangeNotifier {
 
     if (item.category == ContentCategory.wallpaper ||
         item.category == ContentCategory.character) {
-      if (dims.width == null || dims.width! <= 0 || dims.width! > 8192) {
-        errors.add('Invalid width for image asset: ${dims.width}');
+      final w = dims.width;
+      if (w == null || w <= 0 || w > 8192) {
+        errors.add('Invalid width for image asset: $w');
       }
-      if (dims.height == null || dims.height! <= 0 || dims.height! > 8192) {
-        errors.add('Invalid height for image asset: ${dims.height}');
+      final h = dims.height;
+      if (h == null || h <= 0 || h > 8192) {
+        errors.add('Invalid height for image asset: $h');
       }
     }
 
     if (item.category == ContentCategory.voice) {
-      if (dims.durationSeconds == null ||
-          dims.durationSeconds! <= 0 ||
-          dims.durationSeconds! > 600) {
-        errors.add('Voice duration exceeds limit or is non-positive: ${dims.durationSeconds}s');
+      final d = dims.durationSeconds;
+      if (d == null || d <= 0 || d > 600) {
+        errors.add('Voice duration exceeds limit or is non-positive: ${d}s');
       }
     }
 

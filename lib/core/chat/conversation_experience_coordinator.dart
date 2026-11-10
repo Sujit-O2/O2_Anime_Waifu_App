@@ -296,10 +296,12 @@ class ConversationExperienceCoordinator {
       if (query.pinnedOnly && !msg.isPinned) {
         return false;
       }
-      if (query.fromDate != null && msg.timestamp.isBefore(query.fromDate!)) {
+      final fromDate = query.fromDate;
+      if (fromDate != null && msg.timestamp.isBefore(fromDate)) {
         return false;
       }
-      if (query.toDate != null && msg.timestamp.isAfter(query.toDate!)) {
+      final toDate = query.toDate;
+      if (toDate != null && msg.timestamp.isAfter(toDate)) {
         return false;
       }
       return true;
@@ -428,8 +430,8 @@ class ConversationExperienceCoordinator {
       } else {
         // Normal text line - check for URLs
         final match = urlRegex.firstMatch(line);
-        if (match != null) {
-          final url = match.group(0)!;
+        final url = match?.group(0);
+        if (url != null) {
           blocks.add(AccessibleRichBlock(
             type: 'link',
             rawText: line,

@@ -133,13 +133,14 @@ class GameActivityCoordinator {
   String startGame(String gameId, {GameDifficulty difficulty = GameDifficulty.normal}) {
     _activeGameId = gameId;
     _currentDifficulty = difficulty;
-    _currentRunId = '${gameId}_${DateTime.now().microsecondsSinceEpoch}';
+    final runId = '${gameId}_${DateTime.now().microsecondsSinceEpoch}';
+    _currentRunId = runId;
     _score = 0;
     _level = 1;
     _elapsedSeconds = 0;
     _state = GameLifecycleState.playing;
-    AppLogger.info('GameCoordinator', 'Started game $gameId (Run: $_currentRunId, Difficulty: ${difficulty.label})');
-    return _currentRunId!;
+    AppLogger.info('GameCoordinator', 'Started game $gameId (Run: $runId, Difficulty: ${difficulty.label})');
+    return runId;
   }
 
   /// Pauses the running activity.
@@ -160,8 +161,9 @@ class GameActivityCoordinator {
 
   /// Restarts the activity from beginning with a fresh run id.
   String restartGame() {
-    if (_activeGameId != null) {
-      return startGame(_activeGameId!, difficulty: _currentDifficulty);
+    final activeGame = _activeGameId;
+    if (activeGame != null) {
+      return startGame(activeGame, difficulty: _currentDifficulty);
     }
     return '';
   }
@@ -193,11 +195,13 @@ class GameActivityCoordinator {
 
   /// Creates and saves a state snapshot before backgrounding or app switch.
   void preserveCurrentState([Map<String, dynamic>? extraState]) {
-    if (_activeGameId == null || _currentRunId == null) return;
+    final activeGame = _activeGameId;
+    final runId = _currentRunId;
+    if (activeGame == null || runId == null) return;
 
     final snapshot = GameActivitySnapshot(
-      gameId: _activeGameId!,
-      runId: _currentRunId!,
+      gameId: activeGame,
+      runId: runId,
       currentScore: _score,
       currentLevel: _level,
       elapsedSeconds: _elapsedSeconds,
@@ -205,8 +209,8 @@ class GameActivityCoordinator {
       savedAt: DateTime.now(),
     );
 
-    _savedSnapshots[_activeGameId!] = snapshot;
-    AppLogger.info('GameCoordinator', 'Preserved snapshot for game $_activeGameId (Score: $_score)');
+    _savedSnapshots[activeGame] = snapshot;
+    AppLogger.info('GameCoordinator', 'Preserved snapshot for game $activeGame (Score: $_score)');
   }
 
   /// Restores saved state after interruption.

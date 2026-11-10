@@ -20,7 +20,11 @@ class MemoryRepository implements WaifuRepository<Map<String, String>> {
 
   @override
   Future<void> save(Map<String, String> item) async {
-    await MemoryService.saveFact(item['id']!, item['value']!);
+    final id = item['id'];
+    final value = item['value'];
+    if (id != null && value != null) {
+      await MemoryService.saveFact(id, value);
+    }
   }
 
   @override

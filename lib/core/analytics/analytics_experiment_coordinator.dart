@@ -276,8 +276,8 @@ class AnalyticsExperimentCoordinator extends ChangeNotifier {
       // 4. Event Deduplication (ANALYTICS-005)
       final fingerprint = _computeFingerprint(eventName, userId, validatedProperties);
       final nowMs = now.millisecondsSinceEpoch;
-      if (_recentEventFingerprints.containsKey(fingerprint)) {
-        final lastSeenMs = _recentEventFingerprints[fingerprint]!;
+      final lastSeenMs = _recentEventFingerprints[fingerprint];
+      if (lastSeenMs != null) {
         if (nowMs - lastSeenMs < deduplicationWindow.inMilliseconds) {
           AppLogger.warn(_tag, 'Suppressed duplicate event: $eventName (ANALYTICS-005)');
           return false;

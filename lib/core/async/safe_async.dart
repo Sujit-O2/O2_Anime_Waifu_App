@@ -56,7 +56,7 @@ Future<T> safeServiceCall<T>(
 /// Runs [body] guarded; returns [fallback] when it throws (AL41).
 ///
 /// Both sync and async bodies are supported. The [StackTrace] is always
-/// captured and reported — never write `catch (e)` without `, st`.
+/// captured and reported — never write `catch (e, stackTrace)` without `, st`.
 FutureOr<T> runGuarded<T>(
   FutureOr<T> Function() body, {
   required T fallback,
