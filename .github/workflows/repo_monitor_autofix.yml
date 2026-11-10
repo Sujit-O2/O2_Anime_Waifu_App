@@ -54,6 +54,9 @@ jobs:
       - name: Run Repository Health & Secrets Audit
         run: python3 tool/repo_health_check.py
 
+      - name: Run Automated Bug Hunter & Code Quality Audit
+        run: python3 tool/bug_hunter.py
+
       - name: Validate Localization Key Parity
         run: python3 tool/check_translations.py
 
@@ -97,6 +100,7 @@ jobs:
 
             ### 🛠️ Actions Performed:
             - [x] **Repository Health & Security Audit**: Passed with 0 leaked secrets.
+            - [x] **Automated Bug Hunter**: Audited async gaps, catch blocks, and memory leaks.
             - [x] **Translation Parity Check**: Verified 789 localization keys across EN, JA, HI, AR.
             - [x] **Dart Automated Fixes**: Applied `dart fix --apply`.
             - [x] **Code Formatting**: Applied `dart format .`.

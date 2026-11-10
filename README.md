@@ -39,6 +39,8 @@
     <img src="https://img.shields.io/badge/Analyze-0%20Errors%20%7C%200%20Warnings-2ea44f?style=for-the-badge" alt="Analyze" />
     <img src="https://img.shields.io/badge/Voice-Whisper%20%2B%20ONNX-FF6F00?style=for-the-badge&logo=podcast" alt="Voice" />
     <img src="https://img.shields.io/badge/Security-SQLCipher%20AES--256-7928CA?style=for-the-badge&logo=shield" alt="Security" />
+    <img src="https://img.shields.io/badge/CodeQL-SAST%20Active-brightgreen?style=for-the-badge&logo=github&logoColor=white" alt="CodeQL" />
+    <img src="https://img.shields.io/badge/TruffleHog-Secret%20Guard-black?style=for-the-badge&logo=shield" alt="TruffleHog" />
     <img src="https://img.shields.io/badge/Platform-Android%20SDK%2035-brightgreen?style=for-the-badge&logo=android&logoColor=white" alt="Platform" />
     <a href="LICENSE"><img src="https://img.shields.io/badge/License-Proprietary-D63031?style=for-the-badge&logo=shield" alt="License" /></a>
   </p>

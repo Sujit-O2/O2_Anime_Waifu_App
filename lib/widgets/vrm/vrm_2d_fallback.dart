@@ -4,6 +4,8 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/physics.dart';
 
+enum Vrm2DExpression { neutral, thinking, excited, surprised, relaxed, sad }
+
 /// FEAT-3D-010: 2D fallback companion view.
 ///
 /// Shown when WebGL is unavailable or the user forces 2D mode. It renders the
@@ -18,6 +20,7 @@ class Vrm2DFallback extends StatefulWidget {
     super.key,
     required this.avatarAsset,
     this.speaking = false,
+    this.expression = Vrm2DExpression.neutral,
   });
 
   /// Asset path of the waifu avatar (e.g. `assets/img/zero_two/avatar.webp`).
@@ -25,6 +28,7 @@ class Vrm2DFallback extends StatefulWidget {
 
   /// Whether TTS is currently speaking (drives the mouth overlay).
   final bool speaking;
+  final Vrm2DExpression expression;
 
   @override
   State<Vrm2DFallback> createState() => _Vrm2DFallbackState();
@@ -99,17 +103,14 @@ class _Vrm2DFallbackState extends State<Vrm2DFallback>
 
   void _scheduleBlink() {
     _blinkTimer?.cancel();
-    _blinkTimer = Timer(
-      Duration(milliseconds: 2200 + _rng.nextInt(2600)),
-      () {
-        if (!mounted) return;
-        setState(() => _blink = true);
-        Timer(_blinkDuration, () {
-          if (mounted) setState(() => _blink = false);
-        });
-        _scheduleBlink();
-      },
-    );
+    _blinkTimer = Timer(Duration(milliseconds: 2200 + _rng.nextInt(2600)), () {
+      if (!mounted) return;
+      setState(() => _blink = true);
+      Timer(_blinkDuration, () {
+        if (mounted) setState(() => _blink = false);
+      });
+      _scheduleBlink();
+    });
   }
 
   void _startMouth() {
@@ -125,6 +126,33 @@ class _Vrm2DFallbackState extends State<Vrm2DFallback>
     _mouthTimer = null;
     if (mounted) setState(() => _mouthOpen = 0);
   }
+
+  IconData _expressionIcon() => switch (widget.expression) {
+    Vrm2DExpression.neutral => Icons.favorite_rounded,
+    Vrm2DExpression.thinking => Icons.psychology_alt_rounded,
+    Vrm2DExpression.excited => Icons.auto_awesome_rounded,
+    Vrm2DExpression.surprised => Icons.sentiment_very_satisfied_rounded,
+    Vrm2DExpression.relaxed => Icons.self_improvement_rounded,
+    Vrm2DExpression.sad => Icons.sentiment_dissatisfied_rounded,
+  };
+
+  Color _expressionColor() => switch (widget.expression) {
+    Vrm2DExpression.neutral => Colors.pinkAccent,
+    Vrm2DExpression.thinking => Colors.cyanAccent,
+    Vrm2DExpression.excited => Colors.greenAccent,
+    Vrm2DExpression.surprised => Colors.orangeAccent,
+    Vrm2DExpression.relaxed => Colors.lightBlueAccent,
+    Vrm2DExpression.sad => Colors.blueGrey,
+  };
+
+  String _expressionLabel() => switch (widget.expression) {
+    Vrm2DExpression.neutral => 'neutral',
+    Vrm2DExpression.thinking => 'thinking',
+    Vrm2DExpression.excited => 'excited',
+    Vrm2DExpression.surprised => 'surprised',
+    Vrm2DExpression.relaxed => 'relaxed',
+    Vrm2DExpression.sad => 'sad',
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -145,13 +173,14 @@ class _Vrm2DFallbackState extends State<Vrm2DFallback>
                     angle: _sway.value,
                     alignment: Alignment.bottomCenter,
                     child: TweenAnimationBuilder<double>(
-                      tween: Tween<double>(begin: 1.0, end: _blink ? 0.88 : 1.0),
+                      tween: Tween<double>(
+                        begin: 1.0,
+                        end: _blink ? 0.88 : 1.0,
+                      ),
                       duration: const Duration(milliseconds: 90),
                       curve: Curves.easeOut,
-                      builder: (context, scaleY, child) => Transform.scale(
-                        scaleY: scaleY,
-                        child: child,
-                      ),
+                      builder: (context, scaleY, child) =>
+                          Transform.scale(scaleY: scaleY, child: child),
                       child: Image.asset(
                         widget.avatarAsset,
                         key: const Key('vrm2d-avatar'),
@@ -180,6 +209,37 @@ class _Vrm2DFallbackState extends State<Vrm2DFallback>
                     ),
                   ),
                 ),
+                if (widget.expression != Vrm2DExpression.neutral)
+                  Positioned(
+                    top: 12,
+                    right: 12,
+                    child: Semantics(
+                      container: true,
+                      label: 'Companion ${_expressionLabel()} expression',
+                      child: AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 180),
+                        child: Container(
+                          key: ValueKey(widget.expression),
+                          padding: const EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            color: Colors.black.withValues(alpha: 0.52),
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: _expressionColor().withValues(alpha: 0.8),
+                            ),
+                          ),
+                          child: Icon(
+                            _expressionIcon(),
+                            key: ValueKey(
+                              'vrm2d-expression-${_expressionLabel()}',
+                            ),
+                            color: _expressionColor(),
+                            size: 20,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
               ],
             ),
           );
