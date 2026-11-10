@@ -47,12 +47,14 @@ class ReminderItem {
   };
 
   factory ReminderItem.fromJson(Map<String, dynamic> map) => ReminderItem(
-    id: map['id'] as String,
-    text: map['text'] as String,
-    triggerAt: DateTime.parse(map['triggerAt'] as String),
-    fired: map['fired'] as bool? ?? false,
+    id: map['id']?.toString() ?? '',
+    text: map['text']?.toString() ?? '',
+    triggerAt: map['triggerAt'] != null
+        ? DateTime.tryParse(map['triggerAt'].toString()) ?? DateTime.now()
+        : DateTime.now(),
+    fired: map['fired'] == true,
     context: ReminderContext.values.firstWhere(
-      (value) => value.name == map['context'],
+      (value) => value.name == map['context']?.toString(),
       orElse: () => ReminderContext.task,
     ),
   );
@@ -131,7 +133,13 @@ class ReminderService {
   static Future<void> _saveReminder(ReminderItem item) async {
     final prefs = PrefsCache.instance;
     final raw = prefs.getString(_assistantRemindersKey);
-    final List<dynamic> list = raw != null ? jsonDecode(raw) as List : [];
+    final List<dynamic> list = [];
+    if (raw != null) {
+      try {
+        final decoded = jsonDecode(raw);
+        if (decoded is List) list.addAll(decoded);
+      } catch (_) {}
+    }
     list.add(item.toJson());
     await prefs.setString(_assistantRemindersKey, jsonEncode(list));
   }
@@ -140,10 +148,23 @@ class ReminderService {
     final prefs = PrefsCache.instance;
     final raw = prefs.getString(_assistantRemindersKey);
     if (raw == null) return [];
-    final list = jsonDecode(raw) as List;
-    return list
-        .map((e) => ReminderItem.fromJson(e as Map<String, dynamic>))
-        .toList();
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! List) return [];
+      return decoded
+          .whereType<Map<dynamic, dynamic>>()
+          .map((e) {
+            try {
+              return ReminderItem.fromJson(Map<String, dynamic>.from(e));
+            } catch (_) {
+              return null;
+            }
+          })
+          .whereType<ReminderItem>()
+          .toList();
+    } catch (_) {
+      return [];
+    }
   }
 
   static Future<void> clearFired() async {
@@ -168,8 +189,10 @@ class ReminderService {
     final mMins = RegExp(r'(\d+)\s*min').firstMatch(s);
     final mHours = RegExp(r'(\d+)\s*hour').firstMatch(s);
     int mins = 0;
-    if (mHours != null) mins += int.parse(mHours.group(1)!) * 60;
-    if (mMins != null) mins += int.parse(mMins.group(1)!);
+    final hStr = mHours?.group(1);
+    if (hStr != null) mins += int.parse(hStr) * 60;
+    final mStr = mMins?.group(1);
+    if (mStr != null) mins += int.parse(mStr);
     return mins > 0 ? mins : null;
   }
 

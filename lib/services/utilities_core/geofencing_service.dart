@@ -142,7 +142,7 @@ class GeofencingService {
   static Future<void> _fireProactiveGreeting(String zone) async {
     try {
       
-      final apiKey = (const bool.hasEnvironment('GROQ_API_KEY') ? const String.fromEnvironment('GROQ_API_KEY') : null) ?? '';
+      const apiKey = (bool.hasEnvironment('GROQ_API_KEY') ? String.fromEnvironment('GROQ_API_KEY') : null) ?? '';
       if (apiKey.isEmpty) return;
 
       String prompt = '';
@@ -187,13 +187,16 @@ $_zeroTwoSystemExtra''';
           .timeout(const Duration(seconds: 15));
 
       if (resp.statusCode == 200) {
-        final data = jsonDecode(resp.body);
-        final choices = (data['choices'] as List?) ?? [];
+        final decoded = jsonDecode(resp.body);
+        if (decoded is! Map) return;
+        final choices = (decoded['choices'] as List?) ?? [];
         if (choices.isEmpty) return;
-        final aiMessage = choices[0]['message']['content'];
-        // Send via Local Notifications (Assume there's an existing NotificationService we can use,
-        // or we bypass and just throw a raw Android Intent using a dummy plugin, but since the app uses
-        // local_auth or home_widget, we can push a broadcast or save it to unread_alerts).
+        final firstChoice = choices[0];
+        if (firstChoice is! Map) return;
+        final messageMap = firstChoice['message'];
+        if (messageMap is! Map) return;
+        final aiMessage = messageMap['content']?.toString();
+        if (aiMessage == null || aiMessage.isEmpty) return;
 
         // For simplicity: save to shared prefs as "proactive_greet_queue", which main.dart polls.
         final prefs = PrefsCache.instance;

@@ -224,7 +224,7 @@ class ProactiveEngineService with WidgetsBindingObserver {
     _timer?.cancel();
     try {
       WidgetsBinding.instance.removeObserver(this);
-    } catch (_) {
+    } catch (e) {
       // Binding already torn down — nothing to detach.
     }
     _running = false;
@@ -360,7 +360,7 @@ class ProactiveEngineService with WidgetsBindingObserver {
             now: now,
           );
         }
-      } catch (_) {
+      } catch (e) {
         // PersonalityEngine not ready yet — skip mood check
       }
 
@@ -465,7 +465,7 @@ class ProactiveEngineService with WidgetsBindingObserver {
       ByteData data;
       try {
         data = await rootBundle.load(WaifuProfiles.current.avatar);
-      } catch (_) {
+      } catch (e) {
         data = await rootBundle.load(WaifuProfiles.current.avatar);
       }
       _cachedLargeIcon = data.buffer.asUint8List();
@@ -658,6 +658,25 @@ class ProactiveEngineService with WidgetsBindingObserver {
   @visibleForTesting
   AndroidNotificationDetails buildOsNotificationDetails(String msg) {
     final w = WaifuProfiles.current;
+    final largeIconBytes = _cachedLargeIcon;
+    final bigPictureBytes = _cachedBigPicture;
+    final largeIconBitmap = largeIconBytes != null
+        ? ByteArrayAndroidBitmap(largeIconBytes)
+        : null;
+    final styleInfo = bigPictureBytes != null
+        ? BigPictureStyleInformation(
+            ByteArrayAndroidBitmap(bigPictureBytes),
+            contentTitle: '${w.name} 💕',
+            summaryText: msg,
+          )
+        : largeIconBytes != null
+            ? BigPictureStyleInformation(
+                ByteArrayAndroidBitmap(largeIconBytes),
+                contentTitle: '${w.name} 💕',
+                summaryText: msg,
+              )
+            : null;
+
     return AndroidNotificationDetails(
       _channelId,
       _channelName,
@@ -668,23 +687,9 @@ class ProactiveEngineService with WidgetsBindingObserver {
       sound: const RawResourceAndroidNotificationSound('dar'),
       icon: '@drawable/ic_stat_waifu',
       color: w.accentColor,
-      largeIcon: _cachedLargeIcon != null
-          ? ByteArrayAndroidBitmap(_cachedLargeIcon!)
-          : null,
+      largeIcon: largeIconBitmap,
       ticker: msg,
-      styleInformation: _cachedBigPicture != null
-          ? BigPictureStyleInformation(
-              ByteArrayAndroidBitmap(_cachedBigPicture!),
-              contentTitle: '${w.name} 💕',
-              summaryText: msg,
-            )
-          : _cachedLargeIcon != null
-          ? BigPictureStyleInformation(
-              ByteArrayAndroidBitmap(_cachedLargeIcon!),
-              contentTitle: '${w.name} 💕',
-              summaryText: msg,
-            )
-          : null,
+      styleInformation: styleInfo,
       when: DateTime.now().millisecondsSinceEpoch,
       showWhen: true,
       category: AndroidNotificationCategory.message,
