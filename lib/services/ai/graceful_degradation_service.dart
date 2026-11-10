@@ -76,24 +76,25 @@ class GracefulDegradationService extends ChangeNotifier {
   /// Returns a pre-canned offline response for [intent].
   /// Falls back to a generic message when no match is found.
   Future<String> getOfflineResponse(String intent) async {
-    _offlineResponses ??= await _loadOfflineResponses();
+    final responses = _offlineResponses ??= await _loadOfflineResponses();
 
     final key = intent.toLowerCase().trim();
     // Try exact match first.
-    if (_offlineResponses!.containsKey(key)) {
-      return _offlineResponses![key]!;
+    final match = responses[key];
+    if (match != null) {
+      return match;
     }
 
     // Try partial match.
-    for (final entry in _offlineResponses!.entries) {
+    for (final entry in responses.entries) {
       if (key.contains(entry.key) || entry.key.contains(key)) {
         return entry.value;
       }
     }
 
     AppLogger.debug(_kTag, 'No offline response for intent: $intent');
-    return "I'm currently offline, but I'm here with you! 💕 "
-        "Try again when connectivity is restored.";
+    return 'I\'m currently offline, but I\'m here with you! 💕 '
+        'Try again when connectivity is restored.';
   }
 
   // ── Helpers ───────────────────────────────────────────────────────────────
@@ -102,7 +103,7 @@ class GracefulDegradationService extends ChangeNotifier {
     try {
       final key = AppConfig().groqApiKey;
       return key.isNotEmpty && key != 'YOUR_GROQ_API_KEY';
-    } catch (_) {
+    } catch (e) {
       return false;
     }
   }
@@ -113,7 +114,7 @@ class GracefulDegradationService extends ChangeNotifier {
       return results.any(
         (r) => r != ConnectivityResult.none,
       );
-    } catch (_) {
+    } catch (e) {
       return false;
     }
   }
@@ -123,12 +124,15 @@ class GracefulDegradationService extends ChangeNotifier {
       final raw = await rootBundle.loadString(
         'assets/data/offline_ai_responses.json',
       );
-      final decoded = jsonDecode(raw) as Map<String, dynamic>;
-      return decoded.map(
-        (k, v) => MapEntry(k.toLowerCase(), v.toString()),
-      );
-    } catch (e) {
-      AppLogger.warn(_kTag, 'Could not load offline_ai_responses.json: $e');
+      final decoded = jsonDecode(raw);
+      if (decoded is Map) {
+        return decoded.map(
+          (k, v) => MapEntry(k.toString().toLowerCase(), v.toString()),
+        );
+      }
+      return _builtInFallbacks;
+    } catch (e, st) {
+      AppLogger.warn(_kTag, 'Could not load offline_ai_responses.json: $e\n$st');
       return _builtInFallbacks;
     }
   }
@@ -140,6 +144,6 @@ class GracefulDegradationService extends ChangeNotifier {
         "I'm doing okay! A little lonely without a connection though... 🥺",
     'weather':
         "I can't check the weather offline. Stay prepared just in case! 🌤️",
-    'joke': "Why did the AI go offline? Because it needed a hug too! 😄",
+    'joke': 'Why did the AI go offline? Because it needed a hug too! 😄',
   };
 }

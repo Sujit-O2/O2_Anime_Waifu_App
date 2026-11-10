@@ -126,7 +126,7 @@ class ChefRecipeResponse {
     // Strip a leading fenced block wrapper if the whole thing is fenced.
     final fenced = RegExp(r'^```(?:json|markdown)?\s*([\s\S]*?)\s*```$');
     final fenceMatch = fenced.firstMatch(text);
-    if (fenceMatch != null) text = fenceMatch.group(1)!.trim();
+    if (fenceMatch != null) text = (fenceMatch.group(1) ?? '').trim();
 
     // Try JSON when the payload looks like a JSON object anywhere in the text.
     final braceStart = text.indexOf('{');
@@ -174,7 +174,7 @@ class ChefRecipeResponse {
   }
 
   /// C54 — Decodes AI output JSON.
-  /// Wraps `jsonDecode` in a `try...catch (e)` block catching `FormatException`.
+  /// Wraps `jsonDecode` in a `try...catch (e, stackTrace)` block catching `FormatException`.
   /// If caught, returns a fallback map `{ "error": true }`.
   static Map<String, dynamic> decodeAiOutput(String raw) {
     try {
@@ -185,7 +185,7 @@ class ChefRecipeResponse {
     } on FormatException catch (e) {
       AppLogger.warn('AiChef', 'Failed to parse AI output JSON: $e');
       return {'error': true};
-    } catch (_) {
+    } catch (e) {
       return {'error': true};
     }
   }
@@ -213,7 +213,7 @@ class ChefRecipeResponse {
       if (message is! Map) return null;
       final content = message['content'];
       return content is String ? content : null;
-    } catch (_) {
+    } catch (e) {
       return null;
     }
   }
@@ -295,13 +295,13 @@ class AiChefCachedRecipe {
   };
 
   static AiChefCachedRecipe? fromJson(Map<String, dynamic> json) {
-    final recipe = json['recipe'];
-    if (recipe is! String || recipe.isEmpty) return null;
+    final recipe = json['recipe']?.toString();
+    if (recipe == null || recipe.isEmpty) return null;
     return AiChefCachedRecipe(
-      title: json['title'] is String ? json['title'] as String : 'Recipe',
+      title: json['title']?.toString() ?? 'Recipe',
       recipe: recipe,
-      cuisine: json['cuisine'] is String ? json['cuisine'] as String : 'Any',
-      diet: json['diet'] is String ? json['diet'] as String : 'None',
+      cuisine: json['cuisine']?.toString() ?? 'Any',
+      diet: json['diet']?.toString() ?? 'None',
     );
   }
 }
@@ -504,7 +504,7 @@ class AiChefService {
       final when = HttpDate.parse(raw);
       final delta = when.difference(DateTime.now().toUtc()).inSeconds;
       return delta < 0 ? 0 : delta;
-    } catch (_) {
+    } catch (e) {
       return null;
     }
   }
@@ -524,7 +524,17 @@ class AiChefService {
           diet: request.diet,
         ),
         for (final item in raw)
-          AiChefCachedRecipe.fromJson(jsonDecode(item) as Map<String, dynamic>),
+          () {
+            try {
+              final d = jsonDecode(item);
+              if (d is Map) {
+                return AiChefCachedRecipe.fromJson(
+                  Map<String, dynamic>.from(d),
+                );
+              }
+            } catch (_) {}
+            return null;
+          }(),
       ].whereType<AiChefCachedRecipe>().take(_kMaxCached).toList();
       final seen = <String>{};
       final unique = entries.where((e) => seen.add(e.recipe)).toList();
@@ -552,12 +562,16 @@ class AiChefService {
       return raw
           .map((item) {
             try {
-              return AiChefCachedRecipe.fromJson(
-                jsonDecode(item) as Map<String, dynamic>,
-              );
-            } catch (_) {
+              final d = jsonDecode(item);
+              if (d is Map) {
+                return AiChefCachedRecipe.fromJson(
+                  Map<String, dynamic>.from(d),
+                );
+              }
+            } catch (e) {
               return null;
             }
+            return null;
           })
           .whereType<AiChefCachedRecipe>()
           .toList();
@@ -585,7 +599,7 @@ class AiChefService {
         cuisine: prefs.getString(_kCuisineKey) ?? fallback.cuisine,
         diet: prefs.getString(_kDietKey) ?? fallback.diet,
       );
-    } catch (_) {
+    } catch (e) {
       return fallback;
     }
   }
@@ -630,7 +644,7 @@ class AiChefService {
       ImageGenService.generateImage(dishImagePrompt(recipe));
 
   /// C54 — Decodes AI output JSON.
-  /// Wraps `jsonDecode` in a `try...catch (e)` block catching `FormatException`.
+  /// Wraps `jsonDecode` in a `try...catch (e, stackTrace)` block catching `FormatException`.
   /// If caught, returns a fallback map `{ "error": true }`.
   static Map<String, dynamic> decodeAiOutput(String raw) =>
       ChefRecipeResponse.decodeAiOutput(raw);

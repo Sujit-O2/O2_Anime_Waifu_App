@@ -14,6 +14,11 @@ class VoiceResponseService {
   bool _isSpeaking = false;
   bool _disposed = false;
 
+  /// FEAT-3D-001 — lip-sync hooks. Set by the VRM overlay (or any visual
+  /// consumer) to drive mouth visemes while TTS is speaking.
+  void Function(String text)? onSpeakStarted;
+  void Function()? onSpeakStopped;
+
   /// Typed wrapper over `FlutterTts.getVoices`, which is declared as
   /// `Future<dynamic>` by the plugin. Always returns a normalised list of
   /// `{name, locale}` maps so callers never deal with `dynamic`.
@@ -31,10 +36,10 @@ class VoiceResponseService {
             }
             return {'name': v?.toString() ?? '', 'locale': ''};
           })
-          .where((v) => v['name']!.isNotEmpty)
+          .where((v) => (v['name'] ?? '').isNotEmpty)
           .toList();
-    } catch (e) {
-      AppLogger.debug('VoiceResponse', 'getVoices error: $e');
+    } catch (e, st) {
+      AppLogger.debug('VoiceResponse', 'getVoices error: $e\n$st');
       return const [];
     }
   }
@@ -49,11 +54,13 @@ class VoiceResponseService {
 
       const preferred = ['female', 'samantha', 'zira'];
       for (final voice in await availableVoices()) {
-        final lower = voice['name']!.toLowerCase();
+        final name = voice['name'] ?? '';
+        final locale = voice['locale'] ?? '';
+        final lower = name.toLowerCase();
         if (preferred.any(lower.contains)) {
           await _flutterTts.setVoice({
-            'name': voice['name']!,
-            'locale': voice['locale']!.isEmpty ? 'en-US' : voice['locale']!,
+            'name': name,
+            'locale': locale.isEmpty ? 'en-US' : locale,
           });
           break;
         }
@@ -62,14 +69,16 @@ class VoiceResponseService {
       _flutterTts.setProgressHandler((text, begin, end, wordIndex) {});
       _flutterTts.setCompletionHandler(() {
         _isSpeaking = false;
+        onSpeakStopped?.call();
         AppLogger.info('VoiceResponse', 'Speech completed');
       });
       _flutterTts.setErrorHandler((msg) {
         _isSpeaking = false;
+        onSpeakStopped?.call();
         AppLogger.info('VoiceResponse', 'Speech error: $msg');
       });
-    } catch (e) {
-      AppLogger.info('VoiceResponse', 'Init error: $e');
+    } catch (e, st) {
+      AppLogger.info('VoiceResponse', 'Init error: $e\n$st');
     }
   }
 
@@ -86,27 +95,30 @@ class VoiceResponseService {
 
     try {
       final cleanText = text.replaceAll(RegExp(r'\*.*?\*'), '').trim();
+      onSpeakStarted?.call(cleanText);
       await _flutterTts.speak(cleanText);
-    } catch (e) {
-      AppLogger.info('VoiceResponse', 'Speak error: $e');
+    } catch (e, st) {
+      AppLogger.info('VoiceResponse', 'Speak error: $e\n$st');
       _isSpeaking = false;
+      onSpeakStopped?.call();
     }
   }
 
   Future<void> stop() async {
     try {
       await _flutterTts.stop();
-    } catch (e) {
-      AppLogger.debug('VoiceResponse', 'Stop error: $e');
+    } catch (e, st) {
+      AppLogger.debug('VoiceResponse', 'Stop error: $e\n$st');
     }
     _isSpeaking = false;
+    onSpeakStopped?.call();
   }
 
   Future<void> pause() async {
     try {
       await _flutterTts.pause();
-    } catch (e) {
-      AppLogger.debug('VoiceResponse', 'Pause error: $e');
+    } catch (e, st) {
+      AppLogger.debug('VoiceResponse', 'Pause error: $e\n$st');
     }
   }
 
@@ -150,8 +162,8 @@ class VoiceResponseService {
       _flutterTts.setProgressHandler((_, _, _, _) {});
       _flutterTts.setCompletionHandler(() {});
       _flutterTts.setErrorHandler((_) {});
-    } catch (e) {
-      AppLogger.debug('VoiceResponse', 'Dispose error: $e');
+    } catch (e, st) {
+      AppLogger.debug('VoiceResponse', 'Dispose error: $e\n$st');
     }
     _isSpeaking = false;
   }

@@ -78,7 +78,7 @@ class AiStateCoordinator extends ChangeNotifier {
         metadata: {
           'from': previous.name,
           'to': newState.name,
-          if (_errorMessage != null) 'error': _errorMessage!,
+          if (_errorMessage != null) 'error': _errorMessage,
         },
       ),
     );

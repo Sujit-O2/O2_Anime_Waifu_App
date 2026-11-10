@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:injectable/injectable.dart';
 import 'dart:convert';
 import 'dart:math' as math;
 import 'dart:typed_data';
@@ -11,6 +12,7 @@ import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 
+@lazySingleton
 class ImageUnderstandingService {
   static final ImageUnderstandingService _instance =
       ImageUnderstandingService._();
@@ -220,16 +222,25 @@ class ImageUnderstandingService {
       final data = await response.stream.bytesToString().timeout(
         _requestTimeout,
       );
-      final decoded = jsonDecode(data) as Map<String, dynamic>?;
-      // Null-safe extraction with ?. and ?? fallback (#142)
-      final choices = decoded?['choices'] as List<dynamic>?;
-      final content =
-          (choices != null && choices.isNotEmpty
-              ? (choices[0] as Map<String, dynamic>?)?['message']?['content']
-                    as String?
-              : null) ??
-          decoded?['choices']?[0]?['message']?['content'] as String? ??
-          '';
+      final decodedRaw = jsonDecode(data);
+      if (decodedRaw is! Map) {
+        throw app_errors.AppException(
+          message: 'Image analysis returned unexpected response format.',
+          code: codeBadResponse,
+        );
+      }
+      final decoded = Map<String, dynamic>.from(decodedRaw);
+      final choices = decoded['choices'];
+      String content = '';
+      if (choices is List && choices.isNotEmpty) {
+        final firstChoice = choices.first;
+        if (firstChoice is Map) {
+          final message = firstChoice['message'];
+          if (message is Map) {
+            content = message['content']?.toString() ?? '';
+          }
+        }
+      }
       if (content.isEmpty) {
         throw app_errors.AppException(
           message: 'Image analysis returned an empty description.',
