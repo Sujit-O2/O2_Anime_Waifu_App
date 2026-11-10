@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:anime_waifu/services/avatar/avatar_lipsync_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/physics.dart';
 
@@ -30,6 +31,7 @@ class Vrm2DFallback extends StatefulWidget {
     required this.avatarAsset,
     this.speaking = false,
     this.expression = Vrm2DExpression.neutral,
+    this.lipSyncService,
   });
 
   /// Asset path of the waifu avatar (e.g. `assets/img/zero_two/avatar.webp`).
@@ -38,6 +40,9 @@ class Vrm2DFallback extends StatefulWidget {
   /// Whether TTS is currently speaking (drives the mouth overlay).
   final bool speaking;
   final Vrm2DExpression expression;
+
+  /// Optional lip-sync service instance (defaults to [AvatarLipSyncService.instance]).
+  final AvatarLipSyncService? lipSyncService;
 
   @override
   State<Vrm2DFallback> createState() => _Vrm2DFallbackState();
@@ -56,7 +61,11 @@ class _Vrm2DFallbackState extends State<Vrm2DFallback>
   Timer? _mouthTimer;
   bool _blink = false;
   double _mouthOpen = 0;
+  Map<String, double> _currentVisemes = <String, double>{};
   final math.Random _rng = math.Random();
+
+  AvatarLipSyncService get _effectiveLipSync =>
+      widget.lipSyncService ?? AvatarLipSyncService.instance;
 
   @override
   void initState() {
@@ -72,12 +81,48 @@ class _Vrm2DFallbackState extends State<Vrm2DFallback>
       _kickSway((_rng.nextDouble() - 0.5) * _swayLimit);
     });
     _scheduleBlink();
-    if (widget.speaking) _startMouth();
+    _effectiveLipSync.addListener(_onLipSyncChanged);
+    if (widget.speaking || _effectiveLipSync.isSpeaking) {
+      _syncLipSyncState();
+      _startMouth();
+    }
+  }
+
+  void _onLipSyncChanged() {
+    if (!mounted) return;
+    _syncLipSyncState();
+  }
+
+  void _syncLipSyncState() {
+    final isSpeaking = widget.speaking || _effectiveLipSync.isSpeaking;
+    if (isSpeaking) {
+      final open = _effectiveLipSync.mouthOpen;
+      setState(() {
+        if (open > 0) {
+          _mouthOpen = open;
+          _currentVisemes = Map<String, double>.from(
+            _effectiveLipSync.visemeWeights,
+          );
+        } else if (_mouthOpen == 0) {
+          _mouthOpen = 0.45;
+        }
+      });
+    } else if (_mouthOpen > 0) {
+      setState(() {
+        _mouthOpen = 0;
+        _currentVisemes.clear();
+      });
+    }
   }
 
   @override
   void didUpdateWidget(Vrm2DFallback oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (widget.lipSyncService != oldWidget.lipSyncService) {
+      (oldWidget.lipSyncService ?? AvatarLipSyncService.instance)
+          .removeListener(_onLipSyncChanged);
+      _effectiveLipSync.addListener(_onLipSyncChanged);
+    }
     if (widget.speaking != oldWidget.speaking) {
       if (widget.speaking) {
         _startMouth();
@@ -89,6 +134,7 @@ class _Vrm2DFallbackState extends State<Vrm2DFallback>
 
   @override
   void dispose() {
+    _effectiveLipSync.removeListener(_onLipSyncChanged);
     _swayTimer?.cancel();
     _swayTimer = null;
     _blinkTimer?.cancel();
@@ -126,14 +172,62 @@ class _Vrm2DFallbackState extends State<Vrm2DFallback>
     _mouthTimer?.cancel();
     _mouthTimer = Timer.periodic(_mouthTick, (_) {
       if (!mounted) return;
-      setState(() => _mouthOpen = 0.35 + _rng.nextDouble() * 0.65);
+      if (_effectiveLipSync.mouthOpen > 0) {
+        setState(() {
+          _mouthOpen = _effectiveLipSync.mouthOpen;
+          _currentVisemes = Map<String, double>.from(
+            _effectiveLipSync.visemeWeights,
+          );
+        });
+      } else {
+        setState(() => _mouthOpen = 0.35 + _rng.nextDouble() * 0.65);
+      }
     });
   }
 
   void _stopMouth() {
     _mouthTimer?.cancel();
     _mouthTimer = null;
-    if (mounted) setState(() => _mouthOpen = 0);
+    if (mounted) {
+      setState(() {
+        _mouthOpen = 0;
+        _currentVisemes.clear();
+      });
+    }
+  }
+
+  double _calculateMouthWidth() {
+    final aa = _currentVisemes['aa'] ?? 0.0;
+    final oh = _currentVisemes['oh'] ?? 0.0;
+    final ee = _currentVisemes['ee'] ?? 0.0;
+    final ih = _currentVisemes['ih'] ?? 0.0;
+    final ou = _currentVisemes['ou'] ?? 0.0;
+    return (26.0 + (aa * 3.0) - (oh * 8.0) - (ou * 10.0) + (ee * 10.0) + (ih * 8.0))
+        .clamp(14.0, 38.0);
+  }
+
+  double _calculateMouthHeight() {
+    final aa = _currentVisemes['aa'] ?? 0.0;
+    final oh = _currentVisemes['oh'] ?? 0.0;
+    final ee = _currentVisemes['ee'] ?? 0.0;
+    final ih = _currentVisemes['ih'] ?? 0.0;
+    final ou = _currentVisemes['ou'] ?? 0.0;
+    final baseH = 4.0 + 12.0 * _mouthOpen;
+    return (baseH + (aa * 6.0) + (oh * 4.0) - (ee * 3.0) - (ih * 3.0) + (ou * 2.0))
+        .clamp(3.0, 24.0);
+  }
+
+  BorderRadius _calculateMouthBorderRadius() {
+    final oh = _currentVisemes['oh'] ?? 0.0;
+    final ou = _currentVisemes['ou'] ?? 0.0;
+    final ee = _currentVisemes['ee'] ?? 0.0;
+    if (oh > 0.3 || ou > 0.3) {
+      return BorderRadius.circular(16);
+    }
+    if (ee > 0.3) {
+      return BorderRadius.circular(4);
+    }
+    return BorderRadius.circular(14);
   }
 
   IconData _expressionIcon() => switch (widget.expression) {
@@ -214,11 +308,11 @@ class _Vrm2DFallbackState extends State<Vrm2DFallback>
                       child: AnimatedContainer(
                         key: const Key('vrm2d-mouth'),
                         duration: const Duration(milliseconds: 80),
-                        width: 26,
-                        height: 4 + 12 * _mouthOpen,
+                        width: _calculateMouthWidth(),
+                        height: _calculateMouthHeight(),
                         decoration: BoxDecoration(
                           color: Colors.black.withValues(alpha: 0.55),
-                          borderRadius: BorderRadius.circular(14),
+                          borderRadius: _calculateMouthBorderRadius(),
                         ),
                       ),
                     ),

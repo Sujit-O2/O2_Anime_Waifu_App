@@ -24,6 +24,45 @@ void main() {
     }
   });
 
+  test('maps accented Latin and Cyrillic vowels to VRM mouth shapes', () {
+    service.start();
+    final cases = <String, String>{
+      'á': 'aa',
+      'é': 'ee',
+      'î': 'ih',
+      'ö': 'oh',
+      'ü': 'ou',
+      'а': 'aa',
+      'е': 'ee',
+      'и': 'ih',
+      'о': 'oh',
+      'у': 'ou',
+    };
+
+    for (final entry in cases.entries) {
+      service.setSpeechText(entry.key);
+      service.updateSpeechProgress(0);
+      expect(
+        service.visemeWeights[entry.value],
+        0.78,
+        reason: 'Character ${entry.key} should map to ${entry.value}',
+      );
+    }
+  });
+
+  test('scales viseme weights with audio amplitude envelope', () {
+    service.start();
+    service.setSpeechText('a');
+    // Set an envelope with half amplitude: 0.5
+    service.setAudioAmplitudeEnvelope([0.5]);
+    service.updateSpeechProgress(0);
+
+    // audioGain = 0.15 + 0.5 * 0.85 = 0.575
+    // weight = 0.78 * 0.575 = 0.4485
+    expect(service.visemeWeights['aa'], closeTo(0.4485, 0.001));
+    expect(service.mouthOpen, closeTo(0.4485, 0.001));
+  });
+
   test('maps Japanese kana and indexes Unicode code points', () {
     service.start();
     service.setSpeechText('あい');

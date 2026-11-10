@@ -16,6 +16,7 @@ import 'package:anime_waifu/core/providers/vrm_overlay_settings.dart';
 import 'package:anime_waifu/models/companion/companion_state.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:path_provider/path_provider.dart';
@@ -224,33 +225,65 @@ class _VrmCompanionOverlayState extends State<VrmCompanionOverlay>
     }
   }
 
-  Future<void> _takeScreenshot() async {
-    final controller = _webViewController;
-    if (controller == null) {
-      if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(const SnackBar(content: Text('WebView not ready')));
-      }
-      return;
-    }
+  final GlobalKey _twoDViewKey = GlobalKey();
 
+  Future<void> _takeScreenshot() async {
     try {
-      final result = await controller.evaluateJavascript(
-        source: 'window.captureVrmFrame ? window.captureVrmFrame() : null',
-      );
-      if (result is! String || !result.startsWith('data:image/png;base64,')) {
-        throw StateError('VRM canvas did not return a PNG image');
+      final Uint8List bytes;
+      if (VrmOverlaySettings.instance.twoDMode) {
+        final boundary = _twoDViewKey.currentContext?.findRenderObject()
+            as RenderRepaintBoundary?;
+        if (boundary == null) {
+          throw StateError('2D companion view not ready for capture');
+        }
+        final image = await boundary.toImage(pixelRatio: 2.5);
+        final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
+        if (byteData == null) {
+          throw StateError('Failed to encode 2D companion to PNG');
+        }
+        bytes = byteData.buffer.asUint8List();
+      } else {
+        final controller = _webViewController;
+        if (controller == null) {
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('WebView not ready')),
+            );
+          }
+          return;
+        }
+        final result = await controller.evaluateJavascript(
+          source: 'window.captureVrmFrame ? window.captureVrmFrame() : null',
+        );
+        if (result is! String || !result.startsWith('data:image/png;base64,')) {
+          throw StateError('VRM canvas did not return a PNG image');
+        }
+        bytes = base64Decode(result.substring(result.indexOf(',') + 1));
       }
-      final bytes = base64Decode(result.substring(result.indexOf(',') + 1));
+
       if (bytes.isEmpty || bytes.length > 20 * 1024 * 1024) {
-        throw StateError('VRM screenshot is empty or too large');
+        throw StateError('Companion screenshot is empty or too large');
       }
+
       final directory = await getTemporaryDirectory();
       final file = File(
         '${directory.path}/o2_companion_${DateTime.now().millisecondsSinceEpoch}.png',
       );
       await file.writeAsBytes(bytes, flush: true);
+
+      // Save to persistent stickers collection in app documents
+      try {
+        final docsDir = await getApplicationDocumentsDirectory();
+        final stickersDir = Directory('${docsDir.path}/stickers');
+        if (!await stickersDir.exists()) {
+          await stickersDir.create(recursive: true);
+        }
+        final stickerFile = File(
+          '${stickersDir.path}/sticker_${DateTime.now().millisecondsSinceEpoch}.png',
+        );
+        await stickerFile.writeAsBytes(bytes, flush: true);
+      } catch (_) {}
+
       await SharePlus.instance.share(
         ShareParams(
           files: [XFile(file.path, mimeType: 'image/png')],
@@ -261,7 +294,7 @@ class _VrmCompanionOverlayState extends State<VrmCompanionOverlay>
       VrmOverlaySettings.instance.trackLoadSuccess();
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Companion PNG ready to share')),
+          const SnackBar(content: Text('Companion sticker ready and saved')),
         );
       }
     } catch (e, st) {
@@ -269,7 +302,7 @@ class _VrmCompanionOverlayState extends State<VrmCompanionOverlay>
       VrmOverlaySettings.instance.trackError();
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Failed to take screenshot')),
+          const SnackBar(content: Text('Failed to export companion sticker')),
         );
       }
     }
@@ -451,16 +484,47 @@ class _VrmCompanionOverlayState extends State<VrmCompanionOverlay>
     } catch (_) {}
   }
 
+  Future<void> _onCompanionSingleTap() async {
+    await HapticFeedback.lightImpact();
+    try {
+      await _webViewController?.evaluateJavascript(
+        source: '''
+        if (window.vrmReady && window.currentVrm) {
+          const em = window.currentVrm.expressionManager;
+          if (em) {
+            em.setValue('happy', 0.5);
+            try { em.setValue('blush', 0.45); } catch (_) {}
+            setTimeout(() => {
+              em.setValue('happy', 0.0);
+              try { em.setValue('blush', 0.0); } catch (_) {}
+            }, 1200);
+          }
+          if (window.triggerSpringBounce) window.triggerSpringBounce(0.04);
+        }
+      ''',
+      );
+    } catch (_) {}
+    await _awardInteractionPoints(1);
+  }
+
   Future<void> _onCompanionDoubleTap() async {
     await HapticFeedback.mediumImpact();
     try {
       await _webViewController?.evaluateJavascript(
         source: '''
-        if (window.vrmReady && window.currentVrm &&
-            window.currentVrm.expressionManager) {
+        if (window.vrmReady && window.currentVrm) {
           const em = window.currentVrm.expressionManager;
-          em.setValue('happy', 1.0);
-          setTimeout(() => em.setValue('happy', 0.0), 1500);
+          if (em) {
+            em.setValue('happy', 1.0);
+            em.setValue('surprised', 0.4);
+            try { em.setValue('blush', 0.65); } catch (_) {}
+            setTimeout(() => {
+              em.setValue('happy', 0.0);
+              em.setValue('surprised', 0.0);
+              try { em.setValue('blush', 0.0); } catch (_) {}
+            }, 1500);
+          }
+          if (window.triggerSpringBounce) window.triggerSpringBounce(0.08);
         }
       ''',
       );
@@ -473,15 +537,19 @@ class _VrmCompanionOverlayState extends State<VrmCompanionOverlay>
     try {
       await _webViewController?.evaluateJavascript(
         source: '''
-        if (window.vrmReady && window.currentVrm &&
-            window.currentVrm.expressionManager) {
+        if (window.vrmReady && window.currentVrm) {
           const em = window.currentVrm.expressionManager;
-          em.setValue('happy', 0.8);
-          em.setValue('relaxed', 0.4);
-          setTimeout(() => {
-            em.setValue('happy', 0.0);
-            em.setValue('relaxed', 0.0);
-          }, 2000);
+          if (em) {
+            em.setValue('happy', 0.85);
+            em.setValue('relaxed', 0.5);
+            try { em.setValue('blush', 0.85); } catch (_) {}
+            setTimeout(() => {
+              em.setValue('happy', 0.0);
+              em.setValue('relaxed', 0.0);
+              try { em.setValue('blush', 0.0); } catch (_) {}
+            }, 2000);
+          }
+          if (window.triggerSpringBounce) window.triggerSpringBounce(0.12);
         }
       ''',
       );
@@ -713,6 +781,17 @@ if (!checkWebGL()) {
             callCompanionHandler('o2HeadPat');
           }, 550);
         });
+        let singleTapTimer = null;
+        let bounceVelocity = 0;
+        let bounceAngle = 0;
+        window.triggerSpringBounce = (intensity) => {
+          bounceVelocity += intensity || 0.06;
+        };
+        window.setCameraGazeTarget = (nx, ny) => {
+          nextGazeX = Math.max(-0.24, Math.min(0.24, (nx || 0) * 0.24));
+          nextGazeY = Math.max(-0.14, Math.min(0.14, (ny || 0) * 0.14));
+          nextGazeAt = performance.now() + 2600;
+        };
         canvas.addEventListener('pointerup', (event) => {
           if (headPressTimer !== null) {
             clearTimeout(headPressTimer);
@@ -726,14 +805,25 @@ if (!checkWebGL()) {
           const now = Date.now();
           if (now - lastHeadTapAt < 350) {
             lastHeadTapAt = 0;
+            if (singleTapTimer !== null) {
+              clearTimeout(singleTapTimer);
+              singleTapTimer = null;
+            }
             callCompanionHandler('o2DoubleTap');
           } else {
             lastHeadTapAt = now;
+            if (singleTapTimer !== null) clearTimeout(singleTapTimer);
+            singleTapTimer = setTimeout(() => {
+              singleTapTimer = null;
+              callCompanionHandler('o2SingleTap');
+            }, 360);
           }
         });
         canvas.addEventListener('pointercancel', () => {
           if (headPressTimer !== null) clearTimeout(headPressTimer);
+          if (singleTapTimer !== null) clearTimeout(singleTapTimer);
           headPressTimer = null;
+          singleTapTimer = null;
           headPressTriggered = false;
         });
         canvas.addEventListener('pointermove', (event) => {
@@ -822,7 +912,18 @@ if (!checkWebGL()) {
       lastFrameTime = now;
 
       const dt = clock.getDelta();
-      if (vrm) vrm.update(dt);
+      if (vrm) {
+        if (Math.abs(bounceVelocity) > 0.001 || Math.abs(bounceAngle) > 0.001) {
+          bounceVelocity += -bounceAngle * 18 * dt - bounceVelocity * 5.0 * dt;
+          bounceAngle += bounceVelocity * dt;
+          const headBone = vrm.humanoid && vrm.humanoid.getNormalizedBoneNode('head');
+          if (headBone) {
+            headBone.rotation.z = bounceAngle * 0.4;
+            headBone.rotation.x = Math.abs(bounceAngle) * 0.2;
+          }
+        }
+        vrm.update(dt);
+      }
       updateEyeSaccades(now);
       const currentHour = Math.floor(getLightingHour());
       if (currentHour !== lastLightingHour) {
@@ -891,12 +992,15 @@ if (!checkWebGL()) {
 
   Widget _buildModelView() {
     if (VrmOverlaySettings.instance.twoDMode) {
-      return Vrm2DFallback(
-        avatarAsset: WaifuProfiles.current.avatar,
-        speaking: AvatarLipSyncService.instance.isSpeaking,
-        expression: _fallbackExpression(
-          AutonomousCompanionEngine.instance.state.affect,
-          AutonomousCompanionEngine.instance.state.mode,
+      return RepaintBoundary(
+        key: _twoDViewKey,
+        child: Vrm2DFallback(
+          avatarAsset: WaifuProfiles.current.avatar,
+          speaking: AvatarLipSyncService.instance.isSpeaking,
+          expression: _fallbackExpression(
+            AutonomousCompanionEngine.instance.state.affect,
+            AutonomousCompanionEngine.instance.state.mode,
+          ),
         ),
       );
     }
@@ -975,6 +1079,13 @@ if (!checkWebGL()) {
       ),
       onWebViewCreated: (controller) {
         _webViewController = controller;
+        controller.addJavaScriptHandler(
+          handlerName: 'o2SingleTap',
+          callback: (_) {
+            unawaited(_onCompanionSingleTap());
+            return true;
+          },
+        );
         controller.addJavaScriptHandler(
           handlerName: 'o2DoubleTap',
           callback: (_) {

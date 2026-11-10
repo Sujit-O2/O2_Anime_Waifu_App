@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:anime_waifu/services/audio_voice/wav_amplitude_analyzer.dart';
@@ -49,5 +50,19 @@ void main() {
   test('rejects malformed and unsupported audio safely', () {
     expect(WavAmplitudeAnalyzer.analyze(Uint8List(8)), isEmpty);
     expect(WavAmplitudeAnalyzer.analyze(Uint8List.fromList([1, 2, 3])), isEmpty);
+  });
+
+  test('synthesizes natural speech amplitude envelope for offline TTS text', () {
+    expect(WavAmplitudeAnalyzer.synthesizeSpeechEnvelope(''), isEmpty);
+    expect(WavAmplitudeAnalyzer.synthesizeSpeechEnvelope('   '), isEmpty);
+
+    final envelope = WavAmplitudeAnalyzer.synthesizeSpeechEnvelope('Hello darling, let us go!');
+    expect(envelope, isNotEmpty);
+    expect(envelope.every((v) => v >= 0.0 && v <= 1.0), isTrue);
+    // Pauses and vowels create distinct peak and trough amplitudes
+    final maxAmp = envelope.reduce(math.max);
+    final minAmp = envelope.reduce(math.min);
+    expect(maxAmp, greaterThan(0.4));
+    expect(minAmp, lessThan(0.3));
   });
 }
