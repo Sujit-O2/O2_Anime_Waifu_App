@@ -5,6 +5,7 @@
 library;
 
 import 'package:flutter/material.dart';
+import 'package:anime_waifu/config/app_palette.dart';
 
 class StatusDot extends StatelessWidget {
   final Color color;
@@ -19,19 +20,19 @@ class StatusDot extends StatelessWidget {
   });
 
   const StatusDot.online({super.key, this.size = 10})
-    : color = const Color(0xFF34D399),
+    : color = AppPalette.cFF34D399,
       statusLabel = 'online';
 
   const StatusDot.offline({super.key, this.size = 10})
-    : color = const Color(0xFF64748B),
+    : color = AppPalette.cFF64748B,
       statusLabel = 'offline';
 
   const StatusDot.busy({super.key, this.size = 10})
-    : color = const Color(0xFFFBBF24),
+    : color = AppPalette.cFFFBBF24,
       statusLabel = 'busy';
 
   const StatusDot.error({super.key, this.size = 10})
-    : color = const Color(0xFFF87171),
+    : color = AppPalette.cFFF87171,
       statusLabel = 'error';
 
   @override
