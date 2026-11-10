@@ -55,10 +55,11 @@ class _MovieRecommenderPageState extends State<MovieRecommenderPage>
 
   Future<void> _load(String query) async {
     // Check cache first
-    if (_cache.containsKey(query) && _cache[query]!.isNotEmpty) {
+    final cached = _cache[query];
+    if (cached != null && cached.isNotEmpty) {
       if (mounted) {
         setState(() {
-          _movies = _cache[query]!;
+          _movies = cached;
           _hasMore = _movies.length >= _pageSize;
         });
         _fadeCtrl.reset();

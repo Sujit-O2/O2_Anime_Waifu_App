@@ -147,8 +147,10 @@ class _ChatAnalyticsPageState extends State<ChatAnalyticsPage> {
         totalWords += words;
 
         for (final match in _reEmoji.allMatches(content)) {
-          final emoji = match.group(0)!;
-          emojiCount[emoji] = (emojiCount[emoji] ?? 0) + 1;
+          final emoji = match.group(0);
+          if (emoji != null) {
+            emojiCount[emoji] = (emojiCount[emoji] ?? 0) + 1;
+          }
         }
 
         if (ts is Timestamp) {

@@ -104,24 +104,34 @@ class _PasswordGeneratorPageState extends State<PasswordGeneratorPage>
   Future<void> _load() async {
     final prefs = PrefsCache.instance;
     try {
-      final config =
-          jsonDecode(prefs.getString(_settingsKey) ?? '{}')
-              as Map<String, dynamic>;
-      _length = (config['length'] as num?)?.toDouble() ?? _length;
-      _upper = config['upper'] as bool? ?? _upper;
-      _lower = config['lower'] as bool? ?? _lower;
-      _numbers = config['numbers'] as bool? ?? _numbers;
-      _symbols = config['symbols'] as bool? ?? _symbols;
+      final rawSettings = prefs.getString(_settingsKey);
+      if (rawSettings != null) {
+        final decoded = jsonDecode(rawSettings);
+        if (decoded is Map) {
+          final config = Map<String, dynamic>.from(decoded);
+          _length = (config['length'] as num?)?.toDouble() ?? _length;
+          _upper = config['upper'] as bool? ?? _upper;
+          _lower = config['lower'] as bool? ?? _lower;
+          _numbers = config['numbers'] as bool? ?? _numbers;
+          _symbols = config['symbols'] as bool? ?? _symbols;
+        }
+      }
     } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[PasswordGen] _load settings failed: $e');
     }
 
     try {
-      final decoded = jsonDecode(prefs.getString(_historyKey) ?? '[]') as List;
-      _history = decoded
-          .map((entry) => Map<String, dynamic>.from(entry as Map))
-          .toList();
+      final rawHistory = prefs.getString(_historyKey);
+      if (rawHistory != null) {
+        final decoded = jsonDecode(rawHistory);
+        if (decoded is List) {
+          _history = decoded
+              .whereType<Map<dynamic, dynamic>>()
+              .map((entry) => Map<String, dynamic>.from(entry))
+              .toList();
+        }
+      }
     } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[PasswordGen] _load history failed: $e');
@@ -203,6 +213,7 @@ class _PasswordGeneratorPageState extends State<PasswordGeneratorPage>
   }
 
   String _timeAgo(int ms) {
+    if (ms <= 0) return 'now';
     final diff = DateTime.now().difference(
       DateTime.fromMillisecondsSinceEpoch(ms),
     );
@@ -212,7 +223,10 @@ class _PasswordGeneratorPageState extends State<PasswordGeneratorPage>
     if (diff.inHours > 0) {
       return '${diff.inHours}h';
     }
-    return '${diff.inMinutes}m';
+    if (diff.inMinutes > 0) {
+      return '${diff.inMinutes}m';
+    }
+    return 'now';
   }
 
   @override
@@ -580,7 +594,7 @@ class _PasswordGeneratorPageState extends State<PasswordGeneratorPage>
                               ),
                               const SizedBox(width: 8),
                               Text(
-                                '${entry[' /* TODO(i18n): extract string */length']}ch | ${_timeAgo(entry['time'] as int)}',
+                                '${entry['length'] ?? _length.round()}ch | ${_timeAgo((entry['time'] as num?)?.toInt() ?? 0)}',
                                 style: GoogleFonts.outfit(
                                   color: Colors.white.withValues(alpha: 0.24),
                                   fontSize: 9,

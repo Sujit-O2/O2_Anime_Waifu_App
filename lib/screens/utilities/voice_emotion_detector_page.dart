@@ -144,10 +144,12 @@ class _VoiceEmotionDetectorPageState extends State<VoiceEmotionDetectorPage>
                   .replaceAll('```', '')
                   .trim();
               final decoded = jsonDecode(clean);
-              sent =
-                  decoded['sentiment']?.toString().toUpperCase() ?? 'NEUTRAL';
-              if (sent != 'POSITIVE' && sent != 'NEGATIVE') sent = 'NEUTRAL';
-              conf = (decoded['confidence'] ?? 0.5).toDouble();
+              if (decoded is Map) {
+                sent =
+                    decoded['sentiment']?.toString().toUpperCase() ?? 'NEUTRAL';
+                if (sent != 'POSITIVE' && sent != 'NEGATIVE') sent = 'NEUTRAL';
+                conf = (decoded['confidence'] as num?)?.toDouble() ?? 0.5;
+              }
             } catch (e) {
               if (kDebugMode)
                 AppLogger.debug('Auto', 'Sentiment parse error: $e');
@@ -186,7 +188,9 @@ class _VoiceEmotionDetectorPageState extends State<VoiceEmotionDetectorPage>
 
   @override
   Widget build(BuildContext context) {
-    final emotionData = _emotionMap[_emotion] ?? _emotionMap['NEUTRAL']!;
+    final emotionData = _emotionMap[_emotion] ??
+        _emotionMap['NEUTRAL'] ??
+        const <String, Object>{};
     final c = (emotionData['color'] as Color?) ?? Colors.cyanAccent;
 
     return Scaffold(
@@ -396,10 +400,13 @@ class _VoiceEmotionDetectorPageState extends State<VoiceEmotionDetectorPage>
                     itemCount: _history.length,
                     itemBuilder: (_, i) {
                       final h = _history[i];
-                      final eData =
-                          _emotionMap[h['emotion']] ?? _emotionMap['NEUTRAL']!;
+                      final eData = _emotionMap[h['emotion']] ??
+                          _emotionMap['NEUTRAL'] ??
+                          const <String, Object>{};
                       final ec =
                           (eData['color'] as Color?) ?? Colors.cyanAccent;
+                      final confVal =
+                          (h['confidence'] as num?)?.toDouble() ?? 0.0;
                       return Container(
                         margin: const EdgeInsets.only(bottom: 4),
                         padding: const EdgeInsets.symmetric(
@@ -419,7 +426,7 @@ class _VoiceEmotionDetectorPageState extends State<VoiceEmotionDetectorPage>
                             const SizedBox(width: 8),
                             Expanded(
                               child: Text(
-                                h['text'],
+                                h['text']?.toString() ?? '',
                                 style: GoogleFonts.outfit(
                                   color: Colors.white.withValues(alpha: 0.60),
                                   fontSize: 11,
@@ -428,7 +435,7 @@ class _VoiceEmotionDetectorPageState extends State<VoiceEmotionDetectorPage>
                               ),
                             ),
                             Text(
-                              '${(h['confidence'] * 100).toStringAsFixed(0)}%',
+                              '${(confVal * 100).toStringAsFixed(0)}%',
                               style: GoogleFonts.outfit(
                                 color: ec,
                                 fontSize: 10,

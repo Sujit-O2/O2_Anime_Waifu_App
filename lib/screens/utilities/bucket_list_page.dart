@@ -126,10 +126,14 @@ class _BucketListPageState extends State<BucketListPage>
 
   List<Map<String, dynamic>> _decode(String raw) {
     try {
-      final decoded = jsonDecode(raw) as List<dynamic>;
-      return decoded
-          .map((entry) => Map<String, dynamic>.from(entry as Map))
-          .toList();
+      final decoded = jsonDecode(raw);
+      if (decoded is List) {
+        return decoded
+            .whereType<Map<dynamic, dynamic>>()
+            .map((entry) => Map<String, dynamic>.from(entry))
+            .toList();
+      }
+      return <Map<String, dynamic>>[];
     } catch (_) {
       return <Map<String, dynamic>>[];
     }

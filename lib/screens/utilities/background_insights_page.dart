@@ -2,11 +2,13 @@ import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:async' show unawaited;
 import 'dart:convert';
 import 'dart:math';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
@@ -45,10 +47,22 @@ class _BackgroundInsightsPageState extends State<BackgroundInsightsPage>
   Future<void> _load() async {
     final prefs = PrefsCache.instance;
     final d = prefs.getString('background_insights');
-    if (d != null)
-      setState(
-        () => _insights = (jsonDecode(d) as List).cast<Map<String, dynamic>>(),
-      );
+    if (d != null) {
+      try {
+        final decoded = jsonDecode(d);
+        if (decoded is List) {
+          setState(
+            () => _insights = decoded
+                .whereType<Map<dynamic, dynamic>>()
+                .map((e) => Map<String, dynamic>.from(e))
+                .toList(),
+          );
+        }
+      } catch (e) {
+        if (kDebugMode)
+          AppLogger.debug('Auto', '[BackgroundInsights] _load failed: $e');
+      }
+    }
   }
 
   Future<void> _save() async {
@@ -62,14 +76,20 @@ class _BackgroundInsightsPageState extends State<BackgroundInsightsPage>
     await Future.delayed(const Duration(seconds: 2));
 
     final prefs = PrefsCache.instance;
-    final thoughtCount =
-        (jsonDecode(prefs.getString('thought_capture') ?? '[]') as List).length;
-    final brainCount =
-        (jsonDecode(prefs.getString('second_brain_notes') ?? '[]') as List)
-            .length;
-    final errorCount =
-        (jsonDecode(prefs.getString('error_memory_entries') ?? '[]') as List)
-            .length;
+    int safeCount(String key) {
+      try {
+        final raw = prefs.getString(key);
+        if (raw == null) return 0;
+        final decoded = jsonDecode(raw);
+        return decoded is List ? decoded.length : 0;
+      } catch (_) {
+        return 0;
+      }
+    }
+
+    final thoughtCount = safeCount('thought_capture');
+    final brainCount = safeCount('second_brain_notes');
+    final errorCount = safeCount('error_memory_entries');
 
     final rng = Random();
     final templates = [

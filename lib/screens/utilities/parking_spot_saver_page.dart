@@ -51,9 +51,15 @@ class _ParkingSpotSaverPageState extends State<ParkingSpotSaverPage>
     final raw = p.getString('parking_spots_data') ?? '[]';
     try {
       if (!mounted) return;
-      setState(
-        () => _spots = (jsonDecode(raw) as List).cast<Map<String, dynamic>>(),
-      );
+      final decoded = jsonDecode(raw);
+      if (decoded is List) {
+        setState(
+          () => _spots = decoded
+              .whereType<Map<dynamic, dynamic>>()
+              .map((e) => Map<String, dynamic>.from(e))
+              .toList(),
+        );
+      }
     } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[ParkingSaver] _load failed: $e');
@@ -200,11 +206,13 @@ class _ParkingSpotSaverPageState extends State<ParkingSpotSaverPage>
 
   double _distanceTo(Map<String, dynamic> spot) {
     if (_currentPos == null) return 0;
+    final lat = (spot['lat'] as num?)?.toDouble() ?? 0.0;
+    final lng = (spot['lng'] as num?)?.toDouble() ?? 0.0;
     return Geolocator.distanceBetween(
       _currentPos!.latitude,
       _currentPos!.longitude,
-      (spot['lat'] as num).toDouble(),
-      (spot['lng'] as num).toDouble(),
+      lat,
+      lng,
     );
   }
 

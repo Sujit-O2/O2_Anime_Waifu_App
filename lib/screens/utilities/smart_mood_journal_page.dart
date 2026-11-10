@@ -59,12 +59,20 @@ class _SmartMoodJournalPageState extends State<SmartMoodJournalPage>
     final prefs = PrefsCache.instance;
     final raw = prefs.getString('smart_mood_journal') ?? '[]';
     try {
-      setState(() {
-        _entries = (jsonDecode(raw) as List)
-            .map((e) => _MoodEntry.fromJson(e))
-            .toList();
-        _entries.sort((a, b) => b.time.compareTo(a.time));
-      });
+      final decoded = jsonDecode(raw);
+      if (decoded is List) {
+        final parsed = <_MoodEntry>[];
+        for (final item in decoded) {
+          if (item is Map) {
+            parsed.add(_MoodEntry.fromJson(Map<String, dynamic>.from(item)));
+          }
+        }
+        if (mounted) {
+          setState(() {
+            _entries = parsed..sort((a, b) => b.time.compareTo(a.time));
+          });
+        }
+      }
     } catch (e, st) {
       AppLogger.warn('SmartMoodJournal', 'Caught: $e', e, st);
     }
@@ -79,17 +87,17 @@ class _SmartMoodJournalPageState extends State<SmartMoodJournalPage>
   }
 
   void _addEntry() {
-    if (_selectedMood < 0) return;
+    if (_selectedMood < 0 || _selectedMood >= _moods.length) return;
     HapticGate.run(HapticFeedback.mediumImpact);
     final mood = _moods[_selectedMood];
     setState(() {
       _entries.insert(
         0,
         _MoodEntry(
-          emoji: mood['emoji'] as String,
-          label: mood['label'] as String,
-          value: mood['value'] as int,
-          color: mood['color'] as int,
+          emoji: mood['emoji']?.toString() ?? '😐',
+          label: mood['label']?.toString() ?? 'Unknown',
+          value: (mood['value'] as num?)?.toInt() ?? 3,
+          color: (mood['color'] as num?)?.toInt() ?? 0xFF4CAF50,
           note: _noteCtrl.text.trim(),
           time: DateTime.now(),
         ),
@@ -386,6 +394,9 @@ class _SmartMoodJournalPageState extends State<SmartMoodJournalPage>
       children: List.generate(_moods.length, (i) {
         final m = _moods[i];
         final selected = _selectedMood == i;
+        final colorVal = (m['color'] as num?)?.toInt() ?? 0xFF7C4DFF;
+        final emojiStr = m['emoji']?.toString() ?? '😐';
+        final labelStr = m['label']?.toString() ?? '';
         return GestureDetector(
           onTap: () {
             HapticGate.run(HapticFeedback.selectionClick);
@@ -398,10 +409,10 @@ class _SmartMoodJournalPageState extends State<SmartMoodJournalPage>
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(14),
               color: selected
-                  ? Color(m['color'] as int).withValues(alpha: 0.2)
+                  ? Color(colorVal).withValues(alpha: 0.2)
                   : Colors.white.withValues(alpha: 0.04),
               border: Border.all(
-                color: selected ? Color(m['color'] as int) : Colors.white12,
+                color: selected ? Color(colorVal) : Colors.white12,
                 width: selected ? 2 : 1,
               ),
             ),
@@ -410,15 +421,15 @@ class _SmartMoodJournalPageState extends State<SmartMoodJournalPage>
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Text(
-                  m['emoji'] as String,
+                  emojiStr,
                   style: const TextStyle(fontSize: 22),
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  m['label'] as String,
+                  labelStr,
                   style: GoogleFonts.outfit(
                     color: selected
-                        ? Color(m['color'] as int)
+                        ? Color(colorVal)
                         : Colors.white.withValues(alpha: 0.38),
                     fontSize: 8,
                   ),
@@ -589,11 +600,13 @@ class _MoodEntry {
   };
 
   factory _MoodEntry.fromJson(Map<String, dynamic> json) => _MoodEntry(
-    emoji: json['emoji'] ?? '😐',
-    label: json['label'] ?? 'Unknown',
-    value: json['value'] ?? 3,
-    color: json['color'] ?? 0xFFAAAAAA,
-    note: json['note'] ?? '',
-    time: DateTime.fromMillisecondsSinceEpoch(json['time'] ?? 0),
+    emoji: json['emoji']?.toString() ?? '😐',
+    label: json['label']?.toString() ?? 'Unknown',
+    value: (json['value'] as num?)?.toInt() ?? 3,
+    color: (json['color'] as num?)?.toInt() ?? 0xFFAAAAAA,
+    note: json['note']?.toString() ?? '',
+    time: DateTime.fromMillisecondsSinceEpoch(
+      (json['time'] as num?)?.toInt() ?? 0,
+    ),
   );
 }

@@ -181,8 +181,8 @@ class _DataVaultPageState extends State<DataVaultPage>
           final data = doc.data() ?? {};
 
           // Get count
-          if (def.countField != null) {
-            final field = data[def.countField!];
+          if (def.countField case final countField?) {
+            final field = data[countField];
             if (field is List) {
               count = field.length;
             } else if (field is String && field.isNotEmpty) {
@@ -216,9 +216,11 @@ class _DataVaultPageState extends State<DataVaultPage>
             if (msgs != null) {
               count = msgs.length;
               if (msgs.isNotEmpty) {
-                final last = msgs.last as Map<String, dynamic>;
-                final text = last['text']?.toString() ?? '';
-                preview = text.length > 40 ? text.substring(0, 40) : text;
+                final last = msgs.last;
+                if (last is Map) {
+                  final text = last['text']?.toString() ?? '';
+                  preview = text.length > 40 ? text.substring(0, 40) : text;
+                }
               }
             }
           }
@@ -228,8 +230,8 @@ class _DataVaultPageState extends State<DataVaultPage>
             try {
               final raw = data['facts'] as String?;
               if (raw != null && raw.isNotEmpty) {
-                final m = jsonDecode(raw) as Map;
-                count = m.length;
+                final decoded = jsonDecode(raw);
+                if (decoded is Map) count = decoded.length;
               }
             } catch (e) {
               if (kDebugMode)
@@ -245,8 +247,8 @@ class _DataVaultPageState extends State<DataVaultPage>
             try {
               final raw = data['entries'] as String?;
               if (raw != null && raw.isNotEmpty) {
-                final list = jsonDecode(raw) as List;
-                count = list.length;
+                final decoded = jsonDecode(raw);
+                if (decoded is List) count = decoded.length;
               }
             } catch (e) {
               if (kDebugMode)

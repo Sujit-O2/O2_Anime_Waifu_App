@@ -79,11 +79,16 @@ class _LifeDashboardPageState extends State<LifeDashboardPage>
     // ── Mood data from MoodTrackerPage ───────────────────────────────
     final moodRaw = prefs.getString('mood_entries') ?? '[]';
     try {
-      final moodEntries = (jsonDecode(moodRaw) as List)
-          .cast<Map<String, dynamic>>();
-      _moodCount = moodEntries.length;
-      if (moodEntries.isNotEmpty) {
-        _latestMood = moodEntries.first['emoji']?.toString() ?? '😐';
+      final decodedMood = jsonDecode(moodRaw);
+      if (decodedMood is List) {
+        final moodEntries = decodedMood
+            .whereType<Map<dynamic, dynamic>>()
+            .map((e) => Map<String, dynamic>.from(e))
+            .toList();
+        _moodCount = moodEntries.length;
+        if (moodEntries.isNotEmpty) {
+          _latestMood = moodEntries.first['emoji']?.toString() ?? '😐';
+        }
       }
     } catch (e, st) {
       AppLogger.warn('LifeDashboard', 'Caught: $e', e, st);
@@ -92,14 +97,20 @@ class _LifeDashboardPageState extends State<LifeDashboardPage>
     // ── Habits data from HabitTrackerPage ─────────────────────────────
     final habitsRaw = prefs.getString('habits_data') ?? '[]';
     try {
-      final habits = (jsonDecode(habitsRaw) as List)
-          .cast<Map<String, dynamic>>();
-      _totalHabits = habits.length;
-      final todayKey =
-          '${DateTime.now().year}-${DateTime.now().month}-${DateTime.now().day}';
-      _habitsCompleted = habits
-          .where((h) => (h['completedOn'] as List).contains(todayKey))
-          .length;
+      final decodedHabits = jsonDecode(habitsRaw);
+      if (decodedHabits is List) {
+        final habits = decodedHabits
+            .whereType<Map<dynamic, dynamic>>()
+            .map((e) => Map<String, dynamic>.from(e))
+            .toList();
+        _totalHabits = habits.length;
+        final todayKey =
+            '${DateTime.now().year}-${DateTime.now().month}-${DateTime.now().day}';
+        _habitsCompleted = habits.where((h) {
+          final comp = h['completedOn'];
+          return comp is List && comp.contains(todayKey);
+        }).length;
+      }
     } catch (e, st) {
       AppLogger.warn('LifeDashboard', 'Caught: $e', e, st);
     }

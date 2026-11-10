@@ -96,7 +96,10 @@ class _TaskExecutorPageState extends State<TaskExecutorPage> {
     List<String> steps;
     String response;
     if (preset.isNotEmpty) {
-      steps = (preset.first['steps'] as List).cast<String>();
+      final rawSteps = preset.first['steps'];
+      steps = rawSteps is List
+          ? rawSteps.map((s) => s.toString()).toList()
+          : <String>[];
       response = '✅ Executing: ${preset.first['cmd']}';
     } else {
       steps = [
@@ -136,16 +139,20 @@ class _TaskExecutorPageState extends State<TaskExecutorPage> {
     final data = prefs.getString('task_executor_history');
     if (data == null || data.isEmpty) return;
     try {
-      final List<dynamic> decoded = jsonDecode(data);
-      if (!mounted) return;
-      setState(() {
-        _history.clear();
+      final decoded = jsonDecode(data);
+      if (decoded is List) {
+        final loaded = <Map<String, dynamic>>[];
         for (final item in decoded) {
-          if (item is Map<String, dynamic>) {
-            _history.add(item);
+          if (item is Map) {
+            loaded.add(Map<String, dynamic>.from(item));
           }
         }
-      });
+        if (!mounted) return;
+        setState(() {
+          _history.clear();
+          _history.addAll(loaded);
+        });
+      }
     } catch (e, st) {
       AppLogger.error('task_executor_page', '', e, st);
     }
@@ -253,7 +260,10 @@ class _TaskExecutorPageState extends State<TaskExecutorPage> {
                     itemCount: _history.length,
                     itemBuilder: (_, i) {
                       final h = _history[i];
-                      final steps = (h['steps'] as List).cast<String>();
+                      final rawSteps = h['steps'];
+                      final steps = rawSteps is List
+                          ? rawSteps.map((s) => s.toString()).toList()
+                          : <String>[];
                       return Container(
                         margin: const EdgeInsets.only(bottom: 10),
                         padding: const EdgeInsets.all(14),
@@ -277,7 +287,7 @@ class _TaskExecutorPageState extends State<TaskExecutorPage> {
                                 const SizedBox(width: 6),
                                 Expanded(
                                   child: Text(
-                                    '> ${h['command']}',
+                                    '> ${h['command'] ?? ''}',
                                     style: GoogleFonts.firaCode(
                                       color: Colors.greenAccent,
                                       fontSize: 12,
@@ -289,7 +299,7 @@ class _TaskExecutorPageState extends State<TaskExecutorPage> {
                             ),
                             const SizedBox(height: 6),
                             Text(
-                              h['response'],
+                              h['response']?.toString() ?? '',
                               style: GoogleFonts.outfit(
                                 color: Colors.white.withValues(alpha: 0.7),
                                 fontSize: 12,

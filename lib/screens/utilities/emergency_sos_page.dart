@@ -61,18 +61,26 @@ class _EmergencySosPageState extends State<EmergencySosPage>
   Future<void> _load() async {
     final p = PrefsCache.instance;
     try {
-      _contacts =
-          (jsonDecode(p.getString('sos_contacts_data') ?? '[]')
-                  as List<dynamic>)
-              .cast<Map<String, dynamic>>();
+      final decodedContacts =
+          jsonDecode(p.getString('sos_contacts_data') ?? '[]');
+      if (decodedContacts is List) {
+        _contacts = decodedContacts
+            .whereType<Map<dynamic, dynamic>>()
+            .map((e) => Map<String, dynamic>.from(e))
+            .toList();
+      }
     } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[SOS] _load contacts failed: $e');
     }
     try {
-      _medInfo = Map<String, String>.from(
-        jsonDecode(p.getString('sos_medical_info') ?? '{}'),
-      );
+      final decodedMed =
+          jsonDecode(p.getString('sos_medical_info') ?? '{}');
+      if (decodedMed is Map) {
+        _medInfo = decodedMed.map(
+          (k, v) => MapEntry(k.toString(), v?.toString() ?? ''),
+        );
+      }
     } catch (e) {
       if (kDebugMode) AppLogger.debug('Auto', '[SOS] _load medInfo failed: $e');
     }

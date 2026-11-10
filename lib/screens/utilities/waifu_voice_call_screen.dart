@@ -201,7 +201,7 @@ class _WaifuVoiceCallScreenState extends State<WaifuVoiceCallScreen>
   }
 
   Widget _buildAvatar() {
-    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
+    final tokens = Theme.of(context).extension<AppDesignTokens>() ?? AppDesignTokens.fallback();
     return SizedBox(
       width: 220,
       height: 220,
@@ -283,7 +283,7 @@ class _WaifuVoiceCallScreenState extends State<WaifuVoiceCallScreen>
   }
 
   Widget _buildSoundBar(int index) {
-    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
+    final tokens = Theme.of(context).extension<AppDesignTokens>() ?? AppDesignTokens.fallback();
     final delay = index * 0.15;
     return AnimatedBuilder(
       animation: _pulseCtrl,
@@ -307,7 +307,7 @@ class _WaifuVoiceCallScreenState extends State<WaifuVoiceCallScreen>
   }
 
   Widget _buildControls() {
-    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
+    final tokens = Theme.of(context).extension<AppDesignTokens>() ?? AppDesignTokens.fallback();
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 32),
       child: Row(
