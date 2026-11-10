@@ -268,7 +268,12 @@ class _InvestmentCompanionPageState extends State<InvestmentCompanionPage>
         else ...[
           _sectionLabel('Your Portfolios'),
           const SizedBox(height: 8),
-          ...portfolios.map((p) {
+          ListView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: portfolios.length,
+            itemBuilder: (_, idx) {
+              final p = portfolios[idx];
             final gain = p.currentValue - p.initialInvestment;
             final gainPct = p.initialInvestment > 0
                 ? gain / p.initialInvestment * 100
