@@ -3,6 +3,7 @@ import 'package:anime_waifu/config/app_palette.dart';
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'package:anime_waifu/services/utilities_core/proactive_worker.dart'
     show callbackDispatcher;
+import 'package:anime_waifu/services/companion/autonomous_companion_engine.dart';
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -75,14 +76,16 @@ class AppBootstrapper {
       try {
         tzdata.initializeTimeZones();
       } catch (e, st) {
-        if (kDebugMode) AppLogger.debug('Bootstrap', 'initializeTimeZones failed: $e\n$st');
+        if (kDebugMode)
+          AppLogger.debug('Bootstrap', 'initializeTimeZones failed: $e\n$st');
       }
 
       try {
         final packageInfo = await appPackageInfo();
         di.sl<AppConfig>().appVersion = 'v${packageInfo.version}';
       } catch (e, st) {
-        if (kDebugMode) AppLogger.debug('Bootstrap', 'appPackageInfo failed: $e\n$st');
+        if (kDebugMode)
+          AppLogger.debug('Bootstrap', 'appPackageInfo failed: $e\n$st');
       }
     } catch (e, st) {
       if (kDebugMode)
@@ -99,6 +102,11 @@ class AppBootstrapper {
   /// startup. Work is identical to the pre-BOOT-011 single-pass bootstrap —
   /// only the start time moved.
   static Future<void> bootstrapDeferredServices() async {
+    safeUnawaited(
+      () => AutonomousCompanionEngine.instance.initialize(),
+      context: 'Bootstrap.companionEngine',
+    );
+
     // AL19: fire-and-forget with guaranteed error reporting (never raw
     // `unawaited` for fallible futures).
     safeUnawaited(
@@ -149,14 +157,20 @@ class AppBootstrapper {
         await AdaptivePerformanceEngine().initialize();
       } catch (e, st) {
         if (kDebugMode)
-          AppLogger.debug('Bootstrap', 'AdaptivePerformanceEngine failed: $e\n$st');
+          AppLogger.debug(
+            'Bootstrap',
+            'AdaptivePerformanceEngine failed: $e\n$st',
+          );
       }
       // 📍 Geo Intelligence — location clustering, geo-fencing, heatmaps
       try {
         await GeoIntelligenceService().initialize();
       } catch (e, st) {
         if (kDebugMode)
-          AppLogger.debug('Bootstrap', 'GeoIntelligenceService failed: $e\n$st');
+          AppLogger.debug(
+            'Bootstrap',
+            'GeoIntelligenceService failed: $e\n$st',
+          );
       }
       // Android Bridge — event stream for native → Flutter communication
       try {
@@ -169,7 +183,8 @@ class AppBootstrapper {
       try {
         await CallMonitorService.instance.initialize();
       } catch (e, st) {
-        if (kDebugMode) AppLogger.debug('Bootstrap', 'CallMonitor failed: $e\n$st');
+        if (kDebugMode)
+          AppLogger.debug('Bootstrap', 'CallMonitor failed: $e\n$st');
       }
       try {
         final orchestrator = MegaPowerfulServicesOrchestrator();
@@ -205,7 +220,11 @@ class AppBootstrapper {
 
   static Future<void> loadEnvSafely() async {
     // Relying on String.fromEnvironment instead of flutter_dotenv.
-    if (kDebugMode) AppLogger.debug('Env', 'Environment variables should be provided via --dart-define');
+    if (kDebugMode)
+      AppLogger.debug(
+        'Env',
+        'Environment variables should be provided via --dart-define',
+      );
   }
 
   static Future<void> restoreThemePreferences() async {
@@ -360,7 +379,10 @@ class AppBootstrapper {
         ReminderService.instance.restoreActiveReminders();
       } catch (e, st) {
         if (kDebugMode)
-          AppLogger.debug('Bootstrap', 'ReminderService restore failed: $e\n$st');
+          AppLogger.debug(
+            'Bootstrap',
+            'ReminderService restore failed: $e\n$st',
+          );
       }
     });
 
