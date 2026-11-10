@@ -65,8 +65,9 @@ class GuildManagementSystem {
   }
 
   Future<void> updateGuildInfo(String guildId, String description) async {
-    if (_guilds[guildId] != null) {
-      _guilds[guildId]!.description = description;
+    final guild = _guilds[guildId];
+    if (guild != null) {
+      guild.description = description;
       await _saveGuilds();
     }
   }
@@ -94,8 +95,9 @@ class GuildManagementSystem {
 
   Future<void> promoteToOfficer(String userId, String guildId) async {
     final memberKey = '${guildId}_$userId';
-    if (_members[memberKey] != null) {
-      _members[memberKey]!.rank = 'officer';
+    final member = _members[memberKey];
+    if (member != null) {
+      member.rank = 'officer';
     }
   }
 
