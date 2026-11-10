@@ -4,8 +4,10 @@ import 'dart:convert';
 
 import 'package:anime_waifu/core/backend/backend_hardening.dart';
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
+import 'package:anime_waifu/core/isolates/isolate_helpers.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
+import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Cache Manager — AB145 unified LRU cache backed by SQLite.
@@ -86,7 +88,10 @@ class CacheManager {
       if (raw == null || raw.isEmpty) return;
       Map<String, dynamic> map;
       try {
-        map = jsonDecode(raw) as Map<String, dynamic>;
+        // PERF-005: whole-cache blob can be large — decode off the UI thread.
+        map = shouldOffloadToIsolate(raw)
+            ? await compute(decodeJsonObject, raw)
+            : decodeJsonObject(raw);
       } catch (e, st) {
         AppLogger.warn('CacheManager', 'initialize decode failed: $e', e, st);
         return;

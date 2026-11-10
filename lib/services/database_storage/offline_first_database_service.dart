@@ -144,22 +144,25 @@ class OfflineFirstDatabaseService {
   void _listenConnectivity() {
     try {
       _connectivitySub?.cancel();
-      _connectivitySub = Connectivity().onConnectivityChanged.listen((
-        List<ConnectivityResult> results,
-      ) async {
+      _connectivitySub = Connectivity().onConnectivityChanged.listen((results) {
         if (_isDisposed) return;
-        try {
-          final online =
-              !results.contains(ConnectivityResult.none) && results.isNotEmpty;
-          // Empty event on some platforms means "check manually".
-          final effectiveOnline = results.isEmpty ? _isOnline : online;
-          await setOnlineStatus(effectiveOnline);
-        } catch (e, st) {
-          AppLogger.warn('OfflineDB', 'Connectivity event failed: $e', e, st);
-        }
+        unawaited(_handleConnectivityStatus(results));
       });
     } catch (e, st) {
       AppLogger.warn('OfflineDB', 'Connectivity listen unavailable: $e', e, st);
+    }
+  }
+
+  /// Handles a Connectivity event off the stream (unawaited from the listener).
+  Future<void> _handleConnectivityStatus(List<ConnectivityResult> results) async {
+    if (_isDisposed) return;
+    try {
+      final online =
+          !results.contains(ConnectivityResult.none) && results.isNotEmpty;
+      final effectiveOnline = results.isEmpty ? _isOnline : online;
+      await setOnlineStatus(effectiveOnline);
+    } catch (e, st) {
+      AppLogger.warn('OfflineDB', 'Connectivity event failed: $e', e, st);
     }
   }
 
@@ -167,26 +170,32 @@ class OfflineFirstDatabaseService {
   void _linkInternetDoctor() {
     try {
       _doctorSub?.cancel();
-      _doctorSub = InternetDoctorService.instance.onDiagnosis.listen((
-        InternetDiagnosis diagnosis,
-      ) async {
+      _doctorSub = InternetDoctorService.instance.onDiagnosis.listen((diagnosis) {
         if (_isDisposed) return;
-        try {
-          if (diagnosis.overall == DiagnosisStatus.offline) {
-            await setOnlineStatus(false);
-          } else if (diagnosis.isOnline) {
-            await setOnlineStatus(true);
-          } else if (diagnosis.overall == DiagnosisStatus.degraded) {
-            DegradedModeController.instance.setStatus(
-              DegradedModeStatus.degraded,
-            );
-          }
-        } catch (e, st) {
-          AppLogger.warn('OfflineDB', 'InternetDoctor link failed: $e', e, st);
-        }
+        unawaited(_handleDiagnosis(diagnosis));
       });
     } catch (e, st) {
       AppLogger.warn('OfflineDB', 'InternetDoctor link unavailable: $e', e, st);
+    }
+  }
+
+  /// Handles an InternetDoctor diagnosis off the stream (unawaited from the
+  /// listener). Splits the sync into a public helper so the stream callback can
+  /// fire it without creating an async gap on the test zone.
+  Future<void> _handleDiagnosis(InternetDiagnosis diagnosis) async {
+    if (_isDisposed) return;
+    try {
+      if (diagnosis.overall == DiagnosisStatus.offline) {
+        await setOnlineStatus(false);
+      } else if (diagnosis.isOnline) {
+        await setOnlineStatus(true);
+      } else if (diagnosis.overall == DiagnosisStatus.degraded) {
+        DegradedModeController.instance.setStatus(
+          DegradedModeStatus.degraded,
+        );
+      }
+    } catch (e, st) {
+      AppLogger.warn('OfflineDB', 'InternetDoctor link failed: $e', e, st);
     }
   }
 
@@ -869,7 +878,12 @@ class OfflineFirstDatabaseService {
         if (raw == null || raw.isEmpty) continue;
         List<dynamic> outer;
         try {
-          outer = jsonDecode(raw) as List<dynamic>;
+          final decoded = jsonDecode(raw);
+          if (decoded is List) {
+            outer = decoded;
+          } else {
+            continue;
+          }
         } catch (e, st) {
           AppLogger.warn(
             'OfflineDB',
@@ -907,16 +921,18 @@ class OfflineFirstDatabaseService {
       List<dynamic>? items;
       if (legacySingle != null && legacySingle.isNotEmpty) {
         try {
-          items = jsonDecode(legacySingle) as List<dynamic>;
-        } catch (_) {
+          final decoded = jsonDecode(legacySingle);
+          items = decoded is List ? decoded : null;
+        } catch (e) {
           items = null;
         }
       }
-      if ((items == null || items.isEmpty) && _prefs != null) {
-        final prefsList = _prefs!.getStringList('pending_syncs');
+      final prefs = _prefs;
+      if ((items == null || items.isEmpty) && prefs != null) {
+        final prefsList = prefs.getStringList('pending_syncs');
         if (prefsList != null && prefsList.isNotEmpty) {
           items = prefsList;
-          await _prefs!.remove('pending_syncs');
+          await prefs.remove('pending_syncs');
         }
       }
       if (items == null) return;
@@ -955,7 +971,9 @@ class OfflineFirstDatabaseService {
     try {
       final raw = await AppDB.instance.get(_deadLetterKey);
       if (raw == null || raw.isEmpty) return;
-      final outer = jsonDecode(raw) as List<dynamic>;
+      final decoded = jsonDecode(raw);
+      if (decoded is! List) return;
+      final outer = decoded;
       for (final item in outer) {
         try {
           final map = StrictJson.asStringMap(item);
@@ -982,9 +1000,11 @@ class OfflineFirstDatabaseService {
       List<String> backups = <String>[];
       if (raw != null && raw.isNotEmpty) {
         try {
-          final decoded = jsonDecode(raw) as List<dynamic>;
-          backups = decoded.map((e) => '$e').toList();
-        } catch (_) {
+          final decoded = jsonDecode(raw);
+          if (decoded is List) {
+            backups = decoded.map((e) => '$e').toList();
+          }
+        } catch (e) {
           backups = <String>[];
         }
       }
@@ -1011,9 +1031,9 @@ class OfflineFirstDatabaseService {
     try {
       final raw = await AppDB.instance.get(_backupListKey);
       if (raw == null || raw.isEmpty) return false;
-      final backups = (jsonDecode(raw) as List<dynamic>)
-          .map((e) => '$e')
-          .toList();
+      final decoded = jsonDecode(raw);
+      if (decoded is! List) return false;
+      final backups = decoded.map((e) => '$e').toList();
       if (backups.isEmpty) return false;
       final latest = backups.last;
       final payload = await AppDB.instance.get(latest);
@@ -1090,7 +1110,7 @@ class OfflineFirstDatabaseService {
                         'key': line.substring(0, sep),
                         'value': map,
                       };
-                    } catch (_) {
+                    } catch (e) {
                       return null;
                     }
                   })
@@ -1133,8 +1153,9 @@ class OfflineFirstDatabaseService {
   /// AB131: one-time migration off SharedPreferences StringList engine.
   Future<void> _migrateLegacyLocalStore() async {
     try {
-      if (_prefs == null) return;
-      final legacy = _prefs!.getStringList('local_store');
+      final prefs = _prefs;
+      if (prefs == null) return;
+      final legacy = prefs.getStringList('local_store');
       if (legacy == null || legacy.isEmpty) return;
       for (final item in legacy) {
         try {
@@ -1158,7 +1179,7 @@ class OfflineFirstDatabaseService {
           );
         }
       }
-      await _prefs!.remove('local_store');
+      await prefs.remove('local_store');
       await _flushIndex();
       AppLogger.info(
         'OfflineDB',
@@ -1205,6 +1226,20 @@ class OfflineFirstDatabaseService {
       }
     }
     _collectionControllers.clear();
+  }
+
+  /// Reset all in-memory collections to empty state (used by tests to isolate
+  /// test cases from each other). dispose() alone doesn't clear _localStore
+  /// and related maps.
+  void reset() {
+    _localStore.clear();
+    _collectionIndex.clear();
+    _tombstones.clear();
+    _pendingSyncs.clear();
+    _deadLetters.clear();
+    _collectionControllers.clear();
+    _dirtyKeys.clear();
+    _writesSinceSnapshot = 0;
   }
 
   /// Get statistics.
