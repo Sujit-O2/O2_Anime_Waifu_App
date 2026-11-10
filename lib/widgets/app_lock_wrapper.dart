@@ -34,6 +34,9 @@ String _hashPin(String pin) {
 
 class AppLockWrapperState extends State<AppLockWrapper>
     with WidgetsBindingObserver {
+  static const MethodChannel _appLockChannel =
+      MethodChannel('com.animewaifu/app_lock');
+
   bool _isAuthenticated = false;
   bool _isLockEnabled = false;
   bool _usePinFallback = false;
@@ -44,6 +47,15 @@ class AppLockWrapperState extends State<AppLockWrapper>
   final LocalAuthentication _auth = LocalAuthentication();
   final _pinController = TextEditingController();
   bool _showPinPad = false;
+
+  Future<void> _setPrivacyBlur(bool enabled) async {
+    try {
+      await _appLockChannel.invokeMethod<bool>(
+        'setPrivacyBlur',
+        <String, Object>{'enabled': enabled},
+      );
+    } catch (_) {}
+  }
 
   @override
   void initState() {
@@ -78,6 +90,7 @@ class AppLockWrapperState extends State<AppLockWrapper>
         state == AppLifecycleState.detached ||
         state == AppLifecycleState.hidden) {
       if (_isLockEnabled && _isAuthenticated && mounted) {
+        unawaited(_setPrivacyBlur(true));
         setState(() {
           _isAuthenticated = false;
           _showPinPad = false;
@@ -86,6 +99,7 @@ class AppLockWrapperState extends State<AppLockWrapper>
       }
     } else if (state == AppLifecycleState.resumed) {
       if (_isLockEnabled && !_isAuthenticated) {
+        unawaited(_setPrivacyBlur(true));
         unawaited(_authenticate());
       }
     }
@@ -103,7 +117,10 @@ class AppLockWrapperState extends State<AppLockWrapper>
     });
 
     if (_isLockEnabled && !_isAuthenticated) {
+      unawaited(_setPrivacyBlur(true));
       unawaited(_authenticate());
+    } else {
+      unawaited(_setPrivacyBlur(false));
     }
   }
 
@@ -127,6 +144,7 @@ class AppLockWrapperState extends State<AppLockWrapper>
         _pinController.clear();
       }
     });
+    unawaited(_setPrivacyBlur(enabled));
     if (enabled) unawaited(_authenticate());
   }
 
@@ -134,6 +152,7 @@ class AppLockWrapperState extends State<AppLockWrapper>
     final prefs = PrefsCache.instance;
     await prefs.setBool('app_lock_enabled', false);
     await prefs.setBool(PrefsKeys.appLockPinFallback, false);
+    await _setPrivacyBlur(false);
     if (!mounted) return;
     _authGeneration++;
     setState(() {
@@ -176,7 +195,8 @@ class AppLockWrapperState extends State<AppLockWrapper>
     try {
       final isSupported = await _auth.isDeviceSupported();
       if (!isSupported) {
-        authenticated = true;
+        authenticated = false;
+        _authError = 'Set up device authentication or use your App Lock PIN.';
       } else {
         authenticated = await _auth.authenticate(
           localizedReason:
@@ -198,6 +218,7 @@ class AppLockWrapperState extends State<AppLockWrapper>
       _isAuthenticating = false;
       if (authenticated) _authError = null;
     });
+    if (authenticated) unawaited(_setPrivacyBlur(false));
   }
 
   Future<void> _verifyPin() async {
@@ -230,6 +251,7 @@ class AppLockWrapperState extends State<AppLockWrapper>
       _authError = null;
       _pinController.clear();
     });
+    unawaited(_setPrivacyBlur(false));
   }
 
   @override

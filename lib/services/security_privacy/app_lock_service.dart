@@ -83,7 +83,7 @@ class AppLockService {
     if (override != null) return override(localizedReason: localizedReason);
     try {
       final auth = LocalAuthentication();
-      if (!await auth.isDeviceSupported()) return true;
+      if (!await auth.isDeviceSupported()) return false;
       return await auth.authenticate(localizedReason: localizedReason);
     } catch (_) {
       return false;
