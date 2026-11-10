@@ -14,11 +14,15 @@ import 'package:anime_waifu/utils/app_logger.dart';
 /// UI thread. Must stay top-level — isolates can't tear off closures.
 List<Map<String, dynamic>> _parseOpenLibraryJson(String body) {
   try {
-    final data = jsonDecode(body);
-    if (data is! Map<String, dynamic>) return <Map<String, dynamic>>[];
+    final decoded = jsonDecode(body);
+    if (decoded is! Map) return <Map<String, dynamic>>[];
+    final data = Map<String, dynamic>.from(decoded);
     final docs = data['docs'];
     if (docs is! List) return <Map<String, dynamic>>[];
-    return docs.whereType<Map<String, dynamic>>().map((b) {
+    return docs
+        .whereType<Map<dynamic, dynamic>>()
+        .map((m) => Map<String, dynamic>.from(m))
+        .map((b) {
       final coverId = b['cover_i'];
       final key = b['key'] as String? ?? ''; // e.g. /works/OL82563W
       final iaList = b['ia'];
@@ -55,7 +59,7 @@ List<Map<String, dynamic>> _parseOpenLibraryJson(String body) {
         'readLabel': readLabel,
       };
     }).toList();
-  } catch (_) {
+  } catch (e) {
     return <Map<String, dynamic>>[];
   }
 }
@@ -252,7 +256,7 @@ class FreeApisService {
             'ETag 304 for $uri — serving cached body',
           );
           return http.Response(
-            _etagBodies[etagKey]!,
+            _etagBodies[etagKey] ?? '',
             200,
             headers: res.headers,
           );
@@ -474,7 +478,10 @@ class FreeApisService {
 
   Map<String, String> _fallbackQuote({String? persona}) {
     final key = (persona ?? 'zero two').trim().toLowerCase();
-    final pool = _personaQuotes[key] ?? _personaQuotes['default']!;
+    final pool = _personaQuotes[key] ?? _personaQuotes['default'] ?? const [];
+    if (pool.isEmpty) {
+      return {'quote': 'Keep going. The best is still ahead of you.', 'author': 'O2'};
+    }
     return pool[_rand.nextInt(pool.length)];
   }
 
@@ -906,11 +913,12 @@ class FreeApisService {
         DateTime.now().difference(cachedAt) < _kFactsTtl) {
       return cached;
     }
-    _ditfShuffled = List<String>.unmodifiable(
+    final list = List<String>.unmodifiable(
       List<String>.from(_ditfFacts)..shuffle(_rand),
     );
+    _ditfShuffled = list;
     _ditfShuffledAt = DateTime.now();
-    return _ditfShuffled!;
+    return list;
   }
 
   /// Alias for getDITFFacts — used by ZeroTwoFactsPage
@@ -1300,7 +1308,7 @@ class FreeApisService {
     };
 
     final key = muscle.toLowerCase();
-    return exercises[key] ?? exercises['full body']!;
+    return exercises[key] ?? exercises['full body'] ?? const [];
   }
 
   // ── Waifu.pics — Random waifu images ─────────────────────────────────────
@@ -1391,11 +1399,12 @@ class FreeApisService {
         DateTime.now().difference(cachedAt) < _kFactsTtl) {
       return cached;
     }
-    _affirmationsShuffled = List<String>.unmodifiable(
+    final list = List<String>.unmodifiable(
       List<String>.from(_affirmations)..shuffle(_rand),
     );
+    _affirmationsShuffled = list;
     _affirmationsShuffledAt = DateTime.now();
-    return _affirmationsShuffled!;
+    return list;
   }
 
   // ── Fortune Cookie quotes ─────────────────────────────────────────────────
@@ -1429,10 +1438,11 @@ class FreeApisService {
         DateTime.now().difference(cachedAt) < _kFactsTtl) {
       return cached;
     }
-    _fortunesShuffled = List<String>.unmodifiable(
+    final list = List<String>.unmodifiable(
       List<String>.from(_fortuneCookies)..shuffle(_rand),
     );
+    _fortunesShuffled = list;
     _fortunesShuffledAt = DateTime.now();
-    return _fortunesShuffled!;
+    return list;
   }
 }

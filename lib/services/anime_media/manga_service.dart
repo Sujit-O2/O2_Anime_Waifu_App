@@ -284,7 +284,7 @@ class MangaService {
         _catalogCache.remove(_catalogCache.keys.first);
       }
       return result;
-    } catch (_) {
+    } catch (e) {
       if (hit != null) return hit.value;
       rethrow;
     } finally {
