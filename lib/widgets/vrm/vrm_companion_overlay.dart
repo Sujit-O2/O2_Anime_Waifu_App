@@ -59,18 +59,19 @@ class _VrmCompanionOverlayState extends State<VrmCompanionOverlay>
     WidgetsBinding.instance.addObserver(this);
     _wasTwoDMode = VrmOverlaySettings.instance.twoDMode;
     _lastLipSyncSpeaking = AvatarLipSyncService.instance.isSpeaking;
-    _initializeServices();
     _lipSyncListener = _onLipSyncChanged;
     AvatarLipSyncService.instance.addListener(_lipSyncListener!);
     _companionStateListener = _onCompanionStateChanged;
     AutonomousCompanionEngine.instance.addListener(_companionStateListener!);
     _overlaySettingsListener = _onOverlaySettingsChanged;
     VrmOverlaySettings.instance.addListener(_overlaySettingsListener!);
+    unawaited(_initializeServices());
   }
 
   Future<void> _initializeServices() async {
     try {
-      if (VrmOverlaySettings.instance.twoDMode) return;
+      await VrmOverlaySettings.instance.loadTwoDMode();
+      if (!mounted || VrmOverlaySettings.instance.twoDMode) return;
       await VrmModelService.instance.initialize();
       if (!mounted || VrmOverlaySettings.instance.twoDMode) return;
       await VrmAnimationService.instance.play(VrmAnimationType.idle);

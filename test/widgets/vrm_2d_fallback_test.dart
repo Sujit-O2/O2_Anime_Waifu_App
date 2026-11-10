@@ -8,6 +8,7 @@ import 'package:anime_waifu/core/providers/vrm_overlay_settings.dart';
 import 'package:anime_waifu/widgets/vrm/vrm_2d_fallback.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 const String _avatar = 'assets/img/zero_two/avatar.webp';
 
@@ -97,5 +98,14 @@ void main() {
     expect(defaults.twoDMode, isFalse);
     expect(defaults.accessory, 'none');
     expect(defaults.outfitColor, '');
+  });
+
+  test('loads the saved 2D companion preference', () async {
+    SharedPreferences.setMockInitialValues({
+      'vrm_companion_two_d_mode_v1': true,
+    });
+    final settings = VrmOverlaySettings.instance;
+    await settings.loadTwoDMode();
+    expect(settings.twoDMode, isTrue);
   });
 }
