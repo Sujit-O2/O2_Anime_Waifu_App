@@ -41,6 +41,8 @@
     <img src="https://img.shields.io/badge/Security-SQLCipher%20AES--256-7928CA?style=for-the-badge&logo=shield" alt="Security" />
     <img src="https://img.shields.io/badge/CodeQL-SAST%20Active-brightgreen?style=for-the-badge&logo=github&logoColor=white" alt="CodeQL" />
     <img src="https://img.shields.io/badge/TruffleHog-Secret%20Guard-black?style=for-the-badge&logo=shield" alt="TruffleHog" />
+    <img src="https://img.shields.io/badge/OSV-Vulnerability%20Scanned-4285F4?style=for-the-badge&logo=google&logoColor=white" alt="Google OSV" />
+    <img src="https://img.shields.io/badge/SBOM-CycloneDX%20%7C%20SPDX-blueviolet?style=for-the-badge&logo=json&logoColor=white" alt="SBOM" />
     <img src="https://img.shields.io/badge/Platform-Android%20SDK%2035-brightgreen?style=for-the-badge&logo=android&logoColor=white" alt="Platform" />
     <a href="LICENSE"><img src="https://img.shields.io/badge/License-Proprietary-D63031?style=for-the-badge&logo=shield" alt="License" /></a>
   </p>

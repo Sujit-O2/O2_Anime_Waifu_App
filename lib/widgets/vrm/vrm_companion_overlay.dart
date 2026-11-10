@@ -618,7 +618,10 @@ if (!checkWebGL()) {
         window.currentVrm = vrm;
 
         const canvas = renderer.domElement;
-        const headWorld = new THREE.Vector3();
+        const headWorldPosition = new THREE.Vector3();
+        const headScreenPosition = new THREE.Vector3();
+        const pointerNdc = new THREE.Vector2();
+        const headRaycaster = new THREE.Raycaster();
         let headPressTimer = null;
         let headPressTriggered = false;
         let lastHeadTapAt = 0;
@@ -626,15 +629,29 @@ if (!checkWebGL()) {
           const head = vrm.humanoid &&
             vrm.humanoid.getNormalizedBoneNode('head');
           if (!head) return false;
-          head.getWorldPosition(headWorld);
-          headWorld.project(camera);
+          vrm.scene.updateMatrixWorld(true);
+          camera.updateMatrixWorld(true);
+          head.getWorldPosition(headWorldPosition);
+          headScreenPosition.copy(headWorldPosition).project(camera);
           const rect = canvas.getBoundingClientRect();
-          const centerX = (headWorld.x + 1) * 0.5 * rect.width;
-          const centerY = (1 - headWorld.y) * 0.5 * rect.height;
+          const centerX = (headScreenPosition.x + 1) * 0.5 * rect.width;
+          const centerY = (1 - headScreenPosition.y) * 0.5 * rect.height;
           const x = event.clientX - rect.left;
           const y = event.clientY - rect.top;
-          return Math.abs(x - centerX) <= Math.max(28, rect.width * 0.13) &&
+          const projectedHeadHit =
+            Math.abs(x - centerX) <= Math.max(28, rect.width * 0.13) &&
             Math.abs(y - centerY) <= Math.max(32, rect.height * 0.10);
+          if (!projectedHeadHit || rect.width <= 0 || rect.height <= 0) {
+            return false;
+          }
+          pointerNdc.set(
+            (x / rect.width) * 2 - 1,
+            1 - (y / rect.height) * 2,
+          );
+          headRaycaster.setFromCamera(pointerNdc, camera);
+          return headRaycaster
+            .intersectObject(vrm.scene, true)
+            .some((hit) => hit.point.distanceTo(headWorldPosition) <= 0.3);
         }
         function callCompanionHandler(name) {
           const bridge = window.flutter_inappwebview;
@@ -673,6 +690,15 @@ if (!checkWebGL()) {
           headPressTimer = null;
           headPressTriggered = false;
         });
+        canvas.addEventListener('pointermove', (event) => {
+          const rect = canvas.getBoundingClientRect();
+          if (rect.width <= 0 || rect.height <= 0) return;
+          const normalizedX = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+          const normalizedY = 1 - ((event.clientY - rect.top) / rect.height) * 2;
+          nextGazeX = Math.max(-0.24, Math.min(0.24, normalizedX * 0.24));
+          nextGazeY = Math.max(-0.14, Math.min(0.14, normalizedY * 0.14));
+          nextGazeAt = performance.now() + 2600;
+        }, { passive: true });
       } else {
         showError('Loading Error', 'VRM model not loaded correctly');
       }
@@ -785,6 +811,7 @@ if (!checkWebGL()) {
       scheduleNextFrame();
     }
   }
+}
 </script></body></html>''';
 
   String _jsString(String value) =>
