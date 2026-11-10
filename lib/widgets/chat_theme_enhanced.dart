@@ -144,6 +144,7 @@ class _AnimatedBubbleState extends State<_AnimatedBubble>
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final tokens = context.appTokens;
+    final ts = widget.timestamp;
 
     return FadeTransition(
       opacity: _fadeAnim,
@@ -179,11 +180,11 @@ class _AnimatedBubbleState extends State<_AnimatedBubble>
                     theme: theme,
                     tokens: tokens,
                   ),
-                  if (widget.showTimestamp && widget.timestamp != null)
+                  if (widget.showTimestamp && ts != null)
                     Padding(
                       padding: const EdgeInsets.only(top: 4, left: 4, right: 4),
                       child: Text(
-                        EnhancedChatTheme.formatTime(widget.timestamp!),
+                        EnhancedChatTheme.formatTime(ts),
                         style: GoogleFonts.outfit(
                           color: tokens.textSoft.withValues(alpha: 0.55),
                           fontSize: 10.5,
@@ -234,7 +235,7 @@ class _BubbleContainer extends StatelessWidget {
                     theme.colorScheme.primary,
                     theme.colorScheme.tertiary,
                     0.3,
-                  )!,
+                  ) ?? theme.colorScheme.primary,
                 ],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
@@ -288,11 +289,11 @@ class _BubbleContainer extends StatelessWidget {
                     letterSpacing: 0.15,
                   ),
                 ),
-                if (reaction != null && reaction!.isNotEmpty)
+                if (reaction case final r? when r.isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.only(top: 8),
                     child: _ReactionChip(
-                      reaction: reaction!,
+                      reaction: r,
                       isUser: isUser,
                       theme: theme,
                     ),

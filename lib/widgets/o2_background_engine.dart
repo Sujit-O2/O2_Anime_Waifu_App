@@ -1,5 +1,6 @@
 // ignore_for_file: deprecated_member_use
 import 'dart:math' as math;
+import 'package:anime_waifu/config/app_palette.dart';
 import 'package:flutter/material.dart';
 import 'package:anime_waifu/config/launcher_colors.dart';
 
@@ -27,33 +28,33 @@ class BackgroundPalette {
   });
 
   static const neonNight = BackgroundPalette(
-    base: Color(0xFF0A0010),
+    base: AppPalette.cFF0A0010,
     aurora: [
-      Color(0xFFFF0057),
-      Color(0xFFBF00FF),
-      Color(0xFF00D1FF),
-      Color(0xFF00FF88),
+      AppPalette.cFFFF0057,
+      AppPalette.cFFBF00FF,
+      AppPalette.cFF00D1FF,
+      AppPalette.cFF00FF88,
     ],
-    particleColor: Color(0xFFFF0057),
+    particleColor: AppPalette.cFFFF0057,
   );
 
   static const cyberBlue = BackgroundPalette(
-    base: Color(0xFF000A1A),
+    base: AppPalette.cFF000A1A,
     aurora: [
-      Color(0xFF00D1FF),
-      Color(0xFF0066FF),
-      Color(0xFF00FF88),
-      Color(0xFF00D1FF),
+      AppPalette.cFF00D1FF,
+      AppPalette.cFF0066FF,
+      AppPalette.cFF00FF88,
+      AppPalette.cFF00D1FF,
     ],
-    particleColor: Color(0xFF00D1FF),
+    particleColor: AppPalette.cFF00D1FF,
   );
 
   static const sakuraDream = BackgroundPalette(
-    base: Color(0xFF1A0010),
+    base: AppPalette.cFF1A0010,
     aurora: [
       LauncherColors.accentSoft,
-      Color(0xFFFF0057),
-      Color(0xFFFFB3D1),
+      AppPalette.cFFFF0057,
+      AppPalette.cFFFFB3D1,
       LauncherColors.accentSoft,
     ],
     particleColor: LauncherColors.accentSoft,
@@ -62,23 +63,23 @@ class BackgroundPalette {
   static const voidPurple = BackgroundPalette(
     base: LauncherColors.surfaceDark,
     aurora: [
-      Color(0xFFBF00FF),
-      Color(0xFF6600CC),
-      Color(0xFFFF00AA),
-      Color(0xFFBF00FF),
+      AppPalette.cFFBF00FF,
+      AppPalette.cFF6600CC,
+      AppPalette.cFFFF00AA,
+      AppPalette.cFFBF00FF,
     ],
-    particleColor: Color(0xFFBF00FF),
+    particleColor: AppPalette.cFFBF00FF,
   );
 
   static const goldSunset = BackgroundPalette(
-    base: Color(0xFF0F0800),
+    base: AppPalette.cFF0F0800,
     aurora: [
-      Color(0xFFFFD700),
-      Color(0xFFFF6600),
-      Color(0xFFFF0057),
-      Color(0xFFFFD700),
+      AppPalette.cFFFFD700,
+      AppPalette.cFFFF6600,
+      AppPalette.cFFFF0057,
+      AppPalette.cFFFFD700,
     ],
-    particleColor: Color(0xFFFFD700),
+    particleColor: AppPalette.cFFFFD700,
   );
 }
 
@@ -329,7 +330,7 @@ class O2ReactiveMesh extends StatefulWidget {
   const O2ReactiveMesh({
     super.key,
     required this.child,
-    this.color = const Color(0xFF00D1FF),
+    this.color = AppPalette.cFF00D1FF,
     this.nodeCount = 20,
   });
 

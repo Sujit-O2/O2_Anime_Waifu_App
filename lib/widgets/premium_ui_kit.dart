@@ -436,10 +436,10 @@ class SectionHeader extends StatelessWidget {
                     height: 1.25,
                   ),
                 ),
-                if (subtitle != null) ...[
+                if (subtitle case final sub?) ...[
                   const SizedBox(height: 4),
                   Text(
-                    subtitle!,
+                    sub,
                     style: KitTypography.style(
                       color: tokens.textMuted,
                       fontSize: 12,
@@ -450,7 +450,7 @@ class SectionHeader extends StatelessWidget {
               ],
             ),
           ),
-          if (trailing != null) ...[const SizedBox(width: 12), trailing!],
+          if (trailing case final trail?) ...[const SizedBox(width: 12), trail],
         ],
       ),
     );
@@ -533,10 +533,10 @@ class PremiumListTile extends StatelessWidget {
                         height: 1.25,
                       ),
                     ),
-                    if (subtitle != null) ...[
+                    if (subtitle case final sub?) ...[
                       const SizedBox(height: 2),
                       Text(
-                        subtitle!,
+                        sub,
                         style: KitTypography.style(
                           color: tokens.textMuted,
                           fontSize: 12,
@@ -547,9 +547,9 @@ class PremiumListTile extends StatelessWidget {
                   ],
                 ),
               ),
-              if (trailing != null) ...[
+              if (trailing case final trail?) ...[
                 const SizedBox(width: 12),
-                trailing!,
+                trail,
               ] else if (showChevron) ...[
                 const SizedBox(width: 12),
                 Icon(
@@ -781,9 +781,9 @@ class PremiumEmptyState extends StatelessWidget {
                 height: 1.5,
               ),
             ),
-            if (actionText != null && onAction != null) ...[
+            if (actionText case final actionLabel? when onAction != null) ...[
               const SizedBox(height: 24),
-              PremiumButton(text: actionText!, onPressed: onAction),
+              PremiumButton(text: actionLabel, onPressed: onAction),
             ],
           ],
         ),

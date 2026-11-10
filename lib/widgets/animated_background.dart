@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'package:anime_waifu/config/app_palette.dart';
 import 'dart:ui';
 
 import 'package:anime_waifu/config/app_themes.dart';
@@ -77,8 +78,8 @@ class Particle {
     }
 
     // Velocity smoothing / Friction
-    vx = lerpDouble(vx, targetVx, 0.05)!;
-    vy = lerpDouble(vy, targetVy, 0.05)!;
+    vx = lerpDouble(vx, targetVx, 0.05) ?? vx;
+    vy = lerpDouble(vy, targetVy, 0.05) ?? vy;
 
     x += vx;
     y += vy;
@@ -114,11 +115,14 @@ class ParticlePainter extends CustomPainter {
       path.close();
       _sakuraPathCache = path;
     }
-    canvas.save();
-    canvas.translate(x, y);
-    canvas.scale(r);
-    canvas.drawPath(_sakuraPathCache!, paint);
-    canvas.restore();
+    final cached = _sakuraPathCache;
+    if (cached != null) {
+      canvas.save();
+      canvas.translate(x, y);
+      canvas.scale(r);
+      canvas.drawPath(cached, paint);
+      canvas.restore();
+    }
   }
 
   @override
@@ -254,12 +258,14 @@ class _AnimatedBackgroundState extends State<AnimatedBackground>
   }
 
   void _onScroll() {
-    if (widget.controller == null ||
-        !widget.controller!.hasClients ||
-        !widget.controller!.position.hasContentDimensions)
+    final ctrl = widget.controller;
+    if (ctrl == null ||
+        !ctrl.hasClients ||
+        !ctrl.position.hasContentDimensions) {
       return;
+    }
     final speed =
-        widget.controller!.position.userScrollDirection ==
+        ctrl.position.userScrollDirection ==
             ScrollDirection.reverse
         ? -1.2
         : 1.2;
@@ -386,7 +392,7 @@ class _StaticBackgroundLayer extends StatelessWidget {
                     cacheWidth: cacheW,
                     cacheHeight: cacheH,
                     errorBuilder: (_, _, _) => Container(
-                      color: const Color(0xFF0A0A1A),
+                      color: AppPalette.cFF0A0A1A,
                       child: const Center(
                         child: Icon(
                           Icons.broken_image_outlined,

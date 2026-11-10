@@ -57,7 +57,7 @@ class _InnerThoughtsBubbleState extends State<InnerThoughtsBubble>
 
   @override
   Widget build(BuildContext context) {
-    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
+    final tokens = context.appTokens;
     return AnimatedBuilder(
       animation: _fadeScale,
       builder: (_, _) => Opacity(
@@ -163,7 +163,7 @@ class _ThoughtDotsState extends State<ThoughtDotsIndicator>
 
   @override
   Widget build(BuildContext context) {
-    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
+    final tokens = context.appTokens;
     return AnimatedBuilder(
       animation: _ctrl,
       builder: (_, _) => Row(

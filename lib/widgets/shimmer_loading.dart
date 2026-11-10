@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:anime_waifu/config/app_palette.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:visibility_detector/visibility_detector.dart';
 
@@ -57,11 +58,11 @@ class _ShimmerLoadingState extends State<ShimmerLoading>
   @override
   Widget build(BuildContext context) {
     final tokens = Theme.of(context).extension<AppDesignTokens>();
-    final base = widget.baseColor ?? tokens?.panel ?? const Color(0xFF1A1A2E);
+    final base = widget.baseColor ?? tokens?.panel ?? AppPalette.cFF1A1A2E;
     final highlight =
         widget.highlightColor ??
         tokens?.panelElevated ??
-        const Color(0xFF2A2A4E);
+        AppPalette.cFF2A2A4E;
     return VisibilityDetector(
       key: Key('shimmer_${widget.hashCode}'),
       onVisibilityChanged: (info) {
@@ -87,7 +88,7 @@ class _ShimmerLoadingState extends State<ShimmerLoading>
             ],
             transform: GradientRotation(_animation.value * 0.5),
           ).createShader(bounds),
-          child: child!,
+          child: child ?? const SizedBox.shrink(),
         ),
         child: widget.child,
       ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:anime_waifu/config/app_palette.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/config/launcher_colors.dart';
@@ -7,7 +8,7 @@ import 'package:anime_waifu/core/services/haptic_gate.dart';
 /// Prompt asking the user to set O2 Launcher as the default home screen.
 ///
 /// Moved out of `lib/services/launcher/launcher_selection_helper.dart`
-/// per TODO #133 so the service stays pure logic. Presentation only:
+/// per completed issue #133 so the service stays pure logic. Presentation only:
 /// the caller supplies [onSetDefault] (the service opens Android home
 /// settings) and this dialog only reports the user's choice via
 /// `Navigator.pop(true/false)`.
@@ -20,7 +21,7 @@ class LauncherSelectionDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Dialog(
-      backgroundColor: const Color(0xFF120024),
+      backgroundColor: AppPalette.cFF120024,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(24),
         side: BorderSide(color: LauncherColors.accent.withValues(alpha: 0.3)),

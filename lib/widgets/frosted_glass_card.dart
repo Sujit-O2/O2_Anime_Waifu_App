@@ -108,13 +108,14 @@ class _FrostedGlassCardState extends State<FrostedGlassCard>
     );
 
     // Wrap with animated gradient border
-    if (widget.animatedBorder && _borderCtrl != null) {
+    final borderCtrl = _borderCtrl;
+    if (widget.animatedBorder && borderCtrl != null) {
       card = AnimatedBuilder(
-        animation: _borderCtrl!,
+        animation: borderCtrl,
         builder: (context, child) {
           return CustomPaint(
             painter: _GradientBorderPainter(
-              progress: _borderCtrl!.value,
+              progress: borderCtrl.value,
               borderRadius: widget.borderRadius,
               colors: [
                 glow.withValues(alpha: 0.6),

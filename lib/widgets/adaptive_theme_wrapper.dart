@@ -3,7 +3,7 @@ import 'package:anime_waifu/services/ui/mood_theme_service.dart';
 
 /// Rebuilds the subtree with an animated theme driven by [MoodThemeService].
 ///
-/// Moved out of `lib/services/ui/mood_theme_service.dart` per TODO #133
+/// Moved out of `lib/services/ui/mood_theme_service.dart` per completed issue #133
 /// so the service stays pure logic. The service file re-exports this
 /// widget for backward compatibility.
 class AdaptiveThemeWrapper extends StatelessWidget {

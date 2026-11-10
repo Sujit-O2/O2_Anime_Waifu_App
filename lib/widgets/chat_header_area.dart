@@ -1,4 +1,5 @@
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
+import 'package:anime_waifu/config/app_palette.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:anime_waifu/widgets/reactive_pulse.dart';
@@ -83,7 +84,7 @@ class ChatHeaderArea extends StatelessWidget {
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         gradient: LinearGradient(
-          colors: [primary, LauncherColors.accent, const Color(0xFF00D1FF)],
+          colors: [primary, LauncherColors.accent, AppPalette.cFF00D1FF],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -140,7 +141,7 @@ class ChatHeaderArea extends StatelessWidget {
           child: Stack(
             alignment: Alignment.center,
             children: [
-              child!,
+              child ?? const SizedBox.shrink(),
               if (speaking)
                 Positioned(
                   bottom: 8,
@@ -201,7 +202,7 @@ class ChatHeaderArea extends StatelessWidget {
                       children: [
                         ShaderMask(
                           shaderCallback: (bounds) => LinearGradient(
-                            colors: [primary, const Color(0xFF00D1FF)],
+                            colors: [primary, AppPalette.cFF00D1FF],
                           ).createShader(bounds),
                           child: Text(
                             WaifuProfiles.current.name,

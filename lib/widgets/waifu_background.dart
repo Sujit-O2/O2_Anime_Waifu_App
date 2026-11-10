@@ -69,11 +69,9 @@ class _WaifuBackgroundState extends State<WaifuBackground>
 
   String _pickAsset(BuildContext context) {
     // 1. Check for explicit customAssetPaths from caller
-    if (widget.customAssetPaths != null &&
-        widget.customAssetPaths!.isNotEmpty) {
-      return widget.customAssetPaths![_rng.nextInt(
-        widget.customAssetPaths!.length,
-      )];
+    final customPaths = widget.customAssetPaths;
+    if (customPaths != null && customPaths.isNotEmpty) {
+      return customPaths[_rng.nextInt(customPaths.length)];
     }
 
     // 2. Check SettingsProvider for user-configured backgrounds
@@ -121,13 +119,14 @@ class _WaifuBackgroundState extends State<WaifuBackground>
   @override
   Widget build(BuildContext context) {
     final assetPath = _pickAsset(context);
-    if (!widget.animated || _pulseCtrl == null) {
+    final pulseCtrl = _pulseCtrl;
+    if (!widget.animated || pulseCtrl == null) {
       return _buildScene(context, 0.5, assetPath);
     }
     return AnimatedBuilder(
-      animation: _pulseCtrl!,
+      animation: pulseCtrl,
       builder: (context, _) =>
-          _buildScene(context, _pulseCtrl!.value, assetPath),
+          _buildScene(context, pulseCtrl.value, assetPath),
     );
   }
 

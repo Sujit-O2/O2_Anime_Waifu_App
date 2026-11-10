@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:anime_waifu/config/app_palette.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -222,11 +223,15 @@ class _PremiumDrawerState extends State<PremiumDrawer>
     super.dispose();
   }
 
+  Animation<double> _slotSettle(Duration slot) =>
+      _slots[slot]?.settle ?? const AlwaysStoppedAnimation<double>(1.0);
+
   /// Wraps [child] in the staggered slide/fade for [slot]. [slide] is the
   /// starting offset in logical pixels (the old translate offsets); pass
   /// [Offset.zero] for a fade-only slot.
   Widget _entrance(Duration slot, Offset slide, Widget child) {
-    final _Slot spec = _slots[slot]!;
+    final _Slot? spec = _slots[slot];
+    if (spec == null) return child;
     return AnimatedBuilder(
       animation: spec.value,
       child: child,
@@ -235,7 +240,7 @@ class _PremiumDrawerState extends State<PremiumDrawer>
         return Opacity(
           opacity: t,
           child: slide == Offset.zero
-              ? child!
+              ? (child ?? const SizedBox.shrink())
               : Transform.translate(
                   offset: Offset(slide.dx * (1 - t), slide.dy * (1 - t)),
                   child: child,
@@ -280,7 +285,7 @@ class _PremiumDrawerState extends State<PremiumDrawer>
                         theme.scaffoldBackgroundColor,
                         theme.colorScheme.primary,
                         0.05,
-                      )!,
+                      ) ?? theme.scaffoldBackgroundColor,
                     ],
                   ),
                   border: Border(
@@ -309,7 +314,7 @@ class _PremiumDrawerState extends State<PremiumDrawer>
                           userEmail: userEmail,
                           userAvatarUrl: userAvatarUrl,
                           relationshipLevel: widget.relationshipLevel,
-                          settle: _slots[_kProfile]!.settle,
+                          settle: _slotSettle(_kProfile),
                         ),
                       ),
 
@@ -322,7 +327,7 @@ class _PremiumDrawerState extends State<PremiumDrawer>
                         _StatsRow(
                           affectionPoints: widget.affectionPoints,
                           streakDays: widget.streakDays,
-                          settle: _slots[_kStats]!.settle,
+                          settle: _slotSettle(_kStats),
                         ),
                       ),
 
@@ -379,7 +384,7 @@ class _PremiumDrawerState extends State<PremiumDrawer>
                                   ],
                                   currentIndex: widget.currentIndex,
                                   onNavigate: widget.onNavigate,
-                                  settle: _slots[_kMain]!.settle,
+                                  settle: _slotSettle(_kMain),
                                 ),
                               ),
                               const SizedBox(height: 10),
@@ -405,7 +410,7 @@ class _PremiumDrawerState extends State<PremiumDrawer>
                                   ],
                                   currentIndex: widget.currentIndex,
                                   onNavigate: widget.onNavigate,
-                                  settle: _slots[_kCustomize]!.settle,
+                                  settle: _slotSettle(_kCustomize),
                                 ),
                               ),
                               const SizedBox(height: 10),
@@ -430,7 +435,7 @@ class _PremiumDrawerState extends State<PremiumDrawer>
                                   ],
                                   currentIndex: widget.currentIndex,
                                   onNavigate: widget.onNavigate,
-                                  settle: _slots[_kAdvanced]!.settle,
+                                  settle: _slotSettle(_kAdvanced),
                                 ),
                               ),
                               const SizedBox(height: 20),
@@ -529,7 +534,7 @@ class _DeferredGradient extends StatelessWidget {
             padding: padding ?? EdgeInsets.zero,
             child: t <= 0
                 // Entrance phase: flat fill, no shader work per frame.
-                ? child!
+                ? (child ?? const SizedBox.shrink())
                 // Hand-off: cross-fade from the flat colour to the gradient.
                 : Opacity(
                     opacity: t,
@@ -721,6 +726,7 @@ class _AvatarWidget extends StatelessWidget {
     final double inner = ring * (56 / _kRingSize);
     final double inset = 3 * scale;
     final double dot = 14 * scale;
+    final currentAvatarUrl = avatarUrl;
 
     return Stack(
       children: [
@@ -760,10 +766,10 @@ class _AvatarWidget extends StatelessWidget {
                 ],
               ),
             ),
-            child: avatarUrl != null
+            child: currentAvatarUrl != null
                 ? ClipOval(
                     child: Image.network(
-                      avatarUrl!,
+                      currentAvatarUrl,
                       fit: BoxFit.cover,
                       // AQ59: the avatar is `inner` logical px; decoding a
                       // remote 2000px portrait at full size is pure waste.
@@ -890,7 +896,9 @@ class _StatsRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
+    final tokens =
+        Theme.of(context).extension<AppDesignTokens>() ??
+        AppDesignTokens.fallback();
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -917,7 +925,7 @@ class _StatsRow extends StatelessWidget {
               color: Colors.orange,
               settle: settle,
               gradient: const LinearGradient(
-                colors: [Color(0xFFFF9800), Color(0xFFFF5722)],
+                colors: [AppPalette.cFFFF9800, AppPalette.cFFFF5722],
               ),
             ),
           ),
@@ -952,9 +960,16 @@ class _StatCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final statGrad = gradient ??
+        LinearGradient(
+          colors: [
+            (color ?? theme.colorScheme.primary).withValues(alpha: 0.15),
+            (color ?? theme.colorScheme.primary).withValues(alpha: 0.05),
+          ],
+        );
     return _DeferredGradient(
       settle: settle,
-      gradient: gradient!,
+      gradient: statGrad,
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
       borderRadius: BorderRadius.circular(16),
       border: Border.all(
@@ -995,10 +1010,10 @@ class _StatCard extends StatelessWidget {
             ),
             textAlign: TextAlign.center,
           ),
-          if (label != null && label!.isNotEmpty) ...[
+          if (label case final lbl? when lbl.isNotEmpty) ...[
             const SizedBox(height: 2),
             Text(
-              label!,
+              lbl,
               style: GoogleFonts.outfit(
                 color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
                 fontSize: 10,
@@ -1170,10 +1185,12 @@ class _NavItemWidgetState extends State<_NavItemWidget>
         onTap: () {
           HapticGate.run(HapticFeedback.selectionClick);
           Navigator.pop(context);
-          if (item.route != null) {
-            Navigator.pushNamed(context, item.route!);
-          } else if (item.index != null) {
-            widget.onNavigate(item.index!);
+          final route = item.route;
+          final index = item.index;
+          if (route != null) {
+            Navigator.pushNamed(context, route);
+          } else if (index != null) {
+            widget.onNavigate(index);
           }
         },
         child: Padding(
@@ -1257,7 +1274,7 @@ class _NavItemWidgetState extends State<_NavItemWidget>
                     ),
                   ),
                   // Badge
-                  if (item.badge != null)
+                  if (item.badge case final badge? when badge.isNotEmpty)
                     AnimatedBuilder(
                       animation: widget.settle,
                       builder: (context, child) {
@@ -1284,7 +1301,7 @@ class _NavItemWidgetState extends State<_NavItemWidget>
                       },
                       child: ExcludeSemantics(
                         child: Text(
-                          item.badge!,
+                          badge,
                           style: GoogleFonts.outfit(
                             color: Colors.white,
                             fontSize: 9,
