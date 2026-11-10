@@ -20,7 +20,12 @@ class _CompanionEnginePageState extends State<CompanionEnginePage> {
   void initState() {
     super.initState();
     unawaited(AutonomousCompanionEngine.instance.initialize());
-    unawaited(PcBridgeService.instance.load());
+    unawaited(_loadPcBridge());
+  }
+
+  Future<void> _loadPcBridge() async {
+    await PcBridgeService.instance.load();
+    if (mounted) setState(() {});
   }
 
   @override
@@ -59,7 +64,8 @@ class _CompanionEnginePageState extends State<CompanionEnginePage> {
                         padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
                         children: [
                           if (plan == null) _newGoalCard(context),
-                          if (plan != null) _planCard(context, plan, state, eng),
+                          if (plan != null)
+                            _planCard(context, plan, state, eng),
                           const SizedBox(height: 14),
                           _pcPairingCard(context),
                         ],
@@ -69,7 +75,7 @@ class _CompanionEnginePageState extends State<CompanionEnginePage> {
                 ),
               ],
             ),
-          )
+          ),
         ],
       ),
     );
@@ -80,13 +86,30 @@ class _CompanionEnginePageState extends State<CompanionEnginePage> {
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
       child: Row(
         children: [
-          IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white)),
+          IconButton(
+            onPressed: () => Navigator.pop(context),
+            icon: const Icon(
+              Icons.arrow_back_ios_new_rounded,
+              color: Colors.white,
+            ),
+          ),
           const SizedBox(width: 4),
           const Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('O2 COMPANION', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, letterSpacing: 2, fontSize: 12)),
-              Text('Plan · Approve · Execute', style: TextStyle(color: Colors.white70, fontSize: 10)),
+              Text(
+                'O2 COMPANION',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: 2,
+                  fontSize: 12,
+                ),
+              ),
+              Text(
+                'Plan · Approve · Execute',
+                style: TextStyle(color: Colors.white70, fontSize: 10),
+              ),
             ],
           ),
           const Spacer(),
@@ -95,8 +118,11 @@ class _CompanionEnginePageState extends State<CompanionEnginePage> {
               await AutonomousCompanionEngine.instance.stopAndClear();
               if (mounted) setState(() {});
             },
-            icon: const Icon(Icons.delete_outline_rounded, color: Colors.white54),
-          )
+            icon: const Icon(
+              Icons.delete_outline_rounded,
+              color: Colors.white54,
+            ),
+          ),
         ],
       ),
     );
@@ -110,7 +136,9 @@ class _CompanionEnginePageState extends State<CompanionEnginePage> {
         child: Container(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(18),
-            gradient: const LinearGradient(colors: [Color(0x33B57BFF), Color(0x151A1025)]),
+            gradient: const LinearGradient(
+              colors: [Color(0x33B57BFF), Color(0x151A1025)],
+            ),
             border: Border.all(color: const Color(0x66B57BFF)),
           ),
           child: Padding(
@@ -118,9 +146,22 @@ class _CompanionEnginePageState extends State<CompanionEnginePage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Give O2 a goal', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 16)),
+                const Text(
+                  'Give O2 a goal',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 16,
+                  ),
+                ),
                 const SizedBox(height: 6),
-                Text('e.g. "Prepare everything I need for tomorrow", "Summarize my day", "Set up a focus routine"', style: TextStyle(color: Colors.white.withOpacity(0.7), fontSize: 12)),
+                Text(
+                  'e.g. "Prepare everything I need for tomorrow", "Summarize my day", "Set up a focus routine"',
+                  style: TextStyle(
+                    color: Colors.white.withOpacity(0.7),
+                    fontSize: 12,
+                  ),
+                ),
                 const SizedBox(height: 12),
                 Container(
                   decoration: BoxDecoration(
@@ -133,23 +174,35 @@ class _CompanionEnginePageState extends State<CompanionEnginePage> {
                     style: const TextStyle(color: Colors.white),
                     decoration: InputDecoration(
                       hintText: 'Tell her what to do...',
-                      hintStyle: TextStyle(color: Colors.white.withOpacity(0.4)),
+                      hintStyle: TextStyle(
+                        color: Colors.white.withOpacity(0.4),
+                      ),
                       border: InputBorder.none,
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 12,
+                      ),
                       suffixIcon: IconButton(
-                        icon: const Icon(Icons.auto_awesome_rounded, color: Color(0xFFB57BFF)),
+                        icon: const Icon(
+                          Icons.auto_awesome_rounded,
+                          color: Color(0xFFB57BFF),
+                        ),
                         onPressed: () async {
                           final text = _ctrl.text.trim();
                           if (text.isEmpty) return;
                           FocusScope.of(context).unfocus();
                           final messenger = ScaffoldMessenger.of(context);
                           try {
-                            await AutonomousCompanionEngine.instance.createPlan(text);
+                            await AutonomousCompanionEngine.instance.createPlan(
+                              text,
+                            );
                             await AutonomousCompanionEngine.instance.start();
                             _ctrl.clear();
                             if (mounted) setState(() {});
                           } catch (e) {
-                            messenger.showSnackBar(SnackBar(content: Text('Failed: $e')));
+                            messenger.showSnackBar(
+                              SnackBar(content: Text('Failed: $e')),
+                            );
                           }
                         },
                       ),
@@ -166,7 +219,7 @@ class _CompanionEnginePageState extends State<CompanionEnginePage> {
                     _chip('Organize reminders'),
                     _chip('Give me a daily briefing'),
                   ],
-                )
+                ),
               ],
             ),
           ),
@@ -187,13 +240,22 @@ class _CompanionEnginePageState extends State<CompanionEnginePage> {
           color: Colors.white.withOpacity(0.08),
           border: Border.all(color: Colors.white.withOpacity(0.18)),
         ),
-        child: Text(label, style: const TextStyle(color: Colors.white, fontSize: 11)),
+        child: Text(
+          label,
+          style: const TextStyle(color: Colors.white, fontSize: 11),
+        ),
       ),
     );
   }
 
-  Widget _planCard(BuildContext context, CompanionPlan plan, CompanionRuntimeState state, AutonomousCompanionEngine eng) {
-    final needsApproval = state.mode == CompanionMode.awaitingApproval || eng.awaitingApproval;
+  Widget _planCard(
+    BuildContext context,
+    CompanionPlan plan,
+    CompanionRuntimeState state,
+    AutonomousCompanionEngine eng,
+  ) {
+    final needsApproval =
+        state.mode == CompanionMode.awaitingApproval || eng.awaitingApproval;
     return ClipRRect(
       borderRadius: BorderRadius.circular(18),
       child: BackdropFilter(
@@ -201,8 +263,16 @@ class _CompanionEnginePageState extends State<CompanionEnginePage> {
         child: Container(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(18),
-            gradient: LinearGradient(colors: needsApproval ? [const Color(0x33FF6B9D), const Color(0x151A1025)] : [const Color(0x33B57BFF), const Color(0x151A1025)]),
-            border: Border.all(color: needsApproval ? const Color(0xAAFF6B9D) : const Color(0x66B57BFF)),
+            gradient: LinearGradient(
+              colors: needsApproval
+                  ? [const Color(0x33FF6B9D), const Color(0x151A1025)]
+                  : [const Color(0x33B57BFF), const Color(0x151A1025)],
+            ),
+            border: Border.all(
+              color: needsApproval
+                  ? const Color(0xAAFF6B9D)
+                  : const Color(0x66B57BFF),
+            ),
           ),
           child: Padding(
             padding: const EdgeInsets.all(16),
@@ -218,17 +288,38 @@ class _CompanionEnginePageState extends State<CompanionEnginePage> {
                           Row(
                             children: [
                               Expanded(
-                                child: Text(plan.goal, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 15)),
+                                child: Text(
+                                  plan.goal,
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w800,
+                                    fontSize: 15,
+                                  ),
+                                ),
                               ),
                               _modeBadge(state.mode),
                             ],
                           ),
                           const SizedBox(height: 4),
-                          Text(state.statusMessage ?? plan.reasoning, style: TextStyle(color: Colors.white.withOpacity(0.75), fontSize: 11)),
+                          Text(
+                            state.statusMessage ?? plan.reasoning,
+                            style: TextStyle(
+                              color: Colors.white.withOpacity(0.75),
+                              fontSize: 11,
+                            ),
+                          ),
                         ],
                       ),
                     ),
-                    if (state.mode == CompanionMode.executing) const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, valueColor: AlwaysStoppedAnimation(Color(0xFFB57BFF)))),
+                    if (state.mode == CompanionMode.executing)
+                      const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          valueColor: AlwaysStoppedAnimation(Color(0xFFB57BFF)),
+                        ),
+                      ),
                   ],
                 ),
                 const SizedBox(height: 12),
@@ -238,7 +329,11 @@ class _CompanionEnginePageState extends State<CompanionEnginePage> {
                     value: state.progress.clamp(0.0, 1.0),
                     minHeight: 5,
                     backgroundColor: Colors.white.withOpacity(0.12),
-                    valueColor: AlwaysStoppedAnimation<Color>(needsApproval ? const Color(0xFFFF6B9D) : const Color(0xFFB57BFF)),
+                    valueColor: AlwaysStoppedAnimation<Color>(
+                      needsApproval
+                          ? const Color(0xFFFF6B9D)
+                          : const Color(0xFFB57BFF),
+                    ),
                   ),
                 ),
                 const SizedBox(height: 14),
@@ -247,15 +342,32 @@ class _CompanionEnginePageState extends State<CompanionEnginePage> {
                   const SizedBox(height: 12),
                   Row(
                     children: [
-                      Expanded(child: _btn('Approve & Continue', const Color(0xFF22C55E), () async { await eng.approveCurrent(); if (mounted) setState(() {}); })),
+                      Expanded(
+                        child: _btn(
+                          'Approve & Continue',
+                          const Color(0xFF22C55E),
+                          () async {
+                            await eng.approveCurrent();
+                            if (mounted) setState(() {});
+                          },
+                        ),
+                      ),
                       const SizedBox(width: 10),
-                      Expanded(child: _btn('Skip', Colors.white24, () async { await eng.skipCurrent(); if (mounted) setState(() {}); })),
+                      Expanded(
+                        child: _btn('Skip', Colors.white24, () async {
+                          await eng.skipCurrent();
+                          if (mounted) setState(() {});
+                        }),
+                      ),
                     ],
-                  )
+                  ),
                 ],
                 if (state.mode == CompanionMode.paused && !needsApproval) ...[
                   const SizedBox(height: 12),
-                  _btn('Resume', const Color(0xFFB57BFF), () async { await eng.start(); if (mounted) setState(() {}); }),
+                  _btn('Resume', const Color(0xFFB57BFF), () async {
+                    await eng.start();
+                    if (mounted) setState(() {});
+                  }),
                 ],
               ],
             ),
@@ -270,17 +382,29 @@ class _CompanionEnginePageState extends State<CompanionEnginePage> {
     Color color;
     switch (m) {
       case CompanionMode.idle:
-        label = 'IDLE'; color = const Color(0xFF22C55E); break;
+        label = 'IDLE';
+        color = const Color(0xFF22C55E);
+        break;
       case CompanionMode.planning:
-        label = 'PLANNING'; color = const Color(0xFFB57BFF); break;
+        label = 'PLANNING';
+        color = const Color(0xFFB57BFF);
+        break;
       case CompanionMode.executing:
-        label = 'EXECUTING'; color = const Color(0xFFB57BFF); break;
+        label = 'EXECUTING';
+        color = const Color(0xFFB57BFF);
+        break;
       case CompanionMode.awaitingApproval:
-        label = 'APPROVAL'; color = const Color(0xFFFF6B9D); break;
+        label = 'APPROVAL';
+        color = const Color(0xFFFF6B9D);
+        break;
       case CompanionMode.paused:
-        label = 'PAUSED'; color = const Color(0xFFFFC107); break;
+        label = 'PAUSED';
+        color = const Color(0xFFFFC107);
+        break;
       case CompanionMode.error:
-        label = 'ERROR'; color = const Color(0xFFEF4444); break;
+        label = 'ERROR';
+        color = const Color(0xFFEF4444);
+        break;
     }
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
@@ -289,7 +413,15 @@ class _CompanionEnginePageState extends State<CompanionEnginePage> {
         color: color.withOpacity(0.2),
         border: Border.all(color: color.withOpacity(0.6)),
       ),
-      child: Text(label, style: TextStyle(color: color, fontSize: 9, fontWeight: FontWeight.w800, letterSpacing: 0.5)),
+      child: Text(
+        label,
+        style: TextStyle(
+          color: color,
+          fontSize: 9,
+          fontWeight: FontWeight.w800,
+          letterSpacing: 0.5,
+        ),
+      ),
     );
   }
 
@@ -298,17 +430,28 @@ class _CompanionEnginePageState extends State<CompanionEnginePage> {
     Color color;
     switch (s.status) {
       case StepStatus.completed:
-        icon = Icons.check_circle_rounded; color = const Color(0xFF22C55E); break;
+        icon = Icons.check_circle_rounded;
+        color = const Color(0xFF22C55E);
+        break;
       case StepStatus.running:
-        icon = Icons.sync_rounded; color = const Color(0xFFB57BFF); break;
+        icon = Icons.sync_rounded;
+        color = const Color(0xFFB57BFF);
+        break;
       case StepStatus.awaitingApproval:
-        icon = Icons.priority_high_rounded; color = const Color(0xFFFF6B9D); break;
+        icon = Icons.priority_high_rounded;
+        color = const Color(0xFFFF6B9D);
+        break;
       case StepStatus.failed:
-        icon = Icons.error_rounded; color = const Color(0xFFEF4444); break;
+        icon = Icons.error_rounded;
+        color = const Color(0xFFEF4444);
+        break;
       case StepStatus.skipped:
-        icon = Icons.skip_next_rounded; color = Colors.white38; break;
+        icon = Icons.skip_next_rounded;
+        color = Colors.white38;
+        break;
       default:
-        icon = Icons.radio_button_unchecked_rounded; color = Colors.white38;
+        icon = Icons.radio_button_unchecked_rounded;
+        color = Colors.white38;
     }
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
@@ -321,16 +464,51 @@ class _CompanionEnginePageState extends State<CompanionEnginePage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(s.title, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 12)),
+                Text(
+                  s.title,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 12,
+                  ),
+                ),
                 if (s.resultSummary != null && s.resultSummary!.isNotEmpty)
-                  Padding(padding: const EdgeInsets.only(top: 2), child: Text(s.resultSummary!, style: TextStyle(color: Colors.white.withOpacity(0.6), fontSize: 11))),
+                  Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: Text(
+                      s.resultSummary!,
+                      style: TextStyle(
+                        color: Colors.white.withOpacity(0.6),
+                        fontSize: 11,
+                      ),
+                    ),
+                  ),
                 if (s.error != null && s.error!.isNotEmpty)
-                  Padding(padding: const EdgeInsets.only(top: 2), child: Text(s.error!, style: const TextStyle(color: Color(0xFFEF4444), fontSize: 11))),
+                  Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: Text(
+                      s.error!,
+                      style: const TextStyle(
+                        color: Color(0xFFEF4444),
+                        fontSize: 11,
+                      ),
+                    ),
+                  ),
               ],
             ),
           ),
           if (s.requiresApproval && s.status == StepStatus.pending)
-            Container(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4), decoration: BoxDecoration(borderRadius: BorderRadius.circular(999), color: Colors.white.withOpacity(0.08)), child: const Text('approval', style: TextStyle(color: Colors.white70, fontSize: 10))),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(999),
+                color: Colors.white.withOpacity(0.08),
+              ),
+              child: const Text(
+                'approval',
+                style: TextStyle(color: Colors.white70, fontSize: 10),
+              ),
+            ),
         ],
       ),
     );
@@ -344,7 +522,9 @@ class _CompanionEnginePageState extends State<CompanionEnginePage> {
         child: Container(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(18),
-            gradient: const LinearGradient(colors: [Color(0x33B57BFF), Color(0x151A1025)]),
+            gradient: const LinearGradient(
+              colors: [Color(0x33B57BFF), Color(0x151A1025)],
+            ),
             border: Border.all(color: const Color(0x66B57BFF)),
           ),
           child: Padding(
@@ -354,21 +534,46 @@ class _CompanionEnginePageState extends State<CompanionEnginePage> {
               children: [
                 Row(
                   children: [
-                    const Icon(Icons.computer_rounded, color: Color(0xFFB57BFF), size: 20),
+                    const Icon(
+                      Icons.computer_rounded,
+                      color: Color(0xFFB57BFF),
+                      size: 20,
+                    ),
                     const SizedBox(width: 8),
-                    const Text('PC Companion (Fedora)', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 14)),
+                    const Text(
+                      'PC Companion (Fedora)',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w800,
+                        fontSize: 14,
+                      ),
+                    ),
                     const Spacer(),
                     FutureBuilder<Map<String, dynamic>?>(
                       future: PcBridgeService.instance.health(),
                       builder: (context, snap) {
                         final ok = snap.data != null;
                         return Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(999),
-                            color: (ok ? const Color(0xFF22C55E) : Colors.white24).withOpacity(0.2),
+                            color:
+                                (ok ? const Color(0xFF22C55E) : Colors.white24)
+                                    .withOpacity(0.2),
                           ),
-                          child: Text(ok ? 'Connected' : 'Not paired', style: TextStyle(color: ok ? const Color(0xFF22C55E) : Colors.white54, fontSize: 10, fontWeight: FontWeight.w600)),
+                          child: Text(
+                            ok ? 'Connected' : 'Not paired',
+                            style: TextStyle(
+                              color: ok
+                                  ? const Color(0xFF22C55E)
+                                  : Colors.white54,
+                              fontSize: 10,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
                         );
                       },
                     ),
@@ -379,23 +584,93 @@ class _CompanionEnginePageState extends State<CompanionEnginePage> {
                   PcBridgeService.instance.isPaired
                       ? 'Paired with ${PcBridgeService.instance.host}:${PcBridgeService.instance.port}'
                       : 'Pair your Fedora laptop to delegate heavy tasks.',
-                  style: TextStyle(color: Colors.white.withOpacity(0.7), fontSize: 11),
+                  style: TextStyle(
+                    color: Colors.white.withOpacity(0.7),
+                    fontSize: 11,
+                  ),
                 ),
                 const SizedBox(height: 10),
                 Row(
                   children: [
-                    Expanded(child: _btn('Pair PC', const Color(0xFFB57BFF), () => _showPairDialog(context))),
+                    Expanded(
+                      child: _btn(
+                        'Pair PC',
+                        const Color(0xFFB57BFF),
+                        () => _showPairDialog(context),
+                      ),
+                    ),
                     const SizedBox(width: 10),
-                    Expanded(child: _btn('Test Shell', Colors.white24, () async {
-                      final messenger = ScaffoldMessenger.of(context);
-                      final r = await PcBridgeService.instance.runShell('uname -a');
-                      messenger.showSnackBar(SnackBar(content: Text(r ?? 'Not paired')));
-                    })),
+                    Expanded(
+                      child: _btn('Test Connection', Colors.white24, () async {
+                        final connected = await PcBridgeService.instance
+                            .testConnection();
+                        if (!context.mounted) return;
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              connected
+                                  ? 'Secure PC connection verified'
+                                  : 'Connection failed. Check HTTPS host and token.',
+                            ),
+                          ),
+                        );
+                      }),
+                    ),
                   ],
                 ),
+                if (PcBridgeService.instance.isPaired) ...[
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _btn(
+                          'Open Firefox',
+                          Colors.white24,
+                          () => _runPcAction(
+                            context,
+                            () => PcBridgeService.instance.runDesktopAction(
+                              app: 'firefox',
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: _btn(
+                          'Media Play/Pause',
+                          Colors.white24,
+                          () => _runPcAction(
+                            context,
+                            () => PcBridgeService.instance.runDesktopAction(
+                              mediaCommand: 'play-pause',
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ],
             ),
           ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _runPcAction(
+    BuildContext context,
+    Future<Map<String, dynamic>?> Function() action,
+  ) async {
+    final result = await action();
+    if (!mounted || !context.mounted) return;
+    final completed = result?['status'] == 'completed';
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          completed
+              ? 'PC action completed'
+              : 'PC action failed or was rejected',
         ),
       ),
     );
@@ -409,22 +684,71 @@ class _CompanionEnginePageState extends State<CompanionEnginePage> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: const Color(0xFF1A1025),
-        title: const Text('Pair PC Companion', style: TextStyle(color: Colors.white)),
+        title: const Text(
+          'Pair PC Companion',
+          style: TextStyle(color: Colors.white),
+        ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            TextField(controller: hostCtrl, style: const TextStyle(color: Colors.white), decoration: const InputDecoration(labelText: 'Host IP', labelStyle: TextStyle(color: Colors.white54))),
-            TextField(controller: portCtrl, style: const TextStyle(color: Colors.white), decoration: const InputDecoration(labelText: 'Port', labelStyle: TextStyle(color: Colors.white54)), keyboardType: TextInputType.number),
-            TextField(controller: tokenCtrl, style: const TextStyle(color: Colors.white), decoration: const InputDecoration(labelText: 'Token', labelStyle: TextStyle(color: Colors.white54)), obscureText: true),
+            TextField(
+              controller: hostCtrl,
+              style: const TextStyle(color: Colors.white),
+              decoration: const InputDecoration(
+                labelText: 'HTTPS host or Tailscale domain',
+                labelStyle: TextStyle(color: Colors.white54),
+              ),
+            ),
+            TextField(
+              controller: portCtrl,
+              style: const TextStyle(color: Colors.white),
+              decoration: const InputDecoration(
+                labelText: 'Port',
+                labelStyle: TextStyle(color: Colors.white54),
+              ),
+              keyboardType: TextInputType.number,
+            ),
+            TextField(
+              controller: tokenCtrl,
+              style: const TextStyle(color: Colors.white),
+              decoration: const InputDecoration(
+                labelText: 'Token',
+                labelStyle: TextStyle(color: Colors.white54),
+              ),
+              obscureText: true,
+            ),
+            const SizedBox(height: 8),
+            const Text(
+              'Use an HTTPS endpoint. The daemon token is stored in secure device storage.',
+              style: TextStyle(color: Colors.white60, fontSize: 11),
+            ),
           ],
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
-          TextButton(onPressed: () async {
-            await PcBridgeService.instance.pair(host: hostCtrl.text.trim(), port: int.tryParse(portCtrl.text.trim()) ?? 8765, token: tokenCtrl.text.trim());
-            if (ctx.mounted) Navigator.pop(ctx);
-            if (mounted) setState(() {});
-          }, child: const Text('Pair')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () async {
+              try {
+                await PcBridgeService.instance.pair(
+                  host: hostCtrl.text.trim(),
+                  port: int.tryParse(portCtrl.text.trim()) ?? 8765,
+                  token: tokenCtrl.text.trim(),
+                );
+                if (ctx.mounted) Navigator.pop(ctx);
+                if (mounted) setState(() {});
+              } on FormatException catch (error) {
+                if (ctx.mounted) {
+                  ScaffoldMessenger.of(
+                    ctx,
+                  ).showSnackBar(SnackBar(content: Text(error.message)));
+                }
+              }
+            },
+            child: const Text('Pair'),
+          ),
         ],
       ),
     );
@@ -435,8 +759,20 @@ class _CompanionEnginePageState extends State<CompanionEnginePage> {
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 10),
-        decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), color: color.withOpacity(0.9)),
-        child: Center(child: Text(label, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 12))),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(12),
+          color: color.withOpacity(0.9),
+        ),
+        child: Center(
+          child: Text(
+            label,
+            style: const TextStyle(
+              color: Colors.white,
+              fontWeight: FontWeight.w700,
+              fontSize: 12,
+            ),
+          ),
+        ),
       ),
     );
   }
