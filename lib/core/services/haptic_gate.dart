@@ -28,7 +28,7 @@ abstract final class HapticGate {
     if (!_enabled) return;
     try {
       effect();
-    } catch (_) {
+    } catch (e) {
       // Haptics are best-effort; never crash callers.
     }
   }

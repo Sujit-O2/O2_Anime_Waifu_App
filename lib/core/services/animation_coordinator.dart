@@ -22,6 +22,7 @@
 library;
 
 import 'dart:async';
+import 'package:flutter/foundation.dart';
 
 import 'package:flutter/animation.dart';
 
@@ -72,7 +73,9 @@ class AnimationCoordinator {
       // reference; we stored it in _listeners for exactly this reason.
       try {
         controller.removeStatusListener((_) {}); // best-effort
-      } catch (_) {}
+      } catch (e, stackTrace) {
+        debugPrint('Ignoring error in animation_coordinator.dart: $e $stackTrace');
+      }
     }
 
     _controllers.remove(controller);
@@ -137,7 +140,7 @@ class AnimationCoordinator {
     _activeCount = _controllers.where((c) {
       try {
         return c.isAnimating;
-      } catch (_) {
+      } catch (e) {
         return false;
       }
     }).length;
