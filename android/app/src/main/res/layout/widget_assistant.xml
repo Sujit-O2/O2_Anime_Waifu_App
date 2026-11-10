@@ -54,5 +54,29 @@
             android:text="Tap to talk, Darling~"
             android:textColor="#CCFFFFFF"
             android:textSize="10sp" />
+
+        <TextView
+            android:id="@+id/tv_assistant_battery"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="🔋 --%"
+            android:textColor="#CCFFFFFF"
+            android:textSize="10sp" />
+
+        <TextView
+            android:id="@+id/btn_voice_chat"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
+            android:paddingTop="4dp"
+            android:paddingBottom="4dp"
+            android:background="#33FFFFFF"
+            android:text="🎤 Voice chat"
+            android:textColor="#FFFFFF"
+            android:textSize="11sp"
+            android:textStyle="bold" />
     </LinearLayout>
 </RelativeLayout>

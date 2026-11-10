@@ -42,6 +42,7 @@
 <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
 <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
 <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
+<uses-permission android:name="android.permission.BIND_WALLPAPER" />
 
 <!-- If targeting newer Android versions, you may also request android.permission.POST_NOTIFICATIONS at runtime if you use notifications -->
 
@@ -384,6 +385,22 @@
             <meta-data
                 android:name="android.accessibilityservice"
                 android:resource="@xml/auto_answer_service_config" />
+        </service>
+
+        <!-- FEAT-OS-002: Dynamic Live Wallpaper Engine -->
+        <service
+            android:name=".WaifuWallpaperService"
+            android:enabled="true"
+            android:exported="true"
+            android:label="Zero Two Live Wallpaper"
+            android:permission="android.permission.BIND_WALLPAPER">
+            <intent-filter>
+                <action android:name="android.service.wallpaper.WallpaperService" />
+                <category android:name="android.intent.category.WALLPAPER" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.wallpaper"
+                android:resource="@xml/waifu_wallpaper" />
         </service>
 
         <!-- android_alarm_manager_plus: RebootBroadcastReceiver for alarm scheduling -->
