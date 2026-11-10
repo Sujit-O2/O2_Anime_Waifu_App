@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:anime_waifu/config/app_palette.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -326,7 +327,7 @@ const kPersonalityTraits = [
     emoji: '❤️',
     lowDesc: 'Cold & distant',
     highDesc: 'Deeply in love',
-    color: Color(0xFFFF4FA8),
+    color: AppPalette.cFFFF4FA8,
   ),
   PersonalityTrait(
     key: 'jealousy',
@@ -334,7 +335,7 @@ const kPersonalityTraits = [
     emoji: '😈',
     lowDesc: 'Relaxed & free',
     highDesc: 'Possessive',
-    color: Color(0xFFFF6B35),
+    color: AppPalette.cFFFF6B35,
   ),
   PersonalityTrait(
     key: 'trust',
@@ -342,7 +343,7 @@ const kPersonalityTraits = [
     emoji: '🤝',
     lowDesc: 'Closed off',
     highDesc: 'Fully open',
-    color: Color(0xFF56D364),
+    color: AppPalette.cFF56D364,
   ),
   PersonalityTrait(
     key: 'playfulness',
@@ -350,7 +351,7 @@ const kPersonalityTraits = [
     emoji: '😜',
     lowDesc: 'Very serious',
     highDesc: 'Teasy & fun',
-    color: Color(0xFFFFD700),
+    color: AppPalette.cFFFFD700,
   ),
   PersonalityTrait(
     key: 'dependency',
@@ -358,6 +359,6 @@ const kPersonalityTraits = [
     emoji: '💞',
     lowDesc: 'Independent',
     highDesc: 'Needs you constantly',
-    color: Color(0xFFBB52FF),
+    color: AppPalette.cFFBB52FF,
   ),
 ];

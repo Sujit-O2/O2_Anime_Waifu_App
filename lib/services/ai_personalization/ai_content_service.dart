@@ -40,18 +40,18 @@ class AiContentService {
     int count,
   ) async {
     final todayKey = '${collection}_$_today';
-    if (_memCache.containsKey(todayKey) && _memCache[todayKey]!.isNotEmpty) {
-      return _memCache[todayKey]!;
+    final cached = _memCache[todayKey];
+    if (cached != null && cached.isNotEmpty) {
+      return cached;
     }
     final ref = _ref(collection);
     if (ref != null) {
       try {
         final snap = await ref.get().timeout(const Duration(milliseconds: 800));
         if (snap.exists) {
-          final data = snap.data();
-          if (data == null) return [];
-          final map = data as Map<String, dynamic>;
-          final items = map['items'] as List<dynamic>?;
+          final dynamic data = snap.data();
+          if (data is! Map) return [];
+          final items = data['items'] as List<dynamic>?;
           if (items != null && items.isNotEmpty) {
             _memCache[todayKey] = items;
             return items;
@@ -88,7 +88,7 @@ class AiContentService {
       final decoded = jsonDecode(cleaned);
       if (decoded is List) {
         items = decoded;
-      } else if (decoded is Map && decoded.containsKey('items')) {
+      } else if (decoded is Map && decoded['items'] is List) {
         items = decoded['items'] as List<dynamic>;
       }
     } catch (e) {
@@ -224,9 +224,17 @@ class AiContentService {
 
     List<String> truths = [], dares = [];
     try {
-      final decoded = jsonDecode(cleaned) as Map<String, dynamic>;
-      truths = (decoded['truths'] as List).map((e) => e.toString()).toList();
-      dares = (decoded['dares'] as List).map((e) => e.toString()).toList();
+      final dynamic decoded = jsonDecode(cleaned);
+      if (decoded is Map) {
+        final truthsList = decoded['truths'];
+        final daresList = decoded['dares'];
+        if (truthsList is List) {
+          truths = truthsList.map((e) => e.toString()).toList();
+        }
+        if (daresList is List) {
+          dares = daresList.map((e) => e.toString()).toList();
+        }
+      }
     } catch (e) {
       if (kDebugMode)
         AppLogger.debug(

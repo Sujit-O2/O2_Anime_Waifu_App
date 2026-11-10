@@ -186,9 +186,9 @@ class MultiAgentBrainService {
       }
 
       // Topic peaks
-      final threadTopics = ConversationThreadMemory.instance.allThreads;
-      if (threadTopics.containsKey(topic)) {
-        final count = threadTopics[topic]!.messages.length;
+      final thread = ConversationThreadMemory.instance.allThreads[topic];
+      if (thread != null) {
+        final count = thread.messages.length;
         if (count == 10 || count == 25) {
           await MemoryTimelineService.instance.addEvent(
             type: TimelineEventType.topicPeak,

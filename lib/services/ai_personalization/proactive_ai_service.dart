@@ -101,8 +101,10 @@ class ProactiveAIService {
   }
 
   ProactiveMessage _generateIdleMessage(String name, WaifuMood mood) {
-    final pool = _idleByMood[mood] ?? _idleByMood[WaifuMood.happy]!;
-    final text = pool[math.Random().nextInt(pool.length)];
+    final pool = _idleByMood[mood] ?? _idleByMood[WaifuMood.happy] ?? const <String>[];
+    final text = pool.isNotEmpty
+        ? pool[math.Random().nextInt(pool.length)]
+        : 'Thinking of you... ✨';
     return ProactiveMessage(text: text, type: ProactiveType.idle);
   }
 
@@ -130,8 +132,10 @@ class ProactiveAIService {
   // ── Inner Thought generation ───────────────────────────────────────────────
   /// Returns what she'd be "thinking" while the user is typing (not sent as a message).
   static String generateInnerThought(WaifuMood mood) {
-    final pool = _innerThoughts[mood] ?? _innerThoughts[WaifuMood.happy]!;
-    return pool[math.Random().nextInt(pool.length)];
+    final pool = _innerThoughts[mood] ?? _innerThoughts[WaifuMood.happy] ?? const <String>[];
+    return pool.isNotEmpty
+        ? pool[math.Random().nextInt(pool.length)]
+        : 'Thinking... ✨';
   }
 
   /// Returns a random dream log message (for the /dream slash command).

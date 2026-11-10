@@ -186,12 +186,13 @@ class ConversationPresenceService {
   /// Call every 3–4 minutes.
   String? checkIgnoreReaction({required bool isBusy}) {
     if (isBusy) return null;
-    if (_lastAiMessage == null) return null;
+    final lastAi = _lastAiMessage;
+    if (lastAi == null) return null;
     if (_hasSentIgnoreReaction) return null;
 
-    final sinceLastAi = DateTime.now().difference(_lastAiMessage!);
-    final hasReplied =
-        _lastUserReply != null && _lastUserReply!.isAfter(_lastAiMessage!);
+    final sinceLastAi = DateTime.now().difference(lastAi);
+    final lastUser = _lastUserReply;
+    final hasReplied = lastUser != null && lastUser.isAfter(lastAi);
 
     if (!hasReplied && sinceLastAi > const Duration(minutes: 6)) {
       _ignoredStreak++;

@@ -37,10 +37,11 @@ class UserInteraction {
 
   factory UserInteraction.fromJson(Map<String, dynamic> json) =>
       UserInteraction(
-        type: json['type'] as String,
-        content: json['content'] as String,
-        sentiment: json['sentiment'] as String?,
-        timestamp: DateTime.parse(json['timestamp'] as String),
+        type: json['type']?.toString() ?? '',
+        content: json['content']?.toString() ?? '',
+        sentiment: json['sentiment']?.toString(),
+        timestamp: DateTime.tryParse(json['timestamp']?.toString() ?? '') ??
+            DateTime.now(),
       );
 }
 
@@ -120,9 +121,9 @@ class ContextRetentionService {
     final sentimentCounts = <String, int>{};
     final typeCounts = <String, int>{};
     for (final i in recent) {
-      if (i.sentiment != null) {
-        sentimentCounts[i.sentiment!] =
-            (sentimentCounts[i.sentiment!] ?? 0) + 1;
+      final s = i.sentiment;
+      if (s != null) {
+        sentimentCounts[s] = (sentimentCounts[s] ?? 0) + 1;
       }
       typeCounts[i.type] = (typeCounts[i.type] ?? 0) + 1;
     }
@@ -161,14 +162,16 @@ class ContextRetentionService {
       final prefs = await SharedPreferences.getInstance();
       final raw = prefs.getString(_kPrefsKey);
       if (raw == null) return;
-      final list = jsonDecode(raw) as List<dynamic>;
-      _window
-        ..clear()
-        ..addAll(
-          list
-              .cast<Map<String, dynamic>>()
-              .map(UserInteraction.fromJson),
-        );
+      final decoded = jsonDecode(raw);
+      if (decoded is List) {
+        _window
+          ..clear()
+          ..addAll(
+            decoded
+                .whereType<Map<dynamic, dynamic>>()
+                .map((m) => UserInteraction.fromJson(Map<String, dynamic>.from(m))),
+          );
+      }
     } catch (e, st) {
       AppLogger.error(_kTag, 'Failed to load interactions', e, st);
     }

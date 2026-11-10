@@ -696,30 +696,48 @@ class SmartReplyService {
       final jsonString = prefs.getString(_storageKey);
 
       if (jsonString != null && jsonString.isNotEmpty) {
-        final data = jsonDecode(jsonString) as Map<String, dynamic>;
+        final decoded = jsonDecode(jsonString);
+        if (decoded is! Map) return;
+        final data = Map<String, dynamic>.from(decoded);
 
         _phraseFrequency.clear();
-        _phraseFrequency.addAll(
-          (data['phraseFrequency'] as Map<String, dynamic>).map(
-            (k, v) => MapEntry(k, v as int),
-          ),
-        );
+        final rawPhrase = data['phraseFrequency'];
+        if (rawPhrase is Map) {
+          for (final entry in rawPhrase.entries) {
+            final val = (entry.value as num?)?.toInt();
+            if (val != null) {
+              _phraseFrequency[entry.key.toString()] = val;
+            }
+          }
+        }
 
         _contextPatterns.clear();
-        (data['contextPatterns'] as Map<String, dynamic>).forEach((k, v) {
-          _contextPatterns[k] = List<String>.from(v as List);
-        });
+        final rawPatterns = data['contextPatterns'];
+        if (rawPatterns is Map) {
+          for (final entry in rawPatterns.entries) {
+            if (entry.value is List) {
+              _contextPatterns[entry.key.toString()] = (entry.value as List)
+                  .map((e) => e.toString())
+                  .toList();
+            }
+          }
+        }
 
         _usageHistory.clear();
-        _usageHistory.addAll(
-          (data['usageHistory'] as List<dynamic>).map(
-            (u) => ReplyUsage.fromJson(u as Map<String, dynamic>),
-          ),
-        );
+        final rawUsage = data['usageHistory'];
+        if (rawUsage is List) {
+          for (final u in rawUsage) {
+            if (u is Map) {
+              try {
+                _usageHistory.add(ReplyUsage.fromJson(Map<String, dynamic>.from(u)));
+              } catch (_) {}
+            }
+          }
+        }
 
-        _userTextingStyle = data['textingStyle'] as String? ?? 'casual';
+        _userTextingStyle = data['textingStyle']?.toString() ?? 'casual';
         _emojiUsageRate = (data['emojiUsageRate'] as num?)?.toDouble() ?? 0.3;
-        _avgResponseLength = data['avgResponseLength'] as int? ?? 50;
+        _avgResponseLength = (data['avgResponseLength'] as num?)?.toInt() ?? 50;
       }
     } catch (e, st) {
       AppLogger.error('SmartReply', 'Failed to load smart reply data', e, st);
@@ -757,9 +775,11 @@ class ReplyUsage {
   };
 
   factory ReplyUsage.fromJson(Map<String, dynamic> json) => ReplyUsage(
-    reply: json['reply'] as String,
-    context: json['context'] as String,
-    timestamp: DateTime.parse(json['timestamp'] as String),
+    reply: json['reply']?.toString() ?? '',
+    context: json['context']?.toString() ?? '',
+    timestamp: json['timestamp'] != null
+        ? DateTime.tryParse(json['timestamp'].toString()) ?? DateTime.now()
+        : DateTime.now(),
   );
 }
 
