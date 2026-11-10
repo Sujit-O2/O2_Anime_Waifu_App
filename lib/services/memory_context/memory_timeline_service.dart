@@ -74,7 +74,7 @@ class MemoryTimelineService {
       _events = decoded
           .map((e) => TimelineEvent.fromJson(e as Map<String, dynamic>))
           .toList();
-    } catch (_) {
+    } catch (e) {
       _events = [];
     }
   }

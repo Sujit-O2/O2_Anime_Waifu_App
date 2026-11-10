@@ -51,8 +51,9 @@ class RagEmbeddingService {
     if (currentMessage.trim().length < _minTextLength) return '';
 
     // Cooldown: skip if last call was too recent
-    if (_lastRagCall != null) {
-      final elapsed = DateTime.now().difference(_lastRagCall!).inSeconds;
+    final lastCall = _lastRagCall;
+    if (lastCall != null) {
+      final elapsed = DateTime.now().difference(lastCall).inSeconds;
       if (elapsed < _cooldownSeconds) {
         AppLogger.debug(
           'General',
@@ -255,16 +256,18 @@ class RagEmbeddingService {
 
   // ── LOCAL STORAGE ──────────────────────────────────────────────────────────
   Future<List<RagChunk>> _loadStore() async {
-    if (_cache != null) return _cache!;
+    final cached = _cache;
+    if (cached != null) return cached;
     try {
       final prefs = PrefsCache.instance;
       final raw = prefs.getString(_storageKey);
       if (raw == null || raw.isEmpty) return [];
       final list = jsonDecode(raw) as List;
-      _cache = list
+      final loaded = list
           .map((j) => RagChunk.fromJson(j as Map<String, dynamic>))
           .toList();
-      return _cache!;
+      _cache = loaded;
+      return loaded;
     } catch (e) {
       AppLogger.debug('General', 'RAG store load failed: $e');
       return [];
@@ -283,7 +286,7 @@ class RagEmbeddingService {
 
   Future<String?> _getApiKey() async {
     // Try dotenv first (primary source)
-    final envKey = (const bool.hasEnvironment('API_KEY') ? const String.fromEnvironment('API_KEY') : null);
+    const envKey = (bool.hasEnvironment('API_KEY') ? String.fromEnvironment('API_KEY') : null);
     if (envKey != null && envKey.isNotEmpty) return envKey;
     // Fallback to SharedPreferences dev override
     final prefs = PrefsCache.instance;

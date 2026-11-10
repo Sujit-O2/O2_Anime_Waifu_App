@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'package:injectable/injectable.dart';
+import 'package:flutter/foundation.dart';
 import 'dart:convert';
 import 'package:connectivity_plus/connectivity_plus.dart';
 
@@ -20,6 +22,7 @@ import 'package:anime_waifu/utils/app_logger.dart';
 ///  * **I4** — the prompt block is built with a [StringBuffer].
 ///  * **I5** — every fact passes [_sanitize] before it is stored or prompted.
 ///  * **I6** — semantically duplicate facts are merged, not duplicated.
+@lazySingleton
 class MemoryService {
   static const String _kTag = 'MemoryService';
 
@@ -63,7 +66,7 @@ class MemoryService {
   static void _prefSetStringSafe(String key, String value) {
     try {
       PrefsCache.instance.setString(key, value);
-    } catch (_) {
+    } catch (e) {
       // PrefsCache not initialised: keep the in-memory state only.
     }
   }
@@ -78,7 +81,9 @@ class MemoryService {
         for (final entry in decoded.entries) {
           _lastAccessed[entry.key] = DateTime.parse(entry.value.toString());
         }
-      } catch (_) {}
+      } catch (e, stackTrace) {
+        debugPrint('Ignoring error in memory_service.dart: $e $stackTrace');
+      }
     }
   }
 
@@ -131,7 +136,9 @@ class MemoryService {
       ..sort((a, b) {
         final byTime = _accessTimeOf(a).compareTo(_accessTimeOf(b));
         // Tie-break on write order so eviction is deterministic.
-        return byTime != 0 ? byTime : writeOrder[a]!.compareTo(writeOrder[b]!);
+        return byTime != 0
+            ? byTime
+            : (writeOrder[a] ?? 0).compareTo(writeOrder[b] ?? 0);
       });
     for (final key in candidates.take(facts.length - cap)) {
       facts.remove(key);
@@ -157,7 +164,9 @@ class MemoryService {
         for (final entry in decoded.entries) {
           _pendingFacts[entry.key] = entry.value.toString();
         }
-      } catch (_) {}
+      } catch (e, stackTrace) {
+        debugPrint('Ignoring error in memory_service.dart: $e $stackTrace');
+      }
     }
   }
 
@@ -196,7 +205,8 @@ class MemoryService {
   static Future<bool> _tryWrite(Map<String, String> facts) async {
     // Test seam: unit tests stand in for the Firestore round-trip here so the
     // cap/LRU/pending-sync pipeline is exercisable without Firebase.
-    if (debugFactsWriter != null) return debugFactsWriter!(facts);
+    final writer = debugFactsWriter;
+    if (writer != null) return writer(facts);
     if (!await _isOnline()) {
       AppLogger.debug(_kTag, 'offline — memory facts queued instead of saved');
       return false;
@@ -420,12 +430,7 @@ class MemoryService {
 
   static Set<String> _getCachedTokens(String key, String value) {
     final cacheKey = '$key $value';
-    if (_tokenCache.containsKey(cacheKey)) {
-      return _tokenCache[cacheKey]!;
-    }
-    final tokens = _contentTokens(cacheKey);
-    _tokenCache[cacheKey] = tokens;
-    return tokens;
+    return _tokenCache.putIfAbsent(cacheKey, () => _contentTokens(cacheKey));
   }
 
   /// Stores [value] under [key], or merges it into an existing fact that says
@@ -489,8 +494,9 @@ class MemoryService {
 
   /// Reads the cloud fact map and reconciles the LRU access stamps with it.
   static Future<Map<String, String>> _loadStoredFacts() async {
-    final facts = _useDebugStore
-        ? Map<String, String>.from(await debugFactsLoader!())
+    final loader = debugFactsLoader;
+    final facts = _useDebugStore && loader != null
+        ? Map<String, String>.from(await loader())
         : await FirestoreService().loadMemoryFacts();
     _seedAccessTimes(facts);
     return facts;
@@ -726,10 +732,11 @@ class MemoryService {
       _savePending();
     }
     try {
-      if (debugFactsWriter != null) {
+      final writer = debugFactsWriter;
+      if (writer != null) {
         // Same test seam as _tryWrite — deletions in unit tests go to the
         // in-memory stand-in, they never touch Firebase.
-        await debugFactsWriter!(facts);
+        await writer(facts);
       } else {
         await FirestoreService().saveMemoryFacts(facts);
       }
