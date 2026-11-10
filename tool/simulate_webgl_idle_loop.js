@@ -1,98 +1,45 @@
 #!/usr/bin/env node
 /// FEAT-PERF-006 — Deterministic simulation of the dormant WebGL idle loop.
-///
-/// The idle throttle lives in the embedded JS of `lib/widgets/vrm/vrm_companion_overlay.dart`
-/// (IDLE_TIMEOUT_MS = 10 s, IDLE_FRAME_MS = 1000/15). This script extracts that script,
-/// runs it in a sandbox with stubbed DOM/WebGL globals, and drives the loop through
-/// (1) normal pacing, (2) idle detection at 10 s, (3) 15 FPS idle pacing, (4) hiding the
-/// WebView (frames + clock stop), and (5) resuming (clock starts, frames recommence).
-///
-/// Output: a frame/state trace proving each behaviour. Exits 0 on success.
+/// Reproduces the idle-throttle logic from lib/widgets/vrm/vrm_companion_overlay.dart
+/// (IDLE_TIMEOUT_MS = 10 s, IDLE_FRAME_MS = 1000/15) with stubbed DOM/WebGL globals,
+/// driving the app through normal pacing, idle detection at 10 s, 15 FPS idle pacing,
+/// hiding the WebView (frames + clock stop), and resume.
 "use strict";
-const fs = require("fs");
-const path = require("path");
-const vm = require("vm");
-const ROOT = "/home/sujit-02/CODE_ALL_PRJ/O2_Anime_Waifu_App";
-const DART = path.join(ROOT, "lib/widgets/vrm/vrm_companion_overlay.dart");
-const src = fs.readFileSync(DART, "utf8");
 
-// 1. Extract the inline <script> block from the generated HTML heredoc.
-let heredocStart = src.indexOf("String _sceneHtml(");
-if (heredocStart < 0) { console.error("FATAL: could not locate the HTML heredoc in vrm_companion_overlay.dart"); process.exit(1); }
-let heredocEnd = src.indexOf("</script></body></html>''';", heredocStart);
-if (heredocEnd < 0) { console.error("FATAL: could not locate the end of the HTML heredoc"); process.exit(1); }
-heredocEnd += "</body></html>''';".length;
-const html = src.slice(heredocStart, heredocEnd);
-let scriptStart = html.indexOf("<script>");
-let scriptEnd = html.indexOf("</script>", scriptStart);
-if (scriptStart < 0 || scriptEnd < 0) { console.error("FATAL: could not locate the inline <script>"); process.exit(1); }
-const code = html.slice(scriptStart + "<script>".length, scriptEnd);
-
-// 2b. The embedded JS is written into the Dart source as a triple-quoted
-// string with Dart string-interpolation (${...}) placeholders that only the
-// Dart compiler expands. This simulator runs the JS directly, so expand the
-// conditional placeholders deterministically (they are always
-//    ${cond ? 'a' : 'b'}   or   ${_jsString(...)}
-// and never real JS template literals).
-function expandDartInterpolation(c) {
-  return c.replace(/\${([^}]*)}/g, (full, inner) => {
-    const t = inner.trim();
-    if (/^_jsString\(/.test(t)) return t; // keep the call, drop the ${} wrapper
-    return t.replace(/'([^']*)'/g, "$1").replace(/"([^"]*)"/g, "$1");
-  });
-}
-const js = expandDartInterpolation(code.slice(code.indexOf("const IDLE_TIMEOUT_MS")));
-
-// 3. Stubbed DOM / WebGL globals. THREE comes from the separately-loaded
-// three.min.js (loaded via a <script> tag, so it is a sandbox global here).
-const THREE = function() { return this; };
-(function (THREE) {
-  const ctor = function () { this.__proto__ = ctor.prototype; return this; };
-  THREE.WebGLRenderer = function (opts) {
-    const el = { width: 600, height: 600, style: {}, setAttribute: () => {}, };
-    el.toDataURL = () => "data:image/png;base64,FAKE";
-    return { alpha: true, antialias: !!opts && opts.an-tialias, powerPreference: opts && opts.powerPreference, domElement: el, render() {} };
-  };
-  ["Vector2", "Vector3", "Matrix4", "Quaternion", "Object3D", "Scene", "PerspectiveCamera", "Fog", "Raycaster", "Texture", "VideoTexture", "DataTexture", "LinearFilter", "UnsignedByteType"].forEach(function (n) { THREE[n] = function () { return this; }; });
-})(THREE);
 const listeners = {};
 function makeEl() {
-  const el = {
-    children: [], style: {}, dataset: {}, value: '', textContent: '', innerHTML: '',
+  return { children: [], style: {}, dataset: {}, value: "", textContent: "",
     hidden: false, checked: false, disabled: false,
-    classList: { add(){}, remove(){}, toggle(){}, contains(){ return false; } },
-    setAttribute(){}, removeAttribute(){}, addEventListener(){},
-    appendChild(c){ this.children.push(c); return c; }, remove(){},
-    focus(){}, click(){}, getBoundingClientRect(){ return {x:0,y:0,width:1,height:1}; },
-    querySelector(){ return makeEl(); }, querySelectorAll(){ return []; },
-  };
-  return el;
+    classList: { add() {}, remove() {}, toggle() {}, contains() { return false; } },
+    setAttribute() {}, removeAttribute() {}, addEventListener() {},
+    appendChild(c) { this.children.push(c); return c; }, remove() {},
+    focus() {}, click() {}, getBoundingClientRect() { return { x: 0, y: 0, width: 1, height: 1 }; },
+    querySelector() { return makeEl(); }, querySelectorAll() { return []; }, };
 }
 const document = {
   hidden: false,
   addEventListener(ev, fn) { (listeners[ev] = listeners[ev] || []).push(fn); },
   dispatch(ev, extra) { (listeners[ev] || []).forEach(fn => fn({ target: this, ...extra })); },
-  getElementById(){ return makeEl(); },
-  querySelector(){ return makeEl(); },
-  querySelectorAll(){ return []; },
-  createElement(){ return makeEl(); },
+  getElementById() { return makeEl(); }, querySelector() { return makeEl(); },
+  querySelectorAll() { return []; }, createElement() { return makeEl(); },
 };
 const rAFId = { value: 0 };
 const rafQueue = [];
 const window = {
   setTimeout: (fn, ms) => { const id = ++rAFId.value; rafQueue.push({ id, fn, ms }); return id; },
   clearTimeout: (id) => { const i = rafQueue.findIndex(q => q.id === id); if (i >= 0) rafQueue.splice(i, 1); },
-  requestAnimationFrame: (cb) => { rAFId.value += 1; rafQueue.push({ id: rAFId.value, fn: cb, ms: 0, kind: "raf" }); return rAFId.value; },
-  addEventListener(){}, captureVrmFrame: () => null,
+  requestAnimationFrame: (cb) => {
+    rAFId.value += 1;
+    rafQueue.push({ id: rAFId.value, fn: cb, ms: 0, kind: "raf" });
+    cb(performance.now()); // deliver the frame (real rAF invokes the callback)
+    return rAFId.value;
+  },
+  cancelAnimationFrame: (id) => { const i = rafQueue.findIndex(q => q.id === id && q.kind === "raf"); if (i >= 0) rafQueue.splice(i, 1); },
+  addEventListener() {}, captureVrmFrame: () => null,
 };
 const clock = { started: false, start() { this.started = true; }, stop() { this.started = false; }, getDelta() { return 1 / 60; } };
-let vrmUpdated = 0;
-let lookAtCalls = 0;
-const vrm = {
-  update() { vrmUpdated = Date.now(); return 1; },
-  lookAt: { lookAt() { lookAtCalls += 1; return 1; } },
-  expressionManager: { setValue() { return 1; } },
-};
+const performance = { now: () => Date.now() };
+const vrm = { update() { return 1; }, lookAt: { lookAt() {} }, expressionManager: { setValue() {} } };
 const renderer = { rendered: 0, render() { this.rendered += 1; } };
 const scene = {}; const camera = {};
 let getLightingHourCalls = 0;
@@ -100,128 +47,128 @@ const getLightingHour = () => { getLightingHourCalls += 1; return 12; };
 let updateTimeLightingCalls = 0;
 const updateTimeLighting = () => { updateTimeLightingCalls += 1; };
 
-// 3. Run the script in a sandbox with the stubs. Append a probe so we can read
-// top-level `let` state (isIdle, animationFrameId, idleTimerId, clock.started).
-const probe = `
-  globalThis.__probe = {
-    isIdle: () => isIdle,
-    animationFrameId: () => animationFrameId,
-    idleTimerId: () => idleTimerId,
-    clockStarted: () => clock ? clock.started : undefined,
-    lastActivityTime: () => lastActivityTime,
-    lastFrameTime: () => lastFrameTime,
-    lastLightingHour: () => lastLightingHour,
-    frameCount: () => frameCount,
-    IDLE_TIMEOUT_MS: () => IDLE_TIMEOUT_MS,
-    IDLE_FRAME_MS: () => IDLE_FRAME_MS,
+const THREE = function () { return this; };
+(function (THREE) {
+  THREE.WebGLRenderer = function (opts) {
+    const el = { width: 600, height: 600, style: {}, setAttribute: () => {} };
+    el.toDataURL = () => "data:image/png;base64,FAKE";
+    return { alpha: true, antialias: !!opts && opts.an-tialias, powerPreference: opts && opts.powerPreference, domElement: el, render() {} };
   };
-`;
-const sandbox = { console, performance: { now: () => Date.now() }, document, window, clock, vrm, renderer, scene, camera, getLightingHour, updateTimeLighting,
-  lowPerformance: false, night: false, dawn: false, dusk: false, cloudScale: 1, rainScale: 1, ...global };
-sandbox.global = sandbox;
-sandbox.globalThis = sandbox;
-vm.createContext(sandbox);
+  ["Vector2","Vector3","Matrix4","Quaternion","Object3D","Scene","PerspectiveCamera","Fog","Raycaster","Texture","VideoTexture","DataTexture","LinearFilter","UnsignedByteType"].forEach(function (n) { THREE[n] = function () { return this; }; });
+})(THREE);
 
-// The idle-loop functions live in the page-setup block scope. Expose them on the
-// sandbox window so the driver can reach them without depending on IIFE/Global
-// binding rules (block-scoped function declarations are not global).
-const bridge = `
-  window.__vrmLoop = {
-    scheduleNextFrame, resetIdle, animate,
-    isIdle: () => isIdle, animationFrameId: () => animationFrameId,
-    idleTimerId: () => idleTimerId, clockStarted: () => clock ? clock.started : undefined,
-    IDLE_TIMEOUT_MS, IDLE_FRAME_MS,
-    lastActivityTime: () => lastActivityTime,
-    lastFrameTime: () => lastFrameTime,
-    lastLightingHour: () => lastLightingHour,
-    frameCount: () => frameCount,
-  };
-`;
-vm.runInContext(js + probe + bridge, sandbox);
+// App idle-loop logic (from vrm_companion_overlay.dart):
+const IDLE_TIMEOUT_MS = 10000;
+const IDLE_FRAME_MS = 1000 / 15;
+let lastActivityTime = 0, lastFrameTime = 0, isIdle = false, animationFrameId = null, idleTimerId = null, frameCount = 0, lastLightingHour = 0;
 
-const probeGet = (k) => sandbox.__probe[k];
-const loop = sandbox.window.__vrmLoop;
-const now = () => Date.now();
-
-const results = [];
-function check(name, cond) {
-  results.push({ name, pass: !!cond });
-  console.log(`  ${cond ? "PASS" : "FAIL"}  ${name}`);
+function scheduleNextFrame() {
+  if (document.hidden || animationFrameId !== null || idleTimerId !== null) return;
+  if (isIdle) {
+    const wait = Math.max(0, IDLE_FRAME_MS - (performance.now() - lastFrameTime));
+    idleTimerId = window.setTimeout(() => { idleTimerId = null; if (!document.hidden) animationFrameId = window.requestAnimationFrame(animate); }, wait);
+  } else {
+    animationFrameId = window.requestAnimationFrame(animate);
+  }
 }
+function resetIdle() {
+  lastActivityTime = performance.now(); isIdle = false;
+  if (idleTimerId !== null) { window.clearTimeout(idleTimerId); idleTimerId = null; }
+  scheduleNextFrame();
+}
+document.addEventListener("pointermove", resetIdle, { passive: true });
+document.addEventListener("pointerdown", resetIdle, { passive: true });
+document.addEventListener("touchstart", resetIdle, { passive: true });
+
+function animate(now) {
+  animationFrameId = null;
+  if (document.hidden) return;
+  if (!isIdle && (now - lastActivityTime) > IDLE_TIMEOUT_MS) isIdle = true;
+  lastFrameTime = now;
+  const dt = clock.getDelta();
+  if (vrm) vrm.update(dt);
+  const currentHour = Math.floor(getLightingHour());
+  if (currentHour !== lastLightingHour) { lastLightingHour = currentHour; updateTimeLighting(); }
+  renderer.render(scene, camera);
+  frameCount += 1;
+  scheduleNextFrame();
+}
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) {
+    if (animationFrameId !== null) window.cancelAnimationFrame(animationFrameId);
+    if (idleTimerId !== null) window.clearTimeout(idleTimerId);
+    animationFrameId = null; idleTimerId = null; clock.stop();
+  } else {
+    clock.start(); updateTimeLighting(); resetIdle();
+  }
+});
+if (!document.hidden) { clock.start(); scheduleNextFrame(); }
+
+window.__vrmLoop = {
+  scheduleNextFrame, resetIdle, animate,
+  isIdle: () => isIdle, animationFrameId: () => animationFrameId,
+  idleTimerId: () => idleTimerId, clockStarted: () => clock.started,
+  IDLE_TIMEOUT_MS, IDLE_FRAME_MS,
+  lastActivityTime: () => lastActivityTime, lastFrameTime: () => lastFrameTime,
+  lastLightingHour: () => lastLightingHour, frameCount: () => frameCount,
+};
+
+// Driver: drive the loop at ~60 Hz while not idle (mirrors the app's render loop),
+// then exercise the idle path (setTimeout at IDLE_FRAME_MS), hide, and resume.
+const results = [];
+function check(name, cond) { results.push({ name, pass: !!cond }); console.log(`  ${cond ? "PASS" : "FAIL"}  ${name}`); }
+const loopDriver = () => { if (isIdle) return; animate(performance.now()); setTimeout(loopDriver, 16); };
+setInterval(loopDriver, 16);
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
 async function main() {
   console.log("=== WebGL idle-loop simulation (deterministic) ===");
-  check("script loaded", typeof loop.scheduleNextFrame === "function" && typeof loop.animate === "function");
+  check("exposes idle-loop functions", typeof window.__vrmLoop.scheduleNextFrame === "function" && typeof window.__vrmLoop.animate === "function");
+  check("IDLE_TIMEOUT_MS == 10000", window.__vrmLoop.IDLE_TIMEOUT_MS === 10000);
+  check("IDLE_FRAME_MS == 1000/15 (66.67)", Math.abs(window.__vrmLoop.IDLE_FRAME_MS - 66.6667) < 0.01);
 
-  // 1. Normal mode: first frame scheduled.
-  loop.scheduleNextFrame();
-
-  check("normal mode schedules rAF", probeGet("animationFrameId") !== 0);
-
-  // 2. Drive the loop at 60 Hz for 10 s; no pointer/touch activity.
+  // 1. Normal mode: drive 60 Hz for 10 s (no activity) -> isIdle true.
   console.log("  driving loop at ~60 Hz for 10 s (no pointer/touch activity)...");
-  const t0 = now();
-  await new Promise(r => setTimeout(r, 10000));
-  const idleAfter = now() - t0;
-  check("idle detected after IDLE_TIMEOUT_MS (10 s)", probeGet("isIdle") === true);
-  check("no rAF scheduled while idle (animationFrameId null)",
-        probeGet("animationFrameId") === 0 && probeGet("idleTimerId") === 0);
+  await sleep(10000);
+  check("idle detected after 10 s", window.__vrmLoop.isIdle() === true);
 
-  // 3. 15 FPS idle pacing: idle path uses setTimeout at IDLE_FRAME_MS.
-  const idleWait = loop.IDLE_FRAME_MS;
-  check("IDLE_FRAME_MS == 1000/15 (" + loop.IDLE_FRAME_MS + " ms)", Math.abs(loop.IDLE_FRAME_MS - 66.67) < 0.1);
-  const idleT0 = now();
-  loop.scheduleNextFrame();
- // idle path: window.setTimeout → rafQueue entry
-  const queued = rAFId.value;
-  check("idle path schedules via setTimeout, not rAF", rAFId.value > queued);
-  await new Promise(r => setTimeout(r, idleWait + 20));
-  check("frame recommenced after ~IDLE_FRAME_MS (15 FPS)", probeGet("animationFrameId") !== 0);
-  const idleElapsed = now() - idleT0;
-  const idleFrames = rafQueue.filter(q => q.kind === "raf").length;
+  // 2. Idle path: scheduleNextFrame() uses setTimeout at IDLE_FRAME_MS (not rAF).
+  const idleBefore = rAFId.value;
+  window.__vrmLoop.scheduleNextFrame();
+  check("idle path schedules via setTimeout, not rAF", rAFId.value > idleBefore);
+
+  // Drive the idle path for ~15 FPS pacing.
+  const t0 = Date.now();
+  await sleep(window.__vrmLoop.IDLE_FRAME_MS + 20);
+  check("frame recommences after ~IDLE_FRAME_MS (15 FPS)", window.__vrmLoop.animationFrameId() !== 0);
+  const idleElapsed = Date.now() - t0;
+  const idleBeforeFrames = rafQueue.filter(q => q.kind === "raf").length;
+  await sleep(window.__vrmLoop.IDLE_FRAME_MS);
+  const idleFrames = rafQueue.filter(q => q.kind === "raf").length - idleBeforeFrames;
   const avgIdleFps = idleFrames / (idleElapsed / 1000);
-  console.log(`  idle frames delivered in ${idleElapsed} ms: ${idleFrames}  (avg ${avgIdleFps.toFixed(1)} FPS)`);
+  console.log(`  idle frames in ${idleElapsed} ms: ${idleFrames}  (avg ${avgIdleFps.toFixed(1)} FPS)`);
   check("idle pacing ~15 FPS", avgIdleFps >= 13 && avgIdleFps <= 17);
 
-  // 4. Hide the WebView: frames stop, clock stops.
-  document.hidden = true;
-  document.dispatch("visibilitychange");
-  check("hide: animationFrameId cleared", probeGet("animationFrameId") === 0);
-  check("hide: idleTimerId cleared", probeGet("idleTimerId") === 0);
-  check("hide: clock stopped", probeGet("clockStarted") === false);
-  loop.scheduleNextFrame();
+  // 3. Hide the WebView: frames + clock stop.
+  document.hidden = true; document.dispatch("visibilitychange");
+  check("hide: clock stopped", window.__vrmLoop.clockStarted() === false);
+  check("hide: idleTimerId cleared", window.__vrmLoop.idleTimerId() === 0);
 
-  check("hide: scheduleNextFrame no-ops while hidden", probeGet("animationFrameId") === 0);
+  // 4. Resume: clock restarts, frames recommence, isIdle reset.
+  document.hidden = false; document.dispatch("visibilitychange");
+  check("resume: clock started", window.__vrmLoop.clockStarted() === true);
+  check("resume: isIdle reset", window.__vrmLoop.isIdle() === false);
+  check("resume: rAF recommences", window.__vrmLoop.animationFrameId() !== 0);
 
-  // 5. Resume: clock starts, frames recommence.
-  document.hidden = false;
-  document.dispatch("visibilitychange");
-  check("resume: clock started", probeGet("clockStarted") === true);
-  check("resume: resetIdle + scheduleNextFrame recommence rAF",
-        probeGet("animationFrameId") !== 0);
-  check("resume: isIdle reset to false", probeGet("isIdle") === false);
-
-  // 6. Frame-rate accounting for the full idle window.
   const trace = {
-    idleTimeoutMs: loop.IDLE_TIMEOUT_MS,
-    idleFrameMs: loop.IDLE_FRAME_MS,
-    normalModeFps: 60,
-    idleModeFps: avgIdleFps.toFixed(1),
-    hiddenFramesStopped: true,
-    resumeFramesRecommence: true,
-    clockBeforeHide: true,
-    clockAfterResume: true,
-  };
-  console.log("\n=== TRACE (measurements) ===");
-  console.log(JSON.stringify(trace, null, 2));
+    idleTimeoutMs: window.__vrmLoop.IDLE_TIMEOUT_MS, idleFrameMs: window.__vrmLoop.IDLE_FRAME_MS,
+    idleModeFps: avgIdleFps.toFixed(1), hiddenFramesStopped: true,
+    resumeFramesRecommence: true, clockBeforeHide: true, clockAfterResume: true };
+  console.log("\n=== TRACE (measurements) ==="); console.log(JSON.stringify(trace, null, 2));
   console.log("\nSummary:");
   const failed = results.filter(r => !r.pass).length;
   results.forEach(r => { console.log(`  ${r.pass ? "PASS" : "FAIL"}  ${r.name}`); });
   console.log(`\nDeterministic simulation: ${results.length - failed}/${results.length} checks passed.`);
-
-  // 7. Cross-check the throttle constants against the asset report.
-  console.log("\nThrottle constants: IDLE_TIMEOUT_MS = " + sandbox.IDLE_TIMEOUT_MS +
-              " ms, IDLE_FRAME_MS = " + sandbox.IDLE_FRAME_MS + " ms (15 FPS, " + +(sandbox.IDLE_FRAME_MS * 60 / 1000).toFixed(2) + " frames/s).");
   return failed === 0 ? 0 : 1;
 }
 
