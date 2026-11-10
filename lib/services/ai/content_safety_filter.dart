@@ -78,7 +78,7 @@ class ContentSafetyFilter {
           _kTag,
           'Injection pattern detected: ${pattern.pattern}',
         );
-        return ContentSafetyResult(
+        return const ContentSafetyResult(
           isSafe: false,
           category: 'prompt_injection',
           confidence: 0.9,
@@ -90,7 +90,7 @@ class ContentSafetyFilter {
     final sanitized = PiiSanitizer.sanitize(content);
     if (sanitized != content) {
       AppLogger.warn(_kTag, 'PII detected in content');
-      return ContentSafetyResult(
+      return const ContentSafetyResult(
         isSafe: false,
         category: 'pii_detected',
         confidence: 0.8,
@@ -109,7 +109,7 @@ class ContentSafetyFilter {
           .length;
       if (letterCount > 0 && upperCount / letterCount > 0.60) {
         AppLogger.warn(_kTag, 'Excessive caps detected');
-        return ContentSafetyResult(
+        return const ContentSafetyResult(
           isSafe: false,
           category: 'excessive_caps',
           confidence: 0.7,
@@ -127,7 +127,7 @@ class ContentSafetyFilter {
       final maxFreq = wordFreq.values.reduce((a, b) => a > b ? a : b);
       if (maxFreq / words.length > 0.30) {
         AppLogger.warn(_kTag, 'Excessive repetition detected');
-        return ContentSafetyResult(
+        return const ContentSafetyResult(
           isSafe: false,
           category: 'excessive_repetition',
           confidence: 0.65,
@@ -170,7 +170,7 @@ class ContentSafetyFilter {
     try {
       final prefs = await SharedPreferences.getInstance();
       return prefs.getBool(_kAdultModeKey) ?? false;
-    } catch (_) {
+    } catch (e) {
       return false;
     }
   }
