@@ -1,4 +1,5 @@
 import 'package:anime_waifu/core/constants.dart';
+import 'package:injectable/injectable.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 /// Centralized runtime configuration.
@@ -7,6 +8,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 /// `dotenv.env[...]` access across UI and service layers. This makes feature
 /// services easier to test, avoids inconsistent fallback logic, and gives the
 /// app one place to validate sensitive integration settings.
+@lazySingleton
 class AppConfig {
   AppConfig();
 
@@ -52,7 +54,7 @@ class AppConfig {
       if (raw.isNotEmpty) {
         appVersion = raw.startsWith('v') ? raw : 'v$raw';
       }
-    } catch (_) {
+    } catch (e) {
       appVersion = fallbackAppVersion;
     }
     _versionInitialized = true;

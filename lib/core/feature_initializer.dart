@@ -30,7 +30,7 @@ class FeatureInitializer {
     // Full init (model load + audio capture) requires the detection callback
     // (_onWakeWordDetected) which only exists there, so we do not call init()
     // here to avoid creating a headless engine with no callback.
-    final apiKey = (const bool.hasEnvironment('OPENAI_API_KEY') ? const String.fromEnvironment('OPENAI_API_KEY') : null);
+    const apiKey = (bool.hasEnvironment('OPENAI_API_KEY') ? String.fromEnvironment('OPENAI_API_KEY') : null);
     if (apiKey != null && apiKey.isNotEmpty) {
       // Use explicit singleton accessor
       await di.sl<ImageUnderstandingService>().init(apiKey);

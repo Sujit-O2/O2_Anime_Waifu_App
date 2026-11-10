@@ -296,10 +296,11 @@ class BatchOperationsHelper {
       for (final op in operations) {
         switch (op.type) {
           case OperationType.set:
-            if (op.data != null) {
+            final setData = op.data;
+            if (setData != null) {
               batch.set(
                 firestore.collection(op.collection).doc(op.documentId),
-                op.data!,
+                setData,
               );
             } else {
               AppLogger.error(
@@ -309,10 +310,11 @@ class BatchOperationsHelper {
             }
             break;
           case OperationType.update:
-            if (op.data != null) {
+            final updateData = op.data;
+            if (updateData != null) {
               batch.update(
                 firestore.collection(op.collection).doc(op.documentId),
-                op.data!,
+                updateData,
               );
             } else {
               AppLogger.error(

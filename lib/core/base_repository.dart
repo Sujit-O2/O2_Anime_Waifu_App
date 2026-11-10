@@ -43,10 +43,10 @@ abstract class BaseRepository<T> {
     for (final doc in docs) {
       try {
         items.add(fromFirestore(doc.data()));
-      } catch (e) {
+      } catch (e, st) {
         AppLogger.warn(
           'Repository',
-          'Skipping unparseable doc ${doc.id} in $collectionName: $e',
+          'Skipping unparseable doc ${doc.id} in $collectionName: $e\n$st',
         );
       }
     }
