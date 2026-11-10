@@ -1,7 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// Settings for the VRM Companion Overlay
 class VrmOverlaySettings extends ChangeNotifier {
+  static const String _twoDModePreferenceKey = 'vrm_companion_two_d_mode_v1';
   static final VrmOverlaySettings _instance = VrmOverlaySettings._();
   factory VrmOverlaySettings() => _instance;
   VrmOverlaySettings._();
@@ -23,10 +27,12 @@ class VrmOverlaySettings extends ChangeNotifier {
   // FEAT-3D-007 / 010: toon shading + 2D fallback preferences.
   bool _toonMode = false;
   bool _twoDMode = false;
+  bool _twoDModeChangedBeforeLoad = false;
+  Future<void>? _twoDModeLoadFuture;
   // FEAT-3D-005: last equipped accessory + outfit tint.
   String _accessory = 'none';
   String _outfitColor = '';
-  
+
   // ── Analytics ──
   int _expandCount = 0;
   int _collapseCount = 0;
@@ -39,7 +45,8 @@ class VrmOverlaySettings extends ChangeNotifier {
   bool get showOnLauncher => _showOnLauncher;
   bool get autoExpand => _autoExpand;
   double get opacity => _opacity;
-  bool get useLowPerformanceMode => _useLowPerformanceMode || _forceLowPerformance;
+  bool get useLowPerformanceMode =>
+      _useLowPerformanceMode || _forceLowPerformance;
   bool get fullScreenMode => _fullScreenMode;
   String? get customModelPath => _customModelPath;
   bool get animationsEnabled => _animationsEnabled;
@@ -51,7 +58,7 @@ class VrmOverlaySettings extends ChangeNotifier {
   bool get twoDMode => _twoDMode;
   String get accessory => _accessory;
   String get outfitColor => _outfitColor;
-  
+
   // Force low performance on low-end devices
   bool _forceLowPerformance = false;
   bool get forceLowPerformance => _forceLowPerformance;
@@ -157,7 +164,36 @@ class VrmOverlaySettings extends ChangeNotifier {
   set twoDMode(bool value) {
     if (_twoDMode != value) {
       _twoDMode = value;
+      _twoDModeChangedBeforeLoad = true;
       notifyListeners();
+      unawaited(_persistTwoDMode(value));
+    }
+  }
+
+  Future<void> loadTwoDMode() =>
+      _twoDModeLoadFuture ??= _readPersistedTwoDMode();
+
+  Future<void> _readPersistedTwoDMode() async {
+    try {
+      final preferences = await SharedPreferences.getInstance();
+      final savedMode = preferences.getBool(_twoDModePreferenceKey);
+      if (!_twoDModeChangedBeforeLoad &&
+          savedMode != null &&
+          savedMode != _twoDMode) {
+        _twoDMode = savedMode;
+        notifyListeners();
+      }
+    } catch (error) {
+      debugPrint('Unable to load 2D companion mode: $error');
+    }
+  }
+
+  Future<void> _persistTwoDMode(bool value) async {
+    try {
+      final preferences = await SharedPreferences.getInstance();
+      await preferences.setBool(_twoDModePreferenceKey, value);
+    } catch (error) {
+      debugPrint('Unable to save 2D companion mode: $error');
     }
   }
 
@@ -246,12 +282,14 @@ class VrmOverlaySettings extends ChangeNotifier {
     settings._showOnLauncher = json['showOnLauncher'] as bool? ?? true;
     settings._autoExpand = json['autoExpand'] as bool? ?? false;
     settings._opacity = (json['opacity'] as num?)?.toDouble() ?? 1.0;
-    settings._useLowPerformanceMode = json['useLowPerformanceMode'] as bool? ?? false;
+    settings._useLowPerformanceMode =
+        json['useLowPerformanceMode'] as bool? ?? false;
     settings._fullScreenMode = json['fullScreenMode'] as bool? ?? false;
     settings._customModelPath = json['customModelPath'] as String?;
     settings._animationsEnabled = json['animationsEnabled'] as bool? ?? true;
     settings._soundsEnabled = json['soundsEnabled'] as bool? ?? true;
-    settings._autoLoadDefaultModel = json['autoLoadDefaultModel'] as bool? ?? true;
+    settings._autoLoadDefaultModel =
+        json['autoLoadDefaultModel'] as bool? ?? true;
     settings._toonMode = json['toonMode'] as bool? ?? false;
     settings._twoDMode = json['twoDMode'] as bool? ?? false;
     settings._accessory = json['accessory'] as String? ?? 'none';
@@ -260,8 +298,8 @@ class VrmOverlaySettings extends ChangeNotifier {
     settings._collapseCount = json['collapseCount'] as int? ?? 0;
     settings._errorCount = json['errorCount'] as int? ?? 0;
     settings._loadSuccessCount = json['loadSuccessCount'] as int? ?? 0;
-    settings._lastUsed = json['lastUsed'] != null 
-        ? DateTime.parse(json['lastUsed'] as String) 
+    settings._lastUsed = json['lastUsed'] != null
+        ? DateTime.parse(json['lastUsed'] as String)
         : null;
     return settings;
   }
