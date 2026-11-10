@@ -505,7 +505,9 @@ class TtsService with WidgetsBindingObserver {
 
   Future<void> _speakWithFallbackTts(String text, int sessionId) async {
     try {
-      onSpeechAmplitudeEnvelope?.call(const []);
+      final syntheticEnvelope =
+          WavAmplitudeAnalyzer.synthesizeSpeechEnvelope(text);
+      onSpeechAmplitudeEnvelope?.call(syntheticEnvelope);
       _fallbackSessionId = sessionId;
       _playerSessionId = 0;
       await _flutterTts.stop();

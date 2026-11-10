@@ -107,6 +107,60 @@ class WavAmplitudeAnalyzer {
     }
   }
 
+  /// Synthesizes an organic speech amplitude envelope for text when real WAV audio
+  /// bytes are unavailable (e.g. FlutterTts offline fallback).
+  ///
+  /// Maps phonetic syllabic rhythm and punctuation pauses into a normalized 0..1
+  /// envelope sampled at [framesPerSecond].
+  static List<double> synthesizeSpeechEnvelope(
+    String text, {
+    int framesPerSecond = 30,
+  }) {
+    final clean = text.trim();
+    if (clean.isEmpty || framesPerSecond < 1) return const [];
+
+    final runes = clean.runes.toList(growable: false);
+    // Typical speech pacing is ~14 characters per second (~71ms/char).
+    final totalFrames = math.max(
+      15,
+      ((runes.length / 14.0) * framesPerSecond).round(),
+    );
+    final raw = List<double>.filled(totalFrames, 0.0);
+
+    for (var i = 0; i < totalFrames; i++) {
+      final progress = totalFrames == 1 ? 0.0 : i / (totalFrames - 1);
+      final charIndex = (progress * (runes.length - 1)).round().clamp(0, runes.length - 1);
+      final char = String.fromCharCode(runes[charIndex]).toLowerCase();
+
+      if (' \t\n\r'.contains(char)) {
+        raw[i] = 0.05;
+      } else if (',;:'.contains(char)) {
+        raw[i] = 0.08;
+      } else if ('.!?'.contains(char)) {
+        raw[i] = 0.02;
+      } else if ('aeiouyáàâäãåāéèêëēíìîïīóòôöõøōúùûüūаеёиоуыэюя'.contains(char)) {
+        final syllabic = math.sin(i * 0.45).abs();
+        raw[i] = (0.55 + 0.45 * syllabic).clamp(0.0, 1.0);
+      } else if ('bpmptk'.contains(char)) {
+        raw[i] = 0.12;
+      } else {
+        final syllabic = math.sin(i * 0.35).abs();
+        raw[i] = (0.35 + 0.45 * syllabic).clamp(0.0, 1.0);
+      }
+    }
+
+    // Apply a 3-tap moving average filter for natural fluid envelope transitions.
+    final smoothed = List<double>.filled(totalFrames, 0.0);
+    for (var i = 0; i < totalFrames; i++) {
+      final prev = i > 0 ? raw[i - 1] : raw[i];
+      final curr = raw[i];
+      final next = i < totalFrames - 1 ? raw[i + 1] : raw[i];
+      smoothed[i] = ((prev + curr * 2 + next) / 4.0).clamp(0.0, 1.0);
+    }
+
+    return List<double>.unmodifiable(smoothed);
+  }
+
   static bool _matches(Uint8List bytes, int offset, String tag) {
     if (offset < 0 || offset + 4 > bytes.length) return false;
     for (var index = 0; index < 4; index++) {

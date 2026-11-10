@@ -5,6 +5,7 @@
 // to a horizontal drag.
 
 import 'package:anime_waifu/core/providers/vrm_overlay_settings.dart';
+import 'package:anime_waifu/services/avatar/avatar_lipsync_service.dart';
 import 'package:anime_waifu/widgets/vrm/vrm_2d_fallback.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -77,6 +78,45 @@ void main() {
       tester.widget<AnimatedOpacity>(find.byType(AnimatedOpacity)).opacity,
       0,
     );
+  });
+
+  testWidgets('viseme weights dynamically reshape mouth geometry', (
+    tester,
+  ) async {
+    final lipSync = AvatarLipSyncService.instance;
+    lipSync.start();
+    lipSync.setSpeechText('a');
+    lipSync.updateSpeechProgress(0);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Vrm2DFallback(
+            avatarAsset: _avatar,
+            speaking: true,
+            lipSyncService: lipSync,
+          ),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 120));
+
+    final mouthAa = tester.widget<AnimatedContainer>(find.byKey(const Key('vrm2d-mouth')));
+    final constraintsAa = mouthAa.constraints;
+    expect(constraintsAa, isNotNull);
+
+    // Switch speech text to 'o' (round mouth)
+    lipSync.setSpeechText('o');
+    lipSync.updateSpeechProgress(0);
+    await tester.pump(const Duration(milliseconds: 120));
+
+    final mouthOh = tester.widget<AnimatedContainer>(find.byKey(const Key('vrm2d-mouth')));
+    final constraintsOh = mouthOh.constraints;
+    expect(constraintsOh, isNotNull);
+    // 'oh' produces a narrower, more circular mouth than wide open 'aa'
+    expect(constraintsOh!.maxWidth, lessThan(constraintsAa!.maxWidth));
+
+    lipSync.stop();
   });
 
   testWidgets('horizontal drag drives the sway spring without errors', (

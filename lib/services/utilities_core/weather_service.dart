@@ -45,7 +45,25 @@ class WeatherService {
 
   static Future<Map<String, dynamic>?> getCompanionLightingProfile() async {
     final city = _cityOverride.trim();
-    if (city.isEmpty) return null;
+    if (city.isEmpty) {
+      // Local device clock fallback so companion lighting uniforms always adapt to diurnal cycle
+      final now = DateTime.now();
+      final hour = now.hour;
+      final minute = now.minute;
+      final isPm = hour >= 12;
+      final displayHour = hour % 12 == 0 ? 12 : hour % 12;
+      final timeStr =
+          '${displayHour.toString().padLeft(2, '0')}:${minute.toString().padLeft(2, '0')} ${isPm ? 'PM' : 'AM'}';
+      return {
+        'cloudCover': 0.1,
+        'precipitationMm': 0.0,
+        'condition': 'Clear',
+        'sunrise': '06:00 AM',
+        'sunset': '06:30 PM',
+        'localTime': timeStr,
+        'fetchedAtEpochMs': now.millisecondsSinceEpoch,
+      };
+    }
 
     final cached = _companionLightingCache;
     final cachedAt = _companionLightingCacheAt;

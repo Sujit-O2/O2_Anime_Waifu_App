@@ -246,11 +246,11 @@ class AvatarLipSyncService extends ChangeNotifier {
 
   String? _visemeForCharacter(String character) {
     return switch (character) {
-      'a' => 'aa',
-      'i' || 'y' => 'ih',
-      'u' => 'ou',
-      'e' => 'ee',
-      'o' => 'oh',
+      'a' || 'á' || 'à' || 'â' || 'ä' || 'ã' || 'å' || 'ā' || 'а' || 'я' => 'aa',
+      'i' || 'y' || 'í' || 'ì' || 'î' || 'ï' || 'ī' || 'и' || 'ы' => 'ih',
+      'u' || 'ú' || 'ù' || 'û' || 'ü' || 'ū' || 'у' || 'ю' => 'ou',
+      'e' || 'é' || 'è' || 'ê' || 'ë' || 'ē' || 'е' || 'э' => 'ee',
+      'o' || 'ó' || 'ò' || 'ô' || 'ö' || 'õ' || 'ø' || 'ō' || 'о' || 'ё' => 'oh',
       _ => _kanaVisemes[character],
     };
   }
