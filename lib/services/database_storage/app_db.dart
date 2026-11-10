@@ -1,9 +1,13 @@
 import 'dart:async';
+import 'dart:math';
 import 'package:anime_waifu/core/db_clock.dart';
+import 'package:anime_waifu/core/secure_storage_service.dart';
+import 'package:anime_waifu/core/security/secure_defaults.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:convert';
 import 'package:flutter/foundation.dart' show kDebugMode;
-import 'package:sqflite/sqflite.dart';
+import 'package:sqflite/sqflite.dart' as sqflite_plain;
+import 'package:sqflite_sqlcipher/sqflite.dart' as sqlcipher;
 import 'package:path/path.dart';
 
 /// Universal SQLite service for the entire app.
@@ -24,39 +28,122 @@ import 'package:path/path.dart';
 class AppDB {
   AppDB._();
   static final AppDB instance = AppDB._();
-  Database? _db;
+  sqlcipher.Database? _db;
 
-  Future<Database> get _database async {
-    _db ??= await _open();
-    return _db!;
+  Future<sqlcipher.Database> get _database async {
+    final db = _db;
+    if (db != null) return db;
+    final opened = await _open();
+    _db = opened;
+    return opened;
   }
 
-  Future<Database> _open() async {
-    final path = join(await getDatabasesPath(), 'app_universal.db');
-    return openDatabase(
+  static Future<void> _onCreate(sqlcipher.Database db, int version) async {
+    await db.execute('''
+      CREATE TABLE kv (
+        key   TEXT PRIMARY KEY,
+        value TEXT NOT NULL
+      )
+    ''');
+    await db.execute('''
+      CREATE TABLE feature_stats (
+        featureId   TEXT PRIMARY KEY,
+        usageCount  INTEGER NOT NULL DEFAULT 0,
+        lastUsed    INTEGER NOT NULL DEFAULT 0,
+        streakDays  INTEGER NOT NULL DEFAULT 0,
+        bestScore   INTEGER NOT NULL DEFAULT 0,
+        level       INTEGER NOT NULL DEFAULT 1,
+        totalPlayed INTEGER NOT NULL DEFAULT 0,
+        extraJson   TEXT    NOT NULL DEFAULT '{}'
+      )
+    ''');
+  }
+
+  Future<sqlcipher.Database> _open() async {
+    final path = join(await sqflite_plain.getDatabasesPath(), 'app_universal.db');
+    if (await SecureDefaults.getEncryptLocalDb()) {
+      final key = await _encryptionKey();
+      if (key != null) {
+        try {
+          final db = await sqlcipher.openDatabase(
+            path,
+            password: key,
+            version: 1,
+            onCreate: _onCreate,
+          );
+          // Probe: opening a plain (unencrypted) file with a key only
+          // fails on first read.
+          await db.rawQuery('SELECT count(*) FROM sqlite_master');
+          return db;
+        } on sqlcipher.DatabaseException {
+          // Existing unencrypted database — migrate its rows.
+          await _migratePlainToEncrypted(path, key);
+          return sqlcipher.openDatabase(
+            path,
+            password: key,
+            version: 1,
+            onCreate: _onCreate,
+          );
+        }
+      }
+      AppLogger.warn(
+        'AppDB',
+        'Encryption key unavailable (secure storage); opening database without encryption.',
+      );
+    }
+    return sqflite_plain.openDatabase(
       path,
       version: 1,
-      onCreate: (db, _) async {
-        await db.execute('''
-          CREATE TABLE kv (
-            key   TEXT PRIMARY KEY,
-            value TEXT NOT NULL
-          )
-        ''');
-        await db.execute('''
-          CREATE TABLE feature_stats (
-            featureId   TEXT PRIMARY KEY,
-            usageCount  INTEGER NOT NULL DEFAULT 0,
-            lastUsed    INTEGER NOT NULL DEFAULT 0,
-            streakDays  INTEGER NOT NULL DEFAULT 0,
-            bestScore   INTEGER NOT NULL DEFAULT 0,
-            level       INTEGER NOT NULL DEFAULT 1,
-            totalPlayed INTEGER NOT NULL DEFAULT 0,
-            extraJson   TEXT    NOT NULL DEFAULT '{}'
-          )
-        ''');
-      },
+      onCreate: (db, version) => _onCreate(db, version),
     );
+  }
+
+  /// SQLCipher key, generated once and kept in secure storage.
+  /// Returns null when secure storage is unavailable (fail-open).
+  Future<String?> _encryptionKey() async {
+    try {
+      final svc = SecureStorageService.instance;
+      var key = await svc.read('app_db_encryption_key');
+      if (key == null || key.isEmpty) {
+        final bytes = List<int>.generate(32, (_) => Random.secure().nextInt(256));
+        key = bytes.map((b) => b.toRadixString(16).padLeft(2, '0')).join();
+        await svc.write('app_db_encryption_key', key);
+      }
+      return key;
+    } catch (e, st) {
+      AppLogger.error('AppDB', 'Could not load encryption key', e, st);
+      return null;
+    }
+  }
+
+  /// Copies kv + feature_stats from a plain database into an encrypted one.
+  Future<void> _migratePlainToEncrypted(String path, String key) async {
+    final plain = await sqflite_plain.openDatabase(path, version: 1);
+    final kvRows = await plain.query('kv');
+    final statRows = await plain.query('feature_stats');
+    await plain.close();
+    await deleteDatabaseByFile(path);
+    final encrypted = await sqlcipher.openDatabase(
+      path,
+      password: key,
+      version: 1,
+      onCreate: _onCreate,
+    );
+    final batch = encrypted.batch();
+    for (final row in kvRows) {
+      batch.insert('kv', row, conflictAlgorithm: sqlcipher.ConflictAlgorithm.replace);
+    }
+    for (final row in statRows) {
+      batch.insert('feature_stats', row,
+          conflictAlgorithm: sqlcipher.ConflictAlgorithm.replace);
+    }
+    await batch.commit(noResult: true);
+    await encrypted.close();
+    AppLogger.info('AppDB', 'Migrated plain database to encrypted (SQLCipher).');
+  }
+
+  Future<void> deleteDatabaseByFile(String path) async {
+    await sqflite_plain.deleteDatabase(path);
   }
 
   // ── Key-Value ─────────────────────────────────────────────────────────────
@@ -65,7 +152,8 @@ class AppDB {
     final db = await _database;
     final rows = await db.query('kv', where: 'key = ?', whereArgs: [key]);
     if (rows.isEmpty) return defaultValue;
-    return rows.first['value'] as String;
+    final val = rows.first['value'];
+    return val?.toString() ?? defaultValue;
   }
 
   Future<int> getInt(String key, {int defaultValue = 0}) async {
@@ -80,8 +168,10 @@ class AppDB {
 
   Future<List<dynamic>> getList(String key) async {
     final v = await get(key, defaultValue: '[]');
+    if (v == null) return [];
     try {
-      return jsonDecode(v!) as List;
+      final decoded = jsonDecode(v);
+      return decoded is List ? decoded : [];
     } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[AppDB] getList decode failed: $e');
@@ -91,8 +181,12 @@ class AppDB {
 
   Future<Map<String, dynamic>> getMap(String key) async {
     final v = await get(key, defaultValue: '{}');
+    if (v == null) return {};
     try {
-      return jsonDecode(v!) as Map<String, dynamic>;
+      final decoded = jsonDecode(v);
+      return decoded is Map<String, dynamic>
+          ? decoded
+          : (decoded is Map ? Map<String, dynamic>.from(decoded) : {});
     } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[AppDB] getMap decode failed: $e');
@@ -105,7 +199,7 @@ class AppDB {
     await db.insert('kv', {
       'key': key,
       'value': value,
-    }, conflictAlgorithm: ConflictAlgorithm.replace);
+    }, conflictAlgorithm: sqlcipher.ConflictAlgorithm.replace);
   }
 
   Future<void> setInt(String key, int value) => set(key, value.toString());
@@ -155,7 +249,15 @@ class AppDB {
     }
     final row = Map<String, dynamic>.from(rows.first);
     try {
-      row['extraJson'] = jsonDecode(row['extraJson'] as String? ?? '{}');
+      final rawExtra = row['extraJson'];
+      if (rawExtra is String && rawExtra.isNotEmpty) {
+        final decoded = jsonDecode(rawExtra);
+        row['extraJson'] = decoded is Map
+            ? Map<String, dynamic>.from(decoded)
+            : <String, dynamic>{};
+      } else {
+        row['extraJson'] = <String, dynamic>{};
+      }
     } catch (e) {
       if (kDebugMode)
         AppLogger.debug(
@@ -186,8 +288,8 @@ class AppDB {
       final current = rows.isEmpty ? <String, Object?>{} : rows.first;
       final currentExtra = <String, dynamic>{};
       try {
-        final raw = current['extraJson'] as String?;
-        if (raw != null) {
+        final raw = current['extraJson']?.toString();
+        if (raw != null && raw.isNotEmpty) {
           final decoded = jsonDecode(raw);
           if (decoded is Map) {
             currentExtra.addAll(Map<String, dynamic>.from(decoded));
@@ -203,14 +305,16 @@ class AppDB {
       }
       await txn.insert('feature_stats', {
         'featureId': featureId,
-        'usageCount': current['usageCount'] as int? ?? 0,
+        'usageCount': (current['usageCount'] as num?)?.toInt() ?? 0,
         'lastUsed': DbClock.nowMsUtc(),
-        'streakDays': streakDays ?? current['streakDays'] as int? ?? 0,
-        'bestScore': bestScore ?? current['bestScore'] as int? ?? 0,
-        'level': level ?? current['level'] as int? ?? 1,
-        'totalPlayed': totalPlayed ?? current['totalPlayed'] as int? ?? 0,
+        'streakDays':
+            streakDays ?? (current['streakDays'] as num?)?.toInt() ?? 0,
+        'bestScore': bestScore ?? (current['bestScore'] as num?)?.toInt() ?? 0,
+        'level': level ?? (current['level'] as num?)?.toInt() ?? 1,
+        'totalPlayed':
+            totalPlayed ?? (current['totalPlayed'] as num?)?.toInt() ?? 0,
         'extraJson': jsonEncode(extra ?? currentExtra),
-      }, conflictAlgorithm: ConflictAlgorithm.replace);
+      }, conflictAlgorithm: sqlcipher.ConflictAlgorithm.replace);
     });
   }
 
@@ -226,8 +330,8 @@ class AppDB {
         limit: 1,
       );
       final current = rows.isEmpty ? <String, Object?>{} : rows.first;
-      final previousUsageAt = current['lastUsed'] as int? ?? 0;
-      final currentStreak = current['streakDays'] as int? ?? 0;
+      final previousUsageAt = (current['lastUsed'] as num?)?.toInt() ?? 0;
+      final currentStreak = (current['streakDays'] as num?)?.toInt() ?? 0;
       final nextStreak = DbClock.nextDailyStreak(
         currentStreakDays: currentStreak,
         previousUsageAtMs: previousUsageAt,
@@ -236,25 +340,25 @@ class AppDB {
 
       await txn.insert('feature_stats', {
         'featureId': featureId,
-        'usageCount': (current['usageCount'] as int? ?? 0) + 1,
+        'usageCount': ((current['usageCount'] as num?)?.toInt() ?? 0) + 1,
         'lastUsed': now,
         'streakDays': nextStreak,
-        'bestScore': current['bestScore'] as int? ?? 0,
-        'level': current['level'] as int? ?? 1,
-        'totalPlayed': current['totalPlayed'] as int? ?? 0,
-        'extraJson': current['extraJson'] as String? ?? '{}',
-      }, conflictAlgorithm: ConflictAlgorithm.replace);
+        'bestScore': (current['bestScore'] as num?)?.toInt() ?? 0,
+        'level': (current['level'] as num?)?.toInt() ?? 1,
+        'totalPlayed': (current['totalPlayed'] as num?)?.toInt() ?? 0,
+        'extraJson': current['extraJson']?.toString() ?? '{}',
+      }, conflictAlgorithm: sqlcipher.ConflictAlgorithm.replace);
     });
   }
 
   Future<int> usageCount(String featureId) async {
     final s = await featureStats(featureId);
-    return s['usageCount'] as int? ?? 0;
+    return (s['usageCount'] as num?)?.toInt() ?? 0;
   }
 
   Future<int> streakDays(String featureId) async {
     final s = await featureStats(featureId);
-    return s['streakDays'] as int? ?? 0;
+    return (s['streakDays'] as num?)?.toInt() ?? 0;
   }
 
   /// Returns all feature stats sorted by usageCount desc — useful for dashboards.
@@ -264,13 +368,22 @@ class AppDB {
     return rows.map((r) {
       final m = Map<String, dynamic>.from(r);
       try {
-        m['extraJson'] = jsonDecode(m['extraJson'] as String? ?? '{}');
+        final rawExtra = m['extraJson'];
+        if (rawExtra is String && rawExtra.isNotEmpty) {
+          final decoded = jsonDecode(rawExtra);
+          m['extraJson'] = decoded is Map
+              ? Map<String, dynamic>.from(decoded)
+              : <String, dynamic>{};
+        } else {
+          m['extraJson'] = <String, dynamic>{};
+        }
       } catch (e) {
         if (kDebugMode)
           AppLogger.debug(
             'Auto',
             '[AppDB] allFeatureStats extraJson decode failed: $e',
           );
+        m['extraJson'] = <String, dynamic>{};
       }
       return m;
     }).toList();

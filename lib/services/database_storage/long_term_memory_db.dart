@@ -13,13 +13,21 @@ class LongTermMemoryDb {
   static Completer<Database>? _dbCompleter;
 
   static Future<Database> get database async {
-    if (_database != null) return _database!;
-    _dbCompleter ??= Completer<Database>();
-    if (!_dbCompleter!.isCompleted) {
-      _database = await _initDB();
-      _dbCompleter!.complete(_database);
+    final db = _database;
+    if (db != null) return db;
+    final completer = _dbCompleter ??= Completer<Database>();
+    if (!completer.isCompleted) {
+      try {
+        final initialized = await _initDB();
+        _database = initialized;
+        completer.complete(initialized);
+      } catch (e, st) {
+        completer.completeError(e, st);
+        _dbCompleter = null;
+        rethrow;
+      }
     }
-    return _database!;
+    return completer.future;
   }
 
   static Future<Database> _initDB() async {
@@ -73,7 +81,7 @@ class LongTermMemoryDb {
     String aiResponse,
   ) async {
     try {
-      final apiKey = (const bool.hasEnvironment('API_KEY') ? const String.fromEnvironment('API_KEY') : null) ?? (const bool.hasEnvironment('GROQ_API_KEY') ? const String.fromEnvironment('GROQ_API_KEY') : null) ?? '';
+      const apiKey = (bool.hasEnvironment('API_KEY') ? String.fromEnvironment('API_KEY') : null) ?? (bool.hasEnvironment('GROQ_API_KEY') ? String.fromEnvironment('GROQ_API_KEY') : null) ?? '';
       if (apiKey.isEmpty) return;
 
       final prompt =

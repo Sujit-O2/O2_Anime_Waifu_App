@@ -1,4 +1,5 @@
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
+import 'package:injectable/injectable.dart';
 import 'package:anime_waifu/core/db_clock.dart';
 import 'package:anime_waifu/core/error_handler.dart' show ValidationException;
 import 'package:anime_waifu/core/firestore/firestore_projection.dart';
@@ -15,6 +16,7 @@ import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/models/chat_message.dart';
 import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/services/security_privacy/secure_encryption_service.dart';
+import 'package:anime_waifu/services/security_privacy/privacy_mode_service.dart';
 import 'package:anime_waifu/services/database_storage/local_cache_service.dart';
 import 'package:anime_waifu/services/games_gamification/achievements_service.dart';
 
@@ -27,6 +29,7 @@ import 'package:anime_waifu/services/games_gamification/achievements_service.dar
 ///   memory/{uid}   — key-value AI memory facts
 ///   quests/{uid}   — daily quests + custom quests
 ///   mood/{uid}     — mood journal entries (last 90)
+@lazySingleton
 class FirestoreService {
   static final FirestoreService _instance = FirestoreService._internal();
   factory FirestoreService() => _instance;
@@ -74,8 +77,13 @@ class FirestoreService {
   /// True only when a Firebase Auth user is logged in.
   bool get isSignedIn => FirebaseAuth.instance.currentUser != null;
 
+  /// FEAT-SEC-002: single network gate for all cloud sync in this service.
+  /// When zero-telemetry mode is on, sync entry points below return early
+  /// (writes become no-ops, reads fall back to local caches / empty).
+  bool get _networkBlocked => !PrivacyModeService.instance.shouldUseNetwork();
+
   Future<void> init() async {
-    if (_initialized) return;
+    if (_initialized || _networkBlocked) return;
     try {
       // Enable offline persistence so the app works without internet
       _db.settings = const Settings(
@@ -218,7 +226,7 @@ class FirestoreService {
     if (value is Enum) return value.name;
     try {
       return jsonDecode(jsonEncode(value));
-    } catch (_) {
+    } catch (e) {
       return value.toString();
     }
   }
@@ -258,7 +266,7 @@ class FirestoreService {
   static int _estimateJsonBytes(Object value) {
     try {
       return utf8.encode(jsonEncode(value)).length;
-    } catch (_) {
+    } catch (e) {
       return 1 << 30; // unserializable ⇒ treat as oversized (AB9/AB10 path)
     }
   }
@@ -272,7 +280,7 @@ class FirestoreService {
     if (raw is Map) {
       try {
         return Map<String, dynamic>.from(raw);
-      } catch (_) {
+      } catch (e) {
         return null;
       }
     }
@@ -309,6 +317,8 @@ class FirestoreService {
   /// session existed and is now gone, sync aborts and the caller must
   /// re-authenticate.
   Future<String?> _ensureUidForChat() async {
+    // FEAT-SEC-002: never mint an anonymous account over the network.
+    if (_networkBlocked) return null;
     final current = FirebaseAuth.instance.currentUser;
     if (current != null) {
       try {
@@ -384,7 +394,8 @@ class FirestoreService {
         );
         _pinLockoutUntil = DateTime.fromMillisecondsSinceEpoch(lockoutMs);
         // If lockout expired, reset
-        if (anchorNow.isAfter(_pinLockoutUntil!)) {
+        final lockoutDeadline = _pinLockoutUntil;
+        if (lockoutDeadline != null && anchorNow.isAfter(lockoutDeadline)) {
           _pinAttempts = 0;
           _pinLockoutUntil = null;
           await prefs.remove(_pinLockoutKey);
@@ -402,10 +413,11 @@ class FirestoreService {
       final prefs = PrefsCache.instance;
       await prefs.setInt(_pinAttemptsKey, _pinAttempts);
       await prefs.setInt(_serverOffsetKey, _serverOffsetMs);
-      if (_pinLockoutUntil != null) {
+      final lockoutDeadline = _pinLockoutUntil;
+      if (lockoutDeadline != null) {
         await prefs.setInt(
           _pinLockoutKey,
-          _pinLockoutUntil!.millisecondsSinceEpoch,
+          lockoutDeadline.millisecondsSinceEpoch,
         );
       } else {
         await prefs.remove(_pinLockoutKey);
@@ -450,6 +462,7 @@ class FirestoreService {
     List<ChatMessage> messages, {
     String? personaId,
   }) async {
+    if (_networkBlocked) return; // FEAT-SEC-002: local-only mode
     await init();
     _saveQueue.add(
       _QueuedChatSave(List<ChatMessage>.from(messages), personaId),
@@ -697,6 +710,7 @@ class FirestoreService {
   }
 
   Future<void> addMessage(ChatMessage message, {String? personaId}) async {
+    if (_networkBlocked) return; // FEAT-SEC-002
     await init();
     try {
       final docName = personaId != null ? 'chats_$personaId' : 'chats';
@@ -722,6 +736,7 @@ class FirestoreService {
     int? limit,
     int? offset,
   }) async {
+    if (_networkBlocked) return []; // FEAT-SEC-002: caller uses local cache
     await init();
     // AB5: guarded auth (no silent anonymous takeover on session expiry).
     final uid = await _ensureUidForChat();
@@ -780,6 +795,7 @@ class FirestoreService {
 
   /// AB25: realtime chat stream for multi-device sync.
   Stream<List<ChatMessage>> watchChatHistory({String? personaId, int? limit}) {
+    if (_networkBlocked) return Stream.value(const []); // FEAT-SEC-002
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return Stream.value(const []);
     final docName = personaId != null ? 'chats_$personaId' : 'chats';
@@ -814,6 +830,7 @@ class FirestoreService {
 
   /// AB25: realtime profile stream for multi-device sync.
   Stream<Map<String, dynamic>> watchProfile() {
+    if (_networkBlocked) return Stream.value(const {}); // FEAT-SEC-002
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return Stream.value(const {});
     return _db.collection('profiles').doc(uid).snapshots().map((snap) {
@@ -826,6 +843,7 @@ class FirestoreService {
 
   /// AB25: realtime vault-notes stream for multi-device sync.
   Stream<List<Map<String, String>>> watchSecretNotes() {
+    if (_networkBlocked) return Stream.value(const []); // FEAT-SEC-002
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return Stream.value(const []);
     return _vaultNotes(uid).orderBy('clientTs').snapshots().map((snap) {
@@ -1004,13 +1022,14 @@ class FirestoreService {
   static int _estimateJsonBytesStatic(Object value) {
     try {
       return utf8.encode(jsonEncode(value)).length;
-    } catch (_) {
+    } catch (e) {
       return 1 << 30;
     }
   }
 
   /// Save a custom persona to Firestore under `custom_personas/{uid}`.
   Future<void> saveCustomPersona(Map<String, dynamic> persona) async {
+    if (_networkBlocked) return; // FEAT-SEC-002
     await init();
     // AB11: fail fast on invalid fields (throws ValidationException).
     final existing = await loadCustomPersonas();
@@ -1039,6 +1058,7 @@ class FirestoreService {
 
   /// Load all custom personas from Firestore.
   Future<List<Map<String, dynamic>>> loadCustomPersonas() async {
+    if (_networkBlocked) return []; // FEAT-SEC-002
     await init();
     try {
       final snap = await _doc('custom_personas').get();
@@ -1101,6 +1121,7 @@ class FirestoreService {
   /// through the sharded (subcollection) path instead of failing the
   /// single-doc write against the 1MB limit.
   Future<void> migrateLegacyChats(String defaultPersonaId) async {
+    if (_networkBlocked) return; // FEAT-SEC-002
     await init();
     try {
       final uid = FirebaseAuth.instance.currentUser?.uid;
@@ -1306,15 +1327,16 @@ class FirestoreService {
     // AB22: evaluate the lockout on the server-anchored clock so device-clock
     // manipulation cannot bypass the 5-minute lockout.
     final now = _serverNowUtc();
-    if (_pinLockoutUntil != null && now.isBefore(_pinLockoutUntil!)) {
+    final lockoutDeadline = _pinLockoutUntil;
+    if (lockoutDeadline != null && now.isBefore(lockoutDeadline)) {
       AppLogger.warn(
         'Firestore',
-        'verifyPin: locked out — try again in ${_pinLockoutUntil!.difference(now).inSeconds}s',
+        'verifyPin: locked out — try again in ${lockoutDeadline.difference(now).inSeconds}s',
       );
       return false;
     }
     // Reset lockout if expired
-    if (_pinLockoutUntil != null && !now.isBefore(_pinLockoutUntil!)) {
+    if (lockoutDeadline != null && !now.isBefore(lockoutDeadline)) {
       _pinAttempts = 0;
       _pinLockoutUntil = null;
       await _savePinRateLimitState();
@@ -1885,9 +1907,12 @@ class FirestoreService {
   /// (TTL 5 min) are served without a Firestore round-trip.
   Future<Map<String, dynamic>> loadProfile() async {
     final nowMs = DbClock.nowMsUtc();
-    if (_profileCache != null && nowMs - _profileCacheMs < _profileCacheTtlMs) {
-      return Map<String, dynamic>.from(_profileCache!);
+    final profile = _profileCache;
+    if (profile != null && nowMs - _profileCacheMs < _profileCacheTtlMs) {
+      return Map<String, dynamic>.from(profile);
     }
+    // FEAT-SEC-002: skip the network read; fall through to the disk cache.
+    if (!_networkBlocked) {
     await init();
     try {
       final snap = await _doc('profiles').get();
@@ -1905,6 +1930,7 @@ class FirestoreService {
     } catch (e, st) {
       AppLogger.error('Firestore', 'loadProfile failed', e, st);
     }
+    } // end FEAT-SEC-002 network block
     // Cold-start / offline fallback: last persisted snapshot.
     try {
       final prefs = PrefsCache.instance;
@@ -1939,6 +1965,7 @@ class FirestoreService {
   void _invalidateProfileCache() => _profileCache = null;
 
   Future<void> savePersona(String persona) async {
+    if (_networkBlocked) return; // FEAT-SEC-002
     await init();
     try {
       await _withBackoff(
@@ -1953,6 +1980,7 @@ class FirestoreService {
   }
 
   Future<void> saveCustomRules(String rules) async {
+    if (_networkBlocked) return; // FEAT-SEC-002
     await init();
     try {
       await _withBackoff(
@@ -1968,6 +1996,7 @@ class FirestoreService {
   }
 
   Future<void> saveWaifuPromptOverride(String prompt) async {
+    if (_networkBlocked) return; // FEAT-SEC-002
     await init();
     try {
       await _withBackoff(
@@ -2130,8 +2159,9 @@ class FirestoreService {
   /// Firestore round-trip on every AI turn.
   Future<Map<String, String>> loadMemoryFacts() async {
     final nowMs = DbClock.nowMsUtc();
-    if (_memoryCache != null && nowMs - _memoryCacheMs < _memoryCacheTtlMs) {
-      return Map<String, String>.from(_memoryCache!);
+    final memory = _memoryCache;
+    if (memory != null && nowMs - _memoryCacheMs < _memoryCacheTtlMs) {
+      return Map<String, String>.from(memory);
     }
     await init();
     try {
