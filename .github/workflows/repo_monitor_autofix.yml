@@ -2,8 +2,8 @@ name: AI Repository Monitor & AutoFix
 
 on:
   schedule:
-    # Run every Monday at 03:00 UTC (weekly autonomous health check & autofix)
-    - cron: '0 3 * * 1'
+    # Run every day at 00:00 UTC (daily autonomous health check & autofix)
+    - cron: '0 0 * * *'
   workflow_dispatch:
     inputs:
       auto_pr:
