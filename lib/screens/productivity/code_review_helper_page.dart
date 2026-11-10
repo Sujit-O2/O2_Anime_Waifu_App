@@ -84,6 +84,7 @@ class _CodeReviewHelperPageState extends State<CodeReviewHelperPage> {
 
   @override
   Widget build(BuildContext context) {
+    final result = _result;
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
@@ -106,7 +107,7 @@ class _CodeReviewHelperPageState extends State<CodeReviewHelperPage> {
           ),
         ),
         actions: [
-          if (_result != null)
+          if (result != null)
             IconButton(
               icon: Icon(
                 Icons.refresh_rounded,
@@ -306,7 +307,7 @@ class _CodeReviewHelperPageState extends State<CodeReviewHelperPage> {
           ),
 
           // Results
-          if (_result != null) ...[
+          if (result != null) ...[
             const SizedBox(height: 20),
 
             // Summary card
@@ -349,26 +350,26 @@ class _CodeReviewHelperPageState extends State<CodeReviewHelperPage> {
                     children: [
                       _metricChip(
                         'Lines',
-                        '${_result!.review.linesOfCode}',
+                        '${result.review.linesOfCode}',
                         Colors.cyanAccent,
                       ),
                       const SizedBox(width: 12),
                       _metricChip(
                         'Complexity',
-                        _result!.review.complexity.toStringAsFixed(0),
+                        result.review.complexity.toStringAsFixed(0),
                         Colors.purpleAccent,
                       ),
                       const SizedBox(width: 12),
                       _metricChip(
                         'Score',
-                        '${_result!.review.maintainability.toStringAsFixed(0)}/100',
+                        '${result.review.maintainability.toStringAsFixed(0)}/100',
                         Colors.greenAccent,
                       ),
                     ],
                   ),
                   const SizedBox(height: 14),
                   Text(
-                    _result!.summary,
+                    result.summary,
                     style: GoogleFonts.outfit(
                       color: Colors.white.withValues(alpha: 0.7),
                       fontSize: 13,
@@ -413,7 +414,7 @@ class _CodeReviewHelperPageState extends State<CodeReviewHelperPage> {
                   ),
                   const SizedBox(height: 10),
                   Text(
-                    _result!.recommendations,
+                    result.recommendations,
                     style: GoogleFonts.outfit(
                       color: Colors.white.withValues(alpha: 0.7),
                       fontSize: 13,
@@ -425,10 +426,10 @@ class _CodeReviewHelperPageState extends State<CodeReviewHelperPage> {
             ),
 
             // Issues list
-            if (_result!.review.issues.isNotEmpty) ...[
+            if (result.review.issues.isNotEmpty) ...[
               const SizedBox(height: 12),
               Text(
-                /* TODO(i18n) */ 'Issues Found (${_result!.review.issues.length})',
+                /* TODO(i18n) */ 'Issues Found (${result.review.issues.length})',
                 style: GoogleFonts.outfit(
                   color: Colors.white.withValues(alpha: 0.54),
                   fontWeight: FontWeight.w700,
@@ -437,7 +438,7 @@ class _CodeReviewHelperPageState extends State<CodeReviewHelperPage> {
                 ),
               ),
               const SizedBox(height: 8),
-              ..._result!.review.issues.map((issue) {
+              ...result.review.issues.map((issue) {
                 final color = _severityColor(issue.severity);
                 return Container(
                   margin: const EdgeInsets.only(bottom: 8),
@@ -511,10 +512,10 @@ class _CodeReviewHelperPageState extends State<CodeReviewHelperPage> {
             ],
 
             // Suggestions list
-            if (_result!.review.suggestions.isNotEmpty) ...[
+            if (result.review.suggestions.isNotEmpty) ...[
               const SizedBox(height: 12),
               Text(
-                /* TODO(i18n) */ 'Suggestions (${_result!.review.suggestions.length})',
+                /* TODO(i18n) */ 'Suggestions (${result.review.suggestions.length})',
                 style: GoogleFonts.outfit(
                   color: Colors.white.withValues(alpha: 0.54),
                   fontWeight: FontWeight.w700,
@@ -523,7 +524,7 @@ class _CodeReviewHelperPageState extends State<CodeReviewHelperPage> {
                 ),
               ),
               const SizedBox(height: 8),
-              ..._result!.review.suggestions.map(
+              ...result.review.suggestions.map(
                 (s) => Container(
                   margin: const EdgeInsets.only(bottom: 8),
                   padding: const EdgeInsets.all(12),
