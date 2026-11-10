@@ -33,7 +33,7 @@ class _ConflictResolutionPageState extends State<ConflictResolutionPage> {
   }
 
   Future<void> _getStrategies() async {
-    if (!_formKey.currentState!.validate()) return;
+    if (!(_formKey.currentState?.validate() ?? false)) return;
 
     try {
       final strategies = await _service.getStrategiesForConflict(
@@ -90,7 +90,7 @@ class _ConflictResolutionPageState extends State<ConflictResolutionPage> {
                           prefixIcon: Icon(Icons.title),
                         ),
                         validator: (String? v) =>
-                            v?.isEmpty ?? true ? 'Required' : null,
+                            v == null || v.trim().isEmpty ? 'Required' : null,
                       ),
                       const SizedBox(height: 12),
                       TextFormField(
@@ -101,7 +101,7 @@ class _ConflictResolutionPageState extends State<ConflictResolutionPage> {
                         ),
                         maxLines: 3,
                         validator: (String? v) =>
-                            v?.isEmpty ?? true ? 'Required' : null,
+                            v == null || v.trim().isEmpty ? 'Required' : null,
                       ),
                       const SizedBox(height: 16),
                       DropdownButtonFormField<ConflictType>(
@@ -148,9 +148,9 @@ class _ConflictResolutionPageState extends State<ConflictResolutionPage> {
                   ),
                 ),
               ),
-              if (_strategies != null) ...[
+              if (_strategies case final strategies?) ...[
                 const SizedBox(height: 16),
-                ..._strategies!.map(
+                ...strategies.map(
                   (strategy) => Card(
                     margin: const EdgeInsets.only(bottom: 12),
                     child: ExpansionTile(

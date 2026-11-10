@@ -38,7 +38,7 @@ class _LongDistanceRelationshipPageState
   }
 
   Future<void> _scheduleDate() async {
-    if (!_formKey.currentState!.validate()) return;
+    if (!(_formKey.currentState?.validate() ?? false)) return;
 
     await _service.scheduleVirtualDate(
       title: _titleController.text,
@@ -59,6 +59,11 @@ class _LongDistanceRelationshipPageState
       _partnerController.clear();
       setState(() {});
     }
+  }
+
+  String _formatDateTime(DateTime dt) {
+    final s = dt.toString();
+    return s.length >= 16 ? s.substring(0, 16) : s;
   }
 
   @override
@@ -102,7 +107,8 @@ class _LongDistanceRelationshipPageState
                         labelText: 'Date Title',
                         prefixIcon: Icon(Icons.title),
                       ),
-                      validator: (v) => v?.isEmpty ?? true ? 'Required' : null,
+                      validator: (v) =>
+                          v == null || v.trim().isEmpty ? 'Required' : null,
                     ),
                     const SizedBox(height: 12),
                     TextFormField(
@@ -111,7 +117,8 @@ class _LongDistanceRelationshipPageState
                         labelText: 'Partner Name',
                         prefixIcon: Icon(Icons.person_outline),
                       ),
-                      validator: (v) => v?.isEmpty ?? true ? 'Required' : null,
+                      validator: (v) =>
+                          v == null || v.trim().isEmpty ? 'Required' : null,
                     ),
                     const SizedBox(height: 16),
                     DropdownButtonFormField<VirtualDateType>(
@@ -126,13 +133,15 @@ class _LongDistanceRelationshipPageState
                           child: Text(type.label),
                         );
                       }).toList(),
-                      onChanged: (v) => setState(() => _dateType = v!),
+                      onChanged: (v) {
+                        if (v != null) setState(() => _dateType = v);
+                      },
                     ),
                     const SizedBox(height: 16),
                     ListTile(
                       leading: const Icon(Icons.access_time),
                       title: const Text('Date & Time'),
-                      subtitle: Text(_selectedDate.toString().substring(0, 16)),
+                      subtitle: Text(_formatDateTime(_selectedDate)),
                       trailing: const Icon(Icons.edit),
                       onTap: () async {
                         final date = await showDatePicker(
@@ -202,7 +211,7 @@ class _LongDistanceRelationshipPageState
                 ),
                 title: Text(date.title),
                 subtitle: Text(
-                  '${date.type.label} • ${date.scheduledTime.toString().substring(0, 16)}',
+                  '${date.type.label} • ${_formatDateTime(date.scheduledTime)}',
                 ),
                 trailing: const Icon(Icons.arrow_forward_ios, size: 16),
               ),
@@ -222,7 +231,7 @@ class _LongDistanceRelationshipPageState
                 ),
                 title: Text(date.title),
                 subtitle: Text(
-                  '${date.type.label} • Rating: ${'⭐' * date.rating}',
+                  '${date.type.label} • Rating: ${'⭐' * date.rating.clamp(0, 5)}',
                 ),
               ),
             ),
@@ -244,7 +253,7 @@ class _LongDistanceRelationshipPageState
   }
 
   Widget _buildIdeasTab() {
-    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
+    final tokens = context.appTokens;
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
       child: Column(

@@ -116,7 +116,7 @@ class _LeaderboardPageState extends State<LeaderboardPage>
         backgroundColor: Colors.black,
         appBar: AppBar(title: const Text('Leaderboard')),
         body: O2ErrorScreen(
-          customMessage: _errorMessage!,
+          customMessage: _errorMessage ?? 'An error occurred',
           onRetry: () {
             setState(() {
               _errorMessage = null;
@@ -348,9 +348,12 @@ class _LeaderboardPageState extends State<LeaderboardPage>
           final item = data[i];
           final isMe = item['uid'] == _myUid;
           final medals = ['🥇', '🥈', '🥉'];
-          final rank = i < 3 ? medals[i] : '#${i + 1}';
+          final rank = i < medals.length ? medals[i] : '#${i + 1}';
           final name = (item['name'] as String?) ?? 'Darling';
           final value = item[key] ?? 0;
+          final photoUrl = item['photoUrl']?.toString();
+          final hasPhoto = photoUrl != null && photoUrl.isNotEmpty;
+          final initial = name.isNotEmpty ? name[0].toUpperCase() : 'D';
           return AnimatedEntry(
             index: i,
             child: GlassCard(
@@ -374,13 +377,10 @@ class _LeaderboardPageState extends State<LeaderboardPage>
                     backgroundColor: V2Theme.primaryColor.withValues(
                       alpha: 0.3,
                     ),
-                    backgroundImage:
-                        (item['photoUrl'] as String?)?.isNotEmpty == true
-                        ? NetworkImage(item['photoUrl'].toString())
-                        : null,
-                    child: (item['photoUrl'] as String?)?.isNotEmpty != true
+                    backgroundImage: hasPhoto ? NetworkImage(photoUrl) : null,
+                    child: !hasPhoto
                         ? Text(
-                            name[0].toUpperCase(),
+                            initial,
                             style: GoogleFonts.outfit(
                               color: Colors.white,
                               fontWeight: FontWeight.bold,
@@ -402,7 +402,7 @@ class _LeaderboardPageState extends State<LeaderboardPage>
                           ),
                         ),
                         Text(
-                          item['level'] as String? ?? '',
+                          item['level']?.toString() ?? '',
                           style: GoogleFonts.outfit(
                             color: Colors.white.withValues(alpha: 0.38),
                             fontSize: 11,
