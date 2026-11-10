@@ -31,8 +31,11 @@ class NewsService {
         final data = jsonDecode(response.body);
         if (data is Map && data['status'] == 'ok') {
           final items = (data['items'] as List?) ?? const [];
-          return items.take(limit).map<Map<String, dynamic>>((a) {
-            final m = a as Map<String, dynamic>;
+          return items
+              .whereType<Map<dynamic, dynamic>>()
+              .take(limit)
+              .map<Map<String, dynamic>>((a) {
+            final m = Map<String, dynamic>.from(a);
             final title = (m['title'] ?? '').toString();
             // Google News titles often end with " - Source".
             String source = (m['author'] ?? '').toString();

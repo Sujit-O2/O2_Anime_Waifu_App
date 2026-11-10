@@ -77,8 +77,9 @@ class ABTestingFramework {
   Future<String> assignUserVariant(String userId, String testId) async {
     final key = '$testId:$userId';
 
-    if (_userVariants.containsKey(key)) {
-      return _userVariants[key]!;
+    final existingVariant = _userVariants[key];
+    if (existingVariant != null) {
+      return existingVariant;
     }
 
     final test = _tests[testId];

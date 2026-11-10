@@ -133,26 +133,28 @@ void callbackDispatcher() {
       }
 
       if (resp != null && resp.statusCode == 200) {
-        final data = (jsonDecode(resp.body) as Map<String, dynamic>)
-            .cast<String, dynamic>();
-        final choices = data['choices'] as List?;
-        if (choices != null && choices.isNotEmpty) {
-          final choice = choices[0];
-          final choiceMap = choice is Map<String, dynamic>
-              ? choice
-              : <String, dynamic>{};
-          final messageMap = (choiceMap['message'] is Map<String, dynamic>)
-              ? choiceMap['message'] as Map<String, dynamic>
-              : <String, dynamic>{};
-          final aiMessage = messageMap['content'] ?? '';
-          if (kDebugMode)
-            AppLogger.debug(
-              'Auto',
-              '[ProactiveWorker] Generated message: $aiMessage',
-            );
-          await prefs.setInt(_lastBgSuccessEpochMsKey, nowEpochMs);
-          await prefs.setString(_lastBgMessageKey, aiMessage.toString());
-          await prefs.remove(_lastBgErrorKey);
+        final decoded = jsonDecode(resp.body);
+        if (decoded is Map) {
+          final choices = decoded['choices'] as List?;
+          if (choices != null && choices.isNotEmpty) {
+            final choice = choices[0];
+            final choiceMap = choice is Map
+                ? Map<String, dynamic>.from(choice)
+                : <String, dynamic>{};
+            final messageRaw = choiceMap['message'];
+            final messageMap = messageRaw is Map
+                ? Map<String, dynamic>.from(messageRaw)
+                : <String, dynamic>{};
+            final aiMessage = messageMap['content']?.toString() ?? '';
+            if (kDebugMode)
+              AppLogger.debug(
+                'Auto',
+                '[ProactiveWorker] Generated message: $aiMessage',
+              );
+            await prefs.setInt(_lastBgSuccessEpochMsKey, nowEpochMs);
+            await prefs.setString(_lastBgMessageKey, aiMessage.toString());
+            await prefs.remove(_lastBgErrorKey);
+          }
         }
       } else {
         if (kDebugMode)
@@ -338,16 +340,16 @@ Future<void> _showNotification(String message) async {
     ByteData? largeIconAsset;
     try {
       largeIconAsset = await rootBundle.load(profile.avatar);
-    } catch (_) {
+    } catch (e) {
       try {
         largeIconAsset = await rootBundle.load(WaifuProfiles.current.avatar);
-      } catch (_) {
+      } catch (e) {
         largeIconAsset = null;
       }
     }
     if (largeIconAsset != null)
       largeIconBytes = largeIconAsset.buffer.asUint8List();
-  } catch (_) {
+  } catch (e) {
     largeIconBytes = null;
   }
 
@@ -427,7 +429,11 @@ Future<void> _saveToNotifHistory(String title, String message) async {
 
     // Also save to pending queue for in-app display
     final pendingRaw = prefs.getString('pending_proactive_messages') ?? '[]';
-    final pendingList = (jsonDecode(pendingRaw) as List).cast<dynamic>();
+    final List<dynamic> pendingList = [];
+    try {
+      final decoded = jsonDecode(pendingRaw);
+      if (decoded is List) pendingList.addAll(decoded);
+    } catch (_) {}
     pendingList.add({
       'role': 'assistant',
       'content': message,

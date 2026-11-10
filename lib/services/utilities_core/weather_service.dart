@@ -142,7 +142,10 @@ class WeatherService {
           .get(uri)
           .timeout(const Duration(seconds: 10));
       if (res.statusCode == 200) {
-        return _parseOpenWeather(jsonDecode(res.body) as Map<String, dynamic>);
+        final decoded = jsonDecode(res.body);
+        if (decoded is Map) {
+          return _parseOpenWeather(Map<String, dynamic>.from(decoded));
+        }
       }
     } catch (e) {
       if (kDebugMode)
@@ -161,7 +164,10 @@ class WeatherService {
           .get(uri)
           .timeout(const Duration(seconds: 10));
       if (res.statusCode == 200) {
-        return _parseOpenWeather(jsonDecode(res.body) as Map<String, dynamic>);
+        final decoded = jsonDecode(res.body);
+        if (decoded is Map) {
+          return _parseOpenWeather(Map<String, dynamic>.from(decoded));
+        }
       }
     } catch (e) {
       if (kDebugMode)
@@ -180,7 +186,10 @@ class WeatherService {
           .get(uri, headers: const {'User-Agent': 'O2Waifu/1.0'})
           .timeout(const Duration(seconds: 10));
       if (res.statusCode == 200) {
-        return _parseWttr(jsonDecode(res.body) as Map<String, dynamic>);
+        final decoded = jsonDecode(res.body);
+        if (decoded is Map) {
+          return _parseWttr(Map<String, dynamic>.from(decoded));
+        }
       }
     } catch (e) {
       if (kDebugMode)
@@ -192,11 +201,16 @@ class WeatherService {
   static String _parseOpenWeather(Map<String, dynamic> data) {
     final unit = _unit;
     final name = data['name']?.toString() ?? 'Your Location';
-    final main = data['main'] as Map<String, dynamic>? ?? const {};
+    final mainRaw = data['main'];
+    final main = mainRaw is Map
+        ? Map<String, dynamic>.from(mainRaw)
+        : const <String, dynamic>{};
     final weatherList = data['weather'] as List?;
-    final weather = (weatherList != null && weatherList.isNotEmpty)
-        ? weatherList.first as Map<String, dynamic>
-        : const {};
+    final weather = (weatherList != null &&
+            weatherList.isNotEmpty &&
+            weatherList.first is Map)
+        ? Map<String, dynamic>.from(weatherList.first as Map)
+        : const <String, dynamic>{};
     final temp = (main['temp'] as num?)?.toStringAsFixed(1) ?? '?';
     final feels = (main['feels_like'] as num?)?.toStringAsFixed(1) ?? '?';
     final humidity = main['humidity']?.toString() ?? '?';
@@ -236,25 +250,34 @@ class WeatherService {
           .get(uri, headers: const {'User-Agent': 'O2Waifu/1.0'})
           .timeout(const Duration(seconds: 10));
       if (res.statusCode == 200) {
-        final data = jsonDecode(res.body) as Map<String, dynamic>;
+        final decoded = jsonDecode(res.body);
+        if (decoded is! Map) return [];
+        final data = Map<String, dynamic>.from(decoded);
         final forecast = (data['weather'] as List?) ?? [];
         return forecast.take(5).map<Map<String, dynamic>>((day) {
+          if (day is! Map) return <String, dynamic>{};
           final hourly = (day['hourly'] as List?) ?? [];
-          final midDay = hourly.length > 3
+          final midDayRaw = hourly.length > 3
               ? hourly[3]
-              : (hourly.isNotEmpty ? hourly.last : null)
-                        as Map<String, dynamic>? ??
-                    {};
-          final weatherCode =
-              ((midDay['weatherCode'] as List?)?.first
-                      as Map<String, dynamic>?)?['value']
-                  ?.toString() ??
-              '';
-          final desc =
-              ((midDay['weatherDesc'] as List?)?.first
-                      as Map<String, dynamic>?)?['value']
-                  ?.toString() ??
-              'Clear';
+              : (hourly.isNotEmpty ? hourly.last : null);
+          final midDay = midDayRaw is Map
+              ? Map<String, dynamic>.from(midDayRaw)
+              : <String, dynamic>{};
+          final weatherCodeList = midDay['weatherCode'] as List?;
+          final weatherCodeMap = (weatherCodeList != null &&
+                  weatherCodeList.isNotEmpty &&
+                  weatherCodeList.first is Map)
+              ? Map<String, dynamic>.from(weatherCodeList.first as Map)
+              : null;
+          final weatherCode = weatherCodeMap?['value']?.toString() ?? '';
+
+          final weatherDescList = midDay['weatherDesc'] as List?;
+          final weatherDescMap = (weatherDescList != null &&
+                  weatherDescList.isNotEmpty &&
+                  weatherDescList.first is Map)
+              ? Map<String, dynamic>.from(weatherDescList.first as Map)
+              : null;
+          final desc = weatherDescMap?['value']?.toString() ?? 'Clear';
           final maxTemp = day['maxtempC']?.toString() ?? '25';
           final minTemp = day['mintempC']?.toString() ?? '15';
           final dateStr = day['date']?.toString() ?? '';
@@ -301,22 +324,32 @@ class WeatherService {
   static String _parseWttr(Map<String, dynamic> data) {
     final unit = _unit;
     final currentList = data['current_condition'] as List?;
-    final current = (currentList != null && currentList.isNotEmpty)
-        ? currentList.first as Map<String, dynamic>
-        : const {};
-    final nearestArea =
-        (data['nearest_area'] as List?)?.first as Map<String, dynamic>? ??
-        const {};
-    final areaName =
-        ((nearestArea['areaName'] as List?)?.first
-                as Map<String, dynamic>?)?['value']
-            ?.toString() ??
-        'Your Location';
-    final weather =
-        ((current['weatherDesc'] as List?)?.first
-                as Map<String, dynamic>?)?['value']
-            ?.toString() ??
-        'unknown';
+    final current = (currentList != null &&
+            currentList.isNotEmpty &&
+            currentList.first is Map)
+        ? Map<String, dynamic>.from(currentList.first as Map)
+        : const <String, dynamic>{};
+    final nearestList = data['nearest_area'] as List?;
+    final nearestArea = (nearestList != null &&
+            nearestList.isNotEmpty &&
+            nearestList.first is Map)
+        ? Map<String, dynamic>.from(nearestList.first as Map)
+        : const <String, dynamic>{};
+    final areaNameList = nearestArea['areaName'] as List?;
+    final areaNameMap = (areaNameList != null &&
+            areaNameList.isNotEmpty &&
+            areaNameList.first is Map)
+        ? Map<String, dynamic>.from(areaNameList.first as Map)
+        : null;
+    final areaName = areaNameMap?['value']?.toString() ?? 'Your Location';
+
+    final weatherDescList = current['weatherDesc'] as List?;
+    final weatherDescMap = (weatherDescList != null &&
+            weatherDescList.isNotEmpty &&
+            weatherDescList.first is Map)
+        ? Map<String, dynamic>.from(weatherDescList.first as Map)
+        : null;
+    final weather = weatherDescMap?['value']?.toString() ?? 'unknown';
     final temp = unit == 'F'
         ? current['temp_F']?.toString() ?? '?'
         : current['temp_C']?.toString() ?? '?';

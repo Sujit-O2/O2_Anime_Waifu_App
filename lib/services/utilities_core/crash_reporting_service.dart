@@ -358,7 +358,7 @@ ${_sessionEvents.reversed.take(10).map((e) => '- $e').join('\n')}
       final prefs = await SharedPreferences.getInstance();
       await prefs.remove('crash_reports');
       await prefs.remove('error_logs');
-    } catch (_) {
+    } catch (e) {
       // Revocation must not trigger a second diagnostics failure.
     }
   }
@@ -478,7 +478,12 @@ ${_sessionEvents.reversed.take(10).map((e) => '- $e').join('\n')}
     final data = _prefs.getStringList('crash_reports') ?? [];
     for (final item in data) {
       try {
-        _crashReports.add(CrashReport.fromJson(jsonDecode(item)));
+        final decoded = jsonDecode(item);
+        if (decoded is Map) {
+          _crashReports.add(
+            CrashReport.fromJson(Map<String, dynamic>.from(decoded)),
+          );
+        }
       } catch (e) {
         if (kDebugMode)
           AppLogger.debug('Auto', '[CrashReporting] Error loading crash: $e');
@@ -494,8 +499,8 @@ ${_sessionEvents.reversed.take(10).map((e) => '- $e').join('\n')}
     for (final item in data) {
       try {
         final decoded = jsonDecode(item);
-        if (decoded is Map<String, dynamic>) {
-          _errorLogs.add(ErrorLog.fromJson(decoded));
+        if (decoded is Map) {
+          _errorLogs.add(ErrorLog.fromJson(Map<String, dynamic>.from(decoded)));
         }
       } catch (e) {
         if (kDebugMode) {
@@ -564,16 +569,29 @@ class CrashReport {
   };
 
   factory CrashReport.fromJson(Map<String, dynamic> json) {
+    final rawInfo = json['additionalInfo'];
+    final infoMap = rawInfo is Map
+        ? Map<String, dynamic>.from(rawInfo)
+        : <String, dynamic>{};
+    final rawEvents = json['sessionEvents'];
+    final eventsList = <String>[];
+    if (rawEvents is List) {
+      for (final e in rawEvents) {
+        if (e != null) eventsList.add(e.toString());
+      }
+    }
     return CrashReport(
-      id: json['id'] as String,
-      exception: json['exception'] as String,
-      stackTrace: json['stackTrace'] as String,
-      timestamp: DateTime.parse(json['timestamp'] as String),
-      severity: json['severity'] as String,
-      additionalInfo: json['additionalInfo'] as Map<String, dynamic>? ?? {},
-      sessionId: json['sessionId'] as String? ?? '',
-      sessionEvents: List<String>.from(json['sessionEvents'] as List? ?? []),
-      isIgnored: json['isIgnored'] as bool? ?? false,
+      id: json['id']?.toString() ?? '',
+      exception: json['exception']?.toString() ?? '',
+      stackTrace: json['stackTrace']?.toString() ?? '',
+      timestamp: json['timestamp'] != null
+          ? DateTime.tryParse(json['timestamp'].toString()) ?? DateTime.now()
+          : DateTime.now(),
+      severity: json['severity']?.toString() ?? 'error',
+      additionalInfo: infoMap,
+      sessionId: json['sessionId']?.toString() ?? '',
+      sessionEvents: eventsList,
+      isIgnored: json['isIgnored'] == true,
     );
   }
 }
@@ -605,13 +623,19 @@ class ErrorLog {
   };
 
   factory ErrorLog.fromJson(Map<String, dynamic> json) {
+    final rawContext = json['context'];
+    final contextMap = rawContext is Map
+        ? Map<String, dynamic>.from(rawContext)
+        : <String, dynamic>{};
     return ErrorLog(
-      id: json['id'] as String,
-      message: json['message'] as String,
-      category: json['category'] as String,
-      timestamp: DateTime.parse(json['timestamp'] as String),
-      context: json['context'] as Map<String, dynamic>? ?? {},
-      level: json['level'] as String? ?? 'error',
+      id: json['id']?.toString() ?? '',
+      message: json['message']?.toString() ?? '',
+      category: json['category']?.toString() ?? 'general',
+      timestamp: json['timestamp'] != null
+          ? DateTime.tryParse(json['timestamp'].toString()) ?? DateTime.now()
+          : DateTime.now(),
+      context: contextMap,
+      level: json['level']?.toString() ?? 'error',
     );
   }
 }
