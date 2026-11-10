@@ -337,7 +337,7 @@ class ProcessSafetyRecoveryController {
         } else {
           mutation.retryCount++;
         }
-      } catch (_) {
+      } catch (e) {
         mutation.retryCount++;
       }
     }
