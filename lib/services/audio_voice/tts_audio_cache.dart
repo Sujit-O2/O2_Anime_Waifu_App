@@ -99,7 +99,7 @@ class TtsAudioCache {
       }
       try {
         await file.setLastModified(DateTime.now());
-      } catch (_) {
+      } catch (e) {
         // Read-only media dirs: the touch is best-effort only.
       }
       return file;
@@ -130,7 +130,7 @@ class TtsAudioCache {
       if (tmp != null) {
         try {
           if (await tmp.exists()) await tmp.delete();
-        } catch (_) {
+        } catch (e) {
           // Nothing else to do — the orphan is swept by the next prune.
         }
       }
@@ -150,7 +150,7 @@ class TtsAudioCache {
             if (await entity.lastModified().then((m) => m.isBefore(cutoff))) {
               await entity.delete();
             }
-          } catch (_) {
+          } catch (e) {
             // Ignore individual tmp cleanup failures.
           }
           continue;
@@ -162,7 +162,7 @@ class TtsAudioCache {
             modified: await entity.lastModified(),
             bytes: await entity.length(),
           ));
-        } catch (_) {
+        } catch (e) {
           // Raced with a delete — skip it.
         }
       }
@@ -178,7 +178,7 @@ class TtsAudioCache {
         if (overCount || overBytes) {
           try {
             await entry.file.delete();
-          } catch (_) {
+          } catch (e) {
             // Ignore.
           }
           continue;
@@ -199,7 +199,7 @@ class TtsAudioCache {
         if (entity is File && entity.path.contains(_prefix)) count++;
       }
       return count;
-    } catch (_) {
+    } catch (e) {
       return 0;
     }
   }
