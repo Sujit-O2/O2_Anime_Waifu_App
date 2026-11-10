@@ -1,6 +1,5 @@
-// TODO(#296) Consolidate duplicate AppHaptics vs O2Haptics — this file
-// (O2Haptics) is the canonical, kIsWeb-aware implementation. AppHaptics
-// (lib/utils/app_haptics.dart) re-exports this and is deprecated.
+// DONE(#296): O2Haptics is the canonical, kIsWeb-aware implementation;
+// the duplicate AppHaptics file was removed.
 // Prefer importing O2Haptics directly.
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';

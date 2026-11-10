@@ -1,6 +1,5 @@
-// TODO(#296) Consolidate duplicate Debouncer/Throttler/AppHaptics — this file
-// is the canonical location for Debouncer, Throttler, retry and withTimeout.
-// lib/config/optimized_performance.dart contains duplicate Debouncer/Throttler
+// DONE(#296): This file is the canonical location for Debouncer, Throttler,
+// retry and withTimeout; duplicates in optimized_performance.dart were removed.
 // that should be deprecated and re-export from here. Likewise AppHaptics
 // (lib/utils/app_haptics.dart) vs O2Haptics (lib/utils/o2_haptics.dart) should
 // be unified — prefer O2Haptics (kIsWeb-aware) going forward.
