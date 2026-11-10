@@ -87,7 +87,7 @@ class _DailyHoroscopePageState extends State<DailyHoroscopePage>
     });
     final prefs = PrefsCache.instance;
     final sign = _signs[_selectedIdx];
-    await prefs.setString('horoscope_sign_v2', sign['sign'] as String);
+    await prefs.setString('horoscope_sign_v2', sign['sign']?.toString() ?? '');
     try {
       final now = DateTime.now();
       const months = [
@@ -105,7 +105,7 @@ class _DailyHoroscopePageState extends State<DailyHoroscopePage>
         'December',
       ];
       final dateStr = '${months[now.month - 1]} ${now.day}, ${now.year}';
-      final signName = (sign['sign'] as String).replaceAll(
+      final signName = (sign['sign']?.toString() ?? '').replaceAll(
         RegExp(r'^[^ ]+ '),
         '',
       );
@@ -159,8 +159,8 @@ class _DailyHoroscopePageState extends State<DailyHoroscopePage>
 
   @override
   Widget build(BuildContext context) {
-    final sign = _signs[_selectedIdx];
-    final signColor = Color(sign['color'] as int);
+    final sign = _signs[_selectedIdx.clamp(0, _signs.length - 1)];
+    final signColor = Color((sign['color'] as num?)?.toInt() ?? 0xFFE91E63);
     final now = DateTime.now();
     const months = [
       'Jan',
@@ -195,7 +195,7 @@ class _DailyHoroscopePageState extends State<DailyHoroscopePage>
                 itemBuilder: (_, i) {
                   final s = _signs[i];
                   final sel = i == _selectedIdx;
-                  final c = Color(s['color'] as int);
+                  final c = Color((s['color'] as num?)?.toInt() ?? 0xFFE91E63);
                   return GestureDetector(
                     onTap: () {
                       if (i == _selectedIdx) return;
@@ -227,7 +227,7 @@ class _DailyHoroscopePageState extends State<DailyHoroscopePage>
                       ),
                       child: Center(
                         child: Text(
-                          '${s['emoji']} ${(s['sign'] as String).split(' ').last}',
+                          '${s['emoji'] ?? ''} ${(s['sign']?.toString() ?? '').split(' ').last}',
                           style: GoogleFonts.outfit(
                             color: sel
                                 ? c
@@ -256,7 +256,7 @@ class _DailyHoroscopePageState extends State<DailyHoroscopePage>
                   child: Row(
                     children: [
                       Text(
-                        sign['emoji'] as String,
+                        sign['emoji']?.toString() ?? '',
                         style: const TextStyle(fontSize: 42),
                       ),
                       const SizedBox(width: 16),
@@ -265,7 +265,7 @@ class _DailyHoroscopePageState extends State<DailyHoroscopePage>
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              (sign['sign'] as String).replaceAll(
+                              (sign['sign']?.toString() ?? '').replaceAll(
                                 RegExp(r'^[^ ]+ '),
                                 '',
                               ),
@@ -345,7 +345,7 @@ class _DailyHoroscopePageState extends State<DailyHoroscopePage>
                               Row(
                                 children: [
                                   Text(
-                                    '${sign['emoji']} Your Reading',
+                                    '${sign['emoji'] ?? ''} Your Reading',
                                     style: GoogleFonts.outfit(
                                       color: signColor,
                                       fontSize: 12,
