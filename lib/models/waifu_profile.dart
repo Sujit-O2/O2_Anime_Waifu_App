@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:anime_waifu/config/app_palette.dart';
 
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'package:anime_waifu/config/persona_prompts.dart';
@@ -17,10 +18,11 @@ import 'package:flutter/services.dart';
 /// avatar, backgrounds, outfit, greeting/sleep/notification/sidebar
 /// gifs, AppThemeMode, accent color, AI label and system prompt.
 ///
-/// Every asset lives in assets/img/`<id>`/ with canonical names:
-///   avatar.jpg, bg.jpg, bg2.jpg, bll.jpg, app_icon.png,
-///   greeting.gif, sleep.gif, notification.gif,
-///   sidebar_top.gif, sidebar_bg.gif, debug_area.gif
+/// Every asset lives in assets/img/`<id>`/ with canonical names (WebP,
+/// FEAT-PERF-001 — see tool/convert_to_webp.py):
+///   avatar.webp, bg.webp, bg2.webp, bll.webp, app_icon.webp,
+///   greeting.webp, sleep.webp, notification.webp,
+///   sidebar_top.webp, sidebar_bg.webp, debug_area.webp
 /// ─────────────────────────────────────────────────────────────
 @immutable
 class WaifuProfile extends Equatable implements CompanionIdentity {
@@ -272,7 +274,7 @@ class WaifuProfiles {
         _mergedCache = null; // invalidate so `all` reflects the refresh.
         _mergedFromJson = true;
       }
-    } catch (_) {
+    } catch (e) {
       // Malformed JSON → silently keep the const fallback catalog.
     }
   }
@@ -292,24 +294,24 @@ class WaifuProfiles {
     personaKey: 'Default',
     assetFolder: 'assets/img/zero_two',
     themeMode: AppThemeMode.zeroTwo,
-    accentColor: Color(0xFFFF1744),
+    accentColor: AppPalette.cFFFF1744,
     prompt: PersonaPrompts.zeroTwo,
     aiLabel: 'ZERO TWO',
     greetingLine: 'Zero Two is waiting to talk with you~ 💕',
-    avatar: 'assets/img/zero_two/avatar.jpg',
-    outfit: 'assets/img/zero_two/bg.jpg',
+    avatar: 'assets/img/zero_two/avatar.webp',
+    outfit: 'assets/img/zero_two/bg.webp',
     backgrounds: [
-      'assets/img/zero_two/bg.jpg',
-      'assets/img/zero_two/bg2.jpg',
-      'assets/img/zero_two/bll.jpg',
+      'assets/img/zero_two/bg.webp',
+      'assets/img/zero_two/bg2.webp',
+      'assets/img/zero_two/bll.webp',
     ],
     // These roles deliberately share the same animation; keeping one physical
     // copy prevents three identical GIFs from being bundled in every APK.
-    sleepGif: 'assets/img/zero_two/sleep.gif',
-    sidebarTop: 'assets/img/zero_two/sidebar_top.gif',
-    sidebarBg: 'assets/img/zero_two/sidebar_bg.gif',
-    debugGif: 'assets/img/zero_two/debug_area.gif',
-    appIcon: 'assets/img/zero_two/app_icon.jpg',
+    sleepGif: 'assets/img/zero_two/sleep.webp',
+    sidebarTop: 'assets/img/zero_two/sidebar_top.webp',
+    sidebarBg: 'assets/img/zero_two/sidebar_bg.webp',
+    debugGif: 'assets/img/zero_two/debug_area.webp',
+    appIcon: 'assets/img/zero_two/app_icon.webp',
     safebooruTag: 'zero_two_(darling_in_the_franxx)+solo',
     petName: 'darling',
   );
@@ -321,24 +323,24 @@ class WaifuProfiles {
     personaKey: 'Rem',
     assetFolder: 'assets/img/rem',
     themeMode: AppThemeMode.arcticBlade,
-    accentColor: Color(0xFF7DD8FF),
+    accentColor: AppPalette.cFF7DD8FF,
     prompt: PersonaPrompts.rem,
     aiLabel: 'REM',
     greetingLine: 'Rem is waiting to serve you~ 💙',
-    avatar: 'assets/img/rem/avatar.jpg',
-    outfit: 'assets/img/rem/bg.jpg',
+    avatar: 'assets/img/rem/avatar.webp',
+    outfit: 'assets/img/rem/bg.webp',
     backgrounds: [
-      'assets/img/rem/bg.jpg',
-      'assets/img/rem/bg2.jpg',
-      'assets/img/rem/sidebar_bg.gif',
+      'assets/img/rem/bg.webp',
+      'assets/img/rem/bg2.webp',
+      'assets/img/rem/sidebar_bg.webp',
     ],
-    greetingGif: 'assets/img/rem/greeting.gif',
-    sleepGif: 'assets/img/rem/sleep.gif',
-    notificationGif: 'assets/img/rem/notification.gif',
-    sidebarTop: 'assets/img/rem/sidebar_top.gif',
-    sidebarBg: 'assets/img/rem/sidebar_bg.gif',
-    debugGif: 'assets/img/rem/sleep.gif',
-    appIcon: 'assets/img/rem/app_icon.jpg',
+    greetingGif: 'assets/img/rem/greeting.webp',
+    sleepGif: 'assets/img/rem/sleep.webp',
+    notificationGif: 'assets/img/rem/notification.webp',
+    sidebarTop: 'assets/img/rem/sidebar_top.webp',
+    sidebarBg: 'assets/img/rem/sidebar_bg.webp',
+    debugGif: 'assets/img/rem/sleep.webp',
+    appIcon: 'assets/img/rem/app_icon.webp',
     safebooruTag: 'rem_(re:zero)+solo',
     petName: 'Master',
   );
@@ -350,24 +352,24 @@ class WaifuProfiles {
     personaKey: 'Celty',
     assetFolder: 'assets/img/celty',
     themeMode: AppThemeMode.cyberPhantom,
-    accentColor: Color(0xFF00E5FF),
+    accentColor: AppPalette.cFF00E5FF,
     prompt: PersonaPrompts.celty,
     aiLabel: 'CELTY',
     greetingLine: 'Celty is typing on her PDA for you~ 📱',
-    avatar: 'assets/img/celty/avatar.jpg',
-    outfit: 'assets/img/celty/bg.jpg',
+    avatar: 'assets/img/celty/avatar.webp',
+    outfit: 'assets/img/celty/bg.webp',
     backgrounds: [
-      'assets/img/celty/bg.jpg',
-      'assets/img/celty/bg2.jpg',
-      'assets/img/celty/bll.jpg',
+      'assets/img/celty/bg.webp',
+      'assets/img/celty/bg2.webp',
+      'assets/img/celty/bll.webp',
     ],
-    greetingGif: 'assets/img/celty/sidebar_top.gif',
-    sleepGif: 'assets/img/celty/sleep.gif',
-    notificationGif: 'assets/img/celty/sidebar_top.gif',
-    sidebarTop: 'assets/img/celty/sidebar_top.gif',
-    sidebarBg: 'assets/img/celty/sidebar_bg.gif',
-    debugGif: 'assets/img/celty/debug_area.gif',
-    appIcon: 'assets/img/celty/app_icon.jpg',
+    greetingGif: 'assets/img/celty/sidebar_top.webp',
+    sleepGif: 'assets/img/celty/sleep.webp',
+    notificationGif: 'assets/img/celty/sidebar_top.webp',
+    sidebarTop: 'assets/img/celty/sidebar_top.webp',
+    sidebarBg: 'assets/img/celty/sidebar_bg.webp',
+    debugGif: 'assets/img/celty/debug_area.webp',
+    appIcon: 'assets/img/celty/app_icon.webp',
     safebooruTag: 'celty_sturluson+solo',
     petName: 'partner',
   );
@@ -379,24 +381,24 @@ class WaifuProfiles {
     personaKey: 'Mikasa',
     assetFolder: 'assets/img/mikasa',
     themeMode: AppThemeMode.infernoCore,
-    accentColor: Color(0xFFFF6D00),
+    accentColor: AppPalette.cFFFF6D00,
     prompt: PersonaPrompts.mikasa,
     aiLabel: 'MIKASA',
     greetingLine: 'Mikasa is standing guard for you~ 🧣',
-    avatar: 'assets/img/mikasa/avatar.jpg',
-    outfit: 'assets/img/mikasa/bg.jpg',
+    avatar: 'assets/img/mikasa/avatar.webp',
+    outfit: 'assets/img/mikasa/bg.webp',
     backgrounds: [
-      'assets/img/mikasa/bg.jpg',
-      'assets/img/mikasa/bg2.jpg',
-      'assets/img/mikasa/bll.jpg',
+      'assets/img/mikasa/bg.webp',
+      'assets/img/mikasa/bg2.webp',
+      'assets/img/mikasa/bll.webp',
     ],
-    greetingGif: 'assets/img/mikasa/greeting.gif',
-    sleepGif: 'assets/img/mikasa/sleep.gif',
-    notificationGif: 'assets/img/mikasa/notification.gif',
-    sidebarTop: 'assets/img/mikasa/sidebar_top.gif',
-    sidebarBg: 'assets/img/mikasa/sidebar_bg.gif',
-    debugGif: 'assets/img/mikasa/debug_area.gif',
-    appIcon: 'assets/img/mikasa/app_icon.jpg',
+    greetingGif: 'assets/img/mikasa/greeting.webp',
+    sleepGif: 'assets/img/mikasa/sleep.webp',
+    notificationGif: 'assets/img/mikasa/notification.webp',
+    sidebarTop: 'assets/img/mikasa/sidebar_top.webp',
+    sidebarBg: 'assets/img/mikasa/sidebar_bg.webp',
+    debugGif: 'assets/img/mikasa/debug_area.webp',
+    appIcon: 'assets/img/mikasa/app_icon.webp',
     safebooruTag: 'mikasa_ackerman+solo',
     petName: '',
   );
