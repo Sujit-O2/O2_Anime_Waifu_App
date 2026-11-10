@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:anime_waifu/config/app_palette.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/config/launcher_colors.dart';
 import 'premium_glass_card.dart';
@@ -57,7 +58,7 @@ class _HourlyWeatherDetailState extends State<HourlyWeatherDetail>
     gradient: const LinearGradient(
       begin: Alignment.topLeft,
       end: Alignment.bottomRight,
-      colors: [LauncherColors.cyan, Color(0xFF0891B2)],
+      colors: [LauncherColors.cyan, AppPalette.cFF0891B2],
     ),
     accentColor: GlassAccents.cyan,
     padding: const EdgeInsets.all(20),
@@ -107,7 +108,7 @@ class _HourlyWeatherDetailState extends State<HourlyWeatherDetail>
   Widget _buildHourlyChart(List<HourlyForecast> hourly) {
     return AnimatedBuilder(
       animation: _barController,
-      builder: (context, child) => child!,
+      builder: (context, child) => child ?? const SizedBox.shrink(),
       child: ListView.builder(
         scrollDirection: Axis.horizontal,
         itemCount: hourly.length,

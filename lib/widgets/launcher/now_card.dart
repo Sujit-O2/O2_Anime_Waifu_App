@@ -45,7 +45,7 @@ class _NowCardState extends State<NowCard> {
         _isCharging = battery.isCharging;
         _loaded = true;
       });
-    } catch (_) {
+    } catch (e) {
       if (mounted) setState(() => _loaded = true);
     } finally {
       if (mounted) {

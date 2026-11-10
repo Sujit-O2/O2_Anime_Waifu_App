@@ -1,4 +1,5 @@
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
+import 'package:anime_waifu/config/app_palette.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -115,7 +116,7 @@ class _ActivityRingsWidgetState extends State<ActivityRingsWidget>
         });
         _controller.forward(from: 0);
       }
-    } catch (_) {
+    } catch (e) {
       // Sensor / permission / channel failure → show the unavailable state
       // instead of throwing up through build.
       if (mounted) {
@@ -171,7 +172,7 @@ class _ActivityRingsWidgetState extends State<ActivityRingsWidget>
           height: LauncherWidgetSpacing.iconContainerMedium,
           child: CircularProgressIndicator(
             strokeWidth: 2,
-            valueColor: AlwaysStoppedAnimation(Color(0x99FF2D6F)),
+            valueColor: AlwaysStoppedAnimation(AppPalette.c99FF2D6F),
           ),
         ),
       ),

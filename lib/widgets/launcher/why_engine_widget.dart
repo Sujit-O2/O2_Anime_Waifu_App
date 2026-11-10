@@ -33,8 +33,9 @@ class _WhyEngineWidgetState extends State<WhyEngineWidget> {
 
   @override
   Widget build(BuildContext context) {
-    final top = _explanation?.causes.isNotEmpty == true
-        ? _explanation!.causes.first
+    final expl = _explanation;
+    final top = (expl != null && expl.causes.isNotEmpty)
+        ? expl.causes.first
         : null;
     return PremiumGlassCard(
       accentColor: LauncherColors.accent,

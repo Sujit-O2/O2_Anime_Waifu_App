@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:anime_waifu/config/app_palette.dart';
 import 'dart:async';
 import 'package:battery_plus/battery_plus.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
@@ -58,8 +59,8 @@ class _BatteryTipsWidgetState extends State<BatteryTipsWidget> {
 
   Color get _color {
     if (_batteryInfo.level < 0) return Colors.white54;
-    if (_batteryInfo.isCharging) return const Color(0xFF10B981);
-    if (_batteryInfo.level > 50) return const Color(0xFF10B981);
+    if (_batteryInfo.isCharging) return AppPalette.cFF10B981;
+    if (_batteryInfo.level > 50) return AppPalette.cFF10B981;
     if (_batteryInfo.level > 20) return LauncherColors.gold;
     return LauncherColors.red;
   }

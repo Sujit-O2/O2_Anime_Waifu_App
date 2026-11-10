@@ -38,7 +38,7 @@ class LauncherGreetingHero extends StatelessWidget {
     AppLocalizations? l10n;
     try {
       l10n = AppLocalizations.of(context);
-    } catch (_) {
+    } catch (e) {
       l10n = null;
     }
     final hour = now.hour;
@@ -60,7 +60,7 @@ class LauncherGreetingHero extends StatelessWidget {
     AppLocalizations? l10n;
     try {
       l10n = AppLocalizations.of(context);
-    } catch (_) {
+    } catch (e) {
       l10n = null;
     }
     final hour = now.hour;

@@ -1,4 +1,5 @@
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
+import 'package:anime_waifu/config/app_palette.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -22,7 +23,7 @@ class _WellnessDashboardWidgetState extends State<WellnessDashboardWidget> {
   static const _streakKey = 'wellness_streak_days';
   static const _lastDateKey = 'wellness_last_date';
 
-  static const _green = Color(0xFF22C55E);
+  static const _green = AppPalette.cFF22C55E;
 
   @override
   void didChangeDependencies() {

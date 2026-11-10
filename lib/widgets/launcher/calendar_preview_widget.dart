@@ -112,8 +112,9 @@ class _CalendarPreviewWidgetState extends State<CalendarPreviewWidget> {
             itemBuilder: (context, index) {
               final day = days[index];
               final inMonth = day.month == _focusedMonth.month;
+              final selectedDay = _selectedDay;
               final selected =
-                  _selectedDay != null && _sameDay(day, _selectedDay!);
+                  selectedDay != null && _sameDay(day, selectedDay);
               final isToday = _sameDay(day, today);
               return Semantics(
                 button: true,

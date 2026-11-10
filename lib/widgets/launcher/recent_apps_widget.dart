@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:anime_waifu/config/app_palette.dart';
 
 import 'package:anime_waifu/config/launcher_colors.dart';
 import 'package:anime_waifu/services/launcher/android_bridge.dart';
@@ -477,7 +478,7 @@ class _RecentAppListItem extends StatelessWidget {
                                 ? LauncherColors.secondary.withValues(
                                     alpha: 0.85,
                                   )
-                                : const Color(0xFF10B981),
+                                : AppPalette.cFF10B981,
                           ),
                           const SizedBox(width: 4),
                           Expanded(

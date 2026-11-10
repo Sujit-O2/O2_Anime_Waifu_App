@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:anime_waifu/config/app_palette.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -56,7 +57,7 @@ class _CombinedDateWeatherWidgetState extends State<CombinedDateWeatherWidget> {
           _retryTimer = Timer(const Duration(seconds: 30), _loadWeather);
         }
       }
-    } catch (_) {
+    } catch (e) {
       if (mounted) {
         setState(() {
           _weatherText = '--';
@@ -92,15 +93,15 @@ class _CombinedDateWeatherWidgetState extends State<CombinedDateWeatherWidget> {
   Color get _weatherIconColor {
     final lower = _weatherText.toLowerCase();
     if (lower.contains('sun') || lower.contains('clear')) {
-      return const Color(0xFFFFB300);
+      return AppPalette.cFFFFB300;
     }
-    if (lower.contains('cloud')) return const Color(0xFF90CAF9);
-    if (lower.contains('rain')) return const Color(0xFF4FC3F7);
-    if (lower.contains('snow')) return const Color(0xFFE0F7FA);
+    if (lower.contains('cloud')) return AppPalette.cFF90CAF9;
+    if (lower.contains('rain')) return AppPalette.cFF4FC3F7;
+    if (lower.contains('snow')) return AppPalette.cFFE0F7FA;
     if (lower.contains('storm') || lower.contains('thunder')) {
-      return const Color(0xFFFFB74D);
+      return AppPalette.cFFFFB74D;
     }
-    return const Color(0xFF81D4FA);
+    return AppPalette.cFF81D4FA;
   }
 
   String get _weatherDescription {

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:anime_waifu/config/app_palette.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/config/launcher_colors.dart';
 import 'launcher_widget_spacing.dart';
@@ -181,7 +182,7 @@ class GlassAccents {
   static const Color cyan = LauncherColors.cyan;
   static const Color purple = LauncherColors.secondary;
   static const Color pink = LauncherColors.accent;
-  static const Color amber = Color(0xFFFFC107);
-  static const Color green = Color(0xFF10B981);
-  static const Color gold = Color(0xFFFFD700);
+  static const Color amber = AppPalette.cFFFFC107;
+  static const Color green = AppPalette.cFF10B981;
+  static const Color gold = AppPalette.cFFFFD700;
 }
