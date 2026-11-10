@@ -650,6 +650,8 @@ class _ChatHomePageState extends State<ChatHomePage>
     _ttsService.onSpeechText = AvatarLipSyncService.instance.setSpeechText;
     _ttsService.onSpeechProgress =
         AvatarLipSyncService.instance.updateSpeechProgress;
+    _ttsService.onSpeechAmplitudeEnvelope =
+        AvatarLipSyncService.instance.setAudioAmplitudeEnvelope;
     _ttsService.onStart = () {
       if (mounted) {
         setState(() => _isSpeaking = true);

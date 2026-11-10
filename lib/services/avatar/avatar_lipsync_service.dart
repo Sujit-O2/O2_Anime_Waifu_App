@@ -12,6 +12,7 @@ class AvatarLipSyncService extends ChangeNotifier {
   String? _lastViseme;
   bool _progressDriven = false;
   Timer? _timer;
+  List<double> _audioAmplitudeEnvelope = const [];
   final _rnd = Random();
   final Map<String, double> _visemes = <String, double>{
     'aa': 0,
@@ -188,6 +189,14 @@ class AvatarLipSyncService extends ChangeNotifier {
     _speechText = text;
     _lastViseme = null;
     _progressDriven = false;
+    _audioAmplitudeEnvelope = const [];
+  }
+
+  void setAudioAmplitudeEnvelope(List<double> envelope) {
+    _audioAmplitudeEnvelope = List<double>.unmodifiable(
+      envelope.map((value) => value.clamp(0.0, 1.0).toDouble()),
+    );
+    notifyListeners();
   }
 
   void updateSpeechProgress(double progress) {
@@ -205,6 +214,7 @@ class AvatarLipSyncService extends ChangeNotifier {
     }
 
     final fraction = progress.clamp(0.0, 0.999999).toDouble();
+    final audioGain = _audioGainAt(fraction);
     final runes = _speechText.toLowerCase().runes.toList(growable: false);
     final index = (fraction * runes.length).floor();
     final character = String.fromCharCode(runes[index]);
@@ -212,18 +222,26 @@ class AvatarLipSyncService extends ChangeNotifier {
 
     if (viseme != null) {
       _lastViseme = viseme;
-      _visemes[viseme] = 0.78;
-      _open = 0.78;
+      _visemes[viseme] = 0.78 * audioGain;
+      _open = _visemes[viseme]!;
     } else if (character == 'ー' && _lastViseme != null) {
-      _visemes[_lastViseme!] = 0.78;
-      _open = 0.78;
+      _visemes[_lastViseme!] = 0.78 * audioGain;
+      _open = _visemes[_lastViseme!]!;
     } else if ('bpmっッ'.contains(character)) {
-      _open = 0.04;
+      _open = 0.04 * audioGain;
     } else {
-      _visemes['aa'] = 0.16;
-      _open = 0.16;
+      _visemes['aa'] = 0.16 * audioGain;
+      _open = _visemes['aa']!;
     }
     notifyListeners();
+  }
+
+  double _audioGainAt(double progress) {
+    if (_audioAmplitudeEnvelope.isEmpty) return 1;
+    final index = (progress * (_audioAmplitudeEnvelope.length - 1))
+        .round()
+        .clamp(0, _audioAmplitudeEnvelope.length - 1);
+    return 0.15 + _audioAmplitudeEnvelope[index] * 0.85;
   }
 
   String? _visemeForCharacter(String character) {
@@ -269,6 +287,7 @@ class AvatarLipSyncService extends ChangeNotifier {
     _speechText = '';
     _lastViseme = null;
     _progressDriven = false;
+    _audioAmplitudeEnvelope = const [];
     for (final key in _visemes.keys) {
       _visemes[key] = 0;
     }
@@ -284,6 +303,7 @@ class AvatarLipSyncService extends ChangeNotifier {
     _speechText = '';
     _lastViseme = null;
     _progressDriven = false;
+    _audioAmplitudeEnvelope = const [];
     for (final key in _visemes.keys) {
       _visemes[key] = 0;
     }

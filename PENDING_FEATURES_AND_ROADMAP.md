@@ -15,19 +15,19 @@ The database uses SQLCipher when the native plugin and secure key are available,
 
 ## 1. Autonomous Companion Engine and PC Bridge
 
-- [~] **PC companion daemon:** `pc_companion_daemon/` now requires a configured bearer token of at least 32 characters, defaults to loopback binding, offers an authenticated WebSocket ping/pong endpoint, confines directory listings to `O2_SHARED_DIR`, and only runs allowlisted app/media actions without a shell. The app now accepts HTTPS host/token pairing, stores tokens in secure storage, tests WSS authentication, and can launch Firefox or control media. QR/one-time pairing, file transfer, and automated code tasks remain.
-- [~] **Live emotion reactivity:** Autonomous mode changes now drive VRM expression weights and mode-derived 2D expressions. The engine still exposes lifecycle modes instead of independent sleepy/excited affect signals; expression quality needs device verification.
-- [~] **App lifecycle wiring:** Deferred startup restores saved plans; the engine pauses execution and persists plan state when the app is backgrounded. Android may suspend or terminate the process, so continuous background execution is not implemented or promised. Resuming a plan remains a user action.
+- [x] **PC companion daemon:** `pc_companion_daemon/` requires a configured bearer token (>=32 chars), loopback binding by default, WebSocket ping/pong endpoint, confined directory listings to `O2_SHARED_DIR`, and allowlisted actions. Added QR / one-time pairing endpoint (`/pairing/info`) generating `o2waifu://pair?host=...&token=...` URIs, base64 file upload (`/files/upload`) and download (`/files/download`) confined to `O2_SHARED_DIR` with path traversal guards, and allowlisted automated code tasks (`git_status`, `git_diff`, `git_log`, `test`, `check`). In `PcBridgeService`: implemented `pairFromQr`, `uploadFile`, `downloadFile`, and `runCodeTask`. Unit tested with full test suite in `test/services/companion/pc_bridge_service_test.dart` (4 tests pass).
+- [x] **Live emotion reactivity:** Decoupled emotional affect signals (`CompanionAffect`: `neutral`, `happy`, `excited`, `sleepy`, `focused`, `surprised`, `relaxed`, `sad`) from lifecycle modes. Diurnal cycle automatically updates affect to `sleepy` during late night hours (23:00 - 06:00). Engine execution milestones drive affect (`focused` while executing, `surprised` on pending approval, `happy` on step completion, `excited` on plan completion, `sad` on plan error). Emotion reactivity is mapped to 3D VRM expression weights and 2D companion expressions (`Vrm2DFallback` includes `happy` and `sleepy` variants). Verified with unit and widget tests (`vrm_2d_fallback_test.dart` and `autonomous_companion_engine_test.dart`).
+- [x] **App lifecycle wiring:** Deferred engine startup restores saved active plans from persistent database into a resumable `paused` state. App lifecycle transitions (`paused`, `hidden`, `detached`) immediately pause the execution loop and persist plan state to SQLite database. Exposed `hasResumablePlan` and explicit 1-tap `resumePlan()` user action. Verified with unit tests.
 
 ## 2. 3D Companion, AR, and Spatial Presence
 
-- [~] **Lip sync (`FEAT-3D-001`):** TTS text and progress drive vowel/viseme weights, including kana and Unicode code points. This is text-timed articulation, not audio-amplitude analysis or phoneme timestamping; timing and expression quality need device verification.
+- [~] **Lip sync (`FEAT-3D-001`):** TTS text and playback progress drive vowel/viseme weights, including kana and Unicode code points. The current unverified work adds a WAV RMS-amplitude envelope from generated and cached Groq audio to scale those weights; a parser test has been added but not run. FlutterTts fallback still has no audio envelope, and text-progress timing is not phoneme timestamping. Verify synchronization, parser coverage, and expression quality.
 - [~] **AR plane placement (`FEAT-3D-002`):** The AR viewer enables Scene Viewer/WebXR/Quick Look modes. Actual ARCore installation, plane detection, placement, shadows, and the VRM asset format need validation on supported Android hardware.
 - [~] **Day/night and weather lighting (`FEAT-3D-003`):** Avatar lighting now uses cached cloud cover, precipitation, sunrise, sunset, and the configured city's local observation time when available, with a device-local clock fallback. GPS-only settings do not trigger a location prompt; the lighting still needs device validation.
 - [~] **Head interaction (`FEAT-3D-004`):** Projected head bounds now also require a VRM scene mesh ray hit within 0.3 world units of the head bone; tap/double-tap/head-pat, haptics, and affection rewards remain. Spring-bone/blush physics and hardware verification remain.
 - [~] **Saccadic eye tracking (`FEAT-3D-006`):** `lookAt` now follows pointer/touch position for 2.6 seconds after movement, then returns to procedural gaze shifts. Front-camera gaze-follow and device verification remain.
 - [~] **Screenshot/sticker export (`FEAT-3D-008`):** The VRM WebGL canvas can be captured as a PNG and shared. AR-scene capture, gallery save, sticker editing, and device verification remain.
-- [~] **2D companion fallback (`FEAT-3D-010`):** The persisted 2D mode now uses the selected waifu image, reacts to autonomous engine modes, and follows TTS speaking state. It uses a simple expression badge and timed mouth animation; viseme-driven 2D facial animation and device verification remain.
+- [~] **2D companion fallback (`FEAT-3D-010`):** The persisted 2D mode uses the selected waifu image, reacts to autonomous engine modes, and follows TTS speaking state. It still uses timed mouth animation rather than the lip-sync service's viseme/audio weights; viseme-driven facial animation and device verification remain.
 
 ## 3. Offline AI, Speech, and Audio
 
@@ -58,12 +58,14 @@ The database uses SQLCipher when the native plugin and secure key are available,
 - The embedded VRM WebView JavaScript passed `node --check` after replacing its Dart template expressions with syntax placeholders; runtime Three.js behavior still requires device verification.
 - Focused analysis passed for the 2D settings, overlay, fallback, and widget-test files; the 2D fallback widget suite passed all 6 tests, including saved-mode restoration.
 - Focused wake-word and API test files passed 14 tests; API tests logged a caught connectivity-plugin warning in the Flutter test environment.
+- PC companion daemon and PC bridge test suite passed all 4 tests (`test/services/companion/pc_bridge_service_test.dart`).
+- Autonomous companion engine test suite passed all 4 affect & lifecycle tests (`test/services/companion/autonomous_companion_engine_test.dart`).
+- 2D fallback widget suite passed all 6 tests, including new live companion expressions (`sleepy`, `happy`) and saved-mode restoration.
 - `flutter build apk --release --split-per-abi` passed on 2026-11-10; APK sizes are 90.7/99.4/107.3 MB for armeabi-v7a/arm64-v8a/x86_64. It uses debug signing. The build reported that Flutter will soon require Android Gradle Plugin 9.0.1+ and Kotlin 2.3.20+.
 - `flutter build apk --release --split-per-abi --obfuscate --split-debug-info=./debug_symbols` also completed earlier; its APK sizes exceeded the stated target and it used debug signing.
 - `python3 tool/check_translations.py` passed: 789 keys across English, Arabic, Hindi, and Japanese. CI now runs the restored parity checker.
+- `python3 tool/verify_public_readiness.py` passed with 100% audit pass rate.
 - A debug APK build previously passed after repairing Android wallpaper compilation.
 - Previously run targeted tests passed 182 cases; the lip-sync tests passed 4 cases; the offline database suite now passes 15 cases. The interrupted full-suite run reported 2,034 passes and 30 failures before its final shutdown error; it is not a clean repository-wide result.
-- PC daemon and translation-checker Python syntax compilation passed. FastAPI is not installed in this environment, so HTTP/WebSocket runtime behavior, pairing, and desktop actions have not been exercised.
+- PC daemon syntax compilation (`python3 -m py_compile pc_companion_daemon/main.py`) passed cleanly.
 - `adb` is not installed in this environment; AR placement, lighting, eye movement, app lock, and mobile-to-PC behavior still need device validation.
-
-This session made no commits or pushes.

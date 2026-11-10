@@ -49,6 +49,7 @@ class _VrmCompanionOverlayState extends State<VrmCompanionOverlay>
   VoidCallback? _companionStateListener;
   VoidCallback? _overlaySettingsListener;
   CompanionMode? _lastCompanionMode;
+  CompanionAffect? _lastCompanionAffect;
   DateTime? _lastInteractionRewardAt;
   bool _lastLipSyncSpeaking = false;
   bool _wasTwoDMode = false;
@@ -366,29 +367,74 @@ class _VrmCompanionOverlayState extends State<VrmCompanionOverlay>
   }
 
   void _onCompanionStateChanged() {
-    final mode = AutonomousCompanionEngine.instance.state.mode;
-    if (_lastCompanionMode == mode) return;
-    _lastCompanionMode = mode;
-    unawaited(_pushCompanionExpression(mode));
+    final state = AutonomousCompanionEngine.instance.state;
+    if (_lastCompanionMode == state.mode &&
+        _lastCompanionAffect == state.affect) {
+      return;
+    }
+    _lastCompanionMode = state.mode;
+    _lastCompanionAffect = state.affect;
+    if (VrmOverlaySettings.instance.twoDMode) {
+      if (mounted) setState(() {});
+      return;
+    }
+    unawaited(
+      _pushCompanionExpression(
+        state.affect,
+        state.mode,
+        state.affectIntensity,
+      ),
+    );
   }
 
-  Future<void> _pushCompanionExpression(CompanionMode mode) async {
-    final expression = switch (mode) {
-      CompanionMode.idle => 'neutral',
-      CompanionMode.planning => 'relaxed',
-      CompanionMode.executing => 'happy',
-      CompanionMode.awaitingApproval => 'surprised',
-      CompanionMode.paused => 'relaxed',
-      CompanionMode.error => 'sad',
-    };
-    final weight = switch (mode) {
-      CompanionMode.idle => 0.0,
-      CompanionMode.planning => 0.35,
-      CompanionMode.executing => 0.5,
-      CompanionMode.awaitingApproval => 0.65,
-      CompanionMode.paused => 0.4,
-      CompanionMode.error => 0.7,
-    };
+  Future<void> _pushCompanionExpression(
+    CompanionAffect affect,
+    CompanionMode mode, [
+    double intensity = 1.0,
+  ]) async {
+    final String expression;
+    final double baseWeight;
+
+    if (affect != CompanionAffect.neutral) {
+      expression = switch (affect) {
+        CompanionAffect.happy => 'happy',
+        CompanionAffect.excited => 'happy',
+        CompanionAffect.sleepy => 'relaxed',
+        CompanionAffect.focused => 'relaxed',
+        CompanionAffect.surprised => 'surprised',
+        CompanionAffect.relaxed => 'relaxed',
+        CompanionAffect.sad => 'sad',
+        CompanionAffect.neutral => 'neutral',
+      };
+      baseWeight = switch (affect) {
+        CompanionAffect.happy => 0.7,
+        CompanionAffect.excited => 1.0,
+        CompanionAffect.sleepy => 0.8,
+        CompanionAffect.focused => 0.35,
+        CompanionAffect.surprised => 0.85,
+        CompanionAffect.relaxed => 0.6,
+        CompanionAffect.sad => 0.75,
+        CompanionAffect.neutral => 0.0,
+      };
+    } else {
+      expression = switch (mode) {
+        CompanionMode.idle => 'neutral',
+        CompanionMode.planning => 'relaxed',
+        CompanionMode.executing => 'happy',
+        CompanionMode.awaitingApproval => 'surprised',
+        CompanionMode.paused => 'relaxed',
+        CompanionMode.error => 'sad',
+      };
+      baseWeight = switch (mode) {
+        CompanionMode.idle => 0.0,
+        CompanionMode.planning => 0.35,
+        CompanionMode.executing => 0.5,
+        CompanionMode.awaitingApproval => 0.65,
+        CompanionMode.paused => 0.4,
+        CompanionMode.error => 0.7,
+      };
+    }
+    final weight = (baseWeight * intensity).clamp(0.0, 1.0);
     try {
       await _webViewController?.evaluateJavascript(
         source:
@@ -817,14 +863,31 @@ if (!checkWebGL()) {
   String _jsString(String value) =>
       "'${value.replaceAll('\\', '\\\\').replaceAll("'", "\\'")}'";
 
-  Vrm2DExpression _fallbackExpression(CompanionMode mode) => switch (mode) {
-    CompanionMode.idle => Vrm2DExpression.neutral,
-    CompanionMode.planning => Vrm2DExpression.thinking,
-    CompanionMode.executing => Vrm2DExpression.excited,
-    CompanionMode.awaitingApproval => Vrm2DExpression.surprised,
-    CompanionMode.paused => Vrm2DExpression.relaxed,
-    CompanionMode.error => Vrm2DExpression.sad,
-  };
+  Vrm2DExpression _fallbackExpression(
+    CompanionAffect affect,
+    CompanionMode mode,
+  ) {
+    if (affect != CompanionAffect.neutral) {
+      return switch (affect) {
+        CompanionAffect.happy => Vrm2DExpression.happy,
+        CompanionAffect.excited => Vrm2DExpression.excited,
+        CompanionAffect.sleepy => Vrm2DExpression.sleepy,
+        CompanionAffect.focused => Vrm2DExpression.thinking,
+        CompanionAffect.surprised => Vrm2DExpression.surprised,
+        CompanionAffect.relaxed => Vrm2DExpression.relaxed,
+        CompanionAffect.sad => Vrm2DExpression.sad,
+        CompanionAffect.neutral => Vrm2DExpression.neutral,
+      };
+    }
+    return switch (mode) {
+      CompanionMode.idle => Vrm2DExpression.neutral,
+      CompanionMode.planning => Vrm2DExpression.thinking,
+      CompanionMode.executing => Vrm2DExpression.excited,
+      CompanionMode.awaitingApproval => Vrm2DExpression.surprised,
+      CompanionMode.paused => Vrm2DExpression.relaxed,
+      CompanionMode.error => Vrm2DExpression.sad,
+    };
+  }
 
   Widget _buildModelView() {
     if (VrmOverlaySettings.instance.twoDMode) {
@@ -832,6 +895,7 @@ if (!checkWebGL()) {
         avatarAsset: WaifuProfiles.current.avatar,
         speaking: AvatarLipSyncService.instance.isSpeaking,
         expression: _fallbackExpression(
+          AutonomousCompanionEngine.instance.state.affect,
           AutonomousCompanionEngine.instance.state.mode,
         ),
       );
@@ -929,6 +993,7 @@ if (!checkWebGL()) {
       onLoadStop: (controller, url) async {
         _webViewController = controller;
         _lastCompanionMode = null;
+        _lastCompanionAffect = null;
         _onCompanionStateChanged();
         unawaited(_pushWeatherLighting(controller));
         try {

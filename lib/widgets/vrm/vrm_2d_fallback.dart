@@ -4,7 +4,16 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/physics.dart';
 
-enum Vrm2DExpression { neutral, thinking, excited, surprised, relaxed, sad }
+enum Vrm2DExpression {
+  neutral,
+  happy,
+  thinking,
+  excited,
+  surprised,
+  relaxed,
+  sleepy,
+  sad,
+}
 
 /// FEAT-3D-010: 2D fallback companion view.
 ///
@@ -129,28 +138,34 @@ class _Vrm2DFallbackState extends State<Vrm2DFallback>
 
   IconData _expressionIcon() => switch (widget.expression) {
     Vrm2DExpression.neutral => Icons.favorite_rounded,
+    Vrm2DExpression.happy => Icons.sentiment_satisfied_alt_rounded,
     Vrm2DExpression.thinking => Icons.psychology_alt_rounded,
     Vrm2DExpression.excited => Icons.auto_awesome_rounded,
     Vrm2DExpression.surprised => Icons.sentiment_very_satisfied_rounded,
     Vrm2DExpression.relaxed => Icons.self_improvement_rounded,
+    Vrm2DExpression.sleepy => Icons.bedtime_rounded,
     Vrm2DExpression.sad => Icons.sentiment_dissatisfied_rounded,
   };
 
   Color _expressionColor() => switch (widget.expression) {
     Vrm2DExpression.neutral => Colors.pinkAccent,
+    Vrm2DExpression.happy => Colors.amberAccent,
     Vrm2DExpression.thinking => Colors.cyanAccent,
     Vrm2DExpression.excited => Colors.greenAccent,
     Vrm2DExpression.surprised => Colors.orangeAccent,
     Vrm2DExpression.relaxed => Colors.lightBlueAccent,
+    Vrm2DExpression.sleepy => Colors.indigoAccent,
     Vrm2DExpression.sad => Colors.blueGrey,
   };
 
   String _expressionLabel() => switch (widget.expression) {
     Vrm2DExpression.neutral => 'neutral',
+    Vrm2DExpression.happy => 'happy',
     Vrm2DExpression.thinking => 'thinking',
     Vrm2DExpression.excited => 'excited',
     Vrm2DExpression.surprised => 'surprised',
     Vrm2DExpression.relaxed => 'relaxed',
+    Vrm2DExpression.sleepy => 'sleepy',
     Vrm2DExpression.sad => 'sad',
   };
 
