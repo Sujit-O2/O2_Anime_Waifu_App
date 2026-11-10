@@ -20,6 +20,12 @@ class VrmOverlaySettings extends ChangeNotifier {
   bool _animationsEnabled = true;
   bool _soundsEnabled = true;
   bool _autoLoadDefaultModel = true;
+  // FEAT-3D-007 / 010: toon shading + 2D fallback preferences.
+  bool _toonMode = false;
+  bool _twoDMode = false;
+  // FEAT-3D-005: last equipped accessory + outfit tint.
+  String _accessory = 'none';
+  String _outfitColor = '';
   
   // ── Analytics ──
   int _expandCount = 0;
@@ -41,6 +47,10 @@ class VrmOverlaySettings extends ChangeNotifier {
   bool get autoLoadDefaultModel => _autoLoadDefaultModel;
   bool get lowPerformanceMode => _useLowPerformanceMode || _forceLowPerformance;
   bool get enableAnimations => _animationsEnabled;
+  bool get toonMode => _toonMode;
+  bool get twoDMode => _twoDMode;
+  String get accessory => _accessory;
+  String get outfitColor => _outfitColor;
   
   // Force low performance on low-end devices
   bool _forceLowPerformance = false;
@@ -137,6 +147,34 @@ class VrmOverlaySettings extends ChangeNotifier {
     }
   }
 
+  set toonMode(bool value) {
+    if (_toonMode != value) {
+      _toonMode = value;
+      notifyListeners();
+    }
+  }
+
+  set twoDMode(bool value) {
+    if (_twoDMode != value) {
+      _twoDMode = value;
+      notifyListeners();
+    }
+  }
+
+  set accessory(String value) {
+    if (_accessory != value) {
+      _accessory = value;
+      notifyListeners();
+    }
+  }
+
+  set outfitColor(String value) {
+    if (_outfitColor != value) {
+      _outfitColor = value;
+      notifyListeners();
+    }
+  }
+
   set lowPerformanceMode(bool value) {
     if (_useLowPerformanceMode != value) {
       _useLowPerformanceMode = value;
@@ -190,6 +228,10 @@ class VrmOverlaySettings extends ChangeNotifier {
     'animationsEnabled': _animationsEnabled,
     'soundsEnabled': _soundsEnabled,
     'autoLoadDefaultModel': _autoLoadDefaultModel,
+    'toonMode': _toonMode,
+    'twoDMode': _twoDMode,
+    'accessory': _accessory,
+    'outfitColor': _outfitColor,
     'expandCount': _expandCount,
     'collapseCount': _collapseCount,
     'errorCount': _errorCount,
@@ -210,6 +252,10 @@ class VrmOverlaySettings extends ChangeNotifier {
     settings._animationsEnabled = json['animationsEnabled'] as bool? ?? true;
     settings._soundsEnabled = json['soundsEnabled'] as bool? ?? true;
     settings._autoLoadDefaultModel = json['autoLoadDefaultModel'] as bool? ?? true;
+    settings._toonMode = json['toonMode'] as bool? ?? false;
+    settings._twoDMode = json['twoDMode'] as bool? ?? false;
+    settings._accessory = json['accessory'] as String? ?? 'none';
+    settings._outfitColor = json['outfitColor'] as String? ?? '';
     settings._expandCount = json['expandCount'] as int? ?? 0;
     settings._collapseCount = json['collapseCount'] as int? ?? 0;
     settings._errorCount = json['errorCount'] as int? ?? 0;
