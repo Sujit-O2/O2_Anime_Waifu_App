@@ -133,12 +133,10 @@ class Routine {
     return Routine(
       id: id,
       title: raw['title'] is String ? raw['title'] as String : id,
-      schedule: minutes is int
-          ? RoutineSchedule.at(minutes ~/ 60, minutes % 60)
+      schedule: minutes is num
+          ? RoutineSchedule.at(minutes.toInt() ~/ 60, minutes.toInt() % 60)
           : const RoutineSchedule.allDay(),
-      notificationsEnabled: raw['notificationsEnabled'] is bool
-          ? raw['notificationsEnabled'] as bool
-          : true,
+      notificationsEnabled: raw['notificationsEnabled'] != false,
     );
   }
 }
@@ -446,7 +444,7 @@ class RoutineStore {
       final decoded = jsonDecode(raw);
       if (decoded is! List) return <String>{};
       return decoded.whereType<String>().toSet();
-    } on FormatException {
+    } catch (_) {
       return <String>{};
     }
   }
@@ -460,7 +458,7 @@ class RoutineStore {
           .map(Routine.fromJson)
           .whereType<Routine>()
           .toList(growable: false);
-    } on FormatException {
+    } catch (_) {
       return <Routine>[];
     }
   }

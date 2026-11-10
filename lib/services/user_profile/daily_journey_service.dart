@@ -84,9 +84,10 @@ class DailyJourney {
         .map(_clean)
         .where((step) => step.isNotEmpty)
         .toList(growable: false);
+    final parsedStartedOn = _parseDay(startedOn);
     if (steps.length != length ||
         _clean(title).isEmpty ||
-        _parseDay(startedOn) == null) {
+        parsedStartedOn == null) {
       return null;
     }
     final completed = rawCompleted is List
@@ -99,7 +100,7 @@ class DailyJourney {
       title: _clean(title),
       theme: _clean(theme),
       steps: steps,
-      startedOn: _formatDay(_parseDay(startedOn)!),
+      startedOn: _formatDay(parsedStartedOn),
       completedDays: completed,
     );
   }
@@ -125,11 +126,11 @@ class DailyJourney {
   static DateTime? _parseDay(String value) {
     final match = RegExp(r'^(\d{4})-(\d{2})-(\d{2})$').firstMatch(value);
     if (match == null) return null;
-    final date = DateTime.utc(
-      int.parse(match[1]!),
-      int.parse(match[2]!),
-      int.parse(match[3]!),
-    );
+    final y = int.tryParse(match[1] ?? '');
+    final m = int.tryParse(match[2] ?? '');
+    final d = int.tryParse(match[3] ?? '');
+    if (y == null || m == null || d == null) return null;
+    final date = DateTime.utc(y, m, d);
     if (_formatDay(date) != value) return null;
     return date;
   }
@@ -141,7 +142,7 @@ abstract final class DailyJourneyStore {
     if (raw == null || raw.isEmpty) return null;
     try {
       return DailyJourney.fromJson(jsonDecode(raw));
-    } on FormatException {
+    } catch (_) {
       return null;
     }
   }

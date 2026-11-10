@@ -49,11 +49,12 @@ class UserProfileService {
   String get gender => _gender;
   DateTime? get dob => _dob;
   int get age {
-    if (_dob == null) return 0;
+    final birthDate = _dob;
+    if (birthDate == null) return 0;
     final now = DateTime.now();
-    int age = now.year - _dob!.year;
-    if (now.month < _dob!.month ||
-        (now.month == _dob!.month && now.day < _dob!.day)) {
+    int age = now.year - birthDate.year;
+    if (now.month < birthDate.month ||
+        (now.month == birthDate.month && now.day < birthDate.day)) {
       age--;
     }
     return age;
@@ -350,8 +351,9 @@ class UserProfileService {
     final parts = <String>[];
     if (_name.isNotEmpty) parts.add('Name: $_name');
     if (_gender.isNotEmpty) parts.add('Gender: $_gender');
-    if (_dob != null) {
-      parts.add('Born: ${_dob!.day} ${_monthName(_dob!.month)} ${_dob!.year}');
+    final birthDate = _dob;
+    if (birthDate != null) {
+      parts.add('Born: ${birthDate.day} ${_monthName(birthDate.month)} ${birthDate.year}');
     }
     if (_location.isNotEmpty) parts.add('Location: $_location');
     if (parts.isEmpty) return '';

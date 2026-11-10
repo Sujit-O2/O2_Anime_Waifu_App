@@ -22,7 +22,7 @@ class RelationshipProgressionService {
       unawaited(
         _enqueue(() => _reloadForUser(FirebaseAuth.instance.currentUser)),
       );
-    } catch (_) {
+    } catch (e) {
       // Firebase not available (e.g. in tests) — run without auth sync
     }
   }
@@ -226,9 +226,13 @@ class RelationshipProgressionService {
     }
 
     try {
-      return RelationshipState.fromJson(
-        jsonDecode(raw) as Map<String, dynamic>,
-      );
+      final decoded = jsonDecode(raw);
+      if (decoded is Map) {
+        return RelationshipState.fromJson(
+          Map<String, dynamic>.from(decoded),
+        );
+      }
+      return RelationshipState.initial();
     } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[Relationship] _readLocalState failed: $e');
@@ -284,15 +288,25 @@ class RelationshipState {
       RelationshipState(trustScore: 30, updatedAtMs: 0, milestones: {});
 
   factory RelationshipState.fromJson(Map<String, dynamic> json) {
+    final rawMilestones = json['milestones'];
+    final milestonesMap = <String, MilestoneEntry>{};
+    if (rawMilestones is Map) {
+      for (final entry in rawMilestones.entries) {
+        if (entry.value is Map) {
+          try {
+            milestonesMap[entry.key.toString()] = MilestoneEntry.fromJson(
+              Map<String, dynamic>.from(entry.value as Map),
+            );
+          } catch (_) {}
+        }
+      }
+    }
     return RelationshipState(
-      trustScore: json['trustScore'] as int? ?? json['trust'] as int? ?? 30,
-      updatedAtMs: json['updatedAtMs'] as int? ?? 0,
-      milestones: (json['milestones'] as Map? ?? {}).map(
-        (key, value) => MapEntry(
-          key.toString(),
-          MilestoneEntry.fromJson(Map<String, dynamic>.from(value as Map)),
-        ),
-      ),
+      trustScore: (json['trustScore'] as num?)?.toInt() ??
+          (json['trust'] as num?)?.toInt() ??
+          30,
+      updatedAtMs: (json['updatedAtMs'] as num?)?.toInt() ?? 0,
+      milestones: milestonesMap,
     );
   }
 
@@ -324,9 +338,11 @@ class MilestoneEntry {
   });
 
   factory MilestoneEntry.fromJson(Map<String, dynamic> json) => MilestoneEntry(
-    key: json['key'] as String,
-    note: json['note'] as String,
-    at: DateTime.parse(json['at'] as String),
+    key: json['key']?.toString() ?? '',
+    note: json['note']?.toString() ?? '',
+    at: json['at'] != null
+        ? DateTime.tryParse(json['at'].toString()) ?? DateTime.now()
+        : DateTime.now(),
   );
 
   Map<String, dynamic> toJson() => {
