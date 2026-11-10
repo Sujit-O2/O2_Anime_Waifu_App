@@ -11,8 +11,9 @@
 library;
 
 import 'package:anime_waifu/services/database_storage/offline_first_database_service.dart';
-import 'package:anime_waifu/core/backend/backend_hardening.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 /// Initialize the FFI SQLite factory before any AppDB usage in this test run.
@@ -23,34 +24,27 @@ void _initFFI() {
   databaseFactory = databaseFactoryFfi;
 }
 
-/// The service's stream callbacks fire `unawaited()` via
-/// `package:flutter/foundation.dart` which the flutter_test async-gap
-/// detector doesn't recognise. Disable it for this test file only.
-bool get _asyncGapsDisabled =>
-    TestAsyncUtils.disabledAsyncGaps;
-
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  FlutterSecureStorage.setMockInitialValues({});
+  SharedPreferences.setMockInitialValues({});
   _initFFI();
 
   late OfflineFirstDatabaseService svc;
 
   setUp(() async {
-    // Fresh state per test: dispose the shared singleton and re-init, then
-    // reset all in-memory collections (dispose() alone doesn't clear them).
+    // Fresh state per test: dispose the shared singleton, reset the persisted
+    // queue/state, and then re-init the service so test cases never leak queued
+    // sync records into one another.
     svc = OfflineFirstDatabaseService();
     await svc.dispose();
     await svc.reset();
     await svc.initialize();
-
-    // Settle any pending microtask async gaps from stream listeners before
-    // the test body runs.
-    await Future(() => null);
-
   });
 
   // BUILD helpers.
-  final _userA = 'node_a';
-  final _userB = 'node_b';
+  const _userA = 'node_a';
+  const _userB = 'node_b';
 
   // ── Local CRUD ───────────────────────────────────────────────────────────
   group('Local CRUD', () {
@@ -85,7 +79,11 @@ void main() {
     });
 
     test('deleteLocal leaves a tombstone until sync confirms', () async {
-      await svc.setLocal(collection: 'vault', docId: 'sec', data: {'key': 'val'});
+      await svc.setLocal(
+        collection: 'vault',
+        docId: 'sec',
+        data: {'key': 'val'},
+      );
       await svc.deleteLocal(collection: 'vault', docId: 'sec');
       expect(await svc.getLocal(collection: 'vault', docId: 'sec'), isNull);
       // Tombstone still present (ghost-data guard until server confirms).
@@ -108,7 +106,10 @@ void main() {
       final stats = await svc.getStatistics();
       expect(stats['pending_syncs'], 1);
       expect(stats['is_online'], false);
-      final _offFetched = await svc.getLocal(collection: 'chat', docId: 'offline_1');
+      final _offFetched = await svc.getLocal(
+        collection: 'chat',
+        docId: 'offline_1',
+      );
       expect(_offFetched!['isSynced'], false);
     });
 
@@ -140,7 +141,10 @@ void main() {
       await svc.setOnlineStatus(false);
       expect((await svc.getStatistics())['pending_syncs'], 1);
       expect(
-        (await svc.getLocal(collection: 'chat', docId: 'replay_1'))!['data']['text'],
+        (await svc.getLocal(
+          collection: 'chat',
+          docId: 'replay_1',
+        ))!['data']['text'],
         'replay me',
       );
       expect((await svc.getStatistics())['pending_syncs'], 1);
@@ -162,84 +166,96 @@ void main() {
       expect(result.success, true);
       expect(result.synced, 1);
       expect(result.failed, 0);
-      expect((await svc.getLocal(collection: 'chat', docId: 'sync_1'))!['isSynced'], true);
+      expect(
+        (await svc.getLocal(collection: 'chat', docId: 'sync_1'))!['isSynced'],
+        true,
+      );
       expect((await svc.getStatistics())['pending_syncs'], 0);
     });
   });
 
   // ── Conflict resolution (vector clock) ───────────────────────────────────
   group('Vector-clock conflict resolution', () {
-    test('resolveConflict picks remote when remote happened-after local', () async {
-      final local = LocalRecord(
-        collection: 'chat',
-        docId: 'conf',
-        data: {'text': 'local version'},
-        timestamp: DateTime.now(),
-        vectorClock: {'node_a': 1},
-        serverTimestamp: DateTime(2026, 11, 10),
-        lastWriter: _userA,
-      );
-      final remote = LocalRecord(
-        collection: 'chat',
-        docId: 'conf',
-        data: {'text': 'remote version'},
-        timestamp: DateTime.now(),
-        vectorClock: {'node_b': 1, 'node_a': 1},
-        serverTimestamp: DateTime(2026, 11, 10),
-        lastWriter: _userB,
-      );
-      // remote has node_b:1 AND node_a:1 → happened-after node_a:1 alone.
-      final winner = svc.resolveConflict(local, remote);
-      expect(winner.data['text'], 'remote version');
-    });
+    test(
+      'resolveConflict picks remote when remote happened-after local',
+      () async {
+        final local = LocalRecord(
+          collection: 'chat',
+          docId: 'conf',
+          data: {'text': 'local version'},
+          timestamp: DateTime.now(),
+          vectorClock: {'node_a': 1},
+          serverTimestamp: DateTime(2026, 11, 10),
+          lastWriter: _userA,
+        );
+        final remote = LocalRecord(
+          collection: 'chat',
+          docId: 'conf',
+          data: {'text': 'remote version'},
+          timestamp: DateTime.now(),
+          vectorClock: {'node_b': 1, 'node_a': 1},
+          serverTimestamp: DateTime(2026, 11, 10),
+          lastWriter: _userB,
+        );
+        // remote has node_b:1 AND node_a:1 → happened-after node_a:1 alone.
+        final winner = svc.resolveConflict(local, remote);
+        expect(winner.data['text'], 'remote version');
+      },
+    );
 
-    test('resolveConflict keeps local when local happened-after remote', () async {
-      final local = LocalRecord(
-        collection: 'chat',
-        docId: 'conf',
-        data: {'text': 'local newer'},
-        timestamp: DateTime.now(),
-        vectorClock: {'node_a': 1, 'node_b': 1},
-        serverTimestamp: DateTime(2026, 11, 10),
-        lastWriter: _userA,
-      );
-      final remote = LocalRecord(
-        collection: 'chat',
-        docId: 'conf',
-        data: {'text': 'remote older'},
-        timestamp: DateTime.now(),
-        vectorClock: {'node_b': 1},
-        serverTimestamp: DateTime(2026, 11, 10),
-        lastWriter: _userB,
-      );
-      // local clock has node_b:1 in addition to node_a:1 → local wins.
-      final winner = svc.resolveConflict(local, remote);
-      expect(winner.data['text'], 'local newer');
-    });
+    test(
+      'resolveConflict keeps local when local happened-after remote',
+      () async {
+        final local = LocalRecord(
+          collection: 'chat',
+          docId: 'conf',
+          data: {'text': 'local newer'},
+          timestamp: DateTime.now(),
+          vectorClock: {'node_a': 1, 'node_b': 1},
+          serverTimestamp: DateTime(2026, 11, 10),
+          lastWriter: _userA,
+        );
+        final remote = LocalRecord(
+          collection: 'chat',
+          docId: 'conf',
+          data: {'text': 'remote older'},
+          timestamp: DateTime.now(),
+          vectorClock: {'node_b': 1},
+          serverTimestamp: DateTime(2026, 11, 10),
+          lastWriter: _userB,
+        );
+        // local clock has node_b:1 in addition to node_a:1 → local wins.
+        final winner = svc.resolveConflict(local, remote);
+        expect(winner.data['text'], 'local newer');
+      },
+    );
 
-    test('resolveConflict falls back to serverTimestamp when clocks concurrent', () async {
-      final local = LocalRecord(
-        collection: 'chat',
-        docId: 'conf',
-        data: {'text': 'local'},
-        timestamp: DateTime.now(),
-        vectorClock: {'node_a': 1},
-        serverTimestamp: DateTime(2026, 11, 9),
-        lastWriter: _userA,
-      );
-      final remote = LocalRecord(
-        collection: 'chat',
-        docId: 'conf',
-        data: {'text': 'remote'},
-        timestamp: DateTime.now(),
-        vectorClock: {'node_b': 1},
-        serverTimestamp: DateTime(2026, 11, 10),
-        lastWriter: _userB,
-      );
-      // Concurrent clocks → serverTimestamp decides (remote newer).
-      final winner = svc.resolveConflict(local, remote);
-      expect(winner.data['text'], 'remote');
-    });
+    test(
+      'resolveConflict falls back to serverTimestamp when clocks concurrent',
+      () async {
+        final local = LocalRecord(
+          collection: 'chat',
+          docId: 'conf',
+          data: {'text': 'local'},
+          timestamp: DateTime.now(),
+          vectorClock: {'node_a': 1},
+          serverTimestamp: DateTime(2026, 11, 9),
+          lastWriter: _userA,
+        );
+        final remote = LocalRecord(
+          collection: 'chat',
+          docId: 'conf',
+          data: {'text': 'remote'},
+          timestamp: DateTime.now(),
+          vectorClock: {'node_b': 1},
+          serverTimestamp: DateTime(2026, 11, 10),
+          lastWriter: _userB,
+        );
+        // Concurrent clocks → serverTimestamp decides (remote newer).
+        final winner = svc.resolveConflict(local, remote);
+        expect(winner.data['text'], 'remote');
+      },
+    );
   });
 
   // ── Dead-letter + error handling ─────────────────────────────────────────
@@ -288,7 +304,7 @@ void main() {
       await svc.setLocal(collection: 'chat', docId: 'w1', data: {'v': 1});
       expect(snapshots.length, 1);
       expect(snapshots.first.length, 1);
-      sub.cancel();
+      await sub.cancel();
     });
 
     test('watchCollection reflects setLocal after listen starts', () async {
@@ -300,17 +316,14 @@ void main() {
       await Future.delayed(const Duration(milliseconds: 100));
       expect(snapshots.length, 1);
       expect(snapshots.first.length, 1);
-      sub.cancel();
+      await sub.cancel();
     });
   });
 
   // ── Statistics ──────────────────────────────────────────────────────────
   group('Statistics', () {
     test('getStatistics reflects current store shape', () async {
-      expect(
-        (await svc.getStatistics())['local_records'],
-        0,
-      );
+      expect((await svc.getStatistics())['local_records'], 0);
       await svc.setLocal(collection: 'stats', docId: 't1', data: {'v': 1});
       final stats = await svc.getStatistics();
       expect(stats['local_records'], 1);

@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
+import 'package:anime_waifu/l10n/app_localizations.dart';
 import 'package:anime_waifu/screens/media/watchlist_page.dart';
 import 'package:anime_waifu/services/anime_media/watchlist_service.dart';
 import 'package:flutter/material.dart';
@@ -69,6 +70,8 @@ Future<void> _pumpWatchlist(WidgetTester tester) async {
   await tester.pumpWidget(
     MaterialApp(
       theme: AppThemes.getDarkTheme(AppThemeMode.zeroTwo),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       home: const WatchlistPage(),
     ),
   );

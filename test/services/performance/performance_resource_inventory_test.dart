@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'package:anime_waifu/core/async/realtime_event_buffer.dart';
 import 'package:anime_waifu/core/backend/backend_hardening.dart';
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
@@ -41,7 +40,7 @@ void main() {
 
   group('PERF-004, PERF-012: ComputeService & Isolate Offloading', () {
     test('parseJsonMap decodes small JSON inline and large JSON via isolate', () async {
-      final small = '{"key":"value","count":42}';
+      const small = '{"key":"value","count":42}';
       final smallResult = await ComputeService.parseJsonMap(small);
       expect(smallResult, isNotNull);
       expect(smallResult!['key'], 'value');
@@ -63,7 +62,7 @@ void main() {
     });
 
     test('parseJsonList decodes list payloads safely', () async {
-      final smallList = '[{"id":1},{"id":2}]';
+      const smallList = '[{"id":1},{"id":2}]';
       final result = await ComputeService.parseJsonList(smallList);
       expect(result, isNotNull);
       expect(result!.length, 2);

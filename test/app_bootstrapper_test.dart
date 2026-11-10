@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:anime_waifu/core/app_bootstrapper.dart';
-import 'package:flutter/foundation.dart';
 
 void main() {
   group('AppBootstrapper Tests (Epic C17)', () {

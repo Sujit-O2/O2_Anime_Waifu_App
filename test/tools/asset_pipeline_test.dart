@@ -306,11 +306,11 @@ final b = "also keep";
 
   group('budgets', () {
     test('categoryFor buckets by the first path segment under assets/', () {
-      final budgets = Budgets(
+      const budgets = Budgets(
         totalBytes: 1,
-        categoryMaxBytes: const {'sounds/': 1},
-        categoryMaxImageDimension: const {},
-        allowedSampleRates: const [44100],
+        categoryMaxBytes: {'sounds/': 1},
+        categoryMaxImageDimension: {},
+        allowedSampleRates: [44100],
         maxAudioDurationSeconds: 600,
       );
       expect(budgets.categoryFor('sounds/tap.ogg'), 'sounds/');
@@ -533,7 +533,7 @@ flutter:
     final policy = CdnCachePolicy.instance;
 
     test('is stable for the same url', () {
-      final url = 'https://cdn.example.com/a/b.jpg';
+      const url = 'https://cdn.example.com/a/b.jpg';
       expect(policy.cacheKeyFor(url), policy.cacheKeyFor(url));
     });
 
