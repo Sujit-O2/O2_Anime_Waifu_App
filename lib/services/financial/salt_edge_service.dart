@@ -34,7 +34,10 @@ class SaltEdgeService {
           .timeout(const Duration(seconds: 15));
 
       if (response.statusCode == 200) {
-        return jsonDecode(response.body)['data']['id'];
+        final decoded = jsonDecode(response.body);
+        if (decoded is Map && decoded['data'] is Map) {
+          return decoded['data']['id']?.toString();
+        }
       }
       return null;
     } catch (e) {
@@ -63,10 +66,16 @@ class SaltEdgeService {
           .timeout(const Duration(seconds: 15));
 
       if (response.statusCode == 200) {
-        final url = jsonDecode(response.body)['data']['connect_url'];
-        if (await canLaunchUrl(Uri.parse(url))) {
-          await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
-          return url;
+        final decoded = jsonDecode(response.body);
+        if (decoded is Map && decoded['data'] is Map) {
+          final url = decoded['data']['connect_url']?.toString();
+          if (url != null && await canLaunchUrl(Uri.parse(url))) {
+            await launchUrl(
+              Uri.parse(url),
+              mode: LaunchMode.externalApplication,
+            );
+            return url;
+          }
         }
       }
       return null;
@@ -89,10 +98,14 @@ class SaltEdgeService {
 
       if (connectionsResponse.statusCode != 200) return [];
 
-      final connections = jsonDecode(connectionsResponse.body)['data'] as List;
+      final decodedConn = jsonDecode(connectionsResponse.body);
+      final connections = decodedConn is Map && decodedConn['data'] is List
+          ? (decodedConn['data'] as List)
+          : const [];
       final List<Transaction> allTxns = [];
 
       for (var conn in connections) {
+        if (conn is! Map) continue;
         final connectionId = conn['id'];
 
         // Then get accounts for this connection
@@ -104,9 +117,13 @@ class SaltEdgeService {
             .timeout(const Duration(seconds: 15));
 
         if (accountsResponse.statusCode != 200) continue;
-        final accounts = jsonDecode(accountsResponse.body)['data'] as List;
+        final decodedAcc = jsonDecode(accountsResponse.body);
+        final accounts = decodedAcc is Map && decodedAcc['data'] is List
+            ? (decodedAcc['data'] as List)
+            : const [];
 
         for (var account in accounts) {
+          if (account is! Map) continue;
           final accountId = account['id'];
 
           // Finally get transactions
@@ -118,8 +135,12 @@ class SaltEdgeService {
               .timeout(const Duration(seconds: 15));
 
           if (txnsResponse.statusCode == 200) {
-            final txnsData = jsonDecode(txnsResponse.body)['data'] as List;
-            allTxns.addAll(_parseSaltEdgeTransactions(txnsData));
+            final decodedTxns = jsonDecode(txnsResponse.body);
+            if (decodedTxns is Map && decodedTxns['data'] is List) {
+              allTxns.addAll(
+                _parseSaltEdgeTransactions(decodedTxns['data'] as List),
+              );
+            }
           }
         }
       }
@@ -131,23 +152,31 @@ class SaltEdgeService {
   }
 
   List<Transaction> _parseSaltEdgeTransactions(List<dynamic> data) {
-    return data.map((item) {
-      final amount = (item['amount'] as num).toDouble().abs();
-      final date = DateTime.parse(item['made_on']);
-      final description = item['description'] ?? 'Transaction';
-      final isExpense = (item['amount'] as num) < 0;
+    final list = <Transaction>[];
+    for (final item in data) {
+      if (item is! Map) continue;
+      final rawAmount = (item['amount'] as num?)?.toDouble() ?? 0.0;
+      final amount = rawAmount.abs();
+      final date = DateTime.tryParse(item['made_on']?.toString() ?? '') ??
+          DateTime.now();
+      final description = item['description']?.toString() ?? 'Transaction';
+      final isExpense = rawAmount < 0;
 
-      return Transaction(
-        id: 'se_${item['id']}',
-        description: description,
-        amount: amount,
-        category: _guessCategory(description),
-        date: date,
-        type: isExpense ? TransactionType.expense : TransactionType.income,
-        notes: 'Imported via Salt Edge: ${item['extra']?['comment'] ?? ""}',
-        createdAt: DateTime.now(),
+      list.add(
+        Transaction(
+          id: 'se_${item['id'] ?? DateTime.now().millisecondsSinceEpoch}',
+          description: description,
+          amount: amount,
+          category: _guessCategory(description),
+          date: date,
+          type: isExpense ? TransactionType.expense : TransactionType.income,
+          notes:
+              'Imported via Salt Edge: ${item['extra'] is Map ? item['extra']['comment'] : ""}',
+          createdAt: DateTime.now(),
+        ),
       );
-    }).toList();
+    }
+    return list;
   }
 
   String _guessCategory(String description) {

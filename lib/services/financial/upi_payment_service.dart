@@ -35,11 +35,19 @@ class UpiPaymentService {
       final prefs = PrefsCache.instance;
       final raw = prefs.getString(_storageKey);
       if (raw != null && raw.isNotEmpty) {
-        final list = jsonDecode(raw) as List<dynamic>;
-        _paymentHistory.clear();
-        _paymentHistory.addAll(
-          list.map((e) => UpiPaymentRecord.fromJson(e as Map<String, dynamic>)),
-        );
+        final decoded = jsonDecode(raw);
+        if (decoded is List) {
+          _paymentHistory.clear();
+          _paymentHistory.addAll(
+            decoded
+                .whereType<Map<dynamic, dynamic>>()
+                .map(
+                  (e) => UpiPaymentRecord.fromJson(
+                    Map<String, dynamic>.from(e),
+                  ),
+                ),
+          );
+        }
       }
     } catch (e) {
       AppLogger.debug('UpiPayment', 'Load error: $e');
@@ -57,13 +65,11 @@ class UpiPaymentService {
   }
 
   String? getSavedUpiId() {
-    PrefsCache.instance.getString(_upiIdKey);
-    return null;
+    return PrefsCache.instance.getString(_upiIdKey);
   }
 
   String? getSavedUserName() {
-    PrefsCache.instance.getString(_userNameKey);
-    return null;
+    return PrefsCache.instance.getString(_userNameKey);
   }
 
   Future<void> saveUpiId(String upiId) async {
@@ -217,12 +223,13 @@ class UpiPaymentRecord {
 
   factory UpiPaymentRecord.fromJson(Map<String, dynamic> json) =>
       UpiPaymentRecord(
-        id: json['id'],
-        recipientUpiId: json['recipientUpiId'],
-        recipientName: json['recipientName'],
-        amount: (json['amount'] as num).toDouble(),
-        note: json['note'],
-        timestamp: DateTime.parse(json['timestamp']),
+        id: json['id']?.toString() ?? '',
+        recipientUpiId: json['recipientUpiId']?.toString() ?? '',
+        recipientName: json['recipientName']?.toString() ?? '',
+        amount: (json['amount'] as num?)?.toDouble() ?? 0.0,
+        note: json['note']?.toString(),
+        timestamp: DateTime.tryParse(json['timestamp']?.toString() ?? '') ??
+            DateTime.now(),
         status: UpiPaymentStatus.values.firstWhere(
           (e) => e.name == json['status'],
           orElse: () => UpiPaymentStatus.pending,
