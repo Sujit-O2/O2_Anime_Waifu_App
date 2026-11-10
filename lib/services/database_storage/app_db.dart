@@ -6,6 +6,7 @@ import 'package:anime_waifu/core/security/secure_defaults.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:convert';
 import 'package:flutter/foundation.dart' show kDebugMode;
+import 'package:flutter/services.dart' show MissingPluginException;
 import 'package:sqflite/sqflite.dart' as sqflite_plain;
 import 'package:sqflite_sqlcipher/sqflite.dart' as sqlcipher;
 import 'package:path/path.dart';
@@ -75,15 +76,31 @@ class AppDB {
           // fails on first read.
           await db.rawQuery('SELECT count(*) FROM sqlite_master');
           return db;
+        } on MissingPluginException catch (e, st) {
+          AppLogger.warn(
+            'AppDB',
+            'SQLCipher plugin unavailable; falling back to plain SQLite: $e',
+            e,
+            st,
+          );
         } on sqlcipher.DatabaseException {
           // Existing unencrypted database — migrate its rows.
-          await _migratePlainToEncrypted(path, key);
-          return sqlcipher.openDatabase(
-            path,
-            password: key,
-            version: 1,
-            onCreate: _onCreate,
-          );
+          try {
+            await _migratePlainToEncrypted(path, key);
+            return await sqlcipher.openDatabase(
+              path,
+              password: key,
+              version: 1,
+              onCreate: _onCreate,
+            );
+          } on MissingPluginException catch (e, st) {
+            AppLogger.warn(
+              'AppDB',
+              'SQLCipher migration unavailable; falling back to plain SQLite: $e',
+              e,
+              st,
+            );
+          }
         }
       }
       AppLogger.warn(
@@ -208,6 +225,15 @@ class AppDB {
       set(key, jsonEncode(value));
   Future<void> setMap(String key, Map<String, dynamic> value) =>
       set(key, jsonEncode(value));
+
+  Future<List<String>> getAllKeys() async {
+    final db = await _database;
+    final rows = await db.query('kv', columns: ['key']);
+    return rows
+        .map((row) => row['key'])
+        .whereType<String>()
+        .toList(growable: false);
+  }
 
   Future<void> delete(String key) async {
     final db = await _database;
