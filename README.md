@@ -40,6 +40,7 @@
     <img src="https://img.shields.io/badge/Voice-Whisper%20%2B%20ONNX-FF6F00?style=for-the-badge&logo=podcast" alt="Voice" />
     <img src="https://img.shields.io/badge/Security-SQLCipher%20AES--256-7928CA?style=for-the-badge&logo=shield" alt="Security" />
     <img src="https://img.shields.io/badge/Platform-Android%20SDK%2035-brightgreen?style=for-the-badge&logo=android&logoColor=white" alt="Platform" />
+    <a href="LICENSE"><img src="https://img.shields.io/badge/License-Proprietary-D63031?style=for-the-badge&logo=shield" alt="License" /></a>
   </p>
 
 

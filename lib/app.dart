@@ -1,3 +1,7 @@
+// Copyright (c) 2026 Sujit (Sujit-O2). All Rights Reserved.
+// Use of this source code is strictly governed by the proprietary
+// license found in the LICENSE file at the root of this repository.
+
 import 'package:flutter/material.dart';
 import 'package:anime_waifu/core/router/app_router_go.dart';
 import 'package:provider/provider.dart';
