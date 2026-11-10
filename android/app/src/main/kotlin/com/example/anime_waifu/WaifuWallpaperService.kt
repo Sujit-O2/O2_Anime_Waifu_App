@@ -32,6 +32,18 @@ class WaifuWallpaperService : WallpaperService() {
 
     override fun onCreateEngine(): Engine = WaifuEngine()
 
+    private data class Particle(
+        var x: Float,
+        var y: Float,
+        var vx: Float,
+        var vy: Float,
+        var size: Float,
+        var alpha: Float,
+        var life: Float,
+        var maxLife: Float,
+        var heart: Boolean
+    )
+
     private inner class WaifuEngine : Engine() {
         private val handler = Handler(Looper.getMainLooper())
         private val random = Random()
@@ -44,18 +56,6 @@ class WaifuWallpaperService : WallpaperService() {
         private var height = 0
         private var visible = false
         private var frame = 0L
-
-        private data class Particle(
-            var x: Float,
-            var y: Float,
-            var vx: Float,
-            var vy: Float,
-            var size: Float,
-            var alpha: Float,
-            var life: Float,
-            var maxLife: Float,
-            var heart: Boolean
-        )
 
         private val drawRunnable = object : Runnable {
             override fun run() {
@@ -162,7 +162,7 @@ class WaifuWallpaperService : WallpaperService() {
         private fun draw() {
             val holder = surfaceHolder
             if (!visible || width <= 0 || height <= 0) return
-            val canvas: Canvas? = try {
+            val canvas = try {
                 holder.lockCanvas()
             } catch (_: Exception) {
                 null
@@ -199,7 +199,7 @@ class WaifuWallpaperService : WallpaperService() {
             avatarPaint.alpha = 235
             canvas.drawBitmap(
                 bmp,
-                RectF(0f, 0f, bmp.width.toFloat(), bmp.height.toFloat()),
+                null,
                 RectF(left, top, left + dw, top + dh),
                 avatarPaint
             )

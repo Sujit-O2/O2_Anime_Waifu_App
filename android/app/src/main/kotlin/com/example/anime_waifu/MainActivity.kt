@@ -26,6 +26,7 @@ import android.os.PowerManager
 import android.provider.AlarmClock
 import android.provider.Settings
 import android.view.KeyEvent
+import android.view.WindowManager
 import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
@@ -65,6 +66,7 @@ class MainActivity : AudioServiceFragmentActivity() {
         // block used to be misplaced in cleanUpFlutterEngine, the teardown hook.)
         registerAssistantChannels(flutterEngine)
         registerLiveWallpaperChannel(flutterEngine)
+        registerAppLockChannel(flutterEngine)
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
@@ -91,6 +93,18 @@ class MainActivity : AudioServiceFragmentActivity() {
                 CallMonitorService.start(this)
             }
         } catch (_: Exception) {}
+    }
+
+    override fun onPause() {
+        if (isAppLockEnabled()) {
+            window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        }
+        super.onPause()
+    }
+
+    private fun isAppLockEnabled(): Boolean {
+        return getSharedPreferences("FlutterSharedPreferences", Context.MODE_PRIVATE)
+            .getBoolean("flutter.app_lock_enabled", false)
     }
 
     override fun onRequestPermissionsResult(
@@ -598,6 +612,26 @@ class MainActivity : AudioServiceFragmentActivity() {
         }
     }
 
+    private fun registerAppLockChannel(flutterEngine: FlutterEngine) {
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            "com.animewaifu/app_lock"
+        ).setMethodCallHandler { call, result ->
+            when (call.method) {
+                "setPrivacyBlur" -> {
+                    val enabled = call.argument<Boolean>("enabled") ?: false
+                    if (enabled) {
+                        window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                    } else {
+                        window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                    }
+                    result.success(true)
+                }
+                else -> result.notImplemented()
+            }
+        }
+    }
+
     private fun isLiveWallpaperSupported(): Boolean {
         return try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -612,10 +646,13 @@ class MainActivity : AudioServiceFragmentActivity() {
 
     private fun setWallpaperToWaifu(): Boolean {
         return try {
-            val manager = WallpaperManager.getInstance(this)
-            manager.setWallpaperComponent(
-                ComponentName(this, WaifuWallpaperService::class.java)
-            )
+            val intent = Intent(WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER).apply {
+                putExtra(
+                    WallpaperManager.EXTRA_LIVE_WALLPAPER_COMPONENT,
+                    ComponentName(this@MainActivity, WaifuWallpaperService::class.java)
+                )
+            }
+            startActivity(intent)
             true
         } catch (_: Exception) {
             false
