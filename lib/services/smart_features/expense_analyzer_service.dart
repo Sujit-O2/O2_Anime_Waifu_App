@@ -31,13 +31,13 @@ class ExpenseItem {
   };
 
   factory ExpenseItem.fromJson(Map<String, dynamic> json) => ExpenseItem(
-    id: json['id'],
-    title: json['title'],
-    amount: json['amount'].toDouble(),
-    category: json['category'],
-    date: DateTime.parse(json['date']),
-    merchant: json['merchant'],
-    notes: json['notes'],
+    id: json['id']?.toString() ?? '',
+    title: json['title']?.toString() ?? '',
+    amount: (json['amount'] as num?)?.toDouble() ?? 0.0,
+    category: json['category']?.toString() ?? 'Other',
+    date: DateTime.tryParse(json['date']?.toString() ?? '') ?? DateTime.now(),
+    merchant: json['merchant']?.toString(),
+    notes: json['notes']?.toString(),
   );
 }
 
@@ -76,10 +76,18 @@ class ExpenseAnalyzerService {
   Future<List<ExpenseItem>> getExpenses() async {
     final prefs = PrefsCache.instance;
     final raw = prefs.getString(_storageKey);
-    if (raw == null) return [];
-    final List<dynamic> decoded = jsonDecode(raw);
-    return decoded.map((e) => ExpenseItem.fromJson(e)).toList()
-      ..sort((a, b) => b.date.compareTo(a.date));
+    if (raw == null || raw.isEmpty) return [];
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! List) return [];
+      return decoded
+          .whereType<Map<dynamic, dynamic>>()
+          .map((e) => ExpenseItem.fromJson(Map<String, dynamic>.from(e)))
+          .toList()
+        ..sort((a, b) => b.date.compareTo(a.date));
+    } catch (_) {
+      return [];
+    }
   }
 
   Future<void> addExpense(ExpenseItem expense) async {
