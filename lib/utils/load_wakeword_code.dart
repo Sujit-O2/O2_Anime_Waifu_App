@@ -282,6 +282,18 @@ class WakeWordService {
   bool _initialized = false;
   bool _initializing = false;
   bool _inferenceInFlight = false;
+
+  /// FEAT-VOX-004: optional battery-adaptive power manager. When attached,
+  /// the classifier is gated by [WakePowerManager.shouldInfer] so low
+  /// battery / screen-off can throttle inference (duty cycling).
+  dynamic _powerManager;
+
+  /// Attaches a [WakePowerManager]-compatible object exposing
+  /// `bool shouldInfer(int chunkIndex)`. Passing null detaches.
+  void attachPowerManager(dynamic manager) => _powerManager = manager;
+
+  /// Chunk counter consumed by the power manager's rate limiter.
+  int _powerChunkIndex = 0;
   WakeWordCallback? _onDetected;
 
   // ── Audio window ─────────────────────────────────────────────────────────
@@ -724,7 +736,8 @@ class WakeWordService {
         _embedSession == null ||
         _clsSession == null) {
       _log('start: sessions not ready - reinitialising...');
-      if (_onDetected != null) await init(_onDetected!);
+      final onDet = _onDetected;
+      if (onDet != null) await init(onDet);
       return;
     }
     _audioRing.clear();
@@ -885,6 +898,12 @@ class WakeWordService {
       // VAD hysteresis gate (AE2).
       if (!_vadShouldInfer()) return;
 
+      // FEAT-VOX-004: battery-adaptive duty cycling (optional).
+      if (_powerManager != null) {
+        _powerChunkIndex++;
+        if (!_powerManager.shouldInfer(_powerChunkIndex)) return;
+      }
+
       if (_inferenceInFlight) return;
       _inferenceInFlight = true;
       final copy = _audioRing.snapshot();
@@ -992,8 +1011,10 @@ class WakeWordService {
   Future<Float32List?> _runMelStage(Float32List audio) async {
     OrtValue? input;
     try {
+      final melSession = _melSession;
+      if (melSession == null) return null;
       input = await OrtValue.fromList(audio, [1, audio.length]);
-      final outputs = await _melSession!.run({'input': input});
+      final outputs = await melSession.run({'input': input});
       final out = outputs['output'] ?? outputs.values.first;
       final raw = await out.asList();
       final flat = _flattenToFloat32(raw);
@@ -1042,8 +1063,10 @@ class WakeWordService {
     }
     OrtValue? input;
     try {
+      final embedSession = _embedSession;
+      if (embedSession == null) return null;
       input = await OrtValue.fromList(embedInput, [1, framesNeeded, bins, 1]);
-      final outputs = await _embedSession!.run({'input_1': input});
+      final outputs = await embedSession.run({'input_1': input});
       final out = outputs['conv2d_19'] ?? outputs.values.first;
       final raw = await out.asList();
       final flat = _flattenToFloat32(raw);
@@ -1104,12 +1127,14 @@ class WakeWordService {
     final window = _buildEmbeddingWindow();
     OrtValue? input;
     try {
+      final clsSession = _clsSession;
+      if (clsSession == null) return null;
       input = await OrtValue.fromList(window, [
         1,
         _embeddingWindowSize,
         _embeddingDim,
       ]);
-      final outputs = await _clsSession!.run({'embeddings': input});
+      final outputs = await clsSession.run({'embeddings': input});
       final out = outputs['score'] ?? outputs.values.first;
       final raw = await out.asList();
       final flat = _flattenToFloat32(raw);
@@ -1150,12 +1175,13 @@ class WakeWordService {
   }
 
   void _fire() {
-    if (!_running || _onDetected == null) return;
+    final callback = _onDetected;
+    if (!_running || callback == null) return;
     _log('Wake word DETECTED - firing callback');
     final label = _labels.isNotEmpty ? _labels[0] : 'zerotwo';
     if (!_detectionController.isClosed) _detectionController.add(label);
     try {
-      _onDetected!(0);
+      callback(0);
     } catch (e, st) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[WakeWord] onDetected callback failed: $e');

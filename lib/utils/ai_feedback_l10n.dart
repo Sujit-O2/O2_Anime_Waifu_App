@@ -70,6 +70,6 @@ const Map<String, Map<String, String>> _aiFeedbackStrings = {
 String aiFeedbackMessage(BuildContext context, String key) {
   final code = Localizations.localeOf(context).languageCode;
   return _aiFeedbackStrings[code]?[key] ??
-      _aiFeedbackStrings['en']![key] ??
+      _aiFeedbackStrings['en']?[key] ??
       key;
 }

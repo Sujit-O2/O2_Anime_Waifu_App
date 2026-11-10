@@ -1,4 +1,5 @@
 import 'package:anime_waifu/core/constants.dart';
+import 'package:injectable/injectable.dart';
 import 'package:anime_waifu/core/api_config.dart';
 import 'dart:async';
 import 'dart:convert';
@@ -16,6 +17,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:anime_waifu/services/audio_voice/tts_audio_cache.dart';
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 
+@lazySingleton
 class TtsService with WidgetsBindingObserver {
   // Pre-compiled RegExp to strip markdown asterisk emphasis on every speak() call (C10/G7).
   static final _reMarkdownAsterisks = RegExp(r'\*.*?\*');
@@ -281,6 +283,58 @@ class TtsService with WidgetsBindingObserver {
 
     AppLogger.error('TTS', 'All ${shuffledKeys.length} API key(s) failed.');
     return null;
+  }
+
+  /// Synthesise [text] to a WAV file and return it without playing it.
+  ///
+  /// Shares the exact pipeline `speak()` uses — TTS cache lookup, Groq fetch,
+  /// then cache store / temp-file stage — so a voice note and a spoken reply
+  /// for the same line are byte-identical. Returns `null` when synthesis is
+  /// impossible (no API key, network failure, empty text; the caller decides
+  /// whether to fall back to device TTS). The returned file may live in the
+  /// TTS cache or the system temp dir; callers that need a durable copy must
+  /// copy it themselves (see `VoiceNoteService`).
+  Future<File?> synthesizeToFile(String text) async {
+    final cleanText = text.replaceAll(_reMarkdownAsterisks, '').trim();
+    if (cleanText.isEmpty) {
+      AppLogger.warn('TTS', 'Empty text provided');
+      return null;
+    }
+    try {
+      final cache = await _audioCache();
+      final cacheKey = cache == null
+          ? null
+          : TtsAudioCache.keyFor(
+              text: cleanText,
+              voice: _effectiveVoice,
+              model: _effectiveModel,
+            );
+      if (cache != null && cacheKey != null) {
+        final hit = await cache.read(cacheKey);
+        if (hit != null) return hit;
+      }
+      final audioBytes = await _fetchAudioFromApi(cleanText).timeout(
+        _groqFallbackThreshold,
+        onTimeout: () {
+          AppLogger.warn(
+            'TTS',
+            'Groq TTS exceeded ${_groqFallbackThreshold.inSeconds}s, '
+            'synthesizeToFile aborting',
+          );
+          return null;
+        },
+      );
+      if (audioBytes == null || audioBytes.isEmpty) return null;
+      File? staged;
+      if (cache != null && cacheKey != null) {
+        staged = await cache.store(cacheKey, audioBytes);
+      }
+      staged ??= await _writeTempWav(audioBytes);
+      return staged;
+    } catch (e, st) {
+      AppLogger.error('TTS', 'synthesizeToFile error', e, st);
+      return null;
+    }
   }
 
   /// Speak text (API call + play)
