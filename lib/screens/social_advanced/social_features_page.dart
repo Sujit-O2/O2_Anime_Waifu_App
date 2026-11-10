@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'package:anime_waifu/config/app_palette.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/config/app_themes.dart';
@@ -79,7 +80,7 @@ class _SocialFeaturesPageState extends State<SocialFeaturesPage>
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
+    final tokens = context.appTokens;
     return Scaffold(
       body: CustomScrollView(
         slivers: [
@@ -94,7 +95,7 @@ class _SocialFeaturesPageState extends State<SocialFeaturesPage>
               background: Container(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
-                    colors: [const Color(0xFF1565C0), cs.primary],
+                    colors: [AppPalette.cFF1565C0, cs.primary],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
@@ -206,7 +207,7 @@ class _ScoreCard extends StatelessWidget {
                               color: cs.primary,
                             ),
                           ),
-                          child!,
+                          ?child,
                         ],
                       ),
                     ),

@@ -1,4 +1,5 @@
 import 'package:anime_waifu/utils/app_logger.dart';
+import 'package:anime_waifu/config/app_palette.dart';
 import 'dart:async';
 import 'dart:io';
 
@@ -149,7 +150,7 @@ class _PersonalDlpPageState extends State<PersonalDlpPage> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1A1D29),
+        backgroundColor: AppPalette.cFF1A1D29,
         title: Text(
           'Delete finding?',
           style: GoogleFonts.outfit(
@@ -645,7 +646,7 @@ class _PersonalDlpPageState extends State<PersonalDlpPage> {
               color: Colors.white.withValues(alpha: 0.4),
               size: 18,
             ),
-            color: const Color(0xFF1A1D29),
+            color: AppPalette.cFF1A1D29,
             onSelected: (v) {
               if (v == 'delete' && index >= 0) _deleteFinding(index);
               if (v == 'ignore') _ignoreType(f);

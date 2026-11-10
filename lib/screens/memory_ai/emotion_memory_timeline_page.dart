@@ -1,4 +1,5 @@
 import 'package:anime_waifu/widgets/list_skeleton.dart';
+import 'package:anime_waifu/l10n/app_localizations.dart';
 import 'package:anime_waifu/services/memory_context/emotion_memory_timeline_service.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
@@ -64,7 +65,7 @@ class _EmotionMemoryTimelinePageState extends State<EmotionMemoryTimelinePage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text(/* TODO(i18n) */ 'Emotion Timeline'),
+        title: Text( AppLocalizations.of(context).emotionTimeline),
         backgroundColor: Colors.purple.shade700,
       ),
       body: _loading
@@ -92,16 +93,16 @@ class _EmotionMemoryTimelinePageState extends State<EmotionMemoryTimelinePage> {
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  /* TODO(i18n) */ '30-Day Mood Mix',
+                   AppLocalizations.of(context).dayMoodMix,
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 const SizedBox(height: 8),
                 if (distribution.isEmpty)
-                  const Card(
+                  Card(
                     child: Padding(
-                      padding: EdgeInsets.all(18),
+                      padding: const EdgeInsets.all(18),
                       child: Text(
-                        /* TODO(i18n) */ 'Record a moment to build your timeline.',
+                         AppLocalizations.of(context).recordAMomentToBuildYourTimeline,
                       ),
                     ),
                   )
@@ -114,14 +115,14 @@ class _EmotionMemoryTimelinePageState extends State<EmotionMemoryTimelinePage> {
                           style: const TextStyle(fontSize: 24),
                         ),
                         title: Text(entry.key.label),
-                        trailing: Text(/* TODO(i18n) */ '${entry.value}'),
+                        trailing: Text( AppLocalizations.of(context).p5(entry.value)),
                       ),
                     ),
                   ),
                 if (anniversaries.isNotEmpty) ...[
                   const SizedBox(height: 16),
                   Text(
-                    /* TODO(i18n) */ 'Today in Memory',
+                     AppLocalizations.of(context).todayInMemory,
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                   const SizedBox(height: 8),
@@ -136,7 +137,7 @@ class _EmotionMemoryTimelinePageState extends State<EmotionMemoryTimelinePage> {
                 ],
                 const SizedBox(height: 16),
                 Text(
-                  /* TODO(i18n) */ 'Recent Moments',
+                   AppLocalizations.of(context).recentMoments,
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 const SizedBox(height: 8),
@@ -151,8 +152,12 @@ class _EmotionMemoryTimelinePageState extends State<EmotionMemoryTimelinePage> {
                           ),
                           title: Text(memory.description),
                           subtitle: Text(
-                            /* TODO(i18n) */ 'Intensity ${(memory.intensity * 100).round()}%'
-                            '${memory.trigger == null ? '' : ' • ${memory.trigger}'}',
+                            AppLocalizations.of(context).intensityWithTrigger(
+                              (memory.intensity * 100).round(),
+                              memory.trigger == null
+                                  ? ''
+                                  : ' • ${memory.trigger}',
+                            ),
                           ),
                         ),
                       ),
@@ -213,7 +218,7 @@ class _EmotionForm extends StatelessWidget {
                     (item) => DropdownMenuItem(
                       value: item,
                       child: Text(
-                        /* TODO(i18n) */ '${item.emoji} ${item.label}',
+                         AppLocalizations.of(context).pP6(item.emoji, item.label),
                       ),
                     ),
                   )
@@ -232,7 +237,7 @@ class _EmotionForm extends StatelessWidget {
               child: FilledButton.icon(
                 onPressed: onSave,
                 icon: const Icon(Icons.add_rounded),
-                label: const Text(/* TODO(i18n) */ 'Record Moment'),
+                label: Text( AppLocalizations.of(context).recordMoment),
               ),
             ),
           ],

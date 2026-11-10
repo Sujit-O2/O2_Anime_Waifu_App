@@ -1,5 +1,6 @@
 // ignore_for_file: prefer_const_constructors, prefer_const_declarations, prefer_const_literals_to_create_immutables, unnecessary_string_interpolations, use_build_context_synchronously
 import 'dart:async';
+import 'package:anime_waifu/config/app_palette.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -77,7 +78,7 @@ class _GodModePageState extends State<GodModePage>
 
   @override
   Widget build(BuildContext context) {
-    const accent = Color(0xFFFFD700);
+    const accent = AppPalette.cFFFFD700;
     final score = _report?.godScore ?? 0;
     final scoreColor = score >= 80
         ? Colors.greenAccent
