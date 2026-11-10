@@ -6,6 +6,7 @@
 library;
 
 import 'package:anime_waifu/utils/app_ui_constants.dart';
+import 'package:anime_waifu/config/app_palette.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -22,7 +23,7 @@ class AppEmptyState extends StatelessWidget {
     required this.icon,
     required this.title,
     this.subtitle,
-    this.accent = const Color(0xFF22D3EE),
+    this.accent = AppPalette.cFF22D3EE,
     this.actionLabel,
     this.onAction,
   });
@@ -75,10 +76,10 @@ class AppEmptyState extends StatelessWidget {
                   fontWeight: FontWeight.w700,
                 ),
               ),
-              if (subtitle != null) ...[
+              if (subtitle case final sub?) ...[
                 const SizedBox(height: AppSpacing.xs),
                 Text(
-                  subtitle!,
+                  sub,
                   textAlign: TextAlign.center,
                   style: GoogleFonts.outfit(
                     color: Colors.white.withValues(alpha: 0.5),
@@ -86,9 +87,9 @@ class AppEmptyState extends StatelessWidget {
                   ),
                 ),
               ],
-              if (actionLabel != null && onAction != null) ...[
+              if (actionLabel case final label? when onAction != null) ...[
                 const SizedBox(height: AppSpacing.md),
-                OutlinedButton(onPressed: onAction, child: Text(actionLabel!)),
+                OutlinedButton(onPressed: onAction, child: Text(label)),
               ],
             ],
           ),
