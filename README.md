@@ -4,7 +4,7 @@
   <!--                   🌸 ANIMATED HERO BANNER 🌸                -->
   <!-- ════════════════════════════════════════════════════════════ -->
 
-  <img src="./assets/img/zero_two/sidebar_top.webp" alt="Zero Two — O2-WAIFU Neural Companion" width="680" style="border-radius: 18px; max-width: 100%; box-shadow: 0 12px 45px rgba(255, 0, 87, 0.45);" />
+  <img src="./assets/img/zero_two/sleep.webp" alt="Zero Two — O2-WAIFU Neural Companion" width="680" style="border-radius: 18px; max-width: 100%; box-shadow: 0 12px 45px rgba(255, 0, 87, 0.45);" />
 
   <br><br>
 
