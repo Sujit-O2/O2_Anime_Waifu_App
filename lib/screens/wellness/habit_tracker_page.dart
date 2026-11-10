@@ -1,5 +1,7 @@
+import 'package:anime_waifu/l10n/app_localizations.dart';
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:async' show unawaited;
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/services.dart';
@@ -13,6 +15,19 @@ import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 /// Habit Tracker — saves habits to Firestore (habits/{uid}) + local cache
 /// Uses a local-first approach with background Firestore sync
+List<Map<String, dynamic>> _decodeHabits(String raw) {
+  try {
+    final decoded = jsonDecode(raw);
+    if (decoded is List) {
+      return decoded
+          .whereType<Map<dynamic, dynamic>>()
+          .map((e) => Map<String, dynamic>.from(e))
+          .toList();
+    }
+  } catch (_) {}
+  return [];
+}
+
 class HabitTrackerPage extends StatefulWidget {
   const HabitTrackerPage({super.key});
   @override
@@ -46,16 +61,19 @@ class _HabitTrackerPageState extends State<HabitTrackerPage>
   String? get _uid => _auth.currentUser?.uid;
   int get _completedToday => _habits
       .where(
-        (h) =>
-            (h['completedOn'] as List<dynamic>?)?.contains(_todayKey) ?? false,
+        (h) {
+          final completed = h['completedOn'];
+          return (completed is List) && completed.contains(_todayKey);
+        },
       )
       .length;
 
   int get _bestStreak => _habits.fold<int>(
     0,
-    (best, habit) => (habit['longStreak'] as int? ?? 0) > best
-        ? habit['longStreak'] as int? ?? 0
-        : best,
+    (best, habit) {
+      final longStreak = (habit['longStreak'] as num?)?.toInt() ?? 0;
+      return longStreak > best ? longStreak : best;
+    },
   );
 
   String get _commentaryMood {
@@ -96,8 +114,7 @@ class _HabitTrackerPageState extends State<HabitTrackerPage>
         if (doc.exists) {
           final raw = doc.data()?['habits'] as String?;
           if (raw != null && raw.isNotEmpty) {
-            final decoded = jsonDecode(raw) as List;
-            _habits = decoded.map((e) => Map<String, dynamic>.from(e)).toList();
+            _habits = _decodeHabits(raw);
             if (mounted) {
               setState(() => _loading = false);
               _fadeCtrl.forward();
@@ -112,11 +129,7 @@ class _HabitTrackerPageState extends State<HabitTrackerPage>
     final prefs = PrefsCache.instance;
     final raw = prefs.getString('habits_data') ?? '[]';
     try {
-      _habits =
-          ( /* TODO(perf): use compute for large jsonDecode */ jsonDecode(raw)
-                  as List)
-              .map((e) => Map<String, dynamic>.from(e))
-              .toList();
+      _habits = await compute(_decodeHabits, raw);
     } catch (e, st) {
       AppLogger.error('Catch error', '', e, st);
     }
@@ -166,7 +179,10 @@ class _HabitTrackerPageState extends State<HabitTrackerPage>
     _todayKey = '${now.year}-${now.month}-${now.day}';
     HapticGate.run(HapticFeedback.selectionClick);
     final habit = Map<String, dynamic>.from(_habits[idx]);
-    final completedOn = List<String>.from(habit['completedOn'] as List);
+    final completedRaw = habit['completedOn'];
+    final completedOn = (completedRaw is List)
+        ? completedRaw.map((e) => e.toString()).toList()
+        : <String>[];
     final isCompleted = completedOn.contains(_todayKey);
 
     if (isCompleted) {
@@ -199,7 +215,7 @@ class _HabitTrackerPageState extends State<HabitTrackerPage>
       if (_streakCache.length > 200) _streakCache.clear();
     }
     habit['streak'] = streak;
-    if (streak > (habit['longStreak'] as int? ?? 0)) {
+    if (streak > ((habit['longStreak'] as num?)?.toInt() ?? 0)) {
       habit['longStreak'] = streak;
     }
     setState(() => _habits[idx] = habit);
@@ -467,8 +483,8 @@ class _HabitTrackerPageState extends State<HabitTrackerPage>
                       children: [
                         const Text('💪', style: TextStyle(fontSize: 48)),
                         const SizedBox(height: 12),
-                        /* TODO(i18n) */ Text(
-                          'Add your first habit above!',
+                        Text(
+                          AppLocalizations.of(context).addYourFirstHabitAbove,
                           style: GoogleFonts.outfit(
                             color: Colors.white.withValues(alpha: 0.38),
                           ),
@@ -483,10 +499,10 @@ class _HabitTrackerPageState extends State<HabitTrackerPage>
                       itemCount: _habits.length,
                       itemBuilder: (ctx, i) {
                         final h = _habits[i];
-                        final done = (h['completedOn'] as List).contains(
-                          _todayKey,
-                        );
-                        final streak = h['streak'] as int? ?? 0;
+                        final completedRaw = h['completedOn'];
+                        final done = (completedRaw is List) &&
+                            completedRaw.contains(_todayKey);
+                        final streak = (h['streak'] as num?)?.toInt() ?? 0;
                         return Dismissible(
                           key: ValueKey(h['id']),
                           direction: DismissDirection.endToStart,
