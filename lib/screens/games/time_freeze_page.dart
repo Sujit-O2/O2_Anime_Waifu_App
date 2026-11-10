@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:anime_waifu/config/app_palette.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
@@ -118,20 +119,20 @@ class _TimeFreezePageState extends State<TimeFreezePage>
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: _frozen
-          ? const Color(0xFF050A1A)
-          : const Color(0xFF0A0A1A),
+          ? AppPalette.cFF050A1A
+          : AppPalette.cFF0A0A1A,
       appBar: AppBar(
         backgroundColor: _frozen
-            ? const Color(0xFF050A1A)
-            : const Color(0xFF0A0A1A),
+            ? AppPalette.cFF050A1A
+            : AppPalette.cFF0A0A1A,
         title: Text(
           '⏱️ Time Freeze',
           style: GoogleFonts.orbitron(
-            color: const Color(0xFF00CCFF),
+            color: AppPalette.cFF00CCFF,
             fontWeight: FontWeight.bold,
           ),
         ),
-        iconTheme: const IconThemeData(color: Color(0xFF00CCFF)),
+        iconTheme: const IconThemeData(color: AppPalette.cFF00CCFF),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
@@ -161,12 +162,12 @@ class _TimeFreezePageState extends State<TimeFreezePage>
         borderRadius: BorderRadius.circular(16),
         gradient: RadialGradient(
           colors: _frozen
-              ? [const Color(0xFF00CCFF).withAlpha(60), const Color(0xFF050A1A)]
-              : [const Color(0xFF111122), const Color(0xFF0A0A1A)],
+              ? [AppPalette.cFF00CCFF.withAlpha(60), AppPalette.cFF050A1A]
+              : [AppPalette.cFF111122, AppPalette.cFF0A0A1A],
         ),
         border: Border.all(
           color: _frozen
-              ? const Color(0xFF00CCFF).withAlpha(200)
+              ? AppPalette.cFF00CCFF.withAlpha(200)
               : Colors.white12,
         ),
       ),
@@ -182,7 +183,7 @@ class _TimeFreezePageState extends State<TimeFreezePage>
                 Icons.schedule,
                 size: 80,
                 color: _frozen
-                    ? const Color(0xFF00CCFF)
+                    ? AppPalette.cFF00CCFF
                     : Colors.white.withValues(alpha: 0.24),
               ),
             ),
@@ -213,7 +214,7 @@ class _TimeFreezePageState extends State<TimeFreezePage>
                   : 'TIME FLOWS NORMALLY',
               style: GoogleFonts.orbitron(
                 color: _frozen
-                    ? const Color(0xFF00CCFF)
+                    ? AppPalette.cFF00CCFF
                     : Colors.white.withValues(alpha: 0.38),
                 fontSize: 12,
               ),
@@ -228,7 +229,7 @@ class _TimeFreezePageState extends State<TimeFreezePage>
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: const Color(0xFF111122),
+        color: AppPalette.cFF111122,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: Colors.white12),
       ),
@@ -238,7 +239,7 @@ class _TimeFreezePageState extends State<TimeFreezePage>
           Text(
             'ENEMIES IN RANGE',
             style: GoogleFonts.orbitron(
-              color: const Color(0xFF00CCFF),
+              color: AppPalette.cFF00CCFF,
               fontSize: 11,
             ),
           ),
@@ -251,7 +252,7 @@ class _TimeFreezePageState extends State<TimeFreezePage>
                 children: [
                   Icon(
                     frozen ? Icons.ac_unit : Icons.warning_amber,
-                    color: frozen ? const Color(0xFF00CCFF) : Colors.orange,
+                    color: frozen ? AppPalette.cFF00CCFF : Colors.orange,
                     size: 18,
                   ),
                   const SizedBox(width: 10),
@@ -263,7 +264,7 @@ class _TimeFreezePageState extends State<TimeFreezePage>
                           e['name'] as String,
                           style: TextStyle(
                             color: frozen
-                                ? const Color(0xFF00CCFF)
+                                ? AppPalette.cFF00CCFF
                                 : Colors.white.withValues(alpha: 0.7),
                             fontSize: 13,
                             fontWeight: FontWeight.bold,
@@ -276,7 +277,7 @@ class _TimeFreezePageState extends State<TimeFreezePage>
                             minHeight: 4,
                             backgroundColor: Colors.white12,
                             valueColor: AlwaysStoppedAnimation<Color>(
-                              frozen ? const Color(0xFF00CCFF) : Colors.red,
+                              frozen ? AppPalette.cFF00CCFF : Colors.red,
                             ),
                           ),
                         ),
@@ -288,7 +289,7 @@ class _TimeFreezePageState extends State<TimeFreezePage>
                     frozen ? 'FROZEN' : '${e['hp']}%',
                     style: TextStyle(
                       color: frozen
-                          ? const Color(0xFF00CCFF)
+                          ? AppPalette.cFF00CCFF
                           : Colors.white.withValues(alpha: 0.38),
                       fontSize: 11,
                       fontWeight: FontWeight.bold,
@@ -307,11 +308,11 @@ class _TimeFreezePageState extends State<TimeFreezePage>
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFF111122),
+        color: AppPalette.cFF111122,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
           color: _frozen
-              ? const Color(0xFF00CCFF).withAlpha(80)
+              ? AppPalette.cFF00CCFF.withAlpha(80)
               : Colors.white12,
         ),
       ),
@@ -323,7 +324,7 @@ class _TimeFreezePageState extends State<TimeFreezePage>
             : '⏱️ Ready to freeze time! All enemies will be immobilized.',
         style: TextStyle(
           color: _frozen
-              ? const Color(0xFF00CCFF)
+              ? AppPalette.cFF00CCFF
               : Colors.white.withValues(alpha: 0.7),
           fontSize: 13,
         ),
@@ -349,8 +350,8 @@ class _TimeFreezePageState extends State<TimeFreezePage>
         ),
         style: ElevatedButton.styleFrom(
           backgroundColor: canFire
-              ? const Color(0xFF00CCFF)
-              : const Color(0xFF111122),
+              ? AppPalette.cFF00CCFF
+              : AppPalette.cFF111122,
           foregroundColor: canFire
               ? Colors.black
               : Colors.white.withValues(alpha: 0.38),
@@ -367,7 +368,7 @@ class _TimeFreezePageState extends State<TimeFreezePage>
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFF111122),
+        color: AppPalette.cFF111122,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: Colors.white12),
       ),
@@ -387,7 +388,7 @@ class _TimeFreezePageState extends State<TimeFreezePage>
       crossAxisAlignment: CrossAxisAlignment.center,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Icon(icon, color: const Color(0xFF00CCFF), size: 20),
+        Icon(icon, color: AppPalette.cFF00CCFF, size: 20),
         const SizedBox(height: 4),
         Text(
           value,
@@ -406,7 +407,7 @@ class _TimeFreezePageState extends State<TimeFreezePage>
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFF0D0D1F),
+        color: AppPalette.cFF0D0D1F,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: Colors.white10),
       ),
@@ -416,7 +417,7 @@ class _TimeFreezePageState extends State<TimeFreezePage>
           Text(
             'ABILITY INFO',
             style: GoogleFonts.orbitron(
-              color: const Color(0xFF00CCFF),
+              color: AppPalette.cFF00CCFF,
               fontSize: 11,
             ),
           ),

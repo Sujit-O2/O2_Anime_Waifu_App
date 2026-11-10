@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'package:anime_waifu/l10n/app_localizations.dart';
+import 'package:anime_waifu/config/app_palette.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
@@ -139,13 +141,13 @@ class _BerserkerFuryPageState extends State<BerserkerFuryPage>
   Color get _modeColor {
     switch (_currentMode) {
       case 'BERSERK':
-        return const Color(0xFFFF2200);
+        return AppPalette.cFFFF2200;
       case 'EXHAUSTED':
         return Colors.grey;
       case 'COOLDOWN':
         return Colors.orange;
       default:
-        return const Color(0xFFFF6600);
+        return AppPalette.cFFFF6600;
     }
   }
 
@@ -153,20 +155,20 @@ class _BerserkerFuryPageState extends State<BerserkerFuryPage>
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: _berserkActive
-          ? const Color(0xFF1A0000)
-          : const Color(0xFF0A0A0A),
+          ? AppPalette.cFF1A0000
+          : AppPalette.cFF0A0A0A,
       appBar: AppBar(
         backgroundColor: _berserkActive
-            ? const Color(0xFF1A0000)
-            : const Color(0xFF0A0A0A),
+            ? AppPalette.cFF1A0000
+            : AppPalette.cFF0A0A0A,
         title: Text(
-          /* TODO(i18n) */ '🔥 Berserker Fury',
+           AppLocalizations.of(context).berserkerFury,
           style: GoogleFonts.orbitron(
-            color: const Color(0xFFFF4400),
+            color: AppPalette.cFFFF4400,
             fontWeight: FontWeight.bold,
           ),
         ),
-        iconTheme: const IconThemeData(color: Color(0xFFFF4400)),
+        iconTheme: const IconThemeData(color: AppPalette.cFFFF4400),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
@@ -202,9 +204,9 @@ class _BerserkerFuryPageState extends State<BerserkerFuryPage>
                     const Color(
                       0xFFFF2200,
                     ).withAlpha((80 * _rageAnim.value).toInt()),
-                    const Color(0xFF1A0000),
+                    AppPalette.cFF1A0000,
                   ]
-                : [const Color(0xFF1A1A1A), const Color(0xFF0A0A0A)],
+                : [AppPalette.cFF1A1A1A, AppPalette.cFF0A0A0A],
           ),
           border: Border.all(color: _modeColor.withAlpha(180)),
         ),
@@ -230,7 +232,7 @@ class _BerserkerFuryPageState extends State<BerserkerFuryPage>
               ),
               if (_berserkActive)
                 Text(
-                  /* TODO(i18n) */ '$_berserkSec s remaining',
+                   AppLocalizations.of(context).pSRemaining(_berserkSec),
                   style: TextStyle(
                     color: Colors.white.withValues(alpha: 0.54),
                     fontSize: 12,
@@ -238,7 +240,7 @@ class _BerserkerFuryPageState extends State<BerserkerFuryPage>
                 ),
               if (_exhausted)
                 Text(
-                  /* TODO(i18n) */ 'Exhausted: $_exhaustSec s',
+                   AppLocalizations.of(context).exhaustedPS(_exhaustSec),
                   style: const TextStyle(color: Colors.grey, fontSize: 12),
                 ),
             ],
@@ -252,7 +254,7 @@ class _BerserkerFuryPageState extends State<BerserkerFuryPage>
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFF111111),
+        color: AppPalette.cFF111111,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: Colors.white12),
       ),
@@ -283,7 +285,7 @@ class _BerserkerFuryPageState extends State<BerserkerFuryPage>
               ),
             ),
             Text(
-              /* TODO(i18n) */ '${value.toInt()}',
+               AppLocalizations.of(context).p5(value.toInt()),
               style: TextStyle(
                 color: color,
                 fontWeight: FontWeight.bold,
@@ -310,7 +312,7 @@ class _BerserkerFuryPageState extends State<BerserkerFuryPage>
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFF111111),
+        color: AppPalette.cFF111111,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: _modeColor.withAlpha(60)),
       ),
@@ -347,8 +349,8 @@ class _BerserkerFuryPageState extends State<BerserkerFuryPage>
         ),
         style: ElevatedButton.styleFrom(
           backgroundColor: canFire
-              ? const Color(0xFFFF4400)
-              : const Color(0xFF1A1A1A),
+              ? AppPalette.cFFFF4400
+              : AppPalette.cFF1A1A1A,
           foregroundColor: canFire
               ? Colors.white
               : Colors.white.withValues(alpha: 0.38),
@@ -365,7 +367,7 @@ class _BerserkerFuryPageState extends State<BerserkerFuryPage>
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFF111111),
+        color: AppPalette.cFF111111,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: Colors.white12),
       ),
@@ -385,7 +387,7 @@ class _BerserkerFuryPageState extends State<BerserkerFuryPage>
       crossAxisAlignment: CrossAxisAlignment.center,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Icon(icon, color: const Color(0xFFFF4400), size: 20),
+        Icon(icon, color: AppPalette.cFFFF4400, size: 20),
         const SizedBox(height: 4),
         Text(
           value,
@@ -404,7 +406,7 @@ class _BerserkerFuryPageState extends State<BerserkerFuryPage>
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFF0F0F0F),
+        color: AppPalette.cFF0F0F0F,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: Colors.white10),
       ),
@@ -412,19 +414,15 @@ class _BerserkerFuryPageState extends State<BerserkerFuryPage>
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            /* TODO(i18n) */ 'ABILITY INFO',
+             AppLocalizations.of(context).abilityInfo,
             style: GoogleFonts.orbitron(
-              color: const Color(0xFFFF4400),
+              color: AppPalette.cFFFF4400,
               fontSize: 11,
             ),
           ),
           const SizedBox(height: 8),
           Text(
-            /* TODO(i18n) */ '• Transforms into a raging berserker for 8 seconds\n'
-            '• Attack power ×2, Move speed ×1.3\n'
-            '• Defense reduced — high risk, high reward!\n'
-            '• 3-second exhaustion phase after berserk ends\n'
-            '• 20-second cooldown — pure power fantasy',
+             AppLocalizations.of(context).transformsIntoARagingBerserkerFo2,
             style: TextStyle(
               color: Colors.white.withValues(alpha: 0.54),
               fontSize: 12,

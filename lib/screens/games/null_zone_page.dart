@@ -1,6 +1,8 @@
 import 'dart:async';
+import 'package:anime_waifu/config/app_palette.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:anime_waifu/l10n/app_localizations.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 
 class NullZonePage extends StatefulWidget {
@@ -112,15 +114,15 @@ class _NullZonePageState extends State<NullZonePage>
   Color get _ccColor {
     switch (_ccType) {
       case 'Stun':
-        return const Color(0xFFFFDD00);
+        return AppPalette.cFFFFDD00;
       case 'Slow':
-        return const Color(0xFF44AAFF);
+        return AppPalette.cFF44AAFF;
       case 'Silence':
-        return const Color(0xFFAA44FF);
+        return AppPalette.cFFAA44FF;
       case 'Root':
-        return const Color(0xFF44FF88);
+        return AppPalette.cFF44FF88;
       default:
-        return const Color(0xFFFFDD00);
+        return AppPalette.cFFFFDD00;
     }
   }
 
@@ -131,11 +133,11 @@ class _NullZonePageState extends State<NullZonePage>
       appBar: AppBar(
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         title: Text(
-          '🌀 Null Zone',
+          AppLocalizations.of(context).nullZoneTitle,
           style: GoogleFonts.orbitron(
             color: _ccColor,
             fontWeight: FontWeight.bold,
-          ) /* TODO(i18n) */,
+          ),
         ),
         iconTheme: IconThemeData(color: _ccColor),
       ),
@@ -171,9 +173,9 @@ class _NullZonePageState extends State<NullZonePage>
             colors: _zoneActive
                 ? [
                     _ccColor.withAlpha((60 * _zoneAnim.value).toInt()),
-                    const Color(0xFF0A0A1A),
+                    AppPalette.cFF0A0A1A,
                   ]
-                : [const Color(0xFF111122), const Color(0xFF0A0A1A)],
+                : [AppPalette.cFF111122, AppPalette.cFF0A0A1A],
           ),
           border: Border.all(
             color: _zoneActive ? _ccColor.withAlpha(200) : Colors.white12,
@@ -250,7 +252,7 @@ class _NullZonePageState extends State<NullZonePage>
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: const Color(0xFF111122),
+        color: AppPalette.cFF111122,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: Colors.white12),
       ),
@@ -258,11 +260,11 @@ class _NullZonePageState extends State<NullZonePage>
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'CC TYPE',
+            AppLocalizations.of(context).ccTypeTitle,
             style: GoogleFonts.orbitron(
               color: _ccColor,
               fontSize: 11,
-            ) /* TODO(i18n) */,
+            ),
           ),
           const SizedBox(height: 10),
           Row(
@@ -271,16 +273,16 @@ class _NullZonePageState extends State<NullZonePage>
               Color c;
               switch (t) {
                 case 'Stun':
-                  c = const Color(0xFFFFDD00);
+                  c = AppPalette.cFFFFDD00;
                   break;
                 case 'Slow':
-                  c = const Color(0xFF44AAFF);
+                  c = AppPalette.cFF44AAFF;
                   break;
                 case 'Silence':
-                  c = const Color(0xFFAA44FF);
+                  c = AppPalette.cFFAA44FF;
                   break;
                 default:
-                  c = const Color(0xFF44FF88);
+                  c = AppPalette.cFF44FF88;
               }
               return Expanded(
                 child: GestureDetector(
@@ -292,7 +294,7 @@ class _NullZonePageState extends State<NullZonePage>
                     decoration: BoxDecoration(
                       color: selected
                           ? c.withAlpha(40)
-                          : const Color(0xFF1A1A2A),
+                          : AppPalette.cFF1A1A2A,
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(color: selected ? c : Colors.white12),
                     ),
@@ -321,7 +323,7 @@ class _NullZonePageState extends State<NullZonePage>
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: const Color(0xFF111122),
+        color: AppPalette.cFF111122,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: Colors.white12),
       ),
@@ -329,11 +331,11 @@ class _NullZonePageState extends State<NullZonePage>
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'ENEMIES IN ZONE',
+            AppLocalizations.of(context).enemiesInZone,
             style: GoogleFonts.orbitron(
               color: _ccColor,
               fontSize: 11,
-            ) /* TODO(i18n) */,
+            ),
           ),
           const SizedBox(height: 10),
           ..._enemies.map((e) {
@@ -409,7 +411,7 @@ class _NullZonePageState extends State<NullZonePage>
           style: GoogleFonts.orbitron(fontWeight: FontWeight.bold),
         ),
         style: ElevatedButton.styleFrom(
-          backgroundColor: canFire ? _ccColor : const Color(0xFF111122),
+          backgroundColor: canFire ? _ccColor : AppPalette.cFF111122,
           foregroundColor: canFire
               ? Colors.black
               : Colors.white.withValues(alpha: 0.38),
@@ -426,7 +428,7 @@ class _NullZonePageState extends State<NullZonePage>
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFF111122),
+        color: AppPalette.cFF111122,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: Colors.white12),
       ),
@@ -465,7 +467,7 @@ class _NullZonePageState extends State<NullZonePage>
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFF0D0D1F),
+        color: AppPalette.cFF0D0D1F,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: Colors.white10),
       ),
@@ -473,21 +475,17 @@ class _NullZonePageState extends State<NullZonePage>
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'ABILITY INFO',
+            AppLocalizations.of(context).abilityInfoNullZone,
             style: GoogleFonts.orbitron(
               color: _ccColor,
               fontSize: 11,
-            ) /* TODO(i18n) */,
+            ),
           ),
           const SizedBox(height: 8),
           Text(
-            '• Creates an AoE zone that disables all enemies inside\n'
-            '• Choose CC type: Stun, Slow, Silence, or Root\n'
-            '• Affects all enemies in 10m radius for 3 seconds\n'
-            '• 60-second cooldown — powerful battlefield control\n'
-            '• Allies are unaffected — coordinate your team!',
+            AppLocalizations.of(context).nullZoneInfo,
             style: TextStyle(
-              color: Colors.white.withValues(alpha: 0.54) /* TODO(i18n) */,
+              color: Colors.white.withValues(alpha: 0.54),
               fontSize: 12,
               height: 1.6,
             ),

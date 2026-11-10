@@ -1,8 +1,10 @@
 import 'dart:async' show unawaited;
+import 'package:anime_waifu/config/app_palette.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'dart:math';
+import 'package:anime_waifu/l10n/app_localizations.dart';
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 
@@ -106,7 +108,7 @@ class _SpinnerWheelPageState extends State<SpinnerWheelPage>
       backgroundColor: V2Theme.surfaceDark,
       body: WaifuBackground(
         opacity: 0.09,
-        tint: const Color(0xFF0A0714),
+        tint: AppPalette.cFF0A0714,
         child: SafeArea(
           child: Column(
             children: [
@@ -134,13 +136,13 @@ class _SpinnerWheelPageState extends State<SpinnerWheelPage>
                     ),
                     const SizedBox(width: 12),
                     Text(
-                      'SPINNER WHEEL',
+                      AppLocalizations.of(context).spinnerWheelTitle,
                       style: GoogleFonts.outfit(
                         color: Colors.white,
                         fontSize: 16,
                         fontWeight: FontWeight.w900,
                         letterSpacing: 1.5,
-                      ) /* TODO(i18n) */,
+                      ),
                     ),
                   ],
                 ),
@@ -224,7 +226,7 @@ class _SpinnerWheelPageState extends State<SpinnerWheelPage>
               ),
 
               // Result
-              if (_result != null)
+              if (_result case final result?)
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 24),
                   child: Container(
@@ -246,13 +248,13 @@ class _SpinnerWheelPageState extends State<SpinnerWheelPage>
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const Text(
-                          '??',
-                          style: TextStyle(fontSize: 22) /* TODO(i18n) */,
+                        Text(
+                          AppLocalizations.of(context).questionMarks,
+                          style: const TextStyle(fontSize: 22),
                         ),
                         const SizedBox(width: 12),
                         Text(
-                          _result!,
+                          result,
                           style: GoogleFonts.outfit(
                             color: Colors.white,
                             fontSize: 16,
