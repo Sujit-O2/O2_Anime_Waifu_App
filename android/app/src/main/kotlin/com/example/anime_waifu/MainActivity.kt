@@ -2,6 +2,7 @@ package com.example.anime_waifu
 
 import android.Manifest
 import android.app.AlarmManager
+import android.app.WallpaperManager
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -63,6 +64,7 @@ class MainActivity : AudioServiceFragmentActivity() {
         // engine SETUP time. (See registerAssistantChannels docs — this whole
         // block used to be misplaced in cleanUpFlutterEngine, the teardown hook.)
         registerAssistantChannels(flutterEngine)
+        registerLiveWallpaperChannel(flutterEngine)
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
@@ -580,6 +582,44 @@ class MainActivity : AudioServiceFragmentActivity() {
                     else -> result.notImplemented()
                 }
             }
+    }
+
+    /** FEAT-OS-002: com.animewaifu/live_wallpaper channel. */
+    private fun registerLiveWallpaperChannel(flutterEngine: FlutterEngine) {
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            "com.animewaifu/live_wallpaper"
+        ).setMethodCallHandler { call, result ->
+            when (call.method) {
+                "setWallpaperToWaifu" -> result.success(setWallpaperToWaifu())
+                "isWallpaperSupported" -> result.success(isLiveWallpaperSupported())
+                else -> result.notImplemented()
+            }
+        }
+    }
+
+    private fun isLiveWallpaperSupported(): Boolean {
+        return try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                packageManager.hasSystemFeature(PackageManager.FEATURE_LIVE_WALLPAPER)
+            } else {
+                WallpaperManager.getInstance(this) != null
+            }
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    private fun setWallpaperToWaifu(): Boolean {
+        return try {
+            val manager = WallpaperManager.getInstance(this)
+            manager.setWallpaperComponent(
+                ComponentName(this, WaifuWallpaperService::class.java)
+            )
+            true
+        } catch (_: Exception) {
+            false
+        }
     }
 
     private fun enterPipMode(): Boolean {
