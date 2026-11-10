@@ -7,6 +7,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:anime_waifu/core/accessibility/semantic_helpers.dart';
 import 'package:flutter/services.dart';
 import 'package:path/path.dart';
 import 'package:path_provider/path_provider.dart';
@@ -2128,7 +2129,8 @@ class LifeSearchService {
               Positioned(
                 top: 12,
                 right: 12,
-                child: IconButton(
+                child: semanticIconButton(
+                  label: 'Close image viewer',
                   onPressed: () => Navigator.of(ctx).pop(),
                   icon: Icon(
                     Icons.close_rounded,

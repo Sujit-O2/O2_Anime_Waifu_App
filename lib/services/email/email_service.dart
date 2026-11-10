@@ -150,9 +150,10 @@ class EmailService {
     // ── Rate limit ────────────────────────────────────────────────────────
     if (!skipRateLimit) {
       final now = DateTime.now();
-      if (_lastMailSentAt != null &&
-          now.difference(_lastMailSentAt!) < _rateLimitCooldown) {
-        final remaining = _rateLimitCooldown - now.difference(_lastMailSentAt!);
+      final lastSent = _lastMailSentAt;
+      if (lastSent != null &&
+          now.difference(lastSent) < _rateLimitCooldown) {
+        final remaining = _rateLimitCooldown - now.difference(lastSent);
         return EmailSendResult(
           success: false,
           message:
@@ -367,7 +368,14 @@ class EmailService {
           await Future.delayed(Duration(seconds: 1 << (attempt - 1)));
         }
       }
-      final res = _res!;
+      final res = _res;
+      if (res == null) {
+        return const EmailSendResult(
+          success: false,
+          message: '❌ No response received from Brevo.',
+          provider: EmailProvider.brevo,
+        );
+      }
 
       if (res.statusCode == 201) {
         if (kDebugMode) AppLogger.info('Email', '✅ Brevo: mail sent to $to');
@@ -383,7 +391,7 @@ class EmailService {
       try {
         final errBody = jsonDecode(res.body) as Map<String, dynamic>;
         errMsg = errBody['message'] ?? errMsg;
-      } catch (_) {
+      } catch (e) {
         if (kDebugMode)
           AppLogger.warn('Email', 'Failed to parse Brevo error body');
       }

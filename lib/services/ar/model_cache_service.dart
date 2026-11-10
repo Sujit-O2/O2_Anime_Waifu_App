@@ -36,11 +36,14 @@ class ModelCacheService {
   Directory? _cacheDir;
 
   Future<Directory> _getCacheDir() async {
-    _cacheDir ??= Directory(
-      '${(await getApplicationCacheDirectory()).path}/3d_models',
-    );
-    if (!await _cacheDir!.exists()) await _cacheDir!.create(recursive: true);
-    return _cacheDir!;
+    var dir = _cacheDir;
+    if (dir == null) {
+      final appCache = await getApplicationCacheDirectory();
+      dir = Directory('${appCache.path}/3d_models');
+      _cacheDir = dir;
+    }
+    if (!await dir.exists()) await dir.create(recursive: true);
+    return dir;
   }
 
   /// Returns a SHA-256 hex digest of [url] (used as the cache filename).

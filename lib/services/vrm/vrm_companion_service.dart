@@ -18,6 +18,14 @@ class VrmCompanionService {
     if (_cachedPath != null && await File(_cachedPath!).exists()) {
       return 'file://$_cachedPath';
     }
+    final expectedPath = await _expectedOutputPath();
+    if (expectedPath != null) {
+      final existing = File(expectedPath);
+      if (await existing.exists() && await existing.length() > 1024) {
+        _cachedPath = expectedPath;
+        return 'file://$_cachedPath';
+      }
+    }
     if (_copying) {
       // Wait for in-progress copy
       while (_copying) {
@@ -43,6 +51,15 @@ class VrmCompanionService {
       return null;
     } finally {
       _copying = false;
+    }
+  }
+
+  Future<String?> _expectedOutputPath() async {
+    try {
+      final dir = await getApplicationSupportDirectory();
+      return '${dir.path}/o2_waifu.vrm';
+    } catch (e) {
+      return null;
     }
   }
 

@@ -1,4 +1,5 @@
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
+import 'package:anime_waifu/config/app_palette.dart';
 import 'dart:ui' show Color;
 import 'package:flutter/foundation.dart' show ValueNotifier;
 
@@ -18,66 +19,68 @@ class MoodThemeService {
 
   static final Map<WaifuMood, Map<String, Color>> _moodColors = {
     WaifuMood.happy: {
-      'primary': const Color(0xFFFF69B4),
-      'secondary': const Color(0xFFFF1493),
-      'accent': const Color(0xFFFFD700),
-      'background': const Color(0xFF1a0022),
+      'primary': AppPalette.cFFFF69B4,
+      'secondary': AppPalette.cFFFF1493,
+      'accent': AppPalette.cFFFFD700,
+      'background': AppPalette.cFF1A0022,
     },
     WaifuMood.clingy: {
-      'primary': const Color(0xFFFF69B4),
-      'secondary': const Color(0xFFFF1493),
-      'accent': const Color(0xFFFF0000),
-      'background': const Color(0xFF220011),
+      'primary': AppPalette.cFFFF69B4,
+      'secondary': AppPalette.cFFFF1493,
+      'accent': AppPalette.cFFFF0000,
+      'background': AppPalette.cFF220011,
     },
     WaifuMood.jealous: {
-      'primary': const Color(0xFFFF4500),
+      'primary': AppPalette.cFFFF4500,
       'secondary': LauncherColors.orange,
-      'accent': const Color(0xFFFF0000),
-      'background': const Color(0xFF1a0000),
+      'accent': AppPalette.cFFFF0000,
+      'background': AppPalette.cFF1A0000,
     },
     WaifuMood.playful: {
-      'primary': const Color(0xFFFF69B4),
-      'secondary': const Color(0xFFFFD700),
-      'accent': const Color(0xFFFFA500),
-      'background': const Color(0xFF001a1a),
+      'primary': AppPalette.cFFFF69B4,
+      'secondary': AppPalette.cFFFFD700,
+      'accent': AppPalette.cFFFFA500,
+      'background': AppPalette.cFF001A1A,
     },
     WaifuMood.sad: {
-      'primary': const Color(0xFF808080),
-      'secondary': const Color(0xFF696969),
-      'accent': const Color(0xFFC0C0C0),
-      'background': const Color(0xFF0a0a0a),
+      'primary': AppPalette.cFF808080,
+      'secondary': AppPalette.cFF696969,
+      'accent': AppPalette.cFFC0C0C0,
+      'background': AppPalette.cFF0A0A0A,
     },
     WaifuMood.cold: {
-      'primary': const Color(0xFFA9A9A9),
-      'secondary': const Color(0xFF808080),
-      'accent': const Color(0xFFD3D3D3),
-      'background': const Color(0xFF0d0d0d),
+      'primary': AppPalette.cFFA9A9A9,
+      'secondary': AppPalette.cFF808080,
+      'accent': AppPalette.cFFD3D3D3,
+      'background': AppPalette.cFF0D0D0D,
     },
     WaifuMood.guarded: {
-      'primary': const Color(0xFF4B0082),
-      'secondary': const Color(0xFF8A2BE2),
-      'accent': const Color(0xFF9370DB),
-      'background': const Color(0xFF0a001a),
+      'primary': AppPalette.cFF4B0082,
+      'secondary': AppPalette.cFF8A2BE2,
+      'accent': AppPalette.cFF9370DB,
+      'background': AppPalette.cFF0A001A,
     },
     WaifuMood.sleepy: {
-      'primary': const Color(0xFF006400),
-      'secondary': const Color(0xFF007A00),
-      'accent': const Color(0xFF98FB98),
-      'background': const Color(0xFF000a00),
+      'primary': AppPalette.cFF006400,
+      'secondary': AppPalette.cFF007A00,
+      'accent': AppPalette.cFF98FB98,
+      'background': AppPalette.cFF000A00,
     },
   };
 
-  ValueNotifier<Color> primaryColor = ValueNotifier(const Color(0xFFFF69B4));
-  ValueNotifier<Color> secondaryColor = ValueNotifier(const Color(0xFFFF1493));
-  ValueNotifier<Color> accentColor = ValueNotifier(const Color(0xFFFFD700));
-  ValueNotifier<Color> backgroundColor = ValueNotifier(const Color(0xFF1a0022));
+  ValueNotifier<Color> primaryColor = ValueNotifier(AppPalette.cFFFF69B4);
+  ValueNotifier<Color> secondaryColor = ValueNotifier(AppPalette.cFFFF1493);
+  ValueNotifier<Color> accentColor = ValueNotifier(AppPalette.cFFFFD700);
+  ValueNotifier<Color> backgroundColor = ValueNotifier(AppPalette.cFF1A0022);
 
   void updateMood(WaifuMood mood) {
-    final colors = _moodColors[mood] ?? _moodColors[WaifuMood.happy]!;
-    primaryColor.value = colors['primary']!;
-    secondaryColor.value = colors['secondary']!;
-    accentColor.value = colors['accent']!;
-    backgroundColor.value = colors['background']!;
+    final colors = _moodColors[mood] ??
+        _moodColors[WaifuMood.happy] ??
+        const <String, Color>{};
+    if (colors['primary'] case final Color c) primaryColor.value = c;
+    if (colors['secondary'] case final Color c) secondaryColor.value = c;
+    if (colors['accent'] case final Color c) accentColor.value = c;
+    if (colors['background'] case final Color c) backgroundColor.value = c;
     _persistMood(mood);
   }
 
