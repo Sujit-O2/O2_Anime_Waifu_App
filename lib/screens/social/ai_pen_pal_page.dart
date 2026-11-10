@@ -58,9 +58,22 @@ class _AiPenPalPageState extends State<AiPenPalPage>
     final prefs = PrefsCache.instance;
     final raw = prefs.getString('penpal_letters') ?? '[]';
     try {
-      final decoded = await Isolate.run(() => jsonDecode(raw) as List);
-      _letters = decoded.map((e) => Map<String, dynamic>.from(e)).toList();
-      _letters.sort((a, b) => (b['time'] as int).compareTo(a['time'] as int));
+      final decoded = await Isolate.run(() {
+        final res = jsonDecode(raw);
+        if (res is List) {
+          return res
+              .whereType<Map<dynamic, dynamic>>()
+              .map((e) => Map<String, dynamic>.from(e))
+              .toList();
+        }
+        return <Map<String, dynamic>>[];
+      });
+      _letters = decoded;
+      _letters.sort((a, b) {
+        final bTime = (b['time'] as num?)?.toInt() ?? 0;
+        final aTime = (a['time'] as num?)?.toInt() ?? 0;
+        return bTime.compareTo(aTime);
+      });
     } catch (e, st) {
       AppLogger.error(
         'Error in lib/screens/social/ai_pen_pal_page.dart',
@@ -82,7 +95,10 @@ class _AiPenPalPageState extends State<AiPenPalPage>
     if (_messageCtrl.text.trim().isEmpty) return;
     HapticGate.run(HapticFeedback.mediumImpact);
 
-    final char = _characters.firstWhere((c) => c['name'] == _selectedCharacter);
+    final char = _characters.firstWhere(
+      (c) => c['name'] == _selectedCharacter,
+      orElse: () => _characters.first,
+    );
     final letter = {
       'from': _nameCtrl.text.trim().isEmpty
           ? 'Anonymous'
@@ -117,7 +133,7 @@ class _AiPenPalPageState extends State<AiPenPalPage>
         final rawKey = sl<AppConfig>().groqApiKey;
         final apiKey = rawKey.split(',').first.trim();
         if (apiKey.isEmpty) throw Exception('No API key');
-        final userMsg = letter['message'] as String;
+        final userMsg = (letter['message'] as String?) ?? '';
         final profileStyle = await ProfileService.instance
             .getActiveConversationStyle();
         final systemPrompt = [
@@ -143,13 +159,16 @@ class _AiPenPalPageState extends State<AiPenPalPage>
             )
             .timeout(const Duration(seconds: 12));
         if (resp.statusCode == 200) {
-          final data = await Isolate.run(
-            () => jsonDecode(resp.body) as Map<String, dynamic>,
-          );
+          final data = await Isolate.run(() {
+            final res = jsonDecode(resp.body);
+            if (res is Map<String, dynamic>) return res;
+            if (res is Map) return Map<String, dynamic>.from(res);
+            return <String, dynamic>{};
+          });
           final choices = data['choices'] as List<dynamic>?;
-          final content = choices != null && choices.isNotEmpty
-              ? (choices[0]['message']?['content'] as String?)?.trim()
-              : null;
+          final firstChoice = (choices != null && choices.isNotEmpty) ? choices[0] : null;
+          final msgMap = firstChoice is Map ? firstChoice['message'] : null;
+          final content = msgMap is Map ? (msgMap['content'] as String?)?.trim() : null;
           if (content != null && content.isNotEmpty) {
             replyText = content;
           } else {
@@ -357,9 +376,10 @@ class _AiPenPalPageState extends State<AiPenPalPage>
       itemCount: _letters.length,
       itemBuilder: (_, i) {
         final letter = _letters[i];
-        final time = DateTime.fromMillisecondsSinceEpoch(letter['time'] as int);
-        final isAI = letter['isAI'] as bool;
-        final charColor = Color(letter['color'] as int);
+        final timeMs = (letter['time'] as num?)?.toInt() ?? 0;
+        final time = DateTime.fromMillisecondsSinceEpoch(timeMs);
+        final isAI = letter['isAI'] == true;
+        final charColor = Color((letter['color'] as num?)?.toInt() ?? 0xFFFF0057);
 
         return TweenAnimationBuilder<double>(
           tween: Tween(begin: 0.0, end: 1.0),

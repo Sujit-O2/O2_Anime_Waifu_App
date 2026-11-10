@@ -74,8 +74,13 @@ class _ChatCardsPageState extends State<ChatCardsPage>
     final prefs = PrefsCache.instance;
     final raw = prefs.getString('chat_cards') ?? '[]';
     try {
-      final decoded = jsonDecode(raw) as List;
-      _cards = decoded.map((e) => Map<String, dynamic>.from(e)).toList();
+      final decoded = jsonDecode(raw);
+      if (decoded is List) {
+        _cards = decoded
+            .whereType<Map<dynamic, dynamic>>()
+            .map((e) => Map<String, dynamic>.from(e))
+            .toList();
+      }
     } catch (e, st) {
       AppLogger.error(
         'Error in lib/screens/social/chat_cards_page.dart',
@@ -349,9 +354,12 @@ class _ChatCardsPageState extends State<ChatCardsPage>
       itemCount: _cards.length,
       itemBuilder: (_, i) {
         final card = _cards[i];
-        final colors = (card['gradient'] as List)
-            .map((c) => Color(c as int))
-            .toList();
+        final rawColors = card['gradient'];
+        final colors = rawColors is List
+            ? rawColors
+                .map((c) => Color((c as num?)?.toInt() ?? 0xFF000000))
+                .toList()
+            : [const Color(0xFFE91E63), const Color(0xFF9C27B0)];
         return TweenAnimationBuilder<double>(
           tween: Tween(begin: 0.0, end: 1.0),
           duration: Duration(milliseconds: 400 + i * 100),
