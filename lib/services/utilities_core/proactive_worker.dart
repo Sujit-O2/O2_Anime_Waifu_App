@@ -12,6 +12,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
+import 'package:anime_waifu/services/smart_features/morning_briefing_service.dart';
 
 const String proactiveTaskName = 'proactiveAiCheckinTask';
 const String proactiveTaskUniqueName = 'proactive-ai-checkin';
@@ -38,6 +39,52 @@ void callbackDispatcher() {
         'Auto',
         '[ProactiveWorker] Native background task triggered: $task',
       );
+
+    if (task == 'morningBriefing') {
+      try {
+        final briefing = await MorningBriefingService().buildBriefing();
+        const AndroidInitializationSettings mbInitSettings =
+            AndroidInitializationSettings('@drawable/ic_stat_waifu');
+        final FlutterLocalNotificationsPlugin mbPlugin =
+            FlutterLocalNotificationsPlugin();
+        await mbPlugin.initialize(
+          settings: const InitializationSettings(android: mbInitSettings),
+        );
+        const AndroidNotificationChannel mbChannel = AndroidNotificationChannel(
+          'morning_briefing',
+          'Morning Briefing',
+          description: 'Daily morning briefing from your companion',
+          importance: Importance.high,
+        );
+        await mbPlugin
+            .resolvePlatformSpecificImplementation<
+              AndroidFlutterLocalNotificationsPlugin
+            >()
+            ?.createNotificationChannel(mbChannel);
+        const AndroidNotificationDetails mbAndroidDetails =
+            AndroidNotificationDetails(
+          'morning_briefing',
+          'Morning Briefing',
+          channelDescription: 'Daily morning briefing from your companion',
+          importance: Importance.high,
+          priority: Priority.high,
+        );
+        await mbPlugin.show(
+          id: DateTime.now().millisecondsSinceEpoch.remainder(100000),
+          title: 'Good morning! ☀️',
+          body: briefing.greeting,
+          notificationDetails: const NotificationDetails(android: mbAndroidDetails),
+        );
+      } catch (e) {
+        if (kDebugMode) {
+          AppLogger.debug(
+            'Auto',
+            '[ProactiveWorker] morningBriefing task error: $e',
+          );
+        }
+      }
+      return true;
+    }
 
     if (task != proactiveTaskName) {
       return true;
@@ -248,6 +295,15 @@ Future<void> configureProactiveBackgroundTask({
     initialDelay: const Duration(minutes: 5),
     backoffPolicy: BackoffPolicy.exponential,
     backoffPolicyDelay: const Duration(minutes: 15),
+  );
+
+  await Workmanager().registerPeriodicTask(
+    'morning_briefing_v1',
+    'morningBriefing',
+    frequency: const Duration(hours: 24),
+    constraints: Constraints(networkType: NetworkType.connected),
+    existingWorkPolicy: ExistingPeriodicWorkPolicy.replace,
+    tag: 'morning_briefing',
   );
 
   if (kDebugMode)

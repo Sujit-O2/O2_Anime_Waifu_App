@@ -116,10 +116,10 @@ class HydrationNutritionService {
   }
 
   /// Log water intake
-  Future<void> logWaterIntake(int amountMl) async {
+  Future<void> logWaterIntake(int amountMl, [DateTime? timestamp]) async {
     if (amountMl <= 0) return;
 
-    final log = HydrationLog(timestamp: DateTime.now(), amountMl: amountMl);
+    final log = HydrationLog(timestamp: timestamp ?? DateTime.now(), amountMl: amountMl);
 
     _hydrationLogs.insert(0, log);
     if (_hydrationLogs.length > _maxHistory) {

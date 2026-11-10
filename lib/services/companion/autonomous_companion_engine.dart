@@ -7,17 +7,25 @@ import 'package:anime_waifu/services/database_storage/companion_db.dart';
 import 'package:anime_waifu/services/launcher/agent_manager.dart';
 import 'package:anime_waifu/services/utilities_core/master_state_object.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
-import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:uuid/uuid.dart';
 
-class AutonomousCompanionEngine extends ChangeNotifier {
-  static final AutonomousCompanionEngine instance = AutonomousCompanionEngine._();
-  AutonomousCompanionEngine._();
+class AutonomousCompanionEngine extends ChangeNotifier
+    with WidgetsBindingObserver {
+  static final AutonomousCompanionEngine instance =
+      AutonomousCompanionEngine._();
+  AutonomousCompanionEngine._() {
+    WidgetsBinding.instance.addObserver(this);
+  }
 
   static const _uuid = Uuid();
   CompanionPlan? _activePlan;
-  CompanionRuntimeState _state = CompanionRuntimeState(lastUpdated: DateTime.now());
+  CompanionRuntimeState _state = CompanionRuntimeState(
+    lastUpdated: DateTime.now(),
+  );
   bool _running = false;
+  bool _initialized = false;
+  bool _initializing = false;
   Timer? _ticker;
 
   CompanionPlan? get activePlan => _activePlan;
@@ -27,29 +35,55 @@ class AutonomousCompanionEngine extends ChangeNotifier {
   bool get awaitingApproval => _state.hasPendingApproval;
 
   Future<void> initialize() async {
+    if (_initialized || _initializing) return;
+    _initializing = true;
     try {
       final plans = await CompanionDatabase.instance.getActivePlans();
       if (plans.isNotEmpty) {
         final plan = plans.first;
         _activePlan = plan;
-        _updateState(CompanionRuntimeState(
-          mode: CompanionMode.paused,
-          activePlanId: plan.id,
-          statusMessage: 'Resumed plan • ${plan.goal}',
-          progress: _calcProgress(),
-          hasPendingApproval: _hasPendingApproval(),
-          lastUpdated: DateTime.now(),
-        ));
+        _updateState(
+          CompanionRuntimeState(
+            mode: CompanionMode.paused,
+            activePlanId: plan.id,
+            statusMessage: 'Resumed plan • ${plan.goal}',
+            progress: _calcProgress(),
+            hasPendingApproval: _hasPendingApproval(),
+            lastUpdated: DateTime.now(),
+          ),
+        );
         AppLogger.info('CompanionEngine', 'Resumed plan ${plan.id}');
       }
+      _initialized = true;
       notifyListeners();
     } catch (e, st) {
       AppLogger.error('CompanionEngine', 'init failed: $e\n$st', e);
+    } finally {
+      _initializing = false;
     }
   }
 
-  Future<CompanionPlan> createPlan(String goal, {String origin = 'user'}) async {
-    _updateState(_state.copyWith(mode: CompanionMode.planning, statusMessage: 'Planning...', lastUpdated: DateTime.now()));
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if ((state == AppLifecycleState.paused ||
+            state == AppLifecycleState.hidden ||
+            state == AppLifecycleState.detached) &&
+        _running) {
+      unawaited(pause());
+    }
+  }
+
+  Future<CompanionPlan> createPlan(
+    String goal, {
+    String origin = 'user',
+  }) async {
+    _updateState(
+      _state.copyWith(
+        mode: CompanionMode.planning,
+        statusMessage: 'Planning...',
+        lastUpdated: DateTime.now(),
+      ),
+    );
     notifyListeners();
 
     try {
@@ -71,13 +105,15 @@ Return this schema:
   ]
 }''';
 
-      final user = '''User goal: "$goal"
+      final user =
+          '''User goal: "$goal"
 Context: mood=${snap.mood}, affection=${snap.personalityAffection.toStringAsFixed(2)}, timeOfDay=${snap.timeOfDay}
 Return the plan JSON.''';
 
-      String? raw = await ApiService().sendConversation(
-        [{'role': 'system', 'content': system}, {'role': 'user', 'content': user}]
-      );
+      String? raw = await ApiService().sendConversation([
+        {'role': 'system', 'content': system},
+        {'role': 'user', 'content': user},
+      ]);
 
       if (raw.isEmpty) {
         raw = _fallbackPlan(goal);
@@ -99,11 +135,15 @@ Return the plan JSON.''';
           parsed = Map<String, dynamic>.from(d);
         } else {
           final fb = jsonDecode(_fallbackPlan(goal));
-          parsed = fb is Map ? Map<String, dynamic>.from(fb) : <String, dynamic>{};
+          parsed = fb is Map
+              ? Map<String, dynamic>.from(fb)
+              : <String, dynamic>{};
         }
       } catch (e) {
         final fb = jsonDecode(_fallbackPlan(goal));
-        parsed = fb is Map ? Map<String, dynamic>.from(fb) : <String, dynamic>{};
+        parsed = fb is Map
+            ? Map<String, dynamic>.from(fb)
+            : <String, dynamic>{};
       }
 
       final steps = <CompanionStep>[];
@@ -113,15 +153,19 @@ Return the plan JSON.''';
         final item = list[i];
         if (item is! Map) continue;
         final s = Map<String, dynamic>.from(item);
-        steps.add(CompanionStep(
-          id: _uuid.v4(),
-          title: s['title']?.toString() ?? 'Step ${i + 1}',
-          description: s['description']?.toString() ?? '',
-          tool: _parseTool(s['tool']?.toString()),
-          args: s['args'] is Map ? Map<String, dynamic>.from(s['args'] as Map) : <String, dynamic>{},
-          requiresApproval: s['requiresApproval'] == true,
-          createdAt: DateTime.now(),
-        ));
+        steps.add(
+          CompanionStep(
+            id: _uuid.v4(),
+            title: s['title']?.toString() ?? 'Step ${i + 1}',
+            description: s['description']?.toString() ?? '',
+            tool: _parseTool(s['tool']?.toString()),
+            args: s['args'] is Map
+                ? Map<String, dynamic>.from(s['args'] as Map)
+                : <String, dynamic>{},
+            requiresApproval: s['requiresApproval'] == true,
+            createdAt: DateTime.now(),
+          ),
+        );
       }
 
       final plan = CompanionPlan(
@@ -137,22 +181,34 @@ Return the plan JSON.''';
       );
 
       await CompanionDatabase.instance.savePlan(plan);
-      await CompanionDatabase.instance.logAudit(planId: plan.id, action: 'plan_created', message: goal);
+      await CompanionDatabase.instance.logAudit(
+        planId: plan.id,
+        action: 'plan_created',
+        message: goal,
+      );
 
       _activePlan = plan;
-      _updateState(CompanionRuntimeState(
-        mode: CompanionMode.idle,
-        activePlanId: plan.id,
-        statusMessage: 'Plan ready • ${steps.length} steps',
-        progress: 0.0,
-        hasPendingApproval: _hasPendingApproval(),
-        lastUpdated: DateTime.now(),
-      ));
+      _updateState(
+        CompanionRuntimeState(
+          mode: CompanionMode.idle,
+          activePlanId: plan.id,
+          statusMessage: 'Plan ready • ${steps.length} steps',
+          progress: 0.0,
+          hasPendingApproval: _hasPendingApproval(),
+          lastUpdated: DateTime.now(),
+        ),
+      );
       notifyListeners();
       return plan;
     } catch (e) {
       AppLogger.error('CompanionEngine', 'createPlan failed', e);
-      _updateState(_state.copyWith(mode: CompanionMode.error, statusMessage: 'Failed to plan: $e', lastUpdated: DateTime.now()));
+      _updateState(
+        _state.copyWith(
+          mode: CompanionMode.error,
+          statusMessage: 'Failed to plan: $e',
+          lastUpdated: DateTime.now(),
+        ),
+      );
       notifyListeners();
       rethrow;
     }
@@ -162,7 +218,13 @@ Return the plan JSON.''';
     if (_activePlan == null) return;
     if (_running) return;
     _running = true;
-    _updateState(_state.copyWith(mode: CompanionMode.executing, statusMessage: 'Working...', lastUpdated: DateTime.now()));
+    _updateState(
+      _state.copyWith(
+        mode: CompanionMode.executing,
+        statusMessage: 'Working...',
+        lastUpdated: DateTime.now(),
+      ),
+    );
     notifyListeners();
     await _tick();
   }
@@ -172,11 +234,20 @@ Return the plan JSON.''';
     _ticker?.cancel();
     final active = _activePlan;
     if (active != null) {
-      final p = active.copyWith(status: PlanStatus.paused, updatedAt: DateTime.now());
+      final p = active.copyWith(
+        status: PlanStatus.paused,
+        updatedAt: DateTime.now(),
+      );
       _activePlan = p;
       await CompanionDatabase.instance.savePlan(p);
     }
-    _updateState(_state.copyWith(mode: CompanionMode.paused, statusMessage: 'Paused', lastUpdated: DateTime.now()));
+    _updateState(
+      _state.copyWith(
+        mode: CompanionMode.paused,
+        statusMessage: 'Paused',
+        lastUpdated: DateTime.now(),
+      ),
+    );
     notifyListeners();
   }
 
@@ -186,12 +257,25 @@ Return the plan JSON.''';
     final idx = _nextIndex();
     if (idx == -1) return;
     var steps = List<CompanionStep>.from(active.steps);
-    steps[idx] = steps[idx].copyWith(status: StepStatus.pending, requiresApproval: false);
+    steps[idx] = steps[idx].copyWith(
+      status: StepStatus.pending,
+      requiresApproval: false,
+    );
     final updated = active.copyWith(steps: steps, updatedAt: DateTime.now());
     _activePlan = updated;
     await CompanionDatabase.instance.savePlan(updated);
-    await CompanionDatabase.instance.logAudit(planId: updated.id, stepId: steps[idx].id, action: 'approved', message: steps[idx].title);
-    _updateState(_state.copyWith(hasPendingApproval: _hasPendingApproval(), lastUpdated: DateTime.now()));
+    await CompanionDatabase.instance.logAudit(
+      planId: updated.id,
+      stepId: steps[idx].id,
+      action: 'approved',
+      message: steps[idx].title,
+    );
+    _updateState(
+      _state.copyWith(
+        hasPendingApproval: _hasPendingApproval(),
+        lastUpdated: DateTime.now(),
+      ),
+    );
     notifyListeners();
     if (!_running) {
       await start();
@@ -204,12 +288,31 @@ Return the plan JSON.''';
     final idx = _nextIndex();
     if (idx == -1) return;
     var steps = List<CompanionStep>.from(active.steps);
-    steps[idx] = steps[idx].copyWith(status: StepStatus.skipped, finishedAt: DateTime.now());
-    final updated = active.copyWith(steps: steps, updatedAt: DateTime.now(), status: PlanStatus.inProgress);
+    steps[idx] = steps[idx].copyWith(
+      status: StepStatus.skipped,
+      finishedAt: DateTime.now(),
+    );
+    final updated = active.copyWith(
+      steps: steps,
+      updatedAt: DateTime.now(),
+      status: PlanStatus.inProgress,
+    );
     _activePlan = updated;
     await CompanionDatabase.instance.savePlan(updated);
-    await CompanionDatabase.instance.logAudit(planId: updated.id, stepId: steps[idx].id, action: 'skipped', message: steps[idx].title);
-    _updateState(_state.copyWith(hasPendingApproval: _hasPendingApproval(), progress: _calcProgress(), statusMessage: 'Skipped • moving on', lastUpdated: DateTime.now()));
+    await CompanionDatabase.instance.logAudit(
+      planId: updated.id,
+      stepId: steps[idx].id,
+      action: 'skipped',
+      message: steps[idx].title,
+    );
+    _updateState(
+      _state.copyWith(
+        hasPendingApproval: _hasPendingApproval(),
+        progress: _calcProgress(),
+        statusMessage: 'Skipped • moving on',
+        lastUpdated: DateTime.now(),
+      ),
+    );
     notifyListeners();
     if (_running) await _tick();
   }
@@ -219,11 +322,19 @@ Return the plan JSON.''';
     _ticker?.cancel();
     final active = _activePlan;
     if (active != null) {
-      final p = active.copyWith(status: PlanStatus.cancelled, updatedAt: DateTime.now());
+      final p = active.copyWith(
+        status: PlanStatus.cancelled,
+        updatedAt: DateTime.now(),
+      );
       await CompanionDatabase.instance.savePlan(p);
     }
     _activePlan = null;
-    _updateState(CompanionRuntimeState(lastUpdated: DateTime.now(), statusMessage: 'Cleared'));
+    _updateState(
+      CompanionRuntimeState(
+        lastUpdated: DateTime.now(),
+        statusMessage: 'Cleared',
+      ),
+    );
     notifyListeners();
   }
 
@@ -233,12 +344,27 @@ Return the plan JSON.''';
     final idx = _nextIndex();
     if (idx == -1) {
       // done
-      final p = active.copyWith(status: PlanStatus.completed, updatedAt: DateTime.now());
+      final p = active.copyWith(
+        status: PlanStatus.completed,
+        updatedAt: DateTime.now(),
+      );
       _activePlan = p;
       await CompanionDatabase.instance.savePlan(p);
-      await CompanionDatabase.instance.logAudit(planId: p.id, action: 'plan_completed', message: p.goal);
+      await CompanionDatabase.instance.logAudit(
+        planId: p.id,
+        action: 'plan_completed',
+        message: p.goal,
+      );
       _running = false;
-      _updateState(CompanionRuntimeState(mode: CompanionMode.idle, activePlanId: p.id, statusMessage: 'Done • ${p.goal}', progress: 1.0, lastUpdated: DateTime.now()));
+      _updateState(
+        CompanionRuntimeState(
+          mode: CompanionMode.idle,
+          activePlanId: p.id,
+          statusMessage: 'Done • ${p.goal}',
+          progress: 1.0,
+          lastUpdated: DateTime.now(),
+        ),
+      );
       notifyListeners();
       return;
     }
@@ -248,55 +374,132 @@ Return the plan JSON.''';
 
     if (step.requiresApproval && step.status != StepStatus.awaitingApproval) {
       steps[idx] = step.copyWith(status: StepStatus.awaitingApproval);
-      final updated = active.copyWith(steps: steps, status: PlanStatus.inProgress, updatedAt: DateTime.now());
+      final updated = active.copyWith(
+        steps: steps,
+        status: PlanStatus.inProgress,
+        updatedAt: DateTime.now(),
+      );
       _activePlan = updated;
       await CompanionDatabase.instance.savePlan(updated);
       _running = false;
-      _updateState(CompanionRuntimeState(mode: CompanionMode.awaitingApproval, activePlanId: updated.id, currentStepId: step.id, statusMessage: 'Needs approval • ${step.title}', progress: _calcProgress(), hasPendingApproval: true, lastUpdated: DateTime.now()));
+      _updateState(
+        CompanionRuntimeState(
+          mode: CompanionMode.awaitingApproval,
+          activePlanId: updated.id,
+          currentStepId: step.id,
+          statusMessage: 'Needs approval • ${step.title}',
+          progress: _calcProgress(),
+          hasPendingApproval: true,
+          lastUpdated: DateTime.now(),
+        ),
+      );
       notifyListeners();
       return;
     }
 
     // execute step
-    steps[idx] = step.copyWith(status: StepStatus.running, startedAt: DateTime.now());
-    final runningPlan = active.copyWith(steps: steps, status: PlanStatus.inProgress, updatedAt: DateTime.now());
+    steps[idx] = step.copyWith(
+      status: StepStatus.running,
+      startedAt: DateTime.now(),
+    );
+    final runningPlan = active.copyWith(
+      steps: steps,
+      status: PlanStatus.inProgress,
+      updatedAt: DateTime.now(),
+    );
     _activePlan = runningPlan;
     await CompanionDatabase.instance.savePlan(runningPlan);
-    _updateState(_state.copyWith(currentStepId: step.id, statusMessage: 'Running • ${step.title}', progress: _calcProgress(), lastUpdated: DateTime.now()));
+    _updateState(
+      _state.copyWith(
+        currentStepId: step.id,
+        statusMessage: 'Running • ${step.title}',
+        progress: _calcProgress(),
+        lastUpdated: DateTime.now(),
+      ),
+    );
     notifyListeners();
 
     try {
       final result = await _executeStep(step);
       final currentPlan = _activePlan ?? runningPlan;
       steps = List<CompanionStep>.from(currentPlan.steps);
-      steps[idx] = steps[idx].copyWith(status: StepStatus.completed, resultSummary: result, finishedAt: DateTime.now());
-      final completedPlan = currentPlan.copyWith(steps: steps, updatedAt: DateTime.now());
+      steps[idx] = steps[idx].copyWith(
+        status: StepStatus.completed,
+        resultSummary: result,
+        finishedAt: DateTime.now(),
+      );
+      final completedPlan = currentPlan.copyWith(
+        steps: steps,
+        updatedAt: DateTime.now(),
+      );
       _activePlan = completedPlan;
       await CompanionDatabase.instance.savePlan(completedPlan);
-      await CompanionDatabase.instance.logAudit(planId: completedPlan.id, stepId: step.id, action: 'completed', message: result.length > 120 ? result.substring(0, 120) : result);
+      await CompanionDatabase.instance.logAudit(
+        planId: completedPlan.id,
+        stepId: step.id,
+        action: 'completed',
+        message: result.length > 120 ? result.substring(0, 120) : result,
+      );
     } catch (e) {
       final currentPlan = _activePlan ?? runningPlan;
       steps = List<CompanionStep>.from(currentPlan.steps);
       if (steps[idx].retryCount < steps[idx].maxRetries) {
-        steps[idx] = steps[idx].copyWith(status: StepStatus.pending, retryCount: steps[idx].retryCount + 1, error: e.toString());
-        final retryPlan = currentPlan.copyWith(steps: steps, updatedAt: DateTime.now());
+        steps[idx] = steps[idx].copyWith(
+          status: StepStatus.pending,
+          retryCount: steps[idx].retryCount + 1,
+          error: e.toString(),
+        );
+        final retryPlan = currentPlan.copyWith(
+          steps: steps,
+          updatedAt: DateTime.now(),
+        );
         _activePlan = retryPlan;
         await CompanionDatabase.instance.savePlan(retryPlan);
-        await CompanionDatabase.instance.logAudit(planId: retryPlan.id, stepId: step.id, action: 'retry', message: e.toString());
+        await CompanionDatabase.instance.logAudit(
+          planId: retryPlan.id,
+          stepId: step.id,
+          action: 'retry',
+          message: e.toString(),
+        );
       } else {
-        steps[idx] = steps[idx].copyWith(status: StepStatus.failed, error: e.toString(), finishedAt: DateTime.now());
-        final failedPlan = currentPlan.copyWith(steps: steps, updatedAt: DateTime.now());
+        steps[idx] = steps[idx].copyWith(
+          status: StepStatus.failed,
+          error: e.toString(),
+          finishedAt: DateTime.now(),
+        );
+        final failedPlan = currentPlan.copyWith(
+          steps: steps,
+          updatedAt: DateTime.now(),
+        );
         _activePlan = failedPlan;
         await CompanionDatabase.instance.savePlan(failedPlan);
-        await CompanionDatabase.instance.logAudit(planId: failedPlan.id, stepId: step.id, action: 'failed', message: e.toString());
+        await CompanionDatabase.instance.logAudit(
+          planId: failedPlan.id,
+          stepId: step.id,
+          action: 'failed',
+          message: e.toString(),
+        );
         _running = false;
-        _updateState(_state.copyWith(mode: CompanionMode.error, statusMessage: 'Failed • ${step.title}', progress: _calcProgress(), lastUpdated: DateTime.now()));
+        _updateState(
+          _state.copyWith(
+            mode: CompanionMode.error,
+            statusMessage: 'Failed • ${step.title}',
+            progress: _calcProgress(),
+            lastUpdated: DateTime.now(),
+          ),
+        );
         notifyListeners();
         return;
       }
     }
 
-    _updateState(_state.copyWith(progress: _calcProgress(), statusMessage: 'Working...', lastUpdated: DateTime.now()));
+    _updateState(
+      _state.copyWith(
+        progress: _calcProgress(),
+        statusMessage: 'Working...',
+        lastUpdated: DateTime.now(),
+      ),
+    );
     notifyListeners();
     // small delay for smooth UI
     await Future.delayed(const Duration(milliseconds: 400));
@@ -311,16 +514,23 @@ Return the plan JSON.''';
           final resp = await AgentManager.instance.processIntent(intent);
           if (resp != null) {
             try {
-              final m = (resp as dynamic).message ?? (resp as dynamic).text ?? resp.toString();
+              final m =
+                  (resp as dynamic).message ??
+                  (resp as dynamic).text ??
+                  resp.toString();
               if (m.toString().isNotEmpty) return m.toString();
             } catch (e, stackTrace) {
-        debugPrint('Ignoring error in autonomous_companion_engine.dart: $e $stackTrace');
-      }
+              debugPrint(
+                'Ignoring error in autonomous_companion_engine.dart: $e $stackTrace',
+              );
+            }
           }
           return 'Handled by agent: $intent';
         case StepTool.ai:
           final q = step.args['query']?.toString() ?? step.description;
-          final r = await ApiService().sendConversation([{'role': 'user', 'content': q}]);
+          final r = await ApiService().sendConversation([
+            {'role': 'user', 'content': q},
+          ]);
           return r;
         case StepTool.memory:
           return 'Memory action noted: ${step.title}';
@@ -334,11 +544,16 @@ Return the plan JSON.''';
           final resp = await AgentManager.instance.processIntent(step.title);
           if (resp != null) {
             try {
-              final m = (resp as dynamic).message ?? (resp as dynamic).text ?? resp.toString();
+              final m =
+                  (resp as dynamic).message ??
+                  (resp as dynamic).text ??
+                  resp.toString();
               if (m.toString().isNotEmpty) return m.toString();
             } catch (e, stackTrace) {
-        debugPrint('Ignoring error in autonomous_companion_engine.dart: $e $stackTrace');
-      }
+              debugPrint(
+                'Ignoring error in autonomous_companion_engine.dart: $e $stackTrace',
+              );
+            }
           }
           return 'Executed: ${step.title}';
       }
@@ -352,7 +567,9 @@ Return the plan JSON.''';
     if (active == null) return -1;
     for (var i = 0; i < active.steps.length; i++) {
       final s = active.steps[i];
-      if (s.status == StepStatus.pending || s.status == StepStatus.awaitingApproval) return i;
+      if (s.status == StepStatus.pending ||
+          s.status == StepStatus.awaitingApproval)
+        return i;
       if (s.status == StepStatus.running) return i;
     }
     return -1;
@@ -361,14 +578,22 @@ Return the plan JSON.''';
   bool _hasPendingApproval() {
     final active = _activePlan;
     if (active == null) return false;
-    return active.steps.any((s) => s.requiresApproval && s.status == StepStatus.awaitingApproval);
+    return active.steps.any(
+      (s) => s.requiresApproval && s.status == StepStatus.awaitingApproval,
+    );
   }
 
   double _calcProgress() {
     final active = _activePlan;
     if (active == null || active.steps.isEmpty) return 0.0;
     final total = active.steps.length;
-    final done = active.steps.where((s) => s.status == StepStatus.completed || s.status == StepStatus.skipped).length;
+    final done = active.steps
+        .where(
+          (s) =>
+              s.status == StepStatus.completed ||
+              s.status == StepStatus.skipped,
+        )
+        .length;
     return done / total;
   }
 
@@ -389,9 +614,21 @@ Return the plan JSON.''';
     return jsonEncode({
       'reasoning': 'Quick plan generated locally.',
       'steps': [
-        {'title': 'Understand goal', 'description': goal, 'tool': 'ai', 'args': {'query': goal}, 'requiresApproval': false},
-        {'title': 'Suggest actions', 'description': 'Give practical next steps based on context', 'tool': 'ai', 'args': {'query': 'Suggest concrete actions for: $goal'}, 'requiresApproval': false},
-      ]
+        {
+          'title': 'Understand goal',
+          'description': goal,
+          'tool': 'ai',
+          'args': {'query': goal},
+          'requiresApproval': false,
+        },
+        {
+          'title': 'Suggest actions',
+          'description': 'Give practical next steps based on context',
+          'tool': 'ai',
+          'args': {'query': 'Suggest concrete actions for: $goal'},
+          'requiresApproval': false,
+        },
+      ],
     });
   }
 }

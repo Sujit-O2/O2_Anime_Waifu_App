@@ -393,7 +393,7 @@ class HabitLoopService {
     if (current >= _cap(loopId)) return snapshot(prefs: p, now: day);
     await HabitLoopStore.saveCounts(p, counts..[loopId] = current + 1, now: day);
     await HydrationNutritionService.instance
-        .logWaterIntake(glassMl)
+        .logWaterIntake(glassMl, day)
         .catchError((Object err) {
       // The nudge is still valid even if the wellness record fails; the
       // counter above is the honest state the UI reads.
