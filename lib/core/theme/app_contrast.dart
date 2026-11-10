@@ -8,6 +8,7 @@
 library;
 
 import 'dart:math' as math;
+import 'package:anime_waifu/config/app_palette.dart';
 
 import 'package:flutter/material.dart';
 
@@ -52,8 +53,8 @@ abstract final class AppContrast {
 
   /// Returns black or white, whichever meets AA on [background] (AL28).
   static Color readableOn(Color background) {
-    const black = Color(0xFF000000);
-    const white = Color(0xFFFFFFFF);
+    const black = AppPalette.cFF000000;
+    const white = AppPalette.cFFFFFFFF;
     return ratio(white, background) >= ratio(black, background) ? white : black;
   }
 
