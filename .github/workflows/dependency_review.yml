@@ -1,0 +1,29 @@
+name: "Dependency Review & Vulnerability Gate"
+
+on:
+  pull_request:
+    branches: [ "main", "feat/**" ]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  dependency-review:
+    name: Scan PR Dependencies for Vulnerabilities
+    runs-on: ubuntu-latest
+    if: github.repository_owner == 'Sujit-O2'
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Dependency Review Action
+        uses: actions/dependency-review-action@v4
+        with:
+          fail-on-severity: high
+          comment-summary-in-pr: always
+        continue-on-error: true
