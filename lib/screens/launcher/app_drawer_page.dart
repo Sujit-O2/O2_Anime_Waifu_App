@@ -7,6 +7,8 @@ import 'package:anime_waifu/config/launcher_colors.dart';
 import 'package:anime_waifu/screens/launcher/widgets/app_list_view.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
+import 'package:path/path.dart' as p;
+import 'package:sqflite/sqflite.dart';
 
 /// App Drawer — displays all installed applications in a searchable grid.
 /// Uses flutter_device_apps package directly for reliable app listing.
@@ -27,6 +29,13 @@ class _AppDrawerPageState extends State<AppDrawerPage> {
   final TextEditingController _searchController = TextEditingController();
   Timer? _searchDebounce;
 
+  // FEAT-OS-003: FTS5 index + category filter.
+  static const _categories = ['All', 'Games', 'Media', 'Work', 'Social'];
+  String _selectedCategory = 'All';
+  Database? _ftsDb;
+  bool _ftsReady = false;
+  final Map<String, String> _appCategory = {};
+
   @override
   void initState() {
     super.initState();
@@ -37,7 +46,160 @@ class _AppDrawerPageState extends State<AppDrawerPage> {
   void dispose() {
     _searchController.dispose();
     _searchDebounce?.cancel();
+    _ftsDb?.close();
     super.dispose();
+  }
+
+  // ── FEAT-OS-003: category inference ──────────────────────────────────
+  /// Infer a coarse category from package prefixes + label keywords.
+  static String inferCategory(AppInfo app) {
+    final pkg = (app.packageName ?? '').toLowerCase();
+    final label = (app.appName ?? '').toLowerCase();
+    bool hasPkg(List<String> keys) => keys.any(pkg.contains);
+    bool hasLabel(List<String> keys) => keys.any(label.contains);
+    if (hasPkg([
+          '.game', '.games', 'gameloft', 'epicgames', 'steam', 'riotgames',
+          'pubg', 'genshin', 'hoyoverse', 'supercell', 'king.com', 'mihoyo',
+        ]) ||
+        hasLabel(['game', 'games', 'play games'])) {
+      return 'Games';
+    }
+    if (hasPkg([
+          'youtube', 'spotify', 'netflix', 'vlc', 'music', 'video', 'gallery',
+          'photos', 'camera', 'twitch', 'soundcloud', 'deezer', 'primevideo',
+          'disney', 'hulu', 'podcast', 'radio', 'media',
+        ]) ||
+        hasLabel(['music', 'video', 'photos', 'camera', 'gallery', 'podcast'])) {
+      return 'Media';
+    }
+    if (hasPkg([
+          'gmail', 'mail', 'drive', 'docs', 'sheets', 'slides', 'calendar',
+          'slack', 'zoom', 'teams', 'notion', 'office', 'keep', 'todo',
+          'tasks', 'meet', 'hangouts', 'outlook', 'yahoo.mail',
+        ]) ||
+        hasLabel(['mail', 'calendar', 'drive', 'docs', 'notes', 'tasks', 'meet'])) {
+      return 'Work';
+    }
+    if (hasPkg([
+          'facebook', 'instagram', 'whatsapp', 'telegram', 'twitter',
+          'discord', 'reddit', 'snapchat', 'tiktok', 'messenger', 'viber',
+          'line', 'wechat', 'signal', 'skype', 'linkedin',
+        ]) ||
+        hasLabel(['chat', 'messenger', 'social'])) {
+      return 'Social';
+    }
+    return 'Other';
+  }
+
+  // ── FEAT-OS-003: FTS5 index ──────────────────────────────────────────
+  Future<void> _initFts() async {
+    try {
+      final dbPath = await getDatabasesPath();
+      final path = p.join(dbPath, 'app_drawer_fts.db');
+      try {
+        _ftsDb = await openDatabase(
+          path,
+          version: 1,
+          onCreate: (db, version) async {
+            await db.execute('''
+              CREATE VIRTUAL TABLE app_search USING fts5(
+                label, package_name, category
+              )
+            ''');
+          },
+        );
+        _ftsReady = true;
+      } catch (_) {
+        // FTS5 unavailable on some OEM SQLite builds — regular table fallback.
+        _ftsDb = await openDatabase(
+          path,
+          version: 1,
+          onCreate: (db, version) async {
+            await db.execute('''
+              CREATE TABLE app_search (
+                label TEXT, package_name TEXT, category TEXT
+              )
+            ''');
+          },
+        );
+        _ftsReady = false;
+      }
+    } catch (e) {
+      AppLogger.warn('AppDrawer', 'FTS init failed, using in-memory filter: $e');
+      _ftsDb = null;
+      _ftsReady = false;
+    }
+  }
+
+  Future<void> _rebuildFtsIndex(List<AppInfo> apps) async {
+    final db = _ftsDb;
+    if (db == null) return;
+    try {
+      final batch = db.batch();
+      batch.delete('app_search');
+      for (final app in apps) {
+        final pkg = app.packageName ?? '';
+        if (pkg.isEmpty) continue;
+        batch.insert('app_search', {
+          'label': app.appName ?? '',
+          'package_name': pkg,
+          'category': _appCategory[pkg] ?? 'Other',
+        });
+      }
+      await batch.commit(noResult: true);
+    } catch (e) {
+      AppLogger.warn('AppDrawer', 'FTS reindex failed: $e');
+    }
+  }
+
+  /// FTS5 MATCH with prefix search; falls back to LIKE/in-memory on failure.
+  Future<List<AppInfo>> _ftsSearch(String query) async {
+    final tokens = query
+        .toLowerCase()
+        .replaceAll(RegExp(r'[^a-z0-9\s]'), ' ')
+        .split(RegExp(r'\s+'))
+        .where((t) => t.isNotEmpty)
+        .toList();
+    if (tokens.isEmpty) return _allApps;
+    final db = _ftsDb;
+    if (db != null && _ftsReady) {
+      try {
+        final ftsQuery = tokens.map((t) => '"$t"*').join(' OR ');
+        final rows = await db.query(
+          'app_search',
+          columns: ['package_name'],
+          where: 'app_search MATCH ?',
+          whereArgs: [ftsQuery],
+        );
+        final pkgs = rows.map((r) => r['package_name'] as String).toSet();
+        return _allApps.where((a) => pkgs.contains(a.packageName)).toList();
+      } catch (e) {
+        AppLogger.warn('AppDrawer', 'FTS MATCH failed, LIKE fallback: $e');
+      }
+    }
+    // Fallback: substring match on label + package.
+    final q = query.toLowerCase();
+    return _allApps
+        .where(
+          (app) =>
+              (app.appName ?? '').toLowerCase().contains(q) ||
+              (app.packageName ?? '').toLowerCase().contains(q),
+        )
+        .toList();
+  }
+
+  Future<void> _applyFilters() async {
+    var result = _searchQuery.isEmpty
+        ? _allApps
+        : await _ftsSearch(_searchQuery);
+    if (_selectedCategory != 'All') {
+      result = result
+          .where((a) => (_appCategory[a.packageName] ?? 'Other') == _selectedCategory)
+          .toList();
+    }
+    if (mounted) {
+      setState(() => _filteredApps = result);
+    }
   }
 
   Future<void> _loadApps() async {
@@ -61,6 +223,13 @@ class _AppDrawerPageState extends State<AppDrawerPage> {
           (b.appName ?? '').toLowerCase(),
         ),
       );
+      for (final app in apps) {
+        final pkg = app.packageName ?? '';
+        if (pkg.isNotEmpty) _appCategory[pkg] = inferCategory(app);
+      }
+      // FEAT-OS-003: build FTS5 index (non-blocking for listing).
+      await _initFts();
+      await _rebuildFtsIndex(apps);
       if (mounted) {
         setState(() {
           _allApps = apps;
@@ -82,23 +251,17 @@ class _AppDrawerPageState extends State<AppDrawerPage> {
 
   void _filterApps(String query) {
     _searchDebounce?.cancel();
-    _searchDebounce = Timer(const Duration(milliseconds: 200), () {
+    _searchDebounce = Timer(const Duration(milliseconds: 200), () async {
       if (mounted) {
-        setState(() {
-          _searchQuery = query.toLowerCase();
-          if (_searchQuery.isEmpty) {
-            _filteredApps = _allApps;
-          } else {
-            _filteredApps = _allApps
-                .where(
-                  (app) =>
-                      (app.appName ?? '').toLowerCase().contains(_searchQuery),
-                )
-                .toList();
-          }
-        });
+        setState(() => _searchQuery = query.toLowerCase());
+        await _applyFilters();
       }
     });
+  }
+
+  void _selectCategory(String category) {
+    setState(() => _selectedCategory = category);
+    _applyFilters();
   }
 
   @override
@@ -137,9 +300,14 @@ class _AppDrawerPageState extends State<AppDrawerPage> {
               child: Row(
                 children: [
                   GestureDetector(
-                    onTap: () => widget.onClose != null
-                        ? widget.onClose!()
-                        : Navigator.of(context).pop(),
+                    onTap: () {
+                      final onClose = widget.onClose;
+                      if (onClose != null) {
+                        onClose();
+                      } else {
+                        Navigator.of(context).pop();
+                      }
+                    },
                     child: Container(
                       width: 42,
                       height: 42,
@@ -265,6 +433,37 @@ class _AppDrawerPageState extends State<AppDrawerPage> {
           ),
 
           const SizedBox(height: 16),
+
+          // FEAT-OS-003: category chips
+          SizedBox(
+            height: 36,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              itemCount: _categories.length,
+              separatorBuilder: (_, _) => const SizedBox(width: 8),
+              itemBuilder: (context, i) {
+                final cat = _categories[i];
+                final selected = cat == _selectedCategory;
+                return ChoiceChip(
+                  label: Text(cat),
+                  selected: selected,
+                  onSelected: (_) => _selectCategory(cat),
+                  labelStyle: GoogleFonts.outfit(
+                    color: selected ? Colors.black : Colors.white70,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  selectedColor: LauncherColors.secondary,
+                  backgroundColor: Colors.white.withValues(alpha: 0.06),
+                  side: BorderSide(
+                    color: LauncherColors.secondary.withValues(alpha: 0.3),
+                  ),
+                );
+              },
+            ),
+          ),
+          const SizedBox(height: 12),
 
           // App Grid — extracted to AppListView for scroll performance (A4).
           Expanded(
