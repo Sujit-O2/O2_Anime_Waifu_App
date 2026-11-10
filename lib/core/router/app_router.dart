@@ -47,6 +47,10 @@ import 'package:anime_waifu/screens/games/berserker_fury_page.dart';
 import 'package:anime_waifu/screens/games/null_zone_page.dart';
 import 'package:anime_waifu/screens/games/mass_resurgence_page.dart';
 import 'package:anime_waifu/screens/games/final_judgment_page.dart';
+import 'package:anime_waifu/screens/games/affection_skill_tree_page.dart';
+import 'package:anime_waifu/screens/games/dating_sim_page.dart';
+import 'package:anime_waifu/screens/games/op_ed_audio_quiz_page.dart';
+import 'package:anime_waifu/screens/games/waifu_passport_page.dart';
 
 // ── New Batch 1 Screens ───────────────────────────────────────────────────
 import 'package:anime_waifu/screens/games/card_battle_page.dart';
@@ -92,8 +96,12 @@ import 'package:anime_waifu/screens/utilities/life_os_dashboard.dart';
 import 'package:anime_waifu/screens/media/anime_calendar_page.dart';
 import 'package:anime_waifu/screens/media/anime_matchmaker_page.dart';
 import 'package:anime_waifu/screens/media/anime_recommender_page.dart';
+import 'package:anime_waifu/screens/media/airing_calendar_page.dart';
 import 'package:anime_waifu/screens/media/episode_alerts_page.dart';
 import 'package:anime_waifu/screens/media/manga_section_page.dart';
+import 'package:anime_waifu/screens/media/manga_tracker_page.dart';
+import 'package:anime_waifu/screens/media/op_ed_player_page.dart';
+import 'package:anime_waifu/screens/media/spoiler_discussions_page.dart';
 import 'package:anime_waifu/screens/media/watch_history_page.dart';
 import 'package:anime_waifu/screens/media/web_streamers_hub_page.dart';
 import 'package:anime_waifu/screens/rituals/checkin_streak_page.dart';
@@ -143,6 +151,9 @@ import 'package:anime_waifu/screens/utilities/background_insights_page.dart';
 import 'package:anime_waifu/screens/utilities/bill_splitter_page.dart';
 import 'package:anime_waifu/screens/utilities/book_recommender_page.dart';
 import 'package:anime_waifu/screens/utilities/bucket_list_page.dart';
+import 'package:anime_waifu/screens/utilities/data_privacy_page.dart';
+import 'package:anime_waifu/screens/utilities/data_vault_page.dart';
+import 'package:anime_waifu/screens/utilities/e2e_sync_page.dart';
 // character_database_page.dart requires args — use MaterialPageRoute
 import 'package:anime_waifu/screens/utilities/chat_analytics_page.dart';
 import 'package:anime_waifu/screens/utilities/chat_share_export_page.dart';
@@ -176,6 +187,7 @@ import 'package:anime_waifu/screens/utilities/multiple_personas_page.dart';
 import 'package:anime_waifu/screens/utilities/music_player_page.dart';
 import 'package:anime_waifu/screens/utilities/notes_pad_page.dart';
 import 'package:anime_waifu/screens/utilities/notifications_settings_page.dart';
+import 'package:anime_waifu/screens/utilities/privacy_mode_page.dart';
 
 import 'package:anime_waifu/screens/utilities/parking_spot_saver_page.dart';
 import 'package:anime_waifu/screens/utilities/password_generator_page.dart';
@@ -222,8 +234,11 @@ import 'package:anime_waifu/screens/utilities/ambient_soundscapes_page.dart';
 import 'package:anime_waifu/screens/utilities/ai_photo_animeifier_page.dart';
 import 'package:anime_waifu/screens/utilities/smart_mood_journal_page.dart';
 import 'package:anime_waifu/screens/utilities/couples_mode_page.dart';
+import 'package:anime_waifu/screens/wellness/ambient_mixer_page.dart';
+import 'package:anime_waifu/screens/wellness/anime_soundboard_page.dart';
 import 'package:anime_waifu/screens/wellness/breathing_page.dart';
 import 'package:anime_waifu/screens/wellness/habit_tracker_page.dart';
+import 'package:anime_waifu/screens/wellness/lofi_radio_page.dart';
 import 'package:anime_waifu/screens/wellness/medication_reminder_page.dart';
 import 'package:anime_waifu/screens/wellness/mood_tracker_page.dart';
 import 'package:anime_waifu/screens/wellness/sleep_mode_page.dart';
@@ -276,6 +291,15 @@ class AppRouter {
   static const String aiImageJournal = '/ai-image-journal';
 
   static const String animeCalendar = '/anime-calendar';
+  static const String airingCalendar = '/airing-calendar';
+  static const String opEdPlayer = '/op-ed-player';
+  static const String opEdAudioQuiz = '/op-ed-audio-quiz';
+  static const String spoilerDiscussions = '/spoiler-discussions';
+  static const String appVault = '/app-vault';
+  static const String animeSoundboard = '/anime-soundboard';
+  static const String ambientMixer = '/ambient-mixer';
+  static const String lofiRadio = '/lofi-radio';
+  static const String mangaTracker = '/manga-tracker';
   static const String animeMatchmaker = '/anime-matchmaker';
   static const String animeQuiz = '/anime-quiz';
   static const String animeRecommender = '/anime-recommender';
@@ -284,6 +308,10 @@ class AppRouter {
   static const String anniversary = '/anniversary';
   static const String appIconPicker = '/app-icon-picker';
   static const String appLogs = '/app-logs';
+  static const String waifuPassport = '/waifu-passport';
+  static const String dataPrivacy = '/data-privacy';
+  static const String e2eSync = '/e2e-sync';
+  static const String privacyMode = '/privacy-mode';
   static const String bookRecommender = '/book-recommender';
   static const String breathing = '/breathing';
   static const String bucketList = '/bucket-list';
@@ -347,6 +375,8 @@ class AppRouter {
   static const String relationshipLevelMap = '/relationship-level-map';
   static const String relationshipTimeline = '/relationship-timeline';
   static const String relationshipTrivia = '/relationship-trivia';
+  static const String affectionSkillTree = '/affection-skill-tree';
+  static const String datingSim = '/dating-sim';
   static const String rockPaperScissors = '/rock-paper-scissors';
   static const String roleplayScenario = '/roleplay-scenario';
   static const String scheduledMessages = '/scheduled-messages';
@@ -528,6 +558,15 @@ class AppRouter {
     aiArtGenerator: (_) => const AiArtGeneratorPage(),
     aiImageJournal: (_) => const AiImageJournalPage(),
     animeCalendar: (_) => const AnimeCalendarPage(),
+    airingCalendar: (_) => const AiringCalendarPage(),
+    opEdPlayer: (_) => const OpEdPlayerPage(),
+    opEdAudioQuiz: (_) => const OpEdAudioQuizPage(),
+    spoilerDiscussions: (_) => const SpoilerDiscussionsPage(),
+    appVault: (_) => const DataVaultPage(),
+    animeSoundboard: (_) => const AnimeSoundboardPage(),
+    ambientMixer: (_) => const AmbientMixerPage(),
+    lofiRadio: (_) => const LofiRadioPage(),
+    mangaTracker: (_) => const MangaTrackerPage(),
     animeMatchmaker: (_) => const AnimeMatchmakerPage(),
     animeQuiz: (_) => const AnimeQuizGamePage(),
     animeRecommender: (_) => const AnimeRecommenderPage(),
@@ -536,6 +575,10 @@ class AppRouter {
     anniversary: (_) => const AnniversaryPage(),
     appIconPicker: (_) => const AppIconPickerPage(),
     appLogs: (_) => const AppLogsPage(),
+    waifuPassport: (_) => const WaifuPassportPage(),
+    dataPrivacy: (_) => const DataPrivacyPage(),
+    e2eSync: (_) => const E2eSyncPage(),
+    privacyMode: (_) => const PrivacyModePage(),
     bookRecommender: (_) => const BookRecommenderPage(),
     breathing: (_) => const BreathingExercisePage(),
     bucketList: (_) => const BucketListPage(),
@@ -598,6 +641,8 @@ class AppRouter {
     relationshipLevelMap: (_) => const RelationshipLevelMapPage(),
     relationshipTimeline: (_) => const RelationshipTimelinePage(),
     relationshipTrivia: (_) => const RelationshipTriviaPage(),
+    affectionSkillTree: (_) => const AffectionSkillTreePage(),
+    datingSim: (_) => const DatingSimPage(),
     rockPaperScissors: (_) => const RockPaperScissorsPage(),
     roleplayScenario: (_) => const RoleplayScenarioPage(),
     scheduledMessages: (_) => const ScheduledMessagesPage(),
