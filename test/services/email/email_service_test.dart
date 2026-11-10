@@ -51,9 +51,9 @@ class _MockHttpClient extends http.BaseClient {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  setUpAll(() async {
-    // Initialize dotenv with no real keys to prevent NotInitializedError
-    dotenv.loadFromString(envString: '# test env');
+  setUpAll(() {
+    // Initialize dotenv with no real keys to prevent NotInitializedError.
+    dotenv.testLoad(fileInput: '# test env');
   });
 
   late _MockHttpClient mockClient;

@@ -50,6 +50,9 @@ jobs:
       - name: Analyze project source
         run: flutter analyze --fatal-infos
 
+      - name: Validate localization key parity
+        run: python3 tool/check_translations.py
+
       # AJ2: Run tests with coverage
       - name: Run tests
         run: flutter test --coverage

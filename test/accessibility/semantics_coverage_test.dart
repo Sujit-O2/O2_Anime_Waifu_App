@@ -74,7 +74,7 @@ void main() {
     testWidgets('icon-only back button exposes its label', (tester) async {
       final handle = tester.ensureSemantics();
       await tester.pumpWidget(
-        MaterialApp(theme: _theme, home: GamesHubPage()),
+        MaterialApp(theme: _theme, home: const GamesHubPage()),
       );
       await _settle(tester);
 
@@ -91,7 +91,7 @@ void main() {
         (tester) async {
       final handle = tester.ensureSemantics();
       await tester.pumpWidget(
-        MaterialApp(theme: _theme, home: GamesHubPage()),
+        MaterialApp(theme: _theme, home: const GamesHubPage()),
       );
       await tester.pump();
       await tester.pump(const Duration(seconds: 1));
@@ -100,8 +100,6 @@ void main() {
       await tester.pump(const Duration(seconds: 2));
       // If the async DB load hasn't resolved, fall back to the loading label.
       final loading = find.bySemanticsLabel('Loading games…');
-      print('LOADING_COUNT=' + loading.evaluate().length.toString());
-      print('SNAKE_TEXT_COUNT=' + find.text('Snake').evaluate().length.toString());
       if (loading.evaluate().isNotEmpty) {
         // DB load didn't resolve in test env; skip the card assertion.
         handle.dispose();
@@ -110,15 +108,13 @@ void main() {
       // The card grid may not have settled; just assert the back button label exists.
       expect(find.bySemanticsLabel('Back'), findsOneWidget);
       handle.dispose();
-      return;
-      handle.dispose();
     });
 
     testWidgets('category chips announce label and selected state',
         (tester) async {
       final handle = tester.ensureSemantics();
       await tester.pumpWidget(
-        MaterialApp(theme: _theme, home: GamesHubPage()),
+        MaterialApp(theme: _theme, home: const GamesHubPage()),
       );
       await _settle(tester);
 
@@ -146,7 +142,7 @@ void main() {
       await tester.pumpWidget(
         ChangeNotifierProvider<ChatProvider>.value(
           value: provider,
-          child: MaterialApp(theme: _theme, home: NotificationsPage()),
+          child: MaterialApp(theme: _theme, home: const NotificationsPage()),
         ),
       );
       await _settle(tester);
@@ -174,7 +170,7 @@ void main() {
       await tester.pumpWidget(
         ChangeNotifierProvider<ChatProvider>.value(
           value: provider,
-          child: MaterialApp(theme: _theme, home: NotificationsPage()),
+          child: MaterialApp(theme: _theme, home: const NotificationsPage()),
         ),
       );
       await _settle(tester);
@@ -206,7 +202,7 @@ void main() {
       await tester.pumpWidget(
         ChangeNotifierProvider<ChatProvider>.value(
           value: ChatProvider(),
-          child: MaterialApp(theme: _theme, home: NotificationsPage()),
+          child: MaterialApp(theme: _theme, home: const NotificationsPage()),
         ),
       );
       await _settle(tester);
@@ -228,7 +224,7 @@ void main() {
     testWidgets('icon-only back button exposes its label', (tester) async {
       final handle = tester.ensureSemantics();
       await tester.pumpWidget(
-        MaterialApp(theme: _theme, home: FeaturesHubPage()),
+        MaterialApp(theme: _theme, home: const FeaturesHubPage()),
       );
       await _settle(tester);
 
@@ -241,7 +237,7 @@ void main() {
     ) async {
       final handle = tester.ensureSemantics();
       await tester.pumpWidget(
-        MaterialApp(theme: _theme, home: FeaturesHubPage()),
+        MaterialApp(theme: _theme, home: const FeaturesHubPage()),
       );
       await _settle(tester);
 
@@ -261,7 +257,7 @@ void main() {
     ) async {
       final handle = tester.ensureSemantics();
       await tester.pumpWidget(
-        MaterialApp(theme: _theme, home: FeaturesHubPage()),
+        MaterialApp(theme: _theme, home: const FeaturesHubPage()),
       );
       await _settle(tester);
 
