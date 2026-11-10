@@ -57,8 +57,13 @@ class _QrScannerPageState extends State<QrScannerPage>
   Future<void> _load() async {
     final p = PrefsCache.instance;
     try {
-      _history = (jsonDecode(p.getString('qr_history_data') ?? '[]') as List)
-          .cast<Map<String, dynamic>>();
+      final decoded = jsonDecode(p.getString('qr_history_data') ?? '[]');
+      if (decoded is List) {
+        _history = decoded
+            .whereType<Map<dynamic, dynamic>>()
+            .map((e) => Map<String, dynamic>.from(e))
+            .toList();
+      }
     } catch (e) {
       if (kDebugMode) AppLogger.debug('Auto', '[QR] _load failed: $e');
     }
@@ -93,10 +98,8 @@ class _QrScannerPageState extends State<QrScannerPage>
 
   void _onDetect(BarcodeCapture capture) {
     if (_scannedData != null) return;
-    final barcode = capture.barcodes.firstOrNull;
-    if (barcode == null || barcode.rawValue == null) return;
-
-    final data = barcode.rawValue!;
+    final data = capture.barcodes.firstOrNull?.rawValue;
+    if (data == null) return;
     String type = 'text';
     if (RegExp(r'https?://').hasMatch(data)) {
       type = 'url';
@@ -556,7 +559,7 @@ class _QrScannerPageState extends State<QrScannerPage>
                             ),
                           ),
                           Text(
-                            _timeAgo(h['time'] as int),
+                            _timeAgo((h['time'] as num?)?.toInt() ?? 0),
                             style: GoogleFonts.outfit(
                               color: Colors.white.withValues(alpha: 0.24),
                               fontSize: 9,

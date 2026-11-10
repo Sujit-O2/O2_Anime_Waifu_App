@@ -27,6 +27,13 @@ class _CompanionBuilderPageState extends State<CompanionBuilderPage> {
 
   File? _avatarImage;
 
+  @override
+  void dispose() {
+    _nameCtrl.dispose();
+    _backstoryCtrl.dispose();
+    super.dispose();
+  }
+
   Future<void> _pickImage() async {
     final picker = ImagePicker();
     final pickedFile = await picker.pickImage(source: ImageSource.gallery, imageQuality: 80, maxWidth: 1024, maxHeight: 1024);

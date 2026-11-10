@@ -53,9 +53,17 @@ class _AutoWorkflowBuilderPageState extends State<AutoWorkflowBuilderPage> {
   Future<void> _load() async {
     final p = PrefsCache.instance;
     final raw = p.getString('workflows') ?? '[]';
-    setState(
-      () => _workflows = List<Map<String, dynamic>>.from(jsonDecode(raw)),
-    );
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is List) {
+        setState(
+          () => _workflows = decoded
+              .whereType<Map<dynamic, dynamic>>()
+              .map((e) => Map<String, dynamic>.from(e))
+              .toList(),
+        );
+      }
+    } catch (_) {}
   }
 
   Future<void> _save() async {

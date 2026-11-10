@@ -74,8 +74,8 @@ class _CognitiveLoadDetectorPageState extends State<CognitiveLoadDetectorPage>
     ],
   };
 
-  Color get _stateColor => Color(_states[_state]!['color'] as int);
-  IconData get _stateIcon => _states[_state]!['icon'] as IconData;
+  Color get _stateColor => Color((_states[_state]?['color'] as int?) ?? 0xFF00E676);
+  IconData get _stateIcon => (_states[_state]?['icon'] as IconData?) ?? Icons.sentiment_satisfied_rounded;
 
   @override
   void initState() {
@@ -161,7 +161,7 @@ class _CognitiveLoadDetectorPageState extends State<CognitiveLoadDetectorPage>
 
   @override
   Widget build(BuildContext context) {
-    final suggestions = _suggestions[_state]!;
+    final suggestions = _suggestions[_state] ?? const <String>[];
     return Scaffold(
       backgroundColor: _bg,
       appBar: AppBar(
@@ -411,7 +411,7 @@ class _CognitiveLoadDetectorPageState extends State<CognitiveLoadDetectorPage>
                     Text(
                       h['state'] as String,
                       style: TextStyle(
-                        color: Color(_states[h['state']]!['color'] as int),
+                        color: Color((_states[h['state']]?['color'] as int?) ?? 0xFF00E676),
                         fontSize: 11,
                         fontWeight: FontWeight.bold,
                       ),

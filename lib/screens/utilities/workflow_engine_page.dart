@@ -94,23 +94,31 @@ class _WorkflowEnginePageState extends State<WorkflowEnginePage> {
     final d = prefs.getString('workflow_engine');
     if (d != null) {
       if (!mounted) return;
-      setState(
-        () => _workflows = (jsonDecode(d) as List).cast<Map<String, dynamic>>(),
-      );
-    } else {
-      setState(
-        () => _workflows = _presets
-            .map(
-              (p) => {
-                ...p,
-                'progress': 0,
-                'created': DateTime.now().toIso8601String(),
-              },
-            )
-            .toList(),
-      );
-      await _save();
+      try {
+        final decoded = jsonDecode(d);
+        if (decoded is List) {
+          setState(
+            () => _workflows = decoded
+                .whereType<Map<dynamic, dynamic>>()
+                .map((e) => Map<String, dynamic>.from(e))
+                .toList(),
+          );
+          return;
+        }
+      } catch (_) {}
     }
+    setState(
+      () => _workflows = _presets
+          .map(
+            (p) => {
+              ...p,
+              'progress': 0,
+              'created': DateTime.now().toIso8601String(),
+            },
+          )
+          .toList(),
+    );
+    await _save();
   }
 
   Future<void> _save() async {
@@ -174,10 +182,9 @@ class _WorkflowEnginePageState extends State<WorkflowEnginePage> {
     setState(() {
       _activeIdx = _activeIdx == idx ? null : idx;
       if (_activeIdx != null) {
-        _workflows[idx]['completed'] = List.filled(
-          (_workflows[idx]['steps'] as List).length,
-          false,
-        );
+        final rawSteps = _workflows[idx]['steps'];
+        final len = rawSteps is List ? rawSteps.length : 0;
+        _workflows[idx]['completed'] = List.filled(len, false);
         _workflows[idx]['progress'] = 0;
       }
     });
@@ -213,11 +220,16 @@ class _WorkflowEnginePageState extends State<WorkflowEnginePage> {
         itemCount: _workflows.length,
         itemBuilder: (_, i) {
           final w = _workflows[i];
-          final steps = (w['steps'] as List).cast<String>();
+          final rawSteps = w['steps'];
+          final steps = rawSteps is List
+              ? rawSteps.map((s) => s.toString()).toList()
+              : <String>[];
           final completed =
               (w['completed'] as List?) ?? List.filled(steps.length, false);
           final isActive = _activeIdx == i;
-          final progress = (w['progress'] as int? ?? 0) / steps.length;
+          final progress = steps.isEmpty
+              ? 0.0
+              : ((w['progress'] as num?)?.toDouble() ?? 0.0) / steps.length;
           final c = isActive ? Colors.greenAccent : Colors.cyanAccent;
 
           return Container(

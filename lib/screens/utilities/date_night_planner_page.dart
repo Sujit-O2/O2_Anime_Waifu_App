@@ -76,10 +76,15 @@ class _DateNightPlannerPageState extends State<DateNightPlannerPage>
     final raw = prefs.getString('date_planner_history_v2');
     if (raw != null && mounted) {
       try {
-        setState(
-          () =>
-              _history = (jsonDecode(raw) as List).cast<Map<String, dynamic>>(),
-        );
+        final decoded = jsonDecode(raw);
+        if (decoded is List) {
+          setState(
+            () => _history = decoded
+                .whereType<Map<dynamic, dynamic>>()
+                .map((e) => Map<String, dynamic>.from(e))
+                .toList(),
+          );
+        }
       } catch (e) {
         if (kDebugMode)
           AppLogger.debug('Auto', '[DateNight] _loadHistory parse failed: $e');
@@ -163,7 +168,7 @@ class _DateNightPlannerPageState extends State<DateNightPlannerPage>
 
   @override
   Widget build(BuildContext context) {
-    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
+    final tokens = context.appTokens;
     return FeaturePageV2(
       title: 'DATE NIGHT PLANNER',
       subtitle: '${_history.length} dates planned • +5 XP',

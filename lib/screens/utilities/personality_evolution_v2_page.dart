@@ -61,9 +61,9 @@ class _PersonalityEvolutionV2PageState
     setState(() {
       _totalInteractions = p.getInt('pe_interactions') ?? 0;
       _evolutionLevel = ((_totalInteractions / 50).floor() + 1).clamp(1, 5);
-      _currentPersona = _personas[_evolutionLevel]!;
+      _currentPersona = _personas[_evolutionLevel] ?? _personas[1] ?? 'Warm Companion';
       for (final k in _traits.keys) {
-        _traits[k] = p.getDouble('pe_trait_$k') ?? _traits[k]!;
+        _traits[k] = p.getDouble('pe_trait_$k') ?? _traits[k] ?? 0.5;
       }
     });
   }
@@ -74,33 +74,33 @@ class _PersonalityEvolutionV2PageState
       // Drift traits based on interaction type
       switch (type) {
         case 'Deep Talk':
-          _traits['Empathy'] = (_traits['Empathy']! + 0.03).clamp(0.0, 1.0);
-          _traits['Seriousness'] = (_traits['Seriousness']! + 0.02).clamp(
+          _traits['Empathy'] = ((_traits['Empathy'] ?? 0.5) + 0.03).clamp(0.0, 1.0);
+          _traits['Seriousness'] = ((_traits['Seriousness'] ?? 0.5) + 0.02).clamp(
             0.0,
             1.0,
           );
           break;
         case 'Joke':
-          _traits['Playfulness'] = (_traits['Playfulness']! + 0.04).clamp(
+          _traits['Playfulness'] = ((_traits['Playfulness'] ?? 0.5) + 0.04).clamp(
             0.0,
             1.0,
           );
-          _traits['Affection'] = (_traits['Affection']! + 0.01).clamp(0.0, 1.0);
+          _traits['Affection'] = ((_traits['Affection'] ?? 0.5) + 0.01).clamp(0.0, 1.0);
           break;
         case 'Advice':
-          _traits['Confidence'] = (_traits['Confidence']! + 0.03).clamp(
+          _traits['Confidence'] = ((_traits['Confidence'] ?? 0.5) + 0.03).clamp(
             0.0,
             1.0,
           );
-          _traits['Curiosity'] = (_traits['Curiosity']! + 0.02).clamp(0.0, 1.0);
+          _traits['Curiosity'] = ((_traits['Curiosity'] ?? 0.5) + 0.02).clamp(0.0, 1.0);
           break;
         case 'Vent':
-          _traits['Empathy'] = (_traits['Empathy']! + 0.05).clamp(0.0, 1.0);
-          _traits['Affection'] = (_traits['Affection']! + 0.02).clamp(0.0, 1.0);
+          _traits['Empathy'] = ((_traits['Empathy'] ?? 0.5) + 0.05).clamp(0.0, 1.0);
+          _traits['Affection'] = ((_traits['Affection'] ?? 0.5) + 0.02).clamp(0.0, 1.0);
           break;
       }
       _evolutionLevel = ((_totalInteractions / 50).floor() + 1).clamp(1, 5);
-      _currentPersona = _personas[_evolutionLevel]!;
+      _currentPersona = _personas[_evolutionLevel] ?? _personas[1] ?? 'Warm Companion';
       _events.insert(0, {
         'type': type,
         'time': DateTime.now().toString().substring(11, 16),
@@ -111,7 +111,10 @@ class _PersonalityEvolutionV2PageState
     final p = PrefsCache.instance;
     await p.setInt('pe_interactions', _totalInteractions);
     for (final k in _traits.keys) {
-      await p.setDouble('pe_trait_$k', _traits[k]!);
+      final traitVal = _traits[k];
+      if (traitVal != null) {
+        await p.setDouble('pe_trait_$k', traitVal);
+      }
     }
   }
 

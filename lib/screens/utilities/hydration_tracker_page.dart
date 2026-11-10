@@ -77,8 +77,8 @@ class _HydrationTrackerPageState extends State<HydrationTrackerPage>
           if (data != null) {
             _todayGlasses = data['todayGlasses'] as int? ?? 0;
             _goalGlasses = data['goalGlasses'] as int? ?? 8;
-            _streak = data['streak'] as int? ?? 0;
-            _longestStreak = data['longestStreak'] as int? ?? 0;
+            _streak = (data['streak'] as num?)?.toInt() ?? 0;
+            _longestStreak = (data['longestStreak'] as num?)?.toInt() ?? 0;
             final today = data['todayKey'] as String?;
             // Reset if it's a new day
             if (today != _todayKey()) {
@@ -86,9 +86,13 @@ class _HydrationTrackerPageState extends State<HydrationTrackerPage>
             }
             final weeklyRaw = data['weeklyLog'] as String?;
             if (weeklyRaw != null && weeklyRaw.isNotEmpty) {
-              _weeklyLog = (jsonDecode(weeklyRaw) as List)
-                  .map((e) => Map<String, dynamic>.from(e))
-                  .toList();
+              final decodedWeekly = jsonDecode(weeklyRaw);
+              if (decodedWeekly is List) {
+                _weeklyLog = decodedWeekly
+                    .whereType<Map<dynamic, dynamic>>()
+                    .map((e) => Map<String, dynamic>.from(e))
+                    .toList();
+              }
             }
             if (mounted) {
               setState(() => _loading = false);
@@ -115,9 +119,13 @@ class _HydrationTrackerPageState extends State<HydrationTrackerPage>
     _reminderEnabled = ReminderService.instance.hydrationEnabled;
     try {
       final raw = p.getString('hydration_weekly') ?? '[]';
-      _weeklyLog = (jsonDecode(raw) as List)
-          .map((e) => Map<String, dynamic>.from(e))
-          .toList();
+      final decodedWeekly = jsonDecode(raw);
+      if (decodedWeekly is List) {
+        _weeklyLog = decodedWeekly
+            .whereType<Map<dynamic, dynamic>>()
+            .map((e) => Map<String, dynamic>.from(e))
+            .toList();
+      }
     } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[Hydration] Prefs load failed: $e');

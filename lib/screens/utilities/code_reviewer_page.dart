@@ -24,7 +24,19 @@ class _CodeReviewerPageState extends State<CodeReviewerPage> {
   Future<void> _load() async {
     final prefs = PrefsCache.instance;
     final d = prefs.getString('code_reviewer_history');
-    if (d != null) setState(() => _history = (jsonDecode(d) as List).cast<Map<String, dynamic>>());
+    if (d != null) {
+      try {
+        final decoded = jsonDecode(d);
+        if (decoded is List) {
+          setState(
+            () => _history = decoded
+                .whereType<Map<dynamic, dynamic>>()
+                .map((e) => Map<String, dynamic>.from(e))
+                .toList(),
+          );
+        }
+      } catch (_) {}
+    }
   }
 
   Future<void> _save() async {

@@ -318,7 +318,7 @@ class _FutureSimulationPageState extends State<FutureSimulationPage> {
               _label('RISK ANALYSIS'),
               const SizedBox(height: 8),
               Text(
-                _risks[_category]!,
+                _risks[_category] ?? '',
                 style: TextStyle(
                   color: Colors.white.withValues(alpha: 0.7),
                   fontSize: 13,

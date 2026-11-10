@@ -55,9 +55,13 @@ class _PackageTrackerPageState extends State<PackageTrackerPage> {
   Future<void> _load() async {
     final p = PrefsCache.instance;
     try {
-      _packages =
-          (jsonDecode(p.getString('package_tracker_data') ?? '[]') as List)
-              .cast<Map<String, dynamic>>();
+      final decoded = jsonDecode(p.getString('package_tracker_data') ?? '[]');
+      if (decoded is List) {
+        _packages = decoded
+            .whereType<Map<dynamic, dynamic>>()
+            .map((e) => Map<String, dynamic>.from(e))
+            .toList();
+      }
     } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[PackageTracker] _load failed: $e');
@@ -187,7 +191,7 @@ class _PackageTrackerPageState extends State<PackageTrackerPage> {
                           ),
                         ),
                         Text(
-                          '${_packages.where((p) => (p['status'] as int) < 5).length} active shipments',
+                          '${_packages.where((p) => ((p['status'] as num?)?.toInt() ?? 0) < 5).length} active shipments',
                           style: GoogleFonts.outfit(
                             color: Colors.purpleAccent,
                             fontSize: 11,
@@ -395,7 +399,7 @@ class _PackageTrackerPageState extends State<PackageTrackerPage> {
 
   Widget _buildPackageCard(int i) {
     final pkg = _packages[i];
-    final status = pkg['status'] as int;
+    final status = (pkg['status'] as num?)?.toInt() ?? 0;
     final isDelivered = status >= 5;
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
@@ -506,7 +510,7 @@ class _PackageTrackerPageState extends State<PackageTrackerPage> {
           ),
           const SizedBox(height: 8),
           Text(
-            _statuses[status],
+            _statuses[status.clamp(0, _statuses.length - 1)],
             style: GoogleFonts.outfit(
               color: isDelivered
                   ? Colors.greenAccent
@@ -516,7 +520,7 @@ class _PackageTrackerPageState extends State<PackageTrackerPage> {
             ),
           ),
           Text(
-            _timeAgo(pkg['time'] as int),
+            _timeAgo((pkg['time'] as num?)?.toInt() ?? 0),
             style: GoogleFonts.outfit(
               color: Colors.white.withValues(alpha: 0.24),
               fontSize: 10,

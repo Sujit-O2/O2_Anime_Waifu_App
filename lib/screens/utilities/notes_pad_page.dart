@@ -38,7 +38,7 @@ class _Note {
     title: j['title']?.toString() ?? '',
     body: j['body']?.toString() ?? '',
     color: j['color']?.toString() ?? '',
-    date: DateTime.parse(j['date']?.toString() ?? ''),
+    date: DateTime.tryParse(j['date']?.toString() ?? '') ?? DateTime.now(),
   );
 }
 
@@ -66,13 +66,16 @@ class _NotesPadPageState extends State<NotesPadPage> {
     final raw = p.getString('notespad');
     if (raw != null) {
       try {
-        final list = jsonDecode(raw) as List;
-        if (!mounted) return;
-        setState(
-          () => _notes = list
-              .map((e) => _Note.fromJson(e as Map<String, dynamic>))
-              .toList(),
-        );
+        final decoded = jsonDecode(raw);
+        if (decoded is List) {
+          if (!mounted) return;
+          setState(
+            () => _notes = decoded
+                .whereType<Map<dynamic, dynamic>>()
+                .map((e) => _Note.fromJson(Map<String, dynamic>.from(e)))
+                .toList(),
+          );
+        }
       } catch (e) {
         if (kDebugMode) AppLogger.debug('Auto', '[NotesPad] _load failed: $e');
       }
