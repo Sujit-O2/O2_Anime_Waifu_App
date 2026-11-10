@@ -65,7 +65,7 @@ class ScreenshotButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
+    final tokens = context.appTokens;
     return Positioned(
       bottom: 16,
       right: 16,

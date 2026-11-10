@@ -52,7 +52,8 @@ class HeartBurstOverlay {
 
   static void show(BuildContext context, {Offset? position}) {
     final now = DateTime.now();
-    if (_lastShown != null && now.difference(_lastShown!) < debounce) return;
+    final last = _lastShown;
+    if (last != null && now.difference(last) < debounce) return;
     _lastShown = now;
 
     _removeCurrent();
@@ -181,7 +182,7 @@ class ConfettiBurst {
 
   static void show(BuildContext context) {
     _entry?.remove();
-    _entry = OverlayEntry(
+    final entry = OverlayEntry(
       builder: (_) => _ConfettiWidget(
         onDone: () {
           _entry?.remove();
@@ -189,7 +190,8 @@ class ConfettiBurst {
         },
       ),
     );
-    Overlay.of(context).insert(_entry!);
+    _entry = entry;
+    Overlay.of(context).insert(entry);
   }
 }
 
@@ -209,7 +211,9 @@ class _ConfettiWidgetState extends State<_ConfettiWidget>
   void initState() {
     super.initState();
     final rng = Random();
-    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
+    final tokens =
+        Theme.of(context).extension<AppDesignTokens>() ??
+        AppDesignTokens.fallback();
     _pieces = List.generate(
       30,
       (_) => _ConfettiPiece(

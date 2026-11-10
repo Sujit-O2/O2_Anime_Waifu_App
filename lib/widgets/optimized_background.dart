@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'package:anime_waifu/config/app_palette.dart';
 import 'package:flutter/material.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/config/optimized_performance.dart';
@@ -320,17 +321,17 @@ class ParticlePainter extends CustomPainter {
           _drawStar(canvas, Offset(x, y), p.size);
 
         case ParticleType.sakura:
-          _paint.color = (accentColor ?? const Color(0xFFFFB7C5)).withValues(
+          _paint.color = (accentColor ?? AppPalette.cFFFFB7C5).withValues(
             alpha: p.opacity,
           );
           _drawSakura(canvas, Offset(x, y), p.size);
 
         case ParticleType.embers:
-          _paint.color = (secondaryColor ?? const Color(0xFFFF6B35)).withValues(
+          _paint.color = (secondaryColor ?? AppPalette.cFFFF6B35).withValues(
             alpha: p.opacity,
           );
           canvas.drawCircle(Offset(x, y), p.size, _paint);
-          _paint.color = (secondaryColor ?? const Color(0xFFFF6B35)).withValues(
+          _paint.color = (secondaryColor ?? AppPalette.cFFFF6B35).withValues(
             alpha: p.opacity * 0.25,
           );
           canvas.drawCircle(Offset(x, y), p.size * 2.2, _paint);
@@ -349,7 +350,7 @@ class ParticlePainter extends CustomPainter {
           _paint.style = PaintingStyle.fill;
 
         case ParticleType.leaves:
-          _paint.color = const Color(0xFF4CAF50).withValues(alpha: p.opacity);
+          _paint.color = AppPalette.cFF4CAF50.withValues(alpha: p.opacity);
           _drawLeaf(canvas, Offset(x, y), p.size);
 
         case ParticleType.rain:

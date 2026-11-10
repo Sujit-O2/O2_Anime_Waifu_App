@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:anime_waifu/config/app_palette.dart';
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -137,7 +138,7 @@ class _PremiumChatInputBarState extends State<PremiumChatInputBar> {
           padding: const EdgeInsets.fromLTRB(10, 8, 8, 8),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(24),
-            color: const Color(0xED12131B),
+            color: AppPalette.cED12131B,
             border: Border.all(
               color: widget.isListening || _isFocused
                   ? accent.withValues(alpha: 0.72)
@@ -179,13 +180,13 @@ class _PremiumChatInputBarState extends State<PremiumChatInputBar> {
                     ? _buildListeningIndicator(accent)
                     : _buildTextField(accent),
               ),
-              if (widget.onImagePick != null)
+              if (widget.onImagePick case final onImagePick?)
                 _composerButton(
                   icon: widget.hasImage
                       ? Icons.image_rounded
                       : Icons.add_photo_alternate_outlined,
                   color: widget.hasImage ? accent : Colors.white70,
-                  onTap: widget.onImagePick!,
+                  onTap: onImagePick,
                 ),
               if (!showSend)
                 _composerButton(

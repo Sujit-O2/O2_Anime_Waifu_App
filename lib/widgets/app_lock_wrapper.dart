@@ -1,4 +1,5 @@
 import 'package:anime_waifu/core/async/safe_async.dart';
+import 'package:anime_waifu/config/app_palette.dart';
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'package:anime_waifu/core/services/asset_precache_service.dart';
 import 'dart:async';
@@ -259,9 +260,9 @@ class AppLockWrapperState extends State<AppLockWrapper>
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     colors: [
-                      const Color(0xFF14040A),
+                      AppPalette.cFF14040A,
                       theme.colorScheme.surface,
-                      const Color(0xFF250014),
+                      AppPalette.cFF250014,
                     ],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
@@ -293,7 +294,7 @@ class AppLockWrapperState extends State<AppLockWrapper>
   }
 
   Widget _buildBiometricLock(BuildContext context, Duration entranceDuration) {
-    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
+    final tokens = context.appTokens;
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
@@ -359,7 +360,7 @@ class AppLockWrapperState extends State<AppLockWrapper>
                   key: ValueKey(_authError),
                   padding: const EdgeInsets.only(top: 14),
                   child: Text(
-                    _authError!,
+                    _authError ?? '',
                     textAlign: TextAlign.center,
                     style: GoogleFonts.outfit(
                       color: Colors.white.withValues(alpha: 0.78),
@@ -427,7 +428,7 @@ class AppLockWrapperState extends State<AppLockWrapper>
   }
 
   Widget _buildPinPad(BuildContext context) {
-    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
+    final tokens = context.appTokens;
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
@@ -460,9 +461,9 @@ class AppLockWrapperState extends State<AppLockWrapper>
           ),
         ),
         const SizedBox(height: 16),
-        if (_authError != null)
+        if (_authError case final err?)
           Text(
-            _authError!,
+            err,
             style: GoogleFonts.outfit(color: Colors.redAccent, fontSize: 12),
           ),
         const SizedBox(height: 24),

@@ -140,10 +140,10 @@ class _TypingIndicatorState extends State<TypingIndicator>
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    if (widget.customText != null) ...[
+                    if (widget.customText case final customText?) ...[
                       Flexible(
                         child: Text(
-                          widget.customText!,
+                          customText,
                           style: theme.textTheme.bodyMedium?.copyWith(
                             color: theme.colorScheme.onSurface.withValues(
                               alpha: 0.7,
@@ -225,14 +225,15 @@ class _TypingIndicatorState extends State<TypingIndicator>
         ],
       ),
       child: ClipOval(
-        child: widget.avatarUrl != null
-            ? Image.asset(
-                widget.avatarUrl!,
-                cacheWidth: 96,
-                fit: BoxFit.cover,
-                errorBuilder: (_, _, _) => _buildDefaultAvatar(theme),
-              )
-            : _buildDefaultAvatar(theme),
+        child: switch (widget.avatarUrl) {
+          final avatarUrl? => Image.asset(
+              avatarUrl,
+              cacheWidth: 96,
+              fit: BoxFit.cover,
+              errorBuilder: (_, _, _) => _buildDefaultAvatar(theme),
+            ),
+          _ => _buildDefaultAvatar(theme),
+        },
       ),
     );
   }

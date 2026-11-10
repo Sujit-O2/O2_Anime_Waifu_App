@@ -5,7 +5,7 @@ import 'package:anime_waifu/core/widgets/optimized_image.dart';
 /// Grid of pinned conversation moments.
 ///
 /// Moved out of `lib/services/memory_context/pinboard_service.dart`
-/// per TODO #133 so the service stays pure logic. The service file
+/// per completed issue #133 so the service stays pure logic. The service file
 /// re-exports this widget for backward compatibility.
 class PinboardWidget extends StatelessWidget {
   final List<PinnedMoment> moments;
@@ -44,20 +44,21 @@ class PinboardWidget extends StatelessWidget {
                 Positioned.fill(
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(16),
-                    child: moment.imageUrl != null
-                        ? Image.network(
-                            moment.imageUrl!,
-                            fit: BoxFit.cover,
-                            // AQ67: full-bleed card image — cap the decode at
-                            // one screen width instead of the source size.
-                            cacheWidth: ImageDecodeBudget.widthFor(
-                              MediaQuery.sizeOf(context).width,
-                              devicePixelRatio: MediaQuery.devicePixelRatioOf(
-                                context,
-                              ),
+                    child: switch (moment.imageUrl) {
+                      final imageUrl? => Image.network(
+                          imageUrl,
+                          fit: BoxFit.cover,
+                          // AQ67: full-bleed card image — cap the decode at
+                          // one screen width instead of the source size.
+                          cacheWidth: ImageDecodeBudget.widthFor(
+                            MediaQuery.sizeOf(context).width,
+                            devicePixelRatio: MediaQuery.devicePixelRatioOf(
+                              context,
                             ),
-                          )
-                        : Container(color: Colors.transparent),
+                          ),
+                        ),
+                      _ => Container(color: Colors.transparent),
+                    },
                   ),
                 ),
                 Positioned(
