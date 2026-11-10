@@ -1,4 +1,5 @@
 import 'package:anime_waifu/widgets/list_skeleton.dart';
+import 'package:anime_waifu/config/app_palette.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/games_gamification/achievements_service.dart';
@@ -70,13 +71,13 @@ class _AchievementManagerPageState extends State<AchievementManagerPage> {
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [
-            const Color(0xFFEAB308).withValues(alpha: 0.1),
+            AppPalette.cFFEAB308.withValues(alpha: 0.1),
             Colors.transparent,
           ],
         ),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: const Color(0xFFEAB308).withValues(alpha: 0.15),
+          color: AppPalette.cFFEAB308.withValues(alpha: 0.15),
         ),
       ),
       child: Column(
@@ -97,7 +98,7 @@ class _AchievementManagerPageState extends State<AchievementManagerPage> {
               value: total > 0 ? unlocked / total : 0,
               backgroundColor: Colors.white.withValues(alpha: 0.06),
               valueColor: const AlwaysStoppedAnimation<Color>(
-                Color(0xFFEAB308),
+                AppPalette.cFFEAB308,
               ),
               minHeight: 6,
             ),
@@ -112,7 +113,7 @@ class _AchievementManagerPageState extends State<AchievementManagerPage> {
       children: [
         Icon(
           icon,
-          color: const Color(0xFFEAB308).withValues(alpha: 0.7),
+          color: AppPalette.cFFEAB308.withValues(alpha: 0.7),
           size: 20,
         ),
         const SizedBox(height: 4),
@@ -171,7 +172,7 @@ class _AchievementManagerPageState extends State<AchievementManagerPage> {
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
           color: isUnlocked
-              ? const Color(0xFFEAB308).withValues(alpha: 0.2)
+              ? AppPalette.cFFEAB308.withValues(alpha: 0.2)
               : Colors.white.withValues(alpha: 0.06),
         ),
       ),
@@ -207,7 +208,7 @@ class _AchievementManagerPageState extends State<AchievementManagerPage> {
           Icon(
             isUnlocked ? Icons.check_circle_rounded : Icons.lock_rounded,
             color: isUnlocked
-                ? const Color(0xFF22C55E)
+                ? AppPalette.cFF22C55E
                 : Colors.white.withValues(alpha: 0.24),
             size: 20,
           ),

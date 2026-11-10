@@ -308,7 +308,7 @@ class UserAnalyticsDashboardPage extends StatelessWidget {
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.end,
                           children: List<Widget>.generate(24, (hour) {
-                            final value = hourActivity[hour]!;
+                            final value = hourActivity[hour] ?? 0;
                             return Expanded(
                               child: Padding(
                                 padding: const EdgeInsets.symmetric(
