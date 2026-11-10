@@ -27,6 +27,7 @@ import 'package:battery_plus/battery_plus.dart';
 import 'package:flutter/foundation.dart';
 
 import 'package:anime_waifu/config/optimized_performance.dart';
+import 'package:anime_waifu/services/utilities_core/home_widget_service.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 
 /// Singleton that tracks battery state and exposes power-save flags.
@@ -63,6 +64,8 @@ class BatteryAwareService extends ChangeNotifier {
       _level = await _battery.batteryLevel;
       _state = await _battery.batteryState;
       AppLogger.info(_tag, 'Init level=$_level% state=$_state');
+      // Seed the assistant widget's battery readout on startup.
+      unawaited(HomeWidgetService.updateBatteryLevel(_level));
 
       // Stream for mode changes (charging ↔ discharging ↔ saving).
       _stateSub = _battery.onBatteryStateChanged.listen(_onStateChange);
@@ -86,12 +89,16 @@ class BatteryAwareService extends ChangeNotifier {
     _state = state;
     AppLogger.debug(_tag, 'State changed → $state');
     notifyListeners();
+    // Mode flips (e.g. charging started) often move the level; re-read it.
+    _battery.batteryLevel.then(_updateLevel).catchError((_) => _level);
   }
 
   void _updateLevel(int level) {
     if (_level == level) return;
     final wasInSave = isSaving;
     _level = level;
+    // Keep the assistant widget's battery readout in step with the OS.
+    unawaited(HomeWidgetService.updateBatteryLevel(level));
     if (wasInSave != isSaving) {
       AppLogger.info(_tag, 'Saving mode → $isSaving (level=$_level%)');
       notifyListeners();
