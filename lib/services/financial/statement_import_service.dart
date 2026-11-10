@@ -22,9 +22,10 @@ class StatementImportService {
         allowedExtensions: ['csv', 'txt', 'xls', 'xlsx', 'pdf'],
       );
 
-      if (picked == null || picked.path == null) return [];
+      final filePath = picked?.path;
+      if (picked == null || filePath == null) return [];
 
-      final file = File(picked.path!);
+      final file = File(filePath);
       final extension = picked.extension?.toLowerCase();
 
       if (extension == 'pdf') {
@@ -69,7 +70,9 @@ class StatementImportService {
       final excel = Excel.decodeBytes(bytes);
 
       for (var table in excel.tables.keys) {
-        for (var row in excel.tables[table]!.rows) {
+        final currentTable = excel.tables[table];
+        if (currentTable == null) continue;
+        for (var row in currentTable.rows) {
           // Convert row to a simple string for our existing line parser
           final line = row
               .map((cell) => cell?.value?.toString() ?? '')
@@ -97,7 +100,9 @@ class StatementImportService {
     ).firstMatch(line);
     if (amountMatch == null) return null;
 
-    final amount = double.tryParse(amountMatch.group(1)!.replaceAll(',', ''));
+    final groupVal = amountMatch.group(1);
+    if (groupVal == null) return null;
+    final amount = double.tryParse(groupVal.replaceAll(',', ''));
     if (amount == null || amount <= 0) return null;
 
     // Guess if it's a debit or credit
@@ -161,21 +166,25 @@ class StatementImportService {
     // Match ISO 8601 YYYY-MM-DD (with optional time)
     final iso = RegExp(r'(\d{4})-(\d{1,2})-(\d{1,2})').firstMatch(input);
     if (iso != null) {
-      int year = int.parse(iso.group(1)!);
-      int month = int.parse(iso.group(2)!);
-      int day = int.parse(iso.group(3)!);
-      return DateTime(year, month, day);
+      final year = int.tryParse(iso.group(1) ?? '');
+      final month = int.tryParse(iso.group(2) ?? '');
+      final day = int.tryParse(iso.group(3) ?? '');
+      if (year != null && month != null && day != null) {
+        return DateTime(year, month, day);
+      }
     }
     // Matches DD-MM-YYYY or DD/MM/YYYY
     final dmy = RegExp(
       r'(\d{1,2})[/-](\d{1,2})[/-](\d{2,4})',
     ).firstMatch(input);
     if (dmy != null) {
-      int day = int.parse(dmy.group(1)!);
-      int month = int.parse(dmy.group(2)!);
-      int year = int.parse(dmy.group(3)!);
-      if (year < 100) year += 2000;
-      return DateTime(year, month, day);
+      int? day = int.tryParse(dmy.group(1) ?? '');
+      int? month = int.tryParse(dmy.group(2) ?? '');
+      int? year = int.tryParse(dmy.group(3) ?? '');
+      if (day != null && month != null && year != null) {
+        if (year < 100) year += 2000;
+        return DateTime(year, month, day);
+      }
     }
     return null;
   }
