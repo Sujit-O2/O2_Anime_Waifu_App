@@ -125,10 +125,13 @@ class DeviceCategoryAdaptationEngine {
     bool isLowMemoryDevice = false,
     String? overrideKey,
   }) {
-    if (overrideKey != null && _breakpointOverrides.containsKey(overrideKey)) {
-      _currentProfile = _breakpointOverrides[overrideKey]!;
-      _postureController.add(_currentProfile);
-      return _currentProfile;
+    if (overrideKey != null) {
+      final override = _breakpointOverrides[overrideKey];
+      if (override != null) {
+        _currentProfile = override;
+        _postureController.add(_currentProfile);
+        return _currentProfile;
+      }
     }
 
     if (isAutomotive) {

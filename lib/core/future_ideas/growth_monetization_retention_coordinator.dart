@@ -419,7 +419,18 @@ class ProgressivePackagingManager {
     return _userTiers[userId] ?? MembershipTierLevel.free;
   }
 
-  PackagingTierSpec getTierSpec(MembershipTierLevel tier) => _tierSpecs[tier]!;
+  PackagingTierSpec getTierSpec(MembershipTierLevel tier) =>
+      _tierSpecs[tier] ??
+      _tierSpecs[MembershipTierLevel.free] ??
+      const PackagingTierSpec(
+        tier: MembershipTierLevel.free,
+        title: 'Free Companion',
+        monthlyPriceUsd: 0.0,
+        annualPriceUsd: 0.0,
+        lifetimePriceUsd: 0.0,
+        highlightBadge: 'Standard',
+        bulletPerks: [],
+      );
 
   bool isFeatureUnlocked(String userId, String featureKey) {
     final userTier = getUserTier(userId);
@@ -799,8 +810,9 @@ class SocialProofReferralEngine {
   }
 
   UserReferralProfile getOrCreateProfile(String userId) {
-    if (_profiles.containsKey(userId)) {
-      return _profiles[userId]!;
+    final existing = _profiles[userId];
+    if (existing != null) {
+      return existing;
     }
     final cleanId = userId.replaceFirst(RegExp(r'^user_'), '').toUpperCase();
     final code = 'O2-${cleanId.substring(0, min(6, cleanId.length))}-${Random().nextInt(900) + 100}';
@@ -954,7 +966,13 @@ class DualTierObservabilityTelemetry {
     int statusCode = 200,
     Map<String, dynamic> metadata = const {},
   }) {
-    final budget = _budgets[tier]!;
+    final budget = _budgets[tier] ??
+        _budgets[TelemetryTier.free] ??
+        const SlaBudgetConfig(
+          p95LatencyThresholdMs: 1500,
+          maxErrorRateThreshold: 0.05,
+          samplingRate: 0.25,
+        );
     // Apply sampling for free tier, full recording for premium tier
     if (tier == TelemetryTier.free && _random.nextDouble() > budget.samplingRate) {
       return;
@@ -998,7 +1016,13 @@ class DualTierObservabilityTelemetry {
     final breachCount = filtered.where((e) => e.isSlaBreached).length;
     final errorRate = errorCount / filtered.length;
 
-    final budget = _budgets[tier]!;
+    final budget = _budgets[tier] ??
+        _budgets[TelemetryTier.free] ??
+        const SlaBudgetConfig(
+          p95LatencyThresholdMs: 1500,
+          maxErrorRateThreshold: 0.05,
+          samplingRate: 0.25,
+        );
     final isHealthSlaMet = latencies[p95Index] <= budget.p95LatencyThresholdMs &&
         errorRate <= budget.maxErrorRateThreshold;
 
@@ -1492,19 +1516,24 @@ class OnboardingFunnelOptimizer {
   }
 
   void recordStepEntered(OnboardingStep step) {
-    _metrics[step]!.enteredCount++;
+    final metric = _metrics[step];
+    if (metric != null) metric.enteredCount++;
   }
 
   void recordStepCompleted(OnboardingStep step, {int durationSeconds = 0}) {
-    _metrics[step]!.completedCount++;
-    _metrics[step]!.totalTimeSpentSeconds += durationSeconds;
+    final metric = _metrics[step];
+    if (metric != null) {
+      metric.completedCount++;
+      metric.totalTimeSpentSeconds += durationSeconds;
+    }
   }
 
-  FunnelStepMetric getStepMetric(OnboardingStep step) => _metrics[step]!;
+  FunnelStepMetric getStepMetric(OnboardingStep step) =>
+      _metrics[step] ?? FunnelStepMetric(step: step);
 
   double get overallFunnelConversion {
-    final first = _metrics[OnboardingStep.welcomeGreeting]!.enteredCount;
-    final last = _metrics[OnboardingStep.firstDailyGoalSet]!.completedCount;
+    final first = _metrics[OnboardingStep.welcomeGreeting]?.enteredCount ?? 0;
+    final last = _metrics[OnboardingStep.firstDailyGoalSet]?.completedCount ?? 0;
     if (first == 0) return 0.0;
     return last / first;
   }
@@ -1513,8 +1542,8 @@ class OnboardingFunnelOptimizer {
     final suggestions = <FunnelRemediationSuggestion>[];
 
     for (final step in OnboardingStep.values) {
-      final m = _metrics[step]!;
-      if (m.enteredCount >= 5 && m.dropOffRate >= 0.25) {
+      final m = _metrics[step];
+      if (m != null && m.enteredCount >= 5 && m.dropOffRate >= 0.25) {
         String issue;
         String recommendation;
         double lift;
