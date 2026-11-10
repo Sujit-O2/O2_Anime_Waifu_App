@@ -59,7 +59,10 @@ class _AppLockScopeState extends State<AppLockScope> {
 
   @override
   Widget build(BuildContext context) =>
-      AppLockScopeData(lockKey: _lockKey, child: widget.child);
+      AppLockScopeData(
+        lockKey: _lockKey,
+        child: AppLockWrapper(key: _lockKey, child: widget.child),
+      );
 }
 
 class AppLockScopeData extends InheritedWidget {
@@ -101,10 +104,12 @@ class _VoiceAiAppState extends State<VoiceAiApp> {
         debugShowCheckedModeBanner: false,
         showPerformanceOverlay: false,
         showSemanticsDebugger: false,
-        builder: (context, child) =>
-            // The launcher runs immersiveSticky and paints its hero behind
-            // the top edge; page headers apply their own safe insets as needed.
-            GlobalSafeArea(top: false, child: child ?? const SizedBox.shrink()),
+        builder: (context, child) => AppLockScope(
+          child: GlobalSafeArea(
+            top: false,
+            child: child ?? const SizedBox.shrink(),
+          ),
+        ),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         themeMode: themeProv.materialThemeMode,

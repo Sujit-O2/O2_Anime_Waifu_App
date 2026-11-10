@@ -153,6 +153,7 @@ import 'package:anime_waifu/screens/utilities/book_recommender_page.dart';
 import 'package:anime_waifu/screens/utilities/bucket_list_page.dart';
 import 'package:anime_waifu/screens/utilities/data_privacy_page.dart';
 import 'package:anime_waifu/screens/utilities/data_vault_page.dart';
+import 'package:anime_waifu/screens/utilities/app_vault_page.dart';
 import 'package:anime_waifu/screens/utilities/e2e_sync_page.dart';
 // character_database_page.dart requires args — use MaterialPageRoute
 import 'package:anime_waifu/screens/utilities/chat_analytics_page.dart';
@@ -249,6 +250,9 @@ import 'package:anime_waifu/screens/utilities/editable_profile_page.dart';
 import 'package:anime_waifu/screens/launcher/o2_launcher_home.dart';
 import 'package:anime_waifu/screens/launcher/app_drawer_page.dart';
 
+// ── AR Screens ────────────────────────────────────────────────────────────
+import 'package:anime_waifu/screens/ar/ar_companion_page.dart';
+
 // ── Admin Screens ─────────────────────────────────────────────────────────
 import 'package:anime_waifu/screens/admin/crash_reporting_page.dart';
 import 'package:anime_waifu/screens/admin/performance_monitoring_page.dart';
@@ -296,6 +300,7 @@ class AppRouter {
   static const String opEdAudioQuiz = '/op-ed-audio-quiz';
   static const String spoilerDiscussions = '/spoiler-discussions';
   static const String appVault = '/app-vault';
+  static const String dataVault = '/data-vault';
   static const String animeSoundboard = '/anime-soundboard';
   static const String ambientMixer = '/ambient-mixer';
   static const String lofiRadio = '/lofi-radio';
@@ -536,6 +541,9 @@ class AppRouter {
   static const String aiChef = '/ai-chef';
   static const String aiFashionStylist = '/ai-fashion-stylist';
 
+  // ── AR Routes ─────────────────────────────────────────────────────────
+  static const String arCompanion = '/ar-companion';
+
   // ── Admin Routes ──────────────────────────────────────────────────────
   static const String crashReporting = '/crash-reporting';
   static const String performanceMonitoring = '/performance-monitoring';
@@ -562,7 +570,8 @@ class AppRouter {
     opEdPlayer: (_) => const OpEdPlayerPage(),
     opEdAudioQuiz: (_) => const OpEdAudioQuizPage(),
     spoilerDiscussions: (_) => const SpoilerDiscussionsPage(),
-    appVault: (_) => const DataVaultPage(),
+    appVault: (_) => const AppVaultPage(),
+    dataVault: (_) => const DataVaultPage(),
     animeSoundboard: (_) => const AnimeSoundboardPage(),
     ambientMixer: (_) => const AmbientMixerPage(),
     lofiRadio: (_) => const LofiRadioPage(),
@@ -798,6 +807,9 @@ class AppRouter {
     AppRouter.performanceMonitoring: (_) => const PerformanceMonitoringPage(),
     AppRouter.achievementManager: (_) => const AchievementManagerPage(),
     AppRouter.abTesting: (_) => const ABTestingPage(),
+
+    // ── AR Route Mappings ─────────────────────────────────────────────
+    AppRouter.arCompanion: (_) => const ArCompanionPage(),
   };
 
   /// N9: routes whose screen cannot be built from the route name alone.
