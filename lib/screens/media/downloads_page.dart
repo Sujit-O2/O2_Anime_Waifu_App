@@ -111,7 +111,7 @@ class _DownloadsPageState extends State<DownloadsPage>
 
   @override
   Widget build(BuildContext context) {
-    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
+    final tokens = context.appTokens;
     final filtered = _filtered;
     return FeaturePageV2(
       title: 'DOWNLOADS',

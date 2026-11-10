@@ -107,7 +107,7 @@ class _WatchHistoryPageState extends State<WatchHistoryPage> {
   Widget build(BuildContext context) {
     final AppDesignTokens tokens = Theme.of(
       context,
-    ).extension<AppDesignTokens>()!;
+    ).extension<AppDesignTokens>() ?? AppDesignTokens.fallback();
     final List<WatchHistoryEntry> filtered = _filteredHistory;
     return Scaffold(
       backgroundColor: const Color(0xFF09111A),
@@ -346,6 +346,8 @@ class _StatCard extends StatelessWidget {
   final Color? color;
   @override
   Widget build(BuildContext context) {
+    final val = value;
+    final lbl = label;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
@@ -358,19 +360,19 @@ class _StatCard extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (value != null)
+          if (val != null)
             Text(
-              value!,
+              val,
               style: GoogleFonts.outfit(
                 color: color ?? Colors.white,
                 fontSize: 18,
                 fontWeight: FontWeight.w800,
               ),
             ),
-          if (label != null) ...[
+          if (lbl != null) ...[
             const SizedBox(height: 2),
             Text(
-              label!,
+              lbl,
               style: GoogleFonts.outfit(
                 color: Colors.white.withValues(alpha: 0.54),
                 fontSize: 10,
