@@ -1094,7 +1094,9 @@ The app has evolved from a single companion into a **dynamic multi-agent platfor
 
 ## 📄 License
 
-This project is private. All rights reserved.
+Copyright &copy; 2026 **Sujit (Sujit-O2)**. All Rights Reserved.
+
+This project is strictly **proprietary and confidential**. Unauthorized copying, distribution, modification, reverse-engineering, commercial use, or use in AI training datasets is strictly prohibited under international copyright treaties. See the full legal agreement in [LICENSE](LICENSE).
 
 ---
 

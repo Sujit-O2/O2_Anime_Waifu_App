@@ -43,7 +43,7 @@ The database uses SQLCipher when the native plugin and secure key are available,
 ## 5. Release Packaging and Certification
 
 - [~] **Automated regression suite:** `flutter test --coverage` was stopped after a three-minute stall in the final golden-test phase. It reported 2,034 passing tests and 30 failures before shutdown. Failures include wake-word assertions, an API test expecting a missing `.env`, widget/provider and platform setup issues, and golden tests. The focused offline database suite now passes all 15 tests after correcting its encryption and collection-watch paths. The complete suite still needs stabilization and a clean run.
-- [~] **Split-ABI release build:** The obfuscated split-ABI release build completed. APKs are 86.3 MB (armeabi-v7a), 95.7 MB (arm64-v8a), and 103.6 MB (x86_64), above the 45 MB goal. The current Gradle release build uses the debug signing config, so these are build-validation artifacts, not Play-ready APKs. Largest components include `libapp.so`, ONNX Runtime, Flutter, SQLCipher, and the VRM model. A production signing key, size reduction plan, and Play artifact validation remain.
+- [~] **Split-ABI release build:** The latest non-obfuscated release build completed. APKs are 90.7 MB (armeabi-v7a), 99.4 MB (arm64-v8a), and 107.3 MB (x86_64); the earlier obfuscated build produced 86.3/95.7/103.6 MB respectively. Both exceed the 45 MB goal. The current Gradle release build uses the debug signing config, so these are build-validation artifacts, not Play-ready APKs. Largest components include `libapp.so`, ONNX Runtime, Flutter, SQLCipher, and the VRM model. A production signing key, size reduction plan, and Play artifact validation remain.
 
   ```bash
   flutter build apk --release --split-per-abi --obfuscate --split-debug-info=./debug_symbols
@@ -54,7 +54,8 @@ The database uses SQLCipher when the native plugin and secure key are available,
 ## Verification record
 
 - `flutter analyze lib --fatal-infos` passed with no library issues.
-- `flutter build apk --release --split-per-abi --obfuscate --split-debug-info=./debug_symbols` completed; its APK sizes exceed the stated target and it uses debug signing.
+- `flutter build apk --release --split-per-abi` passed on 2026-11-10; APK sizes are 90.7/99.4/107.3 MB for armeabi-v7a/arm64-v8a/x86_64. It uses debug signing. The build reported that Flutter will soon require Android Gradle Plugin 9.0.1+ and Kotlin 2.3.20+.
+- `flutter build apk --release --split-per-abi --obfuscate --split-debug-info=./debug_symbols` also completed earlier; its APK sizes exceeded the stated target and it used debug signing.
 - `python3 tool/check_translations.py` passed: 789 keys across English, Arabic, Hindi, and Japanese. CI now runs the restored parity checker.
 - A debug APK build previously passed after repairing Android wallpaper compilation.
 - Previously run targeted tests passed 182 cases; the lip-sync tests passed 4 cases; the offline database suite now passes 15 cases. The interrupted full-suite run reported 2,034 passes and 30 failures before its final shutdown error; it is not a clean repository-wide result.
