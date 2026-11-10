@@ -11,9 +11,21 @@ class WatchHistoryService {
   static Future<List<WatchHistoryEntry>> getHistory() async {
     final prefs = PrefsCache.instance;
     final raw = prefs.getStringList(_key) ?? [];
-    final entries = raw
-        .map((s) => WatchHistoryEntry.fromJson(jsonDecode(s)))
-        .toList();
+    final entries = <WatchHistoryEntry>[];
+    for (final s in raw) {
+      try {
+        final decoded = jsonDecode(s);
+        if (decoded is Map<String, dynamic>) {
+          entries.add(WatchHistoryEntry.fromJson(decoded));
+        } else if (decoded is Map) {
+          entries.add(
+            WatchHistoryEntry.fromJson(
+              Map<String, dynamic>.from(decoded),
+            ),
+          );
+        }
+      } catch (_) {}
+    }
     entries.sort((a, b) => b.watchedAt.compareTo(a.watchedAt));
     return entries;
   }
@@ -136,13 +148,14 @@ class WatchHistoryEntry {
 
   factory WatchHistoryEntry.fromJson(Map<String, dynamic> j) =>
       WatchHistoryEntry(
-        animeId: j['animeId'] ?? '',
-        animeTitle: j['animeTitle'] ?? '',
-        animeCoverUrl: j['animeCoverUrl'] ?? '',
-        episodeId: j['episodeId'] ?? '',
-        episodeNumber: j['episodeNumber'] ?? 0,
-        positionMs: j['positionMs'] ?? 0,
-        durationMs: j['durationMs'] ?? 0,
-        watchedAt: DateTime.tryParse(j['watchedAt'] ?? '') ?? DateTime.now(),
+        animeId: j['animeId']?.toString() ?? '',
+        animeTitle: j['animeTitle']?.toString() ?? '',
+        animeCoverUrl: j['animeCoverUrl']?.toString() ?? '',
+        episodeId: j['episodeId']?.toString() ?? '',
+        episodeNumber: (j['episodeNumber'] as num?)?.toInt() ?? 0,
+        positionMs: (j['positionMs'] as num?)?.toInt() ?? 0,
+        durationMs: (j['durationMs'] as num?)?.toInt() ?? 0,
+        watchedAt: DateTime.tryParse(j['watchedAt']?.toString() ?? '') ??
+            DateTime.now(),
       );
 }
