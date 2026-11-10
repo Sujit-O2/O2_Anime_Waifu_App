@@ -29,7 +29,7 @@ void main() {
         throwsA(isA<FormatException>()),
       );
 
-      // Valid pairing
+      // Valid pairing with https:// host
       const validToken = '12345678901234567890123456789012';
       await service.pair(
         host: 'https://companion.local',
@@ -39,9 +39,33 @@ void main() {
       expect(service.isPaired, isTrue);
       expect(service.host, 'companion.local');
       expect(service.port, 8765);
+      expect(service.scheme, 'https');
 
       await service.unpair();
       expect(service.isPaired, isFalse);
+    });
+
+    test('pair detects http scheme for plain LAN hosts', () async {
+      final service = PcBridgeService.instance;
+      const validToken = '12345678901234567890123456789012';
+
+      // Bare IP — should default to http
+      await service.pair(host: '192.168.1.100', port: 8765, token: validToken);
+      expect(service.host, '192.168.1.100');
+      expect(service.scheme, 'http');
+      await service.unpair();
+
+      // Explicit http:// prefix
+      await service.pair(host: 'http://desktop.home', port: 8765, token: validToken);
+      expect(service.host, 'desktop.home');
+      expect(service.scheme, 'http');
+      await service.unpair();
+
+      // Explicit https:// prefix
+      await service.pair(host: 'https://secure.home', port: 8765, token: validToken);
+      expect(service.host, 'secure.home');
+      expect(service.scheme, 'https');
+      await service.unpair();
     });
 
     test('pairFromQr parses valid o2waifu:// pairing URI', () async {
@@ -67,6 +91,7 @@ void main() {
       await service.pairFromQr(jsonPayload);
       expect(service.isPaired, isTrue);
       expect(service.host, 'pc.lan');
+      expect(service.scheme, 'https');
       expect(service.port, 8765);
 
       await service.unpair();

@@ -8,8 +8,13 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Annotated, Literal, Optional
 
+from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, Header, HTTPException, WebSocket, WebSocketDisconnect
 from pydantic import BaseModel, Field
+
+# Load .env from the daemon directory so O2_DAEMON_TOKEN etc. are available
+# without requiring the user to manually export shell variables.
+load_dotenv(dotenv_path=Path(__file__).parent / ".env", override=False)
 
 app = FastAPI(title="O2-WAIFU PC Companion Daemon", version="1.2.0")
 

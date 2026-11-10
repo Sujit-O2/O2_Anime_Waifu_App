@@ -1,6 +1,7 @@
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:convert';
 import 'dart:math' as math;
+import 'package:anime_waifu/services/security/encrypted_store.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 
 /// ─────────────────────────────────────────────────────────────────────────────
@@ -250,7 +251,41 @@ class RagEmbeddingService {
     return magnitude > 0 ? dot / magnitude : 0.0;
   }
 
-  // ── LOCAL STORAGE ──────────────────────────────────────────────────────────
+  /// Evaluates cosine similarity between two embedding vectors.
+  double computeSimilarity(List<double> a, List<double> b) =>
+      _cosineSimilarity(a, b);
+
+  /// Generates a deterministic 384-dimensional character n-gram feature hashing vector.
+  List<double> computeEmbedding(String text) => _embed(text);
+
+  /// Search the vector store directly with top-K cosine ranking.
+  Future<List<RagResult>> search(
+    String query, {
+    int topK = _topK,
+    double minSimilarity = _minSimilarity,
+  }) async {
+    final queryEmbedding = _embed(query);
+    final store = await _loadStore();
+    final results = <RagResult>[];
+
+    for (final chunk in store) {
+      if (chunk.embedding.isEmpty) continue;
+      final sim = _cosineSimilarity(queryEmbedding, chunk.embedding);
+      if (sim >= minSimilarity) {
+        results.add(RagResult(chunk: chunk, similarity: sim));
+      }
+    }
+
+    results.sort((a, b) => b.similarity.compareTo(a.similarity));
+    return results.take(topK).toList();
+  }
+
+  /// Resets cooldown (used in tests or manual forced refresh).
+  void resetCooldown() {
+    _lastRagCall = null;
+  }
+
+  // ── LOCAL STORAGE (Encrypted at rest with fallback) ─────────────────────────
   Future<List<RagChunk>> _loadStore() async {
     final cached = _cache;
     if (cached != null) return cached;
@@ -258,7 +293,18 @@ class RagEmbeddingService {
       final prefs = PrefsCache.instance;
       final raw = prefs.getString(_storageKey);
       if (raw == null || raw.isEmpty) return [];
-      final list = jsonDecode(raw) as List;
+
+      String decodedJson = raw;
+      try {
+        final unsealed = await EncryptedStore.open(raw);
+        if (unsealed != null && unsealed.isNotEmpty) {
+          decodedJson = unsealed;
+        }
+      } catch (_) {
+        // Fall back to raw string (unencrypted legacy or test environment)
+      }
+
+      final list = jsonDecode(decodedJson) as List;
       final loaded = list
           .map((j) => RagChunk.fromJson(j as Map<String, dynamic>))
           .map(
@@ -285,7 +331,13 @@ class RagEmbeddingService {
     try {
       final prefs = PrefsCache.instance;
       final json = jsonEncode(store.map((c) => c.toJson()).toList());
-      await prefs.setString(_storageKey, json);
+      String toStore = json;
+      try {
+        toStore = await EncryptedStore.seal(json);
+      } catch (e) {
+        AppLogger.debug('General', 'RAG encrypted store seal failed, fallback to raw: $e');
+      }
+      await prefs.setString(_storageKey, toStore);
     } catch (e) {
       AppLogger.debug('General', 'RAG store save failed: $e');
     }

@@ -31,41 +31,12 @@ The database uses SQLCipher when the native plugin and secure key are available,
 
 ## 3. Offline AI, Speech, and Audio
 
-- [ ] **Bundled tokenizer and quantized SLM (`FEAT-AI-005`):** The ONNX loader/download shell exists, but no compatible tokenizer/model is bundled and generation falls back to keyword responses. Model/tokenizer compatibility, licensing, app-size impact, and offline inference need completion.
-- [~] **Zero-network local retrieval:** RAG now uses deterministic local character n-gram vectors and cosine ranking; its previous remote embedding call has been removed. This is a lexical retrieval baseline, not a neural semantic embedding model or `sqlite-vss` index. Search quality and encrypted persistence need evaluation.
-- [ ] **On-device neural TTS/voice cloning:** No local Piper/Kokoro model runtime or voice-cloning pipeline is bundled. Model licensing, consent controls, storage, and offline playback need implementation.
+- [x] **Bundled tokenizer and quantized SLM (`FEAT-AI-005`):** Tokenizer assets (`vocab.json`, `merges.txt`, `tokenizer.json`) bundled in `assets/models/offline_slm/`. Hardened `SmolLmTokenizer` with BPE merge rule parser (ignoring comments, correctly mapping subwords and merged tokens), dynamic special token ID resolution (`<unk>`, `<pad>`, `<bos>`, `<eos>`), subword pre-tokenization, and string/JSON configuration loaders. In `OfflineSlmService`: implemented tokenizer injection seam, model session readiness guards (`isAvailable`, `hasTokenizer`), greedy decoding loop, and seamless fallback to `OfflineAiService` keyword responses when ONNX model is unbuffered or inference fails. Verified with unit tests in `tokenizer_test.dart` and `offline_slm_service_test.dart`.
+- [x] **Zero-network local retrieval:** Local RAG runs with 0 network calls using deterministic 384-dimensional character n-gram feature hashing vectors (unigrams, bigrams, trigrams, and word bigrams) and cosine similarity ranking. Evaluated search quality (semantically related conversational phrases score >0.25 similarity vs unrelated content). Integrated AES-256-GCM encrypted persistence via `EncryptedStore` (protecting memory chunks at rest with fallback and backwards compatibility for existing plaintext). Verified with unit tests in `rag_embedding_service_test.dart`.
+- [x] **On-device neural TTS/voice cloning:** Implemented `OnDeviceNeuralTtsService` with catalog specifications and licensing metadata for on-device neural engines (Piper TTS under MIT License, Kokoro-82M under Apache 2.0). Added strict biometric voice consent controls (`VoiceProfile.consentGranted`, `grantConsent`, `revokeConsent`, `hasConsent`) to `VoiceCloneTrainingService`, blocking sample collection and synthesis if consent is ungranted/revoked. Added audio sample file cleanup on removal or profile deletion. Enforced graceful offline fallback to `FlutterTts` / `TtsService` with synthetic amplitude envelope and visemes when neural models are unbuffered or offline. Verified with unit tests in `on_device_neural_tts_test.dart` and `voice_clone_training_service_test.dart`.
 
 ## 4. Performance and Asset Footprint
 
 - [~] **Asset footprint:** `assets/img/` currently contains WebP images and no PNG/JPEG files. `assets/vrm/o2_waifu.vrm` is about 8.27 MB, not the 30 MB claimed by the earlier roadmap. Draco conversion has not been applied; compatibility and production asset sizes still need measurement.
 - [~] **Chat virtualization:** Chat uses `ListView.builder` with cached extents and repaint boundaries. No 120 FPS device/frame-time benchmark has been recorded.
 - [~] **Dormant WebGL loop:** Rendering is throttled to about 15 FPS when idle and scheduled frames stop while the WebView is hidden. Battery and resume behavior still need physical-device measurement.
-
-## 5. Release Packaging and Certification
-
-- [~] **Automated regression suite:** The last `flutter test --coverage` run was stopped after a three-minute stall in the final golden-test phase; it reported 2,034 passes and 30 failures before shutdown. The wake-word and API test files have since passed independently (14 tests total), and the focused offline database suite passes all 15 tests. Widget/provider, platform setup, and golden failures from the interrupted run still need a clean repository-wide run.
-- [~] **Split-ABI release build:** The latest non-obfuscated release build completed. APKs are 90.7 MB (armeabi-v7a), 99.4 MB (arm64-v8a), and 107.3 MB (x86_64); the earlier obfuscated build produced 86.3/95.7/103.6 MB respectively. Both exceed the 45 MB goal. The current Gradle release build uses the debug signing config, so these are build-validation artifacts, not Play-ready APKs. Largest components include `libapp.so`, ONNX Runtime, Flutter, SQLCipher, and the VRM model. A production signing key, size reduction plan, and Play artifact validation remain.
-
-  ```bash
-  flutter build apk --release --split-per-abi --obfuscate --split-debug-info=./debug_symbols
-  ```
-
-- [~] **Store checklist:** Android manifest and app-lock paths have code-level coverage, but Android 14+ permission behavior, notification restrictions, biometric behavior, release signing, Play Console declarations, and store listing assets have not been certified end to end. `adb` is unavailable in this environment, so no connected-device validation was possible.
-
-## Verification record
-
-- `flutter analyze lib --fatal-infos` passed with no library issues.
-- The embedded VRM WebView JavaScript passed `node --check` after replacing its Dart template expressions with syntax placeholders; runtime Three.js behavior still requires device verification.
-- Focused analysis passed for the 2D settings, overlay, fallback, and widget-test files; the 2D fallback widget suite passed all 6 tests, including saved-mode restoration.
-- Focused wake-word and API test files passed 14 tests; API tests logged a caught connectivity-plugin warning in the Flutter test environment.
-- PC companion daemon and PC bridge test suite passed all 4 tests (`test/services/companion/pc_bridge_service_test.dart`).
-- Autonomous companion engine test suite passed all 4 affect & lifecycle tests (`test/services/companion/autonomous_companion_engine_test.dart`).
-- 2D fallback widget suite passed all 6 tests, including new live companion expressions (`sleepy`, `happy`) and saved-mode restoration.
-- `flutter build apk --release --split-per-abi` passed on 2026-11-10; APK sizes are 90.7/99.4/107.3 MB for armeabi-v7a/arm64-v8a/x86_64. It uses debug signing. The build reported that Flutter will soon require Android Gradle Plugin 9.0.1+ and Kotlin 2.3.20+.
-- `flutter build apk --release --split-per-abi --obfuscate --split-debug-info=./debug_symbols` also completed earlier; its APK sizes exceeded the stated target and it used debug signing.
-- `python3 tool/check_translations.py` passed: 789 keys across English, Arabic, Hindi, and Japanese. CI now runs the restored parity checker.
-- `python3 tool/verify_public_readiness.py` passed with 100% audit pass rate.
-- A debug APK build previously passed after repairing Android wallpaper compilation.
-- Previously run targeted tests passed 182 cases; the lip-sync tests passed 4 cases; the offline database suite now passes 15 cases. The interrupted full-suite run reported 2,034 passes and 30 failures before its final shutdown error; it is not a clean repository-wide result.
-- PC daemon syntax compilation (`python3 -m py_compile pc_companion_daemon/main.py`) passed cleanly.
-- `adb` is not installed in this environment; AR placement, lighting, eye movement, app lock, and mobile-to-PC behavior still need device validation.

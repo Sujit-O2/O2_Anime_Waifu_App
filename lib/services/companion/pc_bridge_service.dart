@@ -14,21 +14,26 @@ class PcBridgeService {
   static const _kHost = 'o2_pc_host';
   static const _kPort = 'o2_pc_port';
   static const _kToken = 'o2_pc_token';
+  static const _kScheme = 'o2_pc_scheme';
 
   final FlutterSecureStorage _secureStorage = const FlutterSecureStorage();
 
   String? _host;
   int _port = 8765;
   String? _token;
+  // 'http' for local LAN; 'https' for remote TLS deployments.
+  String _scheme = 'http';
 
   bool get isPaired => _host != null && (_token?.isNotEmpty ?? false);
   String? get host => _host;
   int get port => _port;
+  String get scheme => _scheme;
 
   Future<void> load() async {
     final prefs = await SharedPreferences.getInstance();
     _host = prefs.getString(_kHost);
     _port = prefs.getInt(_kPort) ?? 8765;
+    _scheme = prefs.getString(_kScheme) ?? 'http';
     _token = await _secureStorage.read(key: _kToken);
     if (_token == null) {
       final legacyToken = prefs.getString(_kToken);
@@ -45,7 +50,7 @@ class PcBridgeService {
     required int port,
     required String token,
   }) async {
-    final normalizedHost = _normalizeHost(host);
+    final (normalizedHost, detectedScheme) = _normalizeHost(host);
     if (port < 1 || port > 65535) {
       throw const FormatException('Port must be between 1 and 65535');
     }
@@ -58,9 +63,11 @@ class PcBridgeService {
     _host = normalizedHost;
     _port = port;
     _token = token.trim();
+    _scheme = detectedScheme;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_kHost, normalizedHost);
     await prefs.setInt(_kPort, port);
+    await prefs.setString(_kScheme, detectedScheme);
     await _secureStorage.write(key: _kToken, value: _token);
   }
 
@@ -98,38 +105,44 @@ class PcBridgeService {
     throw const FormatException('Unsupported QR code pairing format');
   }
 
-  String _normalizeHost(String value) {
+  (String, String) _normalizeHost(String value) {
     final raw = value.trim();
-    final uri = Uri.tryParse(raw.contains('://') ? raw : 'https://$raw');
+    // Accept bare hostnames/IPs (no scheme), or explicit http:// / https://
+    // since the daemon typically runs over plain HTTP on a local network.
+    final withScheme = raw.contains('://') ? raw : 'http://$raw';
+    final uri = Uri.tryParse(withScheme);
     if (uri == null ||
-        uri.scheme != 'https' ||
+        (uri.scheme != 'http' && uri.scheme != 'https') ||
         uri.host.isEmpty ||
         uri.userInfo.isNotEmpty ||
         (uri.path.isNotEmpty && uri.path != '/')) {
-      throw const FormatException('Use a valid HTTPS host');
+      throw const FormatException('Use a valid host (e.g. 192.168.1.5 or companion.local)');
     }
-    return uri.host;
+    return (uri.host, uri.scheme);
   }
 
   Future<void> unpair() async {
     _host = null;
     _token = null;
+    _scheme = 'http';
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_kHost);
     await prefs.remove(_kPort);
     await prefs.remove(_kToken);
+    await prefs.remove(_kScheme);
     await _secureStorage.delete(key: _kToken);
   }
 
   Uri _uri(String path, {Map<String, String>? queryParameters}) => Uri(
-    scheme: 'https',
+    scheme: _scheme,
     host: _host!,
     port: _port,
     path: path,
     queryParameters: queryParameters,
   );
 
-  Uri _webSocketUri() => _uri('/ws').replace(scheme: 'wss');
+  Uri _webSocketUri() =>
+      _uri('/ws').replace(scheme: _scheme == 'https' ? 'wss' : 'ws');
 
   Map<String, String> get _headers => {
     'Authorization': 'Bearer $_token',
