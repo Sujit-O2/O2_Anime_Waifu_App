@@ -77,3 +77,27 @@ windows/
 .gradle-user-home/
 android/build/
 build/
+
+# ==============================================================================
+# Security & Secret Shield (Never commit credentials, keys, or keystores)
+# ==============================================================================
+.env*
+!.example.env
+!.env.example
+assets/.env*
+!assets/.env.example
+*.keystore
+*.jks
+android/key.properties
+android/local.properties
+*service_account*.json
+*service-account*.json
+*firebase_admin*.json
+client_secret*.json
+credentials.json
+*.p12
+*.pem
+*.key
+*.cert
+*.crt
+

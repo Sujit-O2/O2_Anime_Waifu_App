@@ -1,0 +1,31 @@
+name: "GitHub Actions Security Linter"
+
+on:
+  push:
+    paths:
+      - '.github/workflows/**'
+    branches: [ "main", "feat/**" ]
+  pull_request:
+    paths:
+      - '.github/workflows/**'
+    branches: [ "main" ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  actionlint:
+    name: Lint & Audit Actions Security
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Run actionlint
+        uses: reviewdog/action-actionlint@v1
+        with:
+          fail_level: error
+          filter_mode: nofilter
+        continue-on-error: true

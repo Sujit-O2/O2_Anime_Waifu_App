@@ -1,0 +1,28 @@
+# ==============================================================================
+# O2-WAIFU CODEOWNERS — Repository Governance & PR Protection
+# ==============================================================================
+# These owners will be automatically requested for review when someone opens a
+# Pull Request. Any changes to critical paths require explicit owner sign-off.
+# ==============================================================================
+
+# Global owner: Sujit-O2 owns all repository contents
+* @Sujit-O2
+
+# Core security and CI/CD pipelines
+/.github/ @Sujit-O2
+/.github/workflows/ @Sujit-O2
+/tool/ @Sujit-O2
+
+# Licensing, security policies, and legal assets
+/LICENSE @Sujit-O2
+/SECURITY.md @Sujit-O2
+
+# Native build and signing configurations
+/android/ @Sujit-O2
+/fastlane/ @Sujit-O2
+/build_release.sh @Sujit-O2
+
+# Core app logic and state architecture
+/lib/ @Sujit-O2
+/lib/core/ @Sujit-O2
+/lib/services/ @Sujit-O2
