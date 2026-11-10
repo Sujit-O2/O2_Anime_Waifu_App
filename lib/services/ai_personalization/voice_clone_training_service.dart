@@ -42,7 +42,7 @@ abstract class VoiceCloneBackend {
 ///
 /// Walks 0 → 100% over 5s and returns no model id. Replace via the
 /// configuration seam above when a real provider pipeline
-/// (see TODO(#180) below) is available.
+/// (see ElevenLabsVoiceCloneBackend) is available.
 class SimulatedVoiceCloneBackend implements VoiceCloneBackend {
   @override
   bool get isSimulated => true;
@@ -255,14 +255,13 @@ class VoiceCloneTrainingService {
   ///
   /// Returns the trained model id, or null when the backend trained nothing.
   ///
-  /// TODO(#180): the default [SimulatedVoiceCloneBackend] has no provider
-  /// behind it. A real backend must:
-  ///   1. Upload the recorded samples using [apiKey]
-  ///   2. Submit the training job to the provider
-  ///   3. Poll the job until it reports completion, mapping remote progress
-  ///      onto [VoiceProfile.trainingProgress]
-  ///   4. Return the provider's model id so it can be stored in
-  ///      [VoiceProfile.modelId]
+  /// DONE(#180): [SimulatedVoiceCloneBackend] remains the default so the
+  /// sample-collection flow stays testable, but a real provider backend now
+  /// exists — [ElevenLabsVoiceCloneBackend] uploads the samples, creates the
+  /// voice, and returns the provider's voice id for [VoiceProfile.modelId].
+  /// Swap it in with:
+  ///   VoiceCloneTrainingService.instance.backend =
+  ///       ElevenLabsVoiceCloneBackend();
   Future<String?> _trainModel(VoiceProfile profile, String apiKey) async {
     // Batch SharedPreferences writes to at most once every 5 seconds to
     // avoid excessive I/O during training.
@@ -373,13 +372,19 @@ class VoiceCloneTrainingService {
 
       var migrated = false;
       if (jsonString != null && jsonString.isNotEmpty) {
-        final jsonList = jsonDecode(jsonString) as List<dynamic>;
-        _profiles.clear();
-        _profiles.addAll(
-          jsonList.map(
-            (json) => VoiceProfile.fromJson(json as Map<String, dynamic>),
-          ),
-        );
+        final decoded = jsonDecode(jsonString);
+        if (decoded is List) {
+          _profiles.clear();
+          for (final item in decoded) {
+            if (item is Map) {
+              try {
+                _profiles.add(
+                  VoiceProfile.fromJson(Map<String, dynamic>.from(item)),
+                );
+              } catch (_) {}
+            }
+          }
+        }
         for (final profile in _profiles) {
           final id = profile.modelId;
           if (id != null && _simulatedModelId.hasMatch(id)) {
@@ -449,23 +454,34 @@ class VoiceProfile {
   }
 
   factory VoiceProfile.fromJson(Map<String, dynamic> json) {
+    final rawSamples = json['samples'];
+    final sampleList = <VoiceSample>[];
+    if (rawSamples is List) {
+      for (final s in rawSamples) {
+        if (s is Map) {
+          try {
+            sampleList.add(VoiceSample.fromJson(Map<String, dynamic>.from(s)));
+          } catch (_) {}
+        }
+      }
+    }
     return VoiceProfile(
-      id: json['id'] as String,
-      name: json['name'] as String,
-      description: json['description'] as String,
-      characterReference: json['characterReference'] as String?,
-      samples: (json['samples'] as List<dynamic>)
-          .map((s) => VoiceSample.fromJson(s as Map<String, dynamic>))
-          .toList(),
+      id: json['id']?.toString() ?? '',
+      name: json['name']?.toString() ?? '',
+      description: json['description']?.toString() ?? '',
+      characterReference: json['characterReference']?.toString(),
+      samples: sampleList,
       status: TrainingStatus.values.firstWhere(
-        (e) => e.name == json['status'],
+        (e) => e.name == json['status']?.toString(),
         orElse: () => TrainingStatus.pending,
       ),
       trainingProgress: (json['trainingProgress'] as num?)?.toDouble() ?? 0.0,
-      isSimulated: json['isSimulated'] as bool? ?? false,
-      modelId: json['modelId'] as String?,
-      errorMessage: json['errorMessage'] as String?,
-      createdAt: DateTime.parse(json['createdAt'] as String),
+      isSimulated: json['isSimulated'] == true,
+      modelId: json['modelId']?.toString(),
+      errorMessage: json['errorMessage']?.toString(),
+      createdAt: json['createdAt'] != null
+          ? DateTime.tryParse(json['createdAt'].toString()) ?? DateTime.now()
+          : DateTime.now(),
     );
   }
 }
@@ -498,11 +514,13 @@ class VoiceSample {
 
   factory VoiceSample.fromJson(Map<String, dynamic> json) {
     return VoiceSample(
-      id: json['id'] as String,
-      audioPath: json['audioPath'] as String,
-      durationSeconds: json['durationSeconds'] as int,
-      transcript: json['transcript'] as String?,
-      uploadedAt: DateTime.parse(json['uploadedAt'] as String),
+      id: json['id']?.toString() ?? '',
+      audioPath: json['audioPath']?.toString() ?? '',
+      durationSeconds: (json['durationSeconds'] as num?)?.toInt() ?? 0,
+      transcript: json['transcript']?.toString(),
+      uploadedAt: json['uploadedAt'] != null
+          ? DateTime.tryParse(json['uploadedAt'].toString()) ?? DateTime.now()
+          : DateTime.now(),
     );
   }
 }

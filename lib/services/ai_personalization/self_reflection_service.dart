@@ -30,9 +30,14 @@ class SelfReflectionService {
     final raw = prefs.getString(_behaviourKey);
     if (raw != null) {
       try {
-        _model = UserBehaviourModel.fromJson(
-          jsonDecode(raw) as Map<String, dynamic>,
-        );
+        final decoded = jsonDecode(raw);
+        if (decoded is Map<String, dynamic>) {
+          _model = UserBehaviourModel.fromJson(decoded);
+        } else if (decoded is Map) {
+          _model = UserBehaviourModel.fromJson(
+            decoded.map((k, v) => MapEntry(k.toString(), v)),
+          );
+        }
       } catch (e) {
         AppLogger.debug('SelfReflection', 'loadModel failed: $e');
       }
@@ -93,8 +98,9 @@ class SelfReflectionService {
     final model = _model;
 
     // Peak hour awareness
-    if (model.peakHour != null) {
-      final h = model.peakHour!;
+    final peakHour = model.peakHour;
+    if (peakHour != null) {
+      final h = peakHour;
       final period = h < 6
           ? 'late at night'
           : h < 12
@@ -181,9 +187,9 @@ class SelfReflectionService {
     buf.writeln(
       '\n// [USER BEHAVIOUR INSIGHTS — use naturally, never state as machine data]:',
     );
-    if (model.peakHour != null) {
-      final h = model.peakHour!;
-      buf.writeln('Peak usage hour: $h:00');
+    final summaryPeakHour = model.peakHour;
+    if (summaryPeakHour != null) {
+      buf.writeln('Peak usage hour: $summaryPeakHour:00');
     }
     if (model.totalSessions > 0) {
       buf.writeln('Total conversations: ${model.totalSessions}');
@@ -250,20 +256,20 @@ class UserBehaviourModel {
 
   factory UserBehaviourModel.fromJson(Map<String, dynamic> j) {
     return UserBehaviourModel(
-      totalSessions: j['sessions'] as int? ?? 0,
-      totalMessages: j['messages'] as int? ?? 0,
-      totalChars: j['chars'] as int? ?? 0,
-      maxMessagesInSession: j['maxMsg'] as int? ?? 0,
-      peakHour: j['peakHour'] as int?,
+      totalSessions: (j['sessions'] as num?)?.toInt() ?? 0,
+      totalMessages: (j['messages'] as num?)?.toInt() ?? 0,
+      totalChars: (j['chars'] as num?)?.toInt() ?? 0,
+      maxMessagesInSession: (j['maxMsg'] as num?)?.toInt() ?? 0,
+      peakHour: (j['peakHour'] as num?)?.toInt(),
       lastSessionDate: j['lastSession'] as String?,
-      hourFrequency: (j['hourFreq'] as Map<String, dynamic>? ?? {}).map(
-        (k, v) => MapEntry(int.parse(k), v as int),
+      hourFrequency: (j['hourFreq'] as Map<dynamic, dynamic>? ?? {}).map(
+        (k, v) => MapEntry(int.tryParse(k.toString()) ?? 0, (v as num?)?.toInt() ?? 0),
       ),
-      emotionFrequency: (j['emotionFreq'] as Map<String, dynamic>? ?? {}).map(
-        (k, v) => MapEntry(k, v as int),
+      emotionFrequency: (j['emotionFreq'] as Map<dynamic, dynamic>? ?? {}).map(
+        (k, v) => MapEntry(k.toString(), (v as num?)?.toInt() ?? 0),
       ),
-      topicFrequency: (j['topicFreq'] as Map<String, dynamic>? ?? {}).map(
-        (k, v) => MapEntry(k, v as int),
+      topicFrequency: (j['topicFreq'] as Map<dynamic, dynamic>? ?? {}).map(
+        (k, v) => MapEntry(k.toString(), (v as num?)?.toInt() ?? 0),
       ),
     );
   }

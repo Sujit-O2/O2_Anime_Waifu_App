@@ -368,13 +368,16 @@ class EnhancedDreamJournalService {
       final jsonString = prefs.getString(_storageKey);
 
       if (jsonString != null && jsonString.isNotEmpty) {
-        final jsonList = jsonDecode(jsonString) as List<dynamic>;
-        _dreams.clear();
-        _dreams.addAll(
-          jsonList.map(
-            (json) => DreamEntry.fromJson(json as Map<String, dynamic>),
-          ),
-        );
+        final dynamic jsonList = jsonDecode(jsonString);
+        if (jsonList is List) {
+          _dreams.clear();
+          _dreams.addAll(
+            jsonList
+                .whereType<Map<dynamic, dynamic>>()
+                .map((e) =>
+                    DreamEntry.fromJson(Map<String, dynamic>.from(e))),
+          );
+        }
       }
     } catch (e) {
       AppLogger.debug('DreamJournal', 'Load error: $e');
@@ -420,21 +423,33 @@ class DreamEntry {
     'aiAnalysis': aiAnalysis,
   };
 
-  factory DreamEntry.fromJson(Map<String, dynamic> json) => DreamEntry(
-    id: json['id'] as String,
-    title: json['title'] as String,
-    description: json['description'] as String,
-    voiceRecordingPath: json['voiceRecordingPath'] as String?,
-    tags: List<String>.from(json['tags'] as List),
-    mood: DreamMood.values.firstWhere(
-      (e) => e.name == json['mood'],
-      orElse: () => DreamMood.neutral,
-    ),
-    timestamp: DateTime.parse(json['timestamp'] as String),
-    symbols: List<String>.from(json['symbols'] as List),
-    themes: List<String>.from(json['themes'] as List),
-    aiAnalysis: json['aiAnalysis'] as String?,
-  );
+  factory DreamEntry.fromJson(Map<String, dynamic> json) {
+    final tagsList = json['tags'];
+    final symbolsList = json['symbols'];
+    final themesList = json['themes'];
+    return DreamEntry(
+      id: json['id']?.toString() ?? '',
+      title: json['title']?.toString() ?? '',
+      description: json['description']?.toString() ?? '',
+      voiceRecordingPath: json['voiceRecordingPath'] as String?,
+      tags: (tagsList is List)
+          ? tagsList.map((e) => e.toString()).toList()
+          : const [],
+      mood: DreamMood.values.firstWhere(
+        (e) => e.name == json['mood'],
+        orElse: () => DreamMood.neutral,
+      ),
+      timestamp: DateTime.tryParse(json['timestamp']?.toString() ?? '') ??
+          DateTime.now(),
+      symbols: (symbolsList is List)
+          ? symbolsList.map((e) => e.toString()).toList()
+          : const [],
+      themes: (themesList is List)
+          ? themesList.map((e) => e.toString()).toList()
+          : const [],
+      aiAnalysis: json['aiAnalysis'] as String?,
+    );
+  }
 }
 
 enum DreamMood {

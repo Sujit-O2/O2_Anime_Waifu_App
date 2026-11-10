@@ -489,19 +489,30 @@ class RelationshipHeatmapService {
       final jsonString = prefs.getString(_storageKey);
 
       if (jsonString != null && jsonString.isNotEmpty) {
-        final data = jsonDecode(jsonString) as Map<String, dynamic>;
+        final dynamic data = jsonDecode(jsonString);
+        if (data is Map) {
+          _activityMap.clear();
+          final actMap = data['activityMap'];
+          if (actMap is Map) {
+            actMap.forEach((k, v) {
+              if (v is Map) {
+                _activityMap[k.toString()] =
+                    DayActivity.fromJson(Map<String, dynamic>.from(v));
+              }
+            });
+          }
 
-        _activityMap.clear();
-        (data['activityMap'] as Map<String, dynamic>).forEach((k, v) {
-          _activityMap[k] = DayActivity.fromJson(v as Map<String, dynamic>);
-        });
-
-        _sessions.clear();
-        _sessions.addAll(
-          (data['sessions'] as List<dynamic>).map(
-            (s) => ConversationSession.fromJson(s as Map<String, dynamic>),
-          ),
-        );
+          _sessions.clear();
+          final sessList = data['sessions'];
+          if (sessList is List) {
+            _sessions.addAll(
+              sessList
+                  .whereType<Map<dynamic, dynamic>>()
+                  .map((s) => ConversationSession.fromJson(
+                      Map<String, dynamic>.from(s))),
+            );
+          }
+        }
       }
     } catch (e) {
       AppLogger.debug('Heatmap', 'Load error: $e');
@@ -534,18 +545,26 @@ class DayActivity {
     'averageIntensity': averageIntensity,
   };
 
-  factory DayActivity.fromJson(Map<String, dynamic> json) => DayActivity(
-    date: DateTime.parse(json['date'] as String),
-    hourlyActivity: (json['hourlyActivity'] as Map<String, dynamic>).map(
-      (k, v) => MapEntry(
-        int.parse(k),
-        HourActivity.fromJson(v as Map<String, dynamic>),
-      ),
-    ),
-    totalMessages: json['totalMessages'] as int,
-    totalDuration: json['totalDuration'] as int,
-    averageIntensity: (json['averageIntensity'] as num).toDouble(),
-  );
+  factory DayActivity.fromJson(Map<String, dynamic> json) {
+    final hourlyRaw = json['hourlyActivity'];
+    final hourly = <int, HourActivity>{};
+    if (hourlyRaw is Map) {
+      hourlyRaw.forEach((k, v) {
+        final hour = int.tryParse(k.toString());
+        if (hour != null && v is Map) {
+          hourly[hour] =
+              HourActivity.fromJson(Map<String, dynamic>.from(v));
+        }
+      });
+    }
+    return DayActivity(
+      date: DateTime.tryParse(json['date']?.toString() ?? '') ?? DateTime.now(),
+      hourlyActivity: hourly,
+      totalMessages: (json['totalMessages'] as num?)?.toInt() ?? 0,
+      totalDuration: (json['totalDuration'] as num?)?.toInt() ?? 0,
+      averageIntensity: (json['averageIntensity'] as num?)?.toDouble() ?? 0.0,
+    );
+  }
 }
 
 class HourActivity {

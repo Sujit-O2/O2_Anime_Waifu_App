@@ -285,7 +285,14 @@ ${_profile.enabledFeatures.map((f) => '✓ $f').join('\n')}
     final stored = _prefs.getString('personalization_profile');
     if (stored != null) {
       try {
-        _profile = PersonalizationProfile.fromJson(jsonDecode(stored));
+        final decoded = jsonDecode(stored);
+        if (decoded is Map) {
+          _profile = PersonalizationProfile.fromJson(
+            Map<String, dynamic>.from(decoded),
+          );
+        } else {
+          _profile = PersonalizationProfile.default_();
+        }
       } catch (e) {
         _profile = PersonalizationProfile.default_();
       }
@@ -306,12 +313,15 @@ ${_profile.enabledFeatures.map((f) => '✓ $f').join('\n')}
     _patterns.clear();
     for (final item in data) {
       try {
-        final decoded = jsonDecode(item) as Map<String, dynamic>;
-        final key = decoded['key'] as String;
-        final value = InteractionPattern.fromJson(
-          decoded['value'] as Map<String, dynamic>,
-        );
-        _patterns[key] = value;
+        final dynamic decoded = jsonDecode(item);
+        if (decoded is! Map) continue;
+        final key = decoded['key']?.toString() ?? '';
+        final val = decoded['value'];
+        if (key.isNotEmpty && val is Map) {
+          final value =
+              InteractionPattern.fromJson(Map<String, dynamic>.from(val));
+          _patterns[key] = value;
+        }
       } catch (e) {
         AppLogger.debug('Personalization', 'Error loading pattern: $e');
       }
@@ -363,14 +373,28 @@ class PersonalizationProfile {
   };
 
   factory PersonalizationProfile.fromJson(Map<String, dynamic> json) {
+    final interests = (json['interests'] as List? ?? const [])
+        .map((e) => e.toString())
+        .toList();
+    final hidden = (json['hidden'] as List? ?? const [])
+        .map((e) => e.toString())
+        .toList();
+    final pinned = (json['pinned'] as List? ?? const [])
+        .map((e) => e.toString())
+        .toList();
+    final enabled = (json['enabled'] as List? ?? const [])
+        .map((e) => e.toString())
+        .toList();
     return PersonalizationProfile(
-      preferredLayout: json['layout'] as String? ?? 'standard',
-      preferredColorScheme: json['colorScheme'] as String? ?? 'dark',
+      preferredLayout: json['layout']?.toString() ?? 'standard',
+      preferredColorScheme: json['colorScheme']?.toString() ?? 'dark',
       animationPreference: (json['animation'] as num?)?.toDouble() ?? 0.8,
-      topInterests: List<String>.from(json['interests'] as List? ?? []),
-      hiddenFeatures: List<String>.from(json['hidden'] as List? ?? []),
-      pinnedItems: List<String>.from(json['pinned'] as List? ?? []),
-      enabledFeatures: List<String>.from(json['enabled'] as List? ?? []),
+      topInterests: interests,
+      hiddenFeatures: hidden,
+      pinnedItems: pinned,
+      enabledFeatures: enabled.isNotEmpty
+          ? enabled
+          : ['recommendations', 'adaptive_ui', 'predictive_content'],
     );
   }
 }
@@ -403,13 +427,14 @@ class InteractionPattern {
 
   factory InteractionPattern.fromJson(Map<String, dynamic> json) {
     return InteractionPattern(
-      contentType: json['contentType'] as String,
-      contentId: json['contentId'] as String,
-      interactionCount: json['interactions'] as int? ?? 0,
-      totalTimeSpent: json['timeSpent'] as int? ?? 0,
-      lastInteracted: DateTime.parse(
-        json['lastInteracted'] as String? ?? DateTime.now().toIso8601String(),
-      ),
+      contentType: json['contentType']?.toString() ?? '',
+      contentId: json['contentId']?.toString() ?? '',
+      interactionCount: (json['interactions'] as num?)?.toInt() ?? 0,
+      totalTimeSpent: (json['timeSpent'] as num?)?.toInt() ?? 0,
+      lastInteracted: json['lastInteracted'] != null
+          ? DateTime.tryParse(json['lastInteracted'].toString()) ??
+              DateTime.now()
+          : DateTime.now(),
       engagement: (json['engagement'] as num?)?.toDouble() ?? 0.5,
     );
   }

@@ -1,4 +1,5 @@
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
+import 'package:injectable/injectable.dart';
 import 'dart:convert';
 import 'dart:math' as math;
 
@@ -27,6 +28,7 @@ class _TaggedSuggestion {
 
 /// AI Copilot System - Context-aware, sentimentally intelligent companion
 /// Features: Multi-turn memory, emotional analysis, proactive suggestions
+@lazySingleton
 class AICopilotService {
   static final AICopilotService _instance = AICopilotService._internal();
 
@@ -591,7 +593,26 @@ class AICopilotService {
       );
     }
 
-    return CopilotRelationshipLevel.fromJson(jsonDecode(stored));
+    try {
+      final decoded = jsonDecode(stored);
+      if (decoded is Map) {
+        return CopilotRelationshipLevel.fromJson(
+          Map<String, dynamic>.from(decoded),
+        );
+      }
+    } catch (_) {}
+    return CopilotRelationshipLevel(
+      level: 1,
+      points: 0,
+      milestoneReached: '',
+      unlockedFeatures: const [
+        'deep_conversation',
+        'voice_chat',
+        'emotional_support',
+        'relationship_tracking',
+        'personality_customization',
+      ],
+    );
   }
 
   /// Increase relationship points
@@ -736,7 +757,12 @@ $summary
     _conversationMemory.clear();
     for (final item in data) {
       try {
-        _conversationMemory.add(ConversationContext.fromJson(jsonDecode(item)));
+        final decoded = jsonDecode(item);
+        if (decoded is Map) {
+          _conversationMemory.add(
+            ConversationContext.fromJson(Map<String, dynamic>.from(decoded)),
+          );
+        }
       } catch (e) {
         AppLogger.debug('AICopilot', 'Error loading history: $e');
       }
@@ -751,16 +777,28 @@ $summary
   Future<void> _loadUserProfile() async {
     final prefData = _prefs.getString('user_preferences');
     if (prefData != null) {
-      final decoded = jsonDecode(prefData) as Map<String, dynamic>;
-      _userPreferences.addAll(
-        decoded.map((k, v) => MapEntry(k, (v as num).toDouble())),
-      );
+      final dynamic decoded = jsonDecode(prefData);
+      if (decoded is Map) {
+        for (final entry in decoded.entries) {
+          final val = entry.value;
+          if (val is num) {
+            _userPreferences[entry.key.toString()] = val.toDouble();
+          }
+        }
+      }
     }
 
     final topicData = _prefs.getString('topic_frequency');
     if (topicData != null) {
-      final decoded = jsonDecode(topicData) as Map<String, dynamic>;
-      _topicFrequency.addAll(decoded.map((k, v) => MapEntry(k, v as int)));
+      final dynamic decoded = jsonDecode(topicData);
+      if (decoded is Map) {
+        for (final entry in decoded.entries) {
+          final val = entry.value;
+          if (val is num) {
+            _topicFrequency[entry.key.toString()] = val.toInt();
+          }
+        }
+      }
     }
   }
 
@@ -841,21 +879,31 @@ class ConversationContext {
   };
 
   factory ConversationContext.fromJson(Map<String, dynamic> json) {
-    final sentimentData = json['sentiment'] as Map<String, dynamic>;
+    final sentimentData =
+        (json['sentiment'] as Map<dynamic, dynamic>?) ?? const {};
+    final keywordsList = sentimentData['keywords'];
+    final tagsList = json['tags'];
     return ConversationContext(
-      userMessage: json['user'] as String,
-      copilotResponse: json['copilot'] as String,
+      userMessage: json['user']?.toString() ?? '',
+      copilotResponse: json['copilot']?.toString() ?? '',
       sentiment: SentimentAnalysis(
-        score: (sentimentData['score'] as num).toDouble(),
+        score: (sentimentData['score'] as num?)?.toDouble() ?? 0.0,
         category: SentimentCategory.values.firstWhere(
           (e) => e.toString() == sentimentData['category'],
           orElse: () => SentimentCategory.neutral,
         ),
-        emotionalKeywords: List<String>.from(sentimentData['keywords'] as List),
-        timestamp: DateTime.parse(sentimentData['timestamp'] as String),
+        emotionalKeywords: (keywordsList is List)
+            ? keywordsList.map((e) => e.toString()).toList()
+            : const [],
+        timestamp:
+            DateTime.tryParse(sentimentData['timestamp']?.toString() ?? '') ??
+                DateTime.now(),
       ),
-      timestamp: DateTime.parse(json['timestamp'] as String),
-      contextTags: List<String>.from(json['tags'] as List),
+      timestamp: DateTime.tryParse(json['timestamp']?.toString() ?? '') ??
+          DateTime.now(),
+      contextTags: (tagsList is List)
+          ? tagsList.map((e) => e.toString()).toList()
+          : const [],
     );
   }
 }
@@ -923,11 +971,14 @@ class CopilotRelationshipLevel {
   };
 
   factory CopilotRelationshipLevel.fromJson(Map<String, dynamic> json) {
+    final featuresList = json['features'];
     return CopilotRelationshipLevel(
-      level: json['level'] as int,
-      points: json['points'] as int,
-      milestoneReached: json['milestone'] as String,
-      unlockedFeatures: List<String>.from(json['features'] as List),
+      level: (json['level'] as num?)?.toInt() ?? 1,
+      points: (json['points'] as num?)?.toInt() ?? 0,
+      milestoneReached: json['milestone']?.toString() ?? '',
+      unlockedFeatures: (featuresList is List)
+          ? featuresList.map((e) => e.toString()).toList()
+          : const [],
     );
   }
 }
