@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:anime_waifu/config/app_palette.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
@@ -421,7 +422,7 @@ Widget _dragFeedbackPill(String label, IconData icon, Color accent) {
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [LauncherColors.avatarFallback, Color(0xFF140A22)],
+          colors: [LauncherColors.avatarFallback, AppPalette.cFF140A22],
         ),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: accent.withValues(alpha: 0.7), width: 1.5),
@@ -501,7 +502,7 @@ const List<Color> _catalogAccents = [
   LauncherColors.accent,
   LauncherColors.secondary,
   LauncherColors.cyan,
-  Color(0xFFFFC107),
-  Color(0xFF10B981),
-  Color(0xFFF97316),
+  AppPalette.cFFFFC107,
+  AppPalette.cFF10B981,
+  AppPalette.cFFF97316,
 ];
