@@ -1,15 +1,24 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:anime_waifu/core/router/app_router.dart';
 import 'package:anime_waifu/config/launcher_colors.dart';
+import 'package:anime_waifu/services/avatar/avatar_lipsync_service.dart';
 import 'package:anime_waifu/services/companion/autonomous_companion_engine.dart';
+import 'package:anime_waifu/services/user_profile/affection_service.dart';
+import 'package:anime_waifu/services/utilities_core/weather_service.dart';
 import 'package:anime_waifu/services/vrm/vrm_companion_service.dart';
 import 'package:anime_waifu/services/vrm/vrm_model_service.dart';
 import 'package:anime_waifu/services/vrm/vrm_animation_service.dart';
 import 'package:anime_waifu/core/providers/vrm_overlay_settings.dart';
 import 'package:anime_waifu/models/companion/companion_state.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 
 class VrmCompanionOverlay extends StatefulWidget {
@@ -19,7 +28,8 @@ class VrmCompanionOverlay extends StatefulWidget {
   State<VrmCompanionOverlay> createState() => _VrmCompanionOverlayState();
 }
 
-class _VrmCompanionOverlayState extends State<VrmCompanionOverlay> with WidgetsBindingObserver {
+class _VrmCompanionOverlayState extends State<VrmCompanionOverlay>
+    with WidgetsBindingObserver {
   Offset _pos = const Offset(20, 100);
   bool _expanded = false;
   bool _fullScreen = false;
@@ -29,40 +39,54 @@ class _VrmCompanionOverlayState extends State<VrmCompanionOverlay> with WidgetsB
   bool _initializedPosition = false;
   int _retryCount = 0;
   static const int _maxRetries = 3;
-  
+
   InAppWebViewController? _webViewController;
   bool _isLowEndDevice = false;
   double _dragStartY = 0;
-  
+  VoidCallback? _lipSyncListener;
+  VoidCallback? _companionStateListener;
+  CompanionMode? _lastCompanionMode;
+  DateTime? _lastInteractionRewardAt;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _initializeServices();
+    _lipSyncListener = _pushLipSyncToWebView;
+    AvatarLipSyncService.instance.addListener(_lipSyncListener!);
+    _companionStateListener = _onCompanionStateChanged;
+    AutonomousCompanionEngine.instance.addListener(_companionStateListener!);
   }
-  
+
   Future<void> _initializeServices() async {
     try {
       await VrmModelService.instance.initialize();
-      await VrmAnimationService.instance.play(
-        VrmAnimationType.idle,
-      );
+      await VrmAnimationService.instance.play(VrmAnimationType.idle);
       await _ensureLoaded();
     } catch (e, st) {
       AppLogger.error('VrmOverlay', 'Failed to initialize services', e, st);
     }
   }
-  
+
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    if (_lipSyncListener != null) {
+      AvatarLipSyncService.instance.removeListener(_lipSyncListener!);
+    }
+    if (_companionStateListener != null) {
+      AutonomousCompanionEngine.instance.removeListener(
+        _companionStateListener!,
+      );
+    }
     _webViewController?.dispose();
     _webViewController = null;
     _retryCount = 0;
     VrmAnimationService.instance.stop();
     super.dispose();
   }
-  
+
   @override
   void didChangeMetrics() {
     super.didChangeMetrics();
@@ -70,7 +94,7 @@ class _VrmCompanionOverlayState extends State<VrmCompanionOverlay> with WidgetsB
       setState(() {});
     }
   }
-  
+
   void _detectDevicePerformance() {
     final size = MediaQuery.maybeOf(context)?.size;
     if (size == null) {
@@ -143,9 +167,7 @@ class _VrmCompanionOverlayState extends State<VrmCompanionOverlay> with WidgetsB
         _ensureLoaded();
       }
     } else {
-      VrmAnimationService.instance.play(
-        VrmAnimationType.idle,
-      );
+      VrmAnimationService.instance.play(VrmAnimationType.idle);
     }
   }
 
@@ -159,23 +181,43 @@ class _VrmCompanionOverlayState extends State<VrmCompanionOverlay> with WidgetsB
   }
 
   Future<void> _takeScreenshot() async {
-    if (_webViewController == null) {
+    final controller = _webViewController;
+    if (controller == null) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('WebView not ready')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('WebView not ready')));
       }
       return;
     }
-    
+
     try {
+      final result = await controller.evaluateJavascript(
+        source: 'window.captureVrmFrame ? window.captureVrmFrame() : null',
+      );
+      if (result is! String || !result.startsWith('data:image/png;base64,')) {
+        throw StateError('VRM canvas did not return a PNG image');
+      }
+      final bytes = base64Decode(result.substring(result.indexOf(',') + 1));
+      if (bytes.isEmpty || bytes.length > 20 * 1024 * 1024) {
+        throw StateError('VRM screenshot is empty or too large');
+      }
+      final directory = await getTemporaryDirectory();
+      final file = File(
+        '${directory.path}/o2_companion_${DateTime.now().millisecondsSinceEpoch}.png',
+      );
+      await file.writeAsBytes(bytes, flush: true);
+      await SharePlus.instance.share(
+        ShareParams(
+          files: [XFile(file.path, mimeType: 'image/png')],
+          title: 'O2 Companion sticker',
+          text: 'O2 Companion snapshot',
+        ),
+      );
       VrmOverlaySettings.instance.trackLoadSuccess();
-        
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Screenshot feature coming soon!'),
-          ),
+          const SnackBar(content: Text('Companion PNG ready to share')),
         );
       }
     } catch (e, st) {
@@ -192,8 +234,8 @@ class _VrmCompanionOverlayState extends State<VrmCompanionOverlay> with WidgetsB
   Future<void> _loadCustomModel() async {
     try {
       final models = await VrmModelService.instance.getAvailableModels();
-      if (models.isEmpty) return;
-      
+      if (!mounted || models.isEmpty) return;
+
       if (models.length == 1) {
         await _loadModel(models.first.path);
       } else {
@@ -217,7 +259,7 @@ class _VrmCompanionOverlayState extends State<VrmCompanionOverlay> with WidgetsB
       _uri = null;
       _retryCount = 0;
     });
-    
+
     try {
       final uri = 'file://$modelPath';
       setState(() {
@@ -225,7 +267,7 @@ class _VrmCompanionOverlayState extends State<VrmCompanionOverlay> with WidgetsB
         _loading = false;
       });
       VrmOverlaySettings.instance.trackLoadSuccess();
-      VrmAnimationService.instance.reactToSuccess();
+      await VrmAnimationService.instance.reactToSuccess();
     } catch (e) {
       setState(() {
         _loading = false;
@@ -242,6 +284,131 @@ class _VrmCompanionOverlayState extends State<VrmCompanionOverlay> with WidgetsB
       isScrollControlled: true,
       builder: (context) => const _VrmSettingsSheet(),
     );
+  }
+
+  Future<void> _pushLipSyncToWebView() async {
+    final ctrl = _webViewController;
+    if (ctrl == null) return;
+    final visemes = AvatarLipSyncService.instance.visemeWeights;
+    try {
+      await ctrl.evaluateJavascript(
+        source:
+            '''
+        if (window.vrmReady && window.currentVrm &&
+            window.currentVrm.expressionManager) {
+          const em = window.currentVrm.expressionManager;
+          em.setValue('aa', ${visemes['aa'] ?? 0});
+          em.setValue('ih', ${visemes['ih'] ?? 0});
+          em.setValue('ou', ${visemes['ou'] ?? 0});
+          em.setValue('ee', ${visemes['ee'] ?? 0});
+          em.setValue('oh', ${visemes['oh'] ?? 0});
+        }
+      ''',
+      );
+    } catch (_) {}
+  }
+
+  Future<void> _pushWeatherLighting(InAppWebViewController controller) async {
+    final profile = await WeatherService.getCompanionLightingProfile();
+    if (profile == null || !mounted || _webViewController != controller) {
+      return;
+    }
+    try {
+      await controller.evaluateJavascript(
+        source:
+            'if (typeof window.applyWeatherLighting === "function") '
+            'window.applyWeatherLighting(${jsonEncode(profile)});',
+      );
+    } catch (_) {}
+  }
+
+  void _onCompanionStateChanged() {
+    final mode = AutonomousCompanionEngine.instance.state.mode;
+    if (_lastCompanionMode == mode) return;
+    _lastCompanionMode = mode;
+    unawaited(_pushCompanionExpression(mode));
+  }
+
+  Future<void> _pushCompanionExpression(CompanionMode mode) async {
+    final expression = switch (mode) {
+      CompanionMode.idle => 'neutral',
+      CompanionMode.planning => 'relaxed',
+      CompanionMode.executing => 'happy',
+      CompanionMode.awaitingApproval => 'surprised',
+      CompanionMode.paused => 'relaxed',
+      CompanionMode.error => 'sad',
+    };
+    final weight = switch (mode) {
+      CompanionMode.idle => 0.0,
+      CompanionMode.planning => 0.35,
+      CompanionMode.executing => 0.5,
+      CompanionMode.awaitingApproval => 0.65,
+      CompanionMode.paused => 0.4,
+      CompanionMode.error => 0.7,
+    };
+    try {
+      await _webViewController?.evaluateJavascript(
+        source:
+            '''
+        if (window.vrmReady && window.currentVrm &&
+            window.currentVrm.expressionManager) {
+          const em = window.currentVrm.expressionManager;
+          for (const name of ['happy', 'sad', 'angry', 'relaxed', 'surprised']) {
+            em.setValue(name, name === ${_jsString(expression)} ? $weight : 0);
+          }
+        }
+      ''',
+      );
+    } catch (_) {}
+  }
+
+  Future<void> _onCompanionDoubleTap() async {
+    await HapticFeedback.mediumImpact();
+    try {
+      await _webViewController?.evaluateJavascript(
+        source: '''
+        if (window.vrmReady && window.currentVrm &&
+            window.currentVrm.expressionManager) {
+          const em = window.currentVrm.expressionManager;
+          em.setValue('happy', 1.0);
+          setTimeout(() => em.setValue('happy', 0.0), 1500);
+        }
+      ''',
+      );
+    } catch (_) {}
+    await _awardInteractionPoints(2);
+  }
+
+  Future<void> _onCompanionHeadPat() async {
+    await HapticFeedback.heavyImpact();
+    try {
+      await _webViewController?.evaluateJavascript(
+        source: '''
+        if (window.vrmReady && window.currentVrm &&
+            window.currentVrm.expressionManager) {
+          const em = window.currentVrm.expressionManager;
+          em.setValue('happy', 0.8);
+          em.setValue('relaxed', 0.4);
+          setTimeout(() => {
+            em.setValue('happy', 0.0);
+            em.setValue('relaxed', 0.0);
+          }, 2000);
+        }
+      ''',
+      );
+    } catch (_) {}
+    await _awardInteractionPoints(5);
+  }
+
+  Future<void> _awardInteractionPoints(int amount) async {
+    final now = DateTime.now();
+    final lastReward = _lastInteractionRewardAt;
+    if (lastReward != null &&
+        now.difference(lastReward) < const Duration(seconds: 30)) {
+      return;
+    }
+    _lastInteractionRewardAt = now;
+    await AffectionService.instance.addPoints(amount);
   }
 
   String _sceneHtml(String modelUri, {bool lowPerformance = false}) =>
@@ -318,6 +485,74 @@ if (!checkWebGL()) {
     const back = new THREE.DirectionalLight(0x80c0ff, ${lowPerformance ? '0.3' : '0.5'});
     back.position.set(-1, -1, -1);
     scene.add(back);
+
+    function getLightingHour() {
+      const deviceHour = new Date().getHours() + new Date().getMinutes() / 60;
+      const elapsedHours = weatherProfileAt > 0
+        ? (Date.now() - weatherProfileAt) / 3600000
+        : 0;
+      return weatherLocalHour === null
+        ? deviceHour
+        : (weatherLocalHour + elapsedHours + 24) % 24;
+    }
+
+    function updateTimeLighting() {
+      const hour = getLightingHour();
+      const night = hour < sunriseHour || hour >= sunsetHour;
+      const dawn = hour >= sunriseHour && hour < sunriseHour + 2;
+      const dusk = hour >= sunsetHour - 2 && hour < sunsetHour;
+      const cloudScale = Math.max(0.58, 1 - weatherCloudCover * 0.3);
+      const rainScale = weatherPrecipitationMm > 0.2 ? 0.82 : 1;
+      ambient.intensity = (night ? 0.42 : dawn || dusk ? 0.62 : 0.8) * cloudScale;
+      key.intensity = (night ? 0.62 : dawn || dusk ? 1.0 : ${lowPerformance ? '1.0' : '1.5'}) * cloudScale * rainScale;
+      key.color.set(weatherPrecipitationMm > 0.2 ? 0xb7c6d9 : night || dawn || dusk ? 0xffc3a0 : 0xfff5eb);
+      back.intensity = night ? 0.7 : ${lowPerformance ? '0.3' : '0.5'};
+    }
+
+    let sunriseHour = 6;
+    let sunsetHour = 18;
+    let weatherCloudCover = 0;
+    let weatherPrecipitationMm = 0;
+    let weatherLocalHour = null;
+    let weatherProfileAt = 0;
+    let lastLightingHour = -1;
+
+    function parseWeatherClock(value, fallback) {
+      const parts = String(value || '')
+        .trim()
+        .toUpperCase()
+        .split(' ')
+        .filter(Boolean);
+      const suffix = parts.pop();
+      const time = parts.pop();
+      if (!time || !suffix) return fallback;
+      const colon = time.indexOf(':');
+      if (colon < 1) return fallback;
+      const hourValue = Number(time.slice(0, colon));
+      const minuteValue = Number(time.slice(colon + 1));
+      if (!Number.isFinite(hourValue) || hourValue < 1 || hourValue > 12 ||
+          !Number.isFinite(minuteValue) || minuteValue < 0 || minuteValue > 59 ||
+          (suffix !== 'AM' && suffix !== 'PM')) return fallback;
+      let hour = hourValue % 12;
+      if (suffix === 'PM') hour += 12;
+      return hour + minuteValue / 60;
+    }
+
+    window.applyWeatherLighting = (profile) => {
+      if (!profile || typeof profile !== 'object') return;
+      weatherCloudCover = Math.max(0, Math.min(1, Number(profile.cloudCover) || 0));
+      weatherPrecipitationMm = Math.max(0, Number(profile.precipitationMm) || 0);
+      const localHour = parseWeatherClock(profile.localTime, NaN);
+      weatherLocalHour = Number.isFinite(localHour) ? localHour : null;
+      const fetchedAt = Number(profile.fetchedAtEpochMs);
+      weatherProfileAt = Number.isFinite(fetchedAt) && fetchedAt > 0
+        ? fetchedAt
+        : Date.now();
+      sunriseHour = parseWeatherClock(profile.sunrise, sunriseHour);
+      sunsetHour = parseWeatherClock(profile.sunset, sunsetHour);
+      updateTimeLighting();
+    };
+    updateTimeLighting();
     
     let vrm = null;
     const loader = new THREE.GLTFLoader();
@@ -326,6 +561,7 @@ if (!checkWebGL()) {
     loader.load(${_jsString(modelUri)}, (gltf) => {
       vrm = gltf.userData.vrm;
       if (vrm) {
+        if (vrm.lookAt) vrm.lookAt.autoUpdate = false;
         VRMUtils.removeUnnecessaryVertices(gltf.scene);
         VRMUtils.removeUnnecessaryJoints(gltf.scene);
         scene.add(vrm.scene);
@@ -336,6 +572,64 @@ if (!checkWebGL()) {
           }
         });
         window.vrmReady = true;
+        window.currentVrm = vrm;
+
+        const canvas = renderer.domElement;
+        const headWorld = new THREE.Vector3();
+        let headPressTimer = null;
+        let headPressTriggered = false;
+        let lastHeadTapAt = 0;
+        function isHeadHit(event) {
+          const head = vrm.humanoid &&
+            vrm.humanoid.getNormalizedBoneNode('head');
+          if (!head) return false;
+          head.getWorldPosition(headWorld);
+          headWorld.project(camera);
+          const rect = canvas.getBoundingClientRect();
+          const centerX = (headWorld.x + 1) * 0.5 * rect.width;
+          const centerY = (1 - headWorld.y) * 0.5 * rect.height;
+          const x = event.clientX - rect.left;
+          const y = event.clientY - rect.top;
+          return Math.abs(x - centerX) <= Math.max(28, rect.width * 0.13) &&
+            Math.abs(y - centerY) <= Math.max(32, rect.height * 0.10);
+        }
+        function callCompanionHandler(name) {
+          const bridge = window.flutter_inappwebview;
+          if (bridge && typeof bridge.callHandler === 'function') {
+            bridge.callHandler(name);
+          }
+        }
+        canvas.addEventListener('pointerdown', (event) => {
+          if (!isHeadHit(event)) return;
+          headPressTriggered = false;
+          headPressTimer = setTimeout(() => {
+            headPressTriggered = true;
+            callCompanionHandler('o2HeadPat');
+          }, 550);
+        });
+        canvas.addEventListener('pointerup', (event) => {
+          if (headPressTimer !== null) {
+            clearTimeout(headPressTimer);
+            headPressTimer = null;
+          }
+          if (headPressTriggered) {
+            headPressTriggered = false;
+            return;
+          }
+          if (!isHeadHit(event)) return;
+          const now = Date.now();
+          if (now - lastHeadTapAt < 350) {
+            lastHeadTapAt = 0;
+            callCompanionHandler('o2DoubleTap');
+          } else {
+            lastHeadTapAt = now;
+          }
+        });
+        canvas.addEventListener('pointercancel', () => {
+          if (headPressTimer !== null) clearTimeout(headPressTimer);
+          headPressTimer = null;
+          headPressTriggered = false;
+        });
       } else {
         showError('Loading Error', 'VRM model not loaded correctly');
       }
@@ -351,46 +645,102 @@ if (!checkWebGL()) {
     });
 
     const clock = new THREE.Clock();
+    const gazeTarget = new THREE.Vector3(0, 1.4, 2.3);
+    let gazeX = 0;
+    let gazeY = 0;
+    let nextGazeAt = 0;
+    let nextGazeX = 0;
+    let nextGazeY = 0;
 
-    // ── Idle-throttle & visibility-pause ──────────────────────────────────
-    // Active  : full RAF loop (up to display refresh rate)
-    // Idle    : 15 FPS cap after 10 s without pointer/touch activity
-    // Hidden  : rendering paused completely when page is not visible
+    function updateEyeSaccades(now) {
+      if (!vrm || !vrm.lookAt || typeof vrm.lookAt.lookAt !== 'function') return;
+      if (now >= nextGazeAt) {
+        nextGazeX = (Math.random() - 0.5) * 0.12;
+        nextGazeY = (Math.random() - 0.5) * 0.08;
+        nextGazeAt = now + 900 + Math.random() * 1900;
+      }
+      gazeX += (nextGazeX - gazeX) * 0.42;
+      gazeY += (nextGazeY - gazeY) * 0.42;
+      gazeTarget.set(gazeX, 1.4 + gazeY, 2.3);
+      vrm.lookAt.lookAt(gazeTarget);
+    }
+
     const IDLE_TIMEOUT_MS  = 10000; // 10 s
     const IDLE_FRAME_MS    = 1000 / 15; // ~66.7 ms between frames at 15 FPS
     let   lastActivityTime = performance.now();
     let   lastFrameTime    = 0;
     let   isIdle           = false;
-    let   rafId            = null;
+    let   animationFrameId = null;
+    let   idleTimerId      = null;
 
-    function resetIdle() { lastActivityTime = performance.now(); isIdle = false; }
+    function scheduleNextFrame() {
+      if (document.hidden || animationFrameId !== null || idleTimerId !== null) return;
+      if (isIdle) {
+        const wait = Math.max(0, IDLE_FRAME_MS - (performance.now() - lastFrameTime));
+        idleTimerId = window.setTimeout(() => {
+          idleTimerId = null;
+          if (!document.hidden) animationFrameId = requestAnimationFrame(animate);
+        }, wait);
+      } else {
+        animationFrameId = requestAnimationFrame(animate);
+      }
+    }
+
+    function resetIdle() {
+      lastActivityTime = performance.now();
+      isIdle = false;
+      if (idleTimerId !== null) {
+        clearTimeout(idleTimerId);
+        idleTimerId = null;
+      }
+      scheduleNextFrame();
+    }
+
     document.addEventListener('pointermove', resetIdle, { passive: true });
     document.addEventListener('pointerdown', resetIdle, { passive: true });
     document.addEventListener('touchstart',  resetIdle, { passive: true });
 
     function animate(now) {
-      rafId = requestAnimationFrame(animate);
-
-      // Pause when tab/screen is hidden
+      animationFrameId = null;
       if (document.hidden) return;
-
-      // Check idle state
       if (!isIdle && (now - lastActivityTime) > IDLE_TIMEOUT_MS) isIdle = true;
-
-      // Throttle to 15 FPS when idle
-      if (isIdle) {
-        if (now - lastFrameTime < IDLE_FRAME_MS) return;
-      }
       lastFrameTime = now;
 
       const dt = clock.getDelta();
       if (vrm) vrm.update(dt);
+      updateEyeSaccades(now);
+      const currentHour = Math.floor(getLightingHour());
+      if (currentHour !== lastLightingHour) {
+        lastLightingHour = currentHour;
+        updateTimeLighting();
+      }
       renderer.render(scene, camera);
+      scheduleNextFrame();
     }
-    animate(performance.now());
 
-    // Resume immediately when page becomes visible again
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) resetIdle(); });
+    window.captureVrmFrame = () => {
+      if (!vrm) return null;
+      renderer.render(scene, camera);
+      return renderer.domElement.toDataURL('image/png');
+    };
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        if (animationFrameId !== null) cancelAnimationFrame(animationFrameId);
+        if (idleTimerId !== null) clearTimeout(idleTimerId);
+        animationFrameId = null;
+        idleTimerId = null;
+        clock.stop();
+      } else {
+        clock.start();
+        updateTimeLighting();
+        resetIdle();
+      }
+    });
+    if (!document.hidden) {
+      clock.start();
+      scheduleNextFrame();
+    }
   }
 </script></body></html>''';
 
@@ -444,10 +794,7 @@ if (!checkWebGL()) {
                     ),
                   ),
                   icon: const Icon(Icons.refresh_rounded, size: 16),
-                  label: const Text(
-                    'Retry',
-                    style: TextStyle(fontSize: 12),
-                  ),
+                  label: const Text('Retry', style: TextStyle(fontSize: 12)),
                 ),
               ),
             ],
@@ -476,11 +823,29 @@ if (!checkWebGL()) {
       ),
       onWebViewCreated: (controller) {
         _webViewController = controller;
+        controller.addJavaScriptHandler(
+          handlerName: 'o2DoubleTap',
+          callback: (_) {
+            unawaited(_onCompanionDoubleTap());
+            return true;
+          },
+        );
+        controller.addJavaScriptHandler(
+          handlerName: 'o2HeadPat',
+          callback: (_) {
+            unawaited(_onCompanionHeadPat());
+            return true;
+          },
+        );
       },
       onLoadStop: (controller, url) async {
         _webViewController = controller;
+        _lastCompanionMode = null;
+        _onCompanionStateChanged();
+        unawaited(_pushWeatherLighting(controller));
         try {
-          await controller.evaluateJavascript(source: '''
+          await controller.evaluateJavascript(
+            source: '''
             if (window.vrmReady) {
               true;
             } else if (window.vrmError) {
@@ -488,7 +853,8 @@ if (!checkWebGL()) {
             } else {
               throw new Error('Model failed to load');
             }
-          ''');
+          ''',
+          );
         } catch (e) {
           if (mounted) {
             setState(() {
@@ -544,10 +910,10 @@ if (!checkWebGL()) {
     final expandedWidth = isSmallScreen ? 240.0 : 280.0;
     final expandedHeight = isSmallScreen ? 320.0 : 380.0;
     final collapsedSize = isSmallScreen ? 52.0 : 56.0;
-    
+
     final width = _expanded ? expandedWidth : collapsedSize;
     final height = _expanded ? expandedHeight : collapsedSize;
-    
+
     if (!_initializedPosition) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted && !_initializedPosition) {
@@ -558,7 +924,7 @@ if (!checkWebGL()) {
         }
       });
     }
-    
+
     final left = _pos.dx
         .clamp(0.0, (size.width - width).clamp(0.0, double.infinity))
         .toDouble();
@@ -571,7 +937,9 @@ if (!checkWebGL()) {
       top: top,
       child: Semantics(
         label: _expanded ? 'O2 Companion 3D Model' : 'O2 Companion',
-        hint: _expanded ? 'Drag to move, swipe down to collapse' : 'Tap to expand',
+        hint: _expanded
+            ? 'Drag to move, swipe down to collapse'
+            : 'Tap to expand',
         child: ListenableBuilder(
           listenable: AutonomousCompanionEngine.instance,
           builder: (context, _) {
@@ -581,201 +949,236 @@ if (!checkWebGL()) {
             final isFullScreen = VrmOverlaySettings.instance.fullScreenMode;
             return GestureDetector(
               excludeFromSemantics: true,
-              onPanStart: isFullScreen ? null : (details) {
-                _dragStartY = details.globalPosition.dy;
-              },
-              onPanUpdate: isFullScreen ? null : (details) => setState(() {
-                _pos = Offset(
-                  _pos.dx + details.delta.dx,
-                  _pos.dy + details.delta.dy,
-                );
-              }),
-              onPanEnd: isFullScreen ? null : (details) {
-                final dragDistance = _dragStartY - details.globalPosition.dy;
-                if (_expanded && dragDistance > 50) {
-                  _toggleExpanded();
-                }
-              },
+              onPanStart: isFullScreen
+                  ? null
+                  : (details) {
+                      _dragStartY = details.globalPosition.dy;
+                    },
+              onPanUpdate: isFullScreen
+                  ? null
+                  : (details) => setState(() {
+                      _pos = Offset(
+                        _pos.dx + details.delta.dx,
+                        _pos.dy + details.delta.dy,
+                      );
+                    }),
+              onPanEnd: isFullScreen
+                  ? null
+                  : (details) {
+                      final dragDistance =
+                          _dragStartY - details.globalPosition.dy;
+                      if (_expanded && dragDistance > 50) {
+                        _toggleExpanded();
+                      }
+                    },
               onTap: isFullScreen ? null : _toggleExpanded,
               child: ClipRRect(
-              borderRadius: BorderRadius.circular(_expanded ? 18 : 28),
-              child: BackdropFilter(
-                filter: ui.ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 220),
-                  curve: Curves.easeOut,
-                  width: isFullScreen ? size.width : width,
-                  height: isFullScreen ? size.height : height,
-                  decoration: BoxDecoration(
-                    borderRadius: isFullScreen
-                        ? BorderRadius.zero
-                        : BorderRadius.circular(_expanded ? 18 : 28),
-                    gradient: isFullScreen
-                        ? null
-                        : LinearGradient(
-                            colors: [
-                              LauncherColors.surfaceDark.withValues(alpha: 0.95),
-                              LauncherColors.surface.withValues(alpha: 0.92),
-                            ],
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                          ),
-                    color: isFullScreen
-                        ? LauncherColors.surfaceDark
-                        : null,
-                    border: isFullScreen
-                        ? null
-                        : Border.all(
-                            color: LauncherColors.accent.withValues(alpha: 0.35),
-                            width: 1.0,
-                          ),
-                    boxShadow: isFullScreen
-                        ? null
-                        : [
-                            BoxShadow(
-                              color: LauncherColors.accent.withValues(alpha: 0.15),
-                              blurRadius: 20,
-                              spreadRadius: 0,
+                borderRadius: BorderRadius.circular(_expanded ? 18 : 28),
+                child: BackdropFilter(
+                  filter: ui.ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 220),
+                    curve: Curves.easeOut,
+                    width: isFullScreen ? size.width : width,
+                    height: isFullScreen ? size.height : height,
+                    decoration: BoxDecoration(
+                      borderRadius: isFullScreen
+                          ? BorderRadius.zero
+                          : BorderRadius.circular(_expanded ? 18 : 28),
+                      gradient: isFullScreen
+                          ? null
+                          : LinearGradient(
+                              colors: [
+                                LauncherColors.surfaceDark.withValues(
+                                  alpha: 0.95,
+                                ),
+                                LauncherColors.surface.withValues(alpha: 0.92),
+                              ],
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
                             ),
-                          ],
-                  ),
-                  child: _expanded || isFullScreen
-                      ? Column(
-                          children: [
-                            SizedBox(
-                              height: 48,
-                              child: Row(
-                                children: [
-                                  const SizedBox(width: 12),
-                                  if (!isFullScreen) ...[
-                                    AnimatedContainer(
-                                      duration: const Duration(milliseconds: 300),
-                                      padding: const EdgeInsets.all(2),
-                                      decoration: BoxDecoration(
-                                        shape: BoxShape.circle,
-                                        color: isWorking
-                                            ? LauncherColors.green.withValues(alpha: 0.2)
-                                            : LauncherColors.accent.withValues(alpha: 0.2),
+                      color: isFullScreen ? LauncherColors.surfaceDark : null,
+                      border: isFullScreen
+                          ? null
+                          : Border.all(
+                              color: LauncherColors.accent.withValues(
+                                alpha: 0.35,
+                              ),
+                              width: 1.0,
+                            ),
+                      boxShadow: isFullScreen
+                          ? null
+                          : [
+                              BoxShadow(
+                                color: LauncherColors.accent.withValues(
+                                  alpha: 0.15,
+                                ),
+                                blurRadius: 20,
+                                spreadRadius: 0,
+                              ),
+                            ],
+                    ),
+                    child: _expanded || isFullScreen
+                        ? Column(
+                            children: [
+                              SizedBox(
+                                height: 48,
+                                child: Row(
+                                  children: [
+                                    const SizedBox(width: 12),
+                                    if (!isFullScreen) ...[
+                                      AnimatedContainer(
+                                        duration: const Duration(
+                                          milliseconds: 300,
+                                        ),
+                                        padding: const EdgeInsets.all(2),
+                                        decoration: BoxDecoration(
+                                          shape: BoxShape.circle,
+                                          color: isWorking
+                                              ? LauncherColors.green.withValues(
+                                                  alpha: 0.2,
+                                                )
+                                              : LauncherColors.accent
+                                                    .withValues(alpha: 0.2),
+                                        ),
+                                        child: Icon(
+                                          Icons.circle,
+                                          size: 8,
+                                          color: isWorking
+                                              ? LauncherColors.green
+                                              : LauncherColors.accent,
+                                        ),
                                       ),
-                                      child: Icon(
-                                        Icons.circle,
-                                        size: 8,
-                                        color: isWorking
-                                            ? LauncherColors.green
-                                            : LauncherColors.accent,
+                                      const SizedBox(width: 8),
+                                    ],
+                                    Expanded(
+                                      child: Text(
+                                        'O2 Companion',
+                                        style: TextStyle(
+                                          color: LauncherColors.textPrimary,
+                                          fontSize: isFullScreen ? 16 : 13,
+                                          fontWeight: FontWeight.w600,
+                                        ),
                                       ),
                                     ),
-                                    const SizedBox(width: 8),
-                                  ],
-                                  Expanded(
-                                    child: Text(
-                                      'O2 Companion',
-                                      style: TextStyle(
-                                        color: LauncherColors.textPrimary,
-                                        fontSize: isFullScreen ? 16 : 13,
-                                        fontWeight: FontWeight.w600,
+                                    if (isFullScreen) ...[
+                                      Semantics(
+                                        label: 'Exit full screen',
+                                        child: IconButton(
+                                          visualDensity: VisualDensity.compact,
+                                          padding: EdgeInsets.zero,
+                                          constraints: const BoxConstraints(),
+                                          onPressed: _toggleFullScreen,
+                                          icon: const Icon(
+                                            Icons.fullscreen_exit_rounded,
+                                            size: 20,
+                                            color: LauncherColors.textPrimary,
+                                          ),
+                                        ),
                                       ),
-                                    ),
-                                  ),
-                                  if (isFullScreen) ...[
+                                      const SizedBox(width: 4),
+                                    ],
                                     Semantics(
-                                      label: 'Exit full screen',
+                                      label: isFullScreen
+                                          ? 'Close'
+                                          : 'Collapse O2 Companion',
                                       child: IconButton(
                                         visualDensity: VisualDensity.compact,
                                         padding: EdgeInsets.zero,
                                         constraints: const BoxConstraints(),
-                                        onPressed: _toggleFullScreen,
-                                        icon: const Icon(
-                                          Icons.fullscreen_exit_rounded,
-                                          size: 20,
-                                          color: LauncherColors.textPrimary,
+                                        onPressed: isFullScreen
+                                            ? _toggleFullScreen
+                                            : _toggleExpanded,
+                                        icon: Icon(
+                                          isFullScreen
+                                              ? Icons.close_rounded
+                                              : Icons.close_rounded,
+                                          size: isFullScreen ? 22 : 18,
+                                          color: LauncherColors.textSecondary,
                                         ),
                                       ),
                                     ),
                                     const SizedBox(width: 4),
                                   ],
-                                  Semantics(
-                                    label: isFullScreen ? 'Close' : 'Collapse O2 Companion',
-                                    child: IconButton(
-                                      visualDensity: VisualDensity.compact,
-                                      padding: EdgeInsets.zero,
-                                      constraints: const BoxConstraints(),
-                                      onPressed: isFullScreen ? _toggleFullScreen : _toggleExpanded,
-                                      icon: Icon(
-                                        isFullScreen ? Icons.close_rounded : Icons.close_rounded,
-                                        size: isFullScreen ? 22 : 18,
-                                        color: LauncherColors.textSecondary,
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 4),
-                                ],
+                                ),
                               ),
-                            ),
-                            if (_expanded && !isFullScreen) ...[
-                              Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                                  children: [
-                                    _ActionButton(
-                                      icon: Icons.person_rounded,
-                                      label: 'Change Model',
-                                      onTap: _loadCustomModel,
-                                      color: LauncherColors.cyan,
-                                    ),
-                                    _ActionButton(
-                                      icon: Icons.camera_alt_rounded,
-                                      label: 'Screenshot',
-                                      onTap: _takeScreenshot,
-                                      color: LauncherColors.secondary,
-                                    ),
-                                    _ActionButton(
-                                      icon: Icons.fullscreen_rounded,
-                                      label: 'Full Screen',
-                                      onTap: _toggleFullScreen,
-                                      color: LauncherColors.green,
-                                    ),
-                                    _ActionButton(
-                                      icon: Icons.settings_rounded,
-                                      label: 'Settings',
-                                      onTap: _showSettings,
-                                      color: LauncherColors.orange,
-                                    ),
-                                  ],
+                              if (_expanded && !isFullScreen) ...[
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                    vertical: 8,
+                                  ),
+                                  child: Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceEvenly,
+                                    children: [
+                                      _actionButton(
+                                        icon: Icons.person_rounded,
+                                        label: 'Change Model',
+                                        onTap: _loadCustomModel,
+                                        color: LauncherColors.cyan,
+                                      ),
+                                      _actionButton(
+                                        icon: Icons.camera_alt_rounded,
+                                        label: 'Screenshot',
+                                        onTap: _takeScreenshot,
+                                        color: LauncherColors.secondary,
+                                      ),
+                                      _actionButton(
+                                        icon: Icons.fullscreen_rounded,
+                                        label: 'Full Screen',
+                                        onTap: _toggleFullScreen,
+                                        color: LauncherColors.green,
+                                      ),
+                                      _actionButton(
+                                        icon: Icons.settings_rounded,
+                                        label: 'Settings',
+                                        onTap: _showSettings,
+                                        color: LauncherColors.orange,
+                                      ),
+                                      _actionButton(
+                                        icon: Icons.view_in_ar_rounded,
+                                        label: 'AR Mode',
+                                        onTap: () => Navigator.pushNamed(
+                                          context,
+                                          AppRouter.arCompanion,
+                                        ),
+                                        color: LauncherColors.accent,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                              Expanded(
+                                child: ClipRRect(
+                                  borderRadius: isFullScreen
+                                      ? BorderRadius.zero
+                                      : const BorderRadius.vertical(
+                                          bottom: Radius.circular(14),
+                                        ),
+                                  child: _buildModelView(),
                                 ),
                               ),
                             ],
-                            Expanded(
-                              child: ClipRRect(
-                                borderRadius: isFullScreen
-                                    ? BorderRadius.zero
-                                    : const BorderRadius.vertical(
-                                        bottom: Radius.circular(14),
-                                      ),
-                                child: _buildModelView(),
-                              ),
+                          )
+                        : const Center(
+                            child: Icon(
+                              Icons.auto_awesome_rounded,
+                              color: LauncherColors.accent,
+                              size: 28,
                             ),
-                          ],
-                        )
-                      : const Center(
-                          child: Icon(
-                            Icons.auto_awesome_rounded,
-                            color: LauncherColors.accent,
-                            size: 28,
                           ),
-                        ),
+                  ),
                 ),
               ),
-            ),
-          );
-        },
-      ),
+            );
+          },
+        ),
       ),
     );
   }
 
-  Widget _ActionButton({
+  Widget _actionButton({
     required IconData icon,
     required String label,
     required VoidCallback onTap,
@@ -816,23 +1219,20 @@ class _ModelSelectionSheet extends StatelessWidget {
   final List<VrmModelInfo> models;
   final Function(VrmModelInfo) onSelected;
 
-  const _ModelSelectionSheet({
-    required this.models,
-    required this.onSelected,
-  });
+  const _ModelSelectionSheet({required this.models, required this.onSelected});
 
   @override
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
+      decoration: const BoxDecoration(
         color: LauncherColors.surface,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(
+          const Text(
             'Select VRM Model',
             style: TextStyle(
               color: LauncherColors.textPrimary,
@@ -841,24 +1241,31 @@ class _ModelSelectionSheet extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 16),
-          ...models.map((model) => ListTile(
-                leading: Icon(
-                  model.isBundled ? Icons.star_rounded : Icons.person_outline_rounded,
-                  color: LauncherColors.accent,
+          ...models.map(
+            (model) => ListTile(
+              leading: Icon(
+                model.isBundled
+                    ? Icons.star_rounded
+                    : Icons.person_outline_rounded,
+                color: LauncherColors.accent,
+              ),
+              title: Text(
+                model.name,
+                style: const TextStyle(color: LauncherColors.textPrimary),
+              ),
+              subtitle: Text(
+                model.isBundled ? 'Default model' : 'Custom model',
+                style: const TextStyle(
+                  color: LauncherColors.textSecondary,
+                  fontSize: 12,
                 ),
-                title: Text(
-                  model.name,
-                  style: TextStyle(color: LauncherColors.textPrimary),
-                ),
-                subtitle: Text(
-                  model.isBundled ? 'Default model' : 'Custom model',
-                  style: TextStyle(color: LauncherColors.textSecondary, fontSize: 12),
-                ),
-                onTap: () {
-                  Navigator.pop(context);
-                  onSelected(model);
-                },
-              )),
+              ),
+              onTap: () {
+                Navigator.pop(context);
+                onSelected(model);
+              },
+            ),
+          ),
           const SizedBox(height: 8),
         ],
       ),
@@ -891,15 +1298,15 @@ class _VrmSettingsSheetState extends State<_VrmSettingsSheet> {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
+      decoration: const BoxDecoration(
         color: LauncherColors.surface,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       child: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
+            const Text(
               'VRM Settings',
               style: TextStyle(
                 color: LauncherColors.textPrimary,
@@ -946,7 +1353,10 @@ class _VrmSettingsSheetState extends State<_VrmSettingsSheet> {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: LauncherColors.accent,
                   foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 24,
+                    vertical: 12,
+                  ),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
@@ -992,7 +1402,7 @@ class _SwitchTile extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: TextStyle(
+                  style: const TextStyle(
                     color: LauncherColors.textPrimary,
                     fontSize: 14,
                     fontWeight: FontWeight.w500,
@@ -1000,7 +1410,7 @@ class _SwitchTile extends StatelessWidget {
                 ),
                 Text(
                   subtitle,
-                  style: TextStyle(
+                  style: const TextStyle(
                     color: LauncherColors.textSecondary,
                     fontSize: 11,
                   ),
