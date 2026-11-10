@@ -82,7 +82,7 @@ class MoodRepository {
         reason: 'MoodRepository.$op',
         fatal: false,
       );
-    } catch (_) {
+    } catch (e) {
       // Crashlytics unavailable (tests / uninitialized) — AppLogger already kept it.
     }
   }
@@ -221,8 +221,11 @@ class MoodRepository {
           List<dynamic>? decoded;
           if (raw is String && raw.isNotEmpty) {
             try {
-              decoded = jsonDecode(raw) as List?;
-            } on FormatException catch (e, st) {
+              final val = jsonDecode(raw);
+              if (val is List) {
+                decoded = val;
+              }
+            } catch (e, st) {
               _report(e, st, 'loadEntries.legacyFormat');
             }
           } else if (raw is List) {
@@ -371,7 +374,8 @@ class MoodRepository {
     try {
       final prefs = PrefsCache.instance;
       final raw = prefs.getString(pendingKey) ?? '[]';
-      final list = (jsonDecode(raw) as List).toList();
+      final decoded = jsonDecode(raw);
+      final list = decoded is List ? decoded.toList() : <dynamic>[];
       list.add(op);
       // Bound queue to avoid unbounded growth.
       while (list.length > 200) {
@@ -390,7 +394,8 @@ class MoodRepository {
     List<dynamic> ops;
     try {
       final raw = PrefsCache.instance.getString(pendingKey) ?? '[]';
-      ops = (jsonDecode(raw) as List).toList();
+      final decoded = jsonDecode(raw);
+      ops = decoded is List ? decoded.toList() : <dynamic>[];
     } catch (e, st) {
       _report(e, st, 'syncPending.read');
       return 0;
