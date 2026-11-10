@@ -24,7 +24,7 @@
   <!-- 🛠️ INTERACTIVE TECH STACK ICON BAR 🛠️ -->
   <p align="center">
     <a href="https://skillicons.dev">
-      <img src="https://skillicons.dev/icons?i=flutter,dart,androidstudio,kotlin,threejs,sqlite,firebase,python,git,githubactions" alt="Tech Stack Icons" />
+      <img src="https://skillicons.dev/icons?i=flutter,dart,androidstudio,kotlin,threejs,sqlite,firebase,git,githubactions" alt="Tech Stack Icons" />
     </a>
   </p>
 
