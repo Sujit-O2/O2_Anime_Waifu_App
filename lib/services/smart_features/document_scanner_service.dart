@@ -36,13 +36,14 @@ class ScannedDocument {
 
   factory ScannedDocument.fromJson(Map<String, dynamic> json) =>
       ScannedDocument(
-        id: json['id'] as String,
-        title: json['title'] as String,
-        text: json['text'] as String,
-        docType: json['docType'] as String,
-        summary: json['summary'] as String? ?? '',
-        keyInfo: json['keyInfo'] as String? ?? '',
-        createdAt: DateTime.parse(json['createdAt'] as String),
+        id: json['id']?.toString() ?? '',
+        title: json['title']?.toString() ?? '',
+        text: json['text']?.toString() ?? '',
+        docType: json['docType']?.toString() ?? 'other',
+        summary: json['summary']?.toString() ?? '',
+        keyInfo: json['keyInfo']?.toString() ?? '',
+        createdAt: DateTime.tryParse(json['createdAt']?.toString() ?? '') ??
+            DateTime.now(),
       );
 }
 
@@ -67,9 +68,11 @@ class DocumentScannerService {
     final raw = prefs.getString(_storageKey);
     if (raw == null || raw.isEmpty) return [];
     try {
-      final List<dynamic> decoded = jsonDecode(raw) as List<dynamic>;
+      final decoded = jsonDecode(raw);
+      if (decoded is! List) return [];
       return decoded
-          .map((e) => ScannedDocument.fromJson(e as Map<String, dynamic>))
+          .whereType<Map<dynamic, dynamic>>()
+          .map((e) => ScannedDocument.fromJson(Map<String, dynamic>.from(e)))
           .toList();
     } catch (e) {
       if (kDebugMode)

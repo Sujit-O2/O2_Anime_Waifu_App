@@ -25,11 +25,11 @@ class DecisionOption {
   };
 
   factory DecisionOption.fromJson(Map<String, dynamic> json) => DecisionOption(
-    id: json['id'],
-    text: json['text'],
-    pros: List<String>.from(json['pros'] ?? []),
-    cons: List<String>.from(json['cons'] ?? []),
-    score: json['score']?.toDouble(),
+    id: json['id']?.toString() ?? '',
+    text: json['text']?.toString() ?? '',
+    pros: (json['pros'] as List?)?.map((e) => e.toString()).toList() ?? [],
+    cons: (json['cons'] as List?)?.map((e) => e.toString()).toList() ?? [],
+    score: (json['score'] as num?)?.toDouble(),
   );
 }
 
@@ -48,15 +48,25 @@ class DecisionResult {
     required this.keyFactors,
   });
 
-  factory DecisionResult.fromJson(Map<String, dynamic> json) => DecisionResult(
-    recommendation: json['recommendation'],
-    reasoning: json['reasoning'],
-    scores: Map<String, double>.from(
-      json['scores']?.map((k, v) => MapEntry(k, v.toDouble())) ?? {},
-    ),
-    riskLevel: json['riskLevel'],
-    keyFactors: List<String>.from(json['keyFactors'] ?? []),
-  );
+  factory DecisionResult.fromJson(Map<String, dynamic> json) {
+    final rawScores = json['scores'];
+    final scoresMap = <String, double>{};
+    if (rawScores is Map) {
+      rawScores.forEach((k, v) {
+        if (v is num) scoresMap[k.toString()] = v.toDouble();
+      });
+    }
+    return DecisionResult(
+      recommendation: json['recommendation']?.toString() ?? '',
+      reasoning: json['reasoning']?.toString() ?? '',
+      scores: scoresMap,
+      riskLevel: json['riskLevel']?.toString() ?? 'low',
+      keyFactors: (json['keyFactors'] as List?)
+              ?.map((e) => e.toString())
+              .toList() ??
+          [],
+    );
+  }
 
   Map<String, dynamic> toJson() => {
     'recommendation': recommendation,
@@ -93,18 +103,31 @@ class DecisionRecord {
     'status': status,
   };
 
-  factory DecisionRecord.fromJson(Map<String, dynamic> json) => DecisionRecord(
-    id: json['id'],
-    question: json['question'],
-    options: (json['options'] as List)
-        .map((e) => DecisionOption.fromJson(e))
-        .toList(),
-    result: json['result'] != null
-        ? DecisionResult.fromJson(json['result'])
-        : null,
-    createdAt: DateTime.parse(json['createdAt']),
-    status: json['status'],
-  );
+  factory DecisionRecord.fromJson(Map<String, dynamic> json) {
+    final rawOptions = json['options'];
+    final optionsList = <DecisionOption>[];
+    if (rawOptions is List) {
+      for (final o in rawOptions) {
+        if (o is Map) {
+          optionsList.add(
+            DecisionOption.fromJson(Map<String, dynamic>.from(o)),
+          );
+        }
+      }
+    }
+    final rawResult = json['result'];
+    return DecisionRecord(
+      id: json['id']?.toString() ?? '',
+      question: json['question']?.toString() ?? '',
+      options: optionsList,
+      result: rawResult is Map
+          ? DecisionResult.fromJson(Map<String, dynamic>.from(rawResult))
+          : null,
+      createdAt: DateTime.tryParse(json['createdAt']?.toString() ?? '') ??
+          DateTime.now(),
+      status: json['status']?.toString() ?? 'pending',
+    );
+  }
 }
 
 class DecisionHelperService {
@@ -116,10 +139,18 @@ class DecisionHelperService {
   Future<List<DecisionRecord>> getHistory() async {
     final prefs = PrefsCache.instance;
     final raw = prefs.getString(_storageKey);
-    if (raw == null) return [];
-    final List<dynamic> decoded = jsonDecode(raw);
-    return decoded.map((e) => DecisionRecord.fromJson(e)).toList()
-      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    if (raw == null || raw.isEmpty) return [];
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! List) return [];
+      return decoded
+          .whereType<Map<dynamic, dynamic>>()
+          .map((e) => DecisionRecord.fromJson(Map<String, dynamic>.from(e)))
+          .toList()
+        ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    } catch (_) {
+      return [];
+    }
   }
 
   Future<void> saveDecision(DecisionRecord decision) async {

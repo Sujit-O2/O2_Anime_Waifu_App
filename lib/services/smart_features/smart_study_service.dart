@@ -343,29 +343,42 @@ Respond with ONLY the summary, no other text.''';
     try {
       final prefs = PrefsCache.instance;
       _materials.clear();
-      _materials.addAll(
-        (jsonDecode(prefs.getString(_materialsKey) ?? '[]') as List).map(
-          (m) => StudyMaterial.fromJson(m as Map<String, dynamic>),
-        ),
-      );
+      final rawMaterials = jsonDecode(prefs.getString(_materialsKey) ?? '[]');
+      if (rawMaterials is List) {
+        _materials.addAll(
+          rawMaterials
+              .whereType<Map<dynamic, dynamic>>()
+              .map((m) => StudyMaterial.fromJson(Map<String, dynamic>.from(m))),
+        );
+      }
       _flashcards.clear();
-      _flashcards.addAll(
-        (jsonDecode(prefs.getString(_flashcardsKey) ?? '[]') as List).map(
-          (f) => Flashcard.fromJson(f as Map<String, dynamic>),
-        ),
-      );
+      final rawFlashcards = jsonDecode(prefs.getString(_flashcardsKey) ?? '[]');
+      if (rawFlashcards is List) {
+        _flashcards.addAll(
+          rawFlashcards
+              .whereType<Map<dynamic, dynamic>>()
+              .map((f) => Flashcard.fromJson(Map<String, dynamic>.from(f))),
+        );
+      }
       _quizzes.clear();
-      _quizzes.addAll(
-        (jsonDecode(prefs.getString(_quizzesKey) ?? '[]') as List).map(
-          (q) => Quiz.fromJson(q as Map<String, dynamic>),
-        ),
-      );
+      final rawQuizzes = jsonDecode(prefs.getString(_quizzesKey) ?? '[]');
+      if (rawQuizzes is List) {
+        _quizzes.addAll(
+          rawQuizzes
+              .whereType<Map<dynamic, dynamic>>()
+              .map((q) => Quiz.fromJson(Map<String, dynamic>.from(q))),
+        );
+      }
       _quizResults.clear();
-      _quizResults.addAll(
-        (jsonDecode(prefs.getString(_quizResultsKey) ?? '[]') as List).map(
-          (r) => QuizResult.fromJson(r as Map<String, dynamic>),
-        ),
-      );
+      final rawQuizResults =
+          jsonDecode(prefs.getString(_quizResultsKey) ?? '[]');
+      if (rawQuizResults is List) {
+        _quizResults.addAll(
+          rawQuizResults
+              .whereType<Map<dynamic, dynamic>>()
+              .map((r) => QuizResult.fromJson(Map<String, dynamic>.from(r))),
+        );
+      }
     } catch (e) {
       if (kDebugMode) AppLogger.debug('Auto', '[SmartStudy] Load error: $e');
     }
@@ -414,13 +427,14 @@ class StudyMaterial {
   };
 
   factory StudyMaterial.fromJson(Map<String, dynamic> json) => StudyMaterial(
-    id: json['id'],
-    title: json['title'],
-    content: json['content'],
-    subject: json['subject'] ?? '',
-    flashcardsGenerated: json['flashcardsGenerated'] ?? false,
-    quizzesGenerated: json['quizzesGenerated'] ?? false,
-    createdAt: DateTime.parse(json['createdAt']),
+    id: json['id']?.toString() ?? '',
+    title: json['title']?.toString() ?? '',
+    content: json['content']?.toString() ?? '',
+    subject: json['subject']?.toString() ?? '',
+    flashcardsGenerated: json['flashcardsGenerated'] == true,
+    quizzesGenerated: json['quizzesGenerated'] == true,
+    createdAt: DateTime.tryParse(json['createdAt']?.toString() ?? '') ??
+        DateTime.now(),
   );
 }
 
@@ -470,15 +484,15 @@ class Flashcard {
   };
 
   factory Flashcard.fromJson(Map<String, dynamic> json) => Flashcard(
-    id: json['id'],
-    question: json['question'],
-    answer: json['answer'],
-    deck: json['deck'] ?? 'Default',
-    learned: json['learned'] ?? false,
+    id: json['id']?.toString() ?? '',
+    question: json['question']?.toString() ?? '',
+    answer: json['answer']?.toString() ?? '',
+    deck: json['deck']?.toString() ?? 'Default',
+    learned: json['learned'] == true,
     lastReviewed: json['lastReviewed'] != null
-        ? DateTime.parse(json['lastReviewed'])
+        ? DateTime.tryParse(json['lastReviewed'].toString())
         : null,
-    difficulty: json['difficulty'] ?? 'medium',
+    difficulty: json['difficulty']?.toString() ?? 'medium',
   );
 }
 
@@ -552,14 +566,16 @@ class Quiz {
   };
 
   factory Quiz.fromJson(Map<String, dynamic> json) => Quiz(
-    id: json['id'],
-    title: json['title'],
+    id: json['id']?.toString() ?? '',
+    title: json['title']?.toString() ?? '',
     questions: (json['questions'] as List? ?? [])
-        .map((q) => QuizQuestion.fromJson(q as Map<String, dynamic>))
+        .whereType<Map<dynamic, dynamic>>()
+        .map((q) => QuizQuestion.fromJson(Map<String, dynamic>.from(q)))
         .toList(),
-    score: json['score'],
-    completed: json['completed'] ?? false,
-    createdAt: DateTime.parse(json['createdAt']),
+    score: (json['score'] as num?)?.toInt(),
+    completed: json['completed'] == true,
+    createdAt: DateTime.tryParse(json['createdAt']?.toString() ?? '') ??
+        DateTime.now(),
   );
 }
 
@@ -590,11 +606,11 @@ class QuizResult {
   };
 
   factory QuizResult.fromJson(Map<String, dynamic> json) => QuizResult(
-    id: json['id'],
-    quizId: json['quizId'],
-    score: json['score'],
-    total: json['total'],
-    percentage: json['percentage'],
-    date: DateTime.parse(json['date']),
+    id: json['id']?.toString() ?? '',
+    quizId: json['quizId']?.toString() ?? '',
+    score: (json['score'] as num?)?.toInt() ?? 0,
+    total: (json['total'] as num?)?.toInt() ?? 0,
+    percentage: (json['percentage'] as num?)?.toInt() ?? 0,
+    date: DateTime.tryParse(json['date']?.toString() ?? '') ?? DateTime.now(),
   );
 }

@@ -26,10 +26,13 @@ class KnowledgeSearchService {
       List<Map<String, dynamic>> index = [];
 
       if (raw != null && raw.isNotEmpty) {
-        final decoded = jsonDecode(raw) as List;
-        index = decoded
-            .map((e) => Map<String, dynamic>.from(e as Map))
-            .toList();
+        final decoded = jsonDecode(raw);
+        if (decoded is List) {
+          index = decoded
+              .whereType<Map<dynamic, dynamic>>()
+              .map((e) => Map<String, dynamic>.from(e))
+              .toList();
+        }
       }
 
       index.insert(0, {
@@ -65,9 +68,11 @@ class KnowledgeSearchService {
       final raw = prefs.getString(_indexKey);
       if (raw == null || raw.isEmpty) return [];
 
-      final decoded = jsonDecode(raw) as List;
+      final decoded = jsonDecode(raw);
+      if (decoded is! List) return [];
       final index = decoded
-          .map((e) => Map<String, dynamic>.from(e as Map))
+          .whereType<Map<dynamic, dynamic>>()
+          .map((e) => Map<String, dynamic>.from(e))
           .toList();
 
       final keywords = query
@@ -78,8 +83,8 @@ class KnowledgeSearchService {
       final keywordResults = <KnowledgeSearchResult>[];
 
       for (final entry in index) {
-        final content = (entry['content'] as String).toLowerCase();
-        final title = (entry['title'] as String).toLowerCase();
+        final content = (entry['content']?.toString() ?? '').toLowerCase();
+        final title = (entry['title']?.toString() ?? '').toLowerCase();
         final matchedKeywords = <String>[];
 
         for (final keyword in keywords) {
@@ -98,13 +103,13 @@ class KnowledgeSearchService {
           );
           keywordResults.add(
             KnowledgeSearchResult(
-              source: entry['source'] as String,
-              title: entry['title'] as String,
-              content: entry['content'] as String,
+              source: entry['source']?.toString() ?? '',
+              title: entry['title']?.toString() ?? '',
+              content: entry['content']?.toString() ?? '',
               score: score,
               matchedKeywords: matchedKeywords,
               summary: _generateSnippet(
-                entry['content'] as String,
+                entry['content']?.toString() ?? '',
                 matchedKeywords,
               ),
             ),
@@ -212,11 +217,13 @@ Return format: [{"title": "...", "source": "...", "relevance_score": 0.8, "summa
 
       if (jsonStart != -1 && jsonEnd != -1) {
         final jsonStr = cleaned.substring(jsonStart, jsonEnd + 1);
-        final decoded = jsonDecode(jsonStr) as List;
+        final decoded = jsonDecode(jsonStr);
+        if (decoded is! List) return [];
         final results = <KnowledgeSearchResult>[];
 
         for (final item in decoded) {
-          final map = item as Map<String, dynamic>;
+          if (item is! Map) continue;
+          final map = Map<String, dynamic>.from(item);
           final matchedEntry = index.firstWhere(
             (e) => e['title'] == map['title'] && e['source'] == map['source'],
             orElse: () => <String, dynamic>{},
@@ -251,8 +258,9 @@ Return format: [{"title": "...", "source": "...", "relevance_score": 0.8, "summa
       final prefs = PrefsCache.instance;
       final raw = prefs.getString(_recentSearchesKey);
       if (raw == null || raw.isEmpty) return [];
-      final decoded = jsonDecode(raw) as List;
-      return decoded.map((e) => e as String).toList();
+      final decoded = jsonDecode(raw);
+      if (decoded is! List) return [];
+      return decoded.map((e) => e.toString()).toList();
     } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[KnowledgeSearch] Recent searches error: $e');
@@ -267,8 +275,10 @@ Return format: [{"title": "...", "source": "...", "relevance_score": 0.8, "summa
       List<String> recent = [];
 
       if (raw != null && raw.isNotEmpty) {
-        final decoded = jsonDecode(raw) as List;
-        recent = decoded.map((e) => e as String).toList();
+        final decoded = jsonDecode(raw);
+        if (decoded is List) {
+          recent = decoded.map((e) => e.toString()).toList();
+        }
       }
 
       recent.remove(query);
@@ -305,9 +315,13 @@ Return format: [{"title": "...", "source": "...", "relevance_score": 0.8, "summa
         return {'total': 0, 'sources': <String, int>{}};
       }
 
-      final decoded = jsonDecode(raw) as List;
+      final decoded = jsonDecode(raw);
+      if (decoded is! List) {
+        return {'total': 0, 'sources': <String, int>{}};
+      }
       final index = decoded
-          .map((e) => Map<String, dynamic>.from(e as Map))
+          .whereType<Map<dynamic, dynamic>>()
+          .map((e) => Map<String, dynamic>.from(e))
           .toList();
       final sources = <String, int>{};
 
@@ -332,9 +346,11 @@ Return format: [{"title": "...", "source": "...", "relevance_score": 0.8, "summa
       final raw = prefs.getString(_indexKey);
       if (raw == null || raw.isEmpty) return [];
 
-      final decoded = jsonDecode(raw) as List;
+      final decoded = jsonDecode(raw);
+      if (decoded is! List) return [];
       final index = decoded
-          .map((e) => Map<String, dynamic>.from(e as Map))
+          .whereType<Map<dynamic, dynamic>>()
+          .map((e) => Map<String, dynamic>.from(e))
           .toList();
 
       final filtered = filterSource != null && filterSource != 'All'
@@ -344,12 +360,12 @@ Return format: [{"title": "...", "source": "...", "relevance_score": 0.8, "summa
       return filtered
           .map(
             (e) => KnowledgeSearchResult(
-              source: e['source'] as String,
-              title: e['title'] as String,
-              content: e['content'] as String,
+              source: e['source']?.toString() ?? '',
+              title: e['title']?.toString() ?? '',
+              content: e['content']?.toString() ?? '',
               score: 1.0,
               matchedKeywords: [],
-              summary: _generateSnippet(e['content'] as String, []),
+              summary: _generateSnippet(e['content']?.toString() ?? '', []),
             ),
           )
           .toList();
