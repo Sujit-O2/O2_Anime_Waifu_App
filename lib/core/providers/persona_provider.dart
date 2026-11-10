@@ -5,6 +5,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:anime_waifu/models/custom_persona.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
+import 'package:anime_waifu/services/ai_personalization/code_switching.dart';
 import 'package:anime_waifu/services/user_profile/user_profile_service.dart';
 
 import 'package:anime_waifu/utils/app_logger.dart';
@@ -88,13 +89,13 @@ class PersonaProvider extends ChangeNotifier {
             );
           }
         }
-      } on FormatException catch (e) {
+      } on FormatException catch (e, st) {
         AppLogger.warn(
           'PersonaProvider',
-          'Failed to parse persona blend (bad format): $e',
+          'Failed to parse persona blend (bad format): $e\n$st',
         );
-      } catch (e) {
-        AppLogger.warn('PersonaProvider', 'Failed to load persona blend: $e');
+      } catch (e, st) {
+        AppLogger.warn('PersonaProvider', 'Failed to load persona blend: $e\n$st');
       }
     }
   }
@@ -159,6 +160,7 @@ class PersonaProvider extends ChangeNotifier {
     required String memoryBlock,
     required String responseLengthInstruction,
     required String devSystemQuery,
+    String? lastUserMessage,
   }) {
     if (devSystemQuery.isNotEmpty) return devSystemQuery;
     if (_waifuPromptOverride.trim().isNotEmpty) {
@@ -181,9 +183,14 @@ class PersonaProvider extends ChangeNotifier {
     // Empty when unset, so the layout stays byte-identical.
     final toneBlock = SystemPromptBuilder.buildToneDirectiveBlock();
 
+    // Code-switching hint (FEAT-AI-010): same insertion contract as
+    // SystemPromptBuilder — after the tone block, before the rules.
+    final codeSwitchingBlock =
+        CodeSwitching.promptHintBlock(lastUserMessage);
+
     return """
 $personaBase
-$toneBlock$personalizationModeBlock
+$toneBlock$codeSwitchingBlock$personalizationModeBlock
 (Important) Rules:
 1. If asked to send mail, then your response must include:
    Mail: <email>

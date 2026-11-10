@@ -132,6 +132,8 @@ class SettingsProvider extends ChangeNotifier {
   bool glassModeEnabled = true;
   bool appLockEnabled = false;
   bool adultModeEnabled = false;
+  // FEAT-AI-009: Tier-2 friendly in-character guardrail redirections.
+  bool guardrailTier2Enabled = true;
   bool dailyRitualAutoShow = true;
   bool notificationsAllowed = false;
 
@@ -414,6 +416,8 @@ class SettingsProvider extends ChangeNotifier {
     glassModeEnabled = prefs.getBool(_glassModeEnabledPrefKey) ?? true;
     appLockEnabled = prefs.getBool(_appLockEnabledPrefKey) ?? false;
     adultModeEnabled = prefs.getBool(_adultModeEnabledPrefKey) ?? false;
+    guardrailTier2Enabled =
+        prefs.getBool(PrefsKeys.guardrailTier2Enabled) ?? true;
     dailyRitualAutoShow = prefs.getBool(_dailyRitualAutoShowPrefKey) ?? true;
     dualVoiceEnabled = prefs.getBool(_dualVoiceEnabledPrefKey) ?? false;
     dualVoiceSecondary = prefs.getString(_dualVoiceSecondaryPrefKey) ?? 'alloy';
@@ -467,10 +471,11 @@ class SettingsProvider extends ChangeNotifier {
       }
     }
     // Migrate single custom path into gallery if not already present
-    if (customChatImagePath != null &&
-        customChatImagePath!.isNotEmpty &&
-        !customOutfitPaths.contains(customChatImagePath)) {
-      customOutfitPaths.add(customChatImagePath!);
+    final currentCustomPath = customChatImagePath;
+    if (currentCustomPath != null &&
+        currentCustomPath.isNotEmpty &&
+        !customOutfitPaths.contains(currentCustomPath)) {
+      customOutfitPaths.add(currentCustomPath);
     }
   }
 
@@ -1110,6 +1115,15 @@ class SettingsProvider extends ChangeNotifier {
     await prefs.setBool(_adultModeEnabledPrefKey, adultModeEnabled);
   }
 
+  /// FEAT-AI-009: toggles Tier-2 friendly in-character guardrail
+  /// redirections (off = Tier-2 hits fall back to a Tier-1 hard block).
+  Future<void> toggleGuardrailTier2() async {
+    guardrailTier2Enabled = !guardrailTier2Enabled;
+    notifyListeners();
+    final prefs = _prefs();
+    await prefs.setBool(PrefsKeys.guardrailTier2Enabled, guardrailTier2Enabled);
+  }
+
   Future<void> toggleDailyRitualAutoShow() async {
     dailyRitualAutoShow = !dailyRitualAutoShow;
     notifyListeners();
@@ -1312,15 +1326,16 @@ class SettingsProvider extends ChangeNotifier {
   void evictImageCaches() {
     // Only evict the specific changed images, not the entire cache
     // This prevents flickering of chat bubbles, backgrounds, and avatars
-    if (customChatImagePath != null &&
-        File(customChatImagePath!).existsSync()) {
+    final chatPath = customChatImagePath;
+    if (chatPath != null && File(chatPath).existsSync()) {
       PaintingBinding.instance.imageCache.evict(
-        FileImage(File(customChatImagePath!)),
+        FileImage(File(chatPath)),
       );
     }
-    if (customAppIconPath != null && File(customAppIconPath!).existsSync()) {
+    final iconPath = customAppIconPath;
+    if (iconPath != null && File(iconPath).existsSync()) {
       PaintingBinding.instance.imageCache.evict(
-        FileImage(File(customAppIconPath!)),
+        FileImage(File(iconPath)),
       );
     }
   }
