@@ -145,7 +145,7 @@ abstract final class SignedCache {
       final expect = Hmac(sha256, key).convert(utf8.encode(payload)).bytes;
       if (!_constantTimeEq(sig, expect)) return null;
       return payload;
-    } catch (_) {
+    } catch (e) {
       return null;
     }
   }

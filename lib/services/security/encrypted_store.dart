@@ -66,7 +66,7 @@ abstract final class EncryptedStore {
       final iv = enc.IV(raw.sublist(0, 12));
       final cipher = enc.Encrypted(raw.sublist(12));
       return (await _enc()).decrypt(cipher, iv: iv);
-    } catch (_) {
+    } catch (e) {
       return null;
     }
   }
@@ -101,7 +101,7 @@ abstract final class EncryptedStore {
         return null;
       }
       return await open(env['data'] as String? ?? '');
-    } catch (_) {
+    } catch (e) {
       await prefs.remove(_chatKey(personaId));
       return null;
     }
@@ -136,7 +136,7 @@ abstract final class EncryptedStore {
           return jsonEncode(decoded);
         }
       }
-    } catch (_) {
+    } catch (e) {
       /* keep original on shape skew */
     }
     return jsonList;
@@ -208,7 +208,7 @@ abstract final class EncryptedStore {
         persistAcrossBackgrounding: true,
       );
       return ok;
-    } catch (_) {
+    } catch (e) {
       return false; // AO35 fail-closed: no auth → no data.
     }
   }
