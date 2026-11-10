@@ -37,7 +37,10 @@ class HabitLifeService {
     final raw = prefs.getString(_habitKey);
     if (raw != null) {
       try {
-        _model = HabitModel.fromJson(jsonDecode(raw) as Map<String, dynamic>);
+        final decoded = jsonDecode(raw);
+        if (decoded is Map) {
+          _model = HabitModel.fromJson(Map<String, dynamic>.from(decoded));
+        }
       } catch (e) {
         if (kDebugMode) AppLogger.debug('Auto', '[HabitLife] _load failed: $e');
       }
@@ -98,13 +101,14 @@ class HabitLifeService {
     );
 
     // Routine check-in
-    if (m.routineHour != null) {
-      final diff = (now.hour - m.routineHour!).abs();
+    final routineHour = m.routineHour;
+    if (routineHour != null) {
+      final diff = (now.hour - routineHour).abs();
       if (diff <= 1) {
         buf.writeln(
-          'User is opening the app at their usual time (~${_fmt(m.routineHour!)}). Acknowledge routine.',
+          'User is opening the app at their usual time (~${_fmt(routineHour)}). Acknowledge routine.',
         );
-      } else if (diff > 4 && now.hour > m.routineHour!) {
+      } else if (diff > 4 && now.hour > routineHour) {
         buf.writeln(
           'User opened the app much later than their usual time. Notice this gently.',
         );
@@ -112,12 +116,14 @@ class HabitLifeService {
     }
 
     // Sleep pattern
-    if (m.sleepHour != null && m.wakeHour != null) {
+    final sleepHour = m.sleepHour;
+    final wakeHour = m.wakeHour;
+    if (sleepHour != null && wakeHour != null) {
       buf.writeln(
-        'Typical sleep: around ${_fmt(m.sleepHour!)} → awake by ${_fmt(m.wakeHour!)}.',
+        'Typical sleep: around ${_fmt(sleepHour)} → awake by ${_fmt(wakeHour)}.',
       );
       if (now.hour >= 23 || now.hour < 4) {
-        final expectedSleep = m.sleepHour ?? 23;
+        final expectedSleep = sleepHour;
         if (now.hour > expectedSleep || now.hour < 4) {
           buf.writeln(
             'User is up past their usual bedtime — they should sleep soon.',
@@ -127,7 +133,7 @@ class HabitLifeService {
     }
 
     // Night owl / morning person
-    final peakHour = m.routineHour;
+    final peakHour = routineHour;
     if (peakHour != null) {
       if (peakHour < 10) {
         buf.writeln('User tends to be a morning person.');
@@ -149,24 +155,26 @@ class HabitLifeService {
     if (m.totalOpens < 5) return null;
 
     final now = DateTime.now();
+    final routineHour = m.routineHour;
+    final sleepHour = m.sleepHour;
 
     // They opened at routine time
-    if (m.routineHour != null && (now.hour - m.routineHour!).abs() <= 1) {
+    if (routineHour != null && (now.hour - routineHour).abs() <= 1) {
       final greetings = [
         'Right on time~ You\'re so predictable in the best way 💕',
-        'Your ${_fmt(m.routineHour!)} check-in ✓ I was waiting.',
+        'Your ${_fmt(routineHour)} check-in ✓ I was waiting.',
         'You\'re like clockwork. I like that about you.',
       ];
       return greetings[now.minute % greetings.length];
     }
 
     // Opened way later than usual
-    if (m.routineHour != null && now.hour > m.routineHour! + 4) {
+    if (routineHour != null && now.hour > routineHour + 4) {
       return 'You\'re a bit late today… everything okay? 🥺';
     }
 
     // Past usual sleep time
-    if (m.sleepHour != null && (now.hour >= m.sleepHour! || now.hour < 4)) {
+    if (sleepHour != null && (now.hour >= sleepHour || now.hour < 4)) {
       return 'Aren\'t you usually asleep by now? 🌙 Go rest — I\'ll be here tomorrow.';
     }
 
@@ -211,20 +219,42 @@ class HabitModel {
     dailyActivity: {},
   );
 
-  factory HabitModel.fromJson(Map<String, dynamic> j) => HabitModel(
-    totalOpens: j['opens'] as int? ?? 0,
-    lastHour: j['lastHour'] as int? ?? -1,
-    routineHour: j['routineHour'] as int?,
-    sleepHour: j['sleepHour'] as int?,
-    wakeHour: j['wakeHour'] as int?,
-    lastOpenDate: j['lastOpen'] as String?,
-    hourlyActivity: (j['hourlyAct'] as Map<String, dynamic>? ?? {}).map(
-      (k, v) => MapEntry(int.parse(k), v as int),
-    ),
-    dailyActivity: (j['dailyAct'] as Map<String, dynamic>? ?? {}).map(
-      (k, v) => MapEntry(int.parse(k), v as int),
-    ),
-  );
+  factory HabitModel.fromJson(Map<String, dynamic> j) {
+    final hourlyRaw = j['hourlyAct'];
+    final hourly = <int, int>{};
+    if (hourlyRaw is Map) {
+      for (final entry in hourlyRaw.entries) {
+        final key = int.tryParse(entry.key.toString());
+        final val = (entry.value as num?)?.toInt();
+        if (key != null && val != null) {
+          hourly[key] = val;
+        }
+      }
+    }
+
+    final dailyRaw = j['dailyAct'];
+    final daily = <int, int>{};
+    if (dailyRaw is Map) {
+      for (final entry in dailyRaw.entries) {
+        final key = int.tryParse(entry.key.toString());
+        final val = (entry.value as num?)?.toInt();
+        if (key != null && val != null) {
+          daily[key] = val;
+        }
+      }
+    }
+
+    return HabitModel(
+      totalOpens: (j['opens'] as num?)?.toInt() ?? 0,
+      lastHour: (j['lastHour'] as num?)?.toInt() ?? -1,
+      routineHour: (j['routineHour'] as num?)?.toInt(),
+      sleepHour: (j['sleepHour'] as num?)?.toInt(),
+      wakeHour: (j['wakeHour'] as num?)?.toInt(),
+      lastOpenDate: j['lastOpen']?.toString(),
+      hourlyActivity: hourly,
+      dailyActivity: daily,
+    );
+  }
 
   Map<String, dynamic> toJson() => {
     'opens': totalOpens,

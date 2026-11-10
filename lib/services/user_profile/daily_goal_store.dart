@@ -726,11 +726,11 @@ class WellnessSnapshot {
         if (ms == null) continue;
         if (_isToday(ms, day)) {
           final amount = log['amountMl'];
-          if (amount is int && amount > 0) total += amount;
+          if (amount is num && amount > 0) total += amount.toInt();
         }
       }
       return total;
-    } on FormatException {
+    } catch (_) {
       return 0;
     }
   }
@@ -754,7 +754,7 @@ class WellnessSnapshot {
         if (_isToday(ms, day)) return true;
       }
       return false;
-    } on FormatException {
+    } catch (_) {
       return false;
     }
   }
@@ -780,7 +780,7 @@ class WellnessSnapshot {
         return parsed.hour;
       }
       return null;
-    } on FormatException {
+    } catch (_) {
       return null;
     }
   }
