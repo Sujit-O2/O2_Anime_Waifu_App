@@ -102,7 +102,7 @@ class NotifPayload {
     Object? decoded;
     try {
       decoded = jsonDecode(text);
-    } catch (_) {
+    } catch (e) {
       // Legacy: the payload *is* the message id.
       return NotifPayload(messageId: text);
     }
@@ -201,8 +201,8 @@ class NotificationService {
   NotificationTapCallback? get onNotificationTap => _onNotificationTap;
   set onNotificationTap(NotificationTapCallback? callback) {
     _onNotificationTap = callback;
-    if (callback != null && _pendingInitialMessage != null) {
-      final msg = _pendingInitialMessage!;
+    final msg = _pendingInitialMessage;
+    if (callback != null && msg != null) {
       _pendingInitialMessage = null;
       Future.microtask(() => callback(msg));
     }
@@ -466,8 +466,9 @@ class NotificationService {
         >();
     if (androidPlugin == null) return;
 
-    final sound = ch.sound != null
-        ? RawResourceAndroidNotificationSound(ch.sound!)
+    final chSound = ch.sound;
+    final sound = chSound != null
+        ? RawResourceAndroidNotificationSound(chSound)
         : null;
 
     await androidPlugin.createNotificationChannel(
@@ -745,8 +746,9 @@ class NotificationService {
     String? body,
     String? imagePath,
   }) {
-    final sound = ch.sound != null
-        ? RawResourceAndroidNotificationSound(ch.sound!)
+    final chSound = ch.sound;
+    final sound = chSound != null
+        ? RawResourceAndroidNotificationSound(chSound)
         : null;
 
     return NotificationDetails(

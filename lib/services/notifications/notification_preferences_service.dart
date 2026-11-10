@@ -21,7 +21,7 @@ enum NotificationCategory {
 
 extension _NotificationCategoryX on NotificationCategory {
   /// SharedPreferences key for the enabled toggle.
-  String get enabledKey => 'notif_enabled_${name}';
+  String get enabledKey => 'notif_enabled_$name';
 }
 
 /// C50 — Per-category notification preferences with quiet-hours support.
@@ -54,8 +54,11 @@ class NotificationPreferencesService {
   }
 
   Future<SharedPreferences> get _p async {
-    _prefs ??= await SharedPreferences.getInstance();
-    return _prefs!;
+    final prefs = _prefs;
+    if (prefs != null) return prefs;
+    final instance = await SharedPreferences.getInstance();
+    _prefs = instance;
+    return instance;
   }
 
   // ── Category toggles ────────────────────────────────────────────────────────
@@ -63,7 +66,7 @@ class NotificationPreferencesService {
   /// Returns whether [category] notifications are enabled.
   Future<bool> isCategoryEnabled(NotificationCategory category) async {
     final p = await _p;
-    return p.getBool(category.enabledKey) ?? _defaults[category]!;
+    return p.getBool(category.enabledKey) ?? _defaults[category] ?? true;
   }
 
   /// Enable or disable a [category].

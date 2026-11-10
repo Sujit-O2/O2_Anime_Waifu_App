@@ -71,13 +71,13 @@ class NotificationRateLimiter {
   /// Call this after a successful dispatch so the timestamp contributes to
   /// the rolling window.
   void record(NotifCategory category) {
-    _timestamps[category] ??= Queue<DateTime>();
-    _timestamps[category]!.addLast(DateTime.now());
+    final queue = _timestamps.putIfAbsent(category, () => Queue<DateTime>());
+    queue.addLast(DateTime.now());
     _evict(category); // keep the queue clean immediately after recording
     AppLogger.info(
       _tag,
       'Recorded dispatch for category=${category.name} '
-      '(${_timestamps[category]!.length}/${{_maxPerMinute}} in window)',
+      '(${queue.length}/${{_maxPerMinute}} in window)',
     );
   }
 

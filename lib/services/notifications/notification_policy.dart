@@ -365,7 +365,7 @@ class NotificationPolicy {
   static SharedPreferences? _prefs() {
     try {
       return PrefsCache.instance;
-    } catch (_) {
+    } catch (e) {
       return null;
     }
   }
