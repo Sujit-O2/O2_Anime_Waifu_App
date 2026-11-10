@@ -37,7 +37,8 @@ class AppListView extends StatelessWidget {
         ),
       );
     }
-    if (error != null) {
+    final currentError = error;
+    if (currentError != null) {
       return Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -60,7 +61,7 @@ class AppListView extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 24),
               child: Text(
-                error!,
+                currentError,
                 style: GoogleFonts.outfit(
                   color: Colors.white.withValues(alpha: 0.38),
                   fontSize: 12,
@@ -181,17 +182,17 @@ class _AppTile extends StatelessWidget {
                     color: Colors.white.withValues(alpha: 0.06),
                   ),
                 ),
-                child: app.iconBytes != null
-                    ? ClipRRect(
-                        borderRadius: BorderRadius.circular(12),
-                        child: Image.memory(
-                          app.iconBytes!,
-                          width: 48,
-                          height: 48,
-                          fit: BoxFit.cover,
-                        ),
-                      )
-                    : Text(
+                child: switch (app.iconBytes) {
+                  final iconBytes? => ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: Image.memory(
+                      iconBytes,
+                      width: 48,
+                      height: 48,
+                      fit: BoxFit.cover,
+                    ),
+                  ),
+                  _ => Text(
                         (app.appName ?? '').isNotEmpty
                             ? (app.appName ?? '')[0].toUpperCase()
                             : '?',
@@ -201,6 +202,7 @@ class _AppTile extends StatelessWidget {
                           fontWeight: FontWeight.w600,
                         ),
                       ),
+                },
               ),
               const SizedBox(height: 8),
               Text(

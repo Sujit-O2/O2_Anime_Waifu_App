@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:anime_waifu/widgets/launcher/launcher_padding.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/config/launcher_colors.dart';
 import 'package:anime_waifu/services/launcher/android_bridge.dart';
@@ -26,14 +27,9 @@ class LauncherTopBar extends StatelessWidget {
     required this.onOpenNotifications,
   });
 
-  // Mirrors `_O2LauncherHomeState.getHorizontalPadding` (380 breakpoint).
-  static const double _narrowBreakpoint = 380.0;
-  static const double _hPadNarrow = 16.0;
-  static const double _hPadWide = 20.0;
+  // Responsive padding lives in the shared launcher_padding helper.
   static double _hPad(BuildContext context) =>
-      MediaQuery.sizeOf(context).width < _narrowBreakpoint
-      ? _hPadNarrow
-      : _hPadWide;
+      getLauncherHorizontalPadding(context);
 
   @override
   Widget build(BuildContext context) {
