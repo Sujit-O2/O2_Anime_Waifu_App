@@ -297,6 +297,8 @@ class _CompanionEnginePageState extends State<CompanionEnginePage> {
                                   ),
                                 ),
                               ),
+                              _affectBadge(state.affect),
+                              const SizedBox(width: 6),
                               _modeBadge(state.mode),
                             ],
                           ),
@@ -362,10 +364,17 @@ class _CompanionEnginePageState extends State<CompanionEnginePage> {
                     ],
                   ),
                 ],
+                if (state.mode == CompanionMode.executing) ...[
+                  const SizedBox(height: 12),
+                  _btn('Pause Execution', Colors.white24, () async {
+                    await eng.pause();
+                    if (mounted) setState(() {});
+                  }),
+                ],
                 if (state.mode == CompanionMode.paused && !needsApproval) ...[
                   const SizedBox(height: 12),
-                  _btn('Resume', const Color(0xFFB57BFF), () async {
-                    await eng.start();
+                  _btn('Resume Plan', const Color(0xFFB57BFF), () async {
+                    await eng.resumePlan();
                     if (mounted) setState(() {});
                   }),
                 ],
@@ -421,6 +430,43 @@ class _CompanionEnginePageState extends State<CompanionEnginePage> {
           fontWeight: FontWeight.w800,
           letterSpacing: 0.5,
         ),
+      ),
+    );
+  }
+
+  Widget _affectBadge(CompanionAffect a) {
+    final (label, icon, color) = switch (a) {
+      CompanionAffect.neutral => ('CALM', Icons.favorite_rounded, Colors.pinkAccent),
+      CompanionAffect.happy => ('HAPPY', Icons.sentiment_satisfied_alt_rounded, Colors.amberAccent),
+      CompanionAffect.excited => ('EXCITED', Icons.auto_awesome_rounded, Colors.greenAccent),
+      CompanionAffect.sleepy => ('SLEEPY', Icons.bedtime_rounded, Colors.indigoAccent),
+      CompanionAffect.focused => ('FOCUSED', Icons.psychology_alt_rounded, Colors.cyanAccent),
+      CompanionAffect.surprised => ('SURPRISED', Icons.sentiment_very_satisfied_rounded, Colors.orangeAccent),
+      CompanionAffect.relaxed => ('RELAXED', Icons.self_improvement_rounded, Colors.lightBlueAccent),
+      CompanionAffect.sad => ('SAD', Icons.sentiment_dissatisfied_rounded, Colors.blueGrey),
+    };
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(999),
+        color: color.withOpacity(0.2),
+        border: Border.all(color: color.withOpacity(0.6)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 10, color: color),
+          const SizedBox(width: 4),
+          Text(
+            label,
+            style: TextStyle(
+              color: color,
+              fontSize: 9,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 0.5,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -649,11 +695,174 @@ class _CompanionEnginePageState extends State<CompanionEnginePage> {
                       ),
                     ],
                   ),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _btn(
+                          'Run Code Task',
+                          const Color(0xFF6366F1),
+                          () => _showCodeTaskDialog(context),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: _btn(
+                          'Shared Files',
+                          Colors.white24,
+                          () => _showSyncFilesDialog(context),
+                        ),
+                      ),
+                    ],
+                  ),
                 ],
               ],
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  Future<void> _showCodeTaskDialog(BuildContext context) async {
+    await showDialog(
+      context: context,
+      builder: (ctx) => SimpleDialog(
+        backgroundColor: const Color(0xFF1A1025),
+        title: const Text(
+          'Run PC Code Task',
+          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+        ),
+        children: [
+          SimpleDialogOption(
+            onPressed: () => unawaited(_executeCodeTask(ctx, 'git_status')),
+            child: const Row(
+              children: [
+                Icon(Icons.commit_rounded, color: Color(0xFFB57BFF), size: 18),
+                SizedBox(width: 10),
+                Text('git status', style: TextStyle(color: Colors.white)),
+              ],
+            ),
+          ),
+          SimpleDialogOption(
+            onPressed: () => unawaited(_executeCodeTask(ctx, 'git_diff')),
+            child: const Row(
+              children: [
+                Icon(Icons.difference_rounded, color: Color(0xFFB57BFF), size: 18),
+                SizedBox(width: 10),
+                Text('git diff', style: TextStyle(color: Colors.white)),
+              ],
+            ),
+          ),
+          SimpleDialogOption(
+            onPressed: () => unawaited(_executeCodeTask(ctx, 'check')),
+            child: const Row(
+              children: [
+                Icon(Icons.rule_rounded, color: Color(0xFF22C55E), size: 18),
+                SizedBox(width: 10),
+                Text('flutter analyze', style: TextStyle(color: Colors.white)),
+              ],
+            ),
+          ),
+          SimpleDialogOption(
+            onPressed: () => unawaited(_executeCodeTask(ctx, 'test')),
+            child: const Row(
+              children: [
+                Icon(Icons.checklist_rounded, color: Color(0xFF22C55E), size: 18),
+                SizedBox(width: 10),
+                Text('flutter test', style: TextStyle(color: Colors.white)),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _executeCodeTask(BuildContext ctx, String taskType) async {
+    Navigator.pop(ctx);
+    if (!mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    messenger.showSnackBar(
+      SnackBar(content: Text('Dispatching $taskType to PC daemon...')),
+    );
+    final result = await PcBridgeService.instance.runCodeTask(taskType);
+    if (!mounted) return;
+    final out = result?['stdout'] as String? ?? '';
+    final err = result?['stderr'] as String? ?? result?['error'] as String? ?? '';
+    final code = result?['exit_code'];
+    await showDialog(
+      context: context,
+      builder: (dCtx) => AlertDialog(
+        backgroundColor: const Color(0xFF1A1025),
+        title: Text(
+          'PC Task: $taskType (exit: $code)',
+          style: const TextStyle(color: Colors.white, fontSize: 15),
+        ),
+        content: SizedBox(
+          width: double.maxFinite,
+          child: SingleChildScrollView(
+            child: Text(
+              out.isNotEmpty ? out : (err.isNotEmpty ? err : 'No output returned.'),
+              style: const TextStyle(
+                fontFamily: 'monospace',
+                fontSize: 11,
+                color: Colors.white70,
+              ),
+            ),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dCtx),
+            child: const Text('Close'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _showSyncFilesDialog(BuildContext context) async {
+    final list = await PcBridgeService.instance.listFiles('');
+    if (!mounted || !context.mounted) return;
+    await showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: const Color(0xFF1A1025),
+        title: const Text(
+          'PC Shared Directory',
+          style: TextStyle(color: Colors.white, fontSize: 14),
+        ),
+        content: SizedBox(
+          width: double.maxFinite,
+          child: (list == null || list.isEmpty)
+              ? const Text(
+                  'No files in O2_SHARED_DIR yet.',
+                  style: TextStyle(color: Colors.white54, fontSize: 12),
+                )
+              : ListView.builder(
+                  shrinkWrap: true,
+                  itemCount: list.length,
+                  itemBuilder: (_, i) => ListTile(
+                    dense: true,
+                    leading: const Icon(
+                      Icons.insert_drive_file_rounded,
+                      color: Color(0xFFB57BFF),
+                      size: 18,
+                    ),
+                    title: Text(
+                      list[i],
+                      style: const TextStyle(color: Colors.white, fontSize: 12),
+                    ),
+                  ),
+                ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Close'),
+          ),
+        ],
       ),
     );
   }
@@ -680,6 +889,7 @@ class _CompanionEnginePageState extends State<CompanionEnginePage> {
     final hostCtrl = TextEditingController();
     final portCtrl = TextEditingController(text: '8765');
     final tokenCtrl = TextEditingController();
+    final qrCtrl = TextEditingController();
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -688,41 +898,70 @@ class _CompanionEnginePageState extends State<CompanionEnginePage> {
           'Pair PC Companion',
           style: TextStyle(color: Colors.white),
         ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: hostCtrl,
-              style: const TextStyle(color: Colors.white),
-              decoration: const InputDecoration(
-                labelText: 'HTTPS host or Tailscale domain',
-                labelStyle: TextStyle(color: Colors.white54),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: qrCtrl,
+                style: const TextStyle(color: Colors.white, fontSize: 12),
+                decoration: InputDecoration(
+                  labelText: 'Paste QR Data or o2waifu:// URI',
+                  labelStyle: const TextStyle(color: Colors.white54, fontSize: 12),
+                  hintText: 'o2waifu://pair?host=... or JSON',
+                  hintStyle: TextStyle(
+                    color: Colors.white.withOpacity(0.3),
+                    fontSize: 10,
+                  ),
+                ),
               ),
-            ),
-            TextField(
-              controller: portCtrl,
-              style: const TextStyle(color: Colors.white),
-              decoration: const InputDecoration(
-                labelText: 'Port',
-                labelStyle: TextStyle(color: Colors.white54),
+              const SizedBox(height: 12),
+              const Row(
+                children: [
+                  Expanded(child: Divider(color: Colors.white24)),
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 8),
+                    child: Text(
+                      'OR MANUAL',
+                      style: TextStyle(color: Colors.white38, fontSize: 10),
+                    ),
+                  ),
+                  Expanded(child: Divider(color: Colors.white24)),
+                ],
               ),
-              keyboardType: TextInputType.number,
-            ),
-            TextField(
-              controller: tokenCtrl,
-              style: const TextStyle(color: Colors.white),
-              decoration: const InputDecoration(
-                labelText: 'Token',
-                labelStyle: TextStyle(color: Colors.white54),
+              TextField(
+                controller: hostCtrl,
+                style: const TextStyle(color: Colors.white),
+                decoration: const InputDecoration(
+                  labelText: 'HTTPS host or Tailscale domain',
+                  labelStyle: TextStyle(color: Colors.white54),
+                ),
               ),
-              obscureText: true,
-            ),
-            const SizedBox(height: 8),
-            const Text(
-              'Use an HTTPS endpoint. The daemon token is stored in secure device storage.',
-              style: TextStyle(color: Colors.white60, fontSize: 11),
-            ),
-          ],
+              TextField(
+                controller: portCtrl,
+                style: const TextStyle(color: Colors.white),
+                decoration: const InputDecoration(
+                  labelText: 'Port',
+                  labelStyle: TextStyle(color: Colors.white54),
+                ),
+                keyboardType: TextInputType.number,
+              ),
+              TextField(
+                controller: tokenCtrl,
+                style: const TextStyle(color: Colors.white),
+                decoration: const InputDecoration(
+                  labelText: 'Token (min 32 chars)',
+                  labelStyle: TextStyle(color: Colors.white54),
+                ),
+                obscureText: true,
+              ),
+              const SizedBox(height: 8),
+              const Text(
+                'Use an HTTPS endpoint. The daemon token is stored in secure device storage.',
+                style: TextStyle(color: Colors.white60, fontSize: 11),
+              ),
+            ],
+          ),
         ),
         actions: [
           TextButton(
@@ -731,6 +970,22 @@ class _CompanionEnginePageState extends State<CompanionEnginePage> {
           ),
           TextButton(
             onPressed: () async {
+              final qrText = qrCtrl.text.trim();
+              if (qrText.isNotEmpty) {
+                try {
+                  await PcBridgeService.instance.pairFromQr(qrText);
+                  if (ctx.mounted) Navigator.pop(ctx);
+                  if (mounted) setState(() {});
+                  return;
+                } on FormatException catch (err) {
+                  if (ctx.mounted) {
+                    ScaffoldMessenger.of(ctx).showSnackBar(
+                      SnackBar(content: Text(err.message)),
+                    );
+                  }
+                  return;
+                }
+              }
               try {
                 await PcBridgeService.instance.pair(
                   host: hostCtrl.text.trim(),
