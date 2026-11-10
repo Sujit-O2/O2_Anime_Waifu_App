@@ -1,0 +1,84 @@
+// FEAT-3D-010: widget tests for the 2D fallback companion view.
+//
+// Covers the three behaviours the feature promises: avatar rendering, the
+// lip-sync mouth tied to the TTS speaking flag, and the spring sway reacting
+// to a horizontal drag.
+
+import 'package:anime_waifu/core/providers/vrm_overlay_settings.dart';
+import 'package:anime_waifu/widgets/vrm/vrm_2d_fallback.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+const String _avatar = 'assets/img/zero_two/avatar.webp';
+
+Widget _host({required bool speaking}) => MaterialApp(
+      home: Scaffold(
+        body: Vrm2DFallback(avatarAsset: _avatar, speaking: speaking),
+      ),
+    );
+
+void main() {
+  testWidgets('renders the waifu avatar', (tester) async {
+    await tester.pumpWidget(_host(speaking: false));
+    await tester.pump();
+    expect(find.byKey(const Key('vrm2d-avatar')), findsOneWidget);
+    expect(find.byType(Vrm2DFallback), findsOneWidget);
+  });
+
+  testWidgets('mouth is hidden while idle and visible while speaking',
+      (tester) async {
+    await tester.pumpWidget(_host(speaking: false));
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(
+      tester.widget<AnimatedOpacity>(find.byType(AnimatedOpacity)).opacity,
+      0,
+    );
+
+    await tester.pumpWidget(_host(speaking: true));
+    await tester.pump(const Duration(milliseconds: 120));
+    expect(
+      tester.widget<AnimatedOpacity>(find.byType(AnimatedOpacity)).opacity,
+      1,
+    );
+
+    // Speaking stops → mouth closes again.
+    await tester.pumpWidget(_host(speaking: false));
+    await tester.pump(const Duration(milliseconds: 120));
+    expect(
+      tester.widget<AnimatedOpacity>(find.byType(AnimatedOpacity)).opacity,
+      0,
+    );
+  });
+
+  testWidgets('horizontal drag drives the sway spring without errors',
+      (tester) async {
+    await tester.pumpWidget(_host(speaking: false));
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.timedDrag(
+      find.byType(Vrm2DFallback),
+      const Offset(120, 0),
+      const Duration(milliseconds: 200),
+    );
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(tester.takeException(), isNull);
+  });
+
+  test('overlay settings round-trips wardrobe / toon / 2D preferences', () {
+    final restored = VrmOverlaySettings.fromJson(const {
+      'toonMode': true,
+      'twoDMode': true,
+      'accessory': 'halo',
+      'outfitColor': '#00e676',
+    });
+    expect(restored.toonMode, isTrue);
+    expect(restored.twoDMode, isTrue);
+    expect(restored.accessory, 'halo');
+    expect(restored.outfitColor, '#00e676');
+
+    final defaults = VrmOverlaySettings.fromJson(const {});
+    expect(defaults.toonMode, isFalse);
+    expect(defaults.twoDMode, isFalse);
+    expect(defaults.accessory, 'none');
+    expect(defaults.outfitColor, '');
+  });
+}

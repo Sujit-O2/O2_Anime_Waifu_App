@@ -47,8 +47,8 @@ void main() {
       ));
 
       const entry = BubbleImagePrefetch(
-        key: 'test:asset:assets/img/zero_two/bg.jpg:96',
-        provider: AssetImage('assets/img/zero_two/bg.jpg'),
+        key: 'test:asset:assets/img/zero_two/bg.webp:96',
+        provider: AssetImage('assets/img/zero_two/bg.webp'),
       );
 
       expect(precacheBubbleImages(hostContext, const [entry]), 1);
