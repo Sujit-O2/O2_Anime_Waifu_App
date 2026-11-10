@@ -158,7 +158,7 @@ class HanimeProvider implements AnimeProvider {
           .timeout(const Duration(seconds: 12));
       if (response.statusCode != 200) return null;
       return jsonDecode(response.body);
-    } catch (_) {
+    } catch (e) {
       return null;
     }
   }

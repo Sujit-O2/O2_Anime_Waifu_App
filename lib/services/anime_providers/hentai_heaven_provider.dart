@@ -61,7 +61,7 @@ class HentaiHeavenProvider implements AnimeProvider {
           .where((item) => item.id.isNotEmpty && item.title.isNotEmpty)
           .take(limit)
           .toList();
-    } catch (_) {
+    } catch (e) {
       return [];
     }
   }
@@ -113,7 +113,7 @@ class HentaiHeavenProvider implements AnimeProvider {
           })
           .where((episode) => episode.number > 0)
           .toList();
-    } catch (_) {
+    } catch (e) {
       return [];
     }
   }
@@ -163,7 +163,7 @@ class HentaiHeavenProvider implements AnimeProvider {
       if (response.statusCode != 200) return null;
       final decoded = jsonDecode(response.body);
       return decoded is Map ? Map<String, dynamic>.from(decoded) : null;
-    } catch (_) {
+    } catch (e) {
       return null;
     }
   }
