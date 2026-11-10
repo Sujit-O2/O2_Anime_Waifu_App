@@ -21,7 +21,7 @@ dependencies:
   timezone: 0.11.1
   flutter_onnxruntime: 1.8.5
   record: 7.1.1
-  speech_to_text: 7.4.0
+  speech_to_text: 7.5.0
   path_provider: 2.1.6
   permission_handler: 13.0.2
   home_widget: 0.10.0
