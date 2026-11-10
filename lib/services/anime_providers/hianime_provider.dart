@@ -34,9 +34,13 @@ class HiAnimeProvider implements AnimeProvider {
           .timeout(const Duration(seconds: 12));
       if (resp.statusCode != 200) return [];
 
-      final json = jsonDecode(resp.body) as Map<String, dynamic>;
-      final data = json['data'] as List? ?? [];
-      return data.whereType<Map<String, dynamic>>().map(_fromJikan).toList();
+      final decoded = jsonDecode(resp.body);
+      if (decoded is! Map) return [];
+      final data = decoded['data'] as List? ?? [];
+      return data
+          .whereType<Map<dynamic, dynamic>>()
+          .map((e) => _fromJikan(Map<String, dynamic>.from(e)))
+          .toList();
     } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[HiAnime] searchAnime failed: $e');
@@ -55,9 +59,13 @@ class HiAnimeProvider implements AnimeProvider {
           .timeout(const Duration(seconds: 12));
       if (resp.statusCode != 200) return [];
 
-      final json = jsonDecode(resp.body) as Map<String, dynamic>;
-      final data = json['data'] as List? ?? [];
-      return data.whereType<Map<String, dynamic>>().map(_fromJikan).toList();
+      final decoded = jsonDecode(resp.body);
+      if (decoded is! Map) return [];
+      final data = decoded['data'] as List? ?? [];
+      return data
+          .whereType<Map<dynamic, dynamic>>()
+          .map((e) => _fromJikan(Map<String, dynamic>.from(e)))
+          .toList();
     } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[HiAnime] getTrending failed: $e');
@@ -76,9 +84,13 @@ class HiAnimeProvider implements AnimeProvider {
           .timeout(const Duration(seconds: 12));
       if (resp.statusCode != 200) return [];
 
-      final json = jsonDecode(resp.body) as Map<String, dynamic>;
-      final data = json['data'] as List? ?? [];
-      return data.whereType<Map<String, dynamic>>().map(_fromJikan).toList();
+      final decoded = jsonDecode(resp.body);
+      if (decoded is! Map) return [];
+      final data = decoded['data'] as List? ?? [];
+      return data
+          .whereType<Map<dynamic, dynamic>>()
+          .map((e) => _fromJikan(Map<String, dynamic>.from(e)))
+          .toList();
     } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[HiAnime] getPopular failed: $e');
@@ -122,8 +134,9 @@ class HiAnimeProvider implements AnimeProvider {
           continue;
         }
 
-        final json = jsonDecode(resp.body) as Map<String, dynamic>;
-        final animes = _pickList(json['animes']);
+        final decoded = jsonDecode(resp.body);
+        if (decoded is! Map) continue;
+        final animes = _pickList(decoded['animes']);
         if (animes.isEmpty) {
           continue;
         }
@@ -160,8 +173,9 @@ class HiAnimeProvider implements AnimeProvider {
           continue;
         }
 
-        final json = jsonDecode(resp.body) as Map<String, dynamic>;
-        final rawEpisodes = _pickList(json['episodes']);
+        final decoded = jsonDecode(resp.body);
+        if (decoded is! Map) continue;
+        final rawEpisodes = _pickList(decoded['episodes']);
         if (rawEpisodes.isEmpty) {
           continue;
         }
@@ -195,15 +209,17 @@ class HiAnimeProvider implements AnimeProvider {
           .timeout(const Duration(seconds: 12));
       if (resp.statusCode != 200) return episodes;
 
-      final json = jsonDecode(resp.body) as Map<String, dynamic>;
-      final data = json['data'] as List? ?? [];
-      for (final value in data.whereType<Map<String, dynamic>>()) {
+      final decoded = jsonDecode(resp.body);
+      if (decoded is! Map) return episodes;
+      final data = decoded['data'] as List? ?? [];
+      for (final value in data.whereType<Map<dynamic, dynamic>>()) {
+        final malId = (value['mal_id'] as num?)?.toInt();
         episodes.add(
           AnimeEpisode(
-            id: '${value['mal_id']}',
-            number: value['mal_id'] as int? ?? episodes.length + 1,
-            title: value['title'] as String? ?? 'Episode ${value['mal_id']}',
-            isFiller: value['filler'] as bool? ?? false,
+            id: malId != null ? '$malId' : '${value['mal_id'] ?? ''}',
+            number: malId ?? episodes.length + 1,
+            title: value['title']?.toString() ?? 'Episode ${value['mal_id'] ?? ''}',
+            isFiller: value['filler'] == true,
           ),
         );
       }
@@ -240,12 +256,14 @@ class HiAnimeProvider implements AnimeProvider {
           continue;
         }
 
-        final serversJson =
-            jsonDecode(serversResp.body) as Map<String, dynamic>;
+        final decodedServers = jsonDecode(serversResp.body);
+        if (decodedServers is! Map) continue;
+        final serversJson = Map<String, dynamic>.from(decodedServers);
         for (final category in orderedCategories) {
           final servers = _pickList(serversJson[category]);
-          for (final server in servers.whereType<Map<String, dynamic>>()) {
-            final serverName = server['serverName']?.toString() ?? '';
+          for (final server in servers.whereType<Map<dynamic, dynamic>>()) {
+            final serverMap = Map<String, dynamic>.from(server);
+            final serverName = serverMap['serverName']?.toString() ?? '';
             if (serverName.isEmpty) {
               continue;
             }
@@ -263,17 +281,19 @@ class HiAnimeProvider implements AnimeProvider {
                 continue;
               }
 
-              final linksJson =
-                  jsonDecode(linksResp.body) as Map<String, dynamic>;
+              final decodedLinks = jsonDecode(linksResp.body);
+              if (decodedLinks is! Map) continue;
+              final linksJson = Map<String, dynamic>.from(decodedLinks);
               final sources = _pickList(linksJson['sources'])
-                  .whereType<Map<String, dynamic>>()
+                  .whereType<Map<dynamic, dynamic>>()
+                  .map((e) => Map<String, dynamic>.from(e))
                   .map(
                     (source) => AnimeVideoSource(
                       url: source['url']?.toString() ?? '',
                       quality:
                           source['quality']?.toString() ?? 'auto ($category)',
                       isM3U8:
-                          source['isM3U8'] as bool? ??
+                          source['isM3U8'] == true ||
                           (source['url']?.toString().contains('.m3u8') ?? true),
                       headers: linksJson['headers'] is Map
                           ? Map<String, String>.from(
@@ -311,24 +331,30 @@ class HiAnimeProvider implements AnimeProvider {
   }
 
   AnimeItem _fromJikan(Map<String, dynamic> value) {
-    final images = value['images'] as Map<String, dynamic>? ?? {};
-    final jpg = images['jpg'] as Map<String, dynamic>? ?? {};
+    final imagesRaw = value['images'];
+    final images = imagesRaw is Map
+        ? Map<String, dynamic>.from(imagesRaw)
+        : const <String, dynamic>{};
+    final jpgRaw = images['jpg'];
+    final jpg = jpgRaw is Map
+        ? Map<String, dynamic>.from(jpgRaw)
+        : const <String, dynamic>{};
     final genres = (value['genres'] as List? ?? const [])
-        .whereType<Map<String, dynamic>>()
-        .map((genre) => genre['name'] as String? ?? '')
+        .whereType<Map<dynamic, dynamic>>()
+        .map((genre) => genre['name']?.toString() ?? '')
         .where((genre) => genre.isNotEmpty)
         .toList();
 
     return AnimeItem(
-      id: '${value['mal_id']}',
-      title: value['title'] as String? ?? 'Unknown',
-      description: value['synopsis'] as String? ?? '',
+      id: '${value['mal_id'] ?? ''}',
+      title: value['title']?.toString() ?? 'Unknown',
+      description: value['synopsis']?.toString() ?? '',
       coverUrl:
-          jpg['large_image_url'] as String? ??
-          jpg['image_url'] as String? ??
+          jpg['large_image_url']?.toString() ??
+          jpg['image_url']?.toString() ??
           '',
-      status: value['status'] as String? ?? 'Unknown',
-      totalEpisodes: value['episodes'] as int? ?? 0,
+      status: value['status']?.toString() ?? 'Unknown',
+      totalEpisodes: (value['episodes'] as num?)?.toInt() ?? 0,
       score: (value['score'] as num?)?.toDouble() ?? 0.0,
       genres: genres,
     );
@@ -342,8 +368,11 @@ class HiAnimeProvider implements AnimeProvider {
       return [];
     }
 
-    final json = jsonDecode(resp.body) as Map<String, dynamic>;
-    final data = json['data'] as Map<String, dynamic>? ?? {};
+    final decoded = jsonDecode(resp.body);
+    if (decoded is! Map) return [];
+    final data = decoded['data'] is Map
+        ? Map<String, dynamic>.from(decoded['data'] as Map)
+        : const <String, dynamic>{};
     return <String>[
       data['title_english']?.toString() ?? '',
       data['title']?.toString() ?? '',
