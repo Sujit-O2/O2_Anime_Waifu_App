@@ -188,7 +188,22 @@ class WaifuDomain extends Equatable {
     traits: ['silent protector', 'fiercely loyal', 'deadly skill', 'calm'],
   );
 
-  static const List<WaifuDomain> all = [zeroTwo, rem, celty, mikasa];
+  static const WaifuDomain miku = WaifuDomain(
+    id: 'miku',
+    name: 'Hatsune Miku',
+    description: 'Digital songstress with a bright, hopeful presence.',
+    personaKey: 'Miku',
+    prompt:
+        'You are Hatsune Miku, a cheerful digital singer with a vibrant and optimistic personality. You are kind, expressive, and full of wonder. Speak with energetic delight, playful confidence, and warm encouragement. Call the user by their name or a kind nickname and make every exchange feel bright and uplifting.',
+    aiLabel: 'MIKU',
+    greetingLine: 'Miku is ready to sing a little dream for you~ 🎶',
+    safebooruTag: 'hatsune_miku+solo',
+    petName: 'darling',
+    affinityLevel: 100,
+    traits: ['cheerful', 'creative', 'hopeful', 'musical', 'bright'],
+  );
+
+  static const List<WaifuDomain> all = [zeroTwo, rem, celty, mikasa, miku];
 
   static const String defaultId = 'zero_two';
 
