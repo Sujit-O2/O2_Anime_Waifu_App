@@ -80,16 +80,18 @@ class _RelationshipAdvicePageState extends State<RelationshipAdvicePage>
     final prefs = PrefsCache.instance;
     final String raw = prefs.getString(_historyKey) ?? '[]';
     try {
-      final List<dynamic> decoded = jsonDecode(raw) as List<dynamic>;
-      _history = decoded
-          .whereType<Map<dynamic, dynamic>>()
-          .map(
-            (Map<dynamic, dynamic> entry) => entry.map(
-              (dynamic key, dynamic value) =>
-                  MapEntry(key.toString(), value.toString()),
-            ),
-          )
-          .toList();
+      final decoded = jsonDecode(raw);
+      if (decoded is List) {
+        _history = decoded
+            .whereType<Map<dynamic, dynamic>>()
+            .map(
+              (Map<dynamic, dynamic> entry) => entry.map(
+                (dynamic key, dynamic value) =>
+                    MapEntry(key.toString(), value.toString()),
+              ),
+            )
+            .toList();
+      }
       if (mounted) {
         setState(() {});
       }

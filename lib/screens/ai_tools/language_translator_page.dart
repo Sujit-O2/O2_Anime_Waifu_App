@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:anime_waifu/config/app_palette.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -8,7 +9,6 @@ import 'package:anime_waifu/widgets/waifu_background.dart';
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 
 class LanguageTranslatorPage extends StatefulWidget {
-  // TODO: Ensure TextEditingController is disposed
 
   const LanguageTranslatorPage({super.key});
   @override
@@ -73,10 +73,11 @@ class _LanguageTranslatorPageState extends State<LanguageTranslatorPage>
 
     // Check built-in first
     final lower = text.toLowerCase();
-    if (_builtIn.containsKey(lower)) {
+    final builtInMatch = _builtIn[lower];
+    if (builtInMatch != null) {
       _fadeCtrl.reset();
       setState(() {
-        _translated = _builtIn[lower]!;
+        _translated = builtInMatch;
         _error = null;
       });
       _fadeCtrl.forward();
@@ -195,7 +196,7 @@ class _LanguageTranslatorPageState extends State<LanguageTranslatorPage>
       resizeToAvoidBottomInset: true,
       body: WaifuBackground(
         opacity: 0.09,
-        tint: const Color(0xFF080A14),
+        tint: AppPalette.cFF080A14,
         child: SafeArea(
           child: Column(
             children: [
@@ -261,10 +262,14 @@ class _LanguageTranslatorPageState extends State<LanguageTranslatorPage>
                           Expanded(
                             child: _langDropdown(
                               _fromLang,
-                              (v) => setState(() {
-                                _fromLang = v!;
-                                _translated = '';
-                              }),
+                              (v) {
+                                if (v != null) {
+                                  setState(() {
+                                    _fromLang = v;
+                                    _translated = '';
+                                  });
+                                }
+                              },
                             ),
                           ),
                           GestureDetector(
@@ -295,10 +300,14 @@ class _LanguageTranslatorPageState extends State<LanguageTranslatorPage>
                           Expanded(
                             child: _langDropdown(
                               _toLang,
-                              (v) => setState(() {
-                                _toLang = v!;
-                                _translated = '';
-                              }),
+                              (v) {
+                                if (v != null) {
+                                  setState(() {
+                                    _toLang = v;
+                                    _translated = '';
+                                  });
+                                }
+                              },
                             ),
                           ),
                         ],
@@ -409,7 +418,7 @@ class _LanguageTranslatorPageState extends State<LanguageTranslatorPage>
                             ),
                           ),
                           child: Text(
-                            _error!,
+                            _error ?? '',
                             style: GoogleFonts.outfit(
                               color: Colors.redAccent,
                               fontSize: 12,
@@ -569,7 +578,7 @@ class _LanguageTranslatorPageState extends State<LanguageTranslatorPage>
       ),
       child: DropdownButton<String>(
         value: value,
-        dropdownColor: const Color(0xFF12121E),
+        dropdownColor: AppPalette.cFF12121E,
         underline: const SizedBox.shrink(),
         isExpanded: true,
         style: GoogleFonts.outfit(color: Colors.white, fontSize: 12),

@@ -1,4 +1,5 @@
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
+import 'package:anime_waifu/config/app_palette.dart';
 import 'dart:async' show unawaited;
 import 'dart:convert';
 import 'package:anime_waifu/utils/app_logger.dart';
@@ -17,7 +18,6 @@ import 'package:anime_waifu/core/async/safe_async.dart';
 /// Writing Helper v2 — AI-powered writing assistant with type/tone selection,
 /// history persistence, copy-to-clipboard, word stats, and Zero Two voice.
 class WritingHelperPage extends StatefulWidget {
-  // TODO: Ensure TextEditingController is disposed
 
   const WritingHelperPage({super.key});
   @override
@@ -78,10 +78,15 @@ class _WritingHelperPageState extends State<WritingHelperPage>
     final raw = prefs.getString('writing_helper_history_v2');
     if (raw != null && mounted) {
       try {
-        setState(
-          () =>
-              _history = (jsonDecode(raw) as List).cast<Map<String, dynamic>>(),
-        );
+        final decoded = jsonDecode(raw);
+        if (decoded is List) {
+          setState(
+            () => _history = decoded
+                .whereType<Map<dynamic, dynamic>>()
+                .map((e) => Map<String, dynamic>.from(e))
+                .toList(),
+          );
+        }
       } catch (e, st) {
         AppLogger.error('Error', 'Exception caught', e, st);
         if (kDebugMode)
@@ -177,7 +182,7 @@ class _WritingHelperPageState extends State<WritingHelperPage>
 
   @override
   Widget build(BuildContext context) {
-    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
+    final tokens = context.appTokens;
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: WaifuBackground(
@@ -452,7 +457,7 @@ class _WritingHelperPageState extends State<WritingHelperPage>
                               borderRadius: BorderRadius.circular(16),
                               gradient: LinearGradient(
                                 colors: [
-                                  const Color(0xFF8B44FD),
+                                  AppPalette.cFF8B44FD,
                                   tokens.glowColor,
                                 ],
                               ),

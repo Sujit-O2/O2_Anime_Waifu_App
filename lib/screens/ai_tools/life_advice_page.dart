@@ -21,7 +21,6 @@ import 'package:anime_waifu/core/async/safe_async.dart';
 /// Life Advice v2 — AI-powered life counsel with style selector,
 /// history persistence, copy, staggered animations, and WaifuBackground.
 class LifeAdvicePage extends StatefulWidget {
-  // TODO: Ensure TextEditingController is disposed
 
   const LifeAdvicePage({super.key});
   @override
@@ -70,10 +69,15 @@ class _LifeAdvicePageState extends State<LifeAdvicePage>
     final raw = prefs.getString('life_advice_history_v2');
     if (raw != null && mounted) {
       try {
-        setState(
-          () =>
-              _history = (jsonDecode(raw) as List).cast<Map<String, dynamic>>(),
-        );
+        final decoded = jsonDecode(raw);
+        if (decoded is List) {
+          setState(
+            () => _history = decoded
+                .whereType<Map<dynamic, dynamic>>()
+                .map((e) => Map<String, dynamic>.from(e))
+                .toList(),
+          );
+        }
       } catch (e, st) {
         AppLogger.error('Error', 'Exception caught', e, st);
         if (kDebugMode)
