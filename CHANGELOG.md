@@ -1,0 +1,44 @@
+# 📜 Changelog — O2-WAIFU Neural Companion
+
+All notable changes, security enhancements, and major architectural releases for **O2-WAIFU** will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+---
+
+## [Unreleased] — 2026-11-11
+
+### 🛡️ Security & Supply-Chain Fortress Overhaul
+- **Added GitHub CodeQL Analysis (`.github/workflows/codeql.yml`)**: Automated SAST engine scanning workflows, Python tools, and web code for CWE vulnerabilities.
+- **Added TruffleHog Deep Secret Scan (`.github/workflows/secret_scan.yml`)**: Continuous Git commit and PR credential scanning matching 800+ secret patterns.
+- **Added Google OSV Vulnerability Scanner (`.github/workflows/osv_scan.yml`)**: Scans dependencies against Google's global `osv.dev` database with SARIF reporting.
+- **Added CycloneDX & SPDX SBOM Generator (`.github/workflows/sbom.yml`)**: Automated Software Bill of Materials generation meeting EO 14028 cybersecurity compliance.
+- **Added Sigstore Cryptographic Build Attestation (`.github/workflows/release.yml`)**: Releases are signed with immutable cryptographic provenance.
+- **Added PR Defense & Anti-Tampering Shield (`.github/workflows/pr_defense.yml`)**: Blocks PRs leaking secrets or modifying critical workflows.
+- **Added CODEOWNERS Governance (`.github/CODEOWNERS`)**: Requires `@Sujit-O2` explicit sign-off on all incoming Pull Requests.
+- **Added Local Pre-Commit Security Guard (`tool/pre_commit_security_hook.sh`)**: Intercepts secrets and bugs in <3s locally before commits are saved.
+- **Added Flutter Bug Hunter Engine (`tool/bug_hunter.py`)**: Custom static analysis catching unmounted `setState` across async gaps and controller memory leaks.
+- **Added Public Readiness Auditor (`tool/verify_public_readiness.py`)**: Exhaustive pre-flight verification ensuring repository safety for public deployment.
+- **Restored Play Store Size Budget Monitor (`tool/check_size_budget.py`)**: Guarantees asset payload stays under 120 MB in CI release builds.
+- **Added Automated Stale Bot (`.github/workflows/stale.yml`)**: Closes abandoned issues and PRs automatically.
+- **Added Automated Release Drafter (`.github/workflows/release_notes.yml`)**: Generates structured release notes on version tags.
+
+### 🌸 Features & UI
+- **2D Companion Fallback Expressions**: Added live companion expression overlays and emotion reactivity for 2D fallback mode.
+- **2D Mode SharedPreferences Persistence**: Persists user's 2D/3D companion preference across app restarts.
+- **VRM Spatial Raycasting**: Projected head bounding raycast within 0.3 units for realistic touch and gaze follow.
+- **Interactive Alter Egos Table**: Centered visual matrix with custom CSS badges and sleep avatar banner.
+
+### ⚖️ Legal & Governance
+- **Official Proprietary License (`LICENSE`)**: Formal all-rights-reserved source code agreement prohibiting unauthorized distribution, decompilation, and AI training.
+- **Security & DMCA Policy (`SECURITY.md`)**: Responsible vulnerability disclosure and DMCA copyright infringement notice.
+
+---
+
+## [v8.0.0] — 2026-10-19
+- **Three.js 3D VRM Spatial Presence**: Real-time 3D avatar rendering with spring-bone physics and hair dynamics.
+- **Google ARCore Room Projection**: Augmented reality companion placement on detected ground planes.
+- **Sub-200ms Voice Pipeline**: Groq Whisper STT + local ONNX neural voice streaming.
+- **18-Layer Consciousness Engine**: State-aware emotional matrix with multi-character isolated brain partitions.
+- **SQLCipher AES-256 Storage**: Offline-first biometric vault and zero-knowledge encrypted secret notes.
