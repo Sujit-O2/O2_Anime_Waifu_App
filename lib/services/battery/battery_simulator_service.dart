@@ -744,9 +744,8 @@ class BatterySimulatorService {
 
   /// AB49: emits every newly trained (or fallback) coefficient set.
   Stream<RegressionCoefficients> get onCoefficients {
-    final ctrl = _coeffsController ??=
-        StreamController<RegressionCoefficients>.broadcast();
-    return ctrl.stream;
+    _coeffsController ??= StreamController<RegressionCoefficients>.broadcast();
+    return _coeffsController!.stream;
   }
 
   RegressionCoefficients? get latestCoefficients => _cachedCoeffs;

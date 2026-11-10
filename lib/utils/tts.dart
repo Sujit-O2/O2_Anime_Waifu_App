@@ -25,6 +25,7 @@ class TtsService with WidgetsBindingObserver {
   final AudioPlayer _player = AudioPlayer();
   final FlutterTts _flutterTts = FlutterTts();
   StreamSubscription<dynamic>? _playerCompleteSub;
+  StreamSubscription<Duration>? _playerPositionSub;
   double _speedMultiplier = 1.0;
 
   /// Set playback speed multiplier (0.5 - 3.0). Raised beyond 2.0 for
@@ -33,6 +34,8 @@ class TtsService with WidgetsBindingObserver {
 
   VoidCallback? onStart;
   VoidCallback? onComplete;
+  ValueChanged<String>? onSpeechText;
+  ValueChanged<double>? onSpeechProgress;
 
   String _apiKeyOverride = '';
   String _voiceOverride = '';
@@ -134,6 +137,16 @@ class TtsService with WidgetsBindingObserver {
         _notifyComplete(_playerSessionId);
       }
     });
+    _playerPositionSub = _player.positionStream.listen((position) {
+      if (_playerSessionId == 0 || _playerSessionId != _activeSessionId) return;
+      final duration = _player.duration;
+      if (duration == null || duration.inMilliseconds <= 0) return;
+      onSpeechProgress?.call(
+        (position.inMilliseconds / duration.inMilliseconds)
+            .clamp(0.0, 1.0)
+            .toDouble(),
+      );
+    });
 
     // G2: stop playback when the app backgrounds to prevent audio leaks.
     WidgetsBinding.instance.addObserver(this);
@@ -141,6 +154,13 @@ class TtsService with WidgetsBindingObserver {
     _flutterTts.awaitSpeakCompletion(true);
     _flutterTts.setCompletionHandler(() {
       _notifyComplete(_fallbackSessionId);
+    });
+    _flutterTts.setProgressHandler((text, _, end, _) {
+      if (_fallbackSessionId == 0 || _fallbackSessionId != _activeSessionId) {
+        return;
+      }
+      if (text.isEmpty) return;
+      onSpeechProgress?.call((end / text.length).clamp(0.0, 1.0).toDouble());
     });
     _flutterTts.setErrorHandler((_) {
       _notifyComplete(_fallbackSessionId);
@@ -319,7 +339,7 @@ class TtsService with WidgetsBindingObserver {
           AppLogger.warn(
             'TTS',
             'Groq TTS exceeded ${_groqFallbackThreshold.inSeconds}s, '
-            'synthesizeToFile aborting',
+                'synthesizeToFile aborting',
           );
           return null;
         },
@@ -355,6 +375,7 @@ class TtsService with WidgetsBindingObserver {
     final sessionId = ++_sessionCounter;
     _activeSessionId = sessionId;
     _startCompletionGuard(sessionId, cleanText);
+    onSpeechText?.call(cleanText);
     onStart?.call();
 
     try {
@@ -527,6 +548,35 @@ class TtsService with WidgetsBindingObserver {
     }
   }
 
+  Future<void> dispose() async {
+    await stop();
+    onStart = null;
+    onComplete = null;
+    onSpeechText = null;
+    onSpeechProgress = null;
+    await _playerPositionSub?.cancel();
+    await _playerCompleteSub?.cancel();
+    _playerCompleteSub = null;
+    _completionGuard?.cancel();
+    _completionGuard = null;
+    _activeSessionId = 0;
+    WidgetsBinding.instance.removeObserver(this);
+    try {
+      await _player.dispose();
+    } on PlatformException catch (e, st) {
+      AppLogger.error('TTS', 'Player dispose PlatformException', e, st);
+    } catch (e, st) {
+      AppLogger.error('TTS', 'Player dispose error', e, st);
+    }
+    try {
+      await _flutterTts.stop();
+    } on PlatformException catch (e, st) {
+      AppLogger.error('TTS', 'flutterTts stop PlatformException', e, st);
+    } catch (e, st) {
+      AppLogger.error('TTS', 'flutterTts stop error', e, st);
+    }
+  }
+
   Future<void> _configureFallbackVoice() async {
     final signature =
         '${_voiceOverride.trim().toLowerCase()}|${_effectiveVoice.toLowerCase()}';
@@ -664,27 +714,4 @@ class TtsService with WidgetsBindingObserver {
     }
   }
 
-  /// Dispose of all resources — call when TTS is no longer needed
-  Future<void> dispose() async {
-    _completionGuard?.cancel();
-    _completionGuard = null;
-    _activeSessionId = 0;
-    WidgetsBinding.instance.removeObserver(this);
-    await _playerCompleteSub?.cancel();
-    _playerCompleteSub = null;
-    try {
-      await _player.dispose();
-    } on PlatformException catch (e, st) {
-      AppLogger.error('TTS', 'Player dispose PlatformException', e, st);
-    } catch (e, st) {
-      AppLogger.error('TTS', 'Player dispose error', e, st);
-    }
-    try {
-      await _flutterTts.stop();
-    } on PlatformException catch (e, st) {
-      AppLogger.error('TTS', 'flutterTts stop PlatformException', e, st);
-    } catch (e, st) {
-      AppLogger.error('TTS', 'flutterTts stop error', e, st);
-    }
-  }
 }

@@ -10,12 +10,19 @@ class WeatherService {
       'https://api.openweathermap.org/data/2.5/weather';
   static const String _wttrBaseUrl = 'https://wttr.in';
 
-  static String get _apiKey => (const bool.hasEnvironment('OPENWEATHER_API_KEY') ? const String.fromEnvironment('OPENWEATHER_API_KEY') : null) ?? '';
+  static String get _apiKey =>
+      (const bool.hasEnvironment('OPENWEATHER_API_KEY')
+          ? const String.fromEnvironment('OPENWEATHER_API_KEY')
+          : null) ??
+      '';
 
   static bool get isConfigured => true; // wttr.in works without any key
 
   static String _cityOverride = '';
   static String _unit = 'C';
+  static Map<String, dynamic>? _companionLightingCache;
+  static String _companionLightingCacheCity = '';
+  static DateTime? _companionLightingCacheAt;
 
   // AB54: once the OS reports permanently-denied, never call
   // requestPermission() again from polling paths (getWeather/getForecast may
@@ -34,6 +41,83 @@ class WeatherService {
   static void configure({String? city, String? unit}) {
     if (city != null) _cityOverride = city;
     if (unit != null) _unit = unit;
+  }
+
+  static Future<Map<String, dynamic>?> getCompanionLightingProfile() async {
+    final city = _cityOverride.trim();
+    if (city.isEmpty) return null;
+
+    final cached = _companionLightingCache;
+    final cachedAt = _companionLightingCacheAt;
+    if (cached != null &&
+        _companionLightingCacheCity == city &&
+        cachedAt != null &&
+        DateTime.now().difference(cachedAt) < const Duration(minutes: 30)) {
+      return Map<String, dynamic>.from(cached);
+    }
+
+    try {
+      final uri = Uri.parse(
+        '$_wttrBaseUrl/${Uri.encodeComponent(city)}?format=j1',
+      );
+      final response = await secureHttpClient
+          .get(uri, headers: const {'User-Agent': 'O2Waifu/1.0'})
+          .timeout(const Duration(seconds: 8));
+      if (response.statusCode != 200) return null;
+
+      final decoded = jsonDecode(response.body);
+      if (decoded is! Map) return null;
+      final currentList = decoded['current_condition'] as List?;
+      final current =
+          currentList != null &&
+              currentList.isNotEmpty &&
+              currentList.first is Map
+          ? Map<String, dynamic>.from(currentList.first as Map)
+          : const <String, dynamic>{};
+      final forecast = decoded['weather'] as List?;
+      final today =
+          forecast != null && forecast.isNotEmpty && forecast.first is Map
+          ? Map<String, dynamic>.from(forecast.first as Map)
+          : const <String, dynamic>{};
+      final astronomyList = today['astronomy'] as List?;
+      final astronomy =
+          astronomyList != null &&
+              astronomyList.isNotEmpty &&
+              astronomyList.first is Map
+          ? Map<String, dynamic>.from(astronomyList.first as Map)
+          : const <String, dynamic>{};
+      final descriptionList = current['weatherDesc'] as List?;
+      final description =
+          descriptionList != null &&
+              descriptionList.isNotEmpty &&
+              descriptionList.first is Map
+          ? Map<String, dynamic>.from(
+              descriptionList.first as Map,
+            )['value']?.toString()
+          : null;
+      final profile = <String, dynamic>{
+        'cloudCover':
+            ((num.tryParse(current['cloudcover']?.toString() ?? '') ?? 0) / 100)
+                .clamp(0.0, 1.0),
+        'precipitationMm':
+            num.tryParse(current['precipMM']?.toString() ?? '')?.toDouble() ??
+            0.0,
+        'condition': description ?? '',
+        'sunrise': astronomy['sunrise']?.toString() ?? '',
+        'sunset': astronomy['sunset']?.toString() ?? '',
+        'localTime': current['localObsDateTime']?.toString() ?? '',
+        'fetchedAtEpochMs': DateTime.now().millisecondsSinceEpoch,
+      };
+      _companionLightingCache = profile;
+      _companionLightingCacheCity = city;
+      _companionLightingCacheAt = DateTime.now();
+      return Map<String, dynamic>.from(profile);
+    } catch (error) {
+      if (kDebugMode) {
+        AppLogger.debug('Auto', 'Companion lighting weather failed: $error');
+      }
+      return null;
+    }
   }
 
   static Future<String> getWeather([String? cityParam]) async {
@@ -206,7 +290,8 @@ class WeatherService {
         ? Map<String, dynamic>.from(mainRaw)
         : const <String, dynamic>{};
     final weatherList = data['weather'] as List?;
-    final weather = (weatherList != null &&
+    final weather =
+        (weatherList != null &&
             weatherList.isNotEmpty &&
             weatherList.first is Map)
         ? Map<String, dynamic>.from(weatherList.first as Map)
@@ -264,7 +349,8 @@ class WeatherService {
               ? Map<String, dynamic>.from(midDayRaw)
               : <String, dynamic>{};
           final weatherCodeList = midDay['weatherCode'] as List?;
-          final weatherCodeMap = (weatherCodeList != null &&
+          final weatherCodeMap =
+              (weatherCodeList != null &&
                   weatherCodeList.isNotEmpty &&
                   weatherCodeList.first is Map)
               ? Map<String, dynamic>.from(weatherCodeList.first as Map)
@@ -272,7 +358,8 @@ class WeatherService {
           final weatherCode = weatherCodeMap?['value']?.toString() ?? '';
 
           final weatherDescList = midDay['weatherDesc'] as List?;
-          final weatherDescMap = (weatherDescList != null &&
+          final weatherDescMap =
+              (weatherDescList != null &&
                   weatherDescList.isNotEmpty &&
                   weatherDescList.first is Map)
               ? Map<String, dynamic>.from(weatherDescList.first as Map)
@@ -324,19 +411,22 @@ class WeatherService {
   static String _parseWttr(Map<String, dynamic> data) {
     final unit = _unit;
     final currentList = data['current_condition'] as List?;
-    final current = (currentList != null &&
+    final current =
+        (currentList != null &&
             currentList.isNotEmpty &&
             currentList.first is Map)
         ? Map<String, dynamic>.from(currentList.first as Map)
         : const <String, dynamic>{};
     final nearestList = data['nearest_area'] as List?;
-    final nearestArea = (nearestList != null &&
+    final nearestArea =
+        (nearestList != null &&
             nearestList.isNotEmpty &&
             nearestList.first is Map)
         ? Map<String, dynamic>.from(nearestList.first as Map)
         : const <String, dynamic>{};
     final areaNameList = nearestArea['areaName'] as List?;
-    final areaNameMap = (areaNameList != null &&
+    final areaNameMap =
+        (areaNameList != null &&
             areaNameList.isNotEmpty &&
             areaNameList.first is Map)
         ? Map<String, dynamic>.from(areaNameList.first as Map)
@@ -344,7 +434,8 @@ class WeatherService {
     final areaName = areaNameMap?['value']?.toString() ?? 'Your Location';
 
     final weatherDescList = current['weatherDesc'] as List?;
-    final weatherDescMap = (weatherDescList != null &&
+    final weatherDescMap =
+        (weatherDescList != null &&
             weatherDescList.isNotEmpty &&
             weatherDescList.first is Map)
         ? Map<String, dynamic>.from(weatherDescList.first as Map)
