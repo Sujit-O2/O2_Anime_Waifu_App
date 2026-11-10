@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:anime_waifu/config/app_palette.dart';
 // N8: the iOS builder lives in the Cupertino library and is not re-exported by
 // material.dart.
 import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
@@ -38,23 +39,23 @@ class AppDesignTokens extends ThemeExtension<AppDesignTokens> {
   // Default fallback for when theme isn't loaded
   factory AppDesignTokens.fallback() {
     return const AppDesignTokens(
-      panel: Color(0xFF1A0025),
-      panelElevated: Color(0xFF2A0035),
-      panelMuted: Color(0xFF0D0018),
-      outline: Color(0x33FF0057),
-      outlineStrong: Color(0x66FF0057),
-      textMuted: Color(0x99FFFFFF),
-      textSoft: Color(0xCCFFFFFF),
-      onSurface: Color(0xFFFFFFFF),
-      tertiary: Color(0xFFAA00FF),
+      panel: AppPalette.cFF1A0025,
+      panelElevated: AppPalette.cFF2A0035,
+      panelMuted: AppPalette.cFF0D0018,
+      outline: AppPalette.c33FF0057,
+      outlineStrong: AppPalette.c66FF0057,
+      textMuted: AppPalette.c99FFFFFF,
+      textSoft: AppPalette.cCCFFFFFF,
+      onSurface: AppPalette.cFFFFFFFF,
+      tertiary: AppPalette.cFFAA00FF,
       heroGradient: LinearGradient(
-        colors: [Color(0xFFFF0057), Color(0xFFAA00FF)],
+        colors: [AppPalette.cFFFF0057, AppPalette.cFFAA00FF],
       ),
       glassGradient: LinearGradient(
-        colors: [Color(0x22FF0057), Color(0x11AA00FF)],
+        colors: [AppPalette.c22FF0057, AppPalette.c11AA00FF],
       ),
-      shadowColor: Color(0x66000000),
-      glowColor: Color(0xFFFF0057),
+      shadowColor: AppPalette.c66000000,
+      glowColor: AppPalette.cFFFF0057,
     );
   }
 
@@ -248,14 +249,14 @@ extension AppThemeContext on BuildContext {
 class MoodColors {
   const MoodColors._();
 
-  static const Color happy = Color(0xFF56D364);
-  static const Color playful = Color(0xFFFFD700);
-  static const Color clingy = Color(0xFFFF4FA8);
-  static const Color jealous = Color(0xFFFF6B35);
-  static const Color cold = Color(0xFF79C0FF);
-  static const Color guarded = Color(0xFFBB52FF);
-  static const Color sad = Color(0xFF607D8B);
-  static const Color sleepy = Color(0xFF455A64);
+  static const Color happy = AppPalette.cFF56D364;
+  static const Color playful = AppPalette.cFFFFD700;
+  static const Color clingy = AppPalette.cFFFF4FA8;
+  static const Color jealous = AppPalette.cFFFF6B35;
+  static const Color cold = AppPalette.cFF79C0FF;
+  static const Color guarded = AppPalette.cFFBB52FF;
+  static const Color sad = AppPalette.cFF607D8B;
+  static const Color sleepy = AppPalette.cFF455A64;
 }
 
 class _ThemeSeed {
@@ -588,118 +589,118 @@ class AppThemes {
     switch (mode) {
       case AppThemeMode.zeroTwo:
         return const _ThemeSeed(
-          primary: Color(0xFFFF1744),
-          secondary: Color(0xFF880E4F),
-          background: Color(0xFF0A0003),
-          accent: Color(0xFFFF4081),
+          primary: AppPalette.cFFFF1744,
+          secondary: AppPalette.cFF880E4F,
+          background: AppPalette.cFF0A0003,
+          accent: AppPalette.cFFFF4081,
         );
       case AppThemeMode.cyberPhantom:
         return const _ThemeSeed(
-          primary: Color(0xFF00E5FF),
-          secondary: Color(0xFF7C4DFF),
-          background: Color(0xFF020810),
-          accent: Color(0xFF18FFFF),
+          primary: AppPalette.cFF00E5FF,
+          secondary: AppPalette.cFF7C4DFF,
+          background: AppPalette.cFF020810,
+          accent: AppPalette.cFF18FFFF,
         );
       case AppThemeMode.velvetNoir:
         return const _ThemeSeed(
-          primary: Color(0xFFB76E79),
-          secondary: Color(0xFF3E2723),
-          background: Color(0xFF0C0808),
-          accent: Color(0xFFF7E7CE),
+          primary: AppPalette.cFFB76E79,
+          secondary: AppPalette.cFF3E2723,
+          background: AppPalette.cFF0C0808,
+          accent: AppPalette.cFFF7E7CE,
         );
       case AppThemeMode.toxicVenom:
         return const _ThemeSeed(
-          primary: Color(0xFF39FF14),
-          secondary: Color(0xFF00C853),
-          background: Color(0xFF010D02),
-          accent: Color(0xFFADFF2F),
+          primary: AppPalette.cFF39FF14,
+          secondary: AppPalette.cFF00C853,
+          background: AppPalette.cFF010D02,
+          accent: AppPalette.cFFADFF2F,
         );
       case AppThemeMode.astralDream:
         return const _ThemeSeed(
-          primary: Color(0xFFB388FF),
-          secondary: Color(0xFFCE93D8),
-          background: Color(0xFF080010),
-          accent: Color(0xFFFF80AB),
+          primary: AppPalette.cFFB388FF,
+          secondary: AppPalette.cFFCE93D8,
+          background: AppPalette.cFF080010,
+          accent: AppPalette.cFFFF80AB,
         );
       case AppThemeMode.infernoCore:
         return const _ThemeSeed(
-          primary: Color(0xFFFF6D00),
-          secondary: Color(0xFFD50000),
-          background: Color(0xFF0C0200),
-          accent: Color(0xFFFFAB00),
+          primary: AppPalette.cFFFF6D00,
+          secondary: AppPalette.cFFD50000,
+          background: AppPalette.cFF0C0200,
+          accent: AppPalette.cFFFFAB00,
         );
       case AppThemeMode.arcticBlade:
         return const _ThemeSeed(
-          primary: Color(0xFF80D8FF),
-          secondary: Color(0xFF4FC3F7),
-          background: Color(0xFF020A10),
-          accent: Color(0xFFE0F7FA),
+          primary: AppPalette.cFF80D8FF,
+          secondary: AppPalette.cFF4FC3F7,
+          background: AppPalette.cFF020A10,
+          accent: AppPalette.cFFE0F7FA,
         );
       case AppThemeMode.goldenEmperor:
         return const _ThemeSeed(
-          primary: Color(0xFFFFD700),
-          secondary: Color(0xFFCD7F32),
-          background: Color(0xFF0A0600),
-          accent: Color(0xFFFFF8E1),
+          primary: AppPalette.cFFFFD700,
+          secondary: AppPalette.cFFCD7F32,
+          background: AppPalette.cFF0A0600,
+          accent: AppPalette.cFFFFF8E1,
         );
       case AppThemeMode.phantomViolet:
         return const _ThemeSeed(
-          primary: Color(0xFFD500F9),
-          secondary: Color(0xFF6200EA),
-          background: Color(0xFF0A0010),
-          accent: Color(0xFFEA80FC),
+          primary: AppPalette.cFFD500F9,
+          secondary: AppPalette.cFF6200EA,
+          background: AppPalette.cFF0A0010,
+          accent: AppPalette.cFFEA80FC,
         );
       case AppThemeMode.oceanAbyss:
         return const _ThemeSeed(
-          primary: Color(0xFF1DE9B6),
-          secondary: Color(0xFF006064),
-          background: Color(0xFF00080A),
-          accent: Color(0xFF84FFFF),
+          primary: AppPalette.cFF1DE9B6,
+          secondary: AppPalette.cFF006064,
+          background: AppPalette.cFF00080A,
+          accent: AppPalette.cFF84FFFF,
         );
 
       // ─ NEW THEMES (11-15) ─────────────────────────────────────────────
       case AppThemeMode.neonPulse:
         return const _ThemeSeed(
-          primary: Color(0xFF00FF88),
-          secondary: Color(0xFFFF00FF),
-          background: Color(0xFF0A0E27),
-          accent: Color(0xFF00FFFF),
+          primary: AppPalette.cFF00FF88,
+          secondary: AppPalette.cFFFF00FF,
+          background: AppPalette.cFF0A0E27,
+          accent: AppPalette.cFF00FFFF,
         );
       case AppThemeMode.moonlitMagic:
         return const _ThemeSeed(
-          primary: Color(0xFFE0E3FF),
-          secondary: Color(0xFF9D8FD1),
-          background: Color(0xFF0F0B1E),
-          accent: Color(0xFFC8B6FF),
+          primary: AppPalette.cFFE0E3FF,
+          secondary: AppPalette.cFF9D8FD1,
+          background: AppPalette.cFF0F0B1E,
+          accent: AppPalette.cFFC8B6FF,
         );
       case AppThemeMode.solsticeBlaze:
         return const _ThemeSeed(
-          primary: Color(0xFFFF4500),
-          secondary: Color(0xFFFF1744),
-          background: Color(0xFF1A0A00),
-          accent: Color(0xFFFFB74D),
+          primary: AppPalette.cFFFF4500,
+          secondary: AppPalette.cFFFF1744,
+          background: AppPalette.cFF1A0A00,
+          accent: AppPalette.cFFFFB74D,
         );
       case AppThemeMode.auroraBorealis:
         return const _ThemeSeed(
-          primary: Color(0xFF00D9A3),
-          secondary: Color(0xFF00E5B3),
-          background: Color(0xFF0A1F1F),
-          accent: Color(0xFF7FFF00),
+          primary: AppPalette.cFF00D9A3,
+          secondary: AppPalette.cFF00E5B3,
+          background: AppPalette.cFF0A1F1F,
+          accent: AppPalette.cFF7FFF00,
         );
       case AppThemeMode.midnightEclipse:
         return const _ThemeSeed(
-          primary: Color(0xFFC9A961),
-          secondary: Color(0xFF2D2D44),
-          background: Color(0xFF0D0D0D),
-          accent: Color(0xFFE5D4B1),
+          primary: AppPalette.cFFC9A961,
+          secondary: AppPalette.cFF2D2D44,
+          background: AppPalette.cFF0D0D0D,
+          accent: AppPalette.cFFE5D4B1,
         );
 
       default:
         return const _ThemeSeed(
-          primary: Color(0xFFFF1744),
-          secondary: Color(0xFF880E4F),
-          background: Color(0xFF0A0003),
-          accent: Color(0xFFFF4081),
+          primary: AppPalette.cFFFF1744,
+          secondary: AppPalette.cFF880E4F,
+          background: AppPalette.cFF0A0003,
+          accent: AppPalette.cFFFF4081,
         );
     }
   }
@@ -739,27 +740,27 @@ class AppThemes {
         ? Color.alphaBlend(effectiveAccent.withValues(alpha: 0.10), surface)
         : Color.alphaBlend(
             effectiveAccent.withValues(alpha: 0.12),
-            const Color(0xFFFFFFFF),
+            AppPalette.cFFFFFFFF,
           );
     final panelMuted = isDark
         ? Color.alphaBlend(Colors.white.withValues(alpha: 0.03), bg)
-        : const Color(0xFFF5F7FB);
+        : AppPalette.cFFF5F7FB;
     final outline = isDark
         ? Colors.white.withValues(alpha: 0.08)
-        : const Color(0x140F172A);
+        : AppPalette.c140F172A;
     final outlineStrong = isDark
         ? Colors.white.withValues(alpha: 0.14)
         : effectivePrimary.withValues(alpha: 0.18);
-    final onSurface = isDark ? Colors.white : const Color(0xFF101828);
+    final onSurface = isDark ? Colors.white : AppPalette.cFF101828;
     final onSurfaceMuted = isDark
         ? Colors.white.withValues(alpha: 0.72)
-        : const Color(0xFF475467);
+        : AppPalette.cFF475467;
     final onSurfaceSoft = isDark
         ? Colors.white.withValues(alpha: 0.54)
-        : const Color(0xFF667085);
+        : AppPalette.cFF667085;
     final shadowColor = isDark
         ? Colors.black.withValues(alpha: 0.34)
-        : const Color(0xFF0F172A).withValues(alpha: 0.10);
+        : AppPalette.cFF0F172A.withValues(alpha: 0.10);
     final glowColor = effectivePrimary.withValues(alpha: isDark ? 0.16 : 0.10);
     // AD7: Use pre-built static base instead of calling GoogleFonts.outfitTextTheme
     // on every theme build — only the color copyWith below is needed each time.
@@ -1277,148 +1278,148 @@ class AppThemes {
       case AppThemeMode.zeroTwo:
         // Obsidian → blood crimson → dark rose → purple shadow → void
         return const [
-          Color(0xFF0A0010),
-          Color(0xFF3D0014),
-          Color(0xFF6B0020),
-          Color(0xFF1A0030),
-          Color(0xFF000006),
+          AppPalette.cFF0A0010,
+          AppPalette.cFF3D0014,
+          AppPalette.cFF6B0020,
+          AppPalette.cFF1A0030,
+          AppPalette.cFF000006,
         ];
       case AppThemeMode.cyberPhantom:
         // Deep space → electric blue → violet pulse → cyan haze → void
         return const [
-          Color(0xFF000810),
-          Color(0xFF001A3D),
-          Color(0xFF1A004A),
-          Color(0xFF003040),
-          Color(0xFF000408),
+          AppPalette.cFF000810,
+          AppPalette.cFF001A3D,
+          AppPalette.cFF1A004A,
+          AppPalette.cFF003040,
+          AppPalette.cFF000408,
         ];
       case AppThemeMode.velvetNoir:
         // Ink velvet → rose shadow → champagne glow → mahogany → noir
         return const [
-          Color(0xFF080404),
-          Color(0xFF2A1018),
-          Color(0xFF3D2420),
-          Color(0xFF1A0C08),
-          Color(0xFF040202),
+          AppPalette.cFF080404,
+          AppPalette.cFF2A1018,
+          AppPalette.cFF3D2420,
+          AppPalette.cFF1A0C08,
+          AppPalette.cFF040202,
         ];
       case AppThemeMode.toxicVenom:
         // Void → toxic jade → serpent green → acid glow → shadow
         return const [
-          Color(0xFF000A02),
-          Color(0xFF003810),
-          Color(0xFF005020),
-          Color(0xFF0A4000),
-          Color(0xFF000800),
+          AppPalette.cFF000A02,
+          AppPalette.cFF003810,
+          AppPalette.cFF005020,
+          AppPalette.cFF0A4000,
+          AppPalette.cFF000800,
         ];
       case AppThemeMode.astralDream:
         // Cosmic void → lavender mist → aurora pink → violet haze → deep
         return const [
-          Color(0xFF060010),
-          Color(0xFF1A0040),
-          Color(0xFF3A1060),
-          Color(0xFF200030),
-          Color(0xFF040008),
+          AppPalette.cFF060010,
+          AppPalette.cFF1A0040,
+          AppPalette.cFF3A1060,
+          AppPalette.cFF200030,
+          AppPalette.cFF040008,
         ];
       case AppThemeMode.infernoCore:
         // Obsidian → volcanic red → molten orange → lava glow → ash
         return const [
-          Color(0xFF060000),
-          Color(0xFF3D0000),
-          Color(0xFF5E1400),
-          Color(0xFF3D0A00),
-          Color(0xFF0A0000),
+          AppPalette.cFF060000,
+          AppPalette.cFF3D0000,
+          AppPalette.cFF5E1400,
+          AppPalette.cFF3D0A00,
+          AppPalette.cFF0A0000,
         ];
       case AppThemeMode.arcticBlade:
         // Polar dark → deep arctic → ice blue → aurora teal → frost
         return const [
-          Color(0xFF000510),
-          Color(0xFF001830),
-          Color(0xFF003050),
-          Color(0xFF001A38),
-          Color(0xFF000308),
+          AppPalette.cFF000510,
+          AppPalette.cFF001830,
+          AppPalette.cFF003050,
+          AppPalette.cFF001A38,
+          AppPalette.cFF000308,
         ];
       case AppThemeMode.goldenEmperor:
         // Ancient ink → 24k shimmer → burnished amber → cognac → shadow
         return const [
-          Color(0xFF080400),
-          Color(0xFF3D2600),
-          Color(0xFF604000),
-          Color(0xFF3D1800),
-          Color(0xFF0A0500),
+          AppPalette.cFF080400,
+          AppPalette.cFF3D2600,
+          AppPalette.cFF604000,
+          AppPalette.cFF3D1800,
+          AppPalette.cFF0A0500,
         ];
       case AppThemeMode.phantomViolet:
         // Void → violet surge → magenta crystal → deep purple → black
         return const [
-          Color(0xFF040006),
-          Color(0xFF180028),
-          Color(0xFF380058),
-          Color(0xFF200038),
-          Color(0xFF040006),
+          AppPalette.cFF040006,
+          AppPalette.cFF180028,
+          AppPalette.cFF380058,
+          AppPalette.cFF200038,
+          AppPalette.cFF040006,
         ];
       case AppThemeMode.oceanAbyss:
         // Abyss → deep teal → biolume green → midnight navy → void
         return const [
-          Color(0xFF000604),
-          Color(0xFF002818),
-          Color(0xFF004028),
-          Color(0xFF001828),
-          Color(0xFF000402),
+          AppPalette.cFF000604,
+          AppPalette.cFF002818,
+          AppPalette.cFF004028,
+          AppPalette.cFF001828,
+          AppPalette.cFF000402,
         ];
 
       // ─ NEW THEME GRADIENTS ────────────────────────────────────────────
       case AppThemeMode.neonPulse:
         // Neon electric gradient with high energy
         return const [
-          Color(0xFF0A0E27),
-          Color(0xFF0F1A3A),
-          Color(0xFF1A0F2E),
-          Color(0xFF0F1A2E),
-          Color(0xFF050709),
+          AppPalette.cFF0A0E27,
+          AppPalette.cFF0F1A3A,
+          AppPalette.cFF1A0F2E,
+          AppPalette.cFF0F1A2E,
+          AppPalette.cFF050709,
         ];
       case AppThemeMode.moonlitMagic:
         // Ethereal moonlit purple gradient
         return const [
-          Color(0xFF0F0B1E),
-          Color(0xFF1A0F3A),
-          Color(0xFF2D1B4E),
-          Color(0xFF14082F),
-          Color(0xFF060409),
+          AppPalette.cFF0F0B1E,
+          AppPalette.cFF1A0F3A,
+          AppPalette.cFF2D1B4E,
+          AppPalette.cFF14082F,
+          AppPalette.cFF060409,
         ];
       case AppThemeMode.solsticeBlaze:
         // Fiery orange-red gradient
         return const [
-          Color(0xFF1A0A00),
-          Color(0xFF3D1000),
-          Color(0xFF5E1400),
-          Color(0xFF3D0A00),
-          Color(0xFF0A0000),
+          AppPalette.cFF1A0A00,
+          AppPalette.cFF3D1000,
+          AppPalette.cFF5E1400,
+          AppPalette.cFF3D0A00,
+          AppPalette.cFF0A0000,
         ];
       case AppThemeMode.auroraBorealis:
         // Northern lights teal-green gradient
         return const [
-          Color(0xFF0A1F1F),
-          Color(0xFF001A2E),
-          Color(0xFF0F2E3A),
-          Color(0xFF0A1F28),
-          Color(0xFF040808),
+          AppPalette.cFF0A1F1F,
+          AppPalette.cFF001A2E,
+          AppPalette.cFF0F2E3A,
+          AppPalette.cFF0A1F28,
+          AppPalette.cFF040808,
         ];
       case AppThemeMode.midnightEclipse:
         // Sophisticated dark gold gradient
         return const [
-          Color(0xFF0D0D0D),
-          Color(0xFF1A1A2E),
-          Color(0xFF2D2D44),
-          Color(0xFF161625),
-          Color(0xFF000000),
+          AppPalette.cFF0D0D0D,
+          AppPalette.cFF1A1A2E,
+          AppPalette.cFF2D2D44,
+          AppPalette.cFF161625,
+          AppPalette.cFF000000,
         ];
 
       default:
         return const [
-          Color(0xFF0A0010),
-          Color(0xFF3D0014),
-          Color(0xFF6B0020),
-          Color(0xFF1A0030),
-          Color(0xFF000006),
+          AppPalette.cFF0A0010,
+          AppPalette.cFF3D0014,
+          AppPalette.cFF6B0020,
+          AppPalette.cFF1A0030,
+          AppPalette.cFF000006,
         ];
     }
   }
@@ -1612,40 +1613,40 @@ class AppThemes {
   static Color getBubbleAccent(AppThemeMode mode) {
     switch (_resolve(mode)) {
       case AppThemeMode.zeroTwo:
-        return const Color(0x33FF1744);
+        return AppPalette.c33FF1744;
       case AppThemeMode.cyberPhantom:
-        return const Color(0x3300E5FF);
+        return AppPalette.c3300E5FF;
       case AppThemeMode.velvetNoir:
-        return const Color(0x33B76E79);
+        return AppPalette.c33B76E79;
       case AppThemeMode.toxicVenom:
-        return const Color(0x3339FF14);
+        return AppPalette.c3339FF14;
       case AppThemeMode.astralDream:
-        return const Color(0x33B388FF);
+        return AppPalette.c33B388FF;
       case AppThemeMode.infernoCore:
-        return const Color(0x33FF6D00);
+        return AppPalette.c33FF6D00;
       case AppThemeMode.arcticBlade:
-        return const Color(0x3380D8FF);
+        return AppPalette.c3380D8FF;
       case AppThemeMode.goldenEmperor:
-        return const Color(0x33FFD700);
+        return AppPalette.c33FFD700;
       case AppThemeMode.phantomViolet:
-        return const Color(0x33D500F9);
+        return AppPalette.c33D500F9;
       case AppThemeMode.oceanAbyss:
-        return const Color(0x331DE9B6);
+        return AppPalette.c331DE9B6;
 
       // ─ NEW BUBBLE ACCENTS ─────────────────────────────────────────────
       case AppThemeMode.neonPulse:
-        return const Color(0x3300FF88);
+        return AppPalette.c3300FF88;
       case AppThemeMode.moonlitMagic:
-        return const Color(0x33E0E3FF);
+        return AppPalette.c33E0E3FF;
       case AppThemeMode.solsticeBlaze:
-        return const Color(0x33FF4500);
+        return AppPalette.c33FF4500;
       case AppThemeMode.auroraBorealis:
-        return const Color(0x3300D9A3);
+        return AppPalette.c3300D9A3;
       case AppThemeMode.midnightEclipse:
-        return const Color(0x33C9A961);
+        return AppPalette.c33C9A961;
 
       default:
-        return const Color(0x33FF1744);
+        return AppPalette.c33FF1744;
     }
   }
 
@@ -1856,7 +1857,7 @@ class AppThemes {
           cornerRadius: 12,
           sharpCorner: 4,
           leftAccentBar: false,
-          borderColor: (p) => const Color(0xFFFFD700).withValues(alpha: 0.4),
+          borderColor: (p) => AppPalette.cFFFFD700.withValues(alpha: 0.4),
           hintText: 'Address the throne...',
           labelUser: 'LORD',
           labelAI: 'EMPRESS',
