@@ -150,8 +150,9 @@ class LauncherMemoryService {
   // ── Preferences ─────────────────────────────────────────────────────
 
   Future<void> setPreference(String key, String value) async {
-    if (_db == null) return;
-    await _db!.insert('preferences', {
+    final db = _db;
+    if (db == null) return;
+    await db.insert('preferences', {
       'key': key,
       'value': value,
       'updated_at': DateTime.now().millisecondsSinceEpoch,
@@ -159,53 +160,59 @@ class LauncherMemoryService {
   }
 
   Future<String?> getPreference(String key) async {
-    if (_db == null) return null;
-    final result = await _db!.query(
+    final db = _db;
+    if (db == null) return null;
+    final result = await db.query(
       'preferences',
       where: 'key = ?',
       whereArgs: [key],
     );
     if (result.isEmpty) return null;
-    return result.first['value'] as String;
+    return result.first['value']?.toString();
   }
 
   Future<Map<String, String>> getAllPreferences() async {
-    if (_db == null) return {};
-    final results = await _db!.query('preferences');
+    final db = _db;
+    if (db == null) return {};
+    final results = await db.query('preferences');
     return {
-      for (final row in results) row['key'] as String: row['value'] as String,
+      for (final row in results)
+        if (row['key'] != null)
+          row['key'].toString(): row['value']?.toString() ?? '',
     };
   }
 
   Future<void> removePreference(String key) async {
-    if (_db == null) return;
-    await _db!.delete('preferences', where: 'key = ?', whereArgs: [key]);
+    final db = _db;
+    if (db == null) return;
+    await db.delete('preferences', where: 'key = ?', whereArgs: [key]);
   }
 
   // ── App Usage ───────────────────────────────────────────────────────
 
   Future<void> recordAppUsage(String packageName, String appName) async {
-    if (_db == null) return;
+    final db = _db;
+    if (db == null) return;
     final now = DateTime.now().millisecondsSinceEpoch;
 
-    final existing = await _db!.query(
+    final existing = await db.query(
       'app_usage',
       where: 'package_name = ?',
       whereArgs: [packageName],
     );
 
     if (existing.isNotEmpty) {
-      await _db!.update(
+      await db.update(
         'app_usage',
         {
-          'usage_count': (existing.first['usage_count'] as int) + 1,
+          'usage_count': ((existing.first['usage_count'] as num?)?.toInt() ?? 0) + 1,
           'last_used': now,
         },
         where: 'package_name = ?',
         whereArgs: [packageName],
       );
     } else {
-      await _db!.insert('app_usage', {
+      await db.insert('app_usage', {
         'package_name': packageName,
         'app_name': appName,
         'usage_count': 1,
@@ -216,8 +223,9 @@ class LauncherMemoryService {
   }
 
   Future<List<Map<String, dynamic>>> getFrequentApps({int limit = 6}) async {
-    if (_db == null) return [];
-    return await _db!.query(
+    final db = _db;
+    if (db == null) return [];
+    return await db.query(
       'app_usage',
       orderBy: 'usage_count DESC',
       limit: limit,
@@ -225,8 +233,9 @@ class LauncherMemoryService {
   }
 
   Future<List<Map<String, dynamic>>> getRecentApps({int limit = 6}) async {
-    if (_db == null) return [];
-    return await _db!.query(
+    final db = _db;
+    if (db == null) return [];
+    return await db.query(
       'app_usage',
       orderBy: 'last_used DESC',
       limit: limit,
@@ -239,22 +248,26 @@ class LauncherMemoryService {
   Future<void> recordAppOpen(String packageName, String appName) async {
     if (packageName.isEmpty) return;
     await recordAppUsage(packageName, appName);
-    if (_db == null) return;
+    final db = _db;
+    if (db == null) return;
     final hour = DateTime.now().hour;
-    final existing = await _db!.query(
+    final existing = await db.query(
       'app_hourly',
       where: 'package_name = ? AND hour = ?',
       whereArgs: [packageName, hour],
     );
     if (existing.isNotEmpty) {
-      await _db!.update(
+      await db.update(
         'app_hourly',
-        {'count': (existing.first['count'] as int) + 1, 'app_name': appName},
+        {
+          'count': ((existing.first['count'] as num?)?.toInt() ?? 0) + 1,
+          'app_name': appName,
+        },
         where: 'package_name = ? AND hour = ?',
         whereArgs: [packageName, hour],
       );
     } else {
-      await _db!.insert('app_hourly', {
+      await db.insert('app_hourly', {
         'package_name': packageName,
         'app_name': appName,
         'hour': hour,
@@ -269,10 +282,11 @@ class LauncherMemoryService {
     int hour, {
     int limit = 8,
   }) async {
-    if (_db == null) return [];
+    final db = _db;
+    if (db == null) return [];
     final hours = [(hour + 23) % 24, hour, (hour + 1) % 24];
     final placeholders = List.filled(hours.length, '?').join(',');
-    return await _db!.rawQuery(
+    return await db.rawQuery(
       'SELECT package_name, app_name, SUM(count) as score '
       'FROM app_hourly WHERE hour IN ($placeholders) '
       'GROUP BY package_name ORDER BY score DESC LIMIT ?',
@@ -287,9 +301,10 @@ class LauncherMemoryService {
     required String content,
     double importance = 0.5,
   }) async {
-    if (_db == null) return;
+    final db = _db;
+    if (db == null) return;
     final now = DateTime.now().millisecondsSinceEpoch;
-    await _db!.insert('memories', {
+    await db.insert('memories', {
       'category': category,
       'content': content,
       'importance': importance,
@@ -303,10 +318,11 @@ class LauncherMemoryService {
     String? category,
     int limit = 50,
   }) async {
-    if (_db == null) return [];
+    final db = _db;
+    if (db == null) return [];
 
     if (category != null) {
-      return await _db!.query(
+      return await db.query(
         'memories',
         where: 'category = ?',
         whereArgs: [category],
@@ -315,7 +331,7 @@ class LauncherMemoryService {
       );
     }
 
-    return await _db!.query(
+    return await db.query(
       'memories',
       orderBy: 'importance DESC, last_accessed DESC',
       limit: limit,
@@ -323,17 +339,19 @@ class LauncherMemoryService {
   }
 
   Future<void> accessMemory(int id) async {
-    if (_db == null) return;
+    final db = _db;
+    if (db == null) return;
     final now = DateTime.now().millisecondsSinceEpoch;
-    await _db!.rawUpdate(
+    await db.rawUpdate(
       'UPDATE memories SET last_accessed = ?, access_count = access_count + 1 WHERE id = ?',
       [now, id],
     );
   }
 
   Future<void> deleteMemory(int id) async {
-    if (_db == null) return;
-    await _db!.delete('memories', where: 'id = ?', whereArgs: [id]);
+    final db = _db;
+    if (db == null) return;
+    await db.delete('memories', where: 'id = ?', whereArgs: [id]);
   }
 
   /// Build a memory prompt block for the AI system prompt.
@@ -345,8 +363,8 @@ class LauncherMemoryService {
     buf.writeln('(Launcher Memory) Things I know about the user:');
 
     for (final mem in memories) {
-      final category = mem['category'] as String;
-      final content = mem['content'] as String;
+      final category = mem['category']?.toString() ?? 'general';
+      final content = mem['content']?.toString() ?? '';
       buf.writeln('- [$category] $content');
     }
 
@@ -361,8 +379,9 @@ class LauncherMemoryService {
     required String frequency,
     String? targetTime,
   }) async {
-    if (_db == null) return;
-    await _db!.insert('habits', {
+    final db = _db;
+    if (db == null) return;
+    await db.insert('habits', {
       'name': name,
       'description': description,
       'frequency': frequency,
@@ -372,19 +391,21 @@ class LauncherMemoryService {
   }
 
   Future<List<Map<String, dynamic>>> getHabits() async {
-    if (_db == null) return [];
-    return await _db!.query('habits', orderBy: 'created_at DESC');
+    final db = _db;
+    if (db == null) return [];
+    return await db.query('habits', orderBy: 'created_at DESC');
   }
 
   Future<void> completeHabit(int id) async {
-    if (_db == null) return;
+    final db = _db;
+    if (db == null) return;
     final now = DateTime.now().millisecondsSinceEpoch;
-    final rows = await _db!.rawQuery('SELECT streak FROM habits WHERE id = ?', [
+    final rows = await db.rawQuery('SELECT streak FROM habits WHERE id = ?', [
       id,
     ]);
     if (rows.isEmpty) return; // habit no longer exists
-    final streak = ((rows.first['streak'] as int?) ?? 0) + 1;
-    await _db!.update(
+    final streak = ((rows.first['streak'] as num?)?.toInt() ?? 0) + 1;
+    await db.update(
       'habits',
       {'last_completed': now, 'streak': streak},
       where: 'id = ?',
@@ -400,12 +421,13 @@ class LauncherMemoryService {
     required String actionData,
     required int iconCode,
   }) async {
-    if (_db == null) return;
-    final maxOrder = await _db!
+    final db = _db;
+    if (db == null) return;
+    final maxOrder = await db
         .rawQuery('SELECT MAX(sort_order) as max_order FROM quick_actions')
-        .then((r) => (r.first['max_order'] as int?) ?? 0);
+        .then((r) => (r.first['max_order'] as num?)?.toInt() ?? 0);
 
-    await _db!.insert('quick_actions', {
+    await db.insert('quick_actions', {
       'label': label,
       'action_type': actionType,
       'action_data': actionData,
@@ -416,39 +438,43 @@ class LauncherMemoryService {
   }
 
   Future<List<Map<String, dynamic>>> getQuickActions() async {
-    if (_db == null) return [];
-    return await _db!.query('quick_actions', orderBy: 'sort_order ASC');
+    final db = _db;
+    if (db == null) return [];
+    return await db.query('quick_actions', orderBy: 'sort_order ASC');
   }
 
   Future<void> removeQuickAction(int id) async {
-    if (_db == null) return;
-    await _db!.delete('quick_actions', where: 'id = ?', whereArgs: [id]);
+    final db = _db;
+    if (db == null) return;
+    await db.delete('quick_actions', where: 'id = ?', whereArgs: [id]);
   }
 
   // ── Widget Analytics ──────────────────────────────────────────────
 
   Future<void> trackWidgetInteraction(String widgetId, String action) async {
-    if (_db == null) return;
+    final db = _db;
+    if (db == null) return;
     final now = DateTime.now().millisecondsSinceEpoch;
 
-    final existing = await _db!.query(
+    final existing = await db.query(
       'widget_analytics',
       where: 'widget_id = ? AND action = ?',
       whereArgs: [widgetId, action],
     );
 
     if (existing.isNotEmpty) {
-      await _db!.update(
+      await db.update(
         'widget_analytics',
         {
-          'tap_count': (existing.first['tap_count'] as int) + 1,
+          'tap_count':
+              ((existing.first['tap_count'] as num?)?.toInt() ?? 0) + 1,
           'last_tapped': now,
         },
         where: 'widget_id = ? AND action = ?',
         whereArgs: [widgetId, action],
       );
     } else {
-      await _db!.insert('widget_analytics', {
+      await db.insert('widget_analytics', {
         'widget_id': widgetId,
         'action': action,
         'tap_count': 1,
@@ -462,9 +488,10 @@ class LauncherMemoryService {
     String? widgetId,
     int limit = 50,
   }) async {
-    if (_db == null) return [];
+    final db = _db;
+    if (db == null) return [];
     if (widgetId != null) {
-      return await _db!.query(
+      return await db.query(
         'widget_analytics',
         where: 'widget_id = ?',
         whereArgs: [widgetId],
@@ -472,7 +499,7 @@ class LauncherMemoryService {
         limit: limit,
       );
     }
-    return await _db!.query(
+    return await db.query(
       'widget_analytics',
       orderBy: 'tap_count DESC',
       limit: limit,
@@ -480,13 +507,15 @@ class LauncherMemoryService {
   }
 
   Future<Map<String, int>> getWidgetTapSummary() async {
-    if (_db == null) return {};
-    final results = await _db!.rawQuery(
+    final db = _db;
+    if (db == null) return {};
+    final results = await db.rawQuery(
       'SELECT widget_id, SUM(tap_count) as total FROM widget_analytics GROUP BY widget_id ORDER BY total DESC',
     );
     return {
       for (final row in results)
-        row['widget_id'] as String: row['total'] as int,
+        if (row['widget_id'] != null)
+          row['widget_id'].toString(): (row['total'] as num?)?.toInt() ?? 0,
     };
   }
 
