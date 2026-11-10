@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -63,6 +64,40 @@ class PcBridgeService {
     await _secureStorage.write(key: _kToken, value: _token);
   }
 
+  /// Pairs the app from a scanned QR payload or URI (e.g. o2waifu://pair?host=...&port=...&token=... or JSON)
+  Future<void> pairFromQr(String qrData) async {
+    final raw = qrData.trim();
+    if (raw.startsWith('o2waifu://pair')) {
+      final uri = Uri.tryParse(raw);
+      if (uri == null) throw const FormatException('Invalid QR pairing URI');
+      final host = uri.queryParameters['host'];
+      final portStr = uri.queryParameters['port'];
+      final token = uri.queryParameters['token'];
+      if (host == null || portStr == null || token == null) {
+        throw const FormatException('QR pairing URI missing required fields');
+      }
+      final port = int.tryParse(portStr);
+      if (port == null) throw const FormatException('Invalid port in QR URI');
+      await pair(host: host, port: port, token: token);
+      return;
+    }
+
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is Map) {
+        final host = decoded['host']?.toString();
+        final port = int.tryParse(decoded['port']?.toString() ?? '');
+        final token = decoded['token']?.toString();
+        if (host != null && port != null && token != null) {
+          await pair(host: host, port: port, token: token);
+          return;
+        }
+      }
+    } catch (_) {}
+
+    throw const FormatException('Unsupported QR code pairing format');
+  }
+
   String _normalizeHost(String value) {
     final raw = value.trim();
     final uri = Uri.tryParse(raw.contains('://') ? raw : 'https://$raw');
@@ -70,7 +105,7 @@ class PcBridgeService {
         uri.scheme != 'https' ||
         uri.host.isEmpty ||
         uri.userInfo.isNotEmpty ||
-        uri.path.isNotEmpty && uri.path != '/') {
+        (uri.path.isNotEmpty && uri.path != '/')) {
       throw const FormatException('Use a valid HTTPS host');
     }
     return uri.host;
@@ -112,6 +147,21 @@ class PcBridgeService {
       if (decoded is Map) return Map<String, dynamic>.from(decoded);
     } catch (error) {
       AppLogger.debug('PcBridge', 'health failed: $error');
+    }
+    return null;
+  }
+
+  Future<Map<String, dynamic>?> getPairingInfo() async {
+    if (!isPaired) return null;
+    try {
+      final response = await http
+          .get(_uri('/pairing/info'), headers: _headers)
+          .timeout(const Duration(seconds: 5));
+      if (response.statusCode != 200) return null;
+      final decoded = jsonDecode(response.body);
+      if (decoded is Map) return Map<String, dynamic>.from(decoded);
+    } catch (error) {
+      AppLogger.debug('PcBridge', 'getPairingInfo failed: $error');
     }
     return null;
   }
@@ -199,6 +249,25 @@ class PcBridgeService {
     return runTask(planId);
   }
 
+  /// Runs an allowlisted code task safely on the PC companion (e.g. git_status, git_diff, test)
+  Future<Map<String, dynamic>?> runCodeTask(
+    String taskType, {
+    String? target,
+  }) async {
+    if (!isPaired || taskType.trim().isEmpty) return null;
+    final step = <String, dynamic>{
+      'action': 'code_task',
+      'task': taskType.trim(),
+    };
+    final plan = await submitPlan(
+      goal: 'Execute code task: $taskType',
+      steps: [step],
+    );
+    final planId = plan?['plan_id']?.toString();
+    if (planId == null || planId.isEmpty) return null;
+    return runTask(planId);
+  }
+
   Future<List<String>?> listFiles(String path) async {
     if (!isPaired) return null;
     try {
@@ -217,6 +286,49 @@ class PcBridgeService {
       }
     } catch (error) {
       AppLogger.debug('PcBridge', 'files failed: $error');
+    }
+    return null;
+  }
+
+  /// Uploads binary or text file to the PC daemon's shared directory
+  Future<bool> uploadFile(String relativePath, List<int> bytes) async {
+    if (!isPaired || relativePath.isEmpty) return false;
+    try {
+      final base64Content = base64Encode(bytes);
+      final response = await http
+          .post(
+            _uri('/files/upload'),
+            headers: _headers,
+            body: jsonEncode({
+              'path': relativePath,
+              'content_base64': base64Content,
+            }),
+          )
+          .timeout(const Duration(seconds: 30));
+      return response.statusCode == 200;
+    } catch (error) {
+      AppLogger.debug('PcBridge', 'uploadFile failed: $error');
+      return false;
+    }
+  }
+
+  /// Downloads a file from the PC daemon's shared directory
+  Future<Uint8List?> downloadFile(String relativePath) async {
+    if (!isPaired || relativePath.isEmpty) return null;
+    try {
+      final response = await http
+          .get(
+            _uri('/files/download', queryParameters: {'path': relativePath}),
+            headers: _headers,
+          )
+          .timeout(const Duration(seconds: 30));
+      if (response.statusCode != 200) return null;
+      final decoded = jsonDecode(response.body);
+      if (decoded is Map && decoded['content_base64'] is String) {
+        return base64Decode(decoded['content_base64'] as String);
+      }
+    } catch (error) {
+      AppLogger.debug('PcBridge', 'downloadFile failed: $error');
     }
     return null;
   }

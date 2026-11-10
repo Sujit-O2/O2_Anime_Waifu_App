@@ -39,6 +39,18 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('vrm2d-expression-excited')), findsOneWidget);
+
+    await tester.pumpWidget(
+      _host(speaking: false, expression: Vrm2DExpression.sleepy),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('vrm2d-expression-sleepy')), findsOneWidget);
+
+    await tester.pumpWidget(
+      _host(speaking: false, expression: Vrm2DExpression.happy),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('vrm2d-expression-happy')), findsOneWidget);
   });
 
   testWidgets('mouth is hidden while idle and visible while speaking', (

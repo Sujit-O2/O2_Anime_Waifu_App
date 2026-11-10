@@ -30,9 +30,41 @@ class AutonomousCompanionEngine extends ChangeNotifier
 
   CompanionPlan? get activePlan => _activePlan;
   CompanionRuntimeState get state => _state;
+  CompanionAffect get affect => _state.affect;
   bool get isRunning => _running;
   bool get hasActivePlan => _activePlan != null;
   bool get awaitingApproval => _state.hasPendingApproval;
+  bool get hasResumablePlan =>
+      _activePlan != null && !_running && _state.mode == CompanionMode.paused;
+
+  void setAffect(CompanionAffect affect, {double intensity = 1.0}) {
+    if (_state.affect == affect && _state.affectIntensity == intensity) return;
+    _updateState(
+      _state.copyWith(
+        affect: affect,
+        affectIntensity: intensity.clamp(0.0, 1.0),
+        lastUpdated: DateTime.now(),
+      ),
+    );
+    notifyListeners();
+  }
+
+  void _evaluateDiurnalAffect() {
+    final hour = DateTime.now().hour;
+    if (hour >= 23 || hour < 6) {
+      if (_state.mode == CompanionMode.idle) {
+        setAffect(CompanionAffect.sleepy, intensity: 0.9);
+      }
+    } else if (_state.affect == CompanionAffect.sleepy &&
+        _state.mode == CompanionMode.idle) {
+      setAffect(CompanionAffect.neutral);
+    }
+  }
+
+  Future<void> resumePlan() async {
+    if (!hasResumablePlan) return;
+    await start();
+  }
 
   Future<void> initialize() async {
     if (_initialized || _initializing) return;
@@ -45,6 +77,7 @@ class AutonomousCompanionEngine extends ChangeNotifier
         _updateState(
           CompanionRuntimeState(
             mode: CompanionMode.paused,
+            affect: CompanionAffect.relaxed,
             activePlanId: plan.id,
             statusMessage: 'Resumed plan • ${plan.goal}',
             progress: _calcProgress(),
@@ -55,6 +88,7 @@ class AutonomousCompanionEngine extends ChangeNotifier
         AppLogger.info('CompanionEngine', 'Resumed plan ${plan.id}');
       }
       _initialized = true;
+      _evaluateDiurnalAffect();
       notifyListeners();
     } catch (e, st) {
       AppLogger.error('CompanionEngine', 'init failed: $e\n$st', e);
@@ -70,6 +104,8 @@ class AutonomousCompanionEngine extends ChangeNotifier
             state == AppLifecycleState.detached) &&
         _running) {
       unawaited(pause());
+    } else if (state == AppLifecycleState.resumed) {
+      _evaluateDiurnalAffect();
     }
   }
 
@@ -80,6 +116,7 @@ class AutonomousCompanionEngine extends ChangeNotifier
     _updateState(
       _state.copyWith(
         mode: CompanionMode.planning,
+        affect: CompanionAffect.focused,
         statusMessage: 'Planning...',
         lastUpdated: DateTime.now(),
       ),
@@ -191,6 +228,7 @@ Return the plan JSON.''';
       _updateState(
         CompanionRuntimeState(
           mode: CompanionMode.idle,
+          affect: CompanionAffect.happy,
           activePlanId: plan.id,
           statusMessage: 'Plan ready • ${steps.length} steps',
           progress: 0.0,
@@ -205,6 +243,7 @@ Return the plan JSON.''';
       _updateState(
         _state.copyWith(
           mode: CompanionMode.error,
+          affect: CompanionAffect.sad,
           statusMessage: 'Failed to plan: $e',
           lastUpdated: DateTime.now(),
         ),
@@ -221,6 +260,7 @@ Return the plan JSON.''';
     _updateState(
       _state.copyWith(
         mode: CompanionMode.executing,
+        affect: CompanionAffect.focused,
         statusMessage: 'Working...',
         lastUpdated: DateTime.now(),
       ),
@@ -244,6 +284,7 @@ Return the plan JSON.''';
     _updateState(
       _state.copyWith(
         mode: CompanionMode.paused,
+        affect: CompanionAffect.relaxed,
         statusMessage: 'Paused',
         lastUpdated: DateTime.now(),
       ),
@@ -333,6 +374,7 @@ Return the plan JSON.''';
       CompanionRuntimeState(
         lastUpdated: DateTime.now(),
         statusMessage: 'Cleared',
+        affect: CompanionAffect.neutral,
       ),
     );
     notifyListeners();
@@ -359,6 +401,7 @@ Return the plan JSON.''';
       _updateState(
         CompanionRuntimeState(
           mode: CompanionMode.idle,
+          affect: CompanionAffect.excited,
           activePlanId: p.id,
           statusMessage: 'Done • ${p.goal}',
           progress: 1.0,
@@ -385,6 +428,7 @@ Return the plan JSON.''';
       _updateState(
         CompanionRuntimeState(
           mode: CompanionMode.awaitingApproval,
+          affect: CompanionAffect.surprised,
           activePlanId: updated.id,
           currentStepId: step.id,
           statusMessage: 'Needs approval • ${step.title}',
@@ -411,6 +455,7 @@ Return the plan JSON.''';
     await CompanionDatabase.instance.savePlan(runningPlan);
     _updateState(
       _state.copyWith(
+        affect: CompanionAffect.focused,
         currentStepId: step.id,
         statusMessage: 'Running • ${step.title}',
         progress: _calcProgress(),
@@ -483,6 +528,7 @@ Return the plan JSON.''';
         _updateState(
           _state.copyWith(
             mode: CompanionMode.error,
+            affect: CompanionAffect.sad,
             statusMessage: 'Failed • ${step.title}',
             progress: _calcProgress(),
             lastUpdated: DateTime.now(),
@@ -495,6 +541,7 @@ Return the plan JSON.''';
 
     _updateState(
       _state.copyWith(
+        affect: CompanionAffect.happy,
         progress: _calcProgress(),
         statusMessage: 'Working...',
         lastUpdated: DateTime.now(),

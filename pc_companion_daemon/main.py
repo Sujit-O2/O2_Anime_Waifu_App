@@ -1,3 +1,5 @@
+import base64
+import hashlib
 import hmac
 import os
 import subprocess
@@ -9,7 +11,7 @@ from typing import Annotated, Literal, Optional
 from fastapi import Depends, FastAPI, Header, HTTPException, WebSocket, WebSocketDisconnect
 from pydantic import BaseModel, Field
 
-app = FastAPI(title="O2-WAIFU PC Companion Daemon", version="1.1.0")
+app = FastAPI(title="O2-WAIFU PC Companion Daemon", version="1.2.0")
 
 TOKEN = os.environ.get("O2_DAEMON_TOKEN", "")
 PORT = int(os.environ.get("O2_DAEMON_PORT", "8765"))
@@ -18,6 +20,13 @@ SHARED_DIR = Path(os.environ.get("O2_SHARED_DIR", str(Path.home() / "O2Shared"))
 _tasks: dict[str, dict] = {}
 _allowed_apps = {"firefox", "chromium", "spotify", "code", "vlc"}
 _allowed_media_commands = {"play", "pause", "play-pause", "next", "previous", "stop"}
+_allowed_code_tasks = {
+    "git_status": ["git", "status", "--short"],
+    "git_diff": ["git", "diff", "--stat"],
+    "git_log": ["git", "log", "-n", "5", "--oneline"],
+    "test": ["python3", "-m", "unittest", "discover"],
+    "check": ["git", "status"],
+}
 
 
 def _auth(authorization: Annotated[Optional[str], Header()] = None):
@@ -29,9 +38,10 @@ def _auth(authorization: Annotated[Optional[str], Header()] = None):
 
 
 class PlanStep(BaseModel):
-    action: Literal["launch_app", "media_control"]
+    action: Literal["launch_app", "media_control", "code_task"]
     app: Optional[str] = None
     command: Optional[str] = None
+    task: Optional[str] = None
 
 
 class PlanIn(BaseModel):
@@ -39,20 +49,35 @@ class PlanIn(BaseModel):
     steps: list[PlanStep] = Field(default_factory=list, max_length=20)
 
 
+class FileUploadIn(BaseModel):
+    path: str = Field(min_length=1, max_length=500)
+    content_base64: str
+
+
 def _run_step(step: dict) -> dict:
+    cwd = None
     if step["action"] == "launch_app":
         app_name = (step.get("app") or "").strip().lower()
         if app_name not in _allowed_apps:
             raise ValueError("Application is not in the daemon allowlist")
         command = [app_name]
-    else:
+    elif step["action"] == "media_control":
         media_command = (step.get("command") or "").strip().lower()
         if media_command not in _allowed_media_commands:
             raise ValueError("Media command is not in the daemon allowlist")
         command = ["playerctl", media_command]
+    elif step["action"] == "code_task":
+        task_name = (step.get("task") or "").strip().lower()
+        if task_name not in _allowed_code_tasks:
+            raise ValueError(f"Code task '{task_name}' is not in the daemon allowlist: {list(_allowed_code_tasks.keys())}")
+        command = _allowed_code_tasks[task_name]
+        cwd = str(SHARED_DIR)
+    else:
+        raise ValueError(f"Unsupported action: {step['action']}")
 
     result = subprocess.run(
         command,
+        cwd=cwd,
         shell=False,
         capture_output=True,
         text=True,
@@ -70,6 +95,21 @@ def _run_step(step: dict) -> dict:
 @app.get("/health", dependencies=[Depends(_auth)])
 def health():
     return {"status": "ok", "time": datetime.now(timezone.utc).isoformat()}
+
+
+@app.get("/pairing/info", dependencies=[Depends(_auth)])
+def pairing_info():
+    """Generates pairing metadata and URI for instant QR-code mobile pairing."""
+    fingerprint = hashlib.sha256(TOKEN.encode("utf-8")).hexdigest()[:8]
+    qr_uri = f"o2waifu://pair?host={HOST}&port={PORT}&token={TOKEN}"
+    return {
+        "host": HOST,
+        "port": PORT,
+        "fingerprint": fingerprint,
+        "qr_uri": qr_uri,
+        "shared_dir": str(SHARED_DIR),
+        "protocol": "https/wss",
+    }
 
 
 @app.websocket("/ws")
@@ -159,7 +199,61 @@ def list_files(path: str = "."):
         raise HTTPException(status_code=400, detail="Shared directory is unavailable")
 
 
+@app.post("/files/upload", dependencies=[Depends(_auth)])
+def upload_file(payload: FileUploadIn):
+    """Safely writes a file from base64 bytes into the shared directory."""
+    try:
+        requested = (SHARED_DIR / payload.path).resolve()
+        if requested != SHARED_DIR and SHARED_DIR not in requested.parents:
+            raise HTTPException(status_code=400, detail="Path must stay inside the shared directory")
+        requested.parent.mkdir(parents=True, exist_ok=True)
+        raw_bytes = base64.b64decode(payload.content_base64)
+        requested.write_bytes(raw_bytes)
+        return {
+            "status": "ok",
+            "path": str(requested.relative_to(SHARED_DIR)),
+            "bytes_written": len(raw_bytes),
+        }
+    except HTTPException:
+        raise
+    except Exception as error:
+        raise HTTPException(status_code=400, detail=f"File upload failed: {error}")
+
+
+@app.get("/files/download", dependencies=[Depends(_auth)])
+def download_file(path: str):
+    """Reads a file from the shared directory and returns base64 content."""
+    try:
+        requested = (SHARED_DIR / path).resolve()
+        if requested != SHARED_DIR and SHARED_DIR not in requested.parents:
+            raise HTTPException(status_code=400, detail="Path must stay inside the shared directory")
+        if not requested.is_file():
+            raise HTTPException(status_code=404, detail="File not found")
+        raw_bytes = requested.read_bytes()
+        return {
+            "path": str(requested.relative_to(SHARED_DIR)),
+            "size": len(raw_bytes),
+            "content_base64": base64.b64encode(raw_bytes).decode("ascii"),
+        }
+    except HTTPException:
+        raise
+    except OSError as error:
+        raise HTTPException(status_code=400, detail=f"File download failed: {error}")
+
+
 if __name__ == "__main__":
     import uvicorn
+
+    print("=" * 60)
+    print(" 🖥️  O2-WAIFU PC Companion Daemon v1.2.0")
+    print(f" 🔗 Host: {HOST}:{PORT}")
+    print(f" 📂 Shared Directory: {SHARED_DIR}")
+    if len(TOKEN) >= 32:
+        fingerprint = hashlib.sha256(TOKEN.encode("utf-8")).hexdigest()[:8]
+        print(f" 🔑 Token Fingerprint: {fingerprint}")
+        print(f" 📱 Mobile Pairing URI: o2waifu://pair?host={HOST}&port={PORT}&token={TOKEN[:6]}...[REDACTED]")
+    else:
+        print(" ⚠️  WARNING: Set O2_DAEMON_TOKEN (at least 32 characters) before starting.")
+    print("=" * 60)
 
     uvicorn.run(app, host=HOST, port=PORT)

@@ -15,6 +15,7 @@ import 'package:flutter/services.dart' show PlatformException;
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:anime_waifu/services/audio_voice/tts_audio_cache.dart';
+import 'package:anime_waifu/services/audio_voice/wav_amplitude_analyzer.dart';
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 
 @lazySingleton
@@ -36,6 +37,7 @@ class TtsService with WidgetsBindingObserver {
   VoidCallback? onComplete;
   ValueChanged<String>? onSpeechText;
   ValueChanged<double>? onSpeechProgress;
+  ValueChanged<List<double>>? onSpeechAmplitudeEnvelope;
 
   String _apiKeyOverride = '';
   String _voiceOverride = '';
@@ -420,6 +422,9 @@ class TtsService with WidgetsBindingObserver {
         return;
       }
 
+      onSpeechAmplitudeEnvelope?.call(
+        WavAmplitudeAnalyzer.analyze(audioBytes),
+      );
       AppLogger.debug('TTS', 'Got ${audioBytes.length} bytes from Groq API');
 
       // L16: persist the freshly synthesised WAV so the next identical line is
@@ -465,6 +470,10 @@ class TtsService with WidgetsBindingObserver {
   /// chat page.
   Future<void> _playCachedWav(File file, String text, int sessionId) async {
     try {
+      final amplitudeEnvelope = WavAmplitudeAnalyzer.analyze(
+        await file.readAsBytes(),
+      );
+      onSpeechAmplitudeEnvelope?.call(amplitudeEnvelope);
       _playerSessionId = sessionId;
       _fallbackSessionId = 0;
       await _player.stop();
@@ -496,6 +505,7 @@ class TtsService with WidgetsBindingObserver {
 
   Future<void> _speakWithFallbackTts(String text, int sessionId) async {
     try {
+      onSpeechAmplitudeEnvelope?.call(const []);
       _fallbackSessionId = sessionId;
       _playerSessionId = 0;
       await _flutterTts.stop();
@@ -526,6 +536,7 @@ class TtsService with WidgetsBindingObserver {
     _activeSessionId = 0;
     _playerSessionId = 0;
     _fallbackSessionId = 0;
+    onSpeechAmplitudeEnvelope?.call(const []);
 
     try {
       await _player.stop();
@@ -554,6 +565,7 @@ class TtsService with WidgetsBindingObserver {
     onComplete = null;
     onSpeechText = null;
     onSpeechProgress = null;
+    onSpeechAmplitudeEnvelope = null;
     await _playerPositionSub?.cancel();
     await _playerCompleteSub?.cancel();
     _playerCompleteSub = null;
