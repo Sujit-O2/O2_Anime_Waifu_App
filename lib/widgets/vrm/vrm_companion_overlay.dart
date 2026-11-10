@@ -14,12 +14,14 @@ import 'package:anime_waifu/services/vrm/vrm_model_service.dart';
 import 'package:anime_waifu/services/vrm/vrm_animation_service.dart';
 import 'package:anime_waifu/core/providers/vrm_overlay_settings.dart';
 import 'package:anime_waifu/models/companion/companion_state.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
+import 'package:anime_waifu/widgets/vrm/vrm_2d_fallback.dart';
 
 class VrmCompanionOverlay extends StatefulWidget {
   const VrmCompanionOverlay({super.key});
@@ -45,28 +47,65 @@ class _VrmCompanionOverlayState extends State<VrmCompanionOverlay>
   double _dragStartY = 0;
   VoidCallback? _lipSyncListener;
   VoidCallback? _companionStateListener;
+  VoidCallback? _overlaySettingsListener;
   CompanionMode? _lastCompanionMode;
   DateTime? _lastInteractionRewardAt;
+  bool _lastLipSyncSpeaking = false;
+  bool _wasTwoDMode = false;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _wasTwoDMode = VrmOverlaySettings.instance.twoDMode;
+    _lastLipSyncSpeaking = AvatarLipSyncService.instance.isSpeaking;
     _initializeServices();
-    _lipSyncListener = _pushLipSyncToWebView;
+    _lipSyncListener = _onLipSyncChanged;
     AvatarLipSyncService.instance.addListener(_lipSyncListener!);
     _companionStateListener = _onCompanionStateChanged;
     AutonomousCompanionEngine.instance.addListener(_companionStateListener!);
+    _overlaySettingsListener = _onOverlaySettingsChanged;
+    VrmOverlaySettings.instance.addListener(_overlaySettingsListener!);
   }
 
   Future<void> _initializeServices() async {
     try {
+      if (VrmOverlaySettings.instance.twoDMode) return;
       await VrmModelService.instance.initialize();
+      if (!mounted || VrmOverlaySettings.instance.twoDMode) return;
       await VrmAnimationService.instance.play(VrmAnimationType.idle);
+      if (!mounted || VrmOverlaySettings.instance.twoDMode) return;
       await _ensureLoaded();
     } catch (e, st) {
       AppLogger.error('VrmOverlay', 'Failed to initialize services', e, st);
     }
+  }
+
+  void _onOverlaySettingsChanged() {
+    if (!mounted) return;
+    final twoDMode = VrmOverlaySettings.instance.twoDMode;
+    if (twoDMode != _wasTwoDMode) {
+      _wasTwoDMode = twoDMode;
+      _webViewController = null;
+      if (twoDMode) {
+        VrmAnimationService.instance.stop();
+      } else {
+        unawaited(_initializeServices());
+      }
+    }
+    setState(() {});
+  }
+
+  void _onLipSyncChanged() {
+    if (VrmOverlaySettings.instance.twoDMode) {
+      final speaking = AvatarLipSyncService.instance.isSpeaking;
+      if (_lastLipSyncSpeaking != speaking) {
+        _lastLipSyncSpeaking = speaking;
+        if (mounted) setState(() {});
+      }
+      return;
+    }
+    unawaited(_pushLipSyncToWebView());
   }
 
   @override
@@ -79,6 +118,9 @@ class _VrmCompanionOverlayState extends State<VrmCompanionOverlay>
       AutonomousCompanionEngine.instance.removeListener(
         _companionStateListener!,
       );
+    }
+    if (_overlaySettingsListener != null) {
+      VrmOverlaySettings.instance.removeListener(_overlaySettingsListener!);
     }
     _webViewController?.dispose();
     _webViewController = null;
@@ -747,7 +789,25 @@ if (!checkWebGL()) {
   String _jsString(String value) =>
       "'${value.replaceAll('\\', '\\\\').replaceAll("'", "\\'")}'";
 
+  Vrm2DExpression _fallbackExpression(CompanionMode mode) => switch (mode) {
+    CompanionMode.idle => Vrm2DExpression.neutral,
+    CompanionMode.planning => Vrm2DExpression.thinking,
+    CompanionMode.executing => Vrm2DExpression.excited,
+    CompanionMode.awaitingApproval => Vrm2DExpression.surprised,
+    CompanionMode.paused => Vrm2DExpression.relaxed,
+    CompanionMode.error => Vrm2DExpression.sad,
+  };
+
   Widget _buildModelView() {
+    if (VrmOverlaySettings.instance.twoDMode) {
+      return Vrm2DFallback(
+        avatarAsset: WaifuProfiles.current.avatar,
+        speaking: AvatarLipSyncService.instance.isSpeaking,
+        expression: _fallbackExpression(
+          AutonomousCompanionEngine.instance.state.mode,
+        ),
+      );
+    }
     if (_loading) {
       return const Center(
         child: CircularProgressIndicator(
@@ -1284,6 +1344,7 @@ class _VrmSettingsSheetState extends State<_VrmSettingsSheet> {
   late bool _lowPerformanceMode;
   late bool _enableAnimations;
   late bool _autoLoadDefault;
+  late bool _twoDMode;
 
   @override
   void initState() {
@@ -1292,6 +1353,7 @@ class _VrmSettingsSheetState extends State<_VrmSettingsSheet> {
     _lowPerformanceMode = settings.lowPerformanceMode;
     _enableAnimations = settings.enableAnimations;
     _autoLoadDefault = settings.autoLoadDefaultModel;
+    _twoDMode = settings.twoDMode;
   }
 
   @override
@@ -1343,6 +1405,16 @@ class _VrmSettingsSheetState extends State<_VrmSettingsSheet> {
               onChanged: (value) {
                 setState(() => _autoLoadDefault = value);
                 VrmOverlaySettings.instance.autoLoadDefaultModel = value;
+              },
+            ),
+            _SwitchTile(
+              icon: Icons.face_retouching_natural_rounded,
+              title: 'Use 2D Companion',
+              subtitle: 'Use the current waifu image with live expressions',
+              value: _twoDMode,
+              onChanged: (value) {
+                setState(() => _twoDMode = value);
+                VrmOverlaySettings.instance.twoDMode = value;
               },
             ),
             const SizedBox(height: 16),

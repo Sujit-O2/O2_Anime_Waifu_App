@@ -11,11 +11,18 @@ import 'package:flutter_test/flutter_test.dart';
 
 const String _avatar = 'assets/img/zero_two/avatar.webp';
 
-Widget _host({required bool speaking}) => MaterialApp(
-      home: Scaffold(
-        body: Vrm2DFallback(avatarAsset: _avatar, speaking: speaking),
-      ),
-    );
+Widget _host({
+  required bool speaking,
+  Vrm2DExpression expression = Vrm2DExpression.neutral,
+}) => MaterialApp(
+  home: Scaffold(
+    body: Vrm2DFallback(
+      avatarAsset: _avatar,
+      speaking: speaking,
+      expression: expression,
+    ),
+  ),
+);
 
 void main() {
   testWidgets('renders the waifu avatar', (tester) async {
@@ -25,8 +32,23 @@ void main() {
     expect(find.byType(Vrm2DFallback), findsOneWidget);
   });
 
-  testWidgets('mouth is hidden while idle and visible while speaking',
-      (tester) async {
+  testWidgets('shows the live companion expression', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await tester.pumpWidget(
+      _host(speaking: false, expression: Vrm2DExpression.excited),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('vrm2d-expression-excited')), findsOneWidget);
+    expect(
+      find.bySemanticsLabel('Companion excited expression'),
+      findsOneWidget,
+    );
+    semantics.dispose();
+  });
+
+  testWidgets('mouth is hidden while idle and visible while speaking', (
+    tester,
+  ) async {
     await tester.pumpWidget(_host(speaking: false));
     await tester.pump(const Duration(milliseconds: 200));
     expect(
@@ -50,8 +72,9 @@ void main() {
     );
   });
 
-  testWidgets('horizontal drag drives the sway spring without errors',
-      (tester) async {
+  testWidgets('horizontal drag drives the sway spring without errors', (
+    tester,
+  ) async {
     await tester.pumpWidget(_host(speaking: false));
     await tester.pump(const Duration(milliseconds: 100));
     await tester.timedDrag(
