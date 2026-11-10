@@ -56,7 +56,12 @@ class PcBridgeService {
     if (!isPaired) return null;
     try {
       final r = await http.get(_uri('/health')).timeout(const Duration(seconds: 5));
-      if (r.statusCode == 200) return jsonDecode(r.body);
+      if (r.statusCode == 200) {
+        final decoded = jsonDecode(r.body);
+        if (decoded is Map) {
+          return Map<String, dynamic>.from(decoded);
+        }
+      }
       return null;
     } catch (e) {
       AppLogger.debug('PcBridge', 'health failed: $e');
@@ -70,7 +75,10 @@ class PcBridgeService {
       final r = await http.post(_uri('/shell?cmd=${Uri.encodeComponent(cmd)}'), headers: _headers).timeout(const Duration(seconds: 30));
       if (r.statusCode == 200) {
         final d = jsonDecode(r.body);
-        return d['stdout'] ?? d['stderr'] ?? '';
+        if (d is Map) {
+          return d['stdout']?.toString() ?? d['stderr']?.toString() ?? '';
+        }
+        return r.body;
       }
       return 'Error: ${r.statusCode}';
     } catch (e) {
@@ -85,7 +93,11 @@ class PcBridgeService {
       final r = await http.get(_uri('/files?path=${Uri.encodeComponent(path)}'), headers: _headers).timeout(const Duration(seconds: 10));
       if (r.statusCode == 200) {
         final d = jsonDecode(r.body);
-        return List<String>.from(d['entries'] ?? []);
+        if (d is Map && d['entries'] is List) {
+          return (d['entries'] as List)
+              .map((e) => e.toString())
+              .toList();
+        }
       }
       return null;
     } catch (e) {
