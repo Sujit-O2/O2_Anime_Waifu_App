@@ -334,7 +334,9 @@ class StaggerController {
   Animation<double> itemAnimation(int index) {
     final start = staggerDelay.inMilliseconds * index;
     final end = start + itemDuration.inMilliseconds;
-    final totalMs = _ctrl.duration!.inMilliseconds;
+    final durationMs = _ctrl.duration?.inMilliseconds ??
+        (itemDuration.inMilliseconds + staggerDelay.inMilliseconds * itemCount);
+    final totalMs = durationMs > 0 ? durationMs : 1;
     return CurvedAnimation(
       parent: _ctrl,
       curve: Interval(

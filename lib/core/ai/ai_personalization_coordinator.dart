@@ -574,9 +574,10 @@ class AiPersonalizationCoordinator extends ChangeNotifier {
       final val = memory.value.toLowerCase();
 
       // Check diet contradiction
-      if (newProfile.diet != null &&
+      final newDiet = newProfile.diet;
+      if (newDiet != null &&
           (key.contains('diet') || key.contains('food') || key.contains('eat'))) {
-        final profileDiet = newProfile.diet!.toLowerCase();
+        final profileDiet = newDiet.toLowerCase();
         if (profileDiet.contains('vegan') &&
             (val.contains('meat') || val.contains('beef') || val.contains('pork'))) {
           memory.isStale = true;
@@ -589,11 +590,12 @@ class AiPersonalizationCoordinator extends ChangeNotifier {
       }
 
       // Check sleep schedule contradiction
-      if (newProfile.sleepSchedule != null &&
+      final sleepSchedule = newProfile.sleepSchedule;
+      if (sleepSchedule != null &&
           (key.contains('sleep') || key.contains('wake') || key.contains('bedtime'))) {
-        if (!val.contains(newProfile.sleepSchedule!)) {
+        if (!val.contains(sleepSchedule)) {
           memory.isStale = true;
-          memory.staleReason = 'Superseded by updated sleep schedule: ${newProfile.sleepSchedule}';
+          memory.staleReason = 'Superseded by updated sleep schedule: $sleepSchedule';
         }
       }
 

@@ -131,8 +131,9 @@ class StartupDependencyGraph {
 
     for (final node in sourceNodes) {
       for (final dep in node.dependencies) {
-        if (adj.containsKey(dep)) {
-          adj[dep]!.add(node.id);
+        final dependents = adj[dep];
+        if (dependents != null) {
+          dependents.add(node.id);
           inDegree[node.id] = (inDegree[node.id] ?? 0) + 1;
         }
       }

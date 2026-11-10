@@ -557,7 +557,7 @@ class FeatureExplorerGuide {
   TourStep? getStepForMode(AppFeatureMode mode) {
     try {
       return _steps.firstWhere((s) => s.featureMode == mode);
-    } catch (_) {
+    } catch (e) {
       return null;
     }
   }
@@ -696,7 +696,8 @@ class HomeScreenEventManager {
     final now = DateTime.now();
     return _moments.where((m) {
       if (m.isDismissed || m.isClaimed) return false;
-      if (m.expiresAt != null && m.expiresAt!.isBefore(now)) return false;
+      final exp = m.expiresAt;
+      if (exp != null && exp.isBefore(now)) return false;
       return true;
     }).toList()
       ..sort((a, b) => b.priority.compareTo(a.priority));
@@ -771,7 +772,10 @@ class HomeScreenEventManager {
   }
 
   void purgeExpiredMoments(DateTime referenceTime) {
-    _moments.removeWhere((m) => m.expiresAt != null && m.expiresAt!.isBefore(referenceTime));
+    _moments.removeWhere((m) {
+      final exp = m.expiresAt;
+      return exp != null && exp.isBefore(referenceTime);
+    });
   }
 
   void clearAll() {
@@ -1268,8 +1272,9 @@ class TimeEngagementTriggerManager {
   }) {
     if (isQuietHours(now)) return null;
 
-    if (_lastNudgeTime != null &&
-        now.difference(_lastNudgeTime!) < const Duration(hours: 3)) {
+    final lastNudge = _lastNudgeTime;
+    if (lastNudge != null &&
+        now.difference(lastNudge) < const Duration(hours: 3)) {
       return null; // Enforce anti-fatigue cooldown
     }
 
@@ -1432,13 +1437,27 @@ class LifestyleProfileMatcher {
     ),
   };
 
-  LifestyleScheduleProfile _activeProfile = predefinedProfiles[LifestyleProfileType.standardDay]!;
+  LifestyleScheduleProfile _activeProfile =
+      predefinedProfiles[LifestyleProfileType.standardDay] ??
+      const LifestyleScheduleProfile(
+        profileType: LifestyleProfileType.standardDay,
+        name: 'Standard Diurnal Rhythm',
+        description: 'Balanced waking at 7 AM, active day, winding down at 11 PM.',
+        wakeHour: 7,
+        sleepHour: 23,
+        hourShift: 0,
+        quietHoursStart: 23,
+        quietHoursEnd: 7,
+        preferredTone: 'Balanced, energetic mornings and cozy evenings.',
+        maxDailyNudges: 3,
+      );
 
   LifestyleScheduleProfile get activeProfile => _activeProfile;
 
   void selectProfile(LifestyleProfileType type) {
-    if (predefinedProfiles.containsKey(type)) {
-      _activeProfile = predefinedProfiles[type]!;
+    final selected = predefinedProfiles[type];
+    if (selected != null) {
+      _activeProfile = selected;
     }
   }
 
