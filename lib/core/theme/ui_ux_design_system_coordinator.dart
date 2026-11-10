@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'package:anime_waifu/config/app_palette.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
@@ -125,13 +126,13 @@ class UiTypographyScale {
 
   /// Verifies that typography sizes decrease monotonically down the hierarchy.
   bool validateHierarchyScale() {
-    final d = getStyle(UiTextRole.display).fontSize!;
-    final h = getStyle(UiTextRole.headline).fontSize!;
-    final t = getStyle(UiTextRole.title).fontSize!;
-    final bl = getStyle(UiTextRole.bodyLarge).fontSize!;
-    final bm = getStyle(UiTextRole.bodyMedium).fontSize!;
-    final bs = getStyle(UiTextRole.bodySmall).fontSize!;
-    final l = getStyle(UiTextRole.label).fontSize!;
+    final d = getStyle(UiTextRole.display).fontSize ?? 0;
+    final h = getStyle(UiTextRole.headline).fontSize ?? 0;
+    final t = getStyle(UiTextRole.title).fontSize ?? 0;
+    final bl = getStyle(UiTextRole.bodyLarge).fontSize ?? 0;
+    final bm = getStyle(UiTextRole.bodyMedium).fontSize ?? 0;
+    final bs = getStyle(UiTextRole.bodySmall).fontSize ?? 0;
+    final l = getStyle(UiTextRole.label).fontSize ?? 0;
     return (d > h) && (h > t) && (t > bl) && (bl > bm) && (bm > bs) && (bs > l);
   }
 }
@@ -296,8 +297,8 @@ class UiSkeletonSpec {
     required this.reservedHeight,
     this.reservedWidth = double.infinity,
     this.borderRadius = 8.0,
-    this.baseColor = const Color(0x1FFFFFFF),
-    this.highlightColor = const Color(0x33FFFFFF),
+    this.baseColor = AppPalette.c1FFFFFFF,
+    this.highlightColor = AppPalette.c33FFFFFF,
   });
 
   /// Validates that placeholder reserved height prevents layout shift.
@@ -355,8 +356,8 @@ class UiLauncherPanelSpec {
     this.cornerRadius = 20.0,
     this.padding = const EdgeInsets.all(16.0),
     this.titleFontSize = 16.0,
-    this.accentColor = const Color(0xFF6750A4),
-    this.backgroundColor = const Color(0xFF1E1A22),
+    this.accentColor = AppPalette.cFF6750A4,
+    this.backgroundColor = AppPalette.cFF1E1A22,
   });
 
   bool isValid() {
@@ -511,8 +512,8 @@ class UiMediaFallbackSpec {
     this.placeholderIcon = Icons.broken_image_rounded,
     this.message = 'Media unavailable',
     this.onRetry,
-    this.backgroundColor = const Color(0x1F888888),
-    this.iconColor = const Color(0x8AFFFFFF),
+    this.backgroundColor = AppPalette.c1F888888,
+    this.iconColor = AppPalette.c8AFFFFFF,
   });
 }
 
@@ -743,10 +744,10 @@ class UiBackgroundActionState {
 
   /// Formats human-readable ETA.
   String formatEta() {
-    if (estimatedSecondsRemaining == null || estimatedSecondsRemaining! <= 0) {
+    final sec = estimatedSecondsRemaining;
+    if (sec == null || sec <= 0) {
       return 'Processing...';
     }
-    final sec = estimatedSecondsRemaining!;
     if (sec < 60) {
       return 'About $sec seconds remaining';
     }
@@ -934,8 +935,8 @@ abstract final class UiContrastAssurance {
 
   /// Selects black or white foreground to guarantee maximum contrast on [background].
   static Color ensureAccessibleForeground(Color background) {
-    const white = Color(0xFFFFFFFF);
-    const black = Color(0xFF000000);
+    const white = AppPalette.cFFFFFFFF;
+    const black = AppPalette.cFF000000;
     final whiteRatio = calculateContrastRatio(white, background);
     final blackRatio = calculateContrastRatio(black, background);
     return whiteRatio >= blackRatio ? white : black;
@@ -953,22 +954,22 @@ class UiSurfaceTokens {
   const UiSurfaceTokens({required this.isDark});
 
   Color get surfaceBase =>
-      isDark ? const Color(0xFF141218) : const Color(0xFFFEF7FF);
+      isDark ? AppPalette.cFF141218 : AppPalette.cFFFEF7FF;
 
   Color get surfaceElevatedLow =>
-      isDark ? const Color(0xFF211F26) : const Color(0xFFF7F2FA);
+      isDark ? AppPalette.cFF211F26 : AppPalette.cFFF7F2FA;
 
   Color get surfaceElevatedHigh =>
-      isDark ? const Color(0xFF2B2930) : const Color(0xFFECE6F0);
+      isDark ? AppPalette.cFF2B2930 : AppPalette.cFFECE6F0;
 
   Color get outline =>
-      isDark ? const Color(0xFF938F99) : const Color(0xFF79747E);
+      isDark ? AppPalette.cFF938F99 : AppPalette.cFF79747E;
 
   Color get textPrimary =>
-      isDark ? const Color(0xFFE6E1E5) : const Color(0xFF1D1B20);
+      isDark ? AppPalette.cFFE6E1E5 : AppPalette.cFF1D1B20;
 
   Color get textMuted =>
-      isDark ? const Color(0xFFC4C7C5) : const Color(0xFF49454F);
+      isDark ? AppPalette.cFFC4C7C5 : AppPalette.cFF49454F;
 }
 
 // =============================================================================
@@ -1007,17 +1008,17 @@ abstract final class UiIconRegistry {
   static Color getColor(UiSemanticStatus status) {
     switch (status) {
       case UiSemanticStatus.success:
-        return const Color(0xFF4CAF50);
+        return AppPalette.cFF4CAF50;
       case UiSemanticStatus.warning:
-        return const Color(0xFFFF9800);
+        return AppPalette.cFFFF9800;
       case UiSemanticStatus.error:
-        return const Color(0xFFF44336);
+        return AppPalette.cFFF44336;
       case UiSemanticStatus.info:
-        return const Color(0xFF2196F3);
+        return AppPalette.cFF2196F3;
       case UiSemanticStatus.premium:
-        return const Color(0xFFFFB300);
+        return AppPalette.cFFFFB300;
       case UiSemanticStatus.neutral:
-        return const Color(0xFF9E9E9E);
+        return AppPalette.cFF9E9E9E;
     }
   }
 }
@@ -1124,8 +1125,8 @@ abstract final class UiSnackbarConfig {
     required String message,
     String? actionLabel,
     VoidCallback? onAction,
-    Color backgroundColor = const Color(0xFF322F35),
-    Color textColor = const Color(0xFFF5EFF7),
+    Color backgroundColor = AppPalette.cFF322F35,
+    Color textColor = AppPalette.cFFF5EFF7,
   }) {
     return SnackBar(
       behavior: SnackBarBehavior.floating,
@@ -1142,7 +1143,7 @@ abstract final class UiSnackbarConfig {
           ? SnackBarAction(
               label: actionLabel,
               onPressed: onAction ?? () {},
-              textColor: const Color(0xFFD0BCFF),
+              textColor: AppPalette.cFFD0BCFF,
             )
           : null,
     );
@@ -1243,11 +1244,11 @@ class UiEntitlementContext {
   Color getBadgeColor() {
     switch (requiredTier.toUpperCase()) {
       case 'VIP':
-        return const Color(0xFFFFB300);
+        return AppPalette.cFFFFB300;
       case 'PRO':
-        return const Color(0xFF7C4DFF);
+        return AppPalette.cFF7C4DFF;
       default:
-        return const Color(0xFF757575);
+        return AppPalette.cFF757575;
     }
   }
 }
@@ -1262,7 +1263,7 @@ abstract final class UiInteractiveFeedback {
   static Future<void> triggerHapticTick() async {
     try {
       await HapticFeedback.selectionClick();
-    } catch (_) {
+    } catch (e) {
       // Haptic may not be supported on desktop/web; silently ignore.
     }
   }
@@ -1416,7 +1417,7 @@ class UiUxDesignSystemCoordinator extends ChangeNotifier {
         return UiButtonVisualSpec(
           opacity: 1.0,
           elevation: 2.0,
-          border: const BorderSide(color: Color(0xFFD0BCFF), width: 2.0),
+          border: const BorderSide(color: AppPalette.cFFD0BCFF, width: 2.0),
           showLoadingIndicator: false,
           isInteractive: true,
           backgroundColor: primaryColor,
@@ -1622,7 +1623,7 @@ class UiUxDesignSystemCoordinator extends ChangeNotifier {
   // ── UI-017: Unavailable Feature Feedback ──────────────────────────────────
   Widget buildUnavailableFeatureBadge(
     String label, {
-    Color color = const Color(0xFFFF9800),
+    Color color = AppPalette.cFFFF9800,
   }) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
@@ -1649,7 +1650,7 @@ class UiUxDesignSystemCoordinator extends ChangeNotifier {
   }) {
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFF1E1A22),
+        color: AppPalette.cFF1E1A22,
         borderRadius: BorderRadius.vertical(
           top: Radius.circular(config.cornerRadius),
         ),
@@ -1663,7 +1664,7 @@ class UiUxDesignSystemCoordinator extends ChangeNotifier {
               width: config.dragHandleSize.width,
               height: config.dragHandleSize.height,
               decoration: BoxDecoration(
-                color: const Color(0x66FFFFFF),
+                color: AppPalette.c66FFFFFF,
                 borderRadius: BorderRadius.circular(2.0),
               ),
             ),
@@ -1697,14 +1698,14 @@ class UiUxDesignSystemCoordinator extends ChangeNotifier {
                         ? FontWeight.w600
                         : FontWeight.w400,
                     color: i == items.length - 1
-                        ? const Color(0xFFD0BCFF)
-                        : const Color(0xFFCAC4D0),
+                        ? AppPalette.cFFD0BCFF
+                        : AppPalette.cFFCAC4D0,
                   ),
                 ),
               ),
             ),
             if (i < items.length - 1)
-              const Icon(Icons.chevron_right, size: 16.0, color: Color(0xFF79747E)),
+              const Icon(Icons.chevron_right, size: 16.0, color: AppPalette.cFF79747E),
           ],
         ],
       ),
