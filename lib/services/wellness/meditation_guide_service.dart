@@ -199,7 +199,7 @@ class MeditationGuideService {
   MeditationSession? getActiveSession() {
     try {
       return _meditationHistory.firstWhere((session) => !session.completed);
-    } catch (_) {
+    } catch (e) {
       return null;
     }
   }
@@ -234,25 +234,39 @@ class MeditationGuideService {
       final jsonString = prefs.getString(_storageKey);
 
       if (jsonString != null && jsonString.isNotEmpty) {
-        final data = jsonDecode(jsonString) as Map<String, dynamic>;
+        final decoded = jsonDecode(jsonString);
+        if (decoded is! Map) return;
+        final data = Map<String, dynamic>.from(decoded);
 
         _meditationHistory.clear();
-        _meditationHistory.addAll(
-          (data['meditationHistory'] as List<dynamic>).map(
-            (s) => MeditationSession.fromJson(s as Map<String, dynamic>),
-          ),
-        );
+        final rawHistory = data['meditationHistory'];
+        if (rawHistory is List) {
+          _meditationHistory.addAll(
+            rawHistory
+                .whereType<Map<dynamic, dynamic>>()
+                .map(
+                  (s) =>
+                      MeditationSession.fromJson(Map<String, dynamic>.from(s)),
+                ),
+          );
+        }
 
-        _totalMinutesMeditated = data['totalMinutesMeditated'] as int;
-        _totalSessions = data['totalSessions'] as int;
-        final loadedScores = Map<String, double>.from(
-          data['sessionScores'] ?? {},
-        );
+        _totalMinutesMeditated =
+            (data['totalMinutesMeditated'] as num?)?.toInt() ?? 0;
+        _totalSessions = (data['totalSessions'] as num?)?.toInt() ?? 0;
+        final rawScores = data['sessionScores'];
+        final loadedScores = <String, double>{};
+        if (rawScores is Map) {
+          rawScores.forEach((k, v) {
+            if (v is num) loadedScores[k.toString()] = v.toDouble();
+          });
+        }
         _sessionScores.clear();
         _sessionScores.addAll(loadedScores);
 
         if (data['lastSession'] != null) {
-          _lastSession = DateTime.parse(data['lastSession'] as String);
+          _lastSession =
+              DateTime.tryParse(data['lastSession'].toString());
         }
       }
     } catch (e) {
@@ -323,21 +337,22 @@ class MeditationSession {
 
   factory MeditationSession.fromJson(Map<String, dynamic> json) =>
       MeditationSession(
-        id: json['id'],
-        startTime: DateTime.parse(json['startTime']),
+        id: json['id']?.toString() ?? '',
+        startTime: DateTime.tryParse(json['startTime']?.toString() ?? '') ??
+            DateTime.now(),
         endTime: json['endTime'] != null
-            ? DateTime.parse(json['endTime'])
+            ? DateTime.tryParse(json['endTime'].toString())
             : null,
-        type: json['type'],
-        durationMinutes: json['durationMinutes'],
-        difficulty: json['difficulty'],
+        type: json['type']?.toString() ?? '',
+        durationMinutes: (json['durationMinutes'] as num?)?.toInt() ?? 0,
+        difficulty: json['difficulty']?.toString() ?? '',
         focusScore: json['focusScore'] != null
-            ? (json['focusScore'] as num).toDouble()
+            ? (json['focusScore'] as num?)?.toDouble()
             : null,
         calmScore: json['calmScore'] != null
-            ? (json['calmScore'] as num).toDouble()
+            ? (json['calmScore'] as num?)?.toDouble()
             : null,
-        notes: json['notes'],
-        completed: json['completed'] ?? false,
+        notes: json['notes']?.toString(),
+        completed: json['completed'] == true,
       );
 }

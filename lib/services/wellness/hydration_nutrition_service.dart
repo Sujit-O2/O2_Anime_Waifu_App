@@ -32,7 +32,7 @@ class HydrationNutritionService {
     try {
       return PrefsCache.instance.getInt(PrefsKeys.hydrationGoalMl) ??
           defaultWaterGoalMl;
-    } catch (_) {
+    } catch (e) {
       return defaultWaterGoalMl;
     }
   }
@@ -42,7 +42,7 @@ class HydrationNutritionService {
     try {
       return PrefsCache.instance.getInt(PrefsKeys.calorieGoalKcal) ??
           defaultCalorieGoalKcal;
-    } catch (_) {
+    } catch (e) {
       return defaultCalorieGoalKcal;
     }
   }
@@ -339,28 +339,43 @@ class HydrationNutritionService {
       final jsonString = prefs.getString(_storageKey);
 
       if (jsonString != null && jsonString.isNotEmpty) {
-        final data = jsonDecode(jsonString) as Map<String, dynamic>;
+        final decoded = jsonDecode(jsonString);
+        if (decoded is! Map) return;
+        final data = Map<String, dynamic>.from(decoded);
 
         _nutritionLogs.clear();
-        _nutritionLogs.addAll(
-          (data['nutritionLogs'] as List<dynamic>).map(
-            (l) => NutritionLog.fromJson(l as Map<String, dynamic>),
-          ),
-        );
+        final rawNutrition = data['nutritionLogs'];
+        if (rawNutrition is List) {
+          _nutritionLogs.addAll(
+            rawNutrition
+                .whereType<Map<dynamic, dynamic>>()
+                .map(
+                  (l) =>
+                      NutritionLog.fromJson(Map<String, dynamic>.from(l)),
+                ),
+          );
+        }
 
         _hydrationLogs.clear();
-        _hydrationLogs.addAll(
-          (data['hydrationLogs'] as List<dynamic>).map(
-            (l) => HydrationLog.fromJson(l as Map<String, dynamic>),
-          ),
-        );
+        final rawHydration = data['hydrationLogs'];
+        if (rawHydration is List) {
+          _hydrationLogs.addAll(
+            rawHydration
+                .whereType<Map<dynamic, dynamic>>()
+                .map(
+                  (l) =>
+                      HydrationLog.fromJson(Map<String, dynamic>.from(l)),
+                ),
+          );
+        }
 
         _totalMealsLogged = (data['totalMealsLogged'] as num?)?.toInt() ?? 0;
         _totalWaterIntakeMl =
             (data['totalWaterIntakeMl'] as num?)?.toInt() ?? 0;
 
         if (data['lastAnalysis'] != null) {
-          _lastAnalysis = DateTime.parse(data['lastAnalysis'] as String);
+          _lastAnalysis =
+              DateTime.tryParse(data['lastAnalysis'].toString());
         }
       }
     } catch (e) {
@@ -403,14 +418,15 @@ class NutritionLog {
   };
 
   factory NutritionLog.fromJson(Map<String, dynamic> json) => NutritionLog(
-    timestamp: DateTime.parse(json['timestamp']),
-    description: json['description'],
-    calories: json['calories'] as int,
-    protein: (json['protein'] as num).toDouble(),
-    carbs: (json['carbs'] as num).toDouble(),
-    fat: (json['fat'] as num).toDouble(),
-    fiber: (json['fiber'] as num).toDouble(),
-    sugar: (json['sugar'] as num).toDouble(),
+    timestamp: DateTime.tryParse(json['timestamp']?.toString() ?? '') ??
+        DateTime.now(),
+    description: json['description']?.toString() ?? '',
+    calories: (json['calories'] as num?)?.toInt() ?? 0,
+    protein: (json['protein'] as num?)?.toDouble() ?? 0.0,
+    carbs: (json['carbs'] as num?)?.toDouble() ?? 0.0,
+    fat: (json['fat'] as num?)?.toDouble() ?? 0.0,
+    fiber: (json['fiber'] as num?)?.toDouble() ?? 0.0,
+    sugar: (json['sugar'] as num?)?.toDouble() ?? 0.0,
   );
 }
 
@@ -426,7 +442,8 @@ class HydrationLog {
   };
 
   factory HydrationLog.fromJson(Map<String, dynamic> json) => HydrationLog(
-    timestamp: DateTime.parse(json['timestamp']),
-    amountMl: json['amountMl'] as int,
+    timestamp: DateTime.tryParse(json['timestamp']?.toString() ?? '') ??
+        DateTime.now(),
+    amountMl: (json['amountMl'] as num?)?.toInt() ?? 0,
   );
 }
