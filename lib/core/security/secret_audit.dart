@@ -165,7 +165,7 @@ class SecretAudit {
               'Remove "$path" from the "assets:" section in pubspec.yaml '
               'and add it to .gitignore.',
         ));
-      } catch (_) {
+      } catch (e) {
         // Any load failure means the asset is not bundled — good.
       }
     }

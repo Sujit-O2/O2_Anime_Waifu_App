@@ -226,10 +226,12 @@ class DataRetentionService {
   Future<Map<String, dynamic>> exportUserData(String uid) async {
     AppLogger.info(_tag, 'GDPR export requested for uid: [redacted]');
 
+    final firestoreExport = <String, dynamic>{};
+    final sqliteExport = <String, dynamic>{};
     final export = <String, dynamic>{
       'exportedAt': DateTime.now().toIso8601String(),
-      'firestore': <String, dynamic>{},
-      'sqlite': <String, dynamic>{},
+      'firestore': firestoreExport,
+      'sqlite': sqliteExport,
     };
 
     // Firestore export.
@@ -241,10 +243,10 @@ class DataRetentionService {
             .where('uid', isEqualTo: uid)
             .limit(1000)
             .get();
-        export['firestore']![col] =
+        firestoreExport[col] =
             snap.docs.map((d) => d.data()).toList();
       } catch (e) {
-        export['firestore']![col] = 'error: $e';
+        firestoreExport[col] = 'error: $e';
       }
     }
 
@@ -258,9 +260,9 @@ class DataRetentionService {
             where: 'uid = ?',
             whereArgs: [uid],
           );
-          export['sqlite']![table] = rows;
+          sqliteExport[table] = rows;
         } catch (e) {
-          export['sqlite']![table] = 'error: $e';
+          sqliteExport[table] = 'error: $e';
         }
       }
     } catch (e, st) {
@@ -352,7 +354,7 @@ class DataRetentionService {
         [cutoffMs],
       );
       return (result.first['c'] as int?) ?? 0;
-    } catch (_) {
+    } catch (e) {
       return 0;
     }
   }
