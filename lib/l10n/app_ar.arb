@@ -803,5 +803,16 @@
   "addYourFirstHabitAbove": "أضف عادتك الأولى أعلاه!",
   "goodMorningWaitingForYou": "\"صباح الخير {p0}~ كنت في انتظارك!\" 🌸",
   "comeBackTomorrowName": "\"عُد غدًا، {p0}~ سأكون في انتظارك! 🌸\"",
-  "trackPromptsHaveHavent": "تتبع كم مرة يظهر \"فعلت\" مقابل \"لم أفعل\" أثناء تقدم الورقة."
+  "trackPromptsHaveHavent": "تتبع كم مرة يظهر \"فعلت\" مقابل \"لم أفعل\" أثناء تقدم الورقة.",
+  "error_generic": "حدث خطأ ما. يُرجى المحاولة مرة أخرى.",
+  "itemCount": "{count, plural, =0{لا توجد عناصر} =1{عنصر واحد} =2{عنصران} other{{count} عناصر}}",
+  "@itemCount": {
+    "description": "عدد العناصر بصيغة الجمع",
+    "placeholders": {
+      "count": {
+        "type": "num",
+        "format": "compact"
+      }
+    }
+  }
 }

@@ -803,5 +803,16 @@
   "addYourFirstHabitAbove": "ऊपर अपनी पहली आदत जोड़ें!",
   "goodMorningWaitingForYou": "\"सुप्रभात {p0}~ मैं तुम्हारा इंतज़ार कर रहा था!\" 🌸",
   "comeBackTomorrowName": "\"कल फिर आना, {p0}~ मैं इंतज़ार करूँगा! 🌸\"",
-  "trackPromptsHaveHavent": "डेक आगे बढ़ने पर \"किया है\" बनाम \"नहीं किया\" गिनें।"
+  "trackPromptsHaveHavent": "डेक आगे बढ़ने पर \"किया है\" बनाम \"नहीं किया\" गिनें।",
+  "error_generic": "कुछ गलत हुआ। कृपया फिर से कोशिश करें।",
+  "itemCount": "{count, plural, =0{कोई आइटम नहीं} =1{एक आइटम} other{{count} आइटम}}",
+  "@itemCount": {
+    "description": "आइटम की संख्या",
+    "placeholders": {
+      "count": {
+        "type": "num",
+        "format": "compact"
+      }
+    }
+  }
 }

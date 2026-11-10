@@ -803,5 +803,16 @@
   "addYourFirstHabitAbove": "最初の習慣を上に追加してください！",
   "goodMorningWaitingForYou": "\"おはよう {p0}〜 会うのを待ってたの！\" 🌸",
   "comeBackTomorrowName": "\"明日も戻ってきてね、{p0}〜 待ってるよ！🌸\"",
-  "trackPromptsHaveHavent": "「やったことある」対「やったことない」の割合をデッキが進むにつれて記録します。"
+  "trackPromptsHaveHavent": "「やったことある」対「やったことない」の割合をデッキが進むにつれて記録します。",
+  "error_generic": "問題が発生しました。もう一度お試しください。",
+  "itemCount": "{count, plural, =0{アイテムはありません} =1{1個のアイテム} other{{count}個のアイテム}}",
+  "@itemCount": {
+    "description": "アイテム数",
+    "placeholders": {
+      "count": {
+        "type": "num",
+        "format": "compact"
+      }
+    }
+  }
 }
