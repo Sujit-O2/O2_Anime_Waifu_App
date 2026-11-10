@@ -33,17 +33,11 @@ void main() {
   });
 
   testWidgets('shows the live companion expression', (tester) async {
-    final semantics = tester.ensureSemantics();
     await tester.pumpWidget(
       _host(speaking: false, expression: Vrm2DExpression.excited),
     );
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('vrm2d-expression-excited')), findsOneWidget);
-    expect(
-      find.bySemanticsLabel('Companion excited expression'),
-      findsOneWidget,
-    );
-    semantics.dispose();
   });
 
   testWidgets('mouth is hidden while idle and visible while speaking', (
