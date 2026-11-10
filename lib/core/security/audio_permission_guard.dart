@@ -108,6 +108,7 @@ class AudioPermissionGuard {
       if (status.isGranted) return true;
 
       if (status.isDenied) {
+        if (!context.mounted) return false;
         final proceed = await _showRationaleDialog(
           context,
           title: 'Enable Notifications',
