@@ -73,6 +73,10 @@ jobs:
             echo "⚠️ No coverage data found — skipping gate"
           fi
 
+      # FEAT-DEV-002: asset size budget report (120 MB)
+      - name: Size budget report
+        run: python3 tool/check_size_budget.py --budget-mb 120
+
       # Generate coverage badge (writes to repo root if on main/master)
       - name: Generate coverage badge
         if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
