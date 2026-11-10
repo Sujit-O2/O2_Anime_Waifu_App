@@ -1,7 +1,7 @@
 # O2 Anime Waifu — Pending Features and Roadmap
 
 **Target version:** v21.0.0  
-**Status:** Active backlog; feature status below reflects repository evidence as of 2026-11-10.
+**Status:** Active backlog; feature status below reflects repository evidence as of 2026-11-11.
 
 ## Status key
 
@@ -16,7 +16,7 @@ The database uses SQLCipher when the native plugin and secure key are available,
 ## 1. Autonomous Companion Engine and PC Bridge
 
 - [~] **PC companion daemon:** `pc_companion_daemon/` now requires a configured bearer token of at least 32 characters, defaults to loopback binding, offers an authenticated WebSocket ping/pong endpoint, confines directory listings to `O2_SHARED_DIR`, and only runs allowlisted app/media actions without a shell. The app now accepts HTTPS host/token pairing, stores tokens in secure storage, tests WSS authentication, and can launch Firefox or control media. QR/one-time pairing, file transfer, and automated code tasks remain.
-- [~] **Live emotion reactivity:** Autonomous mode changes now drive VRM expression weights. The 2D fallback is not wired to the same state, and distinct sleepy/excited emotional signals are not available from the engine yet.
+- [~] **Live emotion reactivity:** Autonomous mode changes now drive VRM expression weights and mode-derived 2D expressions. The engine still exposes lifecycle modes instead of independent sleepy/excited affect signals; expression quality needs device verification.
 - [~] **App lifecycle wiring:** Deferred startup restores saved plans; the engine pauses execution and persists plan state when the app is backgrounded. Android may suspend or terminate the process, so continuous background execution is not implemented or promised. Resuming a plan remains a user action.
 
 ## 2. 3D Companion, AR, and Spatial Presence
@@ -24,9 +24,10 @@ The database uses SQLCipher when the native plugin and secure key are available,
 - [~] **Lip sync (`FEAT-3D-001`):** TTS text and progress drive vowel/viseme weights, including kana and Unicode code points. This is text-timed articulation, not audio-amplitude analysis or phoneme timestamping; timing and expression quality need device verification.
 - [~] **AR plane placement (`FEAT-3D-002`):** The AR viewer enables Scene Viewer/WebXR/Quick Look modes. Actual ARCore installation, plane detection, placement, shadows, and the VRM asset format need validation on supported Android hardware.
 - [~] **Day/night and weather lighting (`FEAT-3D-003`):** Avatar lighting now uses cached cloud cover, precipitation, sunrise, sunset, and the configured city's local observation time when available, with a device-local clock fallback. GPS-only settings do not trigger a location prompt; the lighting still needs device validation.
-- [~] **Head interaction (`FEAT-3D-004`):** Projected head hit detection supports tap/double-tap/head-pat interactions, haptics, and affection rewards. Full mesh raycasting and verified spring-bone/blush physics remain.
-- [~] **Saccadic eye tracking (`FEAT-3D-006`):** The VRM now gets small procedural gaze shifts through `lookAt`. Touch-point and front-camera gaze-follow are not wired, and the eye movement needs device verification.
+- [~] **Head interaction (`FEAT-3D-004`):** Projected head bounds now also require a VRM scene mesh ray hit within 0.3 world units of the head bone; tap/double-tap/head-pat, haptics, and affection rewards remain. Spring-bone/blush physics and hardware verification remain.
+- [~] **Saccadic eye tracking (`FEAT-3D-006`):** `lookAt` now follows pointer/touch position for 2.6 seconds after movement, then returns to procedural gaze shifts. Front-camera gaze-follow and device verification remain.
 - [~] **Screenshot/sticker export (`FEAT-3D-008`):** The VRM WebGL canvas can be captured as a PNG and shared. AR-scene capture, gallery save, sticker editing, and device verification remain.
+- [~] **2D companion fallback (`FEAT-3D-010`):** The persisted 2D mode now uses the selected waifu image, reacts to autonomous engine modes, and follows TTS speaking state. It uses a simple expression badge and timed mouth animation; viseme-driven 2D facial animation and device verification remain.
 
 ## 3. Offline AI, Speech, and Audio
 
@@ -42,7 +43,7 @@ The database uses SQLCipher when the native plugin and secure key are available,
 
 ## 5. Release Packaging and Certification
 
-- [~] **Automated regression suite:** `flutter test --coverage` was stopped after a three-minute stall in the final golden-test phase. It reported 2,034 passing tests and 30 failures before shutdown. Failures include wake-word assertions, an API test expecting a missing `.env`, widget/provider and platform setup issues, and golden tests. The focused offline database suite now passes all 15 tests after correcting its encryption and collection-watch paths. The complete suite still needs stabilization and a clean run.
+- [~] **Automated regression suite:** The last `flutter test --coverage` run was stopped after a three-minute stall in the final golden-test phase; it reported 2,034 passes and 30 failures before shutdown. The wake-word and API test files have since passed independently (14 tests total), and the focused offline database suite passes all 15 tests. Widget/provider, platform setup, and golden failures from the interrupted run still need a clean repository-wide run.
 - [~] **Split-ABI release build:** The latest non-obfuscated release build completed. APKs are 90.7 MB (armeabi-v7a), 99.4 MB (arm64-v8a), and 107.3 MB (x86_64); the earlier obfuscated build produced 86.3/95.7/103.6 MB respectively. Both exceed the 45 MB goal. The current Gradle release build uses the debug signing config, so these are build-validation artifacts, not Play-ready APKs. Largest components include `libapp.so`, ONNX Runtime, Flutter, SQLCipher, and the VRM model. A production signing key, size reduction plan, and Play artifact validation remain.
 
   ```bash
@@ -54,6 +55,9 @@ The database uses SQLCipher when the native plugin and secure key are available,
 ## Verification record
 
 - `flutter analyze lib --fatal-infos` passed with no library issues.
+- The embedded VRM WebView JavaScript passed `node --check` after replacing its Dart template expressions with syntax placeholders; runtime Three.js behavior still requires device verification.
+- Focused analysis passed for the 2D settings, overlay, fallback, and widget-test files; the 2D fallback widget suite passed all 6 tests, including saved-mode restoration.
+- Focused wake-word and API test files passed 14 tests; API tests logged a caught connectivity-plugin warning in the Flutter test environment.
 - `flutter build apk --release --split-per-abi` passed on 2026-11-10; APK sizes are 90.7/99.4/107.3 MB for armeabi-v7a/arm64-v8a/x86_64. It uses debug signing. The build reported that Flutter will soon require Android Gradle Plugin 9.0.1+ and Kotlin 2.3.20+.
 - `flutter build apk --release --split-per-abi --obfuscate --split-debug-info=./debug_symbols` also completed earlier; its APK sizes exceeded the stated target and it used debug signing.
 - `python3 tool/check_translations.py` passed: 789 keys across English, Arabic, Hindi, and Japanese. CI now runs the restored parity checker.

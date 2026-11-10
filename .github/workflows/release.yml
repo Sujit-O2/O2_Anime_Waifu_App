@@ -12,6 +12,8 @@ on:
 
 permissions:
   contents: read
+  id-token: write
+  attestations: write
 
 concurrency:
   group: release-${{ github.ref }}
@@ -73,6 +75,11 @@ jobs:
           name: aab-release-${{ github.ref_name }}-${{ github.sha }}
           path: build/app/outputs/bundle/release/app-release.aab
           retention-days: 90
+
+      - name: Generate Cryptographic Build Provenance & Attestation
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: 'build/app/outputs/bundle/release/app-release.aab'
 
       - name: Upload debug symbols
         uses: actions/upload-artifact@v7
