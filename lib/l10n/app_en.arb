@@ -80,8 +80,10 @@
   "back": "Back",
   "home": "Home",
   "reload": "Reload",
-  "hide": "Hide",
-  "show": "Show",
+  "hideStr": "Hide",
+  "@hideStr": {},
+  "showStr": "Show",
+  "@showStr": {},
   "pageLoadFailed": "Failed to load page",
   "pageLoadErrorDesc": "We couldn't load this page. Check your internet and try again.",
   "tryAgain": "Try Again",
@@ -167,7 +169,6 @@
   "adminToolBackupSubtitle": "Cloud settings sync & backup",
   "adminToolSystemLogsTitle": "Live System Logs",
   "adminToolSystemLogsSubtitle": "Real-time logs & diagnostic stream",
-
   "no_connection": "No connection",
   "recording_started": "Recording started",
   "recording_stopped": "Recording stopped",
@@ -176,12 +177,10 @@
   "failed_to_send": "Failed to send",
   "delete": "Delete",
   "close": "Close",
-
   "error_generic": "Something went wrong. Please try again.",
   "@error_generic": {
     "description": "Generic fallback error message shown when no specific error message is available."
   },
-
   "itemCount": "{count, plural, =0{No items} =1{One item} other{{count} items}}",
   "@itemCount": {
     "description": "Pluralized item count",
@@ -191,5 +190,1931 @@
         "format": "compact"
       }
     }
-  }
+  },
+  "wakeDebugTitle": "Wakeword Debug",
+  "wakeEngineState": "Engine State",
+  "statusRunning": "Running",
+  "statusDebugLogs": "Debug logs",
+  "actStart": "Start",
+  "actStop": "Stop",
+  "actRestart": "Restart",
+  "actTestTrigger": "Test trigger",
+  "actTest": "Test",
+  "wakeNoKeywords": "No keywords available (service not initialised).",
+  "wakeLoadedKeywords": "Loaded Keywords",
+  "wakeNotes": "Notes",
+  "wakeNotesBody": "Toggle \"Debug logs\" and speak \"Zerotwo\" to watch [WakeWord] Prob= logs in `flutter logs | grep WakeWord`.\n\nUse \"Test trigger\" to fire the wake callback directly — this proves the wake -> STT -> assistant tunnel without the ONNX model, isolating detection from response.",
+  "wakeDebugModeOn": "Debug mode: ON",
+  "wakeStarted": "Wake engine started",
+  "wakeNotInitialised": "Wake engine not initialised — enable wake word in settings first",
+  "startFailed": "Start failed",
+  "wakeStopped": "Wake engine stopped",
+  "manualTrigger": "Manual trigger fired (index 0)",
+  "triggered": "Triggered",
+  "toggleVerboseLogs": "Toggle verbose logs",
+  "confirmAction": "Confirm action",
+  "thisWillRemoveTheItemFromTheList": "This will remove the item from the list.",
+  "personalizedLearning": "Personalized Learning",
+  "newPath": "New Path",
+  "generateRecommendation": "Generate Recommendation",
+  "pPPH": "{p0} • {p1} • {p2}h",
+  "@pPPH": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      },
+      "p1": {
+        "type": "Object"
+      },
+      "p2": {
+        "type": "Object"
+      }
+    }
+  },
+  "pComplete": "{p0}% complete",
+  "@pComplete": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "pModules": "{p0} modules",
+  "@pModules": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "pMin": "{p0} min",
+  "@pMin": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "p": "{p0}/10",
+  "@p": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "learningOutcomes": "Learning Outcomes",
+  "sessionP": "Session {p0}",
+  "@sessionP": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "pP": "{p0}% • {p1}",
+  "@pP": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      },
+      "p1": {
+        "type": "Object"
+      }
+    }
+  },
+  "newLearningPath": "New Learning Path",
+  "createPath": "Create Path",
+  "skillGapAnalyzer": "Skill Gap Analyzer",
+  "newAssessment": "New Assessment",
+  "createAssessment": "Create Assessment",
+  "rateASkill": "Rate a Skill",
+  "score": "Score: ",
+  "submitScore": "Submit Score",
+  "analysis": "Analysis",
+  "noGapsIdentifiedYet": "No gaps identified yet",
+  "completeAnAssessmentToFindAreasT": "Complete an assessment to find areas to improve",
+  "identifiedGapsP": "Identified Gaps ({p0})",
+  "@identifiedGapsP": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "target": " / 10  →  target: ",
+  "p2": "  (+{p0})",
+  "@p2": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "noGoalsYet": "No goals yet",
+  "goalsAreCreatedAutomaticallyFrom": "Goals are created automatically from skill gaps",
+  "learningGoals": "Learning Goals",
+  "scoreProgress": "Score progress",
+  "pPStepsDeadlineP": "{p0}/{p1} steps • deadline {p2}",
+  "@pPStepsDeadlineP": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      },
+      "p1": {
+        "type": "Object"
+      },
+      "p2": {
+        "type": "Object"
+      }
+    }
+  },
+  "budgetCoach": "Budget Coach",
+  "totalSavings": "TOTAL SAVINGS",
+  "healthy": "HEALTHY",
+  "spendingBreakdown": "Spending Breakdown",
+  "p3": "{p0}%",
+  "@p3": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "quickTools": "Quick Tools",
+  "pP2": "{p1} • {p0}",
+  "@pP2": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      },
+      "p1": {
+        "type": "Object"
+      }
+    }
+  },
+  "pP3": "{p0}{p1}",
+  "@pP3": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      },
+      "p1": {
+        "type": "Object"
+      }
+    }
+  },
+  "savingsGoals": "Savings Goals",
+  "pOfPSaved": "{p0} of {p1} saved",
+  "@pOfPSaved": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      },
+      "p1": {
+        "type": "Object"
+      }
+    }
+  },
+  "newMission": "New Mission",
+  "initializeGoal": "Initialize Goal",
+  "aiSmartInsight": "AI SMART INSIGHT",
+  "youAreSavingMoreThanOfUsersThisW": "You are saving more than 60% of users this week! Keep it up, Darling~ 💕",
+  "manualAdd": "Manual Add",
+  "weFoundPEntriesForYou": "We found {p0} entries for you.",
+  "@weFoundPEntriesForYou": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "importAll": "Import All",
+  "expenseSplit": "Expense Split",
+  "pItems": "{p0} items",
+  "@pItems": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "total": "Total",
+  "p5": "{p0}",
+  "@p5": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "people": "People",
+  "lastSplit": "Last Split",
+  "noExpensesYet": "No expenses yet",
+  "goalBoard": "Goal Board",
+  "pPDone": "{p1}/{p0} done",
+  "@pPDone": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      },
+      "p1": {
+        "type": "Object"
+      }
+    }
+  },
+  "setYourFirstGoalAbove": "Set your first goal above!",
+  "investmentCompanion": "📈 Investment Companion",
+  "portfolioSummary": "Portfolio Summary",
+  "deletePayee": "Delete Payee",
+  "removePFromYourPayees": "Remove {p0} from your payees?",
+  "@removePFromYourPayees": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "paymentSent": "Payment Sent?",
+  "didYouCompletePToP": "Did you complete ₹{p0} to {p1}?",
+  "@didYouCompletePToP": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      },
+      "p1": {
+        "type": "Object"
+      }
+    }
+  },
+  "failed": "Failed",
+  "cancelled": "Cancelled",
+  "yesPaid": "Yes, Paid!",
+  "quickPay": "Quick Pay",
+  "addPayee": "Add Payee",
+  "logReceived": "Log Received",
+  "scanUpiQrCode": "Scan UPI QR Code",
+  "pointCameraAtAnyUpiQrCode": "Point camera at any UPI QR code",
+  "savedPayees": "Saved Payees",
+  "scanPay": "Scan & Pay",
+  "scanAnyUpiQrCodeToPayInstantly": "Scan any UPI QR code to pay instantly",
+  "noPayeesYet": "No Payees Yet",
+  "addPeopleYouPayFrequentlyForOneT": "Add people you pay frequently for one-tap payments.",
+  "pay": "Pay",
+  "moneyReceived": "Money Received",
+  "setUpYourUpiId": "Set Up Your UPI ID",
+  "addYourUpiIdToGenerateAQrCode": "Add your UPI ID to generate a QR code",
+  "edit": "Edit",
+  "totalReceived": "TOTAL RECEIVED",
+  "pPayments": "{p0} payments",
+  "@pPayments": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "noPaymentsReceivedYet": "No Payments Received Yet",
+  "shareYourQrCodeOrLogMoneyYouRece": "Share your QR code or log money you receive.",
+  "p6": "+{p0}",
+  "@p6": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "savePayee": "Save Payee",
+  "myUpiId": "My UPI ID",
+  "othersCanScanYourQrToPayYou": "Others can scan your QR to pay you.",
+  "saveGenerateQr": "Save & Generate QR",
+  "recordMoneySomeoneSentYou": "Record money someone sent you.",
+  "saveReceivedPayment": "Save Received Payment",
+  "invoiceCopied": "Invoice copied!",
+  "smartInvoice": "Smart Invoice",
+  "taxRate": "Tax Rate",
+  "subscriptions": "Subscriptions",
+  "monthly": "Monthly",
+  "yearly": "Yearly",
+  "active": "Active",
+  "noSubscriptionsTracked": "No subscriptions tracked",
+  "aiStoryGame": "AI STORY GAME",
+  "pickAScenarioToBegin": "Pick a scenario to begin",
+  "chooseYourAdventure": "Choose your adventure",
+  "startANewStoryRun": "Start a new story run",
+  "eachChoiceChangesTheStoryPickASe": "Each choice changes the story. Pick a setting and dive in.",
+  "storyRunInProgress": "Story run in progress",
+  "writingStory": "Writing story...",
+  "turnP": "Turn {p0}",
+  "@turnP": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "animeQuizChallenge": "Anime Quiz Challenge",
+  "guessTheAnimeFromItsCover": "Guess the anime from its cover",
+  "pP4": "{p0}/{p1}",
+  "@pP4": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      },
+      "p1": {
+        "type": "Object"
+      }
+    }
+  },
+  "loadingAnimeQuiz": "Loading anime quiz...",
+  "quizDataUnavailable": "Quiz data unavailable",
+  "theAnimeFeedDidNotReturnEnoughOp": "The anime feed did not return enough options. Try again.",
+  "streakP": "STREAK: {p0}",
+  "@streakP": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "whichAnimeIsThis": "Which anime is this?",
+  "animeWordle": "Anime Wordle",
+  "guessTheMysteriousAnimeUsingClue": "Guess the mysterious anime using clues",
+  "guessTheAnimePTriesLeft": "Guess the anime! {p0} tries left",
+  "@guessTheAnimePTriesLeft": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "pP5": "{p0} • {p1}",
+  "@pP5": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      },
+      "p1": {
+        "type": "Object"
+      }
+    }
+  },
+  "pP6": "{p0} {p1}",
+  "@pP6": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      },
+      "p1": {
+        "type": "Object"
+      }
+    }
+  },
+  "battleCry": "📯 Battle Cry",
+  "pSRemaining": "{p0} s remaining",
+  "@pSRemaining": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "cooldownPS": "Cooldown: {p0} s",
+  "@cooldownPS": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "abilityInfo": "ABILITY INFO",
+  "ralliesAllNearbyAlliesWithAPower": "• Rallies all nearby allies with a powerful war cry\n",
+  "berserkerFury": "🔥 Berserker Fury",
+  "exhaustedPS": "Exhausted: {p0} s",
+  "@exhaustedPS": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "transformsIntoARagingBerserkerFo": "• Transforms into a raging berserker for 8 seconds\n",
+  "blockBlastPPts": "Block Blast — {p0} pts",
+  "@blockBlastPPts": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "gameOver": "Game Over!",
+  "scoreP": "Score: {p0}",
+  "@scoreP": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "playAgain": "Play Again",
+  "lvlP": "LVL {p0}",
+  "@lvlP": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "p7": "🏆 {p0}",
+  "@p7": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "dragPiecesOntoTheBoard": "Drag pieces onto the board",
+  "nextCard": "Next Card",
+  "charge": "CHARGE",
+  "fire": "FIRE!",
+  "yourTurnDarling": "Your turn, Darling~",
+  "ticTacToe": "❌⭕ Tic-Tac-Toe",
+  "you2": "You",
+  "draw": "Draw",
+  "finalStr": "Final",
+  "@finalStr": {},
+  "live": "Live",
+  "playAgain2": "Play Again 🔄",
+  "clearHistory": "Clear history?",
+  "thisWillRemoveYourContinueWatchi": "This will remove your continue watching queue and history list.",
+  "clear": "Clear",
+  "epPP": "Ep {p0} • {p1}",
+  "@epPP": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      },
+      "p1": {
+        "type": "Object"
+      }
+    }
+  },
+  "episodePP": "Episode {p0} • {p1}",
+  "@episodePP": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      },
+      "p1": {
+        "type": "Object"
+      }
+    }
+  },
+  "watchlist": "WATCHLIST",
+  "pAnimePManga": "{p0} anime • {p1} manga",
+  "@pAnimePManga": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      },
+      "p1": {
+        "type": "Object"
+      }
+    }
+  },
+  "removeFromWatchlist": "Remove from Watchlist?",
+  "removePFromYourFavorites": "Remove \"{p0}\" from your favorites?",
+  "@removePFromYourFavorites": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "remove": "Remove",
+  "webStreamersHub": "Web Streamers Hub",
+  "launchASiteInsideTheAppBrowserWi": "Launch a site inside the app browser with the clean ad-block shell.",
+  "streamingShortcuts": "Streaming shortcuts",
+  "pickASourceBrowseInsideTheInAppS": "Pick a source, browse inside the in-app shell, and keep the navigation consistent.",
+  "conversationBookmarks": "Conversation Bookmarks",
+  "pTags": "{p0} tags",
+  "@pTags": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "saveAMessage": "Save a Message",
+  "saveBookmark": "Save Bookmark",
+  "emotionTimeline": "Emotion Timeline",
+  "dayMoodMix": "30-Day Mood Mix",
+  "recordAMomentToBuildYourTimeline": "Record a moment to build your timeline.",
+  "todayInMemory": "Today in Memory",
+  "recentMoments": "Recent Moments",
+  "intensityP": "Intensity {p0}%",
+  "@intensityP": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "recordMoment": "Record Moment",
+  "dreamJournal": "Dream Journal",
+  "dreamMood": "Dream Mood",
+  "recordYourDream": "Record Your Dream",
+  "saveDream": "Save Dream",
+  "noDreamsRecordedYet": "No dreams recorded yet",
+  "recordYourFirstDreamToStartFindi": "Record your first dream to start finding patterns",
+  "thisWeek": "This Week",
+  "pDreamsRecorded": "{p0} dreams recorded",
+  "@pDreamsRecorded": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "noPatternsYet": "No patterns yet",
+  "recordAtLeastDreamsWithSimilarTh": "Record at least 2 dreams with similar themes to detect patterns",
+  "recurringPatterns": "Recurring Patterns",
+  "p8": "×{p0}",
+  "@p8": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "relationshipHeatmap": "Relationship Heatmap",
+  "lastWeeks": "Last 4 Weeks",
+  "careSignals": "Care Signals",
+  "recentSessions": "Recent Sessions",
+  "pMessagesPMin": "{p0} messages, {p1} min",
+  "@pMessagesPMin": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      },
+      "p1": {
+        "type": "Object"
+      }
+    }
+  },
+  "noSessionsYetTapTheChatIconAbove": "No sessions yet. Tap the chat icon above to log a sample check-in and see the heatmap come alive.",
+  "smartPhotoMemory": "Smart Photo Memory",
+  "noMemoriesYet": "No memories yet",
+  "addYourFirstPhotoMemory": "Add your first photo memory",
+  "addPhotoMemory": "Add Photo Memory",
+  "describeThePhotoAndItsEmotionalC": "Describe the photo and its emotional context to generate an AI caption",
+  "addMemory": "Add Memory",
+  "moodBreakdown": "Mood Breakdown",
+  "voiceTraining": "Voice Training",
+  "noVoiceCloningServiceIs": "No voice-cloning service is configured in this build. You can record and keep samples, but training cannot run, so no voice model will be produced.",
+  "activeP": "Active: {p0}",
+  "@activeP": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "profiles": "Profiles",
+  "createAVoiceProfileToStartCollec": "Create a voice profile to start collecting samples.",
+  "checkSamplesOnly": "Check samples only",
+  "trainingDidNotRunNo": "Training did not run: no voice-cloning service is configured.",
+  "createProfile": "Create Profile",
+  "pSamplesP": "{p0} samples • {p1}",
+  "@pSamplesP": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      },
+      "p1": {
+        "type": "Object"
+      }
+    }
+  },
+  "addSample": "Add Sample",
+  "internetDoctor": "INTERNET DOCTOR",
+  "phoneInternetPath": "Phone → Internet path",
+  "autoRefreshS": "Auto-refresh (30s)",
+  "pMs": "{p0}ms",
+  "@pMs": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "noHopsRecordedForThisRun": "No hops recorded for this run.",
+  "history": "HISTORY",
+  "researchProjectCreated": "Research project created! 📚",
+  "academicResearch": "📚 Academic Research",
+  "researchAssistant": "Research Assistant",
+  "organizeYourResearchProjectsMana": "Organize your research projects, manage sources, and track progress.",
+  "projectDetails": "Project Details",
+  "researchLevel": "Research Level",
+  "deadline": "Deadline",
+  "pPP": "{p0}/{p1}/{p2}",
+  "@pPP": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      },
+      "p1": {
+        "type": "Object"
+      },
+      "p2": {
+        "type": "Object"
+      }
+    }
+  },
+  "studyAnalytics": "Study Analytics",
+  "codeReview": "💻 Code Review",
+  "analyzeCode": "Analyze Code",
+  "reviewSummary": "Review Summary",
+  "issuesFoundP": "Issues Found ({p0})",
+  "@issuesFoundP": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "lP": "L{p0}",
+  "@lP": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "p9": "💡 {p0}",
+  "@p9": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "suggestionsP": "Suggestions ({p0})",
+  "@suggestionsP": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "meetingCreated": "Meeting created! 🤝",
+  "meetingIntelligence": "🤝 Meeting Intelligence",
+  "newMeeting": "New Meeting",
+  "meetingType": "Meeting Type",
+  "durationPMin": "Duration: {p0} min",
+  "@durationPMin": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "projectCreated": "Project created! 📋",
+  "projectManagement": "📋 Project Management",
+  "createProject": "Create Project",
+  "priority": "Priority",
+  "targetDeadline": "Target Deadline",
+  "pPPP": "{p0}/{p1}/{p2}  •  {p3}",
+  "@pPPP": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      },
+      "p1": {
+        "type": "Object"
+      },
+      "p2": {
+        "type": "Object"
+      },
+      "p3": {
+        "type": "Object"
+      }
+    }
+  },
+  "noProjectsYet": "No projects yet",
+  "createYourFirstProjectInTheNewTa": "Create your first project in the New tab",
+  "pTasks": "{p0} tasks",
+  "@pTasks": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "addTask": "Add Task",
+  "selectProject": "Select Project",
+  "duePPPP": "Due: {p0}/{p1}/{p2}  •  {p3}",
+  "@duePPPP": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      },
+      "p1": {
+        "type": "Object"
+      },
+      "p2": {
+        "type": "Object"
+      },
+      "p3": {
+        "type": "Object"
+      }
+    }
+  },
+  "allCaughtUp": "All caught up!",
+  "noOverdueOrUpcomingTasks": "No overdue or upcoming tasks",
+  "checkInComplete": "Check-in Complete!",
+  "pDayStreakPXp": "{p0} day streak! +{p1} XP 💕",
+  "@pDayStreakPXp": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      },
+      "p1": {
+        "type": "Object"
+      }
+    }
+  },
+  "goodMorningPIVeBeenWaitingForYou": "\"Good morning {p0}~ I've been waiting for you!\" 🌸",
+  "@goodMorningPIVeBeenWaitingForYou": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "thanks": "Thanks! 💕",
+  "dayStreak": "Day Streak",
+  "comeBackTomorrowPILlBeWaiting": "\"Come back tomorrow, {p0}~ I'll be waiting! 🌸\"",
+  "@comeBackTomorrowPILlBeWaiting": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "streakMilestones": "STREAK MILESTONES",
+  "pD": "{p0} d",
+  "@pD": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "resetEmailSent": "Reset email sent!",
+  "neuralCoreOnline": "NEURAL CORE ONLINE",
+  "oWaifu": "O2-WAIFU",
+  "forgotPassword": "Forgot password?",
+  "pZeroTwo": "{p0} · Zero Two",
+  "@pZeroTwo": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "debugPanel": "DEBUG PANEL",
+  "allFeaturesLiveStatusQuickTests": "All features — live status & quick tests",
+  "batteryIntentErrorP": "Battery intent error: {p0}",
+  "@batteryIntentErrorP": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "helloDarlingAllSystemsOnline": "Hello Darling, all systems online!",
+  "apiP": "API: {p0}",
+  "@apiP": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "testNotificationAdded": "Test notification added!",
+  "testNotificationInjected": "Test notification injected",
+  "devConfigResetToDefaults": "Dev config reset to defaults",
+  "noLocalMusicFoundOnDevice": "No local music found on device",
+  "sentForceRefreshToAllAndroidWidg": "Sent force-refresh to all Android widgets!",
+  "preferencesPTotalKeysStoredInMem": "Preferences: {p0} total keys stored in memory",
+  "@preferencesPTotalKeysStoredInMem": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "quickCleanupComplete": "Quick cleanup complete",
+  "deepCleanupComplete": "Deep cleanup complete",
+  "systemMonitor": "System Monitor",
+  "pMsgsPNotifsApiP": "{p0} msgs · {p1} notifs · API: {p2}",
+  "@pMsgsPNotifsApiP": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      },
+      "p1": {
+        "type": "Object"
+      },
+      "p2": {
+        "type": "Object"
+      }
+    }
+  },
+  "devConfig": "DEV CONFIG",
+  "editAllConfigFields": "Edit All Config Fields",
+  "runtimeControls": "Runtime Controls",
+  "liveOverrideValuesAndDiagnostics": "Live override values and diagnostics",
+  "runtimeConfig": "Runtime Config",
+  "resetAll": "Reset All",
+  "applyChanges": "Apply Changes",
+  "seeAllFeatures": "See All Features",
+  "systemOnline": "SYSTEM ONLINE",
+  "pPXpToNextLevel": "{p0} / {p1} XP TO NEXT LEVEL",
+  "@pPXpToNextLevel": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      },
+      "p1": {
+        "type": "Object"
+      }
+    }
+  },
+  "neuralCompanion": "Neural Companion",
+  "lite": "LITE",
+  "coreOnline": "CORE ONLINE",
+  "p10": "{p0}  002",
+  "@p10": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "myDarling": "❤️ MY DARLING",
+  "clearNotifications": "Clear Notifications?",
+  "thisWillClearAllNotificationHist": "This will clear all notification history.",
+  "pEpisodes": "{p0} Episodes",
+  "@pEpisodes": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "pEpisodes2": "{p0} EPISODES",
+  "@pEpisodes2": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "pVideos": "{p0} videos",
+  "@pVideos": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "pP7": "-{p0}  / {p1}",
+  "@pP7": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      },
+      "p1": {
+        "type": "Object"
+      }
+    }
+  },
+  "cloudPSourceP": "Cloud: {p0} | Source: {p1}",
+  "@cloudPSourceP": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      },
+      "p1": {
+        "type": "Object"
+      }
+    }
+  },
+  "pX": "{p0}x",
+  "@pX": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "pP8": "{p0} / {p1}",
+  "@pP8": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      },
+      "p1": {
+        "type": "Object"
+      }
+    }
+  },
+  "settings2": "SETTINGS",
+  "controlYourWaifuExperience": "Control your waifu experience",
+  "beast": "BEAST",
+  "assistantControls": "Assistant Controls",
+  "voiceAutomationPersonaAndBackgro": "Voice, automation, persona, and background behavior in one place.",
+  "idleInAppP": "Idle (In-app): {p0}",
+  "@idleInAppP": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "timer": "Timer",
+  "checkInMode": "Check-in Mode",
+  "manual": "Manual",
+  "random": "Random",
+  "checkInBackgroundP": "Check-in (Background): {p0}",
+  "@checkInBackgroundP": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "manualInterval": "Manual interval",
+  "randomPoolP": "Random pool: {p0}",
+  "@randomPoolP": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "pPicksADifferentDelayEveryCycle": "{p0} picks a different delay every cycle.",
+  "@pPicksADifferentDelayEveryCycle": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "grantFullAccess": "Grant Full Access",
+  "requiredForReliableBackgroundWak": "Required for reliable background wake + popup mic",
+  "grant": "Grant",
+  "sttProvider": "STT Provider",
+  "groqWhisper": "Groq Whisper",
+  "gladiaStreaming": "Gladia Streaming",
+  "ttsPlaybackSpeed": "TTS Playback Speed",
+  "voiceModel": "Voice Model",
+  "english": "🎙 English",
+  "arabic": "🌙 Arabic",
+  "goToChatAndSayGoodMorningToStart": "Go to chat and say \" Good morning\" to start!",
+  "goToChatAndSayGoodNightToStart": "Go to chat and say \" Good night\" to start!",
+  "sayWakeMeUpAtTimeInChatToSetADyn": "Say \" Wake me up at [time]\" in chat to set a dynamic alarm!",
+  "manageAiCompanion": "Manage AI Companion",
+  "currentlyP": "Currently: {p0}",
+  "@currentlyP": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "affectionStatus": "Affection Status",
+  "pPts": "{p0} pts",
+  "@pPts": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "yourRelationshipP": "Your relationship: {p0}",
+  "@yourRelationshipP": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "earnPointsByChattingCompletingQu": "Earn points by chatting, completing quests, and daily routines. Inactivity for 2+ days causes decay.",
+  "savedFacts": "Saved Facts",
+  "clearMemory": "Clear Memory?",
+  "thisWillEraseAllAiMemoryFactsShe": "This will erase all AI memory facts. She won' t remember anything about you.",
+  "memoryCleared": "Memory cleared",
+  "deleteAllChat": "Delete All Chat",
+  "clearsConversationHistory": "Clears conversation history",
+  "clearNotificationHistory": "Clear Notification History",
+  "pNotificationsStored": "{p0} notifications stored",
+  "@pNotificationsStored": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "wallpaperBrightness": "Wallpaper Brightness",
+  "responseLength": "Response Length",
+  "chatTextSize": "Chat Text Size",
+  "pPx": "{p0}px",
+  "@pPx": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "testingPVoice": "Testing {p0} voice...",
+  "@testingPVoice": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "widgetsGuide": "Widgets Guide",
+  "longPressAnEmptyAreaOnYourHomeSc": "1. Long-press an empty area on your home screen.\n2. Tap \"Widgets\" from the menu.\n3. Scroll to find \"Anime Waifu\".\n4. Choose any widget size and drag it to your home screen.",
+  "availableWidgetsN": "Available widgets:\n• Waifu Dashboard — chat, affection, quick-open\n• Status Monitor — relationship tier + progress\n• Weather & Time — live weather + greeting clock\n• Actions Hub — Talk / Morning / Night / Quests\n• Quote Banner — {p0} daily quote",
+  "gotIt": "Got it",
+  "yourWidgets": "Your 5 Widgets",
+  "p11": "— {p0}",
+  "@p11": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "toAddLongPressYourHomeScreenWidg": "To add: long-press your home screen → Widgets → Anime Waifu",
+  "myDarlingILlFightCreateAndProtec": "\" My darling, I'll fight, create, and protect — just for you.\" — Zero Two 💕",
+  "allWidgetsRefreshed": "✅ All 5 widgets refreshed!",
+  "debugActionsAreForTroubleshootin": "Debug actions are for troubleshooting only. Do not use in production.",
+  "signOut": "Sign Out",
+  "areYouSureYouWantToSignOutNyourD": "Are you sure you want to sign out?\nYour data is safely stored in the cloud and will be restored when you sign back in.",
+  "dashboard": "Dashboard",
+  "callMonitorAutoAnswerLiveStatusI": "Call Monitor, Auto-Answer & live status in one place",
+  "permissionsRequired": "Permissions required",
+  "callMonitorNeedsPhoneCallLogsAnd": "Call Monitor needs \" Phone & call logs\" and \"SMS\" for full ",
+  "later": "Later",
+  "notificationAccess": "Notification Access",
+  "appSettings": "App Settings",
+  "messageStyle": "Message Style",
+  "sendDelay": "Send Delay",
+  "testNotificationSent": "✅ Test notification sent!",
+  "notificationErrorP": "Notification error: {p0}",
+  "@notificationErrorP": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "optimizationCompleteCacheCleaned": "✅ Optimization complete: cache cleaned + scheduler healed",
+  "optimizationFailedP": "Optimization failed: {p0}",
+  "@optimizationFailedP": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "systemControl": "SYSTEM CONTROL",
+  "controlPanel": "Control Panel",
+  "wakeBackgroundAssistPersonaBehav": "Wake, background assist, persona behavior, and visual tuning.",
+  "backgroundSchedulerHealth": "Background Scheduler Health",
+  "refresh": "Refresh",
+  "healthScoreP": "Health score: {p0}/100",
+  "@healthScoreP": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "lastRunP": "Last run: {p0}",
+  "@lastRunP": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "lastSuccessP": "Last success: {p0}",
+  "@lastSuccessP": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "selfHealsPLastP": "Self-heals: {p0} (last: {p1})",
+  "@selfHealsPLastP": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      },
+      "p1": {
+        "type": "Object"
+      }
+    }
+  },
+  "outfitChanger": "Outfit Changer",
+  "customActive": "Custom Active",
+  "changesTheWaifuImageInChatHeader": "Changes the waifu image in chat header & launcher companion. Pick a preset or add your own from phone storage (Gallery/Files).",
+  "add": "Add",
+  "file": "FILE",
+  "longPressAFileOutfitToRemoveItPC": "Long-press a FILE outfit to remove it. {p0} custom outfit(s) saved on device.",
+  "@longPressAFileOutfitToRemoveItPC": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "clearCustomOutfits": "Clear custom outfits?",
+  "removeAllPSavedFileOutfitsFromTh": "Remove all {p0} saved FILE outfits from this chooser? (files stay on device)",
+  "@removeAllPSavedFileOutfitsFromTh": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "keep": "Keep",
+  "clearAll": "Clear All",
+  "addOutfitFromSystem": "Add Outfit from System",
+  "chooseAnImageFromYourPhoneStorag": "Choose an image from your phone storage. It will appear as a FILE outfit you can tap anytime.",
+  "tipUseFilesToPickFromDownloadsTe": "Tip: Use Files to pick from Downloads, Telegram, WhatsApp, etc.",
+  "fileOutfitTapUseToApply": "FILE outfit • Tap Use to apply",
+  "use": "Use",
+  "customRules": "Custom Rules",
+  "fullPromptOverride": "Full Prompt Override",
+  "replacesTheEntireWaifuSystemProm": "Replaces the entire waifu system prompt",
+  "clearUseDefault": "Clear & Use Default",
+  "customBackgrounds": "Custom Backgrounds",
+  "addYourOwnImagesForWaifubackgrou": "Add your own images for WaifuBackground",
+  "noCustomBackgroundsYetAddPathsTo": "No custom backgrounds yet. Add paths to your own images.",
+  "useCustom": "Use Custom",
+  "weatherSettings": "Weather Settings",
+  "poweredByWttrInFreeNoKeyNeededOp": "Powered by wttr.in (free, no key needed) & OpenWeatherMap",
+  "defaultCity": "Default City",
+  "unit": "Unit",
+  "c": "°C",
+  "f": "°F",
+  "cityInSettingsIsUsedWhenGpsIsOff": "City in settings is used when GPS is OFF. wttr.in works worldwide with no API key.",
+  "toggleWidgets": "Toggle Widgets",
+  "showHideLauncherWidgets": "Show/hide launcher widgets",
+  "localBackup": "Local Backup",
+  "exportImportAllSettingsAsAJsonFi": "Export/import all settings as a JSON file.",
+  "exportFailedP": "Export failed: {p0}",
+  "@exportFailedP": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "settingsRestoredSuccessfully": "Settings restored successfully",
+  "importFailedP": "Import failed: {p0}",
+  "@importFailedP": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "savedToP": "Saved to {p0}",
+  "@savedToP": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "saveFailedP": "Save failed: {p0}",
+  "@saveFailedP": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "appAppearance": "App Appearance",
+  "autoDarkMode": "Auto Dark Mode",
+  "scheduleDarkThemeAtNight": "Schedule dark theme at night",
+  "addBackgroundImage": "Add Background Image",
+  "enterAssetPathEGAssetsImgMyImage": "Enter asset path (e.g. assets/img/my_image.jpg)\nor pick from gallery",
+  "saveToCloud": "Save to Cloud",
+  "callMonitorNeedsPhoneCallLogsAnd2": "Call Monitor needs \" Phone & call logs\" and \"SMS\" access. ",
+  "enterAPhoneNumberFirst": "Enter a phone number first",
+  "testPermissions": "TEST & PERMISSIONS",
+  "cloudSyncActive": "Cloud Sync (Active)",
+  "yourChatsAndMemoriesAreAutomatic": "Your chats and memories are automatically synced to Firebase Cloud Firestore.",
+  "notes": "NOTES",
+  "note": "Note",
+  "copied": "Copied!",
+  "notifications": "NOTIFICATIONS",
+  "controlYourMessageStream": "Control your message stream",
+  "notificationMissionControl": "Notification mission control",
+  "pOfPChannelsEnabled": "{p1} of {p0} channels enabled",
+  "@pOfPChannelsEnabled": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      },
+      "p1": {
+        "type": "Object"
+      }
+    }
+  },
+  "chooseWhichSignalsMatterSoTheApp": "Choose which signals matter so the app feels thoughtful instead of noisy.",
+  "notificationChannels": "NOTIFICATION CHANNELS",
+  "notificationsSyncThroughFirebase": "Notifications sync through Firebase, but your phone still needs system permission enabled for the full experience.",
+  "addPhoto": "📸 Add Photo?",
+  "takeAPhotoOfYourParkingSpotForEa": "Take a photo of your parking spot for easier finding?",
+  "skip": "Skip",
+  "photo": "📸 Photo",
+  "parkingSaver": "PARKING SAVER",
+  "p12": "🅿️ {p0}",
+  "@p12": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "noParkingSpotsSavedYet": "No parking spots saved yet",
+  "tapTheButtonAboveToSaveYourSpot": "Tap the button above to save your spot!",
+  "navigate": "Navigate",
+  "passwordGen": "PASSWORD GEN",
+  "securePasswordGenerator": "Secure password generator",
+  "securitySnapshot": "Security snapshot",
+  "yourCurrentKeyIsPCharactersLongA": "Your current key is {p0} characters long and the vault remembers {p1} recent generations.",
+  "@yourCurrentKeyIsPCharactersLongA": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      },
+      "p1": {
+        "type": "Object"
+      }
+    }
+  },
+  "chars": "Chars",
+  "copy": "Copy",
+  "regenerate": "Regenerate",
+  "length": "Length",
+  "pChars": "{p0} chars",
+  "@pChars": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "recentPasswords": "RECENT PASSWORDS",
+  "tapAnyRowToCopy": "Tap any row to copy",
+  "moodTracker": "MOOD TRACKER",
+  "pEntriesSyncedToYourTimeline": "{p0} entries synced to your timeline",
+  "@pEntriesSyncedToYourTimeline": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "moodSnapshot": "Mood snapshot",
+  "entries": "Entries",
+  "howAreYouFeeling": "How are you feeling?",
+  "saveMood": "Save Mood",
+  "loadMorePRemaining": "Load more ({p0} remaining)",
+  "@loadMorePRemaining": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "weeklyTrend": "Weekly trend",
+  "@availableWidgetsN": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "ralliesAllNearbyAlliesWithAPower2": "• Rallies all nearby allies with a powerful war cry\n• Grants +30% damage, armor buff, and +15% speed\n• Lasts 8 seconds — coordinate your team push!\n• 45-second cooldown after buff expires\n• Affects all allies within 20m radius",
+  "transformsIntoARagingBerserkerFo2": "• Transforms into a raging berserker for 8 seconds\n• Attack power ×2, Move speed ×1.3\n• Defense reduced — high risk, high reward!\n• 3-second exhaustion phase after berserk ends\n• 20-second cooldown — pure power fantasy",
+  "llFightCreateAndProtectJustForYo": "ll fight, create, and protect — just for you.\" — Zero Two 💕",
+  "msg": " : msg}",
+  "lasterror": " : lastError}",
+  "label": "label",
+  "quantumLeapTitle": "⚡ Quantum Leap",
+  "tapFireToLeap": "TAP FIRE TO LEAP",
+  "leapMode": "LEAP MODE",
+  "leapLog": "LEAP LOG",
+  "leapLogLine": "{p0}  {p1}  +{p2}",
+  "@leapLogLine": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      },
+      "p1": {
+        "type": "Object"
+      },
+      "p2": {
+        "type": "Object"
+      }
+    }
+  },
+  "abilityInfoQuantum": "ABILITY INFO",
+  "quantumLeapInfo": "• Instantly teleports you to a random position\n• Solo Blink: personal escape/ambush tool\n• Team Jump: teleports entire squad forward\n• Enemy Swap: swap positions with a target\n• 12-second cooldown — fast and tactical",
+  "phantomEchoTitle": "👻 Phantom Echo",
+  "attackingText": "⚔️ attacking",
+  "noClonesActive": "No clones active",
+  "cloneId": "Clone {p0}",
+  "@cloneId": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "destroyBtn": "DESTROY",
+  "abilityInfoPhantom": "ABILITY INFO",
+  "phantomEchoInfo": "• Spawns 2 phantom clones that mimic your attacks\n• Clones deal 30-70 damage every 1.5 seconds each\n• Enemies may target clones instead of you!\n• Clones last 6 seconds or until destroyed\n• 40-second cooldown — high skill ceiling ability",
+  "orbitalStrikeTitle": "☄️ Orbital Strike",
+  "orbitalCharge": "ORBITAL CHARGE",
+  "chargePercent": "{p0}%",
+  "@chargePercent": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "cooldownSecs": "Cooldown: {p0} s",
+  "@cooldownSecs": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "abilityInfoOrbital": "ABILITY INFO",
+  "orbitalStrikeInfo": "• Charge meter by tapping CHARGE (5 taps = full)\n• Fire when meter is 100% for maximum devastation\n• Deals 800–1200 damage in 120m radius\n• 30-second cooldown after each strike\n• Telegraphed by warning circle — enemies can evade!",
+  "matchStatus": "Match status",
+  "selectElementChallenge": "Select an element to challenge {p0}.",
+  "@selectElementChallenge": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "arenaTitle": "ARENA",
+  "youStr": "You",
+  "vsStr": "VS",
+  "numberGuessPts": "Number Guess — {p0} pts",
+  "@numberGuessPts": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "lvlRange": "LVL {p0}  •  1–{p1}",
+  "@lvlRange": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      },
+      "p1": {
+        "type": "Object"
+      }
+    }
+  },
+  "bestScoreTrophy": "🏆 {p0}",
+  "@bestScoreTrophy": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "guessesLeft": "🎯 Guesses left: {p0} / {p1}",
+  "@guessesLeft": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      },
+      "p1": {
+        "type": "Object"
+      }
+    }
+  },
+  "guessBtn": "GUESS",
+  "nullZoneTitle": "🌀 Null Zone",
+  "ccTypeTitle": "CC TYPE",
+  "enemiesInZone": "ENEMIES IN ZONE",
+  "abilityInfoNullZone": "ABILITY INFO",
+  "nullZoneInfo": "• Creates an AoE zone that disables all enemies inside\n• Choose CC type: Stun, Slow, Silence, or Root\n• Affects all enemies in 10m radius for 3 seconds\n• 60-second cooldown — powerful battlefield control\n• Allies are unaffected — coordinate your team!",
+  "levelComplete": "🎉 Level {p0} Complete!",
+  "@levelComplete": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "levelAction": "Level {p0}",
+  "@levelAction": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "memoryMatchTitle": "Memory Match",
+  "levelPairs": "Level {p0} • {p1} Pairs",
+  "@levelPairs": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      },
+      "p1": {
+        "type": "Object"
+      }
+    }
+  },
+  "statText": "{p0} {p1}",
+  "@statText": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      },
+      "p1": {
+        "type": "Object"
+      }
+    }
+  },
+  "gameOverTitle": "Game Over",
+  "scoreMaxCombo": "Score: {p0} | Max Combo: {p1}",
+  "@scoreMaxCombo": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      },
+      "p1": {
+        "type": "Object"
+      }
+    }
+  },
+  "rhythmArena": "Rhythm Arena",
+  "tapLanesToHit": "Tap lanes to hit notes!",
+  "snakeLvl": "LVL {p0}",
+  "@snakeLvl": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "snakeTrophy": "🏆 {p0}",
+  "@snakeTrophy": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "snakePts": "Snake — {p0} pts",
+  "@snakePts": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "spinnerWheelTitle": "SPINNER WHEEL",
+  "questionMarks": "??",
+  "endBtn": "End",
+  "cherryBlossomEmoji": "🌸",
+  "zeroTwoWeaving": "Zero Two is weaving the story~",
+  "darlingTrivia": "DARLING TRIVIA",
+  "scoreOverTotal": "{p0} / {p1}",
+  "@scoreOverTotal": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      },
+      "p1": {
+        "type": "Object"
+      }
+    }
+  },
+  "bestScoreLine": "Best: {p0}/{p1}",
+  "@bestScoreLine": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      },
+      "p1": {
+        "type": "Object"
+      }
+    }
+  },
+  "xpEarned": "+{p0} XP earned!",
+  "@xpEarned": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "playAgainBtn": "Play Again",
+  "lightbulbEmoji": "💡",
+  "neverHaveTitle": "NEVER HAVE I EVER",
+  "sessionPulse": "Session pulse",
+  "answeredCount": "{p0}",
+  "@answeredCount": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "answeredLabel": "Answered",
+  "diceEmoji": "🎲",
+  "tapNextReady": "Tap next when you are ready for another card.",
+  "randomPoolLine": "Random pool: {p0}",
+  "@randomPoolLine": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "goChatGoodMorning": "Go to chat and say \"Good morning\" to start!",
+  "goChatGoodNight": "Go to chat and say \"Good night\" to start!",
+  "sayWakeUpAlarm": "Say \"Wake me up at [time]\" in chat to set a dynamic alarm!",
+  "eraseMemoryFacts": "This will erase all AI memory facts. She won't remember anything about you.",
+  "darlingPromiseQuote": "\"My darling, I'll fight, create, and protect — just for you.\" — Zero Two 💕",
+  "callMonitorNeedsSms": "Call Monitor needs \"Phone & call logs\" and \"SMS\" for full missed-call detection. On Android 11+ these are restricted. Enabling Notification Access adds a backup that reads the missed-call notification directly.",
+  "lastMessagePreview": "Last message: {p0}",
+  "@lastMessagePreview": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "lastErrorPreview": "Last error: {p0}",
+  "@lastErrorPreview": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "timeFormat": "{p0}:00",
+  "@timeFormat": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "callMonitorNeedsAccess": "Call Monitor needs \"Phone & call logs\" and \"SMS\" access. On Android 11+ these are restricted. Enabling Notification Access adds a backup that reads the missed-call notification directly.",
+  "carEmoji": "🚗",
+  "timeAgoAndDistance": "{p0} • {p1}",
+  "@timeAgoAndDistance": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      },
+      "p1": {
+        "type": "Object"
+      }
+    }
+  },
+  "spotNoteText": "📝 {p0}",
+  "@spotNoteText": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "coordinatePair": "{p0}, {p1}",
+  "@coordinatePair": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      },
+      "p1": {
+        "type": "Object"
+      }
+    }
+  },
+  "zeroTwoSays": "Zero Two says",
+  "lifeOsTitle": "LIFE OS",
+  "seeAll": "See all →",
+  "multiAgentBrain": "Multi-Agent Brain",
+  "dollarAmountValue": "${p0}",
+  "@dollarAmountValue": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "activeSubscriptionCount": "{p0}",
+  "@activeSubscriptionCount": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "pricePerMonth": "${p0}/mo",
+  "@pricePerMonth": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "briefcaseEmoji": "💼",
+  "chartEmoji": "📊",
+  "gainPercentValue": "{p0}{p1}%",
+  "@gainPercentValue": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      },
+      "p1": {
+        "type": "Object"
+      }
+    }
+  },
+  "expenseTotalAmount": "${p0}",
+  "@expenseTotalAmount": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "peopleCountLabel": "{p0} people",
+  "@peopleCountLabel": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "expenseAmountValue": "${p0}",
+  "@expenseAmountValue": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "perPersonAmount": "${p0}/ea",
+  "@perPersonAmount": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "signedAmountLabel": "{p0}{p1}",
+  "@signedAmountLabel": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      },
+      "p1": {
+        "type": "Object"
+      }
+    }
+  },
+  "payAmountLabel": "Pay ₹{p0}",
+  "@payAmountLabel": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "txDateCategory": "{p0} • {p1}",
+  "@txDateCategory": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      },
+      "p1": {
+        "type": "Object"
+      }
+    }
+  },
+  "signedTxAmount": "{p0}{p1}",
+  "@signedTxAmount": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      },
+      "p1": {
+        "type": "Object"
+      }
+    }
+  },
+  "wrongPinDarling": "Wrong PIN, Darling 😤",
+  "pinSet": "PIN set! 🔒",
+  "chatExportedClipboard": "Chat exported to clipboard!",
+  "exportErrorMessage": "Error: {p0}",
+  "@exportErrorMessage": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "deletePersonaQuestion": "Delete {p0}?",
+  "@deletePersonaQuestion": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "passwordLengthTimeAgo": "{p0}ch | {p1}",
+  "@passwordLengthTimeAgo": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      },
+      "p1": {
+        "type": "Object"
+      }
+    }
+  },
+  "noteEmoji": "📝",
+  "loginNumber02": "02",
+  "invoiceAmountValue": "{p0}{p1}",
+  "@invoiceAmountValue": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      },
+      "p1": {
+        "type": "Object"
+      }
+    }
+  },
+  "goalProgressLabel": "{p0}/{p1}",
+  "@goalProgressLabel": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      },
+      "p1": {
+        "type": "Object"
+      }
+    }
+  },
+  "needSamplesSecondsRecommended": "Need {p0}-{p1} samples, {p2}-{p3} seconds each. Recommended: {p4} clean clips.",
+  "@needSamplesSecondsRecommended": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      },
+      "p1": {
+        "type": "Object"
+      },
+      "p2": {
+        "type": "Object"
+      },
+      "p3": {
+        "type": "Object"
+      },
+      "p4": {
+        "type": "Object"
+      }
+    }
+  },
+  "statusSimulatedNoModel": "{p0} — simulated, no model",
+  "@statusSimulatedNoModel": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "runTrainingCheck": "Run Training Check",
+  "moonEmoji": "🌙",
+  "patternTypeAppearances": "{p0} • {p1} appearances",
+  "@patternTypeAppearances": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      },
+      "p1": {
+        "type": "Object"
+      }
+    }
+  },
+  "intensityAtHour": "Intensity {p0}% at {p1}:00",
+  "@intensityAtHour": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      },
+      "p1": {
+        "type": "Object"
+      }
+    }
+  },
+  "intensityWithTrigger": "Intensity {p0}%{p1}",
+  "@intensityWithTrigger": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      },
+      "p1": {
+        "type": "Object"
+      }
+    }
+  },
+  "bookmarksSaved": "{p0} saved",
+  "@bookmarksSaved": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "clipboardEmoji": "📋",
+  "checkmarkEmoji": "✅",
+  "graduationCapEmoji": "🎓",
+  "friendRequestSent": "Friend request sent.",
+  "friendAdded": "Friend added.",
+  "emojiTypeUpper": "{p0} {p1}",
+  "@emojiTypeUpper": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      },
+      "p1": {
+        "type": "Object"
+      }
+    }
+  },
+  "outOfTenSuffix": "/10",
+  "editNoteLabel": "Edit note — {p0}",
+  "@editNoteLabel": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "calorieTracker": "Calorie Tracker",
+  "noFoodLoggedToday": "No food logged today",
+  "mindfulBreathing": "MINDFUL BREATHING",
+  "addYourFirstHabitAbove": "Add your first habit above!",
+  "goodMorningWaitingForYou": "\"Good morning {p0}~ I've been waiting for you!\" 🌸",
+  "@goodMorningWaitingForYou": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "comeBackTomorrowName": "\"Come back tomorrow, {p0}~ I'll be waiting! 🌸\"",
+  "@comeBackTomorrowName": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "trackPromptsHaveHavent": "Track how many prompts land on \"I have\" versus \"I haven't\" as the deck rolls forward."
 }
