@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<wallpaper xmlns:android="http://schemas.android.com/apk/res/android"
+    android:description="@string/live_wallpaper_description"
+    android:icon="@mipmap/ic_launcher_zero_two"
+    android:label="Zero Two Live Wallpaper"
+    android:settingsActivity="com.example.anime_waifu.MainActivity"
+    android:thumbnail="@drawable/waifu_avatar" />
