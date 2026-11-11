@@ -169,7 +169,7 @@ def build_block(nodes, x, idx, initializers, attn_mask, batch, seq_len, hidden, 
     )
 
     mask_float = f"{prefix}_mask_float"
-    nodes.append(make_node("Cast", [mask_exp_output], [mask_float], "Cast", to=1))
+    nodes.append(make_node("Cast", [mask_exp_output], [mask_float], f"{prefix}.cast", to=1))
 
     inv_mask = f"{prefix}_inv_mask"
     nodes.append(make_node("Sub", [one_name, mask_float], [inv_mask], name=f"{prefix}.inv_mask"))
@@ -279,13 +279,12 @@ def build_model():
 
     # Output projection (skip layer norm for ONNX compatibility)
     out_head = np.random.randn(hidden, VOCAB_SIZE).astype(np.float32) * 0.1
-    out_head = np.random.randn(hidden, VOCAB_SIZE).astype(np.float32) * 0.1
     t_out = helper.make_tensor(
         "out_head.weight", TensorProto.FLOAT, (hidden, VOCAB_SIZE), out_head.flatten().tolist()
     )
     initializers.append(t_out)
 
-    nodes.append(make_node("Gemm", [x, "out_head"], ["logits"], name="out_head"))
+    nodes.append(make_node("MatMul", [x, "out_head.weight"], ["logits"], name="out_head"))
 
     # Graph outputs
     logits = helper.make_tensor_value_info("logits", TensorProto.FLOAT, [batch, seq_len, VOCAB_SIZE])
@@ -339,17 +338,19 @@ def main():
     sess_options.intra_op_num_threads = 2
 
     from onnxruntime.quantization import quantize_dynamic, QuantType
-    q_model = quantize_dynamic(
-        temp_path, temp_path,
-        weight_type=QuantType.QUInt8,
-        per_channel=False,
-        reduce_range=False,
-    )
-
-    # Save
-    onnx.save(q_model, str(OUTPUT))
-    size_mb = OUTPUT.stat().st_size / (1024 * 1024)
-    size_mb = OUTPUT.stat().st_size / (1024 * 1024)
+    try:
+        q_model = quantize_dynamic(
+            temp_path, temp_path,
+            weight_type=QuantType.QUInt8,
+            per_channel=False,
+            reduce_range=False,
+        )
+        onnx.save(q_model, str(OUTPUT))
+        size_mb = OUTPUT.stat().st_size / (1024 * 1024)
+    except Exception as e:
+        print(f"  Quantization skipped: {e}")
+        onnx.save(model, str(OUTPUT))
+        size_mb = OUTPUT.stat().st_size / (1024 * 1024)
     print(f"  Saved: {OUTPUT} ({size_mb:.2f} MB)")
 
     # Verify with ONNX Runtime
