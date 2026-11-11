@@ -611,7 +611,7 @@ if (!checkWebGL()) {
   document.getElementById('error').style.display = 'none';
   
   // Wait for Three.js to load
-  if (typeof THREE === 'undefined' || typeof THREE.GLTFLoader === 'undefined' || typeof VRMLoaderPlugin === 'undefined') {
+  if (typeof THREE === 'undefined' || typeof THREE.GLTFLoader === 'undefined' || typeof THREE.VRMLoaderPlugin === 'undefined') {
     showError('Loading Error', 'Required libraries not loaded. Please ensure internet connection.');
   } else {
     main();
@@ -712,14 +712,14 @@ if (!checkWebGL()) {
     
     let vrm = null;
     const loader = new THREE.GLTFLoader();
-    loader.register((parser) => new VRMLoaderPlugin(parser));
+    loader.register((parser) => new THREE.VRMLoaderPlugin(parser));
     
     loader.load(${_jsString(modelUri)}, (gltf) => {
       vrm = gltf.userData.vrm;
       if (vrm) {
         if (vrm.lookAt) vrm.lookAt.autoUpdate = false;
-        VRMUtils.removeUnnecessaryVertices(gltf.scene);
-        VRMUtils.removeUnnecessaryJoints(gltf.scene);
+        THREE.VRMUtils.removeUnnecessaryVertices(gltf.scene);
+        THREE.VRMUtils.removeUnnecessaryJoints(gltf.scene);
         scene.add(vrm.scene);
         vrm.scene.rotation.y = Math.PI;
         vrm.scene.traverse(function(node) {

@@ -249,6 +249,7 @@ import 'package:anime_waifu/screens/wellness/wellness_reminders_page.dart';
 import 'package:anime_waifu/screens/utilities/editable_profile_page.dart';
 import 'package:anime_waifu/screens/launcher/o2_launcher_home.dart';
 import 'package:anime_waifu/screens/launcher/app_drawer_page.dart';
+import 'package:anime_waifu/screens/auth/auth_guard_screen.dart';
 
 // ── AR Screens ────────────────────────────────────────────────────────────
 import 'package:anime_waifu/screens/ar/ar_companion_page.dart';
@@ -552,7 +553,7 @@ class AppRouter {
 
   // ── Route Map ───────────────────────────────────────────────────────────
   static Map<String, WidgetBuilder> get routes => {
-    launcherHome: (_) => const O2LauncherHome(),
+    launcherHome: (_) => const AuthGuardScreen(child: O2LauncherHome()),
     launcherChat: (_) => const ChatHomePage(),
     chat: (_) => const ChatHomePage(),
     appDrawer: (_) => const AppDrawerPage(),

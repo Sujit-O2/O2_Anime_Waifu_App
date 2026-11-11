@@ -542,14 +542,40 @@ class AppThemes {
   // ═══════════════════════════════════════════════════════════════════════════
 
   /// Base dark [TextTheme] built once from Google Fonts "Outfit".
+  /// Strips any inherited [TextDecoration] (underlines, line-throughs) from
+  /// every style in [theme]. Google Fonts can inherit underlines from Flutter's
+  /// web/material default text styles; this ensures a clean slate.
+  static TextTheme _stripDecorations(TextTheme theme) {
+    TextStyle? strip(TextStyle? s) =>
+        s?.copyWith(decoration: TextDecoration.none);
+    return theme.copyWith(
+      displayLarge: strip(theme.displayLarge),
+      displayMedium: strip(theme.displayMedium),
+      displaySmall: strip(theme.displaySmall),
+      headlineLarge: strip(theme.headlineLarge),
+      headlineMedium: strip(theme.headlineMedium),
+      headlineSmall: strip(theme.headlineSmall),
+      titleLarge: strip(theme.titleLarge),
+      titleMedium: strip(theme.titleMedium),
+      titleSmall: strip(theme.titleSmall),
+      bodyLarge: strip(theme.bodyLarge),
+      bodyMedium: strip(theme.bodyMedium),
+      bodySmall: strip(theme.bodySmall),
+      labelLarge: strip(theme.labelLarge),
+      labelMedium: strip(theme.labelMedium),
+      labelSmall: strip(theme.labelSmall),
+    );
+  }
+
+  /// Base dark [TextTheme] built once from Google Fonts "Outfit".
   /// Color fields are left null here and filled in per-build via `copyWith`.
-  static final TextTheme _baseDarkTextTheme = GoogleFonts.outfitTextTheme(
-    ThemeData.dark().textTheme,
+  static final TextTheme _baseDarkTextTheme = _stripDecorations(
+    GoogleFonts.outfitTextTheme(ThemeData.dark().textTheme),
   );
 
   /// Base light [TextTheme] built once from Google Fonts "Outfit".
-  static final TextTheme _baseLightTextTheme = GoogleFonts.outfitTextTheme(
-    ThemeData.light().textTheme,
+  static final TextTheme _baseLightTextTheme = _stripDecorations(
+    GoogleFonts.outfitTextTheme(ThemeData.light().textTheme),
   );
 
   // ═══════════════════════════════════════════════════════════════════════════
