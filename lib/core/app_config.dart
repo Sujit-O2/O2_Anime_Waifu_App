@@ -94,7 +94,6 @@ class AppConfig {
     'DEFAULT_CITY': String.fromEnvironment('DEFAULT_CITY'),
     'BREVO_API_KEY': String.fromEnvironment('BREVO_API_KEY'),
     'CLOUDINARY_API_KEY': String.fromEnvironment('CLOUDINARY_API_KEY'),
-    'CLOUDINARY_API_SECRET': String.fromEnvironment('CLOUDINARY_API_SECRET'),
     'CLOUDINARY_CLOUD_NAME': String.fromEnvironment('CLOUDINARY_CLOUD_NAME'),
     'CLOUDINARY_FOLDER': String.fromEnvironment('CLOUDINARY_FOLDER'),
     'CLOUDINARY_VIDEO_FOLDER': String.fromEnvironment(
@@ -150,7 +149,6 @@ class AppConfig {
 
   String get brevoApiKey => _read('BREVO_API_KEY');
   String get cloudinaryApiKey => _read('CLOUDINARY_API_KEY');
-  String get cloudinaryApiSecret => _read('CLOUDINARY_API_SECRET');
   String get cloudinaryCloudName => _read('CLOUDINARY_CLOUD_NAME');
   String get cloudinaryFolder => _read('CLOUDINARY_FOLDER');
   String get cloudinaryVideoFolder => _read('CLOUDINARY_VIDEO_FOLDER');
