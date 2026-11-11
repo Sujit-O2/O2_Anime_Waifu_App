@@ -133,12 +133,16 @@ class _AiQuickActionsWidgetState extends State<AiQuickActionsWidget> {
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
               else
-                GestureDetector(
-                  onTap: _generateSuggestions,
-                  child: Icon(
-                    Icons.refresh_rounded,
-                    size: LauncherWidgetSpacing.iconMedium,
-                    color: Colors.white.withValues(alpha: 0.5),
+                Semantics(
+                  label: 'Refresh suggestions',
+                  button: true,
+                  child: GestureDetector(
+                    onTap: _generateSuggestions,
+                    child: Icon(
+                      Icons.refresh_rounded,
+                      size: LauncherWidgetSpacing.iconMedium,
+                      color: Colors.white.withValues(alpha: 0.5),
+                    ),
                   ),
                 ),
             ],
