@@ -553,8 +553,8 @@ class AppRouter {
 
   // ── Route Map ───────────────────────────────────────────────────────────
   static Map<String, WidgetBuilder> get routes => {
-    launcherHome: (_) => AuthGuardScreen(
-      child: const LauncherShell(chatWidget: ChatHomePage()),
+    launcherHome: (_) => const AuthGuardScreen(
+      child: LauncherShell(chatWidget: ChatHomePage(embedInShell: true)),
     ),
     launcherChat: (_) => const ChatHomePage(),
     chat: (_) => const ChatHomePage(),
