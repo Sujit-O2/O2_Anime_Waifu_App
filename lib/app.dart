@@ -108,10 +108,16 @@ class _VoiceAiAppState extends State<VoiceAiApp> {
         debugShowCheckedModeBanner: false,
         showPerformanceOverlay: false,
         showSemanticsDebugger: false,
-        builder: (context, child) => AppLockScope(
-          child: GlobalSafeArea(
-            top: false,
-            child: child ?? const SizedBox.shrink(),
+        builder: (context, child) => DefaultTextStyle(
+          style: (DefaultTextStyle.of(context).style).copyWith(
+            decoration: TextDecoration.none,
+            decorationColor: Colors.transparent,
+          ),
+          child: AppLockScope(
+            child: GlobalSafeArea(
+              top: false,
+              child: child ?? const SizedBox.shrink(),
+            ),
           ),
         ),
         localizationsDelegates: AppLocalizations.localizationsDelegates,

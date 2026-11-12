@@ -79,14 +79,16 @@ class CompanionQuickCard extends StatelessWidget {
                     ),
                   ],
                 ),
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(18),
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (_) => const CompanionEnginePage(),
+                child: Material(
+                  type: MaterialType.transparency,
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(18),
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => const CompanionEnginePage(),
+                      ),
                     ),
-                  ),
-                  child: Padding(
+                    child: Padding(
                     padding: const EdgeInsets.all(14),
                     child: Row(
                       children: [
@@ -201,6 +203,7 @@ class CompanionQuickCard extends StatelessWidget {
                           ),
                         ),
                       ],
+                    ),
                     ),
                   ),
                 ),

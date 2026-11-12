@@ -42,6 +42,8 @@ class _VrmCompanionOverlayState extends State<VrmCompanionOverlay>
   bool _initializedPosition = false;
   int _retryCount = 0;
   static const int _maxRetries = 3;
+  int _vrmLoadGeneration = 0;
+  bool _modelReady = false;
 
   InAppWebViewController? _webViewController;
   bool _isLowEndDevice = false;
@@ -127,6 +129,7 @@ class _VrmCompanionOverlayState extends State<VrmCompanionOverlay>
     _webViewController?.dispose();
     _webViewController = null;
     _retryCount = 0;
+    _vrmLoadGeneration++;
     VrmAnimationService.instance.stop();
     super.dispose();
   }
@@ -197,9 +200,83 @@ class _VrmCompanionOverlayState extends State<VrmCompanionOverlay>
       _error = null;
       _loading = false;
       _retryCount = 0;
+      _modelReady = false;
     });
     if (_expanded) {
       _ensureLoaded();
+    }
+  }
+
+  /// Polls the WebView until the async VRM load resolves.
+  ///
+  /// `onLoadStop` only means the HTML shell finished loading — the 8MB `.vrm`
+  /// is fetched and parsed afterwards, so a one-shot check at that point always
+  /// races the loader and falsely reports failure on slow devices.
+  Future<void> _awaitVrmLoadResult(InAppWebViewController controller) async {
+    final generation = ++_vrmLoadGeneration;
+    _modelReady = false;
+    final deadline = DateTime.now().add(const Duration(seconds: 45));
+
+    while (mounted &&
+        generation == _vrmLoadGeneration &&
+        DateTime.now().isBefore(deadline)) {
+      int? code;
+      try {
+        final result = await controller.evaluateJavascript(
+          source: 'window.vrmReady ? 1 : (window.vrmError ? 2 : 0)',
+        );
+        if (result is num) {
+          code = result.toInt();
+        } else if (result is String) {
+          code = int.tryParse(result);
+        }
+      } catch (_) {
+        // WebView was disposed or navigated away mid-poll.
+        return;
+      }
+
+      if (code == 1) {
+        if (mounted && generation == _vrmLoadGeneration) {
+          setState(() {
+            _modelReady = true;
+            _loading = false;
+            _error = null;
+          });
+          _lastCompanionMode = null;
+          _lastCompanionAffect = null;
+          _onCompanionStateChanged();
+          unawaited(_pushLipSyncToWebView());
+        }
+        VrmOverlaySettings.instance.trackLoadSuccess();
+        return;
+      }
+      if (code == 2) {
+        var message = 'Model failed to load';
+        try {
+          final err = await controller.evaluateJavascript(
+            source: 'String(window.vrmError || "")',
+          );
+          final text = err is String ? err.trim() : '';
+          if (text.isNotEmpty) message = text;
+        } catch (_) {}
+        if (mounted && generation == _vrmLoadGeneration) {
+          setState(() {
+            _loading = false;
+            _error = message;
+          });
+        }
+        VrmOverlaySettings.instance.trackError();
+        return;
+      }
+      await Future.delayed(const Duration(milliseconds: 250));
+    }
+
+    if (mounted && generation == _vrmLoadGeneration && !_modelReady) {
+      setState(() {
+        _loading = false;
+        _error = 'Model failed to load';
+      });
+      VrmOverlaySettings.instance.trackError();
     }
   }
 
@@ -1106,25 +1183,7 @@ if (!checkWebGL()) {
         _lastCompanionAffect = null;
         _onCompanionStateChanged();
         unawaited(_pushWeatherLighting(controller));
-        try {
-          await controller.evaluateJavascript(
-            source: '''
-            if (window.vrmReady) {
-              true;
-            } else if (window.vrmError) {
-              throw new Error(window.vrmError);
-            } else {
-              throw new Error('Model failed to load');
-            }
-          ''',
-          );
-        } catch (e) {
-          if (mounted) {
-            setState(() {
-              _loading = false;
-            });
-          }
-        }
+        await _awaitVrmLoadResult(controller);
       },
       onReceivedError: (controller, request, error) {
         _webViewController = controller;

@@ -31,6 +31,7 @@ abstract final class CoreRoutes {
   static const String animeMatchmaker = AppRouter.animeMatchmaker;
   static const String spoilerDiscussions = AppRouter.spoilerDiscussions;
   static const String appVault = AppRouter.appVault;
+  static const String dataVault = AppRouter.dataVault;
   static const String animeQuiz = AppRouter.animeQuiz;
   static const String animeRecommender = AppRouter.animeRecommender;
   static const String animeSection = AppRouter.animeSection;
@@ -140,6 +141,7 @@ abstract final class CoreRoutes {
 /// Real-Life Utility routes.
 abstract final class RealLifeUtilityRoutes {
   static const String arRuler = AppRouter.arRuler;
+  static const String arCompanion = AppRouter.arCompanion;
   static const String billSplitter = AppRouter.billSplitter;
   static const String emergencySos = AppRouter.emergencySos;
   static const String medicationReminder = AppRouter.medicationReminder;

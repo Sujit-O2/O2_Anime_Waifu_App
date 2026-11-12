@@ -359,7 +359,7 @@ class _PremiumDrawerState extends State<PremiumDrawer>
                                     _NavItem(
                                       icon: Icons.chat_bubble_rounded,
                                       label: 'Chat',
-                                      index: 0,
+                                      index: 1,
                                       accentColor: tokens.glowColor,
                                     ),
                                     const _NavItem(
