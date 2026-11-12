@@ -567,15 +567,14 @@ class AppThemes {
     );
   }
 
-  /// Base dark [TextTheme] built once from Google Fonts "Outfit".
-  /// Color fields are left null here and filled in per-build via `copyWith`.
+  /// Base dark [TextTheme] — uses system Roboto so no network is required.
   static final TextTheme _baseDarkTextTheme = _stripDecorations(
-    GoogleFonts.outfitTextTheme(ThemeData.dark().textTheme),
+    ThemeData.dark().textTheme,
   );
 
-  /// Base light [TextTheme] built once from Google Fonts "Outfit".
+  /// Base light [TextTheme] — uses system Roboto so no network is required.
   static final TextTheme _baseLightTextTheme = _stripDecorations(
-    GoogleFonts.outfitTextTheme(ThemeData.light().textTheme),
+    ThemeData.light().textTheme,
   );
 
   // ═══════════════════════════════════════════════════════════════════════════
@@ -792,55 +791,66 @@ class AppThemes {
     // on every theme build — only the color copyWith below is needed each time.
     final textTheme = (isDark ? _baseDarkTextTheme : _baseLightTextTheme)
         .copyWith(
-          displayLarge: GoogleFonts.outfit(
+          displayLarge: TextStyle(
             fontWeight: FontWeight.w800,
             color: onSurface,
+            decoration: TextDecoration.none,
           ),
-          displayMedium: GoogleFonts.outfit(
+          displayMedium: TextStyle(
             fontWeight: FontWeight.w800,
             color: onSurface,
+            decoration: TextDecoration.none,
           ),
-          headlineLarge: GoogleFonts.outfit(
+          headlineLarge: TextStyle(
             fontWeight: FontWeight.w800,
             color: onSurface,
+            decoration: TextDecoration.none,
           ),
-          headlineMedium: GoogleFonts.outfit(
+          headlineMedium: TextStyle(
             fontWeight: FontWeight.w700,
             color: onSurface,
+            decoration: TextDecoration.none,
           ),
-          headlineSmall: GoogleFonts.outfit(
+          headlineSmall: TextStyle(
             fontWeight: FontWeight.w700,
             color: onSurface,
+            decoration: TextDecoration.none,
           ),
-          titleLarge: GoogleFonts.outfit(
+          titleLarge: TextStyle(
             fontWeight: FontWeight.w700,
             color: onSurface,
+            decoration: TextDecoration.none,
           ),
-          titleMedium: GoogleFonts.outfit(
+          titleMedium: TextStyle(
             fontWeight: FontWeight.w700,
             color: onSurface,
+            decoration: TextDecoration.none,
           ),
-          titleSmall: GoogleFonts.outfit(
+          titleSmall: TextStyle(
             fontWeight: FontWeight.w700,
             color: onSurface,
+            decoration: TextDecoration.none,
           ),
-          bodyLarge: GoogleFonts.outfit(color: onSurface, height: 1.45),
-          bodyMedium: GoogleFonts.outfit(color: onSurfaceMuted, height: 1.45),
-          bodySmall: GoogleFonts.outfit(color: onSurfaceSoft, height: 1.35),
-          labelLarge: GoogleFonts.outfit(
+          bodyLarge: TextStyle(color: onSurface, height: 1.45, decoration: TextDecoration.none),
+          bodyMedium: TextStyle(color: onSurfaceMuted, height: 1.45, decoration: TextDecoration.none),
+          bodySmall: TextStyle(color: onSurfaceSoft, height: 1.35, decoration: TextDecoration.none),
+          labelLarge: TextStyle(
             fontWeight: FontWeight.w700,
             letterSpacing: 0.2,
             color: onSurface,
+            decoration: TextDecoration.none,
           ),
-          labelMedium: GoogleFonts.outfit(
+          labelMedium: TextStyle(
             fontWeight: FontWeight.w700,
             letterSpacing: 0.25,
             color: onSurface,
+            decoration: TextDecoration.none,
           ),
-          labelSmall: GoogleFonts.outfit(
+          labelSmall: TextStyle(
             fontWeight: FontWeight.w700,
             letterSpacing: 0.4,
             color: onSurfaceMuted,
+            decoration: TextDecoration.none,
           ),
         );
     final colorScheme =

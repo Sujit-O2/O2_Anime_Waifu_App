@@ -1,68 +1,43 @@
 import 'dart:async';
-import 'dart:io';
-import 'package:flutter/services.dart' show rootBundle;
-import 'package:path_provider/path_provider.dart';
+import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 
+/// Serves Flutter assets over a local HTTP server so that WebView's
+/// fetch() / XMLHttpRequest can load them. GLTFLoader uses fetch() internally
+/// and cannot load file:// URIs on Android WebView.
 class VrmCompanionService {
   VrmCompanionService._();
   static final VrmCompanionService instance = VrmCompanionService._();
 
-  static const String _assetPath = 'assets/vrm/o2_waifu.vrm';
-  String? _cachedPath;
-  bool _copying = false;
+  static const int _port = 8095;
+  static const String _vrmAssetPath = 'assets/vrm/o2_waifu.vrm';
 
-  /// Returns a file:// URI string to the VRM file in app cache.
-  /// Copies from assets on first call (lazy, one-time).
+  InAppLocalhostServer? _server;
+  bool _started = false;
+
+  Future<void> _ensureServerStarted() async {
+    if (_started) return;
+    _server = InAppLocalhostServer(port: _port);
+    await _server!.start();
+    _started = true;
+    AppLogger.info('VrmService', 'Localhost server started on port $_port');
+  }
+
+  /// Returns an HTTP URL to the VRM file served from the local asset server.
+  /// fetch() works with http:// on Android WebView.
   Future<String?> getVrmFileUri() async {
-    if (_cachedPath != null && await File(_cachedPath!).exists()) {
-      return 'file://$_cachedPath';
-    }
-    final expectedPath = await _expectedOutputPath();
-    if (expectedPath != null) {
-      final existing = File(expectedPath);
-      if (await existing.exists() && await existing.length() > 1024) {
-        _cachedPath = expectedPath;
-        return 'file://$_cachedPath';
-      }
-    }
-    if (_copying) {
-      // Wait for in-progress copy
-      while (_copying) {
-        await Future.delayed(const Duration(milliseconds: 100));
-      }
-      if (_cachedPath != null && await File(_cachedPath!).exists()) {
-        return 'file://$_cachedPath';
-      }
-      return null;
-    }
-    _copying = true;
     try {
-      final data = await rootBundle.load(_assetPath);
-      final dir = await getApplicationSupportDirectory();
-      final outPath = '${dir.path}/o2_waifu.vrm';
-      final file = File(outPath);
-      await file.writeAsBytes(data.buffer.asUint8List(), flush: true);
-      _cachedPath = outPath;
-      AppLogger.info('VrmService', 'VRM copied to $outPath');
-      return 'file://$_cachedPath';
+      await _ensureServerStarted();
+      const uri = 'http://localhost:$_port/$_vrmAssetPath';
+      AppLogger.info('VrmService', 'VRM URI: $uri');
+      return uri;
     } catch (e, st) {
-      AppLogger.error('VrmService', 'Failed to copy VRM', e, st);
-      return null;
-    } finally {
-      _copying = false;
-    }
-  }
-
-  Future<String?> _expectedOutputPath() async {
-    try {
-      final dir = await getApplicationSupportDirectory();
-      return '${dir.path}/o2_waifu.vrm';
-    } catch (e) {
+      AppLogger.error('VrmService', 'Failed to start localhost server', e, st);
       return null;
     }
   }
 
-  bool get isCached => _cachedPath != null;
-  String? get cachedPath => _cachedPath;
+  bool get isCached => _started;
+  String? get cachedPath =>
+      _started ? 'http://localhost:$_port/$_vrmAssetPath' : null;
 }

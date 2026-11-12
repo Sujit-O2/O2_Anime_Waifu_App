@@ -4,6 +4,8 @@ import 'package:anime_waifu/widgets/launcher/launcher_padding.dart';
 import 'package:anime_waifu/config/app_palette.dart';
 import 'package:anime_waifu/widgets/vrm/vrm_companion_overlay.dart';
 import 'package:anime_waifu/services/companion/autonomous_companion_engine.dart';
+import 'package:anime_waifu/core/router/app_router.dart';
+import 'package:go_router/go_router.dart';
 // ignore_for_file: unused_import, unused_element, prefer_const_constructors, prefer_const_literals_to_create_immutables
 import 'dart:async';
 import 'dart:math' as math;
@@ -695,7 +697,11 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
         color: LauncherColors.secondary,
         onTap: () {
           _closeOrbMenu();
-          widget.onOpenChat?.call();
+          if (widget.onOpenChat != null) {
+            widget.onOpenChat!();
+          } else {
+            context.go(AppRouter.launcherChat);
+          }
         },
       ),
       (
@@ -956,7 +962,11 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
                 color: LauncherColors.secondary,
                 onTap: () {
                   Navigator.pop(context);
-                  widget.onOpenChat?.call();
+                  if (widget.onOpenChat != null) {
+                    widget.onOpenChat!();
+                  } else {
+                    context.go(AppRouter.launcherChat);
+                  }
                 },
               ),
               _orbMenuItem(
