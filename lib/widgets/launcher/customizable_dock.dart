@@ -171,9 +171,19 @@ class _CustomizableDockState extends State<CustomizableDock>
   }
 
   void _launch(DockItem item) {
+    HapticGate.run(HapticFeedback.lightImpact);
+    // In-app AI chat takes priority over the external SMS app when a chat
+    // entry is tapped and the shell provided an onOpenChat callback.
+    final wantsChat = item.id == 'mms' ||
+        item.id == 'chat' ||
+        item.id == 'ai_chat' ||
+        item.id == 'chat_bubble_rounded';
+    if (wantsChat && widget.onOpenChat != null) {
+      widget.onOpenChat!();
+      return;
+    }
     final pkg = item.packageName;
     if (pkg == null || pkg.isEmpty) return;
-    HapticGate.run(HapticFeedback.lightImpact);
     AndroidBridge.instance.openApp(pkg);
   }
 

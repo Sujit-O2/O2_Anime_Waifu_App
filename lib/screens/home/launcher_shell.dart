@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/config/launcher_colors.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
+import 'package:anime_waifu/core/navigation/embedded_back_bridge.dart';
 import 'package:anime_waifu/widgets/launcher_home_action_scope.dart';
 
 /// LauncherShell wraps the O2 Launcher home, existing chat, and settings
@@ -193,6 +194,10 @@ class _LauncherShellState extends State<LauncherShell> {
   void _handleBack() {
     if (_showAppDrawer) {
       _closeAppsDrawer();
+      return;
+    }
+    // Embedded chat owns its internal pages first (drawer/nav depth).
+    if (_currentIndex == 1 && EmbeddedBackBridge.handleBack()) {
       return;
     }
     if (_currentIndex != 0) {

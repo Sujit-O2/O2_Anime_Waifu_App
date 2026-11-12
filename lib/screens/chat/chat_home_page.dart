@@ -133,10 +133,16 @@ import 'package:anime_waifu/screens/utilities/main_notifications.dart';
 import 'package:anime_waifu/screens/utilities/main_settings.dart';
 import 'package:anime_waifu/screens/utilities/videos_page.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
+import 'package:anime_waifu/core/navigation/embedded_back_bridge.dart';
 import 'package:anime_waifu/widgets/launcher_home_action_scope.dart';
 
 class ChatHomePage extends StatefulWidget {
-  const ChatHomePage({super.key});
+  /// When true, this page is a tab inside [LauncherShell] — the shell owns
+  /// app-level back (tab exit / double-back exit) via [EmbeddedBackBridge],
+  /// and this page must not call `SystemNavigator.pop()`.
+  final bool embedInShell;
+
+  const ChatHomePage({super.key, this.embedInShell = false});
 
   @override
   State<ChatHomePage> createState() => _ChatHomePageState();
@@ -510,6 +516,9 @@ class _ChatHomePageState extends State<ChatHomePage>
     AppStateLifecycleCoordinator.instance.registerScreenScope(
       _lifecycleScopeId,
     );
+    if (widget.embedInShell) {
+      EmbeddedBackBridge.register(_handleEmbeddedBack);
+    }
     WidgetsBinding.instance.addObserver(this);
     // Deep Screen Vision: Observe shared screen shots over the shoulder (fix #16, #17)
     _intentSub = ReceiveSharingIntent.instance.getMediaStream().listen((
@@ -2375,6 +2384,9 @@ class _ChatHomePageState extends State<ChatHomePage>
   @override
   void dispose() {
     _isDisposed = true;
+    if (widget.embedInShell) {
+      EmbeddedBackBridge.unregister(_handleEmbeddedBack);
+    }
     AppStateLifecycleCoordinator.instance.disposeScreen(_lifecycleScopeId);
     _removeProactiveListener?.call();
     _removeProactiveListener = null;
@@ -5283,6 +5295,17 @@ class _ChatHomePageState extends State<ChatHomePage>
     await _ensureWakeWordActive();
   }
 
+  /// Shell back hook: consume only when chat is on an internal page.
+  bool _handleEmbeddedBack() {
+    if (_navIndex != 0) {
+      if (mounted) {
+        setState(() => _navIndex = 0);
+      }
+      return true;
+    }
+    return false;
+  }
+
   @override
   Widget build(BuildContext context) {
     return ValueListenableBuilder<AppThemeMode>(
@@ -5298,11 +5321,16 @@ class _ChatHomePageState extends State<ChatHomePage>
           canPop: false,
           onPopInvokedWithResult: (bool didPop, _) {
             if (didPop) return;
+            // Embedded in LauncherShell: only handle chat's internal pages.
+            // Tab exit / app exit is owned by the shell via EmbeddedBackBridge.
             if (_navIndex != 0) {
               if (mounted) {
                 setState(() => _navIndex = 0);
               }
-            } else if (Navigator.canPop(context)) {
+              return;
+            }
+            if (widget.embedInShell) return;
+            if (Navigator.canPop(context)) {
               Navigator.pop(context);
             } else {
               SystemNavigator.pop();

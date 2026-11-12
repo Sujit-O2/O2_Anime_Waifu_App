@@ -1187,6 +1187,17 @@ if (!checkWebGL()) {
       },
       onReceivedError: (controller, request, error) {
         _webViewController = controller;
+        // initialData + baseUrl=file:/// can surface main-frame errors for the
+        // virtual document before scripts run — not a real model failure.
+        // Subresource failures are reported by the page via window.vrmError
+        // and picked up by _awaitVrmLoadResult.
+        final url = request.url.toString();
+        final isMainFrame = request.isForMainFrame ?? true;
+        final isVirtualDoc = url.isEmpty ||
+            url == 'about:blank' ||
+            url == 'file:///' ||
+            url == 'file://';
+        if (!isMainFrame || isVirtualDoc || _modelReady) return;
         if (mounted) {
           setState(() {
             _error = error.description;
@@ -1196,13 +1207,24 @@ if (!checkWebGL()) {
       },
       onConsoleMessage: (controller, consoleMessage) {
         _webViewController = controller;
-        if (consoleMessage.messageLevel == ConsoleMessageLevel.ERROR) {
-          if (mounted) {
-            setState(() {
-              _error = 'JavaScript error: ${consoleMessage.message}';
-              _loading = false;
-            });
-          }
+        // three.js / GLTFLoader log non-fatal noise at ERROR level. Tearing
+        // the WebView down on every console error shows a permanent
+        // "JavaScript error" screen even when the model loads fine.
+        // Load success/failure is owned by _awaitVrmLoadResult.
+        if (consoleMessage.messageLevel != ConsoleMessageLevel.ERROR) return;
+        if (_modelReady) return;
+        final msg = consoleMessage.message;
+        final lower = msg.toLowerCase();
+        final looksFatal = lower.contains('uncaught') ||
+            lower.contains('model failed') ||
+            lower.contains('webgl is not available') ||
+            lower.contains('required libraries not loaded');
+        if (!looksFatal) return;
+        if (mounted) {
+          setState(() {
+            _error = 'JavaScript error: $msg';
+            _loading = false;
+          });
         }
       },
       androidOnPermissionRequest: (controller, origin, resources) async {
@@ -1214,6 +1236,10 @@ if (!checkWebGL()) {
       },
       onReceivedHttpError: (controller, request, errorResponse) {
         _webViewController = controller;
+        final url = request.url.toString();
+        final isMainFrame = request.isForMainFrame ?? true;
+        if (!isMainFrame || _modelReady) return;
+        if (url.endsWith('.png') || url.endsWith('.ico')) return;
         if (mounted) {
           setState(() {
             _error = 'HTTP error: ${errorResponse.statusCode}';
