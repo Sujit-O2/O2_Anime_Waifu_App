@@ -9,6 +9,7 @@ import 'package:anime_waifu/config/launcher_colors.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
 import 'package:anime_waifu/core/navigation/embedded_back_bridge.dart';
 import 'package:anime_waifu/widgets/launcher_home_action_scope.dart';
+import 'package:anime_waifu/widgets/vrm/vrm_companion_overlay.dart';
 
 /// LauncherShell wraps the O2 Launcher home, existing chat, and settings
 /// into a bottom-tab navigation shell with animated transitions.
@@ -196,6 +197,10 @@ class _LauncherShellState extends State<LauncherShell> {
       _closeAppsDrawer();
       return;
     }
+    // Full-screen 3D companion page closes before anything else.
+    if (VrmCompanionOverlay.handleBack()) {
+      return;
+    }
     // Embedded chat owns its internal pages first (drawer/nav depth).
     if (_currentIndex == 1 && EmbeddedBackBridge.handleBack()) {
       return;
@@ -235,6 +240,8 @@ class _LauncherShellState extends State<LauncherShell> {
                       children: [_buildTab(0), _buildTab(1)],
                     ),
                   ),
+                  // Single shared VRM overlay — avoids dual WebView/server races.
+                  const VrmCompanionOverlay(),
                 ],
               ),
               bottomNavigationBar: _showAppDrawer || _currentIndex == 1
