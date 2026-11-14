@@ -112,6 +112,11 @@ class _LauncherShellState extends State<LauncherShell> {
 
   /// N12: per-tab overlay style derived from the active theme instead of a
   /// global `SystemChrome.setSystemUIOverlayStyle` call.
+  ///
+  /// Status-bar icons are always light because StatusBarScrim paints a
+  /// dark band behind them whenever the bar is revealed (keyboard opening
+  /// under immersiveSticky). The navigation bar keeps its theme mapping —
+  /// it floats over page content, not over the scrim.
   static SystemUiOverlayStyle _overlayStyleFor(BuildContext context) {
     final Brightness brightness = Theme.of(context).brightness;
     final Brightness icons = brightness == Brightness.dark
@@ -119,8 +124,8 @@ class _LauncherShellState extends State<LauncherShell> {
         : Brightness.dark;
     return SystemUiOverlayStyle(
       statusBarColor: Colors.transparent,
-      statusBarIconBrightness: icons,
-      statusBarBrightness: brightness,
+      statusBarIconBrightness: Brightness.light,
+      statusBarBrightness: Brightness.dark,
       systemNavigationBarColor: Colors.transparent,
       systemNavigationBarIconBrightness: icons,
       systemNavigationBarDividerColor: Colors.transparent,

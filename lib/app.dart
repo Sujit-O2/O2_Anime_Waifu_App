@@ -11,6 +11,7 @@ import 'package:anime_waifu/core/providers/theme_provider.dart';
 import 'package:anime_waifu/core/notifiers/theme_notifiers.dart'
     show themeNotifier;
 import 'package:anime_waifu/core/widgets/global_safe_area.dart';
+import 'package:anime_waifu/core/widgets/status_bar_scrim.dart';
 import 'package:anime_waifu/widgets/app_lock_wrapper.dart';
 import 'package:anime_waifu/services/security_privacy/app_lock_service.dart';
 import 'package:anime_waifu/widgets/error_boundary.dart';
@@ -62,11 +63,10 @@ class _AppLockScopeState extends State<AppLockScope> {
   }
 
   @override
-  Widget build(BuildContext context) =>
-      AppLockScopeData(
-        lockKey: _lockKey,
-        child: AppLockWrapper(key: _lockKey, child: widget.child),
-      );
+  Widget build(BuildContext context) => AppLockScopeData(
+    lockKey: _lockKey,
+    child: AppLockWrapper(key: _lockKey, child: widget.child),
+  );
 }
 
 class AppLockScopeData extends InheritedWidget {
@@ -116,7 +116,7 @@ class _VoiceAiAppState extends State<VoiceAiApp> {
           child: AppLockScope(
             child: GlobalSafeArea(
               top: false,
-              child: child ?? const SizedBox.shrink(),
+              child: StatusBarScrim(child: child ?? const SizedBox.shrink()),
             ),
           ),
         ),
