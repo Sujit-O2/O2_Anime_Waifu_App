@@ -84,8 +84,9 @@ void main() {
     }
   }
 
-  testWidgets('renders identity row with a very long email at width 320',
-      (tester) async {
+  testWidgets('renders identity row with a very long email at width 320', (
+    tester,
+  ) async {
     await pumpDrawer(
       tester,
       size: const Size(320, 900),
@@ -97,8 +98,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('long email at 2x text scale does not overflow',
-      (tester) async {
+  testWidgets('long email at 2x text scale does not overflow', (tester) async {
     await pumpDrawer(
       tester,
       size: const Size(320, 900),
@@ -121,35 +121,35 @@ void main() {
     expect(wide.width, greaterThan(narrow.width));
   });
 
-  testWidgets('menu items expose button semantics with labels',
-      (tester) async {
+  testWidgets('menu items expose button semantics with labels', (tester) async {
     final handle = tester.ensureSemantics();
-    await pumpDrawer(tester);
+    // LauncherShell tabs are [home, chat], so the drawer's Chat item maps to
+    // index 1 (routing rework in 319974e8); pump with 1 to assert Chat's
+    // selected semantics.
+    await pumpDrawer(tester, currentIndex: 1);
 
-    expect(
-      find.bySemanticsLabel('Chat'),
-      findsOneWidget,
-    );
+    expect(find.bySemanticsLabel('Chat'), findsOneWidget);
     expect(find.bySemanticsLabel('Notifications'), findsOneWidget);
     expect(find.bySemanticsLabel('Media'), findsOneWidget);
     expect(find.bySemanticsLabel('All Features, NEW'), findsOneWidget);
     expect(find.bySemanticsLabel('Settings'), findsOneWidget);
 
-    final SemanticsNode chat =
-        tester.getSemantics(find.bySemanticsLabel('Chat'));
+    final SemanticsNode chat = tester.getSemantics(
+      find.bySemanticsLabel('Chat'),
+    );
     expect(chat.flagsCollection.isButton, isTrue);
     expect(chat.flagsCollection.isSelected, Tristate.isTrue);
 
-    final SemanticsNode media =
-        tester.getSemantics(find.bySemanticsLabel('Media'));
+    final SemanticsNode media = tester.getSemantics(
+      find.bySemanticsLabel('Media'),
+    );
     expect(media.flagsCollection.isButton, isTrue);
     expect(media.flagsCollection.isSelected, isNot(Tristate.isTrue));
 
     handle.dispose();
   });
 
-  testWidgets('about entry exposes a localized button label',
-      (tester) async {
+  testWidgets('about entry exposes a localized button label', (tester) async {
     final handle = tester.ensureSemantics();
     await pumpDrawer(tester);
 
@@ -158,8 +158,9 @@ void main() {
     handle.dispose();
   });
 
-  testWidgets('MediaQuery.disableAnimations jumps to the resting state',
-      (tester) async {
+  testWidgets('MediaQuery.disableAnimations jumps to the resting state', (
+    tester,
+  ) async {
     await pumpDrawer(tester, disableAnimations: true);
 
     // The entrance controller is parked at its end value, so the shell slide is

@@ -26,24 +26,23 @@ void _setUpSqfliteMock() {
   TestWidgetsFlutterBinding.ensureInitialized();
   databaseFactoryOrNull ??= databaseFactorySqflitePlugin;
   TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-      .setMockMethodCallHandler(
-        const MethodChannel('com.tekartik.sqflite'),
-        (call) async {
-          switch (call.method) {
-            case 'getDatabasesPath':
-              return '/tmp/semantics_coverage_test_dbs';
-            case 'openDatabase':
-              return 1;
-            case 'query':
-              return <Map<String, Object?>>[];
-            case 'rawInsert':
-            case 'insert':
-              return 1;
-            default:
-              return null;
-          }
-        },
-      );
+      .setMockMethodCallHandler(const MethodChannel('com.tekartik.sqflite'), (
+        call,
+      ) async {
+        switch (call.method) {
+          case 'getDatabasesPath':
+            return '/tmp/semantics_coverage_test_dbs';
+          case 'openDatabase':
+            return 1;
+          case 'query':
+            return <Map<String, Object?>>[];
+          case 'rawInsert':
+          case 'insert':
+            return 1;
+          default:
+            return null;
+        }
+      });
 }
 
 Future<void> _seed() async {
@@ -61,7 +60,13 @@ Future<void> _settle(WidgetTester tester) async {
 
 Map<String, String> _notif(String msg) => <String, String>{
   'msg': msg,
-  'ts': DateTime(2026, 10, 18, 9, 30).toIso8601String(),
+  // Dated *today* at a fixed hour so the "Saved today" grouping is
+  // deterministic whenever the suite runs (a hardcoded calendar date
+  // went stale and silently zeroed the count).
+  'ts': () {
+    final now = DateTime.now();
+    return DateTime(now.year, now.month, now.day, 9, 30).toIso8601String();
+  }(),
 };
 
 void main() {
@@ -81,14 +86,16 @@ void main() {
       expect(
         find.bySemanticsLabel('Back'),
         findsOneWidget,
-        reason: 'the app-bar back button is icon-only and must announce '
+        reason:
+            'the app-bar back button is icon-only and must announce '
             'its action',
       );
       handle.dispose();
     });
 
-    testWidgets('game cards expose a playable label and button role',
-        (tester) async {
+    testWidgets('game cards expose a playable label and button role', (
+      tester,
+    ) async {
       final handle = tester.ensureSemantics();
       await tester.pumpWidget(
         MaterialApp(theme: _theme, home: const GamesHubPage()),
@@ -110,8 +117,9 @@ void main() {
       handle.dispose();
     });
 
-    testWidgets('category chips announce label and selected state',
-        (tester) async {
+    testWidgets('category chips announce label and selected state', (
+      tester,
+    ) async {
       final handle = tester.ensureSemantics();
       await tester.pumpWidget(
         MaterialApp(theme: _theme, home: const GamesHubPage()),
@@ -178,13 +186,11 @@ void main() {
       expect(
         find.bySemanticsLabel('Clear all notifications'),
         findsOneWidget,
-        reason: 'the sweep icon button is icon-only and must announce '
+        reason:
+            'the sweep icon button is icon-only and must announce '
             'its action',
       );
-      expect(
-        find.bySemanticsLabel('Play Zero Two videos'),
-        findsOneWidget,
-      );
+      expect(find.bySemanticsLabel('Play Zero Two videos'), findsOneWidget);
       expect(
         find.bySemanticsLabel('Zero Two: Lunch check-in saved'),
         findsOneWidget,
@@ -193,8 +199,9 @@ void main() {
       handle.dispose();
     });
 
-    testWidgets('empty history settles into an announced live region',
-        (tester) async {
+    testWidgets('empty history settles into an announced live region', (
+      tester,
+    ) async {
       // ChatProvider.notifHistory is a synchronous list — the page has no
       // async load phase — so the live region covers the settled state
       // after the (synchronous) history read: the honest empty state.
@@ -213,7 +220,8 @@ void main() {
       expect(
         node.getSemanticsData().hasFlag(SemanticsFlag.isLiveRegion),
         isTrue,
-        reason: 'the settled notifications state must be announced without '
+        reason:
+            'the settled notifications state must be announced without '
             'requiring focus',
       );
       handle.dispose();
@@ -232,9 +240,7 @@ void main() {
       handle.dispose();
     });
 
-    testWidgets('feature count badge exposes a spoken summary', (
-      tester,
-    ) async {
+    testWidgets('feature count badge exposes a spoken summary', (tester) async {
       final handle = tester.ensureSemantics();
       await tester.pumpWidget(
         MaterialApp(theme: _theme, home: const FeaturesHubPage()),
@@ -271,7 +277,8 @@ void main() {
       expect(
         wordle.getSemanticsData().hasFlag(SemanticsFlag.isButton),
         isTrue,
-        reason: 'every feature tile is a primary action and must be tappable '
+        reason:
+            'every feature tile is a primary action and must be tappable '
             'for assistive technology',
       );
       handle.dispose();
