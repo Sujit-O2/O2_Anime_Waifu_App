@@ -1,12 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Modify this file to customize your launch splash screen -->
+<!-- API21+ launch background (this file is the one actually used: minSdk 24).
+     Previously this was `<item android:drawable="?android:colorBackground"/>`
+     (stale Flutter template), which painted a WHITE window background in
+     light uiMode — a white flash on cold start and a white band behind the
+     transparent status bar. Mirrors drawable/launch_background.xml. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:drawable="?android:colorBackground" />
-
-    <!-- You can insert your own image assets here -->
-    <!-- <item>
-        <bitmap
-            android:gravity="center"
-            android:src="@mipmap/launch_image" />
-    </item> -->
+    <!-- Background gradient -->
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:startColor="#1A1018"
+                android:endColor="#40141D"
+                android:angle="270"
+                android:type="linear"/>
+        </shape>
+    </item>
+    <!-- Centered launcher icon -->
+    <item
+        android:gravity="center"
+        android:width="120dp"
+        android:height="120dp">
+        <shape android:shape="oval">
+            <solid android:color="#30FF0057"/>
+        </shape>
+    </item>
+    <item
+        android:gravity="center"
+        android:drawable="@mipmap/ic_launcher"/>
 </layer-list>
