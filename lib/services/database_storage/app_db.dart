@@ -154,7 +154,9 @@ class AppDB {
           }
           try {
             await sqflite_plain.deleteDatabase(path);
-          } catch (_) {}
+          } catch (_) {
+            // Best effort: database startup proceeds with a fresh file.
+          }
           return await _openEncrypted(path, key);
         }
       }
