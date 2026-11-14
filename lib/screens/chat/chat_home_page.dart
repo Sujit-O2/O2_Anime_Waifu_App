@@ -19,7 +19,7 @@ import 'package:anime_waifu/core/providers/companion_profile_provider.dart';
 import 'package:anime_waifu/services/companion/autonomous_companion_engine.dart';
 import 'package:anime_waifu/widgets/companion/companion_banner.dart';
 import 'package:anime_waifu/services/avatar/avatar_lipsync_service.dart';
-import 'package:anime_waifu/widgets/vrm/vrm_companion_overlay.dart';
+import 'package:anime_waifu/widgets/live2d/live2d_companion_overlay.dart';
 import 'package:anime_waifu/services/profile/profile_context_builder.dart';
 import 'package:anime_waifu/core/providers/settings_provider.dart';
 import 'package:anime_waifu/core/providers/voice_provider.dart';
@@ -5847,11 +5847,11 @@ class _ChatHomePageState extends State<ChatHomePage>
                       _messages.isEmpty &&
                       !_isBusy)
                     Positioned.fill(child: ParticleOverlay(key: _particleKey)),
-                  // ── VRM Companion Overlay (only when NOT in shell) ─────
+                  // ── Live2D Companion Overlay (only when NOT in shell) ─────
                   if (!widget.embedInShell &&
                       _navIndex == 0 &&
                       !_isMultiSelectMode)
-                    const VrmCompanionOverlay(),
+                    const Live2DCompanionOverlay(),
                   // ── Multi-Select Delete Action Bar ────────────────────────────
                   if (_isMultiSelectMode)
                     ChatUiHelpers.buildDeleteActionBar(
