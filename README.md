@@ -377,7 +377,7 @@ flutter run
         <b>🔴 LIVE NEURAL TELEMETRY STREAM</b><br>
         <sub>Real-time consciousness arbitration • Emotion vector drift • Dynamic sub-agent coordination</sub>
         <br><br>
-        <img src="./assets/img/zero_two/debug_area.webp" alt="Live Neural Telemetry Stream" width="580" style="border-radius: 12px; border: 1px solid rgba(0, 229, 255, 0.4); max-width: 100%; box-shadow: 0 8px 30px rgba(0, 229, 255, 0.25);" />
+        <img src="./assets/img/zero_two/telemetry_area.webp" alt="Live Neural Telemetry Stream" width="580" style="border-radius: 12px; border: 1px solid rgba(0, 229, 255, 0.4); max-width: 100%; box-shadow: 0 8px 30px rgba(0, 229, 255, 0.25);" />
       </td>
     </tr>
   </table>
