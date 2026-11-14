@@ -264,8 +264,7 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
               : const BatteryInfo(level: -1, isCharging: false);
           _recentNotifs = results[1] is List
               ? (results[1] as List)
-                    .cast<Map<String, dynamic>>()
-                    .map((e) => NotificationInfo.fromMap(e))
+                    .cast<NotificationInfo>()
                     .toList()
               : <NotificationInfo>[];
           _notificationCount = _recentNotifs.length;
