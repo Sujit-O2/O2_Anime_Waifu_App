@@ -831,9 +831,21 @@ class AppThemes {
             color: onSurface,
             decoration: TextDecoration.none,
           ),
-          bodyLarge: TextStyle(color: onSurface, height: 1.45, decoration: TextDecoration.none),
-          bodyMedium: TextStyle(color: onSurfaceMuted, height: 1.45, decoration: TextDecoration.none),
-          bodySmall: TextStyle(color: onSurfaceSoft, height: 1.35, decoration: TextDecoration.none),
+          bodyLarge: TextStyle(
+            color: onSurface,
+            height: 1.45,
+            decoration: TextDecoration.none,
+          ),
+          bodyMedium: TextStyle(
+            color: onSurfaceMuted,
+            height: 1.45,
+            decoration: TextDecoration.none,
+          ),
+          bodySmall: TextStyle(
+            color: onSurfaceSoft,
+            height: 1.35,
+            decoration: TextDecoration.none,
+          ),
           labelLarge: TextStyle(
             fontWeight: FontWeight.w700,
             letterSpacing: 0.2,
@@ -1836,7 +1848,7 @@ class AppThemes {
           font: (s, c) => GoogleFonts.rajdhani(
             fontSize: s * 1.05,
             color: c,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w700,
             letterSpacing: 0.8,
           ),
           bubbleStyle: BubbleStyle.solid,
