@@ -49,36 +49,31 @@ class AssetRecord {
   });
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'kind': kind,
-        if (format != null) 'format': format,
-        'bytes': bytes,
-        'sha256': sha256,
-        if (width != null && height != null)
-          ...{
-            'width': width,
-            'height': height,
-          },
-        if (sampleRate != null)
-          ...{
-            'sampleRate': sampleRate,
-            'channels': channels,
-            'durationSeconds': durationSeconds,
-          },
-      };
+    'id': id,
+    'kind': kind,
+    if (format != null) 'format': format,
+    'bytes': bytes,
+    'sha256': sha256,
+    if (width != null && height != null) ...{'width': width, 'height': height},
+    if (sampleRate != null) ...{
+      'sampleRate': sampleRate,
+      'channels': channels,
+      'durationSeconds': durationSeconds,
+    },
+  };
 
   static AssetRecord fromJson(Map<String, dynamic> json) => AssetRecord(
-        id: json['id'] as String,
-        kind: json['kind'] as String,
-        bytes: json['bytes'] as int,
-        sha256: json['sha256'] as String,
-        format: json['format'] as String?,
-        width: json['width'] as int?,
-        height: json['height'] as int?,
-        sampleRate: json['sampleRate'] as int?,
-        channels: json['channels'] as int?,
-        durationSeconds: (json['durationSeconds'] as num?)?.toDouble(),
-      );
+    id: json['id'] as String,
+    kind: json['kind'] as String,
+    bytes: json['bytes'] as int,
+    sha256: json['sha256'] as String,
+    format: json['format'] as String?,
+    width: json['width'] as int?,
+    height: json['height'] as int?,
+    sampleRate: json['sampleRate'] as int?,
+    channels: json['channels'] as int?,
+    durationSeconds: (json['durationSeconds'] as num?)?.toDouble(),
+  );
 }
 
 String _kindFor(String ext) {
@@ -114,12 +109,31 @@ String toAssetKey(String path) {
   return p;
 }
 
+/// Whether [id] (relative to `assets/`) would actually be bundled given the
+/// pubspec.yaml asset declarations.
+///
+/// Flutter's directory entries are **non-recursive**: a file ships only when
+/// its exact path (`exactFiles`) or its *direct* parent directory
+/// (`dirEntries`, keys keep the trailing slash, e.g. `sounds/`) is listed.
+/// Listing `assets/sounds/` does NOT bundle `assets/sounds/ambient/rain.ogg`.
+bool bundledByPubspec(
+  String id,
+  Set<String> exactFiles,
+  Set<String> dirEntries,
+) {
+  if (exactFiles.contains(id)) return true;
+  final slash = id.lastIndexOf('/');
+  if (slash < 0) return dirEntries.contains(''); // `- assets/` root entry
+  return dirEntries.contains(id.substring(0, slash + 1));
+}
+
 /// Recursively scans [assetsDir] and builds one [AssetRecord] per file.
 /// `.gitkeep` placeholders are skipped. Ids are relative to [assetsDir].
 List<AssetRecord> scanAssets(Directory assetsDir) {
   final records = <AssetRecord>[];
-  for (final entity in assetsDir.listSync(recursive: true).toList()
-    ..sort((a, b) => a.path.compareTo(b.path))) {
+  for (final entity
+      in assetsDir.listSync(recursive: true).toList()
+        ..sort((a, b) => a.path.compareTo(b.path))) {
     if (entity is! File) continue;
     final id = entity.path
         .replaceFirst(assetsDir.path, '')
@@ -127,9 +141,7 @@ List<AssetRecord> scanAssets(Directory assetsDir) {
         .replaceAll(r'\', '/');
     final name = entity.uri.pathSegments.last;
     if (name == '.gitkeep') continue;
-    final ext = name.contains('.')
-        ? name.split('.').last.toLowerCase()
-        : '';
+    final ext = name.contains('.') ? name.split('.').last.toLowerCase() : '';
     final bytes = entity.readAsBytesSync();
     final record = AssetRecord(
       id: id,
@@ -186,8 +198,9 @@ AssetRecord _enrich(AssetRecord record, List<int> bytes) {
 /// Writes [records] to [out] as deterministic JSON (sorted, no timestamps).
 void writeManifest(List<AssetRecord> records, File out) {
   final sorted = [...records]..sort((a, b) => a.id.compareTo(b.id));
-  final json = const JsonEncoder.withIndent('  ')
-      .convert({'version': 1, 'assets': sorted.map((r) => r.toJson()).toList()});
+  final json = const JsonEncoder.withIndent(
+    '  ',
+  ).convert({'version': 1, 'assets': sorted.map((r) => r.toJson()).toList()});
   out.writeAsStringSync('$json\n');
 }
 
@@ -208,11 +221,13 @@ List<AssetRecord>? loadManifest(File file) {
 // References
 // ─────────────────────────────────────────────────────────────────────────────
 
-final RegExp _refPattern =
-    RegExp(r'(?:assets|sounds)/[A-Za-z0-9_\-./$]*[A-Za-z0-9_\-/$]');
+final RegExp _refPattern = RegExp(
+  r'(?:assets|sounds)/[A-Za-z0-9_\-./$]*[A-Za-z0-9_\-/$]',
+);
 
-final RegExp _literalPattern =
-    RegExp(r'''(?:r)?('([^'\\\n]|\\.)*'|"([^"\\\n]|\\.)*")''');
+final RegExp _literalPattern = RegExp(
+  r'''(?:r)?('([^'\\\n]|\\.)*'|"([^"\\\n]|\\.)*")''',
+);
 
 /// `true` when `[start, end)` spans the entire body of a single-quoted or
 /// double-quoted string literal on [line]. Used to distinguish a real asset
@@ -268,8 +283,11 @@ String stripDartComments(String source) {
         continue;
       }
       if (next == '*') {
-        // The loop below consumes the opening `/*` itself, so start at 0.
-        var depth = 0;
+        // Consume the opening `/*` here, then track nesting depth so a
+        // comment only ends at its matching `*/` (depth 0 => loop exits).
+        var depth = 1;
+        out.write('  ');
+        i += 2;
         while (i < source.length && depth > 0) {
           if (source.startsWith('/*', i)) {
             depth++;
@@ -300,7 +318,8 @@ class WildcardRef {
 
   bool matches(String id) {
     final suffix = ext;
-    return id.startsWith('$dir/') && (suffix == null || id.endsWith(suffix));
+    final prefix = dir.isEmpty ? '' : '$dir/';
+    return id.startsWith(prefix) && (suffix == null || id.endsWith(suffix));
   }
 }
 
@@ -322,16 +341,14 @@ References collectReferences(Directory root) {
   final refs = References();
   final imgDir = Directory('${root.path}/assets/img');
   if (imgDir.existsSync()) {
-    refs.waifuIds = imgDir
-        .listSync()
-        .whereType<Directory>()
-        .map((d) => d.path
-            .replaceAll(r'\', '/')
-            .split('/')
-            .last)
-        .where((n) => n.isNotEmpty)
-        .toList()
-      ..sort();
+    refs.waifuIds =
+        imgDir
+            .listSync()
+            .whereType<Directory>()
+            .map((d) => d.path.replaceAll(r'\', '/').split('/').last)
+            .where((n) => n.isNotEmpty)
+            .toList()
+          ..sort();
   }
 
   final libDir = Directory('${root.path}/lib');
@@ -399,7 +416,16 @@ void _expand(String ref, References refs, String source) {
     String? ext;
     final dot = last.lastIndexOf('.');
     if (dot > last.indexOf(r'$')) ext = last.substring(dot);
-    refs.wildcards.add(WildcardRef(segments.sublist(0, segments.length - 1).join('/'), ext));
+    // Wildcards are matched against asset ids that are already relative to
+    // assets/ (e.g. `sounds/tap.ogg`), so drop a leading `assets/` — the
+    // directory check below re-adds exactly one.
+    var dir = segments.sublist(0, segments.length - 1).join('/');
+    if (dir == 'assets') {
+      dir = '';
+    } else if (dir.startsWith('assets/')) {
+      dir = dir.substring('assets/'.length);
+    }
+    refs.wildcards.add(WildcardRef(dir, ext));
   } else {
     refs.concrete.putIfAbsent(ref, () => source);
   }
@@ -416,8 +442,11 @@ class Finding {
 
   const Finding(this.severity, this.code, this.message);
 
-  Map<String, dynamic> toJson() =>
-      {'severity': severity, 'code': code, 'message': message};
+  Map<String, dynamic> toJson() => {
+    'severity': severity,
+    'code': code,
+    'message': message,
+  };
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -458,10 +487,9 @@ class Budgets {
         totalBytes: json['totalBytes'] as int,
         categoryMaxBytes: maxBytes,
         categoryMaxImageDimension: maxDimension,
-        allowedSampleRates:
-            ((audio['allowedSampleRates'] as List?) ?? const [])
-                .map((e) => e as int)
-                .toList(),
+        allowedSampleRates: ((audio['allowedSampleRates'] as List?) ?? const [])
+            .map((e) => e as int)
+            .toList(),
         maxAudioDurationSeconds:
             (audio['maxDurationSeconds'] as num?)?.toInt() ?? 600,
       );
@@ -471,14 +499,14 @@ class Budgets {
   }
 
   /// Bucket an asset id into its budget category.
-///
-/// Ids are relative to `assets/`, so `sounds/tap.ogg` → `sounds/` and
-/// `img/rem/bg.jpg` → `img/`. A leading `assets/` prefix is tolerated.
-String categoryFor(String id) {
-  final key = toAssetKey(id);
-  final slash = key.indexOf('/');
-  return slash < 0 ? key : key.substring(0, slash + 1);
-}
+  ///
+  /// Ids are relative to `assets/`, so `sounds/tap.ogg` → `sounds/` and
+  /// `img/rem/bg.jpg` → `img/`. A leading `assets/` prefix is tolerated.
+  String categoryFor(String id) {
+    final key = toAssetKey(id);
+    final slash = key.indexOf('/');
+    return slash < 0 ? key : key.substring(0, slash + 1);
+  }
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -521,11 +549,13 @@ AuditResult audit(Directory root, {bool requireManifest = true}) {
   if (requireManifest) {
     final manifest = loadManifest(manifestFile);
     if (manifest == null) {
-      findings.add(const Finding(
-        'warning',
-        'manifest-missing',
-        'No manifest at $manifestRelPath — run `dart run tool/asset_manifest.dart generate`.',
-      ));
+      findings.add(
+        const Finding(
+          'warning',
+          'manifest-missing',
+          'No manifest at $manifestRelPath — run `dart run tool/asset_manifest.dart generate`.',
+        ),
+      );
     } else {
       final known = manifest.toSet().map((r) => r.id).toSet();
       final current = onDisk;
@@ -542,13 +572,15 @@ AuditResult audit(Directory root, {bool requireManifest = true}) {
         stale.add('$id (new)');
       }
       if (stale.isNotEmpty) {
-        findings.add(Finding(
-          'error',
-          'manifest-stale',
-          'Manifest disagrees with assets/ (${stale.length} entry'
-              '${stale.length == 1 ? '' : 'ies'}: ${stale.take(8).join(', ')}'
-              '${stale.length > 8 ? ' …' : ''}). Re-run generate.',
-        ));
+        findings.add(
+          Finding(
+            'error',
+            'manifest-stale',
+            'Manifest disagrees with assets/ (${stale.length} entry'
+                '${stale.length == 1 ? '' : 'ies'}: ${stale.take(8).join(', ')}'
+                '${stale.length > 8 ? ' …' : ''}). Re-run generate.',
+          ),
+        );
       }
     }
   }
@@ -567,7 +599,9 @@ AuditResult audit(Directory root, {bool requireManifest = true}) {
       .toSet();
 
   for (final entry in refs.concrete.entries) {
-    final key = toAssetKey(entry.key);
+    // References to folders (e.g. `assets/models/lisette/`) must match the
+    // trailing-slash-stripped pubspec dir set below.
+    final key = toAssetKey(entry.key).replaceFirst(RegExp(r'/+$'), '');
     if (onDisk.contains(key)) continue;
     if (knownAbsent.containsKey(entry.key) ||
         knownAbsent.containsKey(key) ||
@@ -577,26 +611,32 @@ AuditResult audit(Directory root, {bool requireManifest = true}) {
     // A reference to a folder declared in pubspec.yaml (e.g.
     // `assetFolder: 'assets/img/rem'`) is a directory reference, not a file.
     if (declaredDirs.contains(key)) continue;
-    findings.add(Finding(
-      'error',
-      'missing',
-      '${entry.key} does not exist (referenced in ${entry.value}).',
-    ));
+    findings.add(
+      Finding(
+        'error',
+        'missing',
+        '${entry.key} does not exist (referenced in ${entry.value}).',
+      ),
+    );
   }
   for (final w in refs.wildcards) {
     final dir = Directory('${root.path}/assets/${w.dir}');
     if (!dir.existsSync()) {
-      findings.add(Finding('error', 'missing', 'Directory ${w.dir}/ does not exist.'));
+      findings.add(
+        Finding('error', 'missing', 'Directory ${w.dir}/ does not exist.'),
+      );
       continue;
     }
     final any = records.any((r) => w.matches(r.id));
     if (!any) {
-      findings.add(Finding(
-        'warning',
-        'empty-wildcard',
-        'No asset under ${w.dir}/ matches the dynamic reference'
-        '${w.ext == null ? '' : ' (ext ${w.ext})'}.',
-      ));
+      findings.add(
+        Finding(
+          'warning',
+          'empty-wildcard',
+          'No asset under ${w.dir}/ matches the dynamic reference'
+              '${w.ext == null ? '' : ' (ext ${w.ext})'}.',
+        ),
+      );
     }
   }
   final byHash = <String, List<String>>{};
@@ -605,17 +645,20 @@ AuditResult audit(Directory root, {bool requireManifest = true}) {
   }
   for (final entry in byHash.entries) {
     if (entry.value.length > 1) {
-      findings.add(Finding(
-        'warning',
-        'duplicate',
-        'Identical bytes shipped twice: ${entry.value.join(' == ')}.',
-      ));
+      findings.add(
+        Finding(
+          'warning',
+          'duplicate',
+          'Identical bytes shipped twice: ${entry.value.join(' == ')}.',
+        ),
+      );
     }
   }
   for (final r in records) {
     if (r.id.endsWith('.md')) continue; // documentation assets
     if (r.id == 'ATTRIBUTION.json') continue; // the ledger itself
-    final referenced = refs.concrete.containsKey(repoPath(r.id)) ||
+    final referenced =
+        refs.concrete.containsKey(repoPath(r.id)) ||
         refs.concrete.containsKey(r.id) ||
         refs.wildcards.any((w) => w.matches(r.id));
     if (referenced) continue;
@@ -624,35 +667,91 @@ AuditResult audit(Directory root, {bool requireManifest = true}) {
       return dir.isEmpty || r.id == dir || r.id.startsWith('$dir/');
     });
     if (declared) {
-      findings.add(Finding(
-        'warning',
-        'declared-unreferenced',
-        '${r.id} is declared in pubspec.yaml but no code references it.',
-      ));
+      findings.add(
+        Finding(
+          'warning',
+          'declared-unreferenced',
+          '${r.id} is declared in pubspec.yaml but no code references it.',
+        ),
+      );
     } else {
-      findings.add(Finding(
-        'error',
-        'unreferenced',
-        '${r.id} is not referenced by code and not declared in pubspec.yaml.',
-      ));
+      findings.add(
+        Finding(
+          'error',
+          'unreferenced',
+          '${r.id} is not referenced by code and not declared in pubspec.yaml.',
+        ),
+      );
     }
+  }
+
+  // ── ASSET-012: every on-disk asset must be bundled ─────────────────────
+  // ASSET-002 proves referenced files exist; this proves pubspec.yaml would
+  // actually ship them. Flutter's folder entries are non-recursive, so
+  // `assets/sounds/` does not bundle `assets/sounds/ambient/rain.ogg` —
+  // without this check an asset can pass every other rule and still fail
+  // at runtime with a load error.
+  final bundledExact = <String>{};
+  final bundledDirs = <String>{};
+  for (final d in refs.pubspecDirs) {
+    final norm = toAssetKey(d);
+    if (norm.isEmpty) {
+      bundledDirs.add(''); // `- assets/` covers top-level files
+    } else if (norm.endsWith('/')) {
+      bundledDirs.add(norm);
+    } else {
+      bundledExact.add(norm);
+    }
+  }
+  for (final r in records) {
+    if (r.id.endsWith('.md')) continue; // documentation assets
+    if (r.id == 'ATTRIBUTION.json') continue; // the ledger itself
+    if (knownAbsent.containsKey('assets/${r.id}') ||
+        knownAbsent.containsKey(r.id)) {
+      continue; // deliberately never bundled (e.g. assets/.env)
+    }
+    if (bundledByPubspec(r.id, bundledExact, bundledDirs)) continue;
+    String? source;
+    for (final e in refs.concrete.entries) {
+      if (toAssetKey(e.key) == r.id) {
+        source = e.value;
+        break;
+      }
+    }
+    final slash = r.id.lastIndexOf('/');
+    final dirEntry = slash < 0
+        ? 'assets/'
+        : 'assets/${r.id.substring(0, slash + 1)}';
+    findings.add(
+      Finding(
+        'error',
+        'undeclared',
+        'assets/${r.id} would not be bundled: add "$dirEntry" (or the file '
+            'itself) to pubspec.yaml — Flutter directory entries are '
+            'non-recursive.${source == null ? '' : ' (referenced at $source)'}',
+      ),
+    );
   }
 
   // ── ASSET-003 + ASSET-005: budgets, dimensions, audio rules ────────────
   final budgets = Budgets.load(File('${root.path}/$budgetsRelPath'));
   if (budgets == null) {
-    findings.add(const Finding(
-      'warning',
-      'budgets-missing',
-      'No $budgetsRelPath — size/audio budgets are not enforced.',
-    ));
+    findings.add(
+      const Finding(
+        'warning',
+        'budgets-missing',
+        'No $budgetsRelPath — size/audio budgets are not enforced.',
+      ),
+    );
   } else {
     if (totalBytes > budgets.totalBytes) {
-      findings.add(Finding(
-        'error',
-        'budget-total',
-        'Total asset size ${_mb(totalBytes)} exceeds the ${_mb(budgets.totalBytes)} install budget.',
-      ));
+      findings.add(
+        Finding(
+          'error',
+          'budget-total',
+          'Total asset size ${_mb(totalBytes)} exceeds the ${_mb(budgets.totalBytes)} install budget.',
+        ),
+      );
     }
     final perCategory = <String, int>{};
     for (final r in records) {
@@ -662,51 +761,60 @@ AuditResult audit(Directory root, {bool requireManifest = true}) {
     for (final entry in budgets.categoryMaxBytes.entries) {
       final used = perCategory[entry.key] ?? 0;
       if (used > entry.value) {
-        findings.add(Finding(
-          'error',
-          'budget-category',
-          '${entry.key} uses ${_mb(used)} of the ${_mb(entry.value)} budget.',
-        ));
+        findings.add(
+          Finding(
+            'error',
+            'budget-category',
+            '${entry.key} uses ${_mb(used)} of the ${_mb(entry.value)} budget.',
+          ),
+        );
       }
     }
     for (final r in records) {
       if (r.kind != 'image' || r.width == null || r.height == null) continue;
-      final max = budgets.categoryMaxImageDimension[
-          budgets.categoryFor(r.id)];
+      final max = budgets.categoryMaxImageDimension[budgets.categoryFor(r.id)];
       if (max == null) continue;
       final longest = r.width! > r.height! ? r.width! : r.height!;
       if (longest > max) {
-        findings.add(Finding(
-          'error',
-          'image-oversized',
-          '${r.id} is ${longest}px on its longest side; budget allows ${max}px. Re-encode with `bash optimise_assets.sh --apply`.',
-        ));
+        findings.add(
+          Finding(
+            'error',
+            'image-oversized',
+            '${r.id} is ${longest}px on its longest side; budget allows ${max}px. Re-encode with `bash optimise_assets.sh --apply`.',
+          ),
+        );
       }
     }
     for (final r in records) {
       if (r.kind != 'audio') continue;
       if (r.sampleRate == null) {
-        findings.add(Finding(
-          'error',
-          'audio-unparseable',
-          '${r.id} could not be parsed as a valid audio stream.',
-        ));
+        findings.add(
+          Finding(
+            'error',
+            'audio-unparseable',
+            '${r.id} could not be parsed as a valid audio stream.',
+          ),
+        );
         continue;
       }
       if (!budgets.allowedSampleRates.contains(r.sampleRate)) {
-        findings.add(Finding(
-          'error',
-          'audio-sample-rate',
-          '${r.id} uses ${r.sampleRate} Hz; allowed: ${budgets.allowedSampleRates.join(', ')}.',
-        ));
+        findings.add(
+          Finding(
+            'error',
+            'audio-sample-rate',
+            '${r.id} uses ${r.sampleRate} Hz; allowed: ${budgets.allowedSampleRates.join(', ')}.',
+          ),
+        );
       }
       final dur = r.durationSeconds ?? 0;
       if (dur > budgets.maxAudioDurationSeconds) {
-        findings.add(Finding(
-          'error',
-          'audio-too-long',
-          '${r.id} is ${dur.toStringAsFixed(1)}s; budget is ${budgets.maxAudioDurationSeconds}s.',
-        ));
+        findings.add(
+          Finding(
+            'error',
+            'audio-too-long',
+            '${r.id} is ${dur.toStringAsFixed(1)}s; budget is ${budgets.maxAudioDurationSeconds}s.',
+          ),
+        );
       }
     }
   }
@@ -714,19 +822,21 @@ AuditResult audit(Directory root, {bool requireManifest = true}) {
   // ── ASSET-006: attribution coverage ────────────────────────────────────
   final attributionFile = File('${root.path}/$attributionRelPath');
   if (!attributionFile.existsSync()) {
-    findings.add(const Finding(
-      'error',
-      'attribution-missing-file',
-      'No $attributionRelPath — every asset needs attribution and usage terms.',
-    ));
+    findings.add(
+      const Finding(
+        'error',
+        'attribution-missing-file',
+        'No $attributionRelPath — every asset needs attribution and usage terms.',
+      ),
+    );
   } else {
     try {
       final json =
-          jsonDecode(attributionFile.readAsStringSync()) as Map<String, dynamic>;
-      final entries =
-          (json['entries'] as List)
-              .map((e) => Map<String, dynamic>.from(e as Map))
-              .toList();
+          jsonDecode(attributionFile.readAsStringSync())
+              as Map<String, dynamic>;
+      final entries = (json['entries'] as List)
+          .map((e) => Map<String, dynamic>.from(e as Map))
+          .toList();
       final covered = <String>[];
       for (final e in entries) {
         final path = toAssetKey(e['path'] as String);
@@ -734,57 +844,91 @@ AuditResult audit(Directory root, {bool requireManifest = true}) {
         if (path.endsWith('/')) {
           final dir = Directory('${root.path}/assets/$path');
           if (!dir.existsSync()) {
-            findings.add(Finding('error', 'attribution-dangling', 'Attribution entry points at missing directory ${e['path']}.'));
+            findings.add(
+              Finding(
+                'error',
+                'attribution-dangling',
+                'Attribution entry points at missing directory ${e['path']}.',
+              ),
+            );
           }
         } else if (!onDisk.contains(path)) {
-          findings.add(Finding('error', 'attribution-dangling', 'Attribution entry points at missing file ${e['path']}.'));
+          findings.add(
+            Finding(
+              'error',
+              'attribution-dangling',
+              'Attribution entry points at missing file ${e['path']}.',
+            ),
+          );
         }
         final license = (e['license'] as String? ?? '').toLowerCase();
         final verified = e['verified'] as bool? ?? false;
         if (!verified || license.contains('unknown')) {
-          findings.add(Finding(
-            'warning',
-            'attribution-unverified',
-            '${e['path']}: license "${e['license'] ?? 'unknown'}" is not verified — confirm usage rights before release.',
-          ));
+          findings.add(
+            Finding(
+              'warning',
+              'attribution-unverified',
+              '${e['path']}: license "${e['license'] ?? 'unknown'}" is not verified — confirm usage rights before release.',
+            ),
+          );
         }
       }
       for (final r in records) {
         if (r.id.endsWith('.md')) continue; // docs
         if (r.id == 'ATTRIBUTION.json') continue; // this ledger itself
-        final ok = covered
-            .any((c) => c.endsWith('/') ? r.id.startsWith(c) : r.id == c);
+        final ok = covered.any(
+          (c) => c.endsWith('/') ? r.id.startsWith(c) : r.id == c,
+        );
         if (!ok) {
-          findings.add(Finding(
-            'error',
-            'attribution-missing',
-            '${repoPath(r.id)} has no entry in $attributionRelPath.',
-          ));
+          findings.add(
+            Finding(
+              'error',
+              'attribution-missing',
+              '${repoPath(r.id)} has no entry in $attributionRelPath.',
+            ),
+          );
         }
       }
     } catch (e) {
-      findings.add(Finding('error', 'attribution-invalid', 'Could not parse $attributionRelPath: $e'));
+      findings.add(
+        Finding(
+          'error',
+          'attribution-invalid',
+          'Could not parse $attributionRelPath: $e',
+        ),
+      );
     }
   }
 
   // ── ASSET-011: sensitive content in names and metadata ─────────────────
+  // Reviewed vendor/prebuilt exceptions live in tool/asset_sensitive_allowlist.json
+  // (see SensitiveAllowlist). Only `sensitive-internal` warnings can be
+  // allowlisted; credential-grade tokens stay hard errors.
+  final sensitiveAllowlist = SensitiveAllowlist.load(
+    File('${root.path}/$sensitiveAllowlistRelPath'),
+  );
   for (final r in records) {
     final file = File('${root.path}/assets/${r.id}');
-    final findingsForFile =
-        scanSensitive(r.id, file.readAsBytesSync());
+    final findingsForFile = scanSensitive(r.id, file.readAsBytesSync());
     for (final f in findingsForFile) {
       if (f.credential) {
-        findings.add(Finding(
-          'error',
-          'sensitive-credential',
-          '${r.id} contains credential-grade token "${f.token}"${f.offset < 0 ? ' in the filename' : ' at byte ${f.offset}'}. Remove before shipping.',
-        ));
+        findings.add(
+          Finding(
+            'error',
+            'sensitive-credential',
+            '${r.id} contains credential-grade token "${f.token}"${f.offset < 0 ? ' in the filename' : ' at byte ${f.offset}'}. Remove before shipping.',
+          ),
+        );
+      } else if (sensitiveAllowlist.covers(r.id, f.token)) {
+        continue; // reviewed: recorded in tool/asset_sensitive_allowlist.json
       } else {
-        findings.add(Finding(
-          'warning',
-          'sensitive-internal',
-          '${r.id} carries internal-process token "${f.token}"${f.offset < 0 ? ' in the filename' : ''} — verify it is intentional release content.',
-        ));
+        findings.add(
+          Finding(
+            'warning',
+            'sensitive-internal',
+            '${r.id} carries internal-process token "${f.token}"${f.offset < 0 ? ' in the filename' : ''} — verify it is intentional release content.',
+          ),
+        );
       }
     }
   }
@@ -806,28 +950,37 @@ void main(List<String> args) {
   }
   switch (args.first) {
     case 'generate':
-      final out = File(args.length > 1 ? args[1] : '${root.path}/$manifestRelPath');
+      final out = File(
+        args.length > 1 ? args[1] : '${root.path}/$manifestRelPath',
+      );
       final records = scanAssets(Directory('${root.path}/assets'));
       writeManifest(records, out);
       final total = records.fold(0, (s, r) => s + r.bytes);
       stdout.writeln(
-          'Wrote ${out.path.replaceFirst('${root.path}/', '')} — ${records.length} assets, ${_mb(total)} total.');
-      for (final r in records.where((r) => r.kind == 'audio' && r.sampleRate == null)) {
+        'Wrote ${out.path.replaceFirst('${root.path}/', '')} — ${records.length} assets, ${_mb(total)} total.',
+      );
+      for (final r in records.where(
+        (r) => r.kind == 'audio' && r.sampleRate == null,
+      )) {
         stdout.writeln('  NOTE: ${r.id} could not be parsed as audio.');
       }
     case 'audit':
       final asJson = args.contains('--json');
       final result = audit(root);
       if (asJson) {
-        stdout.writeln(const JsonEncoder.withIndent('  ').convert({
-          'assets': result.assetCount,
-          'totalBytes': result.totalBytes,
-          'errors': result.errors,
-          'warnings': result.warnings,
-          'findings': result.findings.map((f) => f.toJson()).toList(),
-        }));
+        stdout.writeln(
+          const JsonEncoder.withIndent('  ').convert({
+            'assets': result.assetCount,
+            'totalBytes': result.totalBytes,
+            'errors': result.errors,
+            'warnings': result.warnings,
+            'findings': result.findings.map((f) => f.toJson()).toList(),
+          }),
+        );
       } else {
-        stdout.writeln('ASSET AUDIT — ${result.assetCount} assets, ${_mb(result.totalBytes)} total');
+        stdout.writeln(
+          'ASSET AUDIT — ${result.assetCount} assets, ${_mb(result.totalBytes)} total',
+        );
         stdout.writeln('─' * 60);
         for (final f in result.findings) {
           final tag = switch (f.severity) {
@@ -839,7 +992,8 @@ void main(List<String> args) {
         }
         stdout.writeln('─' * 60);
         stdout.writeln(
-            'Summary: ${result.errors} error(s), ${result.warnings} warning(s), ${result.infos} info — ${result.passed ? 'PASS' : 'FAIL'}');
+          'Summary: ${result.errors} error(s), ${result.warnings} warning(s), ${result.infos} info — ${result.passed ? 'PASS' : 'FAIL'}',
+        );
       }
       exit(result.passed ? 0 : 1);
     default:
@@ -850,5 +1004,6 @@ void main(List<String> args) {
 
 void _usage() {
   stdout.writeln(
-      'Usage:\n  dart run tool/asset_manifest.dart generate [out.json]\n  dart run tool/asset_manifest.dart audit [--json]');
+    'Usage:\n  dart run tool/asset_manifest.dart generate [out.json]\n  dart run tool/asset_manifest.dart audit [--json]',
+  );
 }

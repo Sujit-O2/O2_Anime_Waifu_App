@@ -4,8 +4,8 @@
     {
       "id": "ATTRIBUTION.json",
       "kind": "data",
-      "bytes": 2216,
-      "sha256": "28426ea89ee0181dd87adb30078a8580f57604f5326689a86065a162088147ea"
+      "bytes": 6547,
+      "sha256": "671f5ef83a75152d86811f192b73e4dcff000830290ee04e6a1c081db8b10e60"
     },
     {
       "id": "ATTRIBUTION.md",
@@ -14,352 +14,1562 @@
       "sha256": "4b18bcbea2716e76e97a616ee588802d51dc8f22bfb2a500cf57d55f0704de59"
     },
     {
+      "id": "audio/default_greeting.ogg",
+      "kind": "audio",
+      "format": "ogg-vorbis",
+      "bytes": 3991,
+      "sha256": "6ae8d6937342a9c7942d3404ea8c7c748ca590ba11b4831d8cdbfb4892853872",
+      "sampleRate": 44100,
+      "channels": 1,
+      "durationSeconds": 0.2
+    },
+    {
+      "id": "bgs/bg_ch1_01_bg.webp",
+      "kind": "image",
+      "format": "webp",
+      "bytes": 7446,
+      "sha256": "bc721b6698c5491e26a2fec526423045714997a1d816697fc0647756a9de73ee",
+      "width": 768,
+      "height": 1360
+    },
+    {
+      "id": "bgs/bg_ch1_02_bg.webp",
+      "kind": "image",
+      "format": "webp",
+      "bytes": 6882,
+      "sha256": "bb35d3b65477228dde017f5e83963d156a2c17cd62fe3da130cb4dec6d99918d",
+      "width": 768,
+      "height": 1360
+    },
+    {
+      "id": "bgs/bg_ch1_03_bg.webp",
+      "kind": "image",
+      "format": "webp",
+      "bytes": 6856,
+      "sha256": "32ffd304010f44287f86e3a9bda918dd38761c14776f65925b1b9f1c057cc029",
+      "width": 768,
+      "height": 1360
+    },
+    {
+      "id": "bgs/bg_ch1_04_bg.webp",
+      "kind": "image",
+      "format": "webp",
+      "bytes": 7102,
+      "sha256": "10a75117225673a2a69f7df08085075e3bb3010410f680f3536fff3627da65bb",
+      "width": 768,
+      "height": 1360
+    },
+    {
+      "id": "bgs/bg_ch1_05_bg.webp",
+      "kind": "image",
+      "format": "webp",
+      "bytes": 6604,
+      "sha256": "dba7409b32e3176f5dc9e178f65a9ffd46da895796bc58b6f1c4025e4e2fe960",
+      "width": 768,
+      "height": 1360
+    },
+    {
+      "id": "bgs/bg_ch2_01_bg.webp",
+      "kind": "image",
+      "format": "webp",
+      "bytes": 7340,
+      "sha256": "911695fe4bdf693c2c5f8bec277813a634571d41d87ad608599b91e535521156",
+      "width": 768,
+      "height": 1360
+    },
+    {
+      "id": "bgs/bg_ch2_02_bg.webp",
+      "kind": "image",
+      "format": "webp",
+      "bytes": 7584,
+      "sha256": "a3829639c37611105e0c5d8a1d604efeac03e468815145702d8f049941ef8b48",
+      "width": 768,
+      "height": 1360
+    },
+    {
+      "id": "bgs/bg_ch2_03_bg.webp",
+      "kind": "image",
+      "format": "webp",
+      "bytes": 7624,
+      "sha256": "8c8ad421b74c96d97caa85c75d5ca9513f83e6c48fc78999995599e5545ed38b",
+      "width": 768,
+      "height": 1360
+    },
+    {
+      "id": "bgs/bg_ch2_04_bg.webp",
+      "kind": "image",
+      "format": "webp",
+      "bytes": 7178,
+      "sha256": "3d02208172598c3e251f11403a16105b445d65541a86da90d16a4f257b8b1537",
+      "width": 768,
+      "height": 1360
+    },
+    {
+      "id": "bgs/bg_ch2_05_bg.webp",
+      "kind": "image",
+      "format": "webp",
+      "bytes": 7508,
+      "sha256": "2577e089c92a7b8b20044b8be23fcbe33f9620f8b4643e42798035a3424a4f1a",
+      "width": 768,
+      "height": 1360
+    },
+    {
+      "id": "bgs/bg_ch3_01_bg.webp",
+      "kind": "image",
+      "format": "webp",
+      "bytes": 7152,
+      "sha256": "fde19454cae5f33d27995a16e86fdd9debccc140e8d514dc1b3a8661ae17db3b",
+      "width": 768,
+      "height": 1360
+    },
+    {
+      "id": "bgs/bg_ch3_02_bg.webp",
+      "kind": "image",
+      "format": "webp",
+      "bytes": 6152,
+      "sha256": "6f73888a343da177f22217e1e30c02db4af6b96387c5501db06fa2405a555e63",
+      "width": 768,
+      "height": 1360
+    },
+    {
+      "id": "bgs/bg_ch3_03_bg.webp",
+      "kind": "image",
+      "format": "webp",
+      "bytes": 6152,
+      "sha256": "69427476c0d98b7fdf00403f0318695aee3f570376b7dc7491b877d93a83c924",
+      "width": 768,
+      "height": 1360
+    },
+    {
+      "id": "bgs/bg_ch3_04_bg.webp",
+      "kind": "image",
+      "format": "webp",
+      "bytes": 6978,
+      "sha256": "8d9bfc326cd0105b734b9753fb61b7dd9a5ac08bfc4a40f0244c5a9ea5686fcd",
+      "width": 768,
+      "height": 1360
+    },
+    {
+      "id": "bgs/bg_ch3_05_bg.webp",
+      "kind": "image",
+      "format": "webp",
+      "bytes": 6796,
+      "sha256": "da2c485d167930451b02ca8819a6e056ffd6a9d70724c378d1cbdb0d229f1373",
+      "width": 768,
+      "height": 1360
+    },
+    {
       "id": "data/offline_ai_responses.json",
       "kind": "data",
-      "bytes": 8380,
-      "sha256": "66436dda257183f557c7ea8b1b44e597e39904cb80d858c31817ce86373d9ac2"
+      "bytes": 8382,
+      "sha256": "37c01ce5509952cc46050cf88714f8a79d570c6e35b4bdc34c6fcd3c694b575b"
     },
     {
-      "id": "img/celty/app_icon.jpg",
+      "id": "data/waifu_profiles.json",
+      "kind": "data",
+      "bytes": 3464,
+      "sha256": "43b405ce095e2b854e4da306d595f6f069272229d33a14a9b07a78e194ae4e02"
+    },
+    {
+      "id": "expressions/zero_two_gentle_blush.png",
+      "kind": "image",
+      "format": "png",
+      "bytes": 70,
+      "sha256": "d2e702993a88c60aa5b7f5122499e5573215ae5b0726b68af65fab9cc7a68510",
+      "width": 1,
+      "height": 1
+    },
+    {
+      "id": "expressions/zero_two_proud_smirk.png",
+      "kind": "image",
+      "format": "png",
+      "bytes": 70,
+      "sha256": "97fe8b2758633391eb7aa98abf788105753d7cc6623504924950a2cb83ade8c5",
+      "width": 1,
+      "height": 1
+    },
+    {
+      "id": "expressions/zero_two_radiant_smile.png",
+      "kind": "image",
+      "format": "png",
+      "bytes": 70,
+      "sha256": "76c882273f3027f753ae91d5926623e9e53d991cb2ac10182a8f2b60c8414060",
+      "width": 1,
+      "height": 1
+    },
+    {
+      "id": "expressions/zero_two_soft_grin.png",
+      "kind": "image",
+      "format": "png",
+      "bytes": 70,
+      "sha256": "0fcb0f4e2915b5aa5cb97c7bf7d470007f5d0cf58f104c0fcf7be428dbf790dc",
+      "width": 1,
+      "height": 1
+    },
+    {
+      "id": "expressions/zero_two_teary_smile.png",
+      "kind": "image",
+      "format": "png",
+      "bytes": 70,
+      "sha256": "cb123be9f0140b151b01d7f7a2ca6fb95b7293fa7e8981b260c6842eaa1e7097",
+      "width": 1,
+      "height": 1
+    },
+    {
+      "id": "expressions/zero_two_tender_gaze.png",
+      "kind": "image",
+      "format": "png",
+      "bytes": 70,
+      "sha256": "a54277411f7cb69d735d3006d933470607d94860f5d91ec09f0ca6040ee242f6",
+      "width": 1,
+      "height": 1
+    },
+    {
+      "id": "fonts/Cinzel-Bold.ttf",
+      "kind": "data",
+      "bytes": 46124,
+      "sha256": "2c6b1ff0d368efb73636700b69dbef707fa5602a06d085a4e91e5125082651f0"
+    },
+    {
+      "id": "fonts/Exo2-Bold.ttf",
+      "kind": "data",
+      "bytes": 143896,
+      "sha256": "d29a80ec96f88b2ea92ad574b7ddf53044e77e7ee3498668a930a55add9efcb0"
+    },
+    {
+      "id": "fonts/FiraCode-Bold.ttf",
+      "kind": "data",
+      "bytes": 179384,
+      "sha256": "67941ae3787edeffd80ab437e8ba99667002d9fae22c2cbb80c1553f2d90ab79"
+    },
+    {
+      "id": "fonts/FiraCode-Regular.ttf",
+      "kind": "data",
+      "bytes": 178748,
+      "sha256": "edc273e94e72c8ee4279c8406f65373d96c518e3fea9cc3f121fed51283e0e70"
+    },
+    {
+      "id": "fonts/FiraCode-SemiBold.ttf",
+      "kind": "data",
+      "bytes": 179108,
+      "sha256": "a4d23253c085549ee11a66a18f77aaa5703ebb44bcb4739c4c53c3f26040d863"
+    },
+    {
+      "id": "fonts/Inter-Medium.ttf",
+      "kind": "data",
+      "bytes": 325304,
+      "sha256": "8c883f63b2c4157d997319f2c8bc6995ed4357ef371940d31ca159004a4aae63"
+    },
+    {
+      "id": "fonts/Inter-Regular.ttf",
+      "kind": "data",
+      "bytes": 324820,
+      "sha256": "1b08e7fc267a5c7e1d614100f604b83e7e8a0be241f0f288faa2b3ac93a683ba"
+    },
+    {
+      "id": "fonts/JetBrainsMono-Bold.ttf",
+      "kind": "data",
+      "bytes": 112092,
+      "sha256": "a1d92abc6b02a87faed23d98067ab1027e8e95242fd7c9978a072ea383b89d1a"
+    },
+    {
+      "id": "fonts/JetBrainsMono-ExtraBold.ttf",
+      "kind": "data",
+      "bytes": 112088,
+      "sha256": "bc31e0b0583e8530795907883e768597bf7bdb4e47a65861dc393b4411439e22"
+    },
+    {
+      "id": "fonts/JetBrainsMono-Regular.ttf",
+      "kind": "data",
+      "bytes": 112172,
+      "sha256": "44ce4a84f20d60f24539bd0cef11f79c29e38609e0f8adf18551c9794a5d9dc3"
+    },
+    {
+      "id": "fonts/JosefinSans-SemiBold.ttf",
+      "kind": "data",
+      "bytes": 57880,
+      "sha256": "d5bf70839e9fbd96c2c9dbfe6218f4ed4bee591339273eeacb90979065aa8cf6"
+    },
+    {
+      "id": "fonts/Nunito-Medium.ttf",
+      "kind": "data",
+      "bytes": 125652,
+      "sha256": "ceb6eec0a584cae83e8f3ab868e2f03977b38ff6e78632bc8a7ec69dcf9f7c18"
+    },
+    {
+      "id": "fonts/Orbitron-Bold.ttf",
+      "kind": "data",
+      "bytes": 17708,
+      "sha256": "a24fe8031eefd8451d40e31882868d768ce6bed7c3659293281b3c5c7732a952"
+    },
+    {
+      "id": "fonts/Orbitron-ExtraBold.ttf",
+      "kind": "data",
+      "bytes": 17768,
+      "sha256": "d900c29674397e73c06d533fbf740c9c1c6d209d49b7cd00364e7ec0b1fac278"
+    },
+    {
+      "id": "fonts/Orbitron-Medium.ttf",
+      "kind": "data",
+      "bytes": 17800,
+      "sha256": "e1dd2875a4cf1711615b7bc7eb2ae8d05bef3861f87a7fdd847a78199169b458"
+    },
+    {
+      "id": "fonts/Orbitron-Regular.ttf",
+      "kind": "data",
+      "bytes": 17752,
+      "sha256": "59c2bc6487139f1b8c5754e0cc98ea431ab4c1c1ee142d9d2433ecabe444b59a"
+    },
+    {
+      "id": "fonts/Orbitron-SemiBold.ttf",
+      "kind": "data",
+      "bytes": 17796,
+      "sha256": "35733d7ccbd96f55d5efef560d2a234cb1c398aa51d3bc2eea03a51689b4f0eb"
+    },
+    {
+      "id": "fonts/Outfit-Black.ttf",
+      "kind": "data",
+      "bytes": 48324,
+      "sha256": "33717e4797d38639bb590087b9f0a57ffdc9292b637954326f6703b90c3003ae"
+    },
+    {
+      "id": "fonts/Outfit-Bold.ttf",
+      "kind": "data",
+      "bytes": 48340,
+      "sha256": "49dcdf653a004a2575b3de649f5e4c549d774fecddf317812330edd0ad70685a"
+    },
+    {
+      "id": "fonts/Outfit-ExtraBold.ttf",
+      "kind": "data",
+      "bytes": 48272,
+      "sha256": "27147c0353ecafbb8e69fe02da56680f7d12bdc2764c8346012ec031374036d6"
+    },
+    {
+      "id": "fonts/Outfit-Light.ttf",
+      "kind": "data",
+      "bytes": 47816,
+      "sha256": "643f64e9bfc140a9352ebf1b33958d5d5e0548ddc1bf7dc439e8da3df482473a"
+    },
+    {
+      "id": "fonts/Outfit-Medium.ttf",
+      "kind": "data",
+      "bytes": 47800,
+      "sha256": "9a9f465776e653cd6175661d844555e08684d432518f1d2c621bcb3006598f9c"
+    },
+    {
+      "id": "fonts/Outfit-Regular.ttf",
+      "kind": "data",
+      "bytes": 47844,
+      "sha256": "6a8c9be856a6b9e09c66615634904616152c9de5e44db343a3ced240479c586a"
+    },
+    {
+      "id": "fonts/Outfit-SemiBold.ttf",
+      "kind": "data",
+      "bytes": 48456,
+      "sha256": "8900df5726b5a6f23e723594f11d5ea27e695bd85c884f18d88ed080544fe205"
+    },
+    {
+      "id": "fonts/PlayfairDisplay-Regular.ttf",
+      "kind": "data",
+      "bytes": 123240,
+      "sha256": "1609a54fa3ad1abc8d0037132f73700333241ea0b65672079998e352f151dea7"
+    },
+    {
+      "id": "fonts/Quicksand-Light.ttf",
+      "kind": "data",
+      "bytes": 72964,
+      "sha256": "8709edd21e9d8c45def23cff13d30a3a044d10c0f3f8e5ed46fb457a8415bc96"
+    },
+    {
+      "id": "fonts/Rajdhani-Bold.ttf",
+      "kind": "data",
+      "bytes": 372568,
+      "sha256": "8b2fbb04ed3af38ea941d7351fc5bcf917d239d0bfb64c9bb8916510d8774495"
+    },
+    {
+      "id": "fonts/RobotoMono-Regular.ttf",
+      "kind": "data",
+      "bytes": 78948,
+      "sha256": "329949c551e04130eeb43580e149a2d548090e71359d05d925329ae123fac5c9"
+    },
+    {
+      "id": "fonts/RobotoMono-SemiBold.ttf",
+      "kind": "data",
+      "bytes": 79204,
+      "sha256": "40e1778962cfbd95e667363c0aab56e60269465ea653c9bc31f0067c75b0083e"
+    },
+    {
+      "id": "fonts/SourceCodePro-Bold.ttf",
+      "kind": "data",
+      "bytes": 120940,
+      "sha256": "9caf5a028723b6bf7a23a8eff5da13aadbc44b7c18be4320a89fbd30b3f2df25"
+    },
+    {
+      "id": "fonts/SourceCodePro-Regular.ttf",
+      "kind": "data",
+      "bytes": 121080,
+      "sha256": "66a11c481af5bdcdb91a72282bdb0b9bb5992208a72d89e1dd393e5e8255c7a2"
+    },
+    {
+      "id": "fonts/SourceCodePro-SemiBold.ttf",
+      "kind": "data",
+      "bytes": 120884,
+      "sha256": "f4ab279cd712d3dd109a7359f4c10b74bb2ad12eac363bc008be64d03685a05c"
+    },
+    {
+      "id": "games/default_game_icon.png",
+      "kind": "image",
+      "format": "png",
+      "bytes": 70,
+      "sha256": "a74eb4a96632c1bc8d5cc45c889276f85e7b8849ac8957abff2efe6c03a42ebe",
+      "width": 1,
+      "height": 1
+    },
+    {
+      "id": "icons/default_badge.png",
+      "kind": "image",
+      "format": "png",
+      "bytes": 70,
+      "sha256": "898e4199de4409e24856741bd8d2517a3148a3eb3c18461e5cbbba86217b5ba3",
+      "width": 1,
+      "height": 1
+    },
+    {
+      "id": "images/default_bg.jpg",
       "kind": "image",
       "format": "jpeg",
-      "bytes": 89030,
-      "sha256": "cfed4cb76c89154db3e7763af492f671235059fac9a383b22b8761d85f6cfc49",
+      "bytes": 632,
+      "sha256": "8f4b8e81b23bf818754c7be327f9e8827e4c655b06feb775c9a68c37abaade89",
+      "width": 1,
+      "height": 1
+    },
+    {
+      "id": "images/default_wallpaper.jpg",
+      "kind": "image",
+      "format": "jpeg",
+      "bytes": 634,
+      "sha256": "3d154d7ba2465eed1538aa09126bc1776616367ff99992f696f999074fe9faaa",
+      "width": 1,
+      "height": 1
+    },
+    {
+      "id": "images/fallback_avatar.png",
+      "kind": "image",
+      "format": "png",
+      "bytes": 70,
+      "sha256": "70c5f3bcfcb208b869ca2ba2e8dfbad8d7129b566f52eb8589fbad61c30b46fd",
+      "width": 1,
+      "height": 1
+    },
+    {
+      "id": "images/o2_character_placeholder.png",
+      "kind": "image",
+      "format": "png",
+      "bytes": 70,
+      "sha256": "1aaa7f7c466ffc9c49586c4ea59e2931de1ae27eff49daa7b6f92f031201986f",
+      "width": 1,
+      "height": 1
+    },
+    {
+      "id": "images/wallpapers/sanctuary_evening.png",
+      "kind": "image",
+      "format": "png",
+      "bytes": 70,
+      "sha256": "f064d45b88b8c4a07745863e9adb800f5e00a554353082326b3c5de9cf56d9d9",
+      "width": 1,
+      "height": 1
+    },
+    {
+      "id": "img/celty/app_icon.webp",
+      "kind": "image",
+      "format": "webp",
+      "bytes": 39516,
+      "sha256": "1a5b68940ff9784e2f78aa1f0fac37038b613c36d60a9413c91103394b4b5024",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "img/celty/avatar.webp",
+      "kind": "image",
+      "format": "webp",
+      "bytes": 34634,
+      "sha256": "77af72b7c0cd49ad87fda68efef9247891f7a136172a05c6306ac039101e820a",
       "width": 736,
       "height": 736
     },
     {
-      "id": "img/celty/avatar.jpg",
+      "id": "img/celty/bg.webp",
       "kind": "image",
-      "format": "jpeg",
-      "bytes": 55440,
-      "sha256": "582d783062bab78f36237386f93835c2b5fd2eec8f8ee4606c07cf1f67f95df1",
-      "width": 736,
-      "height": 736
-    },
-    {
-      "id": "img/celty/bg.jpg",
-      "kind": "image",
-      "format": "jpeg",
-      "bytes": 86251,
-      "sha256": "55b9b05ac0e3a1688c0f18fe889343c2b75f8c107f7bec3c1039d9103804c924",
+      "format": "webp",
+      "bytes": 34092,
+      "sha256": "64860962420a70db2ec389a4851a38d32001272f734f20b06f9911c3c64ef63e",
       "width": 1920,
       "height": 1080
     },
     {
-      "id": "img/celty/bg2.jpg",
+      "id": "img/celty/bg2.webp",
       "kind": "image",
-      "format": "jpeg",
-      "bytes": 377252,
-      "sha256": "e650ffb1b6b824aa05213e515fbd166b7de329f31b605288cd3fa1ddeab6ca15",
-      "width": 3500,
-      "height": 1800
+      "format": "webp",
+      "bytes": 68838,
+      "sha256": "dd3ee84a891219af53a8a5c8fe89d25e1e081d367dcd94fe24875caaa101431d",
+      "width": 1920,
+      "height": 987
     },
     {
-      "id": "img/celty/bll.jpg",
+      "id": "img/celty/bll.webp",
       "kind": "image",
-      "format": "jpeg",
-      "bytes": 641257,
-      "sha256": "7df5d6c4ea0daf74b70916d038114fbbe6f556f4b7dd49be7e8b8d16c8f9561a",
+      "format": "webp",
+      "bytes": 610890,
+      "sha256": "09675e0258ac696f57ad99522f4898ddac6838dc3da1cbfefa81b69d14022d86",
       "width": 1920,
       "height": 1200
     },
     {
-      "id": "img/celty/debug_area.gif",
+      "id": "img/celty/sidebar_bg.webp",
       "kind": "image",
-      "format": "jpeg",
-      "bytes": 62138,
-      "sha256": "194bd4aec4814b130c75d5e339b01888105c86d39a8375f0d66b6a1d04803965",
-      "width": 1920,
-      "height": 1080
-    },
-    {
-      "id": "img/celty/sidebar_bg.gif",
-      "kind": "image",
-      "format": "jpeg",
-      "bytes": 74977,
-      "sha256": "aca187653c0d6766909285c59798b44bd267a125cbd2b4b781ed6d1db789edd7",
+      "format": "webp",
+      "bytes": 34746,
+      "sha256": "9657ebce367d783322b9ecb9246bd60631b521dd29231078e0e69c0bdc0040eb",
       "width": 1602,
       "height": 902
     },
     {
-      "id": "img/celty/sidebar_top.gif",
+      "id": "img/celty/sidebar_top.webp",
       "kind": "image",
-      "format": "gif",
-      "bytes": 248053,
-      "sha256": "f151b95c1aefba65daa4690001adf88430716c3e760d696590b7939d3d3b32cc",
+      "format": "webp",
+      "bytes": 73444,
+      "sha256": "2dadf29a8996836947b8806ca7a8ed24fe32ed20fbff0f95fd905eec80941abb",
       "width": 500,
       "height": 265
     },
     {
-      "id": "img/celty/sleep.gif",
+      "id": "img/celty/sleep.webp",
       "kind": "image",
-      "format": "jpeg",
-      "bytes": 189459,
-      "sha256": "f85141824c4c4842d6545e18d4f18d331b19392b8b0685fbd5bb28a96af7e4ec",
+      "format": "webp",
+      "bytes": 159566,
+      "sha256": "d416ed04f4c53d6391ed97ec1c28e1ea89d4b08c5161d09a96a5ffd8ca9e218e",
       "width": 1440,
       "height": 1019
     },
     {
-      "id": "img/mikasa/app_icon.jpg",
+      "id": "img/celty/telemetry_area.webp",
       "kind": "image",
-      "format": "jpeg",
-      "bytes": 196153,
-      "sha256": "8c5958e0946c79b05ea41f9a262634db09a1ab1fc4d8777a2bde9b604150fcb5",
-      "width": 1142,
-      "height": 1140
+      "format": "webp",
+      "bytes": 33142,
+      "sha256": "1c6e2fea18385d7dae09e720defc327f20a63292b178ccf8a1d96212de51561f",
+      "width": 1920,
+      "height": 1080
     },
     {
-      "id": "img/mikasa/avatar.jpg",
+      "id": "img/icons/journal_quill.webp",
       "kind": "image",
-      "format": "jpeg",
-      "bytes": 224905,
-      "sha256": "3efe4512313508e153c5a67fe62baec70c81d6726d8a261c9029ae70f99f6c3f",
-      "width": 1308,
-      "height": 736
+      "format": "webp",
+      "bytes": 54,
+      "sha256": "b956d4e4e636e4555543d20e132810b08ef8e834f8c48ac2fad2e76b0c4d67a6",
+      "width": 1,
+      "height": 1
     },
     {
-      "id": "img/mikasa/bg.jpg",
+      "id": "img/icons/lotus_breath.webp",
       "kind": "image",
-      "format": "jpeg",
-      "bytes": 628447,
-      "sha256": "7335a8228c536e681c133cae9528040302ae37b7f815f749d7b30afef34c8496",
-      "width": 3200,
-      "height": 1800
+      "format": "webp",
+      "bytes": 56,
+      "sha256": "2197d77d3e8c540df77df217ff8aee47a99cf5af8df5cc31dec55e5096d4c00c",
+      "width": 1,
+      "height": 1
     },
     {
-      "id": "img/mikasa/bg2.jpg",
+      "id": "img/icons/quote_feather.webp",
       "kind": "image",
-      "format": "jpeg",
-      "bytes": 752375,
-      "sha256": "c1a9ece44f26c8a0ccfadd1541ba5b6f1dbde5c6d9172d7ac07906e9698a27e1",
-      "width": 3840,
-      "height": 2160
+      "format": "webp",
+      "bytes": 68,
+      "sha256": "2726a8d6ab0cba2bb755ee7b99ff7d550a78863183f8afe4aef7e74eb1430f9d",
+      "width": 1,
+      "height": 1
     },
     {
-      "id": "img/mikasa/bll.jpg",
+      "id": "img/mikasa/app_icon.webp",
       "kind": "image",
-      "format": "jpeg",
-      "bytes": 355673,
-      "sha256": "36c331f8e7f950ee4cae6c4270a1185e2342d34d22ab9820ea0e1cf666b8bb3e",
-      "width": 3507,
-      "height": 2480
+      "format": "webp",
+      "bytes": 37332,
+      "sha256": "aa598c38343a67ab8aed6eef18d75e9ee0d622f44f03e519e1962f169269c385",
+      "width": 512,
+      "height": 511
     },
     {
-      "id": "img/mikasa/debug_area.gif",
+      "id": "img/mikasa/avatar.webp",
       "kind": "image",
-      "format": "gif",
-      "bytes": 1045832,
-      "sha256": "e199cdff6c1e5b34257e73a94ea6a59a186576bb93b3f9e074fd173a9c1b9618",
-      "width": 500,
-      "height": 250
+      "format": "webp",
+      "bytes": 101126,
+      "sha256": "a8ace09e41013e5ac2b15c0d83544dd320306fe23ef7fcaf1789904228ed1bb6",
+      "width": 1024,
+      "height": 576
     },
     {
-      "id": "img/mikasa/greeting.gif",
+      "id": "img/mikasa/bg.webp",
       "kind": "image",
-      "format": "gif",
-      "bytes": 1867618,
-      "sha256": "6673cb96c9b7b7f302cbb5b9aef5dae06f3ec9e117e070794135ff8e03de7e9e",
+      "format": "webp",
+      "bytes": 134922,
+      "sha256": "62e0f8223ba18af699911dc2faf7166c74a730d3550d7a34721a3c45adeeea13",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": "img/mikasa/bg2.webp",
+      "kind": "image",
+      "format": "webp",
+      "bytes": 123952,
+      "sha256": "7bcccf1061f348d37e09c238b35b0b4e277c756b61f11433021a79198c273385",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": "img/mikasa/bll.webp",
+      "kind": "image",
+      "format": "webp",
+      "bytes": 60114,
+      "sha256": "f1e3b4a6685b7c4a8cc443a7c122ebdc1b8e1185efce4c13cb8dbbb104f4eee5",
+      "width": 1920,
+      "height": 1358
+    },
+    {
+      "id": "img/mikasa/greeting.webp",
+      "kind": "image",
+      "format": "webp",
+      "bytes": 418936,
+      "sha256": "32da9e102a9aa00997e7ec7afdf07a200746186548d01ad3f0033365a2f7d951",
       "width": 500,
       "height": 281
     },
     {
-      "id": "img/mikasa/notification.gif",
+      "id": "img/mikasa/notification.webp",
       "kind": "image",
-      "format": "gif",
-      "bytes": 542806,
-      "sha256": "28c75de33710ceab5f134541decf7d824dbc78e3cd7d087b9b0c2dc888a33987",
+      "format": "webp",
+      "bytes": 342924,
+      "sha256": "87ad5c2c1d3aef16a84d49437c580530578371ddbae671293f27951acda6c836",
       "width": 500,
       "height": 325
     },
     {
-      "id": "img/mikasa/sidebar_bg.gif",
+      "id": "img/mikasa/sidebar_bg.webp",
       "kind": "image",
-      "format": "png",
-      "bytes": 781835,
-      "sha256": "6142494723c0d1ed16375029dec7cd33efbca194323cd5a9b5b4f36063520c0f",
+      "format": "webp",
+      "bytes": 113858,
+      "sha256": "429885d91c84411a4cea5b90f45be06b089b19fd5656ec115aea3f75102c908b",
       "width": 1920,
       "height": 1200
     },
     {
-      "id": "img/mikasa/sidebar_top.gif",
+      "id": "img/mikasa/sidebar_top.webp",
       "kind": "image",
-      "format": "gif",
-      "bytes": 1010226,
-      "sha256": "f358bb6144074f0015d3384cf0fca5aaab5926596a62c3b1f21a40748e93a36b",
+      "format": "webp",
+      "bytes": 430712,
+      "sha256": "c2c1daef810fc881d3253c93436593f0521ba218a2bb665655cce27f39bd2b64",
       "width": 500,
       "height": 260
     },
     {
-      "id": "img/mikasa/sleep.gif",
+      "id": "img/mikasa/sleep.webp",
       "kind": "image",
-      "format": "gif",
-      "bytes": 45425,
-      "sha256": "c7f6849f174e3b91719e807bfe9a4528fba5327f4fe3368375f854244fc7be3d",
-      "width": 400,
-      "height": 210
+      "format": "webp",
+      "bytes": 145160,
+      "sha256": "c9c70d4359fb7aa341c27d7849d1ab9b8fe81cb61599fd8d687047a6a8fbf642",
+      "width": 1920,
+      "height": 1010
     },
     {
-      "id": "img/rem/app_icon.jpg",
+      "id": "img/mikasa/telemetry_area.webp",
       "kind": "image",
-      "format": "jpeg",
-      "bytes": 128599,
-      "sha256": "1b9272b61c54f566e00633de324c449f92857211c632f8b7c7acf6799c9c8b4a",
-      "width": 1136,
-      "height": 1136
+      "format": "webp",
+      "bytes": 471136,
+      "sha256": "2f644eb3e8f6ff9077dd4c301665f00d8cdf27f80fbd8b2fcc294b5956e746f3",
+      "width": 500,
+      "height": 250
     },
     {
-      "id": "img/rem/avatar.jpg",
+      "id": "img/rem/app_icon.webp",
       "kind": "image",
-      "format": "jpeg",
-      "bytes": 231223,
-      "sha256": "efccde9689491bb613f97d47ca46e1875770cc96f7dad5541d2562af262207e0",
+      "format": "webp",
+      "bytes": 25670,
+      "sha256": "b5c95b9b76659c3d2c3eaa7b8aaec3283cd611cc2c4b2d401c8b0bcbbf32e3db",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "img/rem/avatar.webp",
+      "kind": "image",
+      "format": "webp",
+      "bytes": 45770,
+      "sha256": "d6eec47c253b0ac8dd4574d4da72f5bb467ac3e196330d7f0c173c04f4320a00",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "img/rem/bg.webp",
+      "kind": "image",
+      "format": "webp",
+      "bytes": 99014,
+      "sha256": "5dc3528599de0e103b0b469ebbc1e2cd96a4309054dd7880f0ba6eeab72f3a89",
       "width": 1920,
       "height": 1080
     },
     {
-      "id": "img/rem/bg.jpg",
+      "id": "img/rem/bg2.webp",
       "kind": "image",
-      "format": "jpeg",
-      "bytes": 192451,
-      "sha256": "c6ba6fd53a0b6a313ae49d27f79584913edc7d125609918ade546301fe7a6bd1",
-      "width": 1920,
-      "height": 1080
-    },
-    {
-      "id": "img/rem/bg2.jpg",
-      "kind": "image",
-      "format": "jpeg",
-      "bytes": 192360,
-      "sha256": "3dc12f92cb3d548c6fea1c12af9663d59f3a8f9367a13e34392fc22aeb84c4f1",
+      "format": "webp",
+      "bytes": 105606,
+      "sha256": "7d4465c4cf6afed7d25a0e0a23656f9a547f643bcf3b71a023b6b53aae825df4",
       "width": 1920,
       "height": 1200
     },
     {
-      "id": "img/rem/greeting.gif",
+      "id": "img/rem/greeting.webp",
       "kind": "image",
-      "format": "gif",
-      "bytes": 2075659,
-      "sha256": "4f202edba3ce9990c27a26e3397afa02c9f7c3e0bee5349812af28837b7aeb05",
+      "format": "webp",
+      "bytes": 617328,
+      "sha256": "e019fd1906525d7543bf58ebb93d6a9ec5227dcf5be3c1953b931dbf2e059a70",
       "width": 484,
       "height": 272
     },
     {
-      "id": "img/rem/notification.gif",
+      "id": "img/rem/notification.webp",
       "kind": "image",
-      "format": "gif",
-      "bytes": 2094542,
-      "sha256": "c8f7823a0a375bb8bd30eebe2e0d8390e7e121610b95965f8c08ffcc20bd212e",
+      "format": "webp",
+      "bytes": 589726,
+      "sha256": "e22b67d80bc377b52d4761ad2922ce872e5785cc42ca9441454141edaa6ff489",
       "width": 450,
       "height": 253
     },
     {
-      "id": "img/rem/sidebar_bg.gif",
+      "id": "img/rem/sidebar_bg.webp",
       "kind": "image",
-      "format": "jpeg",
-      "bytes": 1023448,
-      "sha256": "4ae4a23555c0c7b3a4c098527729f706f2e170ffd6b3063758d09dc3f585a048",
+      "format": "webp",
+      "bytes": 72416,
+      "sha256": "6faae87dff654216485e521a4e6f8ee0f2ba5fd854b09e31de8dd550f9367460",
       "width": 1920,
       "height": 1080
     },
     {
-      "id": "img/rem/sidebar_top.gif",
+      "id": "img/rem/sidebar_top.webp",
       "kind": "image",
-      "format": "gif",
-      "bytes": 957039,
-      "sha256": "654d4a2d62ff23bce3f1a97aae55292b2139b753d7117d3478863bdde99baef3",
+      "format": "webp",
+      "bytes": 539442,
+      "sha256": "c44f42b7918d78d23a8abf6feb57ea7896ce09003f5f8c1275bef2a5293f92ea",
       "width": 500,
       "height": 280
     },
     {
-      "id": "img/rem/sleep.gif",
+      "id": "img/rem/sleep.webp",
       "kind": "image",
-      "format": "gif",
-      "bytes": 1737045,
-      "sha256": "5dbb5dd1cf8e3fbf6abe5f5ca695a9d50dee32a1c25efd58d3ab7894481545d5",
+      "format": "webp",
+      "bytes": 186408,
+      "sha256": "28e7589416801842bd0efaf42f51188decb01edb14b0ee8348c18a2d39ce64b7",
       "width": 500,
       "height": 308
     },
     {
-      "id": "img/zero_two/app_icon.jpg",
+      "id": "img/scenes/twilight_sakura.webp",
       "kind": "image",
-      "format": "jpeg",
-      "bytes": 143968,
-      "sha256": "8537c7794c6f69b7dfe24e75d696b6f0d048393547758635b8aa875a54ced37c",
-      "width": 735,
-      "height": 745
+      "format": "webp",
+      "bytes": 66,
+      "sha256": "4a1d5707c9bf3b58c806611f26ea033f993d8601a1b3aaa6d624d63a42abbbf8",
+      "width": 1,
+      "height": 1
     },
     {
-      "id": "img/zero_two/avatar.jpg",
+      "id": "img/your_image.png",
       "kind": "image",
-      "format": "jpeg",
-      "bytes": 206904,
-      "sha256": "173d7b7822330a18e5409e6ffa46132496108147bd4e1db01b733113aa82c59c",
-      "width": 2688,
-      "height": 1512
+      "format": "png",
+      "bytes": 70,
+      "sha256": "2e644ddc7556619df4ec5df22c61b17685ca28e8659c9013e25fe6a9644164dd",
+      "width": 1,
+      "height": 1
     },
     {
-      "id": "img/zero_two/bg.jpg",
+      "id": "img/zero_two/app_icon.webp",
       "kind": "image",
-      "format": "jpeg",
-      "bytes": 212962,
-      "sha256": "0ad4d34e73a07ed7eaeab21bd0c74807d77420d8967ff03fa762e9dcdf769a94",
-      "width": 2038,
-      "height": 1142
+      "format": "webp",
+      "bytes": 25660,
+      "sha256": "ce8d7b1070aa1a00829c95722209626594a48896fe88a6220826f7ab9a9376fb",
+      "width": 505,
+      "height": 512
     },
     {
-      "id": "img/zero_two/bg2.jpg",
+      "id": "img/zero_two/avatar.webp",
       "kind": "image",
-      "format": "jpeg",
-      "bytes": 198797,
-      "sha256": "b2b9523e61c5bd2242b19466788078b58c0c2ff6755530072444ee76168f8554",
-      "width": 1344,
-      "height": 865
+      "format": "webp",
+      "bytes": 61482,
+      "sha256": "9aeff62136c97c1b188499f34b5d3bcb38003ee4996a95d90a99dced8f043018",
+      "width": 1024,
+      "height": 576
     },
     {
-      "id": "img/zero_two/bll.jpg",
+      "id": "img/zero_two/bg.webp",
       "kind": "image",
-      "format": "jpeg",
-      "bytes": 380101,
-      "sha256": "7efc76d5bafcac08ebc92dcdff449f5d804ff08f67c7049ccb109b069684e955",
-      "width": 2688,
-      "height": 1512
+      "format": "webp",
+      "bytes": 97990,
+      "sha256": "5069549b0ff423f16db56e5537f6e62fc99077b59689acfbe9a17e4a0c67b34c",
+      "width": 1920,
+      "height": 1076
     },
     {
-      "id": "img/zero_two/debug_area.gif",
+      "id": "img/zero_two/bg2.webp",
       "kind": "image",
-      "format": "gif",
-      "bytes": 1736764,
-      "sha256": "97c211f5d41f9de4ad455082e949724355845b668d3f4b36912c456fd958f348",
-      "width": 540,
-      "height": 304
+      "format": "webp",
+      "bytes": 206792,
+      "sha256": "c3226cfb111e719c73ed5a9b730541e483a0ef2c7c8d96afc49e9df6ee19f7b2",
+      "width": 1920,
+      "height": 1236
     },
     {
-      "id": "img/zero_two/sidebar_bg.gif",
+      "id": "img/zero_two/bll.webp",
       "kind": "image",
-      "format": "gif",
-      "bytes": 2374343,
-      "sha256": "87a499cab56d597f9fc0f3750c8c15a9b2c5a30696cb84e907365f31777a770f",
+      "format": "webp",
+      "bytes": 194750,
+      "sha256": "a85fd05946b485315a5c00bbfc66a19fac2fd7fd95cb86906f0829ee1408ddfe",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": "img/zero_two/sidebar_bg.webp",
+      "kind": "image",
+      "format": "webp",
+      "bytes": 1412186,
+      "sha256": "c8ced0010b15d3dfc94cb64e0be05fb8054c2021f4d8a3dc6ece4867a3ea417b",
       "width": 270,
       "height": 480
     },
     {
-      "id": "img/zero_two/sidebar_top.gif",
+      "id": "img/zero_two/sidebar_top.webp",
       "kind": "image",
-      "format": "gif",
-      "bytes": 1211949,
-      "sha256": "75e4e103da73d791a3e9ad04475f1c1e6e8fde200161b18df65b9de4e6c764da",
+      "format": "webp",
+      "bytes": 558476,
+      "sha256": "8e307b52433765865443569edd54f1dc8d5d289a06eee593f36dd15429fc2204",
       "width": 640,
       "height": 360
     },
     {
-      "id": "img/zero_two/sleep.gif",
+      "id": "img/zero_two/sleep.webp",
       "kind": "image",
-      "format": "gif",
-      "bytes": 642150,
-      "sha256": "e1f2d38923cad4ccb607bf9cd675284f15f4222d8af551d37da7295196ae4d0f",
+      "format": "webp",
+      "bytes": 373796,
+      "sha256": "608e213a8963fcb75bf83c391726c4d31ad2192924aedf447d68211d2c659aac",
       "width": 520,
       "height": 293
+    },
+    {
+      "id": "img/zero_two/telemetry_area.webp",
+      "kind": "image",
+      "format": "webp",
+      "bytes": 1059850,
+      "sha256": "5459c06b84b660c9e10d4deafcebf9deb8684c094b5e53a04de86200587b3d89",
+      "width": 540,
+      "height": 304
+    },
+    {
+      "id": "models/lisette/Animations/angry_face_expression.motion3.json",
+      "kind": "data",
+      "bytes": 4220,
+      "sha256": "ed88cc4f965e49dd03abb4b1a4ab11abb7a1762adeb94c6017559f8116a7e2dd"
+    },
+    {
+      "id": "models/lisette/Animations/angry_idle.motion3.json",
+      "kind": "data",
+      "bytes": 8485,
+      "sha256": "f18db93755eb22f8e80aee004198ef5b48910ee121f771e9cddba03619d82ed0"
+    },
+    {
+      "id": "models/lisette/Animations/breathing.motion3.json",
+      "kind": "data",
+      "bytes": 452,
+      "sha256": "1bcc3e7c1f003a278581b4c3139ed2815ae9e5b05d28f59814f69c8da8cfc5ac"
+    },
+    {
+      "id": "models/lisette/Animations/fling_scissors.motion3.json",
+      "kind": "data",
+      "bytes": 51635,
+      "sha256": "1ffc6da849559b236f3bf0cf291b62be9164ae38812b7ae422f1f66d0b211f38"
+    },
+    {
+      "id": "models/lisette/Animations/fling_scissors_intro.motion3.json",
+      "kind": "data",
+      "bytes": 128220,
+      "sha256": "0247df2d5b03ab8aa91da37fdf6e92cdd0daa59739c39d684ff58adb28242308"
+    },
+    {
+      "id": "models/lisette/Animations/fling_scissors_short.motion3.json",
+      "kind": "data",
+      "bytes": 13482,
+      "sha256": "d098ea2a2077615a85a2ea3499d1d9f9dbf5b3106eaf648d1ad8d83b54d9eb87"
+    },
+    {
+      "id": "models/lisette/Animations/fling_scissors_short_NG.motion3.json",
+      "kind": "data",
+      "bytes": 13578,
+      "sha256": "9827f5ff7b56835ad741ad4b169223d9f3d0ea414661a2c15a78b2f3136384ee"
+    },
+    {
+      "id": "models/lisette/Animations/frenzy_expression.motion3.json",
+      "kind": "data",
+      "bytes": 2907,
+      "sha256": "5fef1c39f2bf15e011bc84f1b0419b23e9bef75f4d8185b708c4959dc99de15d"
+    },
+    {
+      "id": "models/lisette/Animations/frenzy_idle.motion3.json",
+      "kind": "data",
+      "bytes": 14531,
+      "sha256": "61319d836b3249029e889bce38b6e612ca855cb1926dcab0078a4d7d14957349"
+    },
+    {
+      "id": "models/lisette/Animations/hair_cut.motion3.json",
+      "kind": "data",
+      "bytes": 30344,
+      "sha256": "68b9ae134626087f2d815bfb84ffafa18c77d54dfa1f92fa45e1427e9844a749"
+    },
+    {
+      "id": "models/lisette/Animations/hand_fiddle_idle.motion3.json",
+      "kind": "data",
+      "bytes": 9564,
+      "sha256": "2b898e75b9cd3983c0b13269f22afd20e2dc2a5dd693500db10eeae7a6da51ba"
+    },
+    {
+      "id": "models/lisette/Animations/happy_transition.motion3.json",
+      "kind": "data",
+      "bytes": 13539,
+      "sha256": "17b5fc6edcfb3d911cebc08eb47748fb56fa9ae1a5eb5a117b4debc4c99a3c70"
+    },
+    {
+      "id": "models/lisette/Animations/hello_ani.motion3.json",
+      "kind": "data",
+      "bytes": 31286,
+      "sha256": "632850f91098c08ca4757588326e8b70aa790b493d3430601ef623f270272873"
+    },
+    {
+      "id": "models/lisette/Animations/jump_ani.motion3.json",
+      "kind": "data",
+      "bytes": 4046,
+      "sha256": "b8e9832a3edcaf50447215e19000dea7e9aba21e34017fe08d985eaf954e961f"
+    },
+    {
+      "id": "models/lisette/Animations/run_idle.motion3.json",
+      "kind": "data",
+      "bytes": 8242,
+      "sha256": "476777ad5d44bae23c9cdaae954de29e7c0695fad14d56bf704727b4c096ae90"
+    },
+    {
+      "id": "models/lisette/Animations/sad_expression.motion3.json",
+      "kind": "data",
+      "bytes": 2559,
+      "sha256": "ebec303ebfd34f342585302f3496cf9bc5f7df95c9a4957261a4bdb1522d2168"
+    },
+    {
+      "id": "models/lisette/Animations/sad_idle.motion3.json",
+      "kind": "data",
+      "bytes": 24854,
+      "sha256": "9d1c13ccafd746bf682c1d4a678158c43366dbf1e78d69121022e4a5bf6e5cc4"
+    },
+    {
+      "id": "models/lisette/Animations/sans_eye_glow_idle.motion3.json",
+      "kind": "data",
+      "bytes": 2607,
+      "sha256": "c46d461477df9094a8840a400c6e9b40e9683a89045a2f00623a1f86a8086684"
+    },
+    {
+      "id": "models/lisette/Animations/shy_idle.motion3.json",
+      "kind": "data",
+      "bytes": 15019,
+      "sha256": "3827090a3d5d82eaba3c2aa01322ec19d59406f44863551753abf1ec13dd7cf0"
+    },
+    {
+      "id": "models/lisette/Animations/sukaato_no_naka_ani.motion3.json",
+      "kind": "data",
+      "bytes": 621453,
+      "sha256": "128781ca5bb28c7cfecc707758878e3c0f62e1979e592350f1eeb4d418152442"
+    },
+    {
+      "id": "models/lisette/Animations/walking_idle.motion3.json",
+      "kind": "data",
+      "bytes": 2271,
+      "sha256": "04ede9b5d6b178d5840f46cd091f666c316861aea84c4a8e58634c7e09e9da9e"
+    },
+    {
+      "id": "models/lisette/Expressions/angry.exp3.json",
+      "kind": "data",
+      "bytes": 1266,
+      "sha256": "8274be0b40d3f9303fcb41ddaf97f593a8a64d1070cb24c1500da4d9c5b6b450"
+    },
+    {
+      "id": "models/lisette/Expressions/body_X_reverse.exp3.json",
+      "kind": "data",
+      "bytes": 179,
+      "sha256": "0fa962572e034044f396ccb3dffdb136a14469b040b06bf1a827b0cfd3d29589"
+    },
+    {
+      "id": "models/lisette/Expressions/body_Y_reverse.exp3.json",
+      "kind": "data",
+      "bytes": 179,
+      "sha256": "7b062d0ce85278544f5fb721f0fad619966e7cc041ba7aa1fd693dfba5924017"
+    },
+    {
+      "id": "models/lisette/Expressions/body_Z_reverse.exp3.json",
+      "kind": "data",
+      "bytes": 298,
+      "sha256": "08638a644d3f7fbe055c3cf91cb5f78aefc81e20b2debc856c0d0abc4668f9e2"
+    },
+    {
+      "id": "models/lisette/Expressions/dark_mask.exp3.json",
+      "kind": "data",
+      "bytes": 170,
+      "sha256": "27a01a1fd8e1b2278efc0970418a89a42e56365e42b523b7bc2cf3404a4e66e7"
+    },
+    {
+      "id": "models/lisette/Expressions/dark_mask2.exp3.json",
+      "kind": "data",
+      "bytes": 171,
+      "sha256": "7b53449e7663e94d6556cb4df2e7737da1ec2848902dfb9f79a60a6c07812de5"
+    },
+    {
+      "id": "models/lisette/Expressions/dark_mask3.exp3.json",
+      "kind": "data",
+      "bytes": 172,
+      "sha256": "f96c2c685cde403cbfd4b662533d0a992421217e1dce886c63658f0c8db3d812"
+    },
+    {
+      "id": "models/lisette/Expressions/dark_mask4.exp3.json",
+      "kind": "data",
+      "bytes": 169,
+      "sha256": "86adb0ce6382eac0f076a024023dcb10d1fba95c3df49cdeb22b55ee6e1cb68e"
+    },
+    {
+      "id": "models/lisette/Expressions/frenzy.exp3.json",
+      "kind": "data",
+      "bytes": 955,
+      "sha256": "6a4c267dec161eeea987f6d64393160f0adee6dff3571f15e5429e40ae395b1d"
+    },
+    {
+      "id": "models/lisette/Expressions/ls_angry_0.exp3.json",
+      "kind": "data",
+      "bytes": 1386,
+      "sha256": "a9ea67342c51a100870ad83daa2c4da2bee6a6e7cd77237f5533211c2c993065"
+    },
+    {
+      "id": "models/lisette/Expressions/ls_angry_1.exp3.json",
+      "kind": "data",
+      "bytes": 1386,
+      "sha256": "87fed01831880474232a581ca3651770a4c0ec91f57d40bc451ab7d30126f9eb"
+    },
+    {
+      "id": "models/lisette/Expressions/ls_angry_10.exp3.json",
+      "kind": "data",
+      "bytes": 1386,
+      "sha256": "497826962595ea66c5c624cd6146de95fc35d6376c792836cff451262f789625"
+    },
+    {
+      "id": "models/lisette/Expressions/ls_angry_2.exp3.json",
+      "kind": "data",
+      "bytes": 1386,
+      "sha256": "35c9dfc4f14a6b778ad3f84f33c780f7ca75ee95200c822ee593a78183a87ce3"
+    },
+    {
+      "id": "models/lisette/Expressions/ls_angry_3.exp3.json",
+      "kind": "data",
+      "bytes": 1386,
+      "sha256": "28cad6e84a0ecd380aa4fc563e832ff224b4e5196363086e00fa2c9ce7908d8c"
+    },
+    {
+      "id": "models/lisette/Expressions/ls_angry_4.exp3.json",
+      "kind": "data",
+      "bytes": 1386,
+      "sha256": "6265fca22e5c5d0b7ab2c44f2b485a410344cdeee059496923fab31fb4098690"
+    },
+    {
+      "id": "models/lisette/Expressions/ls_angry_5.exp3.json",
+      "kind": "data",
+      "bytes": 1386,
+      "sha256": "9bd560bf34c17af6aca5d8b680826c1d313d8cc33be1663a075fd6337dbff94d"
+    },
+    {
+      "id": "models/lisette/Expressions/ls_angry_6.exp3.json",
+      "kind": "data",
+      "bytes": 1386,
+      "sha256": "601ea078db7a0af3563b7c84038a62035a64b881018a3f60656f9e212f930634"
+    },
+    {
+      "id": "models/lisette/Expressions/ls_angry_7.exp3.json",
+      "kind": "data",
+      "bytes": 1386,
+      "sha256": "0c0edd3cca0aa8b384dfc54d0eddda2a0924d036ae0d4006a696144c35852d96"
+    },
+    {
+      "id": "models/lisette/Expressions/ls_angry_8.exp3.json",
+      "kind": "data",
+      "bytes": 1386,
+      "sha256": "b1b591015dbaa9135f7308023afc8efb8d15402a8ef61ac5319e7ea12fb77192"
+    },
+    {
+      "id": "models/lisette/Expressions/ls_angry_9.exp3.json",
+      "kind": "data",
+      "bytes": 1386,
+      "sha256": "23ae4ca2e7470676bdb74b86f561fba13975f8b6d1732b1e5a77d7658cb6c7df"
+    },
+    {
+      "id": "models/lisette/Expressions/ls_excited_0.exp3.json",
+      "kind": "data",
+      "bytes": 243,
+      "sha256": "af4357d58a808e3708723824794407bddb97e35a86112e0b96d40ec5e6afb7df"
+    },
+    {
+      "id": "models/lisette/Expressions/ls_excited_1.exp3.json",
+      "kind": "data",
+      "bytes": 243,
+      "sha256": "4a888fa9d6d778aeb10c604a6d9aae6378c460a3a65701eac4a639375cd051b0"
+    },
+    {
+      "id": "models/lisette/Expressions/ls_excited_10.exp3.json",
+      "kind": "data",
+      "bytes": 243,
+      "sha256": "b9806540343362192ca3f492a52fa67251ed2474b033bcd48f3943962218185b"
+    },
+    {
+      "id": "models/lisette/Expressions/ls_excited_2.exp3.json",
+      "kind": "data",
+      "bytes": 243,
+      "sha256": "62311ee93a7f91b2ac70c030089c7549769f4b6fb419d03b4fd10a9753222907"
+    },
+    {
+      "id": "models/lisette/Expressions/ls_excited_3.exp3.json",
+      "kind": "data",
+      "bytes": 243,
+      "sha256": "cd27a8918c14b51e62ef4220ac8b6379ab9450aac6ec25aacd21aff0f4eb0b90"
+    },
+    {
+      "id": "models/lisette/Expressions/ls_excited_4.exp3.json",
+      "kind": "data",
+      "bytes": 243,
+      "sha256": "dec762248819aed92616654ef2e5415555615666aa434104789c2aef716ea807"
+    },
+    {
+      "id": "models/lisette/Expressions/ls_excited_5.exp3.json",
+      "kind": "data",
+      "bytes": 243,
+      "sha256": "bb2d11812cbf8abd2d5b2e83ffa79fe4d837beca063e1bfbd52a4da57a18d356"
+    },
+    {
+      "id": "models/lisette/Expressions/ls_excited_6.exp3.json",
+      "kind": "data",
+      "bytes": 243,
+      "sha256": "cdbc677d3b37bc9819e68c8314c2c8e2a2c00ec77a9686568ec9b6cb2fcaad33"
+    },
+    {
+      "id": "models/lisette/Expressions/ls_excited_7.exp3.json",
+      "kind": "data",
+      "bytes": 243,
+      "sha256": "60c9505874b4f7f729928b0cf215be2d25e6000c5edc50c3d0814241a4f569a0"
+    },
+    {
+      "id": "models/lisette/Expressions/ls_excited_8.exp3.json",
+      "kind": "data",
+      "bytes": 243,
+      "sha256": "3acd4d9dba7e9fcd3da843c6b4f76ed6771f6051c577b96630efbb591121f038"
+    },
+    {
+      "id": "models/lisette/Expressions/ls_excited_9.exp3.json",
+      "kind": "data",
+      "bytes": 243,
+      "sha256": "86902cc06caa024e66670330e7edc3eeb1939950479130aa03f50d5834bc6aad"
+    },
+    {
+      "id": "models/lisette/Expressions/ls_focused_0.exp3.json",
+      "kind": "data",
+      "bytes": 315,
+      "sha256": "69175ca28ddf883d67c07924d407ea51b1e26131fb7c706c7a4c6c51060ddb07"
+    },
+    {
+      "id": "models/lisette/Expressions/ls_focused_1.exp3.json",
+      "kind": "data",
+      "bytes": 315,
+      "sha256": "5e84a4419fce1c6f8a4c06af338e4725b923fc642ea280388b1a045dc969231e"
+    },
+    {
+      "id": "models/lisette/Expressions/ls_focused_10.exp3.json",
+      "kind": "data",
+      "bytes": 315,
+      "sha256": "593cdef41f469d500669a5a3338c498050c486f30da49b3ca27b0369155b869b"
+    },
+    {
+      "id": "models/lisette/Expressions/ls_focused_2.exp3.json",
+      "kind": "data",
+      "bytes": 315,
+      "sha256": "68f21600f8eb9844042425f30814be7c4458999bbcb28867e69771b286f748a2"
+    },
+    {
+      "id": "models/lisette/Expressions/ls_focused_3.exp3.json",
+      "kind": "data",
+      "bytes": 315,
+      "sha256": "eec759f63661756cc1a00e0825ef1664cb42f9f85859d6992ba676289623dd39"
+    },
+    {
+      "id": "models/lisette/Expressions/ls_focused_4.exp3.json",
+      "kind": "data",
+      "bytes": 315,
+      "sha256": "521be3f7a366d19367db5135a52e4cd59e27b74cdc00a2eaa298e3023ecb64ba"
+    },
+    {
+      "id": "models/lisette/Expressions/ls_focused_5.exp3.json",
+      "kind": "data",
+      "bytes": 315,
+      "sha256": "b778e21d0caa469b63dffe1ce428f5f3c70cedf12b126e4a66bf1f28b606500f"
+    },
+    {
+      "id": "models/lisette/Expressions/ls_focused_6.exp3.json",
+      "kind": "data",
+      "bytes": 315,
+      "sha256": "61c86c989eb5efc15a5a4bcd276f49a06a56bf83f0a448bdc85f5525e857b2af"
+    },
+    {
+      "id": "models/lisette/Expressions/ls_focused_7.exp3.json",
+      "kind": "data",
+      "bytes": 315,
+      "sha256": "4d0c9fbdc15a00156859718f4bb030f8535eb3c20b5f0100770c7718dd784834"
+    },
+    {
+      "id": "models/lisette/Expressions/ls_focused_8.exp3.json",
+      "kind": "data",
+      "bytes": 315,
+      "sha256": "20a5867013c3a248132abe4d02d28f5acb5cb6c25393fca886f8217d9f35a778"
+    },
+    {
+      "id": "models/lisette/Expressions/ls_focused_9.exp3.json",
+      "kind": "data",
+      "bytes": 315,
+      "sha256": "8b382d49cc24d37187b7460be386f2f7cd1f9f3e5ea5e1d4f4b681d330644ed5"
+    },
+    {
+      "id": "models/lisette/Expressions/ls_happy_0.exp3.json",
+      "kind": "data",
+      "bytes": 239,
+      "sha256": "d6a3c26d63b7d3e0fba746f09ad67111ae4d718af8b9088361897ada11961251"
+    },
+    {
+      "id": "models/lisette/Expressions/ls_happy_1.exp3.json",
+      "kind": "data",
+      "bytes": 239,
+      "sha256": "14abf87831993d52f5fff23289b24e4daf52e0edded12aced037c599e0168a2c"
+    },
+    {
+      "id": "models/lisette/Expressions/ls_happy_10.exp3.json",
+      "kind": "data",
+      "bytes": 239,
+      "sha256": "93f381aa5deff2665653ce74f49566de52610184ab7b351136630000da1b4aec"
+    },
+    {
+      "id": "models/lisette/Expressions/ls_happy_2.exp3.json",
+      "kind": "data",
+      "bytes": 239,
+      "sha256": "784e5a7eabacefa17af7f02a6aadfef689dd004ed81bad641cea4e36a60f65a3"
+    },
+    {
+      "id": "models/lisette/Expressions/ls_happy_3.exp3.json",
+      "kind": "data",
+      "bytes": 239,
+      "sha256": "12ab87bfe7a1b1c67ef0ba3466ac0691b0d683a90e251a12b213f2d8cc68c9bd"
+    },
+    {
+      "id": "models/lisette/Expressions/ls_happy_4.exp3.json",
+      "kind": "data",
+      "bytes": 239,
+      "sha256": "5d49fd602bd98d05faece841d96e08cb39480323e566acbaeab77e5b4c7bf26e"
+    },
+    {
+      "id": "models/lisette/Expressions/ls_happy_5.exp3.json",
+      "kind": "data",
+      "bytes": 239,
+      "sha256": "c5c4d274dfeeda8fc1ced7f05ba1061c2890aafed57c1407a67d4a25f25f2c8b"
+    },
+    {
+      "id": "models/lisette/Expressions/ls_happy_6.exp3.json",
+      "kind": "data",
+      "bytes": 239,
+      "sha256": "5d40406ab3fbed3ec11fb31d13c96dba41f89a5ecff279d17a49346cc05dc6b4"
+    },
+    {
+      "id": "models/lisette/Expressions/ls_happy_7.exp3.json",
+      "kind": "data",
+      "bytes": 239,
+      "sha256": "e2889d5cbdf59f0d267fb999ad4f1a2a6430a88d39f1e91c15984f78c4bb6fb1"
+    },
+    {
+      "id": "models/lisette/Expressions/ls_happy_8.exp3.json",
+      "kind": "data",
+      "bytes": 239,
+      "sha256": "9f5593b3d6e9e1edaf43925d47f822ad05fc28c7b87a945e630e10e587a0f531"
+    },
+    {
+      "id": "models/lisette/Expressions/ls_happy_9.exp3.json",
+      "kind": "data",
+      "bytes": 239,
+      "sha256": "b6409dcb8c62ed3d4bcb0981ff8661a6fe4116d5bd3c4a2cb395dbf8dd89378c"
+    },
+    {
+      "id": "models/lisette/Expressions/ls_neutral_0.exp3.json",
+      "kind": "data",
+      "bytes": 172,
+      "sha256": "0dd1909b7d69e2d99694f4061b2d5a3d746b2e9d8b197658956f1797719053f7"
+    },
+    {
+      "id": "models/lisette/Expressions/ls_neutral_1.exp3.json",
+      "kind": "data",
+      "bytes": 172,
+      "sha256": "d9a99bba37a69ece85512e0540fcade66eb97ae7accb0c1cf34c61b1abecbbea"
+    },
+    {
+      "id": "models/lisette/Expressions/ls_neutral_10.exp3.json",
+      "kind": "data",
+      "bytes": 172,
+      "sha256": "cf9dd8f4bb33151d8fa5b3c394d7676444ab3890b12c4ceedad23b47e5bf14f2"
+    },
+    {
+      "id": "models/lisette/Expressions/ls_neutral_2.exp3.json",
+      "kind": "data",
+      "bytes": 172,
+      "sha256": "fec7552c84af1ef34c4a22a1b13f34b5b1ae07856cc8d7c72e8f33b1b78945fb"
+    },
+    {
+      "id": "models/lisette/Expressions/ls_neutral_3.exp3.json",
+      "kind": "data",
+      "bytes": 172,
+      "sha256": "63d2bb82d4f1b2816c365771e25e36b0bea076b89d036aa8a039661e1fc2eccb"
+    },
+    {
+      "id": "models/lisette/Expressions/ls_neutral_4.exp3.json",
+      "kind": "data",
+      "bytes": 172,
+      "sha256": "162760d482c06dde670107f59a1faaa50680dfa613b490225f06ee53a281b05e"
+    },
+    {
+      "id": "models/lisette/Expressions/ls_neutral_5.exp3.json",
+      "kind": "data",
+      "bytes": 172,
+      "sha256": "b00e59d9f8ba77334487cda2699eb529a617d1ada482a87909f8b1cedf0e90fe"
+    },
+    {
+      "id": "models/lisette/Expressions/ls_neutral_6.exp3.json",
+      "kind": "data",
+      "bytes": 172,
+      "sha256": "4a3b5dde57242b82be46749ef1170e2623c25b0730c068c27362e93df9f8d32b"
+    },
+    {
+      "id": "models/lisette/Expressions/ls_neutral_7.exp3.json",
+      "kind": "data",
+      "bytes": 172,
+      "sha256": "20c1742270b6fe1b1cb574ba8372eac0222baa3afebd2b85578b325ee00411f6"
+    },
+    {
+      "id": "models/lisette/Expressions/ls_neutral_8.exp3.json",
+      "kind": "data",
+      "bytes": 172,
+      "sha256": "8f1c5e66415b64fb91aeb4ed9ea5657585b471c0597d7495688cc5dd236f0d27"
+    },
+    {
+      "id": "models/lisette/Expressions/ls_neutral_9.exp3.json",
+      "kind": "data",
+      "bytes": 172,
+      "sha256": "ef00d25ca2b53c99bd05bca1cf44cf7afcf0ce242fa2e256ea2788d91d91ee8a"
+    },
+    {
+      "id": "models/lisette/Expressions/ls_sad_0.exp3.json",
+      "kind": "data",
+      "bytes": 588,
+      "sha256": "9ddc381b8b2435a08e12edc8cea6c1f4fc79ee1fe0aceaf081304cf8d595c191"
+    },
+    {
+      "id": "models/lisette/Expressions/ls_sad_1.exp3.json",
+      "kind": "data",
+      "bytes": 588,
+      "sha256": "a48fd7b98e2c8eb1147e5db4ebd0098a3e804de344fcdebe5d6a014fe36330d5"
+    },
+    {
+      "id": "models/lisette/Expressions/ls_sad_10.exp3.json",
+      "kind": "data",
+      "bytes": 588,
+      "sha256": "8abef0382e571ac6c69a9f8689c48a15e96cdef3fc9f85c2410566d0027e6309"
+    },
+    {
+      "id": "models/lisette/Expressions/ls_sad_2.exp3.json",
+      "kind": "data",
+      "bytes": 588,
+      "sha256": "1aaf51500c8e7c9e6a79110fee50da08976011527cc66f7ea001e8e8f4deb64e"
+    },
+    {
+      "id": "models/lisette/Expressions/ls_sad_3.exp3.json",
+      "kind": "data",
+      "bytes": 588,
+      "sha256": "825f5cb6911ea3e755bb52b53021fb275099067ec17ad9b23ae479dc7a4ef44e"
+    },
+    {
+      "id": "models/lisette/Expressions/ls_sad_4.exp3.json",
+      "kind": "data",
+      "bytes": 588,
+      "sha256": "3ccf1f7aed9f44c95d3207ee2044382e2620e49d9cd9cbd198076891f7e5b1f6"
+    },
+    {
+      "id": "models/lisette/Expressions/ls_sad_5.exp3.json",
+      "kind": "data",
+      "bytes": 588,
+      "sha256": "6ac9ecccb920e5bf12f3ebd2e82fc62f0fde0c2f23342e1ce3153a5ab54a48cb"
+    },
+    {
+      "id": "models/lisette/Expressions/ls_sad_6.exp3.json",
+      "kind": "data",
+      "bytes": 588,
+      "sha256": "6b0f8438d5a2845c94eaa9326cc4b21bf1dea9a64eb34bee3dc30bae946917c4"
+    },
+    {
+      "id": "models/lisette/Expressions/ls_sad_7.exp3.json",
+      "kind": "data",
+      "bytes": 588,
+      "sha256": "9a1f0e4fac4848e75560325728eb4591653e702d68ce4751f1f1e47681870041"
+    },
+    {
+      "id": "models/lisette/Expressions/ls_sad_8.exp3.json",
+      "kind": "data",
+      "bytes": 588,
+      "sha256": "2c1d456dc4af3acae3173e64cd79acec57b8136fabb9ccaaa15cf12e2cf9c320"
+    },
+    {
+      "id": "models/lisette/Expressions/ls_sad_9.exp3.json",
+      "kind": "data",
+      "bytes": 588,
+      "sha256": "0d5e9ca7d595307e265a09d6f249064d1e2c5992559d9eccfad0b60112e3aa12"
+    },
+    {
+      "id": "models/lisette/Expressions/neutral.exp3.json",
+      "kind": "data",
+      "bytes": 44,
+      "sha256": "3a8ac7b8a95a0bd67fc4eac1c950b6a605d7feaa18204fd43c531c87e2025171"
+    },
+    {
+      "id": "models/lisette/Expressions/sad.exp3.json",
+      "kind": "data",
+      "bytes": 468,
+      "sha256": "ab7ab7d98ae47dab64bc80b4f415d6a0c1080c90ca04d8243b9ef7de1107c3d9"
+    },
+    {
+      "id": "models/lisette/Expressions/sans_eye_glow.exp3.json",
+      "kind": "data",
+      "bytes": 282,
+      "sha256": "d6fe0981cf49f577accd4183dfa4f5fe32defe8f818f895ffce87ccbe5e8ef97"
+    },
+    {
+      "id": "models/lisette/Expressions/shy.exp3.json",
+      "kind": "data",
+      "bytes": 167,
+      "sha256": "56899272918a590e616fadc40959c461918b7fc4222215c0e16ad29e1a6283d9"
+    },
+    {
+      "id": "models/lisette/Expressions/tear.exp3.json",
+      "kind": "data",
+      "bytes": 167,
+      "sha256": "12141cbfed841dedcc39a196edcf8899035ee56695f753f46845895bef08f1ab"
+    },
+    {
+      "id": "models/lisette/Expressions/tongue_out.exp3.json",
+      "kind": "data",
+      "bytes": 171,
+      "sha256": "a3f4491cd9dfd26d00ad48cb87e9f43c9320d523bbea9059866e5c2d3c863a37"
+    },
+    {
+      "id": "models/lisette/Expressions/walking_toggle.exp3.json",
+      "kind": "data",
+      "bytes": 172,
+      "sha256": "fe9bcdab7a2ed8cd9b6ea9a4a34f9cc5c948e58844375b036c4425c47f58cd24"
+    },
+    {
+      "id": "models/lisette/Lisette.4096/texture_00.png",
+      "kind": "image",
+      "format": "png",
+      "bytes": 8561678,
+      "sha256": "f7a36bac4c567283a747b92ec725518912a7b5da7e7fbb0fb5f27dc488ad9da7",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": "models/lisette/Lisette.4096/texture_01.png",
+      "kind": "image",
+      "format": "png",
+      "bytes": 14559878,
+      "sha256": "02bfeb6001f4ab548a2d6345e292ebdc08159827328740074bf5ecaaa27d51b2",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": "models/lisette/Lisette.4096/texture_02.png",
+      "kind": "image",
+      "format": "png",
+      "bytes": 4264024,
+      "sha256": "6b80fde30d4c9096f2d9e3db817b1caea9653f258c20a19823531ffced720701",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": "models/lisette/Lisette.cdi3.json",
+      "kind": "data",
+      "bytes": 38802,
+      "sha256": "56d72fe32e9f230d53b727d914f2f5e62db74933130946829f9d4773281c8ec6"
+    },
+    {
+      "id": "models/lisette/Lisette.moc3",
+      "kind": "data",
+      "bytes": 10444160,
+      "sha256": "49789550e5b99e9372a04542c01428dfc91a7f789e1fd51a68471f49faa96ded"
+    },
+    {
+      "id": "models/lisette/Lisette.model3.json",
+      "kind": "data",
+      "bytes": 9834,
+      "sha256": "301969d6121551471fb2ba09f090a3d7a445b31523ba842e19f7d830201b3acb"
+    },
+    {
+      "id": "models/lisette/Lisette.physics3.json",
+      "kind": "data",
+      "bytes": 107791,
+      "sha256": "9f5e9f6315c294fe8f50556a9211f3d9e6274a6594e17f2edd056c6a4db7917b"
+    },
+    {
+      "id": "models/lisette/Lisette.userdata3.json",
+      "kind": "data",
+      "bytes": 870,
+      "sha256": "299c5433def565fd0700438f21a9b5e7a016aa7bfe0a3825c0a191c36b1ad577"
+    },
+    {
+      "id": "models/offline_slm/README.md",
+      "kind": "data",
+      "bytes": 2146,
+      "sha256": "ab2f9e05915ce0b6027078caadb0e15ac3e922289fba68ad2d524222aa18e8d6"
+    },
+    {
+      "id": "models/offline_slm/merges.txt",
+      "kind": "data",
+      "bytes": 543,
+      "sha256": "7aa0466345066d729d226229e1175d3cde82acbc0fe9c6b0d5af042083b72284"
+    },
+    {
+      "id": "models/offline_slm/model.onnx",
+      "kind": "model",
+      "bytes": 2241670,
+      "sha256": "9dff2f8750f989f71e52ec5323d0f466d773f2701ed75edd229f8163daf3a28a"
+    },
+    {
+      "id": "models/offline_slm/tokenizer.json",
+      "kind": "data",
+      "bytes": 2266,
+      "sha256": "658094a697683d49992780f58908b80cfd63ba5b1e43754f7fd1a5e7afa9c88e"
+    },
+    {
+      "id": "models/offline_slm/vocab.json",
+      "kind": "data",
+      "bytes": 1245,
+      "sha256": "e4ab165fe4de13163aa7bc1c113fb53d865f975a125545a99e1544130d8e9178"
     },
     {
       "id": "sounds/achievement_unlocked.ogg",
@@ -400,6 +1610,46 @@
       "sampleRate": 44100,
       "channels": 1,
       "durationSeconds": 0.25
+    },
+    {
+      "id": "sounds/ambient/cafe.ogg",
+      "kind": "audio",
+      "format": "ogg-vorbis",
+      "bytes": 1075702,
+      "sha256": "87c6604b0555a8c321b724ec59dcdd97b14f13016270dc9986bbf6ef6c4c427d",
+      "sampleRate": 44100,
+      "channels": 1,
+      "durationSeconds": 120.0
+    },
+    {
+      "id": "sounds/ambient/campfire.ogg",
+      "kind": "audio",
+      "format": "ogg-vorbis",
+      "bytes": 1105738,
+      "sha256": "6406c5fe008127deca439efe31070b01bceae58a862039a685c473e3f5a86189",
+      "sampleRate": 44100,
+      "channels": 1,
+      "durationSeconds": 120.0
+    },
+    {
+      "id": "sounds/ambient/rain.ogg",
+      "kind": "audio",
+      "format": "ogg-vorbis",
+      "bytes": 1070125,
+      "sha256": "a55490d4bb941184a5d0ba1528caac5e20d1bc50257fdbe16e1580ee6e5f01e8",
+      "sampleRate": 44100,
+      "channels": 1,
+      "durationSeconds": 120.0
+    },
+    {
+      "id": "sounds/ambient/thunderstorm.ogg",
+      "kind": "audio",
+      "format": "ogg-vorbis",
+      "bytes": 1068668,
+      "sha256": "53a8f2830cc0a9c01449685b0a493976b991799cd896db57e71640db6f73c02d",
+      "sampleRate": 44100,
+      "channels": 1,
+      "durationSeconds": 120.0
     },
     {
       "id": "sounds/background_music.ogg",
@@ -540,6 +1790,16 @@
       "sampleRate": 44100,
       "channels": 1,
       "durationSeconds": 0.4
+    },
+    {
+      "id": "sounds/fallback_tap.ogg",
+      "kind": "audio",
+      "format": "ogg-vorbis",
+      "bytes": 3823,
+      "sha256": "9dd8e715bbda898d058cde2446bbbb092b4d7f51c63e122f2d05385a24678fbf",
+      "sampleRate": 44100,
+      "channels": 1,
+      "durationSeconds": 0.15
     },
     {
       "id": "sounds/gacha_legendary.ogg",
@@ -918,6 +2178,18 @@
       "sha256": "e7715c48c9cfe9f2378900862432a979aa4805cd3388c7f3b852e60a51960bcf"
     },
     {
+      "id": "themes/default_theme.json",
+      "kind": "data",
+      "bytes": 46,
+      "sha256": "bc5850d9f9ed4244d77b6df8694d6efd00f25b41464298c099fa034a81e24340"
+    },
+    {
+      "id": "vrm/o2_waifu.vrm",
+      "kind": "data",
+      "bytes": 8267192,
+      "sha256": "5167b8dd576325d25c60e1bde854756d24fceaedcb908914c2867dbf39cfa47c"
+    },
+    {
       "id": "wakeword/MODEL_CARD.md",
       "kind": "data",
       "bytes": 5890,
@@ -940,6 +2212,36 @@
       "kind": "model",
       "bytes": 3951701,
       "sha256": "c2f4705a3ac1646560442701438cc77313e87354626448705f2fdc69f53da5fb"
+    },
+    {
+      "id": "web/three/GLTFLoader.js",
+      "kind": "data",
+      "bytes": 96550,
+      "sha256": "5c15967ba830918a9caea6338712c994c354bccd4edc4569bde411c3ec06a3e6"
+    },
+    {
+      "id": "web/three/OrbitControls.js",
+      "kind": "data",
+      "bytes": 26375,
+      "sha256": "02bb4ade710f3e607329e37a21f098bc3ac70eb6e33daf8a65e79f4db785e7b2"
+    },
+    {
+      "id": "web/three/three.min.js",
+      "kind": "data",
+      "bytes": 603445,
+      "sha256": "9274bbcec8d96168626c732b5d31c775aa8cfb7eaa0599bec0c175908a2c1ce2"
+    },
+    {
+      "id": "web/vrm/three-vrm.js",
+      "kind": "data",
+      "bytes": 2258393,
+      "sha256": "40dbcf8251059b259f8d7ce64b8fc30c60c8517ede8bd4326f284c03bc0bbf0e"
+    },
+    {
+      "id": "web/vrm/waifu_bundle.js",
+      "kind": "data",
+      "bytes": 852881,
+      "sha256": "6d6efee27611d90c5e246f1522895141db0d8617f1ceb2d4cd59d395b7306785"
     }
   ]
 }

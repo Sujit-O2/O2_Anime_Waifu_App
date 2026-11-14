@@ -9,29 +9,42 @@ import '../../tool/asset_manifest.dart';
 import '../../tool/asset_parsers.dart';
 
 /// Byte helpers for building synthetic asset headers.
-Uint8List _be32(int v) =>
-    Uint8List.fromList([(v >> 24) & 0xff, (v >> 16) & 0xff, (v >> 8) & 0xff, v & 0xff]);
+Uint8List _be32(int v) => Uint8List.fromList([
+  (v >> 24) & 0xff,
+  (v >> 16) & 0xff,
+  (v >> 8) & 0xff,
+  v & 0xff,
+]);
 
-Uint8List _le32Bytes(int v) =>
-    Uint8List.fromList([v & 0xff, (v >> 8) & 0xff, (v >> 16) & 0xff, (v >> 24) & 0xff]);
+Uint8List _le32Bytes(int v) => Uint8List.fromList([
+  v & 0xff,
+  (v >> 8) & 0xff,
+  (v >> 16) & 0xff,
+  (v >> 24) & 0xff,
+]);
 
 Uint8List _le16Bytes(int v) => Uint8List.fromList([v & 0xff, (v >> 8) & 0xff]);
 
-Uint8List _be16(int v) =>
-    Uint8List.fromList([(v >> 8) & 0xff, v & 0xff]);
+Uint8List _be16(int v) => Uint8List.fromList([(v >> 8) & 0xff, v & 0xff]);
 
 /// Minimal but structurally valid PNG header (signature + IHDR width/height).
 Uint8List _png(int width, int height) => Uint8List.fromList([
-      0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A,
-      0x00, 0x00, 0x00, 0x0D, // IHDR length
-      0x49, 0x48, 0x44, 0x52, // "IHDR"
-      ..._be32(width),
-      ..._be32(height),
-      0x08, 0x06, 0x00, 0x00, 0x00, // bit depth, colour type, …
-    ]);
+  0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A,
+  0x00, 0x00, 0x00, 0x0D, // IHDR length
+  0x49, 0x48, 0x44, 0x52, // "IHDR"
+  ..._be32(width),
+  ..._be32(height),
+  0x08, 0x06, 0x00, 0x00, 0x00, // bit depth, colour type, …
+]);
 
-Uint8List _gif(int width, int height) =>
-    Uint8List.fromList([..._asciiBytes('GIF89a'), ..._le16Bytes(width), ..._le16Bytes(height), 0, 0, 0]);
+Uint8List _gif(int width, int height) => Uint8List.fromList([
+  ..._asciiBytes('GIF89a'),
+  ..._le16Bytes(width),
+  ..._le16Bytes(height),
+  0,
+  0,
+  0,
+]);
 
 Uint8List _asciiBytes(String s) => Uint8List.fromList(s.codeUnits);
 
@@ -121,26 +134,29 @@ void main() {
       expect(gif?.dimensions?.height, 240);
     });
 
-    test('jpeg dimensions come from the SOF0 marker, not the first segment', () {
-      // SOI, then a non-SOF APP0 segment, then SOF0 carrying the size.
-      // SOF0 payload: precision(1) height(2) width(2) components(1) …
-      final jpeg = Uint8List.fromList([
-        0xFF, 0xD8, // SOI
-        0xFF, 0xE0, 0x00, 0x10, // APP0, length 16
-        ...List<int>.filled(14, 0),
-        0xFF, 0xC0, 0x00, 0x11, // SOF0, length 17
-        0x08, // precision
-        ..._be16(800), // height
-        ..._be16(600), // width
-        0x03, // component count
-        ...List<int>.filled(9, 0),
-        0xFF, 0xD9,
-      ]);
-      final info = imageInfo(jpeg);
-      expect(info?.format, 'jpeg');
-      expect(info?.dimensions?.width, 600);
-      expect(info?.dimensions?.height, 800);
-    });
+    test(
+      'jpeg dimensions come from the SOF0 marker, not the first segment',
+      () {
+        // SOI, then a non-SOF APP0 segment, then SOF0 carrying the size.
+        // SOF0 payload: precision(1) height(2) width(2) components(1) …
+        final jpeg = Uint8List.fromList([
+          0xFF, 0xD8, // SOI
+          0xFF, 0xE0, 0x00, 0x10, // APP0, length 16
+          ...List<int>.filled(14, 0),
+          0xFF, 0xC0, 0x00, 0x11, // SOF0, length 17
+          0x08, // precision
+          ..._be16(800), // height
+          ..._be16(600), // width
+          0x03, // component count
+          ...List<int>.filled(9, 0),
+          0xFF, 0xD9,
+        ]);
+        final info = imageInfo(jpeg);
+        expect(info?.format, 'jpeg');
+        expect(info?.dimensions?.width, 600);
+        expect(info?.dimensions?.height, 800);
+      },
+    );
 
     test('returns null for non-images, empty input and truncated headers', () {
       expect(imageInfo(Uint8List(0)), isNull);
@@ -153,11 +169,9 @@ void main() {
 
   group('ogg vorbis parser', () {
     test('reads sample rate, channels and duration', () {
-      final info = oggVorbisInfo(_oggVorbis(
-        sampleRate: 44100,
-        channels: 1,
-        granule: 44100,
-      ));
+      final info = oggVorbisInfo(
+        _oggVorbis(sampleRate: 44100, channels: 1, granule: 44100),
+      );
       expect(info, isNotNull);
       expect(info!.sampleRate, 44100);
       expect(info.channels, 1);
@@ -166,11 +180,9 @@ void main() {
     });
 
     test('duration spans every page, not just the header page', () {
-      final info = oggVorbisInfo(_oggVorbis(
-        sampleRate: 22050,
-        channels: 2,
-        granule: 66150,
-      ));
+      final info = oggVorbisInfo(
+        _oggVorbis(sampleRate: 22050, channels: 2, granule: 66150),
+      );
       expect(info!.durationSeconds, closeTo(3.0, 1e-9));
     });
 
@@ -201,11 +213,9 @@ void main() {
     });
 
     test('reads a stereo 16 kHz identification header', () {
-      final info = oggVorbisInfo(_oggVorbis(
-        sampleRate: 16000,
-        channels: 2,
-        granule: 32000,
-      ));
+      final info = oggVorbisInfo(
+        _oggVorbis(sampleRate: 16000, channels: 2, granule: 32000),
+      );
       expect(info!.sampleRate, 16000);
       expect(info.channels, 2);
       expect(info.durationSeconds, closeTo(2.0, 1e-9));
@@ -213,13 +223,30 @@ void main() {
 
     test('returns null rather than throwing on malformed input', () {
       expect(oggVorbisInfo(Uint8List(0)), isNull);
-      expect(oggVorbisInfo(_asciiBytes('OggS but truncated right here')), isNull);
+      expect(
+        oggVorbisInfo(_asciiBytes('OggS but truncated right here')),
+        isNull,
+      );
       // Valid magic, garbage payload — no identification header.
       final junk = Uint8List.fromList([
         ..._asciiBytes('OggS'),
-        0, 0, 0, 0, 0, 0, 0, 0,
-        ..._le32Bytes(1), ..._le32Bytes(0), ..._le32Bytes(0),
-        1, 4, 1, 2, 3, 4,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        ..._le32Bytes(1),
+        ..._le32Bytes(0),
+        ..._le32Bytes(0),
+        1,
+        4,
+        1,
+        2,
+        3,
+        4,
       ]);
       expect(oggVorbisInfo(junk), isNull);
     });
@@ -240,10 +267,7 @@ void main() {
             List<int>.filled(20, 0),
       );
       final findings = scanSensitive('data/x.json', bytes);
-      expect(
-        findings.any((f) => f.credential && f.token == 'api_key'),
-        isTrue,
-      );
+      expect(findings.any((f) => f.credential && f.token == 'api_key'), isTrue);
     });
 
     test('flags internal-process tokens in filenames as non-credential', () {
@@ -255,16 +279,65 @@ void main() {
 
     test('does not match tokens inside short or binary runs', () {
       expect(scanSensitive('img/x/ok.png', Uint8List(0)), isEmpty);
-      expect(
-        scanSensitive('a/b.png', _asciiBytes('debug')),
-        isEmpty,
-      );
+      expect(scanSensitive('a/b.png', _asciiBytes('debug')), isEmpty);
       final random = Uint8List.fromList(
-          List<int>.generate(256, (i) => (i * 37) % 256));
+        List<int>.generate(256, (i) => (i * 37) % 256),
+      );
       expect(
         scanSensitive('a/b.png', random).where((f) => f.credential),
         isEmpty,
       );
+    });
+  });
+
+  group('sensitive allowlist', () {
+    test('suppresses only reviewed entries (verified and reason)', () {
+      final list = SensitiveAllowlist.parse('''
+{
+  "entries": [
+    {"path": "web/three/three.min.js", "token": "debug", "reason": "upstream API", "verified": true},
+    {"path": "web/three/x.js", "token": "todo", "reason": "", "verified": true},
+    {"path": "web/three/y.js", "token": "todo", "reason": "no flag"},
+    {"path": "web/three/z.js", "token": "draft", "reason": "verified later", "verified": false}
+  ]
+}
+''');
+      expect(list.covers('web/three/three.min.js', 'debug'), isTrue);
+      // Only the listed token for that path is covered.
+      expect(list.covers('web/three/three.min.js', 'draft'), isFalse);
+      // Fail closed: empty reason, missing verified, verified:false.
+      expect(list.covers('web/three/x.js', 'todo'), isFalse);
+      expect(list.covers('web/three/y.js', 'todo'), isFalse);
+      expect(list.covers('web/three/z.js', 'draft'), isFalse);
+      // Matching is case-insensitive on both sides.
+      expect(list.covers('WEB/THREE/THREE.MIN.JS', 'DEBUG'), isTrue);
+    });
+
+    test('never covers credential-grade tokens', () {
+      final list = SensitiveAllowlist.parse(
+        '{"entries": [{"path": "data/x.json", "token": "api_key", '
+        '"reason": "reviewed", "verified": true}]}',
+      );
+      expect(list.covers('data/x.json', 'api_key'), isFalse);
+    });
+
+    test('a missing or malformed file yields the empty allowlist', () {
+      expect(
+        SensitiveAllowlist.load(File('/nonexistent/allowlist.json')),
+        SensitiveAllowlist.empty,
+      );
+      final tmp = File('${Directory.systemTemp.path}/bad_allowlist.json')
+        ..writeAsStringSync('not json {');
+      expect(SensitiveAllowlist.load(tmp).covers('a/b', 'debug'), isFalse);
+      tmp.deleteSync();
+    });
+
+    test('the repo allowlist loads and covers the reviewed vendor pairs', () {
+      final list = SensitiveAllowlist.load(File(sensitiveAllowlistRelPath));
+      expect(list.covers('web/three/three.min.js', 'debug'), isTrue);
+      expect(list.covers('web/vrm/waifu_bundle.js', 'todo'), isTrue);
+      expect(list.covers('models/lisette/Lisette.cdi3.json', 'backup'), isTrue);
+      expect(list.covers('web/three/three.min.js', 'internal'), isFalse);
     });
   });
 
@@ -275,6 +348,37 @@ void main() {
       expect(toAssetKey('/img/rem/bg.jpg'), 'img/rem/bg.jpg');
       expect(toAssetKey('assets\\sounds\\tap.ogg'), 'sounds/tap.ogg');
       expect(toAssetKey('assets/img/rem/'), 'img/rem/');
+    });
+  });
+
+  group('pubspec bundling (non-recursive directory entries)', () {
+    const files = {'audio/default_greeting.ogg', 'img/your_image.png'};
+    const dirs = {'audio/', 'img/zero_two/', 'sounds/'};
+
+    test('accepts an exact file entry or its direct parent directory', () {
+      expect(
+        bundledByPubspec('audio/default_greeting.ogg', files, dirs),
+        isTrue,
+      );
+      expect(bundledByPubspec('img/zero_two/bg.webp', files, dirs), isTrue);
+      expect(bundledByPubspec('sounds/tap.ogg', files, dirs), isTrue);
+    });
+
+    test('rejects a file only covered by a grandparent directory', () {
+      // `sounds/` does not bundle `sounds/ambient/rain.ogg` — the exact bug
+      // this check exists to catch.
+      expect(bundledByPubspec('sounds/ambient/rain.ogg', files, dirs), isFalse);
+      expect(bundledByPubspec('img/icons/lotus.webp', files, dirs), isFalse);
+    });
+
+    test('top-level files need an explicit or root entry', () {
+      expect(bundledByPubspec('your.png', files, dirs), isFalse);
+      expect(bundledByPubspec('your.png', files, {...dirs, ''}), isTrue);
+      // Exact entries work regardless of nesting.
+      expect(
+        bundledByPubspec('data/x.json', {'data/x.json'}, <String>{}),
+        isTrue,
+      );
     });
   });
 
@@ -325,14 +429,19 @@ final b = "also keep";
 
     test('load reads categories and skips absent dimension limits', () {
       final tmp = File('${Directory.systemTemp.path}/ok_budgets.json')
-        ..writeAsStringSync(jsonEncode({
-          'totalBytes': 100,
-          'categories': {
-            'sounds/': {'maxBytes': 50},
-            'img/': {'maxBytes': 40, 'maxImageDimension': 1920},
-          },
-          'audio': {'allowedSampleRates': [44100], 'maxDurationSeconds': 30},
-        }));
+        ..writeAsStringSync(
+          jsonEncode({
+            'totalBytes': 100,
+            'categories': {
+              'sounds/': {'maxBytes': 50},
+              'img/': {'maxBytes': 40, 'maxImageDimension': 1920},
+            },
+            'audio': {
+              'allowedSampleRates': [44100],
+              'maxDurationSeconds': 30,
+            },
+          }),
+        );
       final budgets = Budgets.load(tmp)!;
       expect(budgets.categoryMaxBytes['sounds/'], 50);
       expect(budgets.categoryMaxImageDimension['img/'], 1920);
@@ -364,7 +473,11 @@ final b = "also keep";
 
     test('null metadata is omitted rather than written as null', () {
       const record = AssetRecord(
-          id: 'a/b.bin', kind: 'data', bytes: 1, sha256: 'x');
+        id: 'a/b.bin',
+        kind: 'data',
+        bytes: 1,
+        sha256: 'x',
+      );
       final json = record.toJson();
       expect(json.containsKey('width'), isFalse);
       expect(json.containsKey('sampleRate'), isFalse);
@@ -377,21 +490,23 @@ final b = "also keep";
       final tmp = Directory.systemTemp.createTempSync('asset_kinds');
       Directory('${tmp.path}/img').createSync();
       File('${tmp.path}/img/a.jpg').writeAsBytesSync(_png(2, 2));
-      File('${tmp.path}/img/a.ogg')
-          .writeAsBytesSync(_oggVorbis(sampleRate: 44100, channels: 1, granule: 1));
+      File('${tmp.path}/img/a.ogg').writeAsBytesSync(
+        _oggVorbis(sampleRate: 44100, channels: 1, granule: 1),
+      );
       File('${tmp.path}/img/a.onnx').writeAsBytesSync([1, 2, 3, 4]);
       File('${tmp.path}/img/a.json').writeAsStringSync('{}');
       File('${tmp.path}/img/.gitkeep').writeAsStringSync('');
 
-      final byId = {
-        for (final r in scanAssets(tmp)) r.id: r,
-      };
+      final byId = {for (final r in scanAssets(tmp)) r.id: r};
       expect(byId['img/a.jpg']!.kind, 'image');
       expect(byId['img/a.ogg']!.kind, 'audio');
       expect(byId['img/a.onnx']!.kind, 'model');
       expect(byId['img/a.json']!.kind, 'data');
-      expect(byId.containsKey('img/.gitkeep'), isFalse,
-          reason: '.gitkeep placeholders are not assets');
+      expect(
+        byId.containsKey('img/.gitkeep'),
+        isFalse,
+        reason: '.gitkeep placeholders are not assets',
+      );
       tmp.deleteSync(recursive: true);
     });
   });
@@ -416,8 +531,7 @@ const hinted = 'Enter asset path (e.g. assets/img/my_image.jpg)';
         reason: 'a placeholder inside prose is not a real reference',
       );
       expect(
-        refs.concrete.values
-            .where((v) => v.contains('bg2.jpg')),
+        refs.concrete.values.where((v) => v.contains('bg2.jpg')),
         isEmpty,
         reason: 'commented-out paths are not references',
       );
@@ -430,9 +544,9 @@ const hinted = 'Enter asset path (e.g. assets/img/my_image.jpg)';
         Directory('${tmp.path}/assets/img/$id').createSync(recursive: true);
       }
       final libDir = Directory('${tmp.path}/lib')..createSync();
-      File('${libDir.path}/w.dart').writeAsStringSync(
-        "const p = 'assets/img/\$waifuId/avatar.jpg';",
-      );
+      File(
+        '${libDir.path}/w.dart',
+      ).writeAsStringSync("const p = 'assets/img/\$waifuId/avatar.jpg';");
 
       final refs = collectReferences(tmp);
       expect(refs.concrete.keys, contains('assets/img/rem/avatar.jpg'));
@@ -462,8 +576,10 @@ flutter:
       expect(ref.matches('sounds/tap.ogg'), isTrue);
       expect(ref.matches('sounds/tap.mp3'), isFalse);
       expect(ref.matches('img/tap.ogg'), isFalse);
-      expect(const WildcardRef('sounds', null).matches('sounds/anything'),
-          isTrue);
+      expect(
+        const WildcardRef('sounds', null).matches('sounds/anything'),
+        isTrue,
+      );
     });
   });
 
@@ -509,21 +625,43 @@ flutter:
       );
     });
 
+    test('no unreviewed internal-process token is bundled', () {
+      expect(
+        result.findings.where((f) => f.code == 'sensitive-internal'),
+        isEmpty,
+        reason:
+            'fix the asset, or record a reviewed entry in '
+            'tool/asset_sensitive_allowlist.json',
+      );
+    });
+
+    test('every on-disk asset is declared in pubspec.yaml', () {
+      expect(
+        result.findings.where((f) => f.code == 'undeclared'),
+        isEmpty,
+        reason:
+            'Flutter directory entries are non-recursive — add the missing '
+            'entry (or file) to pubspec.yaml',
+      );
+    });
+
     test('every audio asset is a parseable stream inside budget', () {
       expect(
-        result.findings
-            .where((f) =>
-                f.code == 'audio-unparseable' ||
-                f.code == 'audio-sample-rate' ||
-                f.code == 'audio-too-long'),
+        result.findings.where(
+          (f) =>
+              f.code == 'audio-unparseable' ||
+              f.code == 'audio-sample-rate' ||
+              f.code == 'audio-too-long',
+        ),
         isEmpty,
       );
     });
 
     test('stays inside the install budget', () {
       expect(
-        result.findings
-            .where((f) => f.code == 'budget-total' || f.code == 'budget-category'),
+        result.findings.where(
+          (f) => f.code == 'budget-total' || f.code == 'budget-category',
+        ),
         isEmpty,
       );
     });
@@ -564,8 +702,10 @@ flutter:
     });
 
     test('handles a non-http url without throwing', () {
-      expect(policy.cacheKeyFor('assets/img/rem/bg.jpg'),
-          contains('assets/img/rem/bg.jpg'));
+      expect(
+        policy.cacheKeyFor('assets/img/rem/bg.jpg'),
+        contains('assets/img/rem/bg.jpg'),
+      );
       expect(policy.cacheKeyFor(''), isNotEmpty);
     });
 
