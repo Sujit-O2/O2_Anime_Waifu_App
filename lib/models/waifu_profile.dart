@@ -22,7 +22,7 @@ import 'package:flutter/services.dart';
 /// FEAT-PERF-001 — see tool/convert_to_webp.py):
 ///   avatar.webp, bg.webp, bg2.webp, bll.webp, app_icon.webp,
 ///   greeting.webp, sleep.webp, notification.webp,
-///   sidebar_top.webp, sidebar_bg.webp, debug_area.webp
+///   sidebar_top.webp, sidebar_bg.webp, telemetry_area.webp
 /// ─────────────────────────────────────────────────────────────
 @immutable
 class WaifuProfile extends Equatable implements CompanionIdentity {
@@ -266,7 +266,8 @@ class WaifuProfiles {
       for (final item in list) {
         if (item is! Map<String, dynamic>) continue;
         final id = item['id'];
-        if (id is! String || !_baseIds.contains(id)) continue; // unknown → const
+        if (id is! String || !_baseIds.contains(id))
+          continue; // unknown → const
         _overrides[id] = item;
         mergedAny = true;
       }
@@ -310,7 +311,7 @@ class WaifuProfiles {
     sleepGif: 'assets/img/zero_two/sleep.webp',
     sidebarTop: 'assets/img/zero_two/sidebar_top.webp',
     sidebarBg: 'assets/img/zero_two/sidebar_bg.webp',
-    debugGif: 'assets/img/zero_two/debug_area.webp',
+    debugGif: 'assets/img/zero_two/telemetry_area.webp',
     appIcon: 'assets/img/zero_two/app_icon.webp',
     safebooruTag: 'zero_two_(darling_in_the_franxx)+solo',
     petName: 'darling',
@@ -368,7 +369,7 @@ class WaifuProfiles {
     notificationGif: 'assets/img/celty/sidebar_top.webp',
     sidebarTop: 'assets/img/celty/sidebar_top.webp',
     sidebarBg: 'assets/img/celty/sidebar_bg.webp',
-    debugGif: 'assets/img/celty/debug_area.webp',
+    debugGif: 'assets/img/celty/telemetry_area.webp',
     appIcon: 'assets/img/celty/app_icon.webp',
     safebooruTag: 'celty_sturluson+solo',
     petName: 'partner',
@@ -397,7 +398,7 @@ class WaifuProfiles {
     notificationGif: 'assets/img/mikasa/notification.webp',
     sidebarTop: 'assets/img/mikasa/sidebar_top.webp',
     sidebarBg: 'assets/img/mikasa/sidebar_bg.webp',
-    debugGif: 'assets/img/mikasa/debug_area.webp',
+    debugGif: 'assets/img/mikasa/telemetry_area.webp',
     appIcon: 'assets/img/mikasa/app_icon.webp',
     safebooruTag: 'mikasa_ackerman+solo',
     petName: '',

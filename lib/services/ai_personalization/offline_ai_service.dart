@@ -80,7 +80,7 @@ class OfflineAiService {
       "I can't stream anime right now since we are offline, but we can talk about our favorites!",
     ],
     'offline': <String>[
-      'Yes, it seems we lost connection to the server. But do not worry, my local backup module is keeping me company with you! 🤖',
+      'Yes, it seems we lost connection to the server. But do not worry, my local fallback module is keeping me company with you! 🤖',
       'No internet? No problem! I am downloaded right into your heart.',
     ],
     'internet': <String>[
@@ -435,7 +435,8 @@ class _OfflineResponses {
     if (rawFlavor is Map) {
       rawFlavor.forEach((key, value) {
         final flavors = _parseFlavors(value);
-        if (flavors.isNotEmpty) moodFlavor[key.toString().toLowerCase().trim()] = flavors;
+        if (flavors.isNotEmpty)
+          moodFlavor[key.toString().toLowerCase().trim()] = flavors;
       });
     }
     moodFlavor.putIfAbsent(
