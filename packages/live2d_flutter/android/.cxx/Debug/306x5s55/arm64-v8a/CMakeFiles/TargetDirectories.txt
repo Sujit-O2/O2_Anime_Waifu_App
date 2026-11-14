@@ -1,4 +1,0 @@
-/home/sujit-02/CODE_ALL_PRJ/O2_Anime_Waifu_App/packages/live2d_flutter/android/.cxx/Debug/306x5s55/arm64-v8a/CMakeFiles/CubismFramework.dir
-/home/sujit-02/CODE_ALL_PRJ/O2_Anime_Waifu_App/packages/live2d_flutter/android/.cxx/Debug/306x5s55/arm64-v8a/CMakeFiles/flutter_live2d.dir
-/home/sujit-02/CODE_ALL_PRJ/O2_Anime_Waifu_App/packages/live2d_flutter/android/.cxx/Debug/306x5s55/arm64-v8a/CMakeFiles/edit_cache.dir
-/home/sujit-02/CODE_ALL_PRJ/O2_Anime_Waifu_App/packages/live2d_flutter/android/.cxx/Debug/306x5s55/arm64-v8a/CMakeFiles/rebuild_cache.dir
