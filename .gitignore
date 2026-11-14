@@ -101,3 +101,6 @@ credentials.json
 *.cert
 *.crt
 
+
+# CMake configure outputs of the vendored native package (machine-specific)
+**/.cxx/

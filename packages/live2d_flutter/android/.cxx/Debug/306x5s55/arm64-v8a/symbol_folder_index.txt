@@ -1,1 +1,0 @@
-/home/sujit-02/CODE_ALL_PRJ/O2_Anime_Waifu_App/build/live2d_flutter/intermediates/cxx/Debug/306x5s55/obj/arm64-v8a
