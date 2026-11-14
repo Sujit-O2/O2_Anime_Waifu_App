@@ -73,6 +73,8 @@ class _Live2DCompanionOverlayState extends State<Live2DCompanionOverlay>
   bool _modelReady = false;
   bool _loadInFlight = false;
   String? _error;
+  String? _errorDetails;
+  String _status = 'Connecting to Live2D engine…';
   int _retryCount = 0;
 
   late final Live2DViewController _controller;
@@ -214,14 +216,21 @@ class _Live2DCompanionOverlayState extends State<Live2DCompanionOverlay>
     if (mounted) {
       setState(() {
         _error = null;
+        _errorDetails = null;
+        _status = 'Connecting to Live2D engine…';
       });
     }
     try {
-      await _controller.whenAttached;
-      final ok = await _controller.loadModel(
-        modelDir: _modelDir,
-        modelFileName: _modelFileName,
+      await _controller.whenAttached.timeout(
+        const Duration(seconds: 15),
       );
+      if (mounted) setState(() => _status = 'Loading Lisette model…');
+      final ok = await _controller
+          .loadModel(
+            modelDir: _modelDir,
+            modelFileName: _modelFileName,
+          )
+          .timeout(const Duration(seconds: 30));
       if (!mounted) return;
       if (ok) {
         setState(() {
@@ -231,27 +240,47 @@ class _Live2DCompanionOverlayState extends State<Live2DCompanionOverlay>
         });
         _applyCurrentExpression();
         _setRenderingPaused(!_expanded);
+        // Gentle breathing loop so the model is alive instead of frozen;
+        // nobody starts an Idle group automatically in Cubism.
+        unawaited(
+          _controller
+              .startMotion(group: 'Idle', index: 0, priority: 1)
+              .catchError(
+                (Object e) => AppLogger.error(
+                  'Live2DOverlay',
+                  'idle breathing motion failed',
+                  e,
+                ),
+              ),
+        );
       } else {
-        _handleLoadFailure('Model failed to load');
+        _handleLoadFailure(
+          'Model failed to load',
+          'native returned false for $_modelFileName',
+        );
       }
     } on Live2DException catch (e) {
       AppLogger.error('Live2DOverlay', 'Model load failed: ${e.code}', e);
-      if (mounted) _handleLoadFailure('Model failed to load');
+      if (mounted) _handleLoadFailure('Model failed to load', '${e.code}: ${e.message}');
     } catch (e, st) {
       AppLogger.error('Live2DOverlay', 'Model load failed', e, st);
-      if (mounted) _handleLoadFailure('Model failed to load');
+      if (mounted) _handleLoadFailure('Model failed to load', e.toString());
     } finally {
       _loadInFlight = false;
     }
   }
 
-  void _handleLoadFailure(String message) {
+  void _handleLoadFailure(String message, [String? details]) {
     _retryCount++;
     if (_retryCount >= _maxRetries) {
       setState(() {
         _error = message;
+        _errorDetails = details;
       });
     } else {
+      setState(() {
+        _status = 'Load failed (attempt $_retryCount/$_maxRetries), retrying…';
+      });
       Future<void>.delayed(const Duration(milliseconds: 500), () {
         if (mounted) unawaited(_ensureModelLoaded());
       });
@@ -261,8 +290,10 @@ class _Live2DCompanionOverlayState extends State<Live2DCompanionOverlay>
   void _retryLoad() {
     setState(() {
       _error = null;
+      _errorDetails = null;
       _retryCount = 0;
       _modelReady = false;
+      _status = 'Connecting to Live2D engine…';
       _lastExpressionIndex = -1;
     });
     unawaited(_ensureModelLoaded());
@@ -400,16 +431,56 @@ class _Live2DCompanionOverlayState extends State<Live2DCompanionOverlay>
     return Stack(
       fit: StackFit.expand,
       children: [
+        // Backdrop — night sky keeps the page in-theme and the model readable.
+        const Positioned.fill(
+          child: Image(
+            image: AssetImage('assets/bgs/bg_ch3_02_bg.webp'),
+            fit: BoxFit.cover,
+          ),
+        ),
+        // Soft scrim for header/action-row legibility over the scene.
+        const Positioned.fill(
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Color(0x66000000),
+                  Color(0x22000000),
+                  Color(0x88000000),
+                ],
+              ),
+            ),
+          ),
+        ),
         // Always mounted while the page is alive: the controller only
         // attaches (and loadModel only works) when this view exists.
         Live2DView(controller: _controller),
         if (loading)
-          const ColoredBox(
-            color: Color(0xFF141022),
+          ColoredBox(
+            color: const Color(0xFF141022),
             child: Center(
-              child: CircularProgressIndicator(
-                color: LauncherColors.accent,
-                strokeWidth: 2.5,
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const CircularProgressIndicator(
+                      color: LauncherColors.accent,
+                      strokeWidth: 2.5,
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      _status,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        color: LauncherColors.textSecondary,
+                        fontSize: 13,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -436,6 +507,18 @@ class _Live2DCompanionOverlayState extends State<Live2DCompanionOverlay>
                         fontSize: 13,
                       ),
                     ),
+                    if (_errorDetails != null) ...[
+                      const SizedBox(height: 8),
+                      SelectableText(
+                        _errorDetails!,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          color: LauncherColors.textSecondary,
+                          fontSize: 11,
+                          fontFamily: 'monospace',
+                        ),
+                      ),
+                    ],
                     const SizedBox(height: 16),
                     Semantics(
                       label: 'Retry loading Live2D model',

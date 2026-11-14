@@ -9,6 +9,7 @@ import android.opengl.EGLDisplay
 import android.opengl.EGLSurface
 import android.opengl.GLES20
 import android.os.SystemClock
+import android.util.Log
 import android.view.MotionEvent
 import android.view.TextureView
 import android.view.View
@@ -17,6 +18,8 @@ import java.util.concurrent.CountDownLatch
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
+
+private const val TAG = "Live2D"
 
 class Live2DPlatformView(
     context: Context,
@@ -52,6 +55,10 @@ class Live2DPlatformView(
     fun loadModel(modelDir: String, modelFileName: String, callback: (Boolean) -> Unit) {
         Live2DRenderHub.queueEvent(nativeHandle) {
             val ok = Live2DBridge.nativeLoadModel(nativeHandle, modelDir, modelFileName)
+            Log.d(
+                TAG,
+                "loadModel file=$modelFileName dir=$modelDir -> ok=$ok",
+            )
             callback(ok)
         }
     }
@@ -262,8 +269,38 @@ private object Live2DRenderHub {
             //    so we never touch a doomed view's native state again.
             reapDoomed()
 
-            // 3. Drain queued events (loadModel, startMotion, ...).
-            //    Skip events for views that have been disposed.
+            // 3. Apply pending surface-size changes BEFORE draining events.
+            //    nativeLoadModel refuses to work until the C++ view has width
+            //    and height — previously the first loadModel (fired at attach)
+            //    saw 0x0 and silently returned false.
+            run {
+                val resizing = synchronized(viewsLock) { views.toList() }
+                for (v in resizing) {
+                    if (v.doomed) continue
+                    if (v.eglSurface == EGL14.EGL_NO_SURFACE) continue
+                    if (v.width <= 0 || v.height <= 0) continue
+                    EGL14.eglMakeCurrent(
+                        eglDisplay, v.eglSurface, v.eglSurface, eglContext
+                    )
+                    if (!v.initialized) {
+                        Live2DBridge.nativeOnSurfaceCreated(v.handle)
+                        v.initialized = true
+                        v.sizeDirty = true
+                    }
+                    if (v.sizeDirty) {
+                        Live2DBridge.nativeOnSurfaceChanged(v.handle, v.width, v.height)
+                        v.sizeDirty = false
+                    }
+                }
+            }
+
+            // 4. Drain queued events (loadModel, startMotion, ...).
+            //    Views whose EGL surface is not ready yet KEEP their events
+            //    (requeued) — dropping them made the first loadModel issued
+            //    at attach time vanish silently, hanging the overlay on a
+            //    black "loading" screen forever. Events for views that were
+            //    disposed are still dropped intentionally.
+            val deferred = mutableListOf<Pair<Long, () -> Unit>>()
             while (true) {
                 val pair = pendingActions.poll() ?: break
                 val (handle, action) = pair
@@ -275,10 +312,14 @@ private object Live2DRenderHub {
                         eglDisplay, target.eglSurface, target.eglSurface, eglContext
                     )
                     action()
+                } else if (target != null) {
+                    deferred.add(pair)
                 }
+                // else: view gone/disposed — drop the event deliberately.
             }
+            deferred.forEach { pendingActions.offer(it) }
 
-            // 4. Render every active view.
+            // 5. Render every active view (surface sizes already applied in step 3).
             val snapshot = synchronized(viewsLock) { views.toList() }
             var anyDrawn = false
             for (v in snapshot) {
@@ -288,16 +329,6 @@ private object Live2DRenderHub {
                 if (v.width <= 0 || v.height <= 0) continue
 
                 EGL14.eglMakeCurrent(eglDisplay, v.eglSurface, v.eglSurface, eglContext)
-
-                if (!v.initialized) {
-                    Live2DBridge.nativeOnSurfaceCreated(v.handle)
-                    v.initialized = true
-                    v.sizeDirty = true
-                }
-                if (v.sizeDirty) {
-                    Live2DBridge.nativeOnSurfaceChanged(v.handle, v.width, v.height)
-                    v.sizeDirty = false
-                }
 
                 Live2DBridge.nativeOnDrawFrame(v.handle)
                 EGL14.eglSwapBuffers(eglDisplay, v.eglSurface)
@@ -344,8 +375,14 @@ private object Live2DRenderHub {
             eglDisplay, cfg, v.surfaceTexture, intArrayOf(EGL14.EGL_NONE), 0
         )
         if (surface == EGL14.EGL_NO_SURFACE) {
+            Log.e(
+                TAG,
+                "eglCreateWindowSurface failed for view ${v.handle} " +
+                    "(error ${EGL14.eglGetError()}); view stays black until a surface exists",
+            )
             return
         }
+        Log.d(TAG, "EGL surface created for view ${v.handle} (${v.width}x${v.height})")
         v.eglSurface = surface
         v.initialized = false
         v.sizeDirty = true
@@ -353,13 +390,24 @@ private object Live2DRenderHub {
 
     private fun initEgl(): Boolean {
         eglDisplay = EGL14.eglGetDisplay(EGL14.EGL_DEFAULT_DISPLAY)
-        if (eglDisplay == EGL14.EGL_NO_DISPLAY) return false
+        if (eglDisplay == EGL14.EGL_NO_DISPLAY) {
+            Log.e(TAG, "EGL init failed: no default display")
+            return false
+        }
 
         val version = IntArray(2)
-        if (!EGL14.eglInitialize(eglDisplay, version, 0, version, 1)) return false
+        if (!EGL14.eglInitialize(eglDisplay, version, 0, version, 1)) {
+            Log.e(TAG, "EGL init failed: eglInitialize returned false")
+            return false
+        }
 
         val configAttribs = intArrayOf(
             EGL14.EGL_RENDERABLE_TYPE, EGL14.EGL_OPENGL_ES2_BIT,
+            // Without EGL_WINDOW_BIT the driver may hand back the first
+            // ES2-capable config, which on some GPUs is a pbuffer-only
+            // config — every eglCreateWindowSurface then fails and the
+            // TextureView composites as an unrendered black rectangle.
+            EGL14.EGL_SURFACE_TYPE, EGL14.EGL_WINDOW_BIT,
             EGL14.EGL_RED_SIZE, 8,
             EGL14.EGL_GREEN_SIZE, 8,
             EGL14.EGL_BLUE_SIZE, 8,
@@ -372,7 +420,10 @@ private object Live2DRenderHub {
         if (!EGL14.eglChooseConfig(
                 eglDisplay, configAttribs, 0, configs, 0, 1, numConfig, 0
             ) || numConfig[0] <= 0
-        ) return false
+        ) {
+            Log.e(TAG, "EGL init failed: eglChooseConfig found no matching window config")
+            return false
+        }
         eglConfig = configs[0]
 
         val contextAttribs = intArrayOf(
@@ -382,7 +433,12 @@ private object Live2DRenderHub {
         eglContext = EGL14.eglCreateContext(
             eglDisplay, configs[0], EGL14.EGL_NO_CONTEXT, contextAttribs, 0
         )
-        return eglContext != EGL14.EGL_NO_CONTEXT
+        if (eglContext == EGL14.EGL_NO_CONTEXT) {
+            Log.e(TAG, "EGL init failed: eglCreateContext returned NO_CONTEXT")
+            return false
+        }
+        Log.d(TAG, "EGL initialized (window-surface config)")
+        return true
     }
 
     @Suppress("unused")
