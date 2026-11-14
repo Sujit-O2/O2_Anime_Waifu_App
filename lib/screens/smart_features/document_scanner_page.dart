@@ -264,6 +264,7 @@ class _DocumentScannerPageState extends State<DocumentScannerPage>
           text: text,
           docType: _selectedDocType,
         );
+        if (!mounted) return;
         setState(() {
           _scanResult = 'Document saved (AI analysis failed, will retry later)';
         });

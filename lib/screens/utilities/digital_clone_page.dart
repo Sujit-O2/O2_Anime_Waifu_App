@@ -46,7 +46,7 @@ class _DigitalClonePageState extends State<DigitalClonePage> {
             _accuracy = (_samples.length * 4.5).clamp(0, 95);
           });
         }
-      } catch (_) {}
+      } catch (_) { /* skip corrupt stored entry; keep defaults */ }
     }
   }
 

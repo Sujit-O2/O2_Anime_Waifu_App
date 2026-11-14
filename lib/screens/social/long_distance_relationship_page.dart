@@ -158,6 +158,7 @@ class _LongDistanceRelationshipPageState
                             initialTime: TimeOfDay.fromDateTime(_selectedDate),
                           );
                           if (time != null) {
+                            if (!mounted) return;
                             setState(() {
                               _selectedDate = DateTime(
                                 date.year,

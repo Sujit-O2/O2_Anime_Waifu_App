@@ -95,6 +95,7 @@ class _AiPhotoAnimeifierPageState extends State<AiPhotoAnimeifierPage>
       final picker = ImagePicker();
       final picked = await picker.pickImage(source: source, imageQuality: 80, maxWidth: 1024, maxHeight: 1024);
       if (picked != null) {
+        if (!mounted) return;
         setState(() {
           _originalImage = File(picked.path);
           _isTransforming = false;

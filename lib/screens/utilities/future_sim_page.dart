@@ -67,7 +67,7 @@ class _FutureSimPageState extends State<FutureSimPage>
       try {
         final decoded = jsonDecode(goalsJson);
         if (decoded is List) goalCount = decoded.length;
-      } catch (_) {}
+      } catch (_) { /* skip corrupt stored entry; keep defaults */ }
     }
 
     final projectedXp = xp + (streak * 15 * months);

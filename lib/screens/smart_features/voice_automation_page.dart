@@ -113,6 +113,7 @@ class _VoiceAutomationPageState extends State<VoiceAutomationPage>
       return;
     }
 
+    if (!mounted) return;
     setState(() {
       _isListening = true;
       _recognizedText = '';
@@ -151,12 +152,14 @@ class _VoiceAutomationPageState extends State<VoiceAutomationPage>
         : {};
 
     if (actionType == 'unknown') {
+      if (!mounted) return;
       setState(() {
         _lastResult = 'Command not recognized. Try: "open youtube"';
         _lastSuccess = false;
       });
     } else {
       final success = await _service.executeAction(actionType, params);
+      if (!mounted) return;
       setState(() {
         _lastSuccess = success;
         _lastResult = success

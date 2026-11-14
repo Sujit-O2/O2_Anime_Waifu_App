@@ -88,6 +88,7 @@ class _MassResurgencePageState extends State<MassResurgencePage>
     });
     await Future.delayed(const Duration(milliseconds: 800));
     int revived = 0;
+    if (!mounted) return;
     setState(() {
       for (final m in _team) {
         if (m['dead'] == true) {

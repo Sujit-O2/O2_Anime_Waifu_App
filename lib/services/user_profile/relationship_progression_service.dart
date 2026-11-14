@@ -297,7 +297,7 @@ class RelationshipState {
             milestonesMap[entry.key.toString()] = MilestoneEntry.fromJson(
               Map<String, dynamic>.from(entry.value as Map),
             );
-          } catch (_) {}
+          } catch (_) { /* skip corrupt stored entry; keep defaults */ }
         }
       }
     }

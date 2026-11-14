@@ -64,6 +64,7 @@ class _PersonalizedLearningPageState extends State<PersonalizedLearningPage>
     );
     _titleCtrl.clear();
     _descCtrl.clear();
+    if (!mounted) return;
     setState(() {});
     if (!mounted) return;
     Navigator.pop(context);

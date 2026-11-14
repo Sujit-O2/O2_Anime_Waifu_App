@@ -45,7 +45,7 @@ class _FileIntelligencePageState extends State<FileIntelligencePage> {
                 .toList(),
           );
         }
-      } catch (_) {}
+      } catch (_) { /* skip corrupt stored entry; keep defaults */ }
     }
   }
 

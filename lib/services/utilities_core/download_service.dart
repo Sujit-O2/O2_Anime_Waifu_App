@@ -184,7 +184,7 @@ class DownloadService {
             if (decoded is Map) {
               return DownloadItem.fromJson(Map<String, dynamic>.from(decoded));
             }
-          } catch (_) {}
+          } catch (_) { /* skip corrupt stored entry; keep defaults */ }
           return null;
         })
         .whereType<DownloadItem>()

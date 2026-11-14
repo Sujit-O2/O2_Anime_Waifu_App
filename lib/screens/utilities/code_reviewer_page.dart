@@ -35,7 +35,7 @@ class _CodeReviewerPageState extends State<CodeReviewerPage> {
                 .toList(),
           );
         }
-      } catch (_) {}
+      } catch (_) { /* skip corrupt stored entry; keep defaults */ }
     }
   }
 

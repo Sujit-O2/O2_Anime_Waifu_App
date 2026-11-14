@@ -138,7 +138,7 @@ class ReminderService {
       try {
         final decoded = jsonDecode(raw);
         if (decoded is List) list.addAll(decoded);
-      } catch (_) {}
+      } catch (_) { /* skip corrupt stored entry; keep defaults */ }
     }
     list.add(item.toJson());
     await prefs.setString(_assistantRemindersKey, jsonEncode(list));

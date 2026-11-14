@@ -600,7 +600,7 @@ class AICopilotService {
           Map<String, dynamic>.from(decoded),
         );
       }
-    } catch (_) {}
+    } catch (_) { /* skip corrupt stored entry; keep defaults */ }
     return CopilotRelationshipLevel(
       level: 1,
       points: 0,

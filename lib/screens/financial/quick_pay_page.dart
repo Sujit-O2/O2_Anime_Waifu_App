@@ -100,7 +100,7 @@ class _QuickPayPageState extends State<QuickPayPage>
             if (e is Map) {
               try {
                 _payees.add(SavedPayee.fromJson(Map<String, dynamic>.from(e)));
-              } catch (_) {}
+              } catch (_) { /* skip corrupt stored entry; keep defaults */ }
             }
           }
         }
@@ -117,7 +117,7 @@ class _QuickPayPageState extends State<QuickPayPage>
                 _receivedPayments.add(
                   ReceivedPayment.fromJson(Map<String, dynamic>.from(e)),
                 );
-              } catch (_) {}
+              } catch (_) { /* skip corrupt stored entry; keep defaults */ }
             }
           }
         }
@@ -152,6 +152,7 @@ class _QuickPayPageState extends State<QuickPayPage>
     final prefs = PrefsCache.instance;
     await prefs.setString(_myUpiKey, upiId);
     await prefs.setString(_myNameKey, name);
+    if (!mounted) return;
     setState(() {
       _myUpiId = upiId;
       _myName = name;
@@ -250,6 +251,7 @@ class _QuickPayPageState extends State<QuickPayPage>
     if (confirm == true) {
       _payees.removeWhere((p) => p.id == payee.id);
       await _savePayees();
+      if (!mounted) return;
       setState(() {});
       _showSnackBar('${payee.name} removed.');
     }
@@ -472,6 +474,7 @@ class _QuickPayPageState extends State<QuickPayPage>
         );
       }
     }
+    if (!mounted) return;
     setState(() {});
     _showSnackBar(
       status == UpiPaymentStatus.completed
@@ -558,6 +561,7 @@ class _QuickPayPageState extends State<QuickPayPage>
   Future<void> _deleteReceivedPayment(ReceivedPayment payment) async {
     _receivedPayments.removeWhere((r) => r.id == payment.id);
     await _saveReceived();
+    if (!mounted) return;
     setState(() {});
   }
 

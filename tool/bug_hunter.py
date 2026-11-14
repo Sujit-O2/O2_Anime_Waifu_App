@@ -109,8 +109,14 @@ def check_empty_catch_blocks() -> List[Tuple[str, int, str]]:
 
 
 def check_insecure_http() -> List[Tuple[str, int, str]]:
-    """Detects insecure cleartext http:// URLs in network calls or constants."""
+    """Detects insecure cleartext http:// URLs in network calls or constants.
+
+    Reviewed opt-out: a line (or the comment line right above it) containing
+    ``bug_hunter: allow-cleartext`` is skipped — reserved for deliberate
+    cleartext such as the local-network PC bridge default scheme.
+    """
     issues = []
+    marker = "bug_hunter: allow-cleartext"
     for dirpath, _, filenames in os.walk(LIB_DIR):
         for fname in filenames:
             if not fname.endswith(".dart"):
@@ -118,19 +124,23 @@ def check_insecure_http() -> List[Tuple[str, int, str]]:
             fpath = os.path.join(dirpath, fname)
             rel = os.path.relpath(fpath, ROOT)
             with open(fpath, "r", encoding="utf-8", errors="ignore") as f:
-                for line_no, line in enumerate(f, start=1):
-                    if "http://" in line:
-                        clean = line.strip()
-                        if clean.startswith("//") or clean.startswith("/*") or clean.startswith("*"):
-                            continue
-                        if any(safe in line for safe in SAFE_HTTP_PATTERNS):
-                            continue
-                        if re.search(r'[\'"]http://[^\'"]+[\'"]', line):
-                            issues.append((
-                                rel,
-                                line_no,
-                                f"Insecure plaintext HTTP endpoint detected: {line.strip()[:60]}..."
-                            ))
+                lines = f.readlines()
+            for line_no, line in enumerate(lines, start=1):
+                if "http://" in line:
+                    clean = line.strip()
+                    if clean.startswith("//") or clean.startswith("/*") or clean.startswith("*"):
+                        continue
+                    prev = lines[line_no - 2] if line_no > 1 else ""
+                    if marker in line or marker in prev:
+                        continue
+                    if any(safe in line for safe in SAFE_HTTP_PATTERNS):
+                        continue
+                    if re.search(r'[\'"]http://[^\'"]+[\'"]', line):
+                        issues.append((
+                            rel,
+                            line_no,
+                            f"Insecure plaintext HTTP endpoint detected: {line.strip()[:60]}...",
+                        ))
     return issues
 
 

@@ -74,6 +74,7 @@ class _VoiceActingScriptPageState extends State<VoiceActingScriptPage> {
 
       if (resp.statusCode == 200) {
         final data = jsonDecode(resp.body);
+        if (!mounted) return;
         setState(
           () => _generatedScript =
               data['choices']?[0]?['message']?['content'] ??
@@ -81,9 +82,10 @@ class _VoiceActingScriptPageState extends State<VoiceActingScriptPage> {
         );
       }
     } catch (e) {
+      if (!mounted) return;
       setState(() => _generatedScript = 'Error: $e');
     } finally {
-      setState(() => _loading = false);
+      if (mounted) setState(() => _loading = false);
     }
   }
 

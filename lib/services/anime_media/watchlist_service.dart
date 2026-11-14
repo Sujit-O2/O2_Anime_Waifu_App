@@ -21,7 +21,7 @@ class WatchlistService {
         } else if (decoded is Map) {
           list.add(WatchlistItem.fromJson(Map<String, dynamic>.from(decoded)));
         }
-      } catch (_) {}
+      } catch (_) { /* skip corrupt stored entry; keep defaults */ }
     }
     return list;
   }
@@ -70,7 +70,7 @@ class WatchlistService {
         } else if (decoded is Map) {
           list.add(WatchlistItem.fromJson(Map<String, dynamic>.from(decoded)));
         }
-      } catch (_) {}
+      } catch (_) { /* skip corrupt stored entry; keep defaults */ }
     }
     return list;
   }

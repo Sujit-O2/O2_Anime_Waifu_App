@@ -536,7 +536,7 @@ class OfflineSlmService {
   Future<void> dispose() async {
     try {
       await _session?.close();
-    } catch (_) {}
+    } catch (_) { /* best-effort cleanup; resource may already be gone */ }
     _session = null;
   }
 }

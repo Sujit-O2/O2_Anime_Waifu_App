@@ -100,7 +100,7 @@ class PcBridgeService {
           return;
         }
       }
-    } catch (_) {}
+    } catch (_) { /* not a match; FormatException thrown below */ }
 
     throw const FormatException('Unsupported QR code pairing format');
   }
@@ -109,6 +109,7 @@ class PcBridgeService {
     final raw = value.trim();
     // Accept bare hostnames/IPs (no scheme), or explicit http:// / https://
     // since the daemon typically runs over plain HTTP on a local network.
+    // bug_hunter: allow-cleartext — local-network daemon default (https:// allowed too).
     final withScheme = raw.contains('://') ? raw : 'http://$raw';
     final uri = Uri.tryParse(withScheme);
     if (uri == null ||
@@ -201,7 +202,7 @@ class PcBridgeService {
     } finally {
       try {
         await channel?.sink.close();
-      } catch (_) {}
+      } catch (_) { /* best-effort cleanup; resource may already be gone */ }
     }
   }
 

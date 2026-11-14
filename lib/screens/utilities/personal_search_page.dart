@@ -44,7 +44,7 @@ class _PersonalSearchPageState extends State<PersonalSearchPage> {
               .map((e) => Map<String, dynamic>.from(e))
               .toList();
         }
-      } catch (_) {}
+      } catch (_) { /* skip corrupt stored entry; keep defaults */ }
       return const [];
     }
 
@@ -55,7 +55,7 @@ class _PersonalSearchPageState extends State<PersonalSearchPage> {
         if (decoded is Map) {
           return Map<String, dynamic>.from(decoded);
         }
-      } catch (_) {}
+      } catch (_) { /* skip corrupt stored entry; keep defaults */ }
       return const {};
     }
 

@@ -61,7 +61,7 @@ class _AiDebugPanelPageState extends State<AiDebugPanelPage>
               .map((item) => _deserializeLog(Map<String, dynamic>.from(item)))
               .toList();
         }
-      } catch (_) {}
+      } catch (_) { /* skip corrupt stored entry; keep defaults */ }
     }
 
     List<Map<String, dynamic>> apiCalls = _generateSampleApiCalls();
@@ -74,7 +74,7 @@ class _AiDebugPanelPageState extends State<AiDebugPanelPage>
               .map((item) => Map<String, dynamic>.from(item))
               .toList();
         }
-      } catch (_) {}
+      } catch (_) { /* skip corrupt stored entry; keep defaults */ }
     }
 
     Map<String, dynamic> stats = _buildStats(apiCalls);
@@ -84,7 +84,7 @@ class _AiDebugPanelPageState extends State<AiDebugPanelPage>
         if (decoded is Map) {
           stats = Map<String, dynamic>.from(decoded);
         }
-      } catch (_) {}
+      } catch (_) { /* skip corrupt stored entry; keep defaults */ }
     }
 
     if (!mounted) return;

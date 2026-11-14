@@ -730,7 +730,7 @@ class SmartReplyService {
             if (u is Map) {
               try {
                 _usageHistory.add(ReplyUsage.fromJson(Map<String, dynamic>.from(u)));
-              } catch (_) {}
+              } catch (_) { /* skip corrupt stored entry; keep defaults */ }
             }
           }
         }

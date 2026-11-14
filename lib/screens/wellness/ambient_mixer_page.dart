@@ -65,13 +65,16 @@ class _AmbientMixerPageState extends State<AmbientMixerPage> {
     try {
       if (c.playing) {
         await c.player.pause();
+        if (!mounted) return;
         setState(() => c.playing = false);
       } else {
         await c.player.setLoopMode(LoopMode.one);
         await c.player.setAsset(c.asset);
         await c.player.setVolume(c.volume == 0 ? 0.5 : c.volume);
+        if (!mounted) return;
         if (c.volume == 0) setState(() => c.volume = 0.5);
         await c.player.play();
+        if (!mounted) return;
         setState(() => c.playing = true);
       }
     } catch (e, st) {

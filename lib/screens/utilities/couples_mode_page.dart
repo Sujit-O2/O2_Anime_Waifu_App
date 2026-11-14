@@ -83,6 +83,7 @@ class _CouplesModePageState extends State<CouplesModePage>
           _roomCode = code;
           _isLocalMode = false;
           _listenToRoom(code);
+          if (!mounted) return;
           setState(() => _loading = false);
           return;
         }
@@ -92,6 +93,7 @@ class _CouplesModePageState extends State<CouplesModePage>
     }
     // Fallback to local SharedPreferences
     await _loadLocalData();
+    if (!mounted) return;
     setState(() => _loading = false);
   }
 

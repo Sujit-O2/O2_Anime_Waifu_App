@@ -155,11 +155,13 @@ class _AmbientSoundscapesPageState extends State<AmbientSoundscapesPage>
     if (_isPlaying) {
       // Pause
       await _player?.pause();
+      if (!mounted) return;
       setState(() => _isPlaying = false);
       return;
     }
 
     // Play: create or resume
+    if (!mounted) return;
     setState(() => _isPlaying = true);
 
     if (_player != null) {

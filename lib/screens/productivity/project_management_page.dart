@@ -137,6 +137,7 @@ class _ProjectManagementPageState extends State<ProjectManagementPage>
       ),
     );
     if (date != null) {
+      if (!mounted) return;
       setState(() {
         if (isProject) {
           _deadline = date;

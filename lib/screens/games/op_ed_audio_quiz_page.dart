@@ -196,7 +196,7 @@ html,body{margin:0;padding:0;background:#000;height:100%}
 <script src="https://www.youtube.com/iframe_api"></script>
 <script>
 var player;
-window.__stopClip = function(){ if (player) { try { player.pauseVideo(); } catch(e) {} } };
+window.__stopClip = function(){ if (player) { try { player.pauseVideo(); } catch(e) { /* player may be unready */ } } };
 function onYouTubeIframeAPIReady() {
   player = new YT.Player('player', {
     videoId: '$youtubeId',

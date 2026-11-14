@@ -120,7 +120,7 @@ class _StoryBrancherPageState extends State<StoryBrancherPage>
       });
       _startTypewriter(_storyNodes.length - 1);
     } finally {
-      setState(() => _loading = false);
+      if (mounted) setState(() => _loading = false);
     }
   }
 
@@ -198,6 +198,7 @@ class _StoryBrancherPageState extends State<StoryBrancherPage>
     } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[StoryBrancher] _makeChoice failed: $e');
+      if (!mounted) return;
       setState(
         () => _storyNodes.add({
           'text': 'The story continues in unexpected ways...',
@@ -207,7 +208,7 @@ class _StoryBrancherPageState extends State<StoryBrancherPage>
       );
       _startTypewriter(_storyNodes.length - 1);
     } finally {
-      setState(() => _loading = false);
+      if (mounted) setState(() => _loading = false);
     }
   }
 
