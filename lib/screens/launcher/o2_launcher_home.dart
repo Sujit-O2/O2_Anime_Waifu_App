@@ -2,7 +2,6 @@ import 'package:anime_waifu/widgets/companion/companion_quick_card.dart';
 import 'package:anime_waifu/widgets/launcher/launcher_notifications_section.dart';
 import 'package:anime_waifu/widgets/launcher/launcher_padding.dart';
 import 'package:anime_waifu/config/app_palette.dart';
-import 'package:anime_waifu/widgets/vrm/vrm_companion_overlay.dart';
 import 'package:anime_waifu/services/companion/autonomous_companion_engine.dart';
 import 'package:anime_waifu/core/router/app_router.dart';
 import 'package:go_router/go_router.dart';
@@ -419,8 +418,6 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
                 _buildDock(),
               ],
             ),
-            // VRM floating companion overlay
-            const VrmCompanionOverlay(),
             if (_showConfetti)
               Positioned.fill(
                 child: IgnorePointer(

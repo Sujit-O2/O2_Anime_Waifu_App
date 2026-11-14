@@ -5847,8 +5847,10 @@ class _ChatHomePageState extends State<ChatHomePage>
                       _messages.isEmpty &&
                       !_isBusy)
                     Positioned.fill(child: ParticleOverlay(key: _particleKey)),
-                  // ── VRM Companion Overlay (draggable floating waifu) ──────
-                  if (_navIndex == 0 && !_isMultiSelectMode)
+                  // ── VRM Companion Overlay (only when NOT in shell) ─────
+                  if (!widget.embedInShell &&
+                      _navIndex == 0 &&
+                      !_isMultiSelectMode)
                     const VrmCompanionOverlay(),
                   // ── Multi-Select Delete Action Bar ────────────────────────────
                   if (_isMultiSelectMode)

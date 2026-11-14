@@ -10,25 +10,47 @@ class VrmCompanionService {
   static final VrmCompanionService instance = VrmCompanionService._();
 
   static const int _port = 8095;
-  static const String _vrmAssetPath = 'assets/vrm/o2_waifu.vrm';
+  /// documentRoot is the `assets/` folder so requests are:
+  ///   /vrm/o2_waifu.vrm  → rootBundle key `assets/vrm/o2_waifu.vrm`
+  ///   /web/three/three.min.js → `assets/web/three/three.min.js`
+  static const String _documentRoot = 'assets';
 
-  InAppLocalhostServer? _server;
   bool _started = false;
+  Future<void>? _startFuture;
+
+  /// Base URL of the local asset server (127.0.0.1 — never `localhost`/`::1`).
+  String get baseUrl => 'http://127.0.0.1:$_port';
 
   Future<void> _ensureServerStarted() async {
     if (_started) return;
-    _server = InAppLocalhostServer(port: _port);
-    await _server!.start();
+    // Memoize so concurrent overlay instances never race HttpServer.bind.
+    final future = _startFuture ??= _startServer();
+    try {
+      await future;
+    } catch (_) {
+      if (identical(_startFuture, future)) {
+        _startFuture = null;
+      }
+      rethrow;
+    }
+  }
+
+  Future<void> _startServer() async {
+    final server = InAppLocalhostServer(
+      port: _port,
+      documentRoot: _documentRoot,
+      shared: true,
+    );
+    await server.start();
     _started = true;
     AppLogger.info('VrmService', 'Localhost server started on port $_port');
   }
 
-  /// Returns an HTTP URL to the VRM file served from the local asset server.
-  /// fetch() works with http:// on Android WebView.
+  /// HTTP URL to the bundled VRM model.
   Future<String?> getVrmFileUri() async {
     try {
       await _ensureServerStarted();
-      const uri = 'http://localhost:$_port/$_vrmAssetPath';
+      final uri = '$baseUrl/vrm/o2_waifu.vrm';
       AppLogger.info('VrmService', 'VRM URI: $uri');
       return uri;
     } catch (e, st) {
@@ -37,7 +59,16 @@ class VrmCompanionService {
     }
   }
 
+  /// HTTP URL for a web asset under `assets/web/...` (e.g. `three/three.min.js`).
+  Future<String?> getWebAssetUri(String relativePathUnderWeb) async {
+    try {
+      await _ensureServerStarted();
+      return '$baseUrl/web/$relativePathUnderWeb';
+    } catch (_) {
+      return null;
+    }
+  }
+
   bool get isCached => _started;
-  String? get cachedPath =>
-      _started ? 'http://localhost:$_port/$_vrmAssetPath' : null;
+  String? get cachedPath => _started ? '$baseUrl/vrm/o2_waifu.vrm' : null;
 }
