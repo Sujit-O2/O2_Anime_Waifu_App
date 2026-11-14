@@ -141,6 +141,22 @@ flutter:
     - assets/img/rem/
     - assets/img/celty/
     - assets/img/mikasa/
+    # Dating-sim chapter backgrounds (procedural, in-repo).
+    - assets/bgs/
+    # CONTENT-011 fallback media + catalog placeholders.
+    - assets/audio/
+    - assets/images/
+    - assets/images/wallpapers/
+    - assets/games/
+    - assets/icons/
+    - assets/themes/
+    - assets/expressions/
+    # Root-level file + non-waifu subfolders (Flutter dirs are non-recursive).
+    - assets/img/
+    - assets/img/icons/
+    - assets/img/scenes/
+    # Ambient loops live in a subfolder of sounds/ and need their own entry.
+    - assets/sounds/ambient/
     - assets/wakeword/
     - assets/template/
     - assets/sounds/
