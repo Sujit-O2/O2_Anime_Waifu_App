@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math';
+import 'dart:io' show File;
 import 'package:anime_waifu/core/db_clock.dart';
 import 'package:anime_waifu/core/secure_storage_service.dart';
 import 'package:anime_waifu/core/security/secure_defaults.dart';
@@ -60,59 +61,117 @@ class AppDB {
     ''');
   }
 
+  /// Opens (or creates and probes) the encrypted database.
+  Future<sqlcipher.Database> _openEncrypted(String path, String key) async {
+    final db = await sqlcipher.openDatabase(
+      path,
+      password: key,
+      version: 1,
+      onCreate: _onCreate,
+    );
+    // Probe: opening a plain (unencrypted) file with a key only fails on
+    // first read (this is the query SQLCipher runs internally).
+    await db.rawQuery('SELECT count(*) FROM sqlite_master');
+    return db;
+  }
+
+  /// Creates kv / feature_stats if they do not exist yet.
+  /// Plain files created before the encryption rollback may lack the schema.
+  static Future<void> _ensureTables(dynamic db) async {
+    await db.execute(
+      'CREATE TABLE IF NOT EXISTS kv (key TEXT PRIMARY KEY, value TEXT NOT NULL)',
+    );
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS feature_stats (
+        featureId   TEXT PRIMARY KEY,
+        usageCount  INTEGER NOT NULL DEFAULT 0,
+        lastUsed    INTEGER NOT NULL DEFAULT 0,
+        streakDays  INTEGER NOT NULL DEFAULT 0,
+        bestScore   INTEGER NOT NULL DEFAULT 0,
+        level       INTEGER NOT NULL DEFAULT 1,
+        totalPlayed INTEGER NOT NULL DEFAULT 0,
+        extraJson   TEXT    NOT NULL DEFAULT '{}'
+      )
+    ''');
+  }
+
+  static Future<List<Map<String, Object?>>> _safeQuery(
+    dynamic db,
+    String table,
+  ) async {
+    try {
+      return List<Map<String, Object?>>.from(await db.query(table));
+    } catch (_) {
+      // Table missing or unreadable in an old schema — start with zero rows.
+      return const [];
+    }
+  }
+
   Future<sqlcipher.Database> _open() async {
-    final path = join(await sqflite_plain.getDatabasesPath(), 'app_universal.db');
-    if (await SecureDefaults.getEncryptLocalDb()) {
-      final key = await _encryptionKey();
-      if (key != null) {
+    final path = join(
+      await sqflite_plain.getDatabasesPath(),
+      'app_universal.db',
+    );
+    final encrypt = await SecureDefaults.getEncryptLocalDb();
+    final key = encrypt ? await _encryptionKey() : null;
+
+    if (key != null) {
+      try {
+        return await _openEncrypted(path, key);
+      } on MissingPluginException catch (e, st) {
+        AppLogger.warn(
+          'AppDB',
+          'SQLCipher plugin unavailable; using plain SQLite',
+          e,
+          st,
+        );
+      } catch (e, st) {
+        AppLogger.warn(
+          'AppDB',
+          'Encrypted open failed ($e); attempting plain migration/recreate',
+          e,
+          st,
+        );
         try {
-          final db = await sqlcipher.openDatabase(
-            path,
-            password: key,
-            version: 1,
-            onCreate: _onCreate,
-          );
-          // Probe: opening a plain (unencrypted) file with a key only
-          // fails on first read.
-          await db.rawQuery('SELECT count(*) FROM sqlite_master');
-          return db;
-        } on MissingPluginException catch (e, st) {
+          await _migratePlainToEncrypted(path, key);
+          return await _openEncrypted(path, key);
+        } catch (e2, st2) {
           AppLogger.warn(
             'AppDB',
-            'SQLCipher plugin unavailable; falling back to plain SQLite: $e',
-            e,
-            st,
+            'Plain→encrypted migration failed ($e2); recreating encrypted database',
+            e2,
+            st2,
           );
-        } on sqlcipher.DatabaseException {
-          // Existing unencrypted database — migrate its rows.
+          // Keep a forensic copy of the unusable file; never block startup on it.
           try {
-            await _migratePlainToEncrypted(path, key);
-            return await sqlcipher.openDatabase(
-              path,
-              password: key,
-              version: 1,
-              onCreate: _onCreate,
-            );
-          } on MissingPluginException catch (e, st) {
-            AppLogger.warn(
-              'AppDB',
-              'SQLCipher migration unavailable; falling back to plain SQLite: $e',
-              e,
-              st,
-            );
+            final source = File(path);
+            final backup = File('$path.corrupt');
+            if (await source.exists() && !await backup.exists()) {
+              await source.copy(backup.path);
+            }
+          } catch (_) {
+            // Best effort only.
           }
+          try {
+            await sqflite_plain.deleteDatabase(path);
+          } catch (_) {}
+          return await _openEncrypted(path, key);
         }
       }
+    } else if (encrypt) {
       AppLogger.warn(
         'AppDB',
         'Encryption key unavailable (secure storage); opening database without encryption.',
       );
     }
-    return sqflite_plain.openDatabase(
+
+    final db = await sqflite_plain.openDatabase(
       path,
       version: 1,
       onCreate: (db, version) => _onCreate(db, version),
     );
+    await _ensureTables(db);
+    return db;
   }
 
   /// SQLCipher key, generated once and kept in secure storage.
@@ -122,7 +181,10 @@ class AppDB {
       final svc = SecureStorageService.instance;
       var key = await svc.read('app_db_encryption_key');
       if (key == null || key.isEmpty) {
-        final bytes = List<int>.generate(32, (_) => Random.secure().nextInt(256));
+        final bytes = List<int>.generate(
+          32,
+          (_) => Random.secure().nextInt(256),
+        );
         key = bytes.map((b) => b.toRadixString(16).padLeft(2, '0')).join();
         await svc.write('app_db_encryption_key', key);
       }
@@ -134,10 +196,11 @@ class AppDB {
   }
 
   /// Copies kv + feature_stats from a plain database into an encrypted one.
+  /// Tolerant of old plain files that lack either table.
   Future<void> _migratePlainToEncrypted(String path, String key) async {
-    final plain = await sqflite_plain.openDatabase(path, version: 1);
-    final kvRows = await plain.query('kv');
-    final statRows = await plain.query('feature_stats');
+    final plain = await sqflite_plain.openDatabase(path);
+    final kvMaps = await _safeQuery(plain, 'kv');
+    final statRows = await _safeQuery(plain, 'feature_stats');
     await plain.close();
     await deleteDatabaseByFile(path);
     final encrypted = await sqlcipher.openDatabase(
@@ -147,16 +210,27 @@ class AppDB {
       onCreate: _onCreate,
     );
     final batch = encrypted.batch();
-    for (final row in kvRows) {
-      batch.insert('kv', row, conflictAlgorithm: sqlcipher.ConflictAlgorithm.replace);
+    for (final row in kvMaps) {
+      batch.insert(
+        'kv',
+        row,
+        conflictAlgorithm: sqlcipher.ConflictAlgorithm.replace,
+      );
     }
     for (final row in statRows) {
-      batch.insert('feature_stats', row,
-          conflictAlgorithm: sqlcipher.ConflictAlgorithm.replace);
+      batch.insert(
+        'feature_stats',
+        row,
+        conflictAlgorithm: sqlcipher.ConflictAlgorithm.replace,
+      );
     }
     await batch.commit(noResult: true);
     await encrypted.close();
-    AppLogger.info('AppDB', 'Migrated plain database to encrypted (SQLCipher).');
+    AppLogger.info(
+      'AppDB',
+      'Migrated plain database to encrypted (SQLCipher); '
+          'copied ${kvMaps.length} kv rows, ${statRows.length} feature rows.',
+    );
   }
 
   Future<void> deleteDatabaseByFile(String path) async {
