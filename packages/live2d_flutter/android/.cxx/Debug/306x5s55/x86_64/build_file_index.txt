@@ -1,0 +1,1 @@
+/home/sujit-02/CODE_ALL_PRJ/O2_Anime_Waifu_App/packages/live2d_flutter/android/CMakeLists.txt
