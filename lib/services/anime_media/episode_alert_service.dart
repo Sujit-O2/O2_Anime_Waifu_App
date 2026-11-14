@@ -46,7 +46,7 @@ class EpisodeAlertService {
         } else if (decoded is Map) {
           list.add(FollowedAnime.fromJson(Map<String, dynamic>.from(decoded)));
         }
-      } catch (_) {}
+      } catch (_) { /* skip corrupt stored entry; keep defaults */ }
     }
     return list;
   }
@@ -143,7 +143,7 @@ class EpisodeAlertService {
         } else if (decoded is Map) {
           list.add(EpisodeAlert.fromJson(Map<String, dynamic>.from(decoded)));
         }
-      } catch (_) {}
+      } catch (_) { /* skip corrupt stored entry; keep defaults */ }
     }
     return list;
   }

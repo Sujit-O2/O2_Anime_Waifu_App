@@ -98,6 +98,7 @@ class _AcademicResearchPageState extends State<AcademicResearchPage>
         child: child ?? const SizedBox.shrink(),
       ),
     );
+    if (!mounted) return;
     if (date != null) setState(() => _deadline = date);
   }
 

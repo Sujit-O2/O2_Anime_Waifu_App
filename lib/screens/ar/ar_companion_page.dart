@@ -43,7 +43,7 @@ class _ArCompanionPageState extends State<ArCompanionPage> {
       } else {
         await launchUrl(webUri, mode: LaunchMode.externalApplication);
       }
-    } catch (_) {}
+    } catch (_) { /* external browser may be unavailable */ }
   }
 
   @override

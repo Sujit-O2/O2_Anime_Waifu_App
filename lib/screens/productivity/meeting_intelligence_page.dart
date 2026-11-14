@@ -84,6 +84,7 @@ class _MeetingIntelligencePageState extends State<MeetingIntelligencePage> {
       isStart ? _startTime : _endTime,
     );
     if (picked != null) {
+      if (!mounted) return;
       setState(() {
         if (isStart) {
           _startTime = picked;

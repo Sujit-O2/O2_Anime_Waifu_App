@@ -390,7 +390,7 @@ class PersonalityEvolutionService {
                 _interactionHistory.add(
                   InteractionRecord.fromJson(Map<String, dynamic>.from(r)),
                 );
-              } catch (_) {}
+              } catch (_) { /* skip corrupt stored entry; keep defaults */ }
             }
           }
         }

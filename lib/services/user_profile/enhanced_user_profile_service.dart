@@ -515,7 +515,7 @@ class UserProfile {
             activitiesList.add(
               ActivityRecord.fromJson(Map<String, dynamic>.from(a)),
             );
-          } catch (_) {}
+          } catch (_) { /* skip corrupt stored entry; keep defaults */ }
         }
       }
     }
@@ -529,7 +529,7 @@ class UserProfile {
             achievementsList.add(
               Achievement.fromJson(Map<String, dynamic>.from(a)),
             );
-          } catch (_) {}
+          } catch (_) { /* skip corrupt stored entry; keep defaults */ }
         }
       }
     }

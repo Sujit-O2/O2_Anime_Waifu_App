@@ -38,6 +38,7 @@ class _CompanionBuilderPageState extends State<CompanionBuilderPage> {
     final picker = ImagePicker();
     final pickedFile = await picker.pickImage(source: ImageSource.gallery, imageQuality: 80, maxWidth: 1024, maxHeight: 1024);
     if (pickedFile != null) {
+      if (!mounted) return;
       setState(() => _avatarImage = File(pickedFile.path));
     }
   }

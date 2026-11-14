@@ -68,6 +68,7 @@ class _AnimeSoundboardPageState extends State<AnimeSoundboardPage> {
       default:
         await HapticFeedback.heavyImpact();
     }
+    if (!mounted) return;
     setState(() => _flashing = entry.phrase);
     Future.delayed(const Duration(milliseconds: 700), () {
       if (mounted && _flashing == entry.phrase) {

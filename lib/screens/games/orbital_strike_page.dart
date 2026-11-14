@@ -90,6 +90,7 @@ class _OrbitalStrikePageState extends State<OrbitalStrikePage>
     _strikeCtrl.forward(from: 0);
     await Future.delayed(const Duration(milliseconds: 800));
     final dmg = 800 + _rng.nextInt(400);
+    if (!mounted) return;
     setState(() {
       _striking = false;
       _totalStrikes++;

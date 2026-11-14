@@ -51,6 +51,7 @@ class _MemoryCapsulePageState extends State<MemoryCapsulePage>
       try {
         final decoded = jsonDecode(json);
         if (decoded is List) {
+          if (!mounted) return;
           setState(() {
             _capsules = decoded
                 .whereType<Map<dynamic, dynamic>>()

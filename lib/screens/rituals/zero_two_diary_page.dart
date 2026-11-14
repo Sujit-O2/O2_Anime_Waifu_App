@@ -243,6 +243,7 @@ class _ZeroTwoDiaryPageState extends State<ZeroTwoDiaryPage> {
     final hasTodayEntry = _entries.any((entry) => entry.date == _todayKey());
     if (!hasTodayEntry) {
       await PrefsCache.instance.remove(_unlockStorageKey);
+      if (!mounted) return;
       setState(() => _unlockedToday = false);
     }
   }

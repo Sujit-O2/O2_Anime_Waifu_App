@@ -24,7 +24,7 @@ List<Map<String, dynamic>> _decodeHabits(String raw) {
           .map((e) => Map<String, dynamic>.from(e))
           .toList();
     }
-  } catch (_) {}
+  } catch (_) { /* skip corrupt stored entry; keep defaults */ }
   return [];
 }
 

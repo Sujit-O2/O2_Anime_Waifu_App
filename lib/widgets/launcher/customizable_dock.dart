@@ -149,6 +149,7 @@ class _CustomizableDockState extends State<CustomizableDock>
       builder: (_) => const _AppPickerSheet(),
     );
     if (app == null) return;
+    if (!mounted) return;
     setState(() {
       _dockItems.add(
         DockItem(

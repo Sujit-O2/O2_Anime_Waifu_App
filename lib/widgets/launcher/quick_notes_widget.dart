@@ -56,6 +56,7 @@ class _QuickNotesWidgetState extends State<QuickNotesWidget> {
       await LauncherMemoryService.instance.removePreference(
         'launcher_quick_note',
       );
+      if (!mounted) return;
       setState(() {
         _savedNote = '';
         _hasNote = false;
@@ -67,6 +68,7 @@ class _QuickNotesWidgetState extends State<QuickNotesWidget> {
       'launcher_quick_note',
       text,
     );
+    if (!mounted) return;
     setState(() {
       _savedNote = text;
       _hasNote = true;

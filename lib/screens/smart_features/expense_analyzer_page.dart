@@ -121,6 +121,7 @@ class _ExpenseAnalyzerPageState extends State<ExpenseAnalyzerPage>
     final image = await picker.pickImage(source: ImageSource.camera, imageQuality: 80, maxWidth: 1024, maxHeight: 1024);
     if (image == null) return;
 
+    if (!mounted) return;
     setState(() => _loading = true);
     try {
       // Simulate OCR extraction

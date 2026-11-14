@@ -243,10 +243,11 @@ class _MusicPlayerWidgetState extends State<MusicPlayerWidget>
         await svc.skipToNext();
       } else {
         await AndroidBridge.instance.mediaNext();
+        if (!mounted) return;
         setState(() => _remoteElapsed = Duration.zero);
         if (_isPlaying) _startRemoteTicker();
       }
-    } catch (_) {}
+    } catch (_) { /* remote player may have closed */ }
   }
 
   Future<void> _prev() async {
@@ -257,10 +258,11 @@ class _MusicPlayerWidgetState extends State<MusicPlayerWidget>
         await svc.skipToPrevious();
       } else {
         await AndroidBridge.instance.mediaPrevious();
+        if (!mounted) return;
         setState(() => _remoteElapsed = Duration.zero);
         if (_isPlaying) _startRemoteTicker();
       }
-    } catch (_) {}
+    } catch (_) { /* remote player may have closed */ }
   }
 
   void _toggleShuffle() {

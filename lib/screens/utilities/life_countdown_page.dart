@@ -75,6 +75,7 @@ class _LifeCountdownPageState extends State<LifeCountdownPage>
         child: child!,
       ),
     );
+    if (!mounted) return;
     if (picked != null) setState(() => _targetDate = picked);
   }
 

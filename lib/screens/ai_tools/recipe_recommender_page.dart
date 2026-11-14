@@ -150,6 +150,7 @@ class _RecipeRecommenderPageState extends State<RecipeRecommenderPage>
     try {
       final picked = await _picker.pickImage(source: ImageSource.gallery, imageQuality: 80, maxWidth: 1024, maxHeight: 1024);
       if (picked == null) return;
+      if (!mounted) return;
       setState(() {
         _pickedImage = File(picked.path);
         _aiLoading = true;
@@ -503,8 +504,10 @@ class _RecipeRecommenderPageState extends State<RecipeRecommenderPage>
                                   _diets,
                                   _selectedDiet,
                                 );
-                                if (v != null)
+                                if (v != null) {
+                                  if (!mounted) return;
                                   setState(() => _selectedDiet = v);
+                                }
                                                                 safeUnawaited(
                                   () => _savePrefs(),
                                   context: 'recipe_recommender_page.savePrefs',
@@ -522,8 +525,10 @@ class _RecipeRecommenderPageState extends State<RecipeRecommenderPage>
                                   _cuisines,
                                   _selectedCuisine,
                                 );
-                                if (v != null)
+                                if (v != null) {
+                                  if (!mounted) return;
                                   setState(() => _selectedCuisine = v);
+                                }
                                                                 safeUnawaited(
                                   () => _savePrefs(),
                                   context: 'recipe_recommender_page.savePrefs',
@@ -541,8 +546,10 @@ class _RecipeRecommenderPageState extends State<RecipeRecommenderPage>
                                   _times,
                                   _selectedTime,
                                 );
-                                if (v != null)
+                                if (v != null) {
+                                  if (!mounted) return;
                                   setState(() => _selectedTime = v);
+                                }
                                                                 safeUnawaited(
                                   () => _savePrefs(),
                                   context: 'recipe_recommender_page.savePrefs',

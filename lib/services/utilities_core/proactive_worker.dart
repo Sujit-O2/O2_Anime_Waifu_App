@@ -489,7 +489,7 @@ Future<void> _saveToNotifHistory(String title, String message) async {
     try {
       final decoded = jsonDecode(pendingRaw);
       if (decoded is List) pendingList.addAll(decoded);
-    } catch (_) {}
+    } catch (_) { /* skip corrupt stored entry; keep defaults */ }
     pendingList.add({
       'role': 'assistant',
       'content': message,

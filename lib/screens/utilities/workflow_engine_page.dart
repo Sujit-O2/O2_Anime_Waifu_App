@@ -105,7 +105,7 @@ class _WorkflowEnginePageState extends State<WorkflowEnginePage> {
           );
           return;
         }
-      } catch (_) {}
+      } catch (_) { /* skip corrupt stored entry; keep defaults */ }
     }
     setState(
       () => _workflows = _presets

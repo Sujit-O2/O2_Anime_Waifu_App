@@ -532,7 +532,7 @@ class AiChefService {
                   Map<String, dynamic>.from(d),
                 );
               }
-            } catch (_) {}
+            } catch (_) { /* skip corrupt stored entry; keep defaults */ }
             return null;
           }(),
       ].whereType<AiChefCachedRecipe>().take(_kMaxCached).toList();

@@ -65,6 +65,7 @@ class _QuantumLeapPageState extends State<QuantumLeapPage>
       _targetY = newY;
     });
     await Future.delayed(const Duration(milliseconds: 400));
+    if (!mounted) return;
     setState(() {
       _playerX = newX;
       _playerY = newY;

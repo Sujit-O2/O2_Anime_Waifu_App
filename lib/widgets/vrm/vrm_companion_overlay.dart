@@ -308,7 +308,7 @@ class _VrmCompanionOverlayState extends State<VrmCompanionOverlay>
           );
           final text = err is String ? err.trim() : '';
           if (text.isNotEmpty) message = text;
-        } catch (_) {}
+        } catch (_) { /* error detail unavailable; keep generic message */ }
         if (mounted && generation == _vrmLoadGeneration) {
           final lower = message.toLowerCase();
           final isWebGL = lower.contains('webgl');
@@ -426,7 +426,7 @@ class _VrmCompanionOverlayState extends State<VrmCompanionOverlay>
           '${stickersDir.path}/sticker_${DateTime.now().millisecondsSinceEpoch}.png',
         );
         await stickerFile.writeAsBytes(bytes, flush: true);
-      } catch (_) {}
+      } catch (_) { /* sticker cache write is best-effort */ }
 
       await SharePlus.instance.share(
         ShareParams(
@@ -490,6 +490,7 @@ class _VrmCompanionOverlayState extends State<VrmCompanionOverlay>
       VrmOverlaySettings.instance.trackLoadSuccess();
       await VrmAnimationService.instance.reactToSuccess();
     } catch (e) {
+      if (!mounted) return;
       setState(() {
         _loading = false;
         _error = 'Failed to load model: $e';
@@ -526,7 +527,7 @@ class _VrmCompanionOverlayState extends State<VrmCompanionOverlay>
         }
       ''',
       );
-    } catch (_) {}
+    } catch (_) { /* optional morph may not exist */ }
   }
 
   Future<void> _pushWeatherLighting(InAppWebViewController controller) async {
@@ -540,7 +541,7 @@ class _VrmCompanionOverlayState extends State<VrmCompanionOverlay>
             'if (typeof window.applyWeatherLighting === "function") '
             'window.applyWeatherLighting(${jsonEncode(profile)});',
       );
-    } catch (_) {}
+    } catch (_) { /* non-fatal; keep previous state */ }
   }
 
   void _onCompanionStateChanged() {
@@ -625,7 +626,7 @@ class _VrmCompanionOverlayState extends State<VrmCompanionOverlay>
         }
       ''',
       );
-    } catch (_) {}
+    } catch (_) { /* optional morph may not exist */ }
   }
 
   Future<void> _onCompanionSingleTap() async {
@@ -637,17 +638,17 @@ class _VrmCompanionOverlayState extends State<VrmCompanionOverlay>
           const em = window.currentVrm.expressionManager;
           if (em) {
             em.setValue('happy', 0.5);
-            try { em.setValue('blush', 0.45); } catch (_) {}
+            try { em.setValue('blush', 0.45); } catch (_) { /* optional morph may not exist */ }
             setTimeout(() => {
               em.setValue('happy', 0.0);
-              try { em.setValue('blush', 0.0); } catch (_) {}
+              try { em.setValue('blush', 0.0); } catch (_) { /* optional morph may not exist */ }
             }, 1200);
           }
           if (window.triggerSpringBounce) window.triggerSpringBounce(0.04);
         }
       ''',
       );
-    } catch (_) {}
+    } catch (_) { /* optional morph may not exist */ }
     await _awardInteractionPoints(1);
   }
 
@@ -661,18 +662,18 @@ class _VrmCompanionOverlayState extends State<VrmCompanionOverlay>
           if (em) {
             em.setValue('happy', 1.0);
             em.setValue('surprised', 0.4);
-            try { em.setValue('blush', 0.65); } catch (_) {}
+            try { em.setValue('blush', 0.65); } catch (_) { /* optional morph may not exist */ }
             setTimeout(() => {
               em.setValue('happy', 0.0);
               em.setValue('surprised', 0.0);
-              try { em.setValue('blush', 0.0); } catch (_) {}
+              try { em.setValue('blush', 0.0); } catch (_) { /* optional morph may not exist */ }
             }, 1500);
           }
           if (window.triggerSpringBounce) window.triggerSpringBounce(0.08);
         }
       ''',
       );
-    } catch (_) {}
+    } catch (_) { /* optional morph may not exist */ }
     await _awardInteractionPoints(2);
   }
 
@@ -686,18 +687,18 @@ class _VrmCompanionOverlayState extends State<VrmCompanionOverlay>
           if (em) {
             em.setValue('happy', 0.85);
             em.setValue('relaxed', 0.5);
-            try { em.setValue('blush', 0.85); } catch (_) {}
+            try { em.setValue('blush', 0.85); } catch (_) { /* optional morph may not exist */ }
             setTimeout(() => {
               em.setValue('happy', 0.0);
               em.setValue('relaxed', 0.0);
-              try { em.setValue('blush', 0.0); } catch (_) {}
+              try { em.setValue('blush', 0.0); } catch (_) { /* optional morph may not exist */ }
             }, 2000);
           }
           if (window.triggerSpringBounce) window.triggerSpringBounce(0.12);
         }
       ''',
       );
-    } catch (_) {}
+    } catch (_) { /* optional morph may not exist */ }
     await _awardInteractionPoints(5);
   }
 
@@ -967,7 +968,7 @@ if (!checkWebGL()) {
           if (THREE.VRMUtils && THREE.VRMUtils.removeUnnecessaryJoints) {
             THREE.VRMUtils.removeUnnecessaryJoints(gltf.scene);
           }
-        } catch (_) {}
+        } catch (_) { /* model optimizer may be absent */ }
         scene.add(vrm.scene);
         vrm.scene.rotation.y = Math.PI;
         applyAnimeToonShading(vrm.scene);

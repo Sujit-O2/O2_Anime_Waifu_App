@@ -24,7 +24,7 @@ class WatchHistoryService {
             ),
           );
         }
-      } catch (_) {}
+      } catch (_) { /* skip corrupt stored entry; keep defaults */ }
     }
     entries.sort((a, b) => b.watchedAt.compareTo(a.watchedAt));
     return entries;

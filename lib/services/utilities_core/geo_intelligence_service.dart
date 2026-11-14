@@ -546,7 +546,7 @@ class GeoIntelligenceService {
             if (e is Map) {
               try {
                 _history.add(GeoPoint.fromJson(Map<String, dynamic>.from(e)));
-              } catch (_) {}
+              } catch (_) { /* skip corrupt stored entry; keep defaults */ }
             }
           }
         }
@@ -560,7 +560,7 @@ class GeoIntelligenceService {
             if (e is Map) {
               try {
                 _fences.add(GeoFence.fromJson(Map<String, dynamic>.from(e)));
-              } catch (_) {}
+              } catch (_) { /* skip corrupt stored entry; keep defaults */ }
             }
           }
         }

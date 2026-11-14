@@ -63,7 +63,7 @@ class _AutoWorkflowBuilderPageState extends State<AutoWorkflowBuilderPage> {
               .toList(),
         );
       }
-    } catch (_) {}
+    } catch (_) { /* skip corrupt stored entry; keep defaults */ }
   }
 
   Future<void> _save() async {

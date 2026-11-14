@@ -375,6 +375,7 @@ class _HydrationTrackerPageState extends State<HydrationTrackerPage>
             await ReminderService.instance.setHydrationReminder(
               _reminderEnabled,
             );
+            if (!mounted) return;
             setState(() {});
           },
           child: Container(

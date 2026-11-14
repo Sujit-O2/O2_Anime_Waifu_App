@@ -89,6 +89,7 @@ class _LiveScreenIntelligencePageState
       _startScanning();
     } else {
       _scanTimer?.cancel();
+      if (!mounted) return;
       setState(() {
         _detectedContext = 'Monitoring paused';
         _aiSuggestion = '';

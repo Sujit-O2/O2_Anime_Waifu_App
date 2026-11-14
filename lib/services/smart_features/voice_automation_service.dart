@@ -151,7 +151,7 @@ class VoiceAutomationService {
                 VoiceCommandEntry.fromJson(Map<String, dynamic>.from(decoded)),
               );
             }
-          } catch (_) {}
+          } catch (_) { /* skip corrupt stored entry; keep defaults */ }
         }
       } catch (e) {
         if (kDebugMode)

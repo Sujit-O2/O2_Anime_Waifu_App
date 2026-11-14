@@ -191,7 +191,7 @@ class VoiceCloneTrainingService {
     try {
       final f = File(path);
       if (f.existsSync()) f.deleteSync();
-    } catch (_) {}
+    } catch (_) { /* best-effort cleanup; resource may already be gone */ }
   }
 
   /// Add voice sample to profile
@@ -469,7 +469,7 @@ class VoiceCloneTrainingService {
                 _profiles.add(
                   VoiceProfile.fromJson(Map<String, dynamic>.from(item)),
                 );
-              } catch (_) {}
+              } catch (_) { /* skip corrupt stored entry; keep defaults */ }
             }
           }
         }
@@ -558,7 +558,7 @@ class VoiceProfile {
         if (s is Map) {
           try {
             sampleList.add(VoiceSample.fromJson(Map<String, dynamic>.from(s)));
-          } catch (_) {}
+          } catch (_) { /* skip corrupt stored entry; keep defaults */ }
         }
       }
     }

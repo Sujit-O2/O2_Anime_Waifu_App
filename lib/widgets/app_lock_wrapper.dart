@@ -54,7 +54,7 @@ class AppLockWrapperState extends State<AppLockWrapper>
         'setPrivacyBlur',
         <String, Object>{'enabled': enabled},
       );
-    } catch (_) {}
+    } catch (_) { /* platform channel may be unavailable */ }
   }
 
   @override

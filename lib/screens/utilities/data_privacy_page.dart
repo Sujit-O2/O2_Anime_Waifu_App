@@ -63,6 +63,7 @@ class _DataPrivacyPageState extends State<DataPrivacyPage> {
       ),
     );
     if (confirmed != true) return;
+    if (!mounted) return;
     setState(() => _busy = true);
     try {
       final result = await ProfileExportHandler.instance.purgeAll();

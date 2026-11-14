@@ -90,7 +90,7 @@ class _AnimeMatchmakerPageState extends State<AnimeMatchmakerPage>
         if (!mounted) return;
         setState(() => _requested.addAll(decoded));
       }
-    } catch (_) {}
+    } catch (_) { /* skip corrupt stored entry; keep defaults */ }
   }
 
   Future<void> _saveRequests() async {

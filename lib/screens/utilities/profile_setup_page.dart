@@ -218,6 +218,7 @@ class _ProfileSetupPageState extends State<ProfileSetupPage>
 
     if (_step < _stepCount - 1) {
       _emit(OnboardingStepPhase.exit, 'profile_$leaving', 'advance');
+      if (!mounted) return;
       setState(() {
         _step++;
         _furthestStep = _step > _furthestStep ? _step : _furthestStep;

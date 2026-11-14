@@ -83,6 +83,7 @@ class _PrivacyControlsScreenState extends State<PrivacyControlsScreen> {
       await CrashlyticsReporter.setCollectionEnabled(value);
       await CrashReportingService().applyConsentChange();
     }
+    if (!mounted) return;
     setState(updateState);
   }
 
@@ -132,6 +133,7 @@ class _PrivacyControlsScreenState extends State<PrivacyControlsScreen> {
     );
     if (!confirmed) return;
 
+    if (!mounted) return;
     setState(() => _loading = true);
     try {
       await DataRetentionService.instance.runRetentionPolicy();
@@ -157,6 +159,7 @@ class _PrivacyControlsScreenState extends State<PrivacyControlsScreen> {
     final typed = await _showDeleteConfirmDialog(context);
     if (typed != 'DELETE') return;
 
+    if (!mounted) return;
     setState(() => _loading = true);
     try {
       final bool signedOut = _signedOut;

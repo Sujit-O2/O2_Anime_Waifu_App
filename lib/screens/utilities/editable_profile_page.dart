@@ -64,6 +64,7 @@ class _EditableProfilePageState extends State<EditableProfilePage> {
         );
       },
     );
+    if (!mounted) return;
     if (picked != null) setState(() => _dob = picked);
   }
 
