@@ -112,6 +112,29 @@ flutter:
   generate: true
   uses-material-design: true
 
+  # Font families shipped as real font-faces. This puts them in
+  # FontManifest.json so google_fonts resolves the family synchronously on
+  # first use instead of async-loading from assets — an asset load that
+  # lands between a widget's layout and paint changes text metrics and trips
+  # TextPainter's `debugSize == size` assertion (admin hub T6 test).
+  fonts:
+    - family: Outfit
+      fonts:
+        - asset: assets/fonts/Outfit-Light.ttf
+          weight: 300
+        - asset: assets/fonts/Outfit-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Outfit-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Outfit-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Outfit-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/Outfit-ExtraBold.ttf
+          weight: 800
+        - asset: assets/fonts/Outfit-Black.ttf
+          weight: 900
+
   # Keep wake-word models under assets/wakeword for stable release loading.
   assets:
     - assets/img/zero_two/

@@ -346,7 +346,7 @@ class _MainDrawerState extends State<MainDrawer> {
                           style: GoogleFonts.jetBrainsMono(
                             color: color,
                             fontSize: 9,
-                            fontWeight: FontWeight.w900,
+                            fontWeight: FontWeight.w800,
                             letterSpacing: 0.5,
                           ),
                         ),
@@ -924,7 +924,7 @@ class _MainDrawerState extends State<MainDrawer> {
                                           style: GoogleFonts.jetBrainsMono(
                                             color: color,
                                             fontSize: 10,
-                                            fontWeight: FontWeight.w900,
+                                            fontWeight: FontWeight.w800,
                                           ),
                                         ),
                                       ),

@@ -391,10 +391,7 @@ class _ScreenTimeTrackerWidgetState extends State<ScreenTimeTrackerWidget>
                           begin: Alignment.bottomCenter,
                           end: Alignment.topCenter,
                           colors: isToday
-                              ? [
-                                  AppPalette.cFFEC4899,
-                                  LauncherColors.secondary,
-                                ]
+                              ? [AppPalette.cFFEC4899, LauncherColors.secondary]
                               : [
                                   Colors.white.withValues(alpha: 0.15),
                                   Colors.white.withValues(alpha: 0.06),
@@ -698,7 +695,7 @@ class _GoalPickerSheetState extends State<_GoalPickerSheet> {
             style: GoogleFonts.orbitron(
               color: AppPalette.cFFEC4899,
               fontSize: LauncherWidgetSpacing.fontLarge * 2.25,
-              fontWeight: FontWeight.w300,
+              fontWeight: FontWeight.w400,
             ),
           ),
           const SizedBox(height: LauncherWidgetSpacing.large),
@@ -779,7 +776,10 @@ class _GoalPickerSheetState extends State<_GoalPickerSheet> {
                     ),
                     decoration: BoxDecoration(
                       gradient: const LinearGradient(
-                        colors: [AppPalette.cFFEC4899, LauncherColors.secondary],
+                        colors: [
+                          AppPalette.cFFEC4899,
+                          LauncherColors.secondary,
+                        ],
                       ),
                       borderRadius: BorderRadius.circular(
                         LauncherWidgetSpacing.radiusLarge,
