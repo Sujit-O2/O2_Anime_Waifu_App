@@ -19,7 +19,7 @@ import 'package:anime_waifu/core/providers/companion_profile_provider.dart';
 import 'package:anime_waifu/services/companion/autonomous_companion_engine.dart';
 import 'package:anime_waifu/widgets/companion/companion_banner.dart';
 import 'package:anime_waifu/services/avatar/avatar_lipsync_service.dart';
-import 'package:anime_waifu/widgets/live2d/live2d_companion_overlay.dart';
+import 'package:anime_waifu/widgets/companion/unified_companion_overlay.dart';
 import 'package:anime_waifu/services/profile/profile_context_builder.dart';
 import 'package:anime_waifu/core/providers/settings_provider.dart';
 import 'package:anime_waifu/core/providers/voice_provider.dart';
@@ -135,6 +135,7 @@ import 'package:anime_waifu/screens/utilities/videos_page.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
 import 'package:anime_waifu/core/navigation/embedded_back_bridge.dart';
 import 'package:anime_waifu/widgets/launcher_home_action_scope.dart';
+import 'package:anime_waifu/core/security/permission_request_queue.dart';
 
 class ChatHomePage extends StatefulWidget {
   /// When true, this page is a tab inside [LauncherShell] — the shell owns
@@ -1416,7 +1417,9 @@ class _ChatHomePageState extends State<ChatHomePage>
 
         // Request Notification Permission for Android 13+
         if (await Permission.notification.isDenied) {
-          await Permission.notification.request();
+          await PermissionRequestQueue.run(
+            () => Permission.notification.request(),
+          );
         }
         var canNotifications = await _assistantModeService
             .canPostNotifications();
@@ -1564,19 +1567,11 @@ class _ChatHomePageState extends State<ChatHomePage>
         // permissions concurrently at startup, which makes permission_handler
         // throw "A request for permissions is already running". Retry instead
         // of letting the mic permission silently fail.
-        for (int attempt = 0; attempt < 3; attempt++) {
-          try {
-            status = await Permission.microphone.request();
-            break;
-          } on PlatformException catch (e) {
-            if (kDebugMode)
-              AppLogger.debug(
-                'Permissions',
-                'Mic request raced, retry ${attempt + 1}: $e',
-              );
-            await Future.delayed(Duration(milliseconds: 500 * (attempt + 1)));
-          }
-        }
+        // Serialized queue: several widgets request permissions at startup
+        // and permission_handler rejects overlapping requests.
+        status = await PermissionRequestQueue.run(
+          () => Permission.microphone.request(),
+        );
         if (kDebugMode)
           AppLogger.debug('Permissions', 'Request result: $status');
       } else if (status.isPermanentlyDenied) {
@@ -5847,11 +5842,11 @@ class _ChatHomePageState extends State<ChatHomePage>
                       _messages.isEmpty &&
                       !_isBusy)
                     Positioned.fill(child: ParticleOverlay(key: _particleKey)),
-                  // ── Live2D Companion Overlay (only when NOT in shell) ─────
+                  // ── Companion Overlay (only when NOT in shell) ─────
                   if (!widget.embedInShell &&
                       _navIndex == 0 &&
                       !_isMultiSelectMode)
-                    const Live2DCompanionOverlay(),
+                    const UnifiedCompanionOverlay(),
                   // ── Multi-Select Delete Action Bar ────────────────────────────
                   if (_isMultiSelectMode)
                     ChatUiHelpers.buildDeleteActionBar(

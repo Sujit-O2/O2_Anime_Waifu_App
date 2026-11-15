@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 
-/// Dark scrim painted over the status-bar band while the system status bar
-/// is revealed (bar height in `MediaQuery.padding.top` > 0).
+/// Dark scrim painted over the status-bar band ONLY while the keyboard is
+/// revealed (bar height in `MediaQuery.padding.top` > 0 AND
+/// `viewInsets.bottom` > 0).
 ///
 /// The app runs `SystemUiMode.immersiveSticky`, so `padding.top` is 0 in the
 /// normal state. Opening the keyboard resizes the window and makes Android
@@ -11,8 +12,9 @@ import 'package:flutter/material.dart';
 /// colour — on light themes that is the scaffold's near-white background,
 /// i.e. a white block appearing above the header exactly when typing starts.
 ///
-/// The scrim only exists while the band is non-zero, so immersive screens
-/// are untouched in their normal state.
+/// Gating on the keyboard too keeps the clock/battery area unpainted in
+/// normal use — some devices report `padding.top > 0` permanently, which made
+/// the band cover the status-bar icons all the time.
 class StatusBarScrim extends StatelessWidget {
   const StatusBarScrim({super.key, required this.child});
 
@@ -28,7 +30,8 @@ class StatusBarScrim extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final top = MediaQuery.paddingOf(context).top;
-    if (top <= 0) return child;
+    final keyboardRevealed = MediaQuery.viewInsetsOf(context).bottom > 0;
+    if (top <= 0 || !keyboardRevealed) return child;
     return Stack(
       fit: StackFit.passthrough,
       children: [
