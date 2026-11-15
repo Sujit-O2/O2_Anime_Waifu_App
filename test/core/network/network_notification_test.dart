@@ -483,6 +483,7 @@ void main() {
         title: 'Evening chat',
         body: 'Check in with Waifu',
         scheduledTime: futureTime,
+        priority: NotificationPriority.urgent,
       );
 
       final missedList = notifCoordinator.processMissedReminders(DateTime.now());
