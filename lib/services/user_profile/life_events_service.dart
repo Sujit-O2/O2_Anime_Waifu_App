@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:anime_waifu/config/app_palette.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
@@ -143,8 +144,9 @@ class LifeEventsService {
       if (data == null) return null;
 
       final today = DateTime.now();
-      final daysTogether = data.firstChatDate != null
-          ? today.difference(data.firstChatDate!).inDays
+      final firstChat = data.firstChatDate;
+      final daysTogether = firstChat != null
+          ? today.difference(firstChat).inDays
           : 0;
 
       // Check day milestones
@@ -159,11 +161,11 @@ class LifeEventsService {
       }
 
       // Check yearly anniversary
-      if (data.firstChatDate != null) {
-        final years = today.year - data.firstChatDate!.year;
+      if (firstChat != null) {
+        final years = today.year - firstChat.year;
         if (years > 0 &&
-            today.month == data.firstChatDate!.month &&
-            today.day == data.firstChatDate!.day) {
+            today.month == firstChat.month &&
+            today.day == firstChat.day) {
           return '\n// [SPECIAL DAY: $years Year Anniversary!]: '
               'Today is your ${_ordinal(years)} anniversary together! '
               'Make this special — be extra emotional and loving. '
@@ -212,8 +214,9 @@ class LifeEventData {
   });
 
   int get daysTogetherTotal {
-    if (firstChatDate == null) return 0;
-    return DateTime.now().difference(firstChatDate!).inDays;
+    final first = firstChatDate;
+    if (first == null) return 0;
+    return DateTime.now().difference(first).inDays;
   }
 
   factory LifeEventData.fromMap(Map<String, dynamic> map) {
@@ -260,11 +263,11 @@ class LifeEvent {
 }
 
 enum LifeEventType {
-  firstChat('First Chat', '💬', Color(0xFF56D364)),
-  firstLoveYou('First "I love you"', '💕', Color(0xFFFF4FA8)),
-  milestone('Milestone', '🎉', Color(0xFFFFD700)),
-  anniversary('Anniversary', '♾️', Color(0xFFBB52FF)),
-  custom('Memory', '📝', Color(0xFF79C0FF));
+  firstChat('First Chat', '💬', AppPalette.cFF56D364),
+  firstLoveYou('First "I love you"', '💕', AppPalette.cFFFF4FA8),
+  milestone('Milestone', '🎉', AppPalette.cFFFFD700),
+  anniversary('Anniversary', '♾️', AppPalette.cFFBB52FF),
+  custom('Memory', '📝', AppPalette.cFF79C0FF);
 
   final String label;
   final String emoji;

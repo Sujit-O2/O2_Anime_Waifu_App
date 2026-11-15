@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'package:anime_waifu/config/app_palette.dart';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -66,7 +67,8 @@ class _ParticleEffectsState extends State<ParticleEffects>
 
   // Performance-aware particle count
   int _effectiveCount(ParticleConfig config) {
-    if (widget.particleCount != null) return widget.particleCount!;
+    final count = widget.particleCount;
+    if (count != null) return count;
     if (widget.performanceAware) {
       final perf = AdaptivePerformanceEngine();
       return (config.defaultCount * (perf.particleCount / 40)).round().clamp(
@@ -80,7 +82,7 @@ class _ParticleEffectsState extends State<ParticleEffects>
   @override
   void initState() {
     super.initState();
-    final config = _configs[widget.preset]!;
+    final config = _configs[widget.preset] ?? _configs.values.first;
     _particles = [];
     _ctrl =
         AnimationController(
@@ -95,7 +97,7 @@ class _ParticleEffectsState extends State<ParticleEffects>
   void didUpdateWidget(ParticleEffects old) {
     super.didUpdateWidget(old);
     if (old.preset != widget.preset) {
-      final config = _configs[widget.preset]!;
+      final config = _configs[widget.preset] ?? _configs.values.first;
       _regenerateParticles(config);
     }
   }
@@ -144,7 +146,7 @@ class _ParticleEffectsState extends State<ParticleEffects>
   void _tick() {
     if (_lastSize.width <= 0 || _lastSize.height <= 0) return;
 
-    final config = _configs[widget.preset]!;
+    final config = _configs[widget.preset] ?? _configs.values.first;
     if (_particles.isEmpty) _regenerateParticles(config);
 
     final dt = config.speed;
@@ -221,9 +223,10 @@ class _ParticleEffectsState extends State<ParticleEffects>
       }
 
       // Touch interaction — repel particles from touch point
-      if (widget.interactive && _touchPoint != null) {
-        final dx = p.x - _touchPoint!.dx;
-        final dy = p.y - _touchPoint!.dy;
+      final touch = _touchPoint;
+      if (widget.interactive && touch != null) {
+        final dx = p.x - touch.dx;
+        final dy = p.y - touch.dy;
         final distSq = dx * dx + dy * dy;
         final dist = math.sqrt(distSq);
         if (dist < 120 && dist > 0.1) {
@@ -271,12 +274,12 @@ class _ParticleEffectsState extends State<ParticleEffects>
         final h = constraints.maxHeight;
         if (w > 0 && h > 0 && (_lastSize.width <= 0 || _lastSize.height <= 0)) {
           _lastSize = Size(w, h);
-          final config = _configs[widget.preset]!;
+          final config = _configs[widget.preset] ?? _configs.values.first;
           _regenerateParticles(config);
         }
 
         final color =
-            widget.colorOverride ?? _configs[widget.preset]!.defaultColor;
+            widget.colorOverride ?? _configs[widget.preset]?.defaultColor ?? AppPalette.cFFFF69B4;
 
         return Semantics(
           label: 'Particle effects: ${widget.preset.name}',
@@ -374,7 +377,7 @@ class ParticleConfig {
 const Map<ParticlePreset, ParticleConfig> _configs = {
   ParticlePreset.sakura: ParticleConfig(
     defaultCount: 18,
-    defaultColor: Color(0xFFFFB7C5),
+    defaultColor: AppPalette.cFFFFB7C5,
     baseVy: 0.6,
     baseVx: 0.15,
     minSize: 8,
@@ -391,7 +394,7 @@ const Map<ParticlePreset, ParticleConfig> _configs = {
   ),
   ParticlePreset.fireflies: ParticleConfig(
     defaultCount: 20,
-    defaultColor: Color(0xFFFFE082),
+    defaultColor: AppPalette.cFFFFE082,
     baseVy: 0,
     baseVx: 0,
     minSize: 3,
@@ -408,7 +411,7 @@ const Map<ParticlePreset, ParticleConfig> _configs = {
   ),
   ParticlePreset.snow: ParticleConfig(
     defaultCount: 25,
-    defaultColor: Color(0xFFE8EAF6),
+    defaultColor: AppPalette.cFFE8EAF6,
     baseVy: 0.8,
     baseVx: 0.1,
     minSize: 2,
@@ -425,7 +428,7 @@ const Map<ParticlePreset, ParticleConfig> _configs = {
   ),
   ParticlePreset.embers: ParticleConfig(
     defaultCount: 22,
-    defaultColor: Color(0xFFFF6F00),
+    defaultColor: AppPalette.cFFFF6F00,
     baseVy: -0.9,
     baseVx: 0.05,
     minSize: 1.5,
@@ -442,7 +445,7 @@ const Map<ParticlePreset, ParticleConfig> _configs = {
   ),
   ParticlePreset.neon: ParticleConfig(
     defaultCount: 30,
-    defaultColor: Color(0xFFBB86FC),
+    defaultColor: AppPalette.cFFBB86FC,
     baseVy: 0.3,
     baseVx: 0.0,
     minSize: 2,
@@ -459,7 +462,7 @@ const Map<ParticlePreset, ParticleConfig> _configs = {
   ),
   ParticlePreset.cosmic: ParticleConfig(
     defaultCount: 35,
-    defaultColor: Color(0xFF7C4DFF),
+    defaultColor: AppPalette.cFF7C4DFF,
     baseVy: 0.05,
     baseVx: 0.0,
     minSize: 1,
@@ -476,7 +479,7 @@ const Map<ParticlePreset, ParticleConfig> _configs = {
   ),
   ParticlePreset.rain: ParticleConfig(
     defaultCount: 30,
-    defaultColor: Color(0xFF81D4FA),
+    defaultColor: AppPalette.cFF81D4FA,
     baseVy: 3.5,
     baseVx: 0.5,
     minSize: 1,
@@ -493,7 +496,7 @@ const Map<ParticlePreset, ParticleConfig> _configs = {
   ),
   ParticlePreset.bubbles: ParticleConfig(
     defaultCount: 15,
-    defaultColor: Color(0xFFB3E5FC),
+    defaultColor: AppPalette.cFFB3E5FC,
     baseVy: -0.5,
     baseVx: 0.0,
     minSize: 4,
@@ -510,7 +513,7 @@ const Map<ParticlePreset, ParticleConfig> _configs = {
   ),
   ParticlePreset.petals: ParticleConfig(
     defaultCount: 20,
-    defaultColor: Color(0xFFE91E63),
+    defaultColor: AppPalette.cFFE91E63,
     baseVy: 0.7,
     baseVx: 0.2,
     minSize: 6,
@@ -754,13 +757,15 @@ class _ParticleEffectsPainter extends CustomPainter {
   void _drawEmber(Canvas canvas, _Particle p) {
     final paint = Paint()..style = PaintingStyle.fill;
     final flicker = 0.6 + 0.4 * math.sin(p.life * 5 + p.hue);
-    paint.color = Color.lerp(
-      const Color(0xFFFF6F00),
-      const Color(0xFFFF3D00),
-      flicker,
-    )!.withValues(alpha: p.opacity * flicker);
+    final lerpedColor = Color.lerp(
+          AppPalette.cFFFF6F00,
+          AppPalette.cFFFF3D00,
+          flicker,
+        ) ??
+        AppPalette.cFFFF6F00;
+    paint.color = lerpedColor.withValues(alpha: p.opacity * flicker);
     canvas.drawCircle(Offset.zero, p.size, paint);
-    paint.color = const Color(0xFFFFAB00).withValues(alpha: p.opacity * 0.2);
+    paint.color = AppPalette.cFFFFAB00.withValues(alpha: p.opacity * 0.2);
     canvas.drawCircle(Offset.zero, p.size * 3, paint);
   }
 

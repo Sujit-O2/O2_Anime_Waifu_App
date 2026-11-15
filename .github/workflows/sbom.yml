@@ -1,0 +1,43 @@
+name: "CycloneDX & SPDX SBOM Supply-Chain Generator"
+
+on:
+  push:
+    branches: [ "main" ]
+    tags:
+      - 'v*.*.*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  generate_sbom:
+    name: Generate CycloneDX & SPDX SBOM
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Generate CycloneDX SBOM
+        uses: anchore/sbom-action@v0
+        with:
+          path: ./
+          format: cyclonedx-json
+          output-file: ./sbom-cyclonedx.json
+
+      - name: Generate SPDX SBOM
+        uses: anchore/sbom-action@v0
+        with:
+          path: ./
+          format: spdx-json
+          output-file: ./sbom-spdx.json
+
+      - name: Upload SBOM Artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: sbom-audit-reports
+          path: |
+            ./sbom-cyclonedx.json
+            ./sbom-spdx.json
+          retention-days: 90

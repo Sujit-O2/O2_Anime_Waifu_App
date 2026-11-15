@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:anime_waifu/core/providers/settings_provider.dart';
 import 'package:anime_waifu/core/providers/voice_provider.dart';
+import 'package:anime_waifu/core/router/app_router.dart';
 import 'package:anime_waifu/widgets/launcher/section_header.dart';
 import 'package:anime_waifu/widgets/launcher/premium_glass_card.dart';
 import 'package:anime_waifu/widgets/launcher/zero_two_companion_widget.dart';
@@ -54,9 +56,7 @@ class WidgetGrid extends StatelessWidget {
       'zero_two_companion': () => const ZeroTwoCompanionWidget(),
       'tasks': () => const TasksWidget(),
       'ai_quick_actions': () => AiQuickActionsWidget(
-        onOpenChat: context.read<VoiceProvider>().startManualMicCallback != null
-            ? () {}
-            : null,
+        onOpenChat: () => context.go(AppRouter.launcherChat),
         onVoiceActivate: () =>
             context.read<VoiceProvider>().startManualMicCallback?.call(),
         onCommand: null,

@@ -108,8 +108,9 @@ class _LauncherSearchBarState extends State<LauncherSearchBar> {
 
     switch (result.type) {
       case SearchResultType.app:
-        if (result.packageName != null) {
-          FlutterDeviceApps.openApp(result.packageName!);
+        final pkg = result.packageName;
+        if (pkg != null) {
+          FlutterDeviceApps.openApp(pkg);
         }
         break;
       case SearchResultType.contact:
@@ -287,6 +288,7 @@ class _LauncherSearchBarState extends State<LauncherSearchBar> {
 
   Widget _buildResultTile(SearchResult result) {
     final isApp = result.type == SearchResultType.app;
+    final pkg = result.packageName;
 
     IconData icon;
     Color iconColor;
@@ -321,14 +323,15 @@ class _LauncherSearchBarState extends State<LauncherSearchBar> {
         ),
         child: Row(
           children: [
-            if (isApp && result.packageName != null)
+            if (isApp && pkg != null)
               FutureBuilder<Uint8List?>(
-                future: _getAppIcon(result.packageName!),
+                future: _getAppIcon(pkg),
                 builder: (_, snap) {
-                  if (snap.hasData && snap.data != null) {
+                  final data = snap.data;
+                  if (snap.hasData && data != null) {
                     return ClipRRect(
                       borderRadius: BorderRadius.circular(10),
-                      child: Image.memory(snap.data!, width: 36, height: 36),
+                      child: Image.memory(data, width: 36, height: 36),
                     );
                   }
                   return _iconContainer(icon, iconColor);

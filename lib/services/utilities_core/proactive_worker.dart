@@ -12,6 +12,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
+import 'package:anime_waifu/services/smart_features/morning_briefing_service.dart';
 
 const String proactiveTaskName = 'proactiveAiCheckinTask';
 const String proactiveTaskUniqueName = 'proactive-ai-checkin';
@@ -38,6 +39,68 @@ void callbackDispatcher() {
         'Auto',
         '[ProactiveWorker] Native background task triggered: $task',
       );
+
+    if (task == 'morningBriefing') {
+      try {
+        final briefing = await MorningBriefingService().buildBriefing();
+        const AndroidInitializationSettings mbInitSettings =
+            AndroidInitializationSettings('@drawable/ic_stat_waifu');
+        final FlutterLocalNotificationsPlugin mbPlugin =
+            FlutterLocalNotificationsPlugin();
+        // NOTE: flutter_local_notifications has no Android Context in a
+        // workmanager background isolate — initialize() throws a NullPointer
+        // inside the plugin ("getSystemService on a null object"). The
+        // briefing is therefore shown from the foreground path
+        // (MorningBriefingService.maybeShowMorningBriefingIfDue), which runs
+        // with a live engine context. Keep this call defensive.
+        final initialized = await mbPlugin.initialize(
+          settings: const InitializationSettings(android: mbInitSettings),
+        ).then((_) => true).catchError((Object e) => false);
+        if (!initialized) {
+          if (kDebugMode) {
+            AppLogger.debug(
+              'Auto',
+              '[ProactiveWorker] notifications unavailable in background isolate '
+              '(no platform context); briefing handled in foreground',
+            );
+          }
+          return true;
+        }
+        const AndroidNotificationChannel mbChannel = AndroidNotificationChannel(
+          'morning_briefing',
+          'Morning Briefing',
+          description: 'Daily morning briefing from your companion',
+          importance: Importance.high,
+        );
+        await mbPlugin
+            .resolvePlatformSpecificImplementation<
+              AndroidFlutterLocalNotificationsPlugin
+            >()
+            ?.createNotificationChannel(mbChannel);
+        const AndroidNotificationDetails mbAndroidDetails =
+            AndroidNotificationDetails(
+          'morning_briefing',
+          'Morning Briefing',
+          channelDescription: 'Daily morning briefing from your companion',
+          importance: Importance.high,
+          priority: Priority.high,
+        );
+        await mbPlugin.show(
+          id: DateTime.now().millisecondsSinceEpoch.remainder(100000),
+          title: 'Good morning! ☀️',
+          body: briefing.greeting,
+          notificationDetails: const NotificationDetails(android: mbAndroidDetails),
+        );
+      } catch (e) {
+        if (kDebugMode) {
+          AppLogger.debug(
+            'Auto',
+            '[ProactiveWorker] morningBriefing task error: $e',
+          );
+        }
+      }
+      return true;
+    }
 
     if (task != proactiveTaskName) {
       return true;
@@ -133,26 +196,28 @@ void callbackDispatcher() {
       }
 
       if (resp != null && resp.statusCode == 200) {
-        final data = (jsonDecode(resp.body) as Map<String, dynamic>)
-            .cast<String, dynamic>();
-        final choices = data['choices'] as List?;
-        if (choices != null && choices.isNotEmpty) {
-          final choice = choices[0];
-          final choiceMap = choice is Map<String, dynamic>
-              ? choice
-              : <String, dynamic>{};
-          final messageMap = (choiceMap['message'] is Map<String, dynamic>)
-              ? choiceMap['message'] as Map<String, dynamic>
-              : <String, dynamic>{};
-          final aiMessage = messageMap['content'] ?? '';
-          if (kDebugMode)
-            AppLogger.debug(
-              'Auto',
-              '[ProactiveWorker] Generated message: $aiMessage',
-            );
-          await prefs.setInt(_lastBgSuccessEpochMsKey, nowEpochMs);
-          await prefs.setString(_lastBgMessageKey, aiMessage.toString());
-          await prefs.remove(_lastBgErrorKey);
+        final decoded = jsonDecode(resp.body);
+        if (decoded is Map) {
+          final choices = decoded['choices'] as List?;
+          if (choices != null && choices.isNotEmpty) {
+            final choice = choices[0];
+            final choiceMap = choice is Map
+                ? Map<String, dynamic>.from(choice)
+                : <String, dynamic>{};
+            final messageRaw = choiceMap['message'];
+            final messageMap = messageRaw is Map
+                ? Map<String, dynamic>.from(messageRaw)
+                : <String, dynamic>{};
+            final aiMessage = messageMap['content']?.toString() ?? '';
+            if (kDebugMode)
+              AppLogger.debug(
+                'Auto',
+                '[ProactiveWorker] Generated message: $aiMessage',
+              );
+            await prefs.setInt(_lastBgSuccessEpochMsKey, nowEpochMs);
+            await prefs.setString(_lastBgMessageKey, aiMessage.toString());
+            await prefs.remove(_lastBgErrorKey);
+          }
         }
       } else {
         if (kDebugMode)
@@ -248,6 +313,15 @@ Future<void> configureProactiveBackgroundTask({
     backoffPolicyDelay: const Duration(minutes: 15),
   );
 
+  await Workmanager().registerPeriodicTask(
+    'morning_briefing_v1',
+    'morningBriefing',
+    frequency: const Duration(hours: 24),
+    constraints: Constraints(networkType: NetworkType.connected),
+    existingWorkPolicy: ExistingPeriodicWorkPolicy.replace,
+    tag: 'morning_briefing',
+  );
+
   if (kDebugMode)
     AppLogger.debug(
       'Auto',
@@ -338,16 +412,16 @@ Future<void> _showNotification(String message) async {
     ByteData? largeIconAsset;
     try {
       largeIconAsset = await rootBundle.load(profile.avatar);
-    } catch (_) {
+    } catch (e) {
       try {
         largeIconAsset = await rootBundle.load(WaifuProfiles.current.avatar);
-      } catch (_) {
+      } catch (e) {
         largeIconAsset = null;
       }
     }
     if (largeIconAsset != null)
       largeIconBytes = largeIconAsset.buffer.asUint8List();
-  } catch (_) {
+  } catch (e) {
     largeIconBytes = null;
   }
 
@@ -427,7 +501,11 @@ Future<void> _saveToNotifHistory(String title, String message) async {
 
     // Also save to pending queue for in-app display
     final pendingRaw = prefs.getString('pending_proactive_messages') ?? '[]';
-    final pendingList = (jsonDecode(pendingRaw) as List).cast<dynamic>();
+    final List<dynamic> pendingList = [];
+    try {
+      final decoded = jsonDecode(pendingRaw);
+      if (decoded is List) pendingList.addAll(decoded);
+    } catch (_) { /* skip corrupt stored entry; keep defaults */ }
     pendingList.add({
       'role': 'assistant',
       'content': message,

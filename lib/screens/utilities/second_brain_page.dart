@@ -69,10 +69,15 @@ class _SecondBrainPageState extends State<SecondBrainPage> {
     if (data != null) {
       try {
         if (!mounted) return;
-        setState(
-          () =>
-              _notes = (jsonDecode(data) as List).cast<Map<String, dynamic>>(),
-        );
+        final decoded = jsonDecode(data);
+        if (decoded is List) {
+          setState(
+            () => _notes = decoded
+                .whereType<Map<dynamic, dynamic>>()
+                .map((e) => Map<String, dynamic>.from(e))
+                .toList(),
+          );
+        }
       } catch (e, st) {
         AppLogger.error('second_brain_page', '', e, st);
       }
@@ -251,7 +256,7 @@ class _SecondBrainPageState extends State<SecondBrainPage> {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
+    final tokens = context.appTokens;
     final items = _filtered;
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,

@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'package:anime_waifu/config/app_palette.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -34,18 +35,18 @@ class _MagicEightBallState extends State<MagicEightBall>
       ('Reply hazy, try again... 🌫️', Colors.white54),
       ('Ask me later~', LauncherColors.gold),
       ('Don\'t count on it 😤', LauncherColors.red),
-      ('My sources say yes! 🌟', const Color(0xFF10B981)),
+      ('My sources say yes! 🌟', AppPalette.cFF10B981),
       ('Very doubtful... 😒', LauncherColors.chipGray),
       (
         '${WaifuProfiles.current.name} says GO FOR IT! 🔥',
         LauncherColors.accent,
       ),
-      ('I think not, $pcc~ 💅', const Color(0xFFA855F7)),
+      ('I think not, $pcc~ 💅', AppPalette.cFFA855F7),
       ('Signs point to yes! ✨', LauncherColors.cyan),
       ('Better not tell you now 🤫', LauncherColors.gold),
       ('My heart says yes! 💗', LauncherColors.accentSoft),
       ('The stars align~ 🌙', LauncherColors.secondary),
-      ('Only if you believe! 💫', const Color(0xFF10B981)),
+      ('Only if you believe! 💫', AppPalette.cFF10B981),
     ];
   }
 
@@ -110,9 +111,9 @@ class _MagicEightBallState extends State<MagicEightBall>
                       center: Alignment(-0.35, -0.45),
                       radius: 0.9,
                       colors: [
-                        Color(0xFF4B5368),
-                        Color(0xFF151722),
-                        Color(0xFF05060A),
+                        AppPalette.cFF4B5368,
+                        AppPalette.cFF151722,
+                        AppPalette.cFF05060A,
                       ],
                       stops: [0, 0.38, 1],
                     ),
@@ -146,7 +147,7 @@ class _MagicEightBallState extends State<MagicEightBall>
                             end: Alignment.bottomRight,
                             colors: [
                               _responseColor.withValues(alpha: 0.92),
-                              const Color(0xFF17213D),
+                              AppPalette.cFF17213D,
                             ],
                           ),
                         ),

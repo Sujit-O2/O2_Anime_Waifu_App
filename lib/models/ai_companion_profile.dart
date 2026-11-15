@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:anime_waifu/config/app_palette.dart';
 
 import 'package:flutter/material.dart';
 
@@ -397,10 +398,12 @@ class AICompanionProfile {
     try {
       final decoded = jsonDecode(map['custom_traits'] as String? ?? '{}');
       if (decoded is Map<String, dynamic>) traits = decoded;
-    } catch (_) {}
+    } catch (e, stackTrace) {
+        debugPrint('Ignoring error in ai_companion_profile.dart: $e $stackTrace');
+      }
     return AICompanionProfile(
-      id: map['id']! as String,
-      name: map['name']! as String,
+      id: map['id']?.toString() ?? '',
+      name: map['name']?.toString() ?? '',
       personaId: map['persona_id'] as String? ?? 'zero_two',
       gender: enumValue(
         CompanionGender.values,
@@ -445,12 +448,12 @@ class AICompanionProfile {
 
 extension CompanionThemeColor on CompanionTheme {
   Color get color => switch (this) {
-    CompanionTheme.zeroTwoPink => const Color(0xFFFF4F87),
-    CompanionTheme.cyberBlue => const Color(0xFF42D9F5),
-    CompanionTheme.velvetGold => const Color(0xFFFFC857),
-    CompanionTheme.toxicGreen => const Color(0xFF79E38B),
-    CompanionTheme.astralPurple => const Color(0xFFB49AFF),
-    CompanionTheme.infernoRed => const Color(0xFFFF665C),
-    CompanionTheme.arcticBlue => const Color(0xFF8BD8FF),
+    CompanionTheme.zeroTwoPink => AppPalette.cFFFF4F87,
+    CompanionTheme.cyberBlue => AppPalette.cFF42D9F5,
+    CompanionTheme.velvetGold => AppPalette.cFFFFC857,
+    CompanionTheme.toxicGreen => AppPalette.cFF79E38B,
+    CompanionTheme.astralPurple => AppPalette.cFFB49AFF,
+    CompanionTheme.infernoRed => AppPalette.cFFFF665C,
+    CompanionTheme.arcticBlue => AppPalette.cFF8BD8FF,
   };
 }

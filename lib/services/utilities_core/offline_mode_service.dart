@@ -41,12 +41,15 @@ class OfflineModeService {
 
     for (final entry in cached) {
       try {
-        final map = jsonDecode(entry) as Map<String, dynamic>;
-        final cachedQuery = map['user'] as String;
+        final decoded = jsonDecode(entry);
+        if (decoded is! Map) continue;
+        final cachedQuery = decoded['user']?.toString() ?? '';
+        if (cachedQuery.isEmpty) continue;
 
         // Simple similarity check
         if (_similarity(query, cachedQuery) > 0.7) {
-          return map['ai'] as String;
+          final ai = decoded['ai']?.toString();
+          if (ai != null && ai.isNotEmpty) return ai;
         }
       } catch (e) {
         if (kDebugMode)

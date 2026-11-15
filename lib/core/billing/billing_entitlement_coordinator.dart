@@ -97,8 +97,9 @@ class SubscriptionReceipt {
   });
 
   bool get isExpired {
-    if (expirationDate == null) return false;
-    return DateTime.now().isAfter(expirationDate!);
+    final exp = expirationDate;
+    if (exp == null) return false;
+    return DateTime.now().isAfter(exp);
   }
 
   SubscriptionReceipt copyWith({
@@ -385,7 +386,8 @@ class BillingEntitlementCoordinator extends ChangeNotifier {
       final now = _clock();
 
       final validReceipts = receipts.where((r) {
-        final notExpired = r.expirationDate == null || r.expirationDate!.isAfter(now);
+        final exp = r.expirationDate;
+        final notExpired = exp == null || exp.isAfter(now);
         final isValidState = r.state == PurchaseState.active ||
             r.state == PurchaseState.gracePeriod;
         return notExpired && isValidState;
@@ -442,8 +444,8 @@ class BillingEntitlementCoordinator extends ChangeNotifier {
   /// Reconciles store receipts with app state and UI listeners.
   Future<void> syncSubscriptionReceipt(SubscriptionReceipt receipt) async {
     final now = _clock();
-    final isExpired = receipt.expirationDate != null &&
-        receipt.expirationDate!.isBefore(now);
+    final exp = receipt.expirationDate;
+    final isExpired = exp != null && exp.isBefore(now);
 
     PurchaseState state = receipt.state;
     EntitlementTier tier = _tierForProduct(receipt.productId);
@@ -505,8 +507,8 @@ class BillingEntitlementCoordinator extends ChangeNotifier {
         break;
       case PurchaseState.canceled:
         // Keep access if within valid period
-        final stillValid = receipt?.expirationDate == null ||
-            receipt!.expirationDate!.isAfter(_clock());
+        final exp = receipt?.expirationDate;
+        final stillValid = exp == null || exp.isAfter(_clock());
         _updateSnapshot(
           tier: stillValid && receipt != null
               ? _tierForProduct(receipt.productId)
@@ -566,9 +568,10 @@ class BillingEntitlementCoordinator extends ChangeNotifier {
     }
 
     // Check if duplicate submission for same key or in-flight (BILL-004)
-    if (_inFlightPurchases.containsKey(idempotencyKey)) {
+    final inFlight = _inFlightPurchases[idempotencyKey];
+    if (inFlight != null) {
       AppLogger.warn(_tag, 'Duplicate purchase submission blocked for key: $idempotencyKey');
-      return _inFlightPurchases[idempotencyKey]!.future;
+      return inFlight.future;
     }
 
     final completer = Completer<SubscriptionReceipt>();
@@ -653,9 +656,11 @@ class BillingEntitlementCoordinator extends ChangeNotifier {
         final receipts = await _storeAdapter.fetchStoreReceipts();
         final now = _clock();
         final activeReceipts = receipts
-            .where((r) =>
-                (r.expirationDate == null || r.expirationDate!.isAfter(now)) &&
-                r.state == PurchaseState.active)
+            .where((r) {
+              final exp = r.expirationDate;
+              return (exp == null || exp.isAfter(now)) &&
+                  r.state == PurchaseState.active;
+            })
             .toList();
 
         if (activeReceipts.isNotEmpty) {
@@ -705,8 +710,9 @@ class BillingEntitlementCoordinator extends ChangeNotifier {
   /// Checks whether cached active subscription has passed its expiration time.
   bool checkExpirationPromptly() {
     final active = _snapshot.activeReceipt;
-    if (active != null && active.expirationDate != null) {
-      if (_clock().isAfter(active.expirationDate!)) {
+    final exp = active?.expirationDate;
+    if (active != null && exp != null) {
+      if (_clock().isAfter(exp)) {
         AppLogger.info(_tag, 'Subscription expiration detected (BILL-007)');
         _updateSnapshot(
           tier: EntitlementTier.free,
@@ -763,7 +769,7 @@ class BillingEntitlementCoordinator extends ChangeNotifier {
         locale: locale ?? 'en_US',
       );
       return formatter.format(amount);
-    } catch (_) {
+    } catch (e) {
       // Fallback formatting
       return '$currencyCode ${amount.toStringAsFixed(2)}';
     }

@@ -1,4 +1,5 @@
 import 'package:anime_waifu/core/constants.dart';
+import 'package:injectable/injectable.dart';
 import 'package:anime_waifu/core/api_config.dart';
 import 'dart:async';
 import 'dart:convert';
@@ -14,8 +15,10 @@ import 'package:flutter/services.dart' show PlatformException;
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:anime_waifu/services/audio_voice/tts_audio_cache.dart';
+import 'package:anime_waifu/services/audio_voice/wav_amplitude_analyzer.dart';
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 
+@lazySingleton
 class TtsService with WidgetsBindingObserver {
   // Pre-compiled RegExp to strip markdown asterisk emphasis on every speak() call (C10/G7).
   static final _reMarkdownAsterisks = RegExp(r'\*.*?\*');
@@ -23,7 +26,14 @@ class TtsService with WidgetsBindingObserver {
   final AudioPlayer _player = AudioPlayer();
   final FlutterTts _flutterTts = FlutterTts();
   StreamSubscription<dynamic>? _playerCompleteSub;
+  StreamSubscription<Duration>? _playerPositionSub;
   double _speedMultiplier = 1.0;
+
+  /// Cute anime voice mode (pitch 1.35x + rate 0.50 for sweet waifu timbre).
+  bool cuteVoiceMode = true;
+
+  /// Prefer instant on-device cute voice instead of waiting for cloud Groq TTS.
+  bool preferLocalCuteVoice = false;
 
   /// Set playback speed multiplier (0.5 - 3.0). Raised beyond 2.0 for
   /// screen-reader users who want faster narration (G4).
@@ -31,6 +41,9 @@ class TtsService with WidgetsBindingObserver {
 
   VoidCallback? onStart;
   VoidCallback? onComplete;
+  ValueChanged<String>? onSpeechText;
+  ValueChanged<double>? onSpeechProgress;
+  ValueChanged<List<double>>? onSpeechAmplitudeEnvelope;
 
   String _apiKeyOverride = '';
   String _voiceOverride = '';
@@ -100,6 +113,27 @@ class TtsService with WidgetsBindingObserver {
     return 'canopylabs/orpheus-v1-english'; // safe default
   }
 
+  /// Pre-initializes everything the first [speak] call would otherwise pay for
+  /// on the critical path: the on-disk cache and the platform TTS engine
+  /// (voice discovery + language/rate/pitch). Safe to call more than once.
+  Future<void> warmUp() async {
+    if (_warmUpStarted) return;
+    _warmUpStarted = true;
+    try {
+      // Opening the cache here turns the first speak() from a disk-open + read
+      // into a plain read.
+      unawaited(_audioCache());
+      await _configureFallbackVoice();
+      await _flutterTts.setSpeechRate(0.46);
+      await _flutterTts.setPitch(1.03);
+      await _flutterTts.setVolume(1.0);
+    } catch (e, st) {
+      if (kDebugMode) AppLogger.debug('TTS', 'warmUp failed: $e', e, st);
+    }
+  }
+
+  bool _warmUpStarted = false;
+
   void configure({
     String? apiKeyOverride,
     String? modelOverride,
@@ -132,6 +166,16 @@ class TtsService with WidgetsBindingObserver {
         _notifyComplete(_playerSessionId);
       }
     });
+    _playerPositionSub = _player.positionStream.listen((position) {
+      if (_playerSessionId == 0 || _playerSessionId != _activeSessionId) return;
+      final duration = _player.duration;
+      if (duration == null || duration.inMilliseconds <= 0) return;
+      onSpeechProgress?.call(
+        (position.inMilliseconds / duration.inMilliseconds)
+            .clamp(0.0, 1.0)
+            .toDouble(),
+      );
+    });
 
     // G2: stop playback when the app backgrounds to prevent audio leaks.
     WidgetsBinding.instance.addObserver(this);
@@ -139,6 +183,13 @@ class TtsService with WidgetsBindingObserver {
     _flutterTts.awaitSpeakCompletion(true);
     _flutterTts.setCompletionHandler(() {
       _notifyComplete(_fallbackSessionId);
+    });
+    _flutterTts.setProgressHandler((text, _, end, _) {
+      if (_fallbackSessionId == 0 || _fallbackSessionId != _activeSessionId) {
+        return;
+      }
+      if (text.isEmpty) return;
+      onSpeechProgress?.call((end / text.length).clamp(0.0, 1.0).toDouble());
     });
     _flutterTts.setErrorHandler((_) {
       _notifyComplete(_fallbackSessionId);
@@ -283,6 +334,58 @@ class TtsService with WidgetsBindingObserver {
     return null;
   }
 
+  /// Synthesise [text] to a WAV file and return it without playing it.
+  ///
+  /// Shares the exact pipeline `speak()` uses — TTS cache lookup, Groq fetch,
+  /// then cache store / temp-file stage — so a voice note and a spoken reply
+  /// for the same line are byte-identical. Returns `null` when synthesis is
+  /// impossible (no API key, network failure, empty text; the caller decides
+  /// whether to fall back to device TTS). The returned file may live in the
+  /// TTS cache or the system temp dir; callers that need a durable copy must
+  /// copy it themselves (see `VoiceNoteService`).
+  Future<File?> synthesizeToFile(String text) async {
+    final cleanText = text.replaceAll(_reMarkdownAsterisks, '').trim();
+    if (cleanText.isEmpty) {
+      AppLogger.warn('TTS', 'Empty text provided');
+      return null;
+    }
+    try {
+      final cache = await _audioCache();
+      final cacheKey = cache == null
+          ? null
+          : TtsAudioCache.keyFor(
+              text: cleanText,
+              voice: _effectiveVoice,
+              model: _effectiveModel,
+            );
+      if (cache != null && cacheKey != null) {
+        final hit = await cache.read(cacheKey);
+        if (hit != null) return hit;
+      }
+      final audioBytes = await _fetchAudioFromApi(cleanText).timeout(
+        _groqFallbackThreshold,
+        onTimeout: () {
+          AppLogger.warn(
+            'TTS',
+            'Groq TTS exceeded ${_groqFallbackThreshold.inSeconds}s, '
+                'synthesizeToFile aborting',
+          );
+          return null;
+        },
+      );
+      if (audioBytes == null || audioBytes.isEmpty) return null;
+      File? staged;
+      if (cache != null && cacheKey != null) {
+        staged = await cache.store(cacheKey, audioBytes);
+      }
+      staged ??= await _writeTempWav(audioBytes);
+      return staged;
+    } catch (e, st) {
+      AppLogger.error('TTS', 'synthesizeToFile error', e, st);
+      return null;
+    }
+  }
+
   /// Speak text (API call + play)
   Future<void> speak(String text) async {
     final cleanText = text.replaceAll(_reMarkdownAsterisks, '').trim();
@@ -301,9 +404,15 @@ class TtsService with WidgetsBindingObserver {
     final sessionId = ++_sessionCounter;
     _activeSessionId = sessionId;
     _startCompletionGuard(sessionId, cleanText);
+    onSpeechText?.call(cleanText);
     onStart?.call();
 
     try {
+      if (preferLocalCuteVoice) {
+        await _speakWithFallbackTts(cleanText, sessionId);
+        return;
+      }
+
       // L16: a repeat of a line we have already synthesised is a file read, not
       // a round trip to Groq. The key includes voice + model so switching voice
       // never plays the wrong timbre.
@@ -345,6 +454,7 @@ class TtsService with WidgetsBindingObserver {
         return;
       }
 
+      onSpeechAmplitudeEnvelope?.call(WavAmplitudeAnalyzer.analyze(audioBytes));
       AppLogger.debug('TTS', 'Got ${audioBytes.length} bytes from Groq API');
 
       // L16: persist the freshly synthesised WAV so the next identical line is
@@ -390,6 +500,10 @@ class TtsService with WidgetsBindingObserver {
   /// chat page.
   Future<void> _playCachedWav(File file, String text, int sessionId) async {
     try {
+      final amplitudeEnvelope = WavAmplitudeAnalyzer.analyze(
+        await file.readAsBytes(),
+      );
+      onSpeechAmplitudeEnvelope?.call(amplitudeEnvelope);
       _playerSessionId = sessionId;
       _fallbackSessionId = 0;
       await _player.stop();
@@ -421,12 +535,18 @@ class TtsService with WidgetsBindingObserver {
 
   Future<void> _speakWithFallbackTts(String text, int sessionId) async {
     try {
+      final syntheticEnvelope = WavAmplitudeAnalyzer.synthesizeSpeechEnvelope(
+        text,
+      );
+      onSpeechAmplitudeEnvelope?.call(syntheticEnvelope);
       _fallbackSessionId = sessionId;
       _playerSessionId = 0;
       await _flutterTts.stop();
       await _configureFallbackVoice();
-      await _flutterTts.setPitch(1.03);
-      await _flutterTts.setSpeechRate(0.46);
+      final pitch = cuteVoiceMode ? 1.35 : 1.03;
+      final rate = cuteVoiceMode ? 0.50 : 0.46;
+      await _flutterTts.setPitch(pitch);
+      await _flutterTts.setSpeechRate(rate);
       await _flutterTts.setVolume(1.0);
 
       final result = await _flutterTts.speak(text);
@@ -451,6 +571,7 @@ class TtsService with WidgetsBindingObserver {
     _activeSessionId = 0;
     _playerSessionId = 0;
     _fallbackSessionId = 0;
+    onSpeechAmplitudeEnvelope?.call(const []);
 
     try {
       await _player.stop();
@@ -470,6 +591,36 @@ class TtsService with WidgetsBindingObserver {
 
     if (previous != 0) {
       onComplete?.call();
+    }
+  }
+
+  Future<void> dispose() async {
+    await stop();
+    onStart = null;
+    onComplete = null;
+    onSpeechText = null;
+    onSpeechProgress = null;
+    onSpeechAmplitudeEnvelope = null;
+    await _playerPositionSub?.cancel();
+    await _playerCompleteSub?.cancel();
+    _playerCompleteSub = null;
+    _completionGuard?.cancel();
+    _completionGuard = null;
+    _activeSessionId = 0;
+    WidgetsBinding.instance.removeObserver(this);
+    try {
+      await _player.dispose();
+    } on PlatformException catch (e, st) {
+      AppLogger.error('TTS', 'Player dispose PlatformException', e, st);
+    } catch (e, st) {
+      AppLogger.error('TTS', 'Player dispose error', e, st);
+    }
+    try {
+      await _flutterTts.stop();
+    } on PlatformException catch (e, st) {
+      AppLogger.error('TTS', 'flutterTts stop PlatformException', e, st);
+    } catch (e, st) {
+      AppLogger.error('TTS', 'flutterTts stop error', e, st);
     }
   }
 
@@ -607,30 +758,6 @@ class TtsService with WidgetsBindingObserver {
       }
     } catch (e, st) {
       AppLogger.error('Error', '', e, st);
-    }
-  }
-
-  /// Dispose of all resources — call when TTS is no longer needed
-  Future<void> dispose() async {
-    _completionGuard?.cancel();
-    _completionGuard = null;
-    _activeSessionId = 0;
-    WidgetsBinding.instance.removeObserver(this);
-    await _playerCompleteSub?.cancel();
-    _playerCompleteSub = null;
-    try {
-      await _player.dispose();
-    } on PlatformException catch (e, st) {
-      AppLogger.error('TTS', 'Player dispose PlatformException', e, st);
-    } catch (e, st) {
-      AppLogger.error('TTS', 'Player dispose error', e, st);
-    }
-    try {
-      await _flutterTts.stop();
-    } on PlatformException catch (e, st) {
-      AppLogger.error('TTS', 'flutterTts stop PlatformException', e, st);
-    } catch (e, st) {
-      AppLogger.error('TTS', 'flutterTts stop error', e, st);
     }
   }
 }

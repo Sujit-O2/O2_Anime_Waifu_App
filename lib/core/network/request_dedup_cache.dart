@@ -78,9 +78,10 @@ class RequestDedupCache {
     }
 
     // ── In-flight dedup ──
-    if (_inflight.containsKey(url)) {
+    final inflight = _inflight[url];
+    if (inflight != null) {
       AppLogger.debug(_tag, 'IN-FLIGHT DEDUP $url');
-      return await (_inflight[url]! as Future<T>);
+      return await (inflight as Future<T>);
     }
 
     // ── New request ──
@@ -98,7 +99,9 @@ class RequestDedupCache {
       completer.completeError(e, st);
       rethrow;
     } finally {
-      _inflight.remove(url);
+      // In-flight map stores Future<dynamic>; remove returns that Future.
+      // Ignore the returned Future to satisfy unawaited_futures.
+      _inflight.remove(url)?.ignore();
     }
   }
 

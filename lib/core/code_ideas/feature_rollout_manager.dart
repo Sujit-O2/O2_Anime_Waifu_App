@@ -191,8 +191,9 @@ class FeatureRolloutManager {
 
     // 5. App version minimum threshold
     final appVersion = context?.appVersion;
-    if (flag.minAppVersion != null && appVersion != null) {
-      if (_compareVersions(appVersion, flag.minAppVersion!) < 0) {
+    final minAppVersion = flag.minAppVersion;
+    if (minAppVersion != null && appVersion != null) {
+      if (_compareVersions(appVersion, minAppVersion) < 0) {
         return false;
       }
     }

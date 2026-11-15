@@ -26,14 +26,15 @@ class CompanionProfileProvider extends ChangeNotifier {
     try {
       _profiles = await _service.getAllProfiles();
       final id = await _service.getPreference('last_active_profile_id');
-      _active = id == null ? null : await _service.getProfile(id);
-      if (_active == null && _profiles.isNotEmpty) {
-        _active = _profiles.first;
-        await _activate(_active!, persist: true);
+      var current = id == null ? null : await _service.getProfile(id);
+      if (current == null && _profiles.isNotEmpty) {
+        current = _profiles.first;
+        await _activate(current, persist: true);
       }
-      _activeMemories = _active == null
+      _active = current;
+      _activeMemories = current == null
           ? const []
-          : await _service.getMemories(_active!.id);
+          : await _service.getMemories(current.id);
     } finally {
       _loading = false;
       notifyListeners();
@@ -94,7 +95,7 @@ class CompanionProfileProvider extends ChangeNotifier {
             personaId: profile.id,
           );
         }
-      } catch (_) {
+      } catch (e) {
         // The new profile still works if migrating old chat history is offline.
       }
     }
@@ -209,18 +210,19 @@ class CompanionProfileProvider extends ChangeNotifier {
     await LocalCacheService.clear(personaId: id);
     try {
       await FirestoreService().clearChatHistory(personaId: id);
-    } catch (_) {
+    } catch (e) {
       // Keep local profile deletion possible while offline; cloud data can be
       // cleaned on the next explicit sync.
     }
     await _service.deleteProfile(id);
     _profiles = _profiles.where((p) => p.id != id).toList();
     if (_active?.id == id) {
-      _active = _profiles.isEmpty ? null : _profiles.first;
-      if (_active != null) await _activate(_active!, persist: true);
-      _activeMemories = _active == null
+      final nextActive = _profiles.isEmpty ? null : _profiles.first;
+      _active = nextActive;
+      if (nextActive != null) await _activate(nextActive, persist: true);
+      _activeMemories = nextActive == null
           ? const []
-          : await _service.getMemories(_active!.id);
+          : await _service.getMemories(nextActive.id);
     }
     notifyListeners();
   }

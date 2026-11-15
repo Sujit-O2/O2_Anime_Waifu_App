@@ -40,8 +40,9 @@ class _DevMenuTriggerState extends State<DevMenuTrigger> {
 
   void _onTap() {
     final now = DateTime.now();
-    if (_lastTap != null &&
-        now.difference(_lastTap!) > const Duration(seconds: 3)) {
+    final lastTap = _lastTap;
+    if (lastTap != null &&
+        now.difference(lastTap) > const Duration(seconds: 3)) {
       _taps = 0; // reset if gap > 3s
     }
     _lastTap = now;
@@ -124,10 +125,11 @@ class _DeveloperMenuScreenState extends State<DeveloperMenuScreen> {
             icon: Icons.copy,
             title: 'Copy Build Info',
             onTap: () {
-              if (_info != null) {
+              final info = _info;
+              if (info != null) {
                 Clipboard.setData(ClipboardData(
                   text:
-                      '${_info!.appName} v${_info!.version}+${_info!.buildNumber}',
+                      '${info.appName} v${info.version}+${info.buildNumber}',
                 ));
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(content: Text('Copied to clipboard')),
@@ -192,6 +194,7 @@ class _InfoCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final currentInfo = info;
     return Card(
       color: Colors.deepPurple.shade50,
       child: Padding(
@@ -200,16 +203,16 @@ class _InfoCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              info != null
-                  ? '${info!.appName} v${info!.version}+${info!.buildNumber}'
+              currentInfo != null
+                  ? '${currentInfo.appName} v${currentInfo.version}+${currentInfo.buildNumber}'
                   : 'Loading…',
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
             ),
-            if (info != null) ...[
+            if (currentInfo != null) ...[
               const SizedBox(height: 4),
-              Text('Package: ${info!.packageName}',
+              Text('Package: ${currentInfo.packageName}',
                   style: Theme.of(context).textTheme.bodySmall),
             ],
           ],

@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'package:anime_waifu/config/app_palette.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -106,7 +107,7 @@ class _SystemStatsWidgetState extends State<SystemStatsWidget>
             const GlassCardHeader(
               title: 'SYSTEM',
               icon: Icons.speed_rounded,
-              accentColor: Color(0xFF10B981),
+              accentColor: AppPalette.cFF10B981,
             ),
             const SizedBox(height: LauncherWidgetSpacing.headerSpacing),
 
@@ -238,7 +239,7 @@ class _SystemRingsPainter extends CustomPainter {
 
     // Chip icon
     final chipPaint = Paint()
-      ..color = const Color(0xFF10B981).withValues(alpha: 0.8);
+      ..color = AppPalette.cFF10B981.withValues(alpha: 0.8);
     canvas.drawRRect(
       RRect.fromRectAndRadius(
         Rect.fromCenter(center: center, width: 12, height: 10),

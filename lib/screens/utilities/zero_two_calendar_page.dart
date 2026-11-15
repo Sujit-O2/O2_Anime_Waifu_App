@@ -34,13 +34,16 @@ class _ZeroTwoCalendarPageState extends State<ZeroTwoCalendarPage> {
     if (!mounted) return;
     try {
       final raw = prefs.getString('calendar_events') ?? '[]';
-      final decoded = jsonDecode(raw) as List<dynamic>;
+      final decoded = jsonDecode(raw);
       if (!mounted) return;
-      setState(() {
-        _events = decoded
-            .map((e) => _CalendarEvent.fromJson(e as Map<String, dynamic>))
-            .toList();
-      });
+      if (decoded is List) {
+        setState(() {
+          _events = decoded
+              .whereType<Map<dynamic, dynamic>>()
+              .map((e) => _CalendarEvent.fromJson(Map<String, dynamic>.from(e)))
+              .toList();
+        });
+      }
     } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[Calendar] Events load failed: $e');
@@ -487,7 +490,9 @@ class _CalendarEvent {
   };
 
   factory _CalendarEvent.fromJson(Map<String, dynamic> j) => _CalendarEvent(
-    date: DateTime.parse(j['date']?.toString() ?? ''),
+    date:
+        DateTime.tryParse(j['date']?.toString() ?? '') ??
+        DateTime.now(),
     title: j['title']?.toString() ?? '',
     emoji: j['emoji'] as String? ?? '💕',
   );

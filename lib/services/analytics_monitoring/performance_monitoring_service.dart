@@ -1,4 +1,5 @@
 import 'dart:io' show Platform;
+import 'package:injectable/injectable.dart';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
@@ -8,6 +9,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 
 /// Performance monitoring service: Analytics, crash reporting, performance tracking
+@lazySingleton
 class PerformanceMonitoringService {
   static final PerformanceMonitoringService _instance =
       PerformanceMonitoringService._internal();

@@ -16,6 +16,20 @@ class CustomPersona extends Equatable implements CompanionIdentity {
   final String backstory;
   final String? avatarPath;
 
+  /// Speech quirks appended to sentences, e.g. 'desu', 'baka'.
+  /// Stored as a single string (comma-separated quirks are kept verbatim
+  /// in the prompt) for backward-compatible JSON.
+  final String speechQuirks;
+
+  /// Catchphrases the persona occasionally uses.
+  final List<String> catchphrases;
+
+  /// Voice pitch multiplier, 0.5–2.0 (1.0 = natural).
+  final double voicePitch;
+
+  /// Speech rate multiplier, 0.5–2.0 (1.0 = natural).
+  final double speechRate;
+
   const CustomPersona({
     required this.id,
     required this.name,
@@ -24,7 +38,13 @@ class CustomPersona extends Equatable implements CompanionIdentity {
     required this.traits,
     this.backstory = '',
     this.avatarPath,
+    this.speechQuirks = '',
+    this.catchphrases = const <String>[],
+    this.voicePitch = 1.0,
+    this.speechRate = 1.0,
   });
+
+  static double _clampVoice(double v) => v.clamp(0.5, 2.0).toDouble();
 
   /// The ONE shared prompt rule for custom personas.
   ///
@@ -32,9 +52,29 @@ class CustomPersona extends Equatable implements CompanionIdentity {
   /// `SystemPromptBuilder.buildPrompt` (custom-persona branch); every builder
   /// (system_prompt_builder.dart, persona_provider.dart) now reads this getter
   /// so the wording can never drift between the two builders.
+  ///
+  /// When [speechQuirks]/[catchphrases] are set, extra clauses are appended
+  /// after the base rule so the default (backward-compatible) prompt stays
+  /// byte-identical.
   @override
-  String get prompt =>
-      'You are $name, my $relationship. Your gender is $gender. Your core personality traits are: ${traits.join(", ")}. $backstory Always stay in character. Never break the fourth wall. 10-20 words.';
+  String get prompt {
+    final base =
+        'You are $name, my $relationship. Your gender is $gender. Your core personality traits are: ${traits.join(", ")}. $backstory Always stay in character. Never break the fourth wall. 10-20 words.';
+    final quirks = speechQuirks.trim();
+    final phrases = catchphrases
+        .map((p) => p.trim())
+        .where((p) => p.isNotEmpty)
+        .toList();
+    if (quirks.isEmpty && phrases.isEmpty) return base;
+    final extra = StringBuffer();
+    if (quirks.isNotEmpty) {
+      extra.write(' Speech quirks: $quirks.');
+    }
+    if (phrases.isNotEmpty) {
+      extra.write(' Catchphrases: ${phrases.join(", ")}.');
+    }
+    return '$base$extra';
+  }
 
   /// Custom personas have no dedicated UI greeting line.
   @override
@@ -81,6 +121,10 @@ class CustomPersona extends Equatable implements CompanionIdentity {
       'traits': traits,
       'backstory': backstory,
       'avatarPath': avatarPath,
+      'speechQuirks': speechQuirks,
+      'catchphrases': catchphrases,
+      'voicePitch': voicePitch,
+      'speechRate': speechRate,
     };
   }
 
@@ -92,6 +136,10 @@ class CustomPersona extends Equatable implements CompanionIdentity {
     List<String>? traits,
     String? backstory,
     String? avatarPath,
+    String? speechQuirks,
+    List<String>? catchphrases,
+    double? voicePitch,
+    double? speechRate,
   }) => CustomPersona(
     id: id ?? this.id,
     name: name ?? this.name,
@@ -100,7 +148,20 @@ class CustomPersona extends Equatable implements CompanionIdentity {
     traits: traits != null ? List<String>.unmodifiable(traits) : this.traits,
     backstory: backstory ?? this.backstory,
     avatarPath: avatarPath ?? this.avatarPath,
+    speechQuirks: speechQuirks ?? this.speechQuirks,
+    catchphrases: catchphrases != null
+        ? List<String>.unmodifiable(catchphrases)
+        : this.catchphrases,
+    voicePitch: _clampVoice(voicePitch ?? this.voicePitch),
+    speechRate: _clampVoice(speechRate ?? this.speechRate),
   );
+
+  static double _parseDouble(dynamic v, double fallback) {
+    if (v == null) return fallback;
+    if (v is num) return _clampVoice(v.toDouble());
+    final parsed = double.tryParse(v.toString());
+    return parsed == null ? fallback : _clampVoice(parsed);
+  }
 
   factory CustomPersona.fromMap(Map<String, dynamic> map) {
     return CustomPersona(
@@ -113,6 +174,16 @@ class CustomPersona extends Equatable implements CompanionIdentity {
       ),
       backstory: (map['backstory'] ?? '').toString().trim(),
       avatarPath: map['avatarPath'] as String?,
+      // Backward compat: old saved maps lack these keys → defaults.
+      speechQuirks: (map['speechQuirks'] ?? '').toString().trim(),
+      catchphrases: List<String>.unmodifiable(
+        (map['catchphrases'] as List?)
+                ?.map((e) => e.toString().trim())
+                .where((e) => e.isNotEmpty) ??
+            const <String>[],
+      ),
+      voicePitch: _parseDouble(map['voicePitch'], 1.0),
+      speechRate: _parseDouble(map['speechRate'], 1.0),
     );
   }
 
@@ -130,5 +201,9 @@ class CustomPersona extends Equatable implements CompanionIdentity {
     traits,
     backstory,
     avatarPath,
+    speechQuirks,
+    catchphrases,
+    voicePitch,
+    speechRate,
   ];
 }

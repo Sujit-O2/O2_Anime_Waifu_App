@@ -1,10 +1,41 @@
+# ==============================================================================
+# Dependabot Automated Security & Dependency Update Configuration
+# ==============================================================================
 version: 2
 updates:
+  # Flutter / Dart Pub Packages
   - package-ecosystem: pub
     directory: "/"
     schedule:
       interval: weekly
+      day: monday
+      time: "04:00"
+      timezone: "Etc/UTC"
+    open-pull-requests-limit: 10
+    reviewers:
+      - "Sujit-O2"
+    commit-message:
+      prefix: "chore(deps)"
+      include: "scope"
+    groups:
+      dev-dependencies:
+        patterns:
+          - "test*"
+          - "flutter_lints"
+          - "build_runner"
+          - "coverage"
+
+  # GitHub Actions Workflows
   - package-ecosystem: github-actions
     directory: "/"
     schedule:
       interval: weekly
+      day: monday
+      time: "04:00"
+      timezone: "Etc/UTC"
+    open-pull-requests-limit: 10
+    reviewers:
+      - "Sujit-O2"
+    commit-message:
+      prefix: "ci(deps)"
+      include: "scope"

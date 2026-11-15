@@ -1,4 +1,5 @@
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
+import 'package:anime_waifu/config/app_palette.dart';
 import 'dart:async' show unawaited;
 import 'package:flutter/material.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
@@ -132,13 +133,15 @@ class _QuoteOfDayPageState extends State<QuoteOfDayPage>
         result = await FreeApisService.instance.getRandomQuote();
       }
       final today = DateTime.now().toIso8601String().substring(0, 10);
-      await prefs.setString('quote_today', result['quote']!);
-      await prefs.setString('quote_author_today', result['author']!);
+      final qText = result['quote'] ?? '';
+      final aText = result['author'] ?? '';
+      await prefs.setString('quote_today', qText);
+      await prefs.setString('quote_author_today', aText);
       await prefs.setString('quote_date', today);
       if (mounted) {
         setState(() {
-          _quote = result['quote']!;
-          _author = result['author']!;
+          _quote = qText;
+          _author = aText;
           _liked = false;
           if (_quote.isNotEmpty && !_history.any((h) => h['quote'] == _quote)) {
             _history.insert(0, {'quote': _quote, 'author': _author});
@@ -183,7 +186,7 @@ if (_liked) {
   }
 
   void _copyQuote() {
-    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
+    final tokens = context.appTokens;
     if (_quote.isEmpty) return;
     Clipboard.setData(ClipboardData(text: '"$_quote" ? $_author'));
     HapticGate.run(HapticFeedback.mediumImpact);
@@ -203,12 +206,12 @@ if (_liked) {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
+    final tokens = context.appTokens;
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: WaifuBackground(
         opacity: 0.12,
-        tint: const Color(0xFF07071A),
+        tint: AppPalette.cFF07071A,
         child: SafeArea(
           child: Column(
             children: [

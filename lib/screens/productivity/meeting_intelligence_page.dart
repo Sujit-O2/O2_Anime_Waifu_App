@@ -48,7 +48,7 @@ class _MeetingIntelligencePageState extends State<MeetingIntelligencePage> {
   }
 
   Future<void> _create() async {
-    if (!_formKey.currentState!.validate()) return;
+    if (_formKey.currentState?.validate() != true) return;
     HapticGate.run(HapticFeedback.mediumImpact);
     setState(() => _creating = true);
     await _service.createMeeting(
@@ -84,6 +84,7 @@ class _MeetingIntelligencePageState extends State<MeetingIntelligencePage> {
       isStart ? _startTime : _endTime,
     );
     if (picked != null) {
+      if (!mounted) return;
       setState(() {
         if (isStart) {
           _startTime = picked;
@@ -110,7 +111,7 @@ class _MeetingIntelligencePageState extends State<MeetingIntelligencePage> {
         data: ThemeData.dark().copyWith(
           colorScheme: const ColorScheme.dark(primary: Colors.deepPurpleAccent),
         ),
-        child: child!,
+        child: child ?? const SizedBox.shrink(),
       ),
     );
     if (date == null) return null;
@@ -122,7 +123,7 @@ class _MeetingIntelligencePageState extends State<MeetingIntelligencePage> {
         data: ThemeData.dark().copyWith(
           colorScheme: const ColorScheme.dark(primary: Colors.deepPurpleAccent),
         ),
-        child: child!,
+        child: child ?? const SizedBox.shrink(),
       ),
     );
     if (time == null) return null;

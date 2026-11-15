@@ -69,6 +69,13 @@ class _AutoAnswerSelfTestPageState extends State<AutoAnswerSelfTestPage> {
     if (mounted) setState(() => _results[i] = r);
   }
 
+  @override
+  void dispose() {
+    _textCtrl.dispose();
+    _resIdCtrl.dispose();
+    super.dispose();
+  }
+
   Future<void> _runCustom() async {
     if (_custom.isEmpty) return;
     final r = await AndroidBridge.instance.simulateAutoAnswerMatch(_custom);

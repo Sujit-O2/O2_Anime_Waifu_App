@@ -236,23 +236,26 @@ class EmotionalMemoryService {
   // Uses Completer as mutex so concurrent callers await the same prune instead
   // of racing on a non-atomic bool (#152)
   Future<void> _pruneIfNeeded() async {
-    if (_pruneCompleter != null) {
+    final existingCompleter = _pruneCompleter;
+    if (existingCompleter != null) {
       try {
-        await _pruneCompleter!.future;
+        await existingCompleter.future;
       } catch (e, st) {
         AppLogger.warn('EmotionalMemory', 'Caught: $e', e, st);
       }
       return;
     }
     final now = DateTime.now();
-    if (_lastPruneTime != null &&
-        now.difference(_lastPruneTime!) < const Duration(minutes: 5))
+    final last = _lastPruneTime;
+    if (last != null && now.difference(last) < const Duration(minutes: 5)) {
       return;
-    _pruneCompleter = Completer<void>();
+    }
+    final completer = Completer<void>();
+    _pruneCompleter = completer;
     try {
       final snap = await _col?.orderBy('timestamp', descending: false).get();
       if (snap == null || snap.docs.length <= _maxMemories) {
-        if (!_pruneCompleter!.isCompleted) _pruneCompleter!.complete();
+        if (!completer.isCompleted) completer.complete();
         return;
       }
       final toDelete = snap.docs
@@ -262,11 +265,12 @@ class EmotionalMemoryService {
         await doc.reference.delete();
       }
       _lastPruneTime = now;
-      if (!_pruneCompleter!.isCompleted) _pruneCompleter!.complete();
+      if (!completer.isCompleted) completer.complete();
     } catch (e) {
-      if (kDebugMode)
+      if (kDebugMode) {
         AppLogger.debug('Auto', '[EmotionalMem] _pruneIfNeeded failed: $e');
-      if (!_pruneCompleter!.isCompleted) _pruneCompleter!.completeError(e);
+      }
+      if (!completer.isCompleted) completer.completeError(e);
     } finally {
       _pruneCompleter = null;
     }

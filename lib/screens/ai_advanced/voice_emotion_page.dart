@@ -1,4 +1,5 @@
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
+import 'package:anime_waifu/config/app_palette.dart';
 import 'package:anime_waifu/services/audio_voice/voice_emotion_service.dart';
 import 'dart:async' show unawaited;
 import 'dart:io';
@@ -44,13 +45,13 @@ class _VoiceEmotionPageState extends State<VoiceEmotionPage>
   static const int _captureChannels = 1;
 
   static const _emotionColors = {
-    EmotionType.happy: Color(0xFF4CAF50),
-    EmotionType.sad: Color(0xFF2196F3),
-    EmotionType.angry: Color(0xFFF44336),
-    EmotionType.stressed: Color(0xFFFF9800),
-    EmotionType.excited: Color(0xFFFFD700),
-    EmotionType.calm: Color(0xFF9C27B0),
-    EmotionType.neutral: Color(0xFF607D8B),
+    EmotionType.happy: AppPalette.cFF4CAF50,
+    EmotionType.sad: AppPalette.cFF2196F3,
+    EmotionType.angry: AppPalette.cFFF44336,
+    EmotionType.stressed: AppPalette.cFFFF9800,
+    EmotionType.excited: AppPalette.cFFFFD700,
+    EmotionType.calm: AppPalette.cFF9C27B0,
+    EmotionType.neutral: AppPalette.cFF607D8B,
   };
 
   @override

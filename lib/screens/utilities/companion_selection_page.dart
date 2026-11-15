@@ -139,6 +139,7 @@ class _CompanionSelectionPageState extends State<CompanionSelectionPage> {
 
     // If the deleted persona was selected, switch to default
     if (_selectedId == persona.id) {
+      if (!mounted) return;
       setState(() => _selectedId = 'zero_two');
     }
 
@@ -527,6 +528,7 @@ class _CompanionSelectionPageState extends State<CompanionSelectionPage> {
         );
         if (newId != null) {
           _loadCustomPersonas();
+          if (!mounted) return;
           setState(() => _selectedId = newId);
         }
       },

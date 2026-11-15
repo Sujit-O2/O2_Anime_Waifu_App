@@ -63,6 +63,16 @@ abstract final class ArCompatibilityChecker {
     return _cached!;
   }
 
+  /// Validates whether [bytes] match the binary glTF 2.0 / VRM format magic header.
+  static bool isValidGltfOrVrmHeader(List<int> bytes) {
+    if (bytes.length < 12) return false;
+    // Header magic: 'glTF' (0x46546C67 in little-endian ASCII)
+    return bytes[0] == 0x67 &&
+        bytes[1] == 0x6C &&
+        bytes[2] == 0x54 &&
+        bytes[3] == 0x46;
+  }
+
   /// Clears the cached result (useful in tests).
   static void clearCache() => _cached = null;
 

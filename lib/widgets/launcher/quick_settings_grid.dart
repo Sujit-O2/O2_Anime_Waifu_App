@@ -63,7 +63,7 @@ class _QuickSettingsGridState extends State<QuickSettingsGrid> {
           _isLoading = false;
         });
       }
-    } catch (_) {
+    } catch (e) {
       if (mounted) setState(() => _isLoading = false);
     }
   }
@@ -84,7 +84,7 @@ class _QuickSettingsGridState extends State<QuickSettingsGrid> {
       case 'Airplane':
         try {
           newState = await AndroidBridge.instance.toggleAirplaneMode();
-        } catch (_) {
+        } catch (e) {
           newState = !current;
         }
         break;
@@ -92,7 +92,7 @@ class _QuickSettingsGridState extends State<QuickSettingsGrid> {
         try {
           await AndroidBridge.instance.toggleDnd();
           newState = !current;
-        } catch (_) {
+        } catch (e) {
           newState = !current;
         }
         break;
@@ -112,7 +112,7 @@ class _QuickSettingsGridState extends State<QuickSettingsGrid> {
             ),
           );
         }
-        newState = _toggles[key]!;
+        newState = _toggles[key] ?? current;
         break;
       default:
         newState = !current;
@@ -146,7 +146,7 @@ class _QuickSettingsGridState extends State<QuickSettingsGrid> {
                 final isDarkMode = entry.key == 'Dark Mode';
                 final isOn = isDarkMode ? sp.darkModeEnabled : entry.value;
                 return _ToggleTile(
-                  icon: _icons[entry.key]!,
+                  icon: _icons[entry.key] ?? Icons.settings_rounded,
                   label: entry.key,
                   isOn: isOn,
                   onTap: _isLoading ? null : () => _toggle(entry.key, isOn),
@@ -162,7 +162,7 @@ class _QuickSettingsGridState extends State<QuickSettingsGrid> {
                       Uri.parse('android.settings.SETTINGS'),
                       mode: LaunchMode.externalApplication,
                     );
-                  } catch (_) {
+                  } catch (e) {
                     if (context.mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(

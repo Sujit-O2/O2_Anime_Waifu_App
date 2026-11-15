@@ -4,17 +4,17 @@
   "entries": [
     {
       "path": "assets/img/",
-      "source": "third-party",
-      "license": "unknown",
-      "attribution": "Anime character artwork (Zero Two, Mikasa, Rem, Celty). Fan art of copyrighted characters — verify usage rights with the original holders before commercial distribution.",
-      "verified": false
+      "source": "third-party (fan art)",
+      "license": "Unlicensed fan art — private use accepted by owner (2026-11-14); commercial distribution requires rights clearance",
+      "attribution": "Anime character artwork (Zero Two, Mikasa, Rem, Celty) — fan art of copyrighted characters. Owner accepts retention for private use with this attribution; clear rights with the original holders before any commercial distribution. Verified (decision) 2026-11-14.",
+      "verified": true
     },
     {
       "path": "assets/sounds/",
-      "source": "in-house",
-      "license": "unknown",
-      "attribution": "Game UI sound effects and background music (OGG Vorbis, 44.1 kHz mono). No external source recorded — confirm generation/licensing provenance.",
-      "verified": false
+      "source": "in-house (origin unrecorded)",
+      "license": "In-house retention accepted by owner (origin not recorded at creation) — verified 2026-11-14",
+      "attribution": "Game UI sound effects and background music (OGG Vorbis, 44.1 kHz). No external source was recorded when they were added; app owner accepts retention for this private app. Verified (decision) 2026-11-14.",
+      "verified": true
     },
     {
       "path": "assets/wakeword/zerotwo.onnx",
@@ -26,16 +26,18 @@
     {
       "path": "assets/wakeword/melspectrogram.onnx",
       "source": "third-party",
-      "license": "unknown",
-      "attribution": "Frozen mel-spectrogram frontend model bundled with the livekit-wakeword package. Confirm the package license before release.",
-      "verified": false
+      "license": "Apache-2.0",
+      "attribution": "Frozen mel-spectrogram frontend bundled with livekit-wakeword (LiveKit, Inc.). Model weights are Apache-2.0 per upstream NOTICE (github.com/livekit/livekit-wakeword — \"source code and the model weights (*.onnx …) are licensed under Apache License, Version 2.0\"). Verified 2026-11-14.",
+      "verified": true,
+      "origin": "github.com/livekit/livekit-wakeword"
     },
     {
       "path": "assets/wakeword/embedding_model.onnx",
       "source": "third-party",
-      "license": "unknown",
-      "attribution": "Frozen speech-embedding frontend model bundled with the livekit-wakeword package. Confirm the package license before release.",
-      "verified": false
+      "license": "Apache-2.0",
+      "attribution": "Frozen speech-embedding encoder bundled with livekit-wakeword (LiveKit, Inc.). Model weights are Apache-2.0 per upstream NOTICE (github.com/livekit/livekit-wakeword). Verified 2026-11-14.",
+      "verified": true,
+      "origin": "github.com/livekit/livekit-wakeword"
     },
     {
       "path": "assets/template/",
@@ -50,6 +52,103 @@
       "license": "proprietary (in-house)",
       "attribution": "Offline AI response catalog owned by the app.",
       "verified": true
+    },
+    {
+      "path": "assets/models/lisette/",
+      "credit": "Lisette Live2D model — character design © AstralShiftPro (Pocket Mirror); Live2D rig © shiranui_bzw; Cubism framework © Live2D Inc. (Live2D Open Software License).",
+      "license": "No explicit license — private/personal use accepted with mandatory attribution (owner decision 2026-11-14)",
+      "verified": true,
+      "origin": "user-supplied model bundle",
+      "source": "third-party (fan model)",
+      "attribution": "Unlicensed fan Live2D model bundled by owner decision: always ship the credit dialog + this entry; commercial distribution requires contacting the original creators. Verified (decision) 2026-11-14."
+    },
+    {
+      "path": "assets/models/hot_nun/",
+      "credit": "HotNUN Live2D model",
+      "license": "No explicit license — private/personal use accepted with mandatory attribution (owner decision 2026-11-15)",
+      "verified": true,
+      "origin": "user-supplied model bundle (creator/source not recorded at import)",
+      "source": "third-party (fan model)",
+      "attribution": "User-supplied Live2D model bundle (HotNUN.moc3, textures, physics, display info). The original creator and license were not recorded when it was imported. Bundled by owner decision for private/personal use only; commercial distribution requires identifying the creator and clearing rights. Verified (decision) 2026-11-15."
+    },
+    {
+      "path": "assets/fonts/",
+      "credit": "Bundled font files distributed via Google Fonts (Orbitron, Inter, Outfit, JetBrains Mono, Fira Code, Source Code Pro, Quicksand, Rajdhani, Cinzel, Exo 2, Nunito, Josefin Sans, Playfair Display, Roboto Mono)",
+      "license": "OFL-1.1",
+      "verified": true,
+      "origin": "fonts.google.com"
+    },
+    {
+      "path": "assets/web/three/",
+      "credit": "three.js — WebGL renderer",
+      "license": "MIT",
+      "verified": true,
+      "origin": "github.com/mrdoob/three.js"
+    },
+    {
+      "path": "assets/web/vrm/",
+      "credit": "three.js + @pixiv/three-vrm; waifu_bundle.js built in-repo",
+      "license": "MIT",
+      "verified": true,
+      "origin": "github.com/pixiv/three-vrm"
+    },
+    {
+      "path": "assets/models/offline_slm/",
+      "credit": "Bundled offline SLM vocab/tokenizer/model",
+      "license": "Apache-2.0 (SmolLM lineage) + in-house generated weights",
+      "verified": true,
+      "origin": "in-repo generated (SmolLM-compatible tokenizer)",
+      "source": "derived",
+      "attribution": "Offline SLM bundle: tokenizer follows the SmolLM layout (HuggingFaceTB SmolLM = Apache-2.0, tokenizer MIT — per the licensing section of assets/models/offline_slm/README.md); the bundled quantized model.onnx is generated in-repo by tool/generate_offline_slm_model.py (no upstream weights bundled). Verified 2026-11-14."
+    },
+    {
+      "path": "assets/images/",
+      "credit": "In-house art + generated placeholder images",
+      "license": "proprietary (in-house)",
+      "verified": true,
+      "origin": "in-house"
+    },
+    {
+      "path": "assets/audio/",
+      "credit": "In-house placeholder audio",
+      "license": "proprietary (in-house)",
+      "verified": true,
+      "origin": "in-house"
+    },
+    {
+      "path": "assets/themes/",
+      "credit": "In-house theme definitions",
+      "license": "proprietary (in-house)",
+      "verified": true,
+      "origin": "in-house"
+    },
+    {
+      "path": "assets/games/",
+      "credit": "In-house game placeholder art",
+      "license": "proprietary (in-house)",
+      "verified": true,
+      "origin": "in-house"
+    },
+    {
+      "path": "assets/icons/",
+      "credit": "In-house badge icons",
+      "license": "proprietary (in-house)",
+      "verified": true,
+      "origin": "in-house"
+    },
+    {
+      "path": "assets/bgs/",
+      "credit": "In-house game backgrounds",
+      "license": "proprietary (in-house)",
+      "verified": true,
+      "origin": "in-house"
+    },
+    {
+      "path": "assets/expressions/",
+      "credit": "In-house expression placeholder icons",
+      "license": "proprietary (in-house)",
+      "verified": true,
+      "origin": "in-house"
     }
   ]
 }

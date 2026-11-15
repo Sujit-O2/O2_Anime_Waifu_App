@@ -1,4 +1,5 @@
 import 'package:anime_waifu/widgets/list_skeleton.dart';
+import 'package:anime_waifu/config/app_palette.dart';
 import 'package:anime_waifu/services/creative/collaborative_storytelling_service.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
@@ -116,7 +117,7 @@ class _CollaborativeStorytellingPageState
               background: Container(
                 decoration: const BoxDecoration(
                   gradient: LinearGradient(
-                    colors: [Color(0xFF4527A0), Color(0xFF7B1FA2)],
+                    colors: [AppPalette.cFF4527A0, AppPalette.cFF7B1FA2],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
@@ -126,7 +127,7 @@ class _CollaborativeStorytellingPageState
             bottom: PreferredSize(
               preferredSize: const Size.fromHeight(48),
               child: Container(
-                color: const Color(0xFF4527A0),
+                color: AppPalette.cFF4527A0,
                 child: TabBar(
                   controller: _tabs,
                   indicatorColor: Colors.white,
@@ -169,7 +170,7 @@ class _CollaborativeStorytellingPageState
         onPressed: _showCreateSheet,
         icon: const Icon(Icons.auto_stories),
         label: Text('New Story', style: GoogleFonts.outfit()),
-        backgroundColor: const Color(0xFF4527A0),
+        backgroundColor: AppPalette.cFF4527A0,
         foregroundColor: Colors.white,
       ),
     );
@@ -227,10 +228,10 @@ class _StoriesTab extends StatelessWidget {
           margin: const EdgeInsets.only(bottom: 12),
           child: ExpansionTile(
             leading: CircleAvatar(
-              backgroundColor: const Color(0xFF4527A0).withAlpha(30),
+              backgroundColor: AppPalette.cFF4527A0.withAlpha(30),
               child: const Icon(
                 Icons.auto_stories,
-                color: Color(0xFF4527A0),
+                color: AppPalette.cFF4527A0,
                 size: 20,
               ),
             ),
@@ -331,7 +332,7 @@ class _PromptsTab extends StatelessWidget {
                     icon: const Icon(Icons.edit_note),
                     label: Text('Generate Prompt', style: GoogleFonts.outfit()),
                     style: FilledButton.styleFrom(
-                      backgroundColor: const Color(0xFF4527A0),
+                      backgroundColor: AppPalette.cFF4527A0,
                     ),
                   ),
                 ),
@@ -342,7 +343,7 @@ class _PromptsTab extends StatelessWidget {
         if (prompt.isNotEmpty) ...[
           const SizedBox(height: 12),
           Card(
-            color: const Color(0xFF4527A0).withAlpha(15),
+            color: AppPalette.cFF4527A0.withAlpha(15),
             child: Padding(
               padding: const EdgeInsets.all(16),
               child: Column(
@@ -352,7 +353,7 @@ class _PromptsTab extends StatelessWidget {
                     children: [
                       const Icon(
                         Icons.lightbulb_outline,
-                        color: Color(0xFF4527A0),
+                        color: AppPalette.cFF4527A0,
                         size: 18,
                       ),
                       const SizedBox(width: 8),
@@ -360,7 +361,7 @@ class _PromptsTab extends StatelessWidget {
                         'Writing Prompt',
                         style: GoogleFonts.outfit(
                           fontWeight: FontWeight.w600,
-                          color: const Color(0xFF4527A0),
+                          color: AppPalette.cFF4527A0,
                         ),
                       ),
                     ],
@@ -525,7 +526,7 @@ class _CreateStorySheetState extends State<_CreateStorySheet> {
               icon: const Icon(Icons.add),
               label: Text('Create Story', style: GoogleFonts.outfit()),
               style: FilledButton.styleFrom(
-                backgroundColor: const Color(0xFF4527A0),
+                backgroundColor: AppPalette.cFF4527A0,
               ),
             ),
           ),

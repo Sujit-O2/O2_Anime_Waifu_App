@@ -53,8 +53,14 @@ class _SubscriptionTrackerPageState extends State<SubscriptionTrackerPage> {
     final raw = prefs.getString('subscriptions') ?? '[]';
     try {
       _subscriptions = await Isolate.run(() {
-        final decoded = jsonDecode(raw) as List;
-        return decoded.map((e) => Map<String, dynamic>.from(e)).toList();
+        final decoded = jsonDecode(raw);
+        if (decoded is List) {
+          return decoded
+              .whereType<Map<dynamic, dynamic>>()
+              .map((e) => Map<String, dynamic>.from(e))
+              .toList();
+        }
+        return <Map<String, dynamic>>[];
       });
     } catch (e, st) {
       AppLogger.error('SubscriptionTrackerPage._loadSubs', '', e, st);

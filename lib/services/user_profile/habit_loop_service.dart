@@ -160,10 +160,10 @@ abstract final class HabitLoopStore {
       return decoded.map<String, int>(
         (key, value) => MapEntry<String, int>(
           key is String ? key : key.toString(),
-          value is int ? value : 0,
+          value is num ? value.toInt() : 0,
         ),
       );
-    } on FormatException {
+    } catch (_) {
       return const <String, int>{};
     }
   }
@@ -185,8 +185,8 @@ abstract final class HabitLoopStore {
     try {
       final value = jsonDecode(raw);
       if (value is! List) return <String>{};
-      return value.whereType<String>().toSet();
-    } on FormatException {
+      return value.map((e) => e.toString()).toSet();
+    } catch (_) {
       return <String>{};
     }
   }
@@ -230,7 +230,7 @@ abstract final class HabitLoopStore {
           HabitLoopStreak.fromJson(value),
         ),
       );
-    } on FormatException {
+    } catch (_) {
       return const <String, HabitLoopStreak>{};
     }
   }
@@ -393,7 +393,7 @@ class HabitLoopService {
     if (current >= _cap(loopId)) return snapshot(prefs: p, now: day);
     await HabitLoopStore.saveCounts(p, counts..[loopId] = current + 1, now: day);
     await HydrationNutritionService.instance
-        .logWaterIntake(glassMl)
+        .logWaterIntake(glassMl, day)
         .catchError((Object err) {
       // The nudge is still valid even if the wellness record fails; the
       // counter above is the honest state the UI reads.
@@ -489,7 +489,7 @@ abstract final class RitualGratitude {
       final text = decoded['text'];
       if (text is! String || text.isEmpty) return null;
       return text;
-    } on FormatException {
+    } catch (_) {
       return null;
     }
   }

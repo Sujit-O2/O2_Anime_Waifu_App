@@ -32,13 +32,13 @@ class VoiceCommandEntry {
 
   factory VoiceCommandEntry.fromJson(Map<String, dynamic> json) =>
       VoiceCommandEntry(
-        rawText: json['rawText'] as String? ?? '',
-        actionType: json['actionType'] as String? ?? '',
+        rawText: json['rawText']?.toString() ?? '',
+        actionType: json['actionType']?.toString() ?? '',
         parameters: Map<String, dynamic>.from(json['parameters'] as Map? ?? {}),
         timestamp: json['timestamp'] != null
-            ? DateTime.parse(json['timestamp'] as String)
+            ? DateTime.tryParse(json['timestamp'].toString()) ?? DateTime.now()
             : DateTime.now(),
-        success: json['success'] as bool? ?? false,
+        success: json['success'] == true,
       );
 }
 
@@ -142,8 +142,16 @@ class VoiceAutomationService {
         final prefs = PrefsCache.instance;
         final raw = prefs.getStringList(_historyKey) ?? [];
         for (final item in raw) {
-          final decoded = jsonDecode(item) as Map<String, dynamic>;
-          _localHistory.add(VoiceCommandEntry.fromJson(decoded));
+          try {
+            final decoded = jsonDecode(item);
+            if (decoded is Map<String, dynamic>) {
+              _localHistory.add(VoiceCommandEntry.fromJson(decoded));
+            } else if (decoded is Map) {
+              _localHistory.add(
+                VoiceCommandEntry.fromJson(Map<String, dynamic>.from(decoded)),
+              );
+            }
+          } catch (_) { /* skip corrupt stored entry; keep defaults */ }
         }
       } catch (e) {
         if (kDebugMode)
@@ -279,11 +287,12 @@ class VoiceAutomationService {
       r'(?:open|launch|start)\s+(.+?)(?:\s+please|\s+now|\s*$)',
       caseSensitive: false,
     ).firstMatch(text);
-    if (openMatch != null &&
-        !openMatch.group(1)!.contains(RegExp(r'gmail|mail|email'))) {
+    final openTarget = openMatch?.group(1);
+    if (openTarget != null &&
+        !openTarget.contains(RegExp(r'gmail|mail|email'))) {
       return {
         'actionType': 'open_app',
-        'parameters': {'app_name': openMatch.group(1)?.trim() ?? ''},
+        'parameters': {'app_name': openTarget.trim()},
       };
     }
 

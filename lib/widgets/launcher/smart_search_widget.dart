@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:anime_waifu/config/app_palette.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/launcher/android_bridge.dart';
@@ -42,7 +43,7 @@ class _SmartSearchWidgetState extends State<SmartSearchWidget> {
             .toList();
         _searching = false;
       });
-    } catch (_) {
+    } catch (e) {
       if (mounted) setState(() => _searching = false);
     }
   }
@@ -64,7 +65,7 @@ class _SmartSearchWidgetState extends State<SmartSearchWidget> {
       gradient: const LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
-        colors: [Color(0xFF0F172A), Color(0xFF1E293B)],
+        colors: [AppPalette.cFF0F172A, AppPalette.cFF1E293B],
       ),
       accentColor: GlassAccents.cyan,
       child: Column(

@@ -68,22 +68,25 @@ class _BillSplitterPageState extends State<BillSplitterPage> {
     try {
       final raw = prefs.getString(_storageKey);
       if (raw != null && raw.isNotEmpty) {
-        final Map<String, dynamic> data =
-            jsonDecode(raw) as Map<String, dynamic>;
-        _totalCtrl.text = (data['total'] as String?) ?? '';
-        _tipPct = (data['tipPct'] as num?)?.toDouble() ?? _tipPct;
-        _includeTax = data['includeTax'] as bool? ?? _includeTax;
-        final List<dynamic> savedPeople =
-            (data['people'] as List<dynamic>?) ?? <dynamic>['You'];
-        _people
-          ..clear()
-          ..addAll(
-            savedPeople
-                .map((entry) => entry.toString().trim())
-                .where((entry) => entry.isNotEmpty),
-          );
-        if (_people.isEmpty) {
-          _people.add('You');
+        final decoded = jsonDecode(raw);
+        if (decoded is Map) {
+          final Map<String, dynamic> data =
+              Map<String, dynamic>.from(decoded);
+          _totalCtrl.text = data['total']?.toString() ?? '';
+          _tipPct = (data['tipPct'] as num?)?.toDouble() ?? _tipPct;
+          _includeTax = data['includeTax'] == true;
+          final List<dynamic> savedPeople =
+              (data['people'] as List<dynamic>?) ?? <dynamic>['You'];
+          _people
+            ..clear()
+            ..addAll(
+              savedPeople
+                  .map((entry) => entry.toString().trim())
+                  .where((entry) => entry.isNotEmpty),
+            );
+          if (_people.isEmpty) {
+            _people.add('You');
+          }
         }
       }
     } catch (e) {

@@ -1,4 +1,6 @@
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
+import 'package:anime_waifu/l10n/app_localizations.dart';
+import 'package:anime_waifu/config/app_palette.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:ui';
@@ -53,18 +55,22 @@ class V2Storage {
           (mapKey, value) => MapEntry(mapKey.toString(), value),
         );
       }
-    } on FormatException catch (e) {
+    } on FormatException catch (e, stackTrace) {
       AppLogger.warn(
         'V2Storage',
         'getMap parse failed (bad format) for $key: $e',
+        e,
+        stackTrace,
       );
-      if (kDebugMode)
+      if (kDebugMode) {
         AppLogger.debug('Auto', '[V2Storage] getMap parse failed: $e');
+      }
       return null;
-    } catch (e) {
-      AppLogger.warn('V2Storage', 'getMap failed for $key: $e');
-      if (kDebugMode)
+    } catch (e, stackTrace) {
+      AppLogger.warn('V2Storage', 'getMap failed for $key: $e', e, stackTrace);
+      if (kDebugMode) {
         AppLogger.debug('Auto', '[V2Storage] getMap parse failed: $e');
+      }
       return null;
     }
 
@@ -87,17 +93,17 @@ class V2Storage {
 class V2Theme {
   V2Theme._();
 
-  // TODO(#37): Hardcoded legacy colors — prefer AppDesignTokens via BuildContext.
+  // DONE(#37): Legacy colors now delegate to AppPalette (centralized tokens).
   // Keep consts for backward compat (used in const contexts), but expose
   // themed getters that delegate to AppDesignTokens when BuildContext is available.
   // New code should use primaryColorOf(context) / surfaceDarkOf(context) etc.
-  static const Color primaryColor = Color(0xFFFF5B7F);
-  static const Color secondaryColor = Color(0xFF5FE2FF);
-  static const Color accentColor = Color(0xFFFFC857);
-  static const Color surfaceDark = Color(0xFF090F18);
-  static const Color surfaceLight = Color(0xFF141E2D);
-  static const Color darkGlass = Color(0x66202A3D);
-  static const Color borderGlow = Color(0x33FFFFFF);
+  static const Color primaryColor = AppPalette.cFFFF5B7F;
+  static const Color secondaryColor = AppPalette.cFF5FE2FF;
+  static const Color accentColor = AppPalette.cFFFFC857;
+  static const Color surfaceDark = AppPalette.cFF090F18;
+  static const Color surfaceLight = AppPalette.cFF141E2D;
+  static const Color darkGlass = AppPalette.c66202A3D;
+  static const Color borderGlow = AppPalette.c33FFFFFF;
 
   /// Themed accessors — prefer over hardcoded consts when BuildContext is available.
   /// These delegate to [AppDesignTokens] (via context.appTokens) or Theme.
@@ -118,19 +124,19 @@ class V2Theme {
   static const LinearGradient primaryGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: <Color>[Color(0xFFFF5B7F), Color(0xFFFF8E53)],
+    colors: <Color>[AppPalette.cFFFF5B7F, AppPalette.cFFFF8E53],
   );
 
   static const LinearGradient accentGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: <Color>[Color(0xFF5FE2FF), Color(0xFF83F7B6)],
+    colors: <Color>[AppPalette.cFF5FE2FF, AppPalette.cFF83F7B6],
   );
 
   static const LinearGradient glassGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: <Color>[Color(0x38FFFFFF), Color(0x0DFFFFFF), Color(0x05FFFFFF)],
+    colors: <Color>[AppPalette.c38FFFFFF, AppPalette.c0DFFFFFF, AppPalette.c05FFFFFF],
   );
 
   static final BoxDecoration glassDecoration = BoxDecoration(
@@ -398,7 +404,7 @@ class ProgressRing extends StatelessWidget {
     this.size = 120,
     this.strokeWidth = 10,
     this.foreground = V2Theme.primaryColor,
-    this.background = const Color(0x1FFFFFFF),
+    this.background = AppPalette.c1FFFFFFF,
   });
 
   final double progress;
@@ -520,10 +526,10 @@ class SectionHeader extends StatelessWidget {
                     fontWeight: FontWeight.w700,
                   ),
                 ),
-                if (subtitle != null) ...<Widget>[
+                if (subtitle case final sub?) ...<Widget>[
                   const SizedBox(height: 4),
                   Text(
-                    subtitle!,
+                    sub,
                     style: TextStyle(color: tokens.textMuted, fontSize: 13),
                   ),
                 ],
@@ -551,17 +557,19 @@ class WaifuCommentary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    var config = _commentary[mood] ?? _commentary['neutral']!;
-    if (text != null) {
+    var config = _commentary[mood] ?? _commentary['neutral'] ?? _commentary.values.first;
+    final t = text;
+    if (t != null) {
+      final color = themeColor;
       config = _CommentaryConfig(
         icon: config.icon,
         title: config.title,
-        message: text!,
-        gradient: themeColor != null
+        message: t,
+        gradient: color != null
             ? LinearGradient(
                 colors: <Color>[
-                  themeColor!,
-                  themeColor!.withValues(alpha: 0.7),
+                  color,
+                  color.withValues(alpha: 0.7),
                 ],
               )
             : config.gradient,
@@ -649,7 +657,7 @@ class WaifuCommentary extends StatelessWidget {
       message:
           'A slower day is still part of the journey. Recover well and come back stronger.',
       gradient: LinearGradient(
-        colors: <Color>[Color(0xFF6DD5ED), Color(0xFF2193B0)],
+        colors: <Color>[AppPalette.cFF6DD5ED, AppPalette.cFF2193B0],
       ),
     ),
     'neutral': const _CommentaryConfig(
@@ -658,7 +666,7 @@ class WaifuCommentary extends StatelessWidget {
       message:
           'You do not need a perfect streak to be improving. One thoughtful action already changes the day.',
       gradient: LinearGradient(
-        colors: <Color>[Color(0xFFFF5B7F), Color(0xFFFF8E53)],
+        colors: <Color>[AppPalette.cFFFF5B7F, AppPalette.cFFFF8E53],
       ),
     ),
   };
@@ -738,7 +746,7 @@ class EmptyState extends StatelessWidget {
                 style: TextStyle(color: tokens.textMuted, height: 1.4),
               ),
             ),
-            if (buttonText != null && onButtonPressed != null) ...<Widget>[
+            if (buttonText case final text? when onButtonPressed != null) ...<Widget>[
               const SizedBox(height: 18),
               FilledButton(
                 style: FilledButton.styleFrom(
@@ -753,7 +761,7 @@ class EmptyState extends StatelessWidget {
                   ),
                 ),
                 onPressed: onButtonPressed,
-                child: Text(buttonText!),
+                child: Text(text),
               ),
             ],
           ],
@@ -827,12 +835,12 @@ class PremiumLoadingState extends StatelessWidget {
                 fontWeight: FontWeight.w700,
               ),
             ),
-            if (subtitle != null) ...<Widget>[
+            if (subtitle case final sub?) ...<Widget>[
               const SizedBox(height: 8),
               ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 320),
                 child: Text(
-                  subtitle!,
+                  sub,
                   textAlign: TextAlign.center,
                   style: TextStyle(color: tokens.textMuted, height: 1.45),
                 ),
@@ -905,12 +913,12 @@ class PremiumErrorState extends StatelessWidget {
                 style: TextStyle(color: tokens.textMuted, height: 1.45),
               ),
             ),
-            if (buttonText != null && onRetry != null) ...<Widget>[
+            if (buttonText case final text? when onRetry != null) ...<Widget>[
               const SizedBox(height: 18),
               FilledButton.icon(
                 onPressed: onRetry,
                 icon: const Icon(Icons.refresh_rounded),
-                label: Text(buttonText!),
+                label: Text(text),
               ),
             ],
           ],
@@ -1059,14 +1067,15 @@ class V2FloatingActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (label != null) {
+    final lbl = label;
+    if (lbl != null) {
       return FloatingActionButton.extended(
         heroTag: heroTag,
         onPressed: onPressed,
         backgroundColor: V2Theme.primaryColor,
         foregroundColor: Colors.white,
         icon: Icon(icon),
-        label: Text(label!),
+        label: Text(lbl),
       );
     }
 
@@ -1167,18 +1176,18 @@ class SwipeToDismissItem extends StatelessWidget {
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(20),
             ),
-            title: const Text(
-              /* TODO(i18n): */ 'Confirm action',
-              style: TextStyle(color: Colors.white),
+            title: Text(
+               AppLocalizations.of(context).confirmAction,
+              style: const TextStyle(color: Colors.white),
             ),
             content: Text(
-              /* TODO(i18n): */ 'This will remove the item from the list.',
+               AppLocalizations.of(context).thisWillRemoveTheItemFromTheList,
               style: TextStyle(color: Colors.white.withValues(alpha: 0.72)),
             ),
             actions: <Widget>[
               TextButton(
                 onPressed: () => Navigator.of(dialogContext).pop(false),
-                child: const Text(/* TODO(i18n): */ 'Cancel'),
+                child: Text( AppLocalizations.of(context).cancel),
               ),
               FilledButton(
                 style: FilledButton.styleFrom(backgroundColor: dismissColor),
@@ -1345,9 +1354,9 @@ class FeaturePageV2 extends StatelessWidget {
                                     letterSpacing: 1.4,
                                   ),
                                 ),
-                                if (subtitle != null)
+                                if (subtitle case final sub?)
                                   Text(
-                                    subtitle!,
+                                    sub,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: GoogleFonts.outfit(
@@ -1359,9 +1368,9 @@ class FeaturePageV2 extends StatelessWidget {
                               ],
                             ),
                           ),
-                          if (actions != null) ...[
+                          if (actions case final acts?) ...[
                             const SizedBox(width: 8),
-                            ...actions!,
+                            ...acts,
                           ],
                         ],
                       ),

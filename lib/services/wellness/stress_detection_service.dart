@@ -205,24 +205,34 @@ class StressDetectionService {
       final jsonString = prefs.getString(_storageKey);
 
       if (jsonString != null && jsonString.isNotEmpty) {
-        final data = jsonDecode(jsonString) as Map<String, dynamic>;
+        final decoded = jsonDecode(jsonString);
+        if (decoded is! Map) return;
+        final data = Map<String, dynamic>.from(decoded);
 
         _stressHistory.clear();
-        _stressHistory.addAll(
-          (data['stressHistory'] as List<dynamic>).map(
-            (s) => StressReading.fromJson(s as Map<String, dynamic>),
-          ),
-        );
+        final rawHistory = data['stressHistory'];
+        if (rawHistory is List) {
+          _stressHistory.addAll(
+            rawHistory
+                .whereType<Map<dynamic, dynamic>>()
+                .map((s) => StressReading.fromJson(Map<String, dynamic>.from(s))),
+          );
+        }
 
-        _totalReadings = data['totalReadings'] as int;
-        final loadedScores = Map<String, double>.from(
-          data['dailyStressScores'] ?? {},
-        );
+        _totalReadings = (data['totalReadings'] as num?)?.toInt() ?? 0;
+        final rawScores = data['dailyStressScores'];
+        final loadedScores = <String, double>{};
+        if (rawScores is Map) {
+          rawScores.forEach((k, v) {
+            if (v is num) loadedScores[k.toString()] = v.toDouble();
+          });
+        }
         _dailyStressScores.clear();
         _dailyStressScores.addAll(loadedScores);
 
         if (data['lastAssessment'] != null) {
-          _lastAssessment = DateTime.parse(data['lastAssessment'] as String);
+          _lastAssessment =
+              DateTime.tryParse(data['lastAssessment'].toString());
         }
       }
     } catch (e) {
@@ -256,10 +266,11 @@ class StressReading {
   };
 
   factory StressReading.fromJson(Map<String, dynamic> json) => StressReading(
-    timestamp: DateTime.parse(json['timestamp']),
-    voiceStress: (json['voiceStress'] as num).toDouble(),
-    typingStress: (json['typingStress'] as num).toDouble(),
-    combinedStress: (json['combinedStress'] as num).toDouble(),
-    context: json['context'],
+    timestamp: DateTime.tryParse(json['timestamp']?.toString() ?? '') ??
+        DateTime.now(),
+    voiceStress: (json['voiceStress'] as num?)?.toDouble() ?? 0.0,
+    typingStress: (json['typingStress'] as num?)?.toDouble() ?? 0.0,
+    combinedStress: (json['combinedStress'] as num?)?.toDouble() ?? 0.0,
+    context: json['context']?.toString() ?? '',
   );
 }

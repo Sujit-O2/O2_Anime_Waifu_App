@@ -35,8 +35,9 @@ class AttentionFocusSystem {
   /// Call when user sends a message
   void onUserMessage(String content) {
     final now = DateTime.now();
-    final replyMs = _lastAiMessageAt != null
-        ? now.difference(_lastAiMessageAt!).inMilliseconds
+    final lastAi = _lastAiMessageAt;
+    final replyMs = lastAi != null
+        ? now.difference(lastAi).inMilliseconds
         : null;
 
     _history.add(
@@ -66,8 +67,8 @@ class AttentionFocusSystem {
 
     for (final sig in _history) {
       // Speed score: <5s = 100, <30s = 75, <2min = 50, <10min = 25, else = 0
-      if (sig.replySpeedMs != null) {
-        final ms = sig.replySpeedMs!;
+      final ms = sig.replySpeedMs;
+      if (ms != null) {
         if (ms < 5000) {
           score += 100;
         } else if (ms < 30000) {
@@ -146,8 +147,9 @@ class AttentionFocusSystem {
   // ── Metrics ───────────────────────────────────────────────────────────────
   double get avgReplySpeedSeconds {
     final speeds = _history
-        .where((s) => s.replySpeedMs != null)
-        .map((s) => s.replySpeedMs! / 1000.0)
+        .map((s) => s.replySpeedMs)
+        .whereType<int>()
+        .map((ms) => ms / 1000.0)
         .toList();
     if (speeds.isEmpty) return 0;
     return speeds.reduce((a, b) => a + b) / speeds.length;

@@ -70,10 +70,16 @@ class _JournalingAssistantPageState extends State<JournalingAssistantPage>
     final prefs = PrefsCache.instance;
     final raw = prefs.getString('journal_entries') ?? '[]';
     try {
-      final decoded = jsonDecode(raw) as List;
-      _entries = decoded.map((e) => Map<String, dynamic>.from(e)).toList();
-      _entries.sort((a, b) => (b['time'] as int).compareTo(a['time'] as int));
-      _calculateStreak();
+      final decoded = jsonDecode(raw);
+      if (decoded is List) {
+        _entries = decoded
+            .whereType<Map<dynamic, dynamic>>()
+            .map((e) => Map<String, dynamic>.from(e))
+            .toList();
+        _entries.sort((a, b) => ((b['time'] as num?)?.toInt() ?? 0)
+            .compareTo((a['time'] as num?)?.toInt() ?? 0));
+        _calculateStreak();
+      }
     } catch (e, st) {
       AppLogger.error('Error', 'Exception caught', e, st);
       if (kDebugMode)
@@ -88,7 +94,9 @@ class _JournalingAssistantPageState extends State<JournalingAssistantPage>
     for (int i = 0; i < 365; i++) {
       final day = now.subtract(Duration(days: i));
       final hasEntry = _entries.any((e) {
-        final entryDay = DateTime.fromMillisecondsSinceEpoch(e['time'] as int);
+        final timeMs = (e['time'] as num?)?.toInt();
+        if (timeMs == null) return false;
+        final entryDay = DateTime.fromMillisecondsSinceEpoch(timeMs);
         return entryDay.year == day.year &&
             entryDay.month == day.month &&
             entryDay.day == day.day;

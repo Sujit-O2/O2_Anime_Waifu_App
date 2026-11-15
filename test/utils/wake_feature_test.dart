@@ -63,41 +63,45 @@ void main() {
       await WakeWordService().dispose();
     });
 
-    test('fires after N consecutive crossings (default thr=0.80, consec=2)',
+    test('fires after N consecutive crossings (default thr=0.86, consec=3)',
         () {
       final svc = WakeWordService();
-      // Default threshold = 0.80, consecutiveNeeded = 2.
-      // 1st crossing: 1/2 -> false
-      expect(svc.testProcessProbability(0.85), isFalse);
-      // 2nd crossing: 2/2 -> fires
-      expect(svc.testProcessProbability(0.85), isTrue);
+      // Default threshold = 0.86, consecutiveNeeded = 3.
+      // 1st crossing: 1/3 -> false
+      expect(svc.testProcessProbability(0.88), isFalse);
+      // 2nd crossing: 2/3 -> false
+      expect(svc.testProcessProbability(0.88), isFalse);
+      // 3rd crossing: 3/3 -> fires
+      expect(svc.testProcessProbability(0.88), isTrue);
       expect(svc.testFireCount, 1);
     });
 
-    test('fast-pass fires immediately on very confident score (>= 0.92)', () {
+    test('fast-pass fires immediately on very confident score (>= 0.96)', () {
       final svc = WakeWordService();
-      // Default fastPassThreshold = 0.92.
-      expect(svc.testProcessProbability(0.95), isTrue);
+      // Default fastPassThreshold = 0.96.
+      expect(svc.testProcessProbability(0.97), isTrue);
       expect(svc.testFireCount, 1);
     });
 
     test('sub-threshold score returns false and resets streak', () {
       final svc = WakeWordService();
-      svc.testProcessProbability(0.85); // 1/2
+      svc.testProcessProbability(0.88); // 1/3
       expect(svc.testProcessProbability(0.50), isFalse); // reset
       expect(svc.testFireCount, 0);
-      // Need fresh 2 consecutive again
-      svc.testProcessProbability(0.85);
-      expect(svc.testProcessProbability(0.85), isTrue);
+      // Need fresh 3 consecutive again
+      svc.testProcessProbability(0.88); // 1/3
+      svc.testProcessProbability(0.88); // 2/3
+      expect(svc.testProcessProbability(0.88), isTrue);  // 3/3
       expect(svc.testFireCount, 1);
     });
 
-    test('strict mode raises threshold to 0.88, consecutive stays 2', () {
+    test('strict mode raises threshold to 0.90, consecutive stays 3', () {
       final svc = WakeWordService();
       svc.setStrictMode(true);
-      // strict: thr=0.88, consec=2
-      expect(svc.testProcessProbability(0.90), isFalse); // 1/2
-      expect(svc.testProcessProbability(0.90), isTrue);  // 2/2 -> fire
+      // strict: thr=0.90, consec=3
+      expect(svc.testProcessProbability(0.92), isFalse); // 1/3
+      expect(svc.testProcessProbability(0.92), isFalse); // 2/3
+      expect(svc.testProcessProbability(0.92), isTrue);  // 3/3 -> fire
       expect(svc.testFireCount, 1);
     });
   });

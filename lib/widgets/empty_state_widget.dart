@@ -28,16 +28,16 @@ class EmptyStateWidget extends StatelessWidget {
                 color: Colors.grey,
               ),
             if (icon != null && title != null) const SizedBox(height: 12),
-            if (title != null)
+            if (title case final t?)
               Text(
-                title!,
+                t,
                 style: const TextStyle(fontSize: 18, color: Colors.grey),
                 textAlign: TextAlign.center,
               ),
-            if (subtitle != null) ...[
+            if (subtitle case final sub?) ...[
               const SizedBox(height: 4),
               Text(
-                subtitle!,
+                sub,
                 style: const TextStyle(color: Colors.grey),
                 textAlign: TextAlign.center,
               ),

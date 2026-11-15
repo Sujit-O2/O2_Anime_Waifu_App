@@ -41,8 +41,14 @@ class _GoalProgressBoardPageState extends State<GoalProgressBoardPage> {
     final raw = prefs.getString('goal_board') ?? '[]';
     try {
       _goals = await Isolate.run(() {
-        final decoded = jsonDecode(raw) as List;
-        return decoded.map((e) => Map<String, dynamic>.from(e)).toList();
+        final decoded = jsonDecode(raw);
+        if (decoded is List) {
+          return decoded
+              .whereType<Map<dynamic, dynamic>>()
+              .map((e) => Map<String, dynamic>.from(e))
+              .toList();
+        }
+        return <Map<String, dynamic>>[];
       });
     } catch (e, st) {
       AppLogger.error('GoalProgressBoardPage._loadGoals', '', e, st);

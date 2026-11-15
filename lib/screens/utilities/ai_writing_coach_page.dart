@@ -86,9 +86,13 @@ class _AIWritingCoachPageState extends State<AIWritingCoachPage>
     final p = PrefsCache.instance;
     try {
       final raw = p.getString('writing_coach_history') ?? '[]';
-      _history = (jsonDecode(raw) as List)
-          .map((e) => Map<String, dynamic>.from(e))
-          .toList();
+      final decoded = jsonDecode(raw);
+      if (decoded is List) {
+        _history = decoded
+            .whereType<Map<dynamic, dynamic>>()
+            .map((e) => Map<String, dynamic>.from(e))
+            .toList();
+      }
     } catch (e) {
       if (kDebugMode) AppLogger.debug('Auto', '[WritingCoach] Load failed: $e');
     }
@@ -210,9 +214,22 @@ Keep suggestions and strengths to 2-4 items each. Be specific and actionable.'''
       throw Exception('API error ${response.statusCode}');
     }
 
-    final json = jsonDecode(response.body) as Map<String, dynamic>;
-    final respContent =
-        json['choices']?[0]?['message']?['content'] as String? ?? '';
+    final decodedBody = jsonDecode(response.body);
+    if (decodedBody is! Map) {
+      throw Exception('Invalid API response format');
+    }
+    final json = Map<String, dynamic>.from(decodedBody);
+    final choices = json['choices'];
+    String respContent = '';
+    if (choices is List && choices.isNotEmpty) {
+      final firstChoice = choices.first;
+      if (firstChoice is Map) {
+        final message = firstChoice['message'];
+        if (message is Map) {
+          respContent = message['content']?.toString() ?? '';
+        }
+      }
+    }
     if (respContent.isEmpty) throw Exception('Empty API response');
 
     // Strip markdown fences if the model wrapped the JSON
@@ -221,7 +238,10 @@ Keep suggestions and strengths to 2-4 items each. Be specific and actionable.'''
       clean = clean.replaceFirst(RegExp(r'^```\w*\n?'), '');
       clean = clean.replaceFirst(RegExp(r'\n?```$'), '');
     }
-    final aiJson = jsonDecode(clean) as Map<String, dynamic>;
+    final decodedAi = jsonDecode(clean);
+    final aiJson = decodedAi is Map
+        ? Map<String, dynamic>.from(decodedAi)
+        : <String, dynamic>{};
 
     final words = text
         .split(RegExp(r'\s+'))
@@ -232,12 +252,22 @@ Keep suggestions and strengths to 2-4 items each. Be specific and actionable.'''
         .where((s) => s.trim().isNotEmpty)
         .toList();
 
+    final rawSuggestions = aiJson['suggestions'];
+    final suggestions = rawSuggestions is List
+        ? rawSuggestions.map((e) => e.toString()).toList()
+        : <String>[];
+
+    final rawStrengths = aiJson['strengths'];
+    final strengths = rawStrengths is List
+        ? rawStrengths.map((e) => e.toString()).toList()
+        : <String>[];
+
     return {
-      'score': (aiJson['score'] as num? ?? 70).toInt().clamp(0, 100),
-      'summary': aiJson['summary'] as String? ?? 'Analysis complete.',
-      'suggestions': (aiJson['suggestions'] as List?)?.cast<String>() ?? [],
-      'strengths': (aiJson['strengths'] as List?)?.cast<String>() ?? [],
-      'improved_version': aiJson['improved_version'] as String?,
+      'score': ((aiJson['score'] as num?)?.toInt() ?? 70).clamp(0, 100),
+      'summary': aiJson['summary']?.toString() ?? 'Analysis complete.',
+      'suggestions': suggestions,
+      'strengths': strengths,
+      'improved_version': aiJson['improved_version']?.toString(),
       'stats': {
         'words': words.length,
         'sentences': sentences.length,
@@ -425,9 +455,10 @@ Keep suggestions and strengths to 2-4 items each. Be specific and actionable.'''
               itemCount: _analysisModes.length,
               itemBuilder: (ctx, i) {
                 final mode = _analysisModes[i];
-                final selected = _selectedMode == mode['label'];
+                final modeLabel = mode['label'] ?? '';
+                final selected = _selectedMode == modeLabel;
                 return GestureDetector(
-                  onTap: () => setState(() => _selectedMode = mode['label']!),
+                  onTap: () => setState(() => _selectedMode = modeLabel),
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 200),
                     margin: const EdgeInsets.only(right: 8),
@@ -621,9 +652,9 @@ Keep suggestions and strengths to 2-4 items each. Be specific and actionable.'''
                           ),
                         ),
                       Text(
-                        '${h['score'] ?? 0}/100',
+                        '${(h['score'] as num?)?.toInt() ?? 0}/100',
                         style: GoogleFonts.outfit(
-                          color: _scoreColor(h['score'] ?? 0),
+                          color: _scoreColor((h['score'] as num?)?.toInt() ?? 0),
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
                         ),
@@ -647,12 +678,19 @@ Keep suggestions and strengths to 2-4 items each. Be specific and actionable.'''
   }
 
   Widget _buildAnalysisResults(Map<String, dynamic> analysis) {
-    final score = analysis['score'] as int? ?? 0;
-    final suggestions =
-        (analysis['suggestions'] as List?)?.cast<String>() ?? [];
-    final strengths = (analysis['strengths'] as List?)?.cast<String>() ?? [];
-    final stats = analysis['stats'] as Map<String, dynamic>? ?? {};
-    final improved = analysis['improved_version'] as String?;
+    final score = (analysis['score'] as num?)?.toInt() ?? 0;
+    final rawSuggestions = analysis['suggestions'];
+    final suggestions = rawSuggestions is List
+        ? rawSuggestions.map((e) => e.toString()).toList()
+        : <String>[];
+    final rawStrengths = analysis['strengths'];
+    final strengths = rawStrengths is List
+        ? rawStrengths.map((e) => e.toString()).toList()
+        : <String>[];
+    final stats = analysis['stats'] is Map
+        ? Map<String, dynamic>.from(analysis['stats'] as Map)
+        : <String, dynamic>{};
+    final improved = analysis['improved_version']?.toString();
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),

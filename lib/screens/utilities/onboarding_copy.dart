@@ -57,7 +57,7 @@ class OnboardingCopy {
         catalogs[languageOf(_asLocale(languageCode))] ??
         const <String, String>{};
     final String template =
-        catalog[key] ?? catalogs[fallbackLanguage]![key] ?? key;
+        catalog[key] ?? catalogs[fallbackLanguage]?[key] ?? key;
     if (args.isEmpty) return template;
     String out = template;
     for (final MapEntry<String, String> entry in args.entries) {
@@ -85,7 +85,7 @@ class OnboardingCopy {
   /// Every key the English catalog defines, so a migration test can diff the
   /// catalog against what the widgets actually ask for.
   static List<String> get keys =>
-      catalogs[fallbackLanguage]!.keys.toList(growable: false);
+      (catalogs[fallbackLanguage]?.keys ?? const <String>[]).toList(growable: false);
 }
 
 /// A resolved [OnboardingCopy] catalog for one language.

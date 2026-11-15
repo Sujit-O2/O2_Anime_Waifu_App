@@ -303,8 +303,9 @@ class ChatProactiveEngagementCoordinator {
     if (idleTime < _checkInInterval) return false;
 
     // Throttle repeated check-ins
-    if (_lastCheckInTime != null) {
-      final sinceLastCheckIn = current.difference(_lastCheckInTime!);
+    final lastCheckIn = _lastCheckInTime;
+    if (lastCheckIn != null) {
+      final sinceLastCheckIn = current.difference(lastCheckIn);
       if (sinceLastCheckIn < _checkInInterval) return false;
     }
 

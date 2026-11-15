@@ -1,4 +1,5 @@
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
+import 'package:anime_waifu/config/app_palette.dart';
 import 'dart:async' show unawaited;
 import 'package:flutter/material.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
@@ -91,7 +92,7 @@ class _LateNightModePageState extends State<LateNightModePage> {
             surface: V2Theme.surfaceLight,
           ),
         ),
-        child: child!,
+        child: child ?? const SizedBox.shrink(),
       ),
     );
     if (picked == null) {
@@ -152,14 +153,14 @@ class _LateNightModePageState extends State<LateNightModePage> {
                       gradient: isNightActive
                           ? const LinearGradient(
                               colors: <Color>[
-                                Color(0xFF5E6BFF),
-                                Color(0xFF9A7BFF),
+                                AppPalette.cFF5E6BFF,
+                                AppPalette.cFF9A7BFF,
                               ],
                             )
                           : const LinearGradient(
                               colors: <Color>[
-                                Color(0xFFFF9F5C),
-                                Color(0xFFFFC857),
+                                AppPalette.cFFFF9F5C,
+                                AppPalette.cFFFFC857,
                               ],
                             ),
                     ),

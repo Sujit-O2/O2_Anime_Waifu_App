@@ -1,4 +1,5 @@
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
+import 'package:anime_waifu/core/security/permission_request_queue.dart';
 import 'dart:async';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:convert';
@@ -93,9 +94,9 @@ void timeMachineCallbackDispatcher() {
 /// Payload for [_deepDiffIsolate].
 /// Using a plain map so it is transferable across isolates.
 Map<String, dynamic> _deepDiffIsolate(Map<String, dynamic> args) {
-  final Map<String, dynamic> prev = (args['prev'] as Map)
+  final Map<String, dynamic> prev = (args['prev'] as Map<dynamic, dynamic>)
       .cast<String, dynamic>();
-  final Map<String, dynamic> curr = (args['curr'] as Map)
+  final Map<String, dynamic> curr = (args['curr'] as Map<dynamic, dynamic>)
       .cast<String, dynamic>();
   return _deepDiffSync(prev, curr);
 }
@@ -107,11 +108,11 @@ Map<String, dynamic> _deepDiffSync(
   // Unwrap envelope if needed — snapshots are {..., data: {...}}.
   final Map<String, dynamic> prevData =
       prev.containsKey('data') && prev['data'] is Map
-      ? (prev['data'] as Map).cast<String, dynamic>()
+      ? (prev['data'] as Map<dynamic, dynamic>).cast<String, dynamic>()
       : prev;
   final Map<String, dynamic> currData =
       curr.containsKey('data') && curr['data'] is Map
-      ? (curr['data'] as Map).cast<String, dynamic>()
+      ? (curr['data'] as Map<dynamic, dynamic>).cast<String, dynamic>()
       : curr;
 
   final List<dynamic> prevApps = (prevData['apps'] as List?) ?? <dynamic>[];
@@ -350,7 +351,7 @@ Future<Map<String, dynamic>> _fetchStorageInfo() async {
       'source': 'dart:io-fallback',
       'statType': stat.type.toString(),
     };
-  } catch (_) {
+  } catch (e) {
     return <String, dynamic>{
       'totalBytes': 0,
       'availableBytes': 0,
@@ -523,10 +524,10 @@ class PhoneTimeMachine {
       // PrefsCache — mirrors pattern in utilities_core/* (e.g. CrashReportingService).
       try {
         _prefs = PrefsCache.instance;
-      } catch (_) {
+      } catch (e) {
         _prefs = await PrefsCache.ensureInitialized();
       }
-    } catch (_) {
+    } catch (e) {
       // Fallback for background / tests where PrefsCache binding is absent.
       try {
         _prefs = await SharedPreferences.getInstance();
@@ -582,11 +583,11 @@ class PhoneTimeMachine {
       if (Platform.isAndroid) {
         final PermissionStatus photos = await Permission.photos.status;
         if (photos.isDenied) {
-          await Permission.photos.request();
+          await PermissionRequestQueue.run(() => Permission.photos.request());
         }
         final PermissionStatus storage = await Permission.storage.status;
         if (storage.isDenied) {
-          await Permission.storage.request();
+          await PermissionRequestQueue.run(() => Permission.storage.request());
         }
       }
     } catch (e) {
@@ -699,10 +700,9 @@ class PhoneTimeMachine {
         try {
           final String raw = await f.readAsString();
           // AQ27: Offload heavy JSON parsing to isolate to prevent UI freezing
-          final Map<String, dynamic> json = await Isolate.run(
-            () => jsonDecode(raw) as Map<String, dynamic>,
-          );
-          return PhoneSnapshot.fromJson(json);
+          final dynamic parsed = await Isolate.run(() => jsonDecode(raw));
+          if (parsed is! Map) return null;
+          return PhoneSnapshot.fromJson(Map<String, dynamic>.from(parsed));
         } catch (e) {
           if (kDebugMode)
             AppLogger.debug(
@@ -736,10 +736,9 @@ class PhoneTimeMachine {
     try {
       final String raw = await file.readAsString();
       // AQ28: Offload heavy JSON parsing to isolate to prevent UI freezing
-      final Map<String, dynamic> json = await Isolate.run(
-        () => jsonDecode(raw) as Map<String, dynamic>,
-      );
-      return PhoneSnapshot.fromJson(json);
+      final dynamic parsed = await Isolate.run(() => jsonDecode(raw));
+      if (parsed is! Map) return null;
+      return PhoneSnapshot.fromJson(Map<String, dynamic>.from(parsed));
     } catch (e) {
       if (kDebugMode)
         AppLogger.debug(

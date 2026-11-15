@@ -64,7 +64,10 @@ class _FutureSimPageState extends State<FutureSimPage>
     final goalsJson = prefs.getString('goal_tracker_goals');
     int goalCount = 0;
     if (goalsJson != null) {
-      goalCount = (jsonDecode(goalsJson) as List).length;
+      try {
+        final decoded = jsonDecode(goalsJson);
+        if (decoded is List) goalCount = decoded.length;
+      } catch (_) { /* skip corrupt stored entry; keep defaults */ }
     }
 
     final projectedXp = xp + (streak * 15 * months);

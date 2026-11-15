@@ -286,8 +286,9 @@ class CrossFeatureNudge {
   });
 
   bool canTrigger(DateTime now) {
-    if (lastTriggeredAt == null) return true;
-    final diff = now.difference(lastTriggeredAt!).inMinutes;
+    final last = lastTriggeredAt;
+    if (last == null) return true;
+    final diff = now.difference(last).inMinutes;
     return diff >= cooldownMinutes;
   }
 
@@ -1152,9 +1153,9 @@ class InteractiveRewardEngine {
     if (!_unlockedBadges.contains(scene.completionBadgeId)) {
       _unlockedBadges.add(scene.completionBadgeId);
     }
-    if (choice.unlockedBonusTitle != null &&
-        !_unlockedTitles.contains(choice.unlockedBonusTitle)) {
-      _unlockedTitles.add(choice.unlockedBonusTitle!);
+    final bonusTitle = choice.unlockedBonusTitle;
+    if (bonusTitle != null && !_unlockedTitles.contains(bonusTitle)) {
+      _unlockedTitles.add(bonusTitle);
     }
 
     return choice;

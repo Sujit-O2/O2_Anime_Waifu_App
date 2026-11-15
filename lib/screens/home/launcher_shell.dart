@@ -7,7 +7,9 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/config/launcher_colors.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
+import 'package:anime_waifu/core/navigation/embedded_back_bridge.dart';
 import 'package:anime_waifu/widgets/launcher_home_action_scope.dart';
+import 'package:anime_waifu/widgets/companion/unified_companion_overlay.dart';
 
 /// LauncherShell wraps the O2 Launcher home, existing chat, and settings
 /// into a bottom-tab navigation shell with animated transitions.
@@ -110,6 +112,11 @@ class _LauncherShellState extends State<LauncherShell> {
 
   /// N12: per-tab overlay style derived from the active theme instead of a
   /// global `SystemChrome.setSystemUIOverlayStyle` call.
+  ///
+  /// Status-bar icons are always light because StatusBarScrim paints a
+  /// dark band behind them whenever the bar is revealed (keyboard opening
+  /// under immersiveSticky). The navigation bar keeps its theme mapping —
+  /// it floats over page content, not over the scrim.
   static SystemUiOverlayStyle _overlayStyleFor(BuildContext context) {
     final Brightness brightness = Theme.of(context).brightness;
     final Brightness icons = brightness == Brightness.dark
@@ -117,8 +124,8 @@ class _LauncherShellState extends State<LauncherShell> {
         : Brightness.dark;
     return SystemUiOverlayStyle(
       statusBarColor: Colors.transparent,
-      statusBarIconBrightness: icons,
-      statusBarBrightness: brightness,
+      statusBarIconBrightness: Brightness.light,
+      statusBarBrightness: Brightness.dark,
       systemNavigationBarColor: Colors.transparent,
       systemNavigationBarIconBrightness: icons,
       systemNavigationBarDividerColor: Colors.transparent,
@@ -195,6 +202,14 @@ class _LauncherShellState extends State<LauncherShell> {
       _closeAppsDrawer();
       return;
     }
+    // Full-screen companion page closes before anything else.
+    if (UnifiedCompanionOverlay.handleBack()) {
+      return;
+    }
+    // Embedded chat owns its internal pages first (drawer/nav depth).
+    if (_currentIndex == 1 && EmbeddedBackBridge.handleBack()) {
+      return;
+    }
     if (_currentIndex != 0) {
       _switchTab(0);
       return;
@@ -230,6 +245,8 @@ class _LauncherShellState extends State<LauncherShell> {
                       children: [_buildTab(0), _buildTab(1)],
                     ),
                   ),
+                  // Single shared 2D companion overlay.
+                  const UnifiedCompanionOverlay(),
                 ],
               ),
               bottomNavigationBar: _showAppDrawer || _currentIndex == 1

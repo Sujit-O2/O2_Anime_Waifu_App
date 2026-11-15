@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:anime_waifu/config/app_palette.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -123,7 +124,7 @@ class _SmartSuggestionsWidgetState extends State<SmartSuggestionsWidget>
           _loaded = true;
         });
       }
-    } catch (_) {
+    } catch (e) {
       if (mounted) setState(() => _loaded = true);
     }
   }
@@ -187,7 +188,7 @@ class _SmartSuggestionsWidgetState extends State<SmartSuggestionsWidget>
                       height: 20,
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
-                        valueColor: AlwaysStoppedAnimation(Color(0x998B5CF6)),
+                        valueColor: AlwaysStoppedAnimation(AppPalette.c998B5CF6),
                       ),
                     ),
                   ),

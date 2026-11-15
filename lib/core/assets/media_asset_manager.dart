@@ -158,9 +158,9 @@ class MediaAssetManager {
     MediaLoadAudit.recordAccess(assetId);
 
     // If exists, subtract previous size
-    if (_lruEntries.containsKey(assetId)) {
-      _currentCacheBytes -= _lruEntries[assetId]!;
-      _lruEntries.remove(assetId);
+    final prevBytes = _lruEntries.remove(assetId);
+    if (prevBytes != null) {
+      _currentCacheBytes -= prevBytes;
     }
 
     _lruEntries[assetId] = bytes;
@@ -180,8 +180,8 @@ class MediaAssetManager {
 
   /// Checks if an asset is cached. Touching it updates LRU recency.
   bool isCached(String assetId) {
-    if (_lruEntries.containsKey(assetId)) {
-      final bytes = _lruEntries.remove(assetId)!;
+    final bytes = _lruEntries.remove(assetId);
+    if (bytes != null) {
       _lruEntries[assetId] = bytes; // Move to end of LinkedHashMap (most recent)
       return true;
     }

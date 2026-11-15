@@ -6,6 +6,7 @@
 library;
 
 import 'package:anime_waifu/utils/app_ui_constants.dart';
+import 'package:anime_waifu/config/app_palette.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -40,7 +41,7 @@ class _AsyncButtonState extends State<AsyncButton> {
 
   @override
   Widget build(BuildContext context) {
-    final c = widget.color ?? const Color(0xFF22D3EE);
+    final c = widget.color ?? AppPalette.cFF22D3EE;
     return GestureDetector(
       onTap: _busy ? null : _tap,
       child: Opacity(
@@ -100,11 +101,11 @@ class LoadingOverlay extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const CircularProgressIndicator(color: Color(0xFF22D3EE)),
-                if (message != null) ...[
+                const CircularProgressIndicator(color: AppPalette.cFF22D3EE),
+                if (message case final msg?) ...[
                   const SizedBox(height: 12),
                   Text(
-                    message!,
+                    msg,
                     style: GoogleFonts.outfit(
                       color: Colors.white70,
                       fontSize: 13,

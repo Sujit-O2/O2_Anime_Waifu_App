@@ -121,6 +121,7 @@ class _ExpenseAnalyzerPageState extends State<ExpenseAnalyzerPage>
     final image = await picker.pickImage(source: ImageSource.camera, imageQuality: 80, maxWidth: 1024, maxHeight: 1024);
     if (image == null) return;
 
+    if (!mounted) return;
     setState(() => _loading = true);
     try {
       // Simulate OCR extraction
@@ -324,7 +325,7 @@ class _ExpenseAnalyzerPageState extends State<ExpenseAnalyzerPage>
                       : Theme.of(context).scaffoldBackgroundColor,
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(
-                    color: selected ? _accent : Colors.grey[700]!,
+                    color: selected ? _accent : (Colors.grey[700] ?? Colors.grey),
                   ),
                 ),
                 child: Text(
@@ -403,8 +404,8 @@ class _ExpenseAnalyzerPageState extends State<ExpenseAnalyzerPage>
   }
 
   Widget _buildSummaryCard() {
-    if (_summary == null) return const SizedBox();
-    final s = _summary!;
+    final s = _summary;
+    if (s == null) return const SizedBox();
     return Container(
       margin: const EdgeInsets.all(16),
       padding: const EdgeInsets.all(20),
@@ -604,7 +605,7 @@ class _ExpenseAnalyzerPageState extends State<ExpenseAnalyzerPage>
         data: Theme.of(
           context,
         ).copyWith(colorScheme: const ColorScheme.dark(primary: _accent)),
-        child: child!,
+        child: child ?? const SizedBox.shrink(),
       ),
     );
     if (picked != null) {

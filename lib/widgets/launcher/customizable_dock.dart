@@ -59,17 +59,20 @@ class _CustomizableDockState extends State<CustomizableDock>
     );
     if (savedJson != null && savedJson.isNotEmpty) {
       try {
-        final decoded = jsonDecode(savedJson) as List;
-        final items = decoded
-            .map((e) => DockItem.fromMap(Map<String, dynamic>.from(e)))
-            .toList();
-        if (mounted) {
-          setState(() {
-            _dockItems = items;
-          });
+        final decoded = jsonDecode(savedJson);
+        if (decoded is List) {
+          final items = decoded
+              .whereType<Map<dynamic, dynamic>>()
+              .map((e) => DockItem.fromMap(Map<String, dynamic>.from(e)))
+              .toList();
+          if (mounted) {
+            setState(() {
+              _dockItems = items;
+            });
+          }
+          return;
         }
-        return;
-      } catch (_) {
+      } catch (e) {
         // Fall through to defaults
       }
     }
@@ -146,6 +149,7 @@ class _CustomizableDockState extends State<CustomizableDock>
       builder: (_) => const _AppPickerSheet(),
     );
     if (app == null) return;
+    if (!mounted) return;
     setState(() {
       _dockItems.add(
         DockItem(
@@ -168,9 +172,19 @@ class _CustomizableDockState extends State<CustomizableDock>
   }
 
   void _launch(DockItem item) {
+    HapticGate.run(HapticFeedback.lightImpact);
+    // In-app AI chat takes priority over the external SMS app when a chat
+    // entry is tapped and the shell provided an onOpenChat callback.
+    final wantsChat = item.id == 'mms' ||
+        item.id == 'chat' ||
+        item.id == 'ai_chat' ||
+        item.id == 'chat_bubble_rounded';
+    if (wantsChat && widget.onOpenChat != null) {
+      widget.onOpenChat!();
+      return;
+    }
     final pkg = item.packageName;
     if (pkg == null || pkg.isEmpty) return;
-    HapticGate.run(HapticFeedback.lightImpact);
     AndroidBridge.instance.openApp(pkg);
   }
 
@@ -398,7 +412,8 @@ class _DockItemPreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final hasApp = item.packageName != null && item.packageName!.isNotEmpty;
+    final pkg = item.packageName;
+    final hasApp = pkg != null && pkg.isNotEmpty;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -416,7 +431,7 @@ class _DockItemPreview extends StatelessWidget {
               ],
             ),
             child: AppIcon(
-              packageName: item.packageName!,
+              packageName: pkg,
               name: item.label,
               size: 48,
               borderRadius: 14,

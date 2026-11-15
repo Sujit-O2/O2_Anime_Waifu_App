@@ -93,20 +93,34 @@ class _QuickPayPageState extends State<QuickPayPage>
 
       final payeesRaw = prefs.getString(_payeesKey);
       if (payeesRaw != null && payeesRaw.isNotEmpty) {
-        final list = jsonDecode(payeesRaw) as List<dynamic>;
-        _payees.clear();
-        _payees.addAll(
-          list.map((e) => SavedPayee.fromJson(e as Map<String, dynamic>)),
-        );
+        final decoded = jsonDecode(payeesRaw);
+        if (decoded is List) {
+          _payees.clear();
+          for (final e in decoded) {
+            if (e is Map) {
+              try {
+                _payees.add(SavedPayee.fromJson(Map<String, dynamic>.from(e)));
+              } catch (_) { /* skip corrupt stored entry; keep defaults */ }
+            }
+          }
+        }
       }
 
       final recvRaw = prefs.getString(_receivedKey);
       if (recvRaw != null && recvRaw.isNotEmpty) {
-        final list = jsonDecode(recvRaw) as List<dynamic>;
-        _receivedPayments.clear();
-        _receivedPayments.addAll(
-          list.map((e) => ReceivedPayment.fromJson(e as Map<String, dynamic>)),
-        );
+        final decoded = jsonDecode(recvRaw);
+        if (decoded is List) {
+          _receivedPayments.clear();
+          for (final e in decoded) {
+            if (e is Map) {
+              try {
+                _receivedPayments.add(
+                  ReceivedPayment.fromJson(Map<String, dynamic>.from(e)),
+                );
+              } catch (_) { /* skip corrupt stored entry; keep defaults */ }
+            }
+          }
+        }
       }
     } catch (e, st) {
       AppLogger.error('QuickPayPage', '', e, st);
@@ -138,6 +152,7 @@ class _QuickPayPageState extends State<QuickPayPage>
     final prefs = PrefsCache.instance;
     await prefs.setString(_myUpiKey, upiId);
     await prefs.setString(_myNameKey, name);
+    if (!mounted) return;
     setState(() {
       _myUpiId = upiId;
       _myName = name;
@@ -236,6 +251,7 @@ class _QuickPayPageState extends State<QuickPayPage>
     if (confirm == true) {
       _payees.removeWhere((p) => p.id == payee.id);
       await _savePayees();
+      if (!mounted) return;
       setState(() {});
       _showSnackBar('${payee.name} removed.');
     }
@@ -458,6 +474,7 @@ class _QuickPayPageState extends State<QuickPayPage>
         );
       }
     }
+    if (!mounted) return;
     setState(() {});
     _showSnackBar(
       status == UpiPaymentStatus.completed
@@ -544,6 +561,7 @@ class _QuickPayPageState extends State<QuickPayPage>
   Future<void> _deleteReceivedPayment(ReceivedPayment payment) async {
     _receivedPayments.removeWhere((r) => r.id == payment.id);
     await _saveReceived();
+    if (!mounted) return;
     setState(() {});
   }
 
@@ -2047,11 +2065,13 @@ class SavedPayee {
   };
 
   factory SavedPayee.fromJson(Map<String, dynamic> json) => SavedPayee(
-    id: json['id'],
-    name: json['name'],
-    upiId: json['upiId'],
-    phone: json['phone'],
-    createdAt: DateTime.parse(json['createdAt']),
+    id: json['id']?.toString() ?? '',
+    name: json['name']?.toString() ?? '',
+    upiId: json['upiId']?.toString() ?? '',
+    phone: json['phone']?.toString(),
+    createdAt: json['createdAt'] != null
+        ? DateTime.tryParse(json['createdAt'].toString()) ?? DateTime.now()
+        : DateTime.now(),
   );
 }
 
@@ -2080,11 +2100,13 @@ class ReceivedPayment {
 
   factory ReceivedPayment.fromJson(Map<String, dynamic> json) =>
       ReceivedPayment(
-        id: json['id'],
-        fromName: json['fromName'],
-        amount: (json['amount'] as num).toDouble(),
-        note: json['note'],
-        receivedAt: DateTime.parse(json['receivedAt']),
+        id: json['id']?.toString() ?? '',
+        fromName: json['fromName']?.toString() ?? '',
+        amount: (json['amount'] as num?)?.toDouble() ?? 0.0,
+        note: json['note']?.toString(),
+        receivedAt: json['receivedAt'] != null
+            ? DateTime.tryParse(json['receivedAt'].toString()) ?? DateTime.now()
+            : DateTime.now(),
       );
 }
 

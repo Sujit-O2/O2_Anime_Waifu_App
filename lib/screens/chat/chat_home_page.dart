@@ -1,4 +1,6 @@
 import 'package:anime_waifu/app.dart';
+import 'package:anime_waifu/screens/chat/chat_settings_loader.dart';
+import 'package:anime_waifu/config/app_palette.dart';
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:async';
 import 'dart:convert';
@@ -17,7 +19,7 @@ import 'package:anime_waifu/core/providers/companion_profile_provider.dart';
 import 'package:anime_waifu/services/companion/autonomous_companion_engine.dart';
 import 'package:anime_waifu/widgets/companion/companion_banner.dart';
 import 'package:anime_waifu/services/avatar/avatar_lipsync_service.dart';
-import 'package:anime_waifu/widgets/vrm/vrm_companion_overlay.dart';
+import 'package:anime_waifu/widgets/companion/unified_companion_overlay.dart';
 import 'package:anime_waifu/services/profile/profile_context_builder.dart';
 import 'package:anime_waifu/core/providers/settings_provider.dart';
 import 'package:anime_waifu/core/providers/voice_provider.dart';
@@ -26,6 +28,7 @@ import 'package:anime_waifu/models/chat_message.dart';
 import 'package:anime_waifu/screens/utilities/daily_ritual_page.dart';
 // Screens now registered in AppRouter — only keep direct references
 import 'package:anime_waifu/screens/utilities/features_hub_page.dart';
+import 'package:anime_waifu/screens/utilities/stats_habits_page.dart';
 import 'package:anime_waifu/screens/utilities/main_themes.dart';
 // Additional screen imports for part files
 // Voice call screen removed per user request
@@ -34,6 +37,7 @@ import 'package:anime_waifu/services/ai_personalization/assistant_mode_service.d
 import 'package:anime_waifu/services/ai_personalization/attention_focus_system.dart';
 import 'package:anime_waifu/services/ai_personalization/context_awareness_service.dart';
 import 'package:anime_waifu/services/ai_personalization/emotional_memory_service.dart';
+import 'package:anime_waifu/services/ai_personalization/mood_state_engine.dart';
 import 'package:anime_waifu/services/ai_personalization/emotional_moment_engine.dart';
 import 'package:anime_waifu/services/ai_personalization/emotional_recovery_service.dart';
 import 'package:anime_waifu/services/ai_personalization/personality_evolution_service.dart';
@@ -47,7 +51,10 @@ import 'package:anime_waifu/services/ai_personalization/simulated_life_loop.dart
 import 'package:anime_waifu/services/ai_personalization/smart_reply_service.dart';
 import 'package:anime_waifu/services/audio_voice/music_player_service.dart';
 import 'package:anime_waifu/services/audio_voice/music_service.dart';
+import 'package:anime_waifu/services/audio_voice/voice_note_service.dart';
 import 'package:anime_waifu/services/audio_voice/voice_command_normalizer.dart';
+import 'package:anime_waifu/services/audio_voice/speech_cleanup.dart';
+import 'package:anime_waifu/services/audio_voice/voice_emotion_service.dart';
 import 'package:anime_waifu/services/database_storage/firestore_service.dart';
 import 'package:anime_waifu/services/database_storage/local_cache_service.dart';
 import 'package:anime_waifu/services/games_gamification/mini_game_service.dart';
@@ -126,10 +133,17 @@ import 'package:anime_waifu/screens/utilities/main_notifications.dart';
 import 'package:anime_waifu/screens/utilities/main_settings.dart';
 import 'package:anime_waifu/screens/utilities/videos_page.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
+import 'package:anime_waifu/core/navigation/embedded_back_bridge.dart';
 import 'package:anime_waifu/widgets/launcher_home_action_scope.dart';
+import 'package:anime_waifu/core/security/permission_request_queue.dart';
 
 class ChatHomePage extends StatefulWidget {
-  const ChatHomePage({super.key});
+  /// When true, this page is a tab inside [LauncherShell] — the shell owns
+  /// app-level back (tab exit / double-back exit) via [EmbeddedBackBridge],
+  /// and this page must not call `SystemNavigator.pop()`.
+  final bool embedInShell;
+
+  const ChatHomePage({super.key, this.embedInShell = false});
 
   @override
   State<ChatHomePage> createState() => _ChatHomePageState();
@@ -161,6 +175,10 @@ class _ChatHomePageState extends State<ChatHomePage>
   set _currentVoiceText(String v) => _cp.currentVoiceText = v;
 
   final SpeechService _speechService = di.sl<SpeechService>();
+  // FEAT-AI-004: latest emotion detected in voice input (chip + comfort
+  // prefix). _pendingVoiceEmotion is consumed by the next AI reply.
+  VoiceEmotion? _lastVoiceEmotion;
+  VoiceEmotion? _pendingVoiceEmotion;
   final TtsService _ttsService = TtsService();
   final ApiService _apiService = ApiService();
   final WakeWordService _wakeWordService = WakeWordService();
@@ -243,7 +261,7 @@ class _ChatHomePageState extends State<ChatHomePage>
     '📖 Tell me an anime recommendation',
     '🦹 Rate my rizz out of 10 😂',
   ];
-  // TODO(#14,#5) God Object: 175-line prompt logic extracted to lib/core/system_prompt_builder.dart
+  // DONE(#14): Prompt logic extracted to lib/core/system_prompt_builder.dart (see SystemPromptBuilder).
   // This getter now delegates to SystemPromptBuilder for testability.
   // Future: move remaining ChatHomePage responsibilities (API, TTS, STT) to dedicated services.
   String get _zeroTwoSystemPrompt {
@@ -499,6 +517,9 @@ class _ChatHomePageState extends State<ChatHomePage>
     AppStateLifecycleCoordinator.instance.registerScreenScope(
       _lifecycleScopeId,
     );
+    if (widget.embedInShell) {
+      EmbeddedBackBridge.register(_handleEmbeddedBack);
+    }
     WidgetsBinding.instance.addObserver(this);
     // Deep Screen Vision: Observe shared screen shots over the shoulder (fix #16, #17)
     _intentSub = ReceiveSharingIntent.instance.getMediaStream().listen((
@@ -526,10 +547,13 @@ class _ChatHomePageState extends State<ChatHomePage>
         });
       }
     });
-    AppStateLifecycleCoordinator.instance.bindSubscriptionToScreen(
-      _lifecycleScopeId,
-      _intentSub!,
-    );
+    final intentSub = _intentSub;
+    if (intentSub != null) {
+      AppStateLifecycleCoordinator.instance.bindSubscriptionToScreen(
+        _lifecycleScopeId,
+        intentSub,
+      );
+    }
     ReceiveSharingIntent.instance.getInitialMedia().then((
       List<SharedMediaFile> value,
     ) {
@@ -570,6 +594,11 @@ class _ChatHomePageState extends State<ChatHomePage>
     );
 
     _speechService.onResult = _handleSpeechResult;
+    // FEAT-AI-004: show the detected voice emotion as a chip above the chat.
+    _speechService.onEmotion = (emotion) {
+      if (!mounted) return;
+      setState(() => _lastVoiceEmotion = emotion);
+    };
     _speechService.onStatus = (status) {
       _onSpeechStatusChanged(status);
     };
@@ -591,19 +620,25 @@ class _ChatHomePageState extends State<ChatHomePage>
         _addNotifToHistory('🔥 Daily Streak: Day $streak! (+$bonus💖)'),
       );
     });
-    AppStateLifecycleCoordinator.instance.bindSubscriptionToScreen(
-      _lifecycleScopeId,
-      _affectionSub!,
-    );
+    final affSub = _affectionSub;
+    if (affSub != null) {
+      AppStateLifecycleCoordinator.instance.bindSubscriptionToScreen(
+        _lifecycleScopeId,
+        affSub,
+      );
+    }
     _milestoneSub = AffectionService.instance.onPointsMilestone.listen((
       milestone,
     ) {
       if (mounted) MilestoneCelebration.show(context, milestone);
     });
-    AppStateLifecycleCoordinator.instance.bindSubscriptionToScreen(
-      _lifecycleScopeId,
-      _milestoneSub!,
-    );
+    final mileSub = _milestoneSub;
+    if (mileSub != null) {
+      AppStateLifecycleCoordinator.instance.bindSubscriptionToScreen(
+        _lifecycleScopeId,
+        mileSub,
+      );
+    }
     _levelUpSub = AffectionService.instance.onLevelUp.listen((level) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -614,11 +649,19 @@ class _ChatHomePageState extends State<ChatHomePage>
         ),
       );
     });
-    AppStateLifecycleCoordinator.instance.bindSubscriptionToScreen(
-      _lifecycleScopeId,
-      _levelUpSub!,
-    );
+    final lvlSub = _levelUpSub;
+    if (lvlSub != null) {
+      AppStateLifecycleCoordinator.instance.bindSubscriptionToScreen(
+        _lifecycleScopeId,
+        lvlSub,
+      );
+    }
 
+    _ttsService.onSpeechText = AvatarLipSyncService.instance.setSpeechText;
+    _ttsService.onSpeechProgress =
+        AvatarLipSyncService.instance.updateSpeechProgress;
+    _ttsService.onSpeechAmplitudeEnvelope =
+        AvatarLipSyncService.instance.setAudioAmplitudeEnvelope;
     _ttsService.onStart = () {
       if (mounted) {
         setState(() => _isSpeaking = true);
@@ -778,7 +821,7 @@ class _ChatHomePageState extends State<ChatHomePage>
     final normalized = WaifuProfiles.normalize(persona);
     try {
       await WaifuProfileApplier.apply(context, normalized);
-    } catch (_) {
+    } catch (e) {
       final prefs = PrefsCache.instance;
       await prefs.setString(_personaPrefKey, normalized);
     }
@@ -1045,8 +1088,9 @@ class _ChatHomePageState extends State<ChatHomePage>
   /// Caches result for [_phase2TtlSeconds] unless new user messages arrive.
   Future<void> _refreshPhase2Extras() async {
     // Skip if cache is still fresh AND no new user messages
-    if (_lastPhase2Refresh != null) {
-      final elapsed = DateTime.now().difference(_lastPhase2Refresh!).inSeconds;
+    final lastRefresh = _lastPhase2Refresh;
+    if (lastRefresh != null) {
+      final elapsed = DateTime.now().difference(lastRefresh).inSeconds;
       if (elapsed < _phase2TtlSeconds &&
           _messages.length == _lastPhase2MsgCount) {
         return;
@@ -1373,7 +1417,9 @@ class _ChatHomePageState extends State<ChatHomePage>
 
         // Request Notification Permission for Android 13+
         if (await Permission.notification.isDenied) {
-          await Permission.notification.request();
+          await PermissionRequestQueue.run(
+            () => Permission.notification.request(),
+          );
         }
         var canNotifications = await _assistantModeService
             .canPostNotifications();
@@ -1521,19 +1567,11 @@ class _ChatHomePageState extends State<ChatHomePage>
         // permissions concurrently at startup, which makes permission_handler
         // throw "A request for permissions is already running". Retry instead
         // of letting the mic permission silently fail.
-        for (int attempt = 0; attempt < 3; attempt++) {
-          try {
-            status = await Permission.microphone.request();
-            break;
-          } on PlatformException catch (e) {
-            if (kDebugMode)
-              AppLogger.debug(
-                'Permissions',
-                'Mic request raced, retry ${attempt + 1}: $e',
-              );
-            await Future.delayed(Duration(milliseconds: 500 * (attempt + 1)));
-          }
-        }
+        // Serialized queue: several widgets request permissions at startup
+        // and permission_handler rejects overlapping requests.
+        status = await PermissionRequestQueue.run(
+          () => Permission.microphone.request(),
+        );
         if (kDebugMode)
           AppLogger.debug('Permissions', 'Request result: $status');
       } else if (status.isPermanentlyDenied) {
@@ -2211,62 +2249,32 @@ class _ChatHomePageState extends State<ChatHomePage>
   }
 
   Future<void> _loadWakePreferences() async {
-    final prefs = PrefsCache.instance;
-    final enabled =
-        prefs.getBool(PrefsKeys.wakeWordEnabled) ?? true; // Default ON
-    final idleEnabled = prefs.getBool(PrefsKeys.idleTimerEnabled) ?? true;
-    final idleDuration = prefs.getInt(PrefsKeys.idleDurationSeconds) ?? 600;
-    final proactiveInterval =
-        prefs.getInt(PrefsKeys.proactiveIntervalSeconds) ?? 1800;
-    final proactiveRandom =
-        prefs.getBool(PrefsKeys.proactiveRandomEnabled) ?? true;
-    final proactiveEn = prefs.getBool(PrefsKeys.proactiveEnabled) ?? true;
-    final dualVoiceEnabled = prefs.getBool('dual_voice_enabled_v1') ?? false;
-    final dualVoiceSecondary =
-        prefs.getString('dual_voice_secondary_v1') ?? 'alloy';
-    final liteModeEnabled = prefs.getBool('lite_mode_enabled_v1') ?? false;
-    final appLockEnabled = prefs.getBool('app_lock_enabled') ?? false;
-
-    final advancedMemoryLimit =
-        prefs.getInt('flutter.advanced_memory_limit') ?? 15;
-    final advancedDebugLogs =
-        prefs.getBool('flutter.advanced_debug_logs') ?? false;
-    final advancedStrictWake =
-        prefs.getBool('flutter.advanced_strict_wake') ?? false;
-
-    final voiceModel = prefs.getString(PrefsKeys.voiceModel) ?? 'english';
-    final persona = prefs.getString(_personaPrefKey) ?? 'Default';
-
-    // Provider-managed settings:
-    _sp.dualVoiceEnabled = dualVoiceEnabled;
-    _sp.dualVoiceSecondary = dualVoiceSecondary;
-    _sp.liteModeEnabled = liteModeEnabled;
-    _sp.appLockEnabled = appLockEnabled;
-    _sp.adultModeEnabled = prefs.getBool('adult_mode_enabled') ?? false;
-    _sp.advancedMemoryLimit = advancedMemoryLimit;
-    _sp.advancedDebugLogs = advancedDebugLogs;
-    _sp.advancedStrictWake = advancedStrictWake;
-
+    final snapshot = loadChatSettings(
+      sp: _sp,
+      vp: _vp,
+      cp: _cp,
+      personaPrefKey: _personaPrefKey,
+    );
     if (mounted) {
       setState(() {
-        _wakeWordEnabledByUser = enabled;
-        _idleTimerEnabled = idleEnabled;
-        _idleDurationSeconds = idleDuration;
-        _proactiveIntervalSeconds = proactiveInterval;
-        _proactiveRandomEnabled = proactiveRandom;
-        _proactiveEnabled = proactiveEn;
-        _voiceModel = voiceModel;
-        _selectedPersona = persona;
+        _wakeWordEnabledByUser = snapshot.wakeWordEnabledByUser;
+        _idleTimerEnabled = snapshot.idleTimerEnabled;
+        _idleDurationSeconds = snapshot.idleDurationSeconds;
+        _proactiveIntervalSeconds = snapshot.proactiveIntervalSeconds;
+        _proactiveRandomEnabled = snapshot.proactiveRandomEnabled;
+        _proactiveEnabled = snapshot.proactiveEnabled;
+        _voiceModel = snapshot.voiceModel;
+        _selectedPersona = snapshot.selectedPersona;
       });
     } else {
-      _wakeWordEnabledByUser = enabled;
-      _idleTimerEnabled = idleEnabled;
-      _idleDurationSeconds = idleDuration;
-      _proactiveIntervalSeconds = proactiveInterval;
-      _proactiveRandomEnabled = proactiveRandom;
-      _proactiveEnabled = proactiveEn;
-      _voiceModel = voiceModel;
-      _selectedPersona = persona;
+      _wakeWordEnabledByUser = snapshot.wakeWordEnabledByUser;
+      _idleTimerEnabled = snapshot.idleTimerEnabled;
+      _idleDurationSeconds = snapshot.idleDurationSeconds;
+      _proactiveIntervalSeconds = snapshot.proactiveIntervalSeconds;
+      _proactiveRandomEnabled = snapshot.proactiveRandomEnabled;
+      _proactiveEnabled = snapshot.proactiveEnabled;
+      _voiceModel = snapshot.voiceModel;
+      _selectedPersona = snapshot.selectedPersona;
     }
     _syncLiteModeRuntime();
     if (_idleTimerEnabled) {
@@ -2371,6 +2379,9 @@ class _ChatHomePageState extends State<ChatHomePage>
   @override
   void dispose() {
     _isDisposed = true;
+    if (widget.embedInShell) {
+      EmbeddedBackBridge.unregister(_handleEmbeddedBack);
+    }
     AppStateLifecycleCoordinator.instance.disposeScreen(_lifecycleScopeId);
     _removeProactiveListener?.call();
     _removeProactiveListener = null;
@@ -2402,8 +2413,8 @@ class _ChatHomePageState extends State<ChatHomePage>
       }),
     );
     unawaited(
-      _ttsService.stop().catchError((Object e) {
-        if (kDebugMode) AppLogger.debug('Dispose', 'tts stop error: $e');
+      _ttsService.dispose().catchError((Object e) {
+        if (kDebugMode) AppLogger.debug('Dispose', 'tts dispose error: $e');
       }),
     );
     unawaited(
@@ -2696,8 +2707,8 @@ class _ChatHomePageState extends State<ChatHomePage>
       if (!_wakeWordEnabledByUser) return;
       if (_isManualMicSession) return;
       final now = DateTime.now();
-      if (_lastWakeDetectedAt != null &&
-          now.difference(_lastWakeDetectedAt!) < _wakeDetectCooldown) {
+      final lastWake = _lastWakeDetectedAt;
+      if (lastWake != null && now.difference(lastWake) < _wakeDetectCooldown) {
         return;
       }
       if (_isBusy || _isSpeaking || _speechService.listening) {
@@ -3400,11 +3411,33 @@ class _ChatHomePageState extends State<ChatHomePage>
     }
 
     if (text.isNotEmpty) {
+      // FEAT-VOX-008: clean the STT transcript before it enters chat.
+      final cleanedText = SpeechCleanup.clean(text);
+      if (cleanedText.isEmpty) {
+        if (wasManualMic && mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text(
+                "Didn't catch that — please speak into the mic and try again.",
+              ),
+              duration: Duration(seconds: 3),
+            ),
+          );
+        }
+        _scrollToBottom();
+        return;
+      }
+      text = cleanedText;
       _lastWakeResultHadCommand = true;
       _consecutiveWakeMisses = 0;
       _idleBlockedUntilUserMessage = false;
       _resetIdleTimer();
       _suspendWakeWord = true;
+
+      // FEAT-AI-004: carry the detected voice emotion into the AI reply so
+      // sad/stressed speech gets a comforting response (see _sendToApiAndReply).
+      final voiceEmotion = _speechService.lastEmotion ?? _lastVoiceEmotion;
+      if (voiceEmotion != null) _pendingVoiceEmotion = voiceEmotion;
 
       // ── Voice Fast-Path: detect intent client-side (zero LLM cost) ──────────
       final syntheticAction = VoiceCommandNormalizer.normalize(text);
@@ -4012,6 +4045,112 @@ class _ChatHomePageState extends State<ChatHomePage>
     if (mounted) setState(() => _selectedImage = null);
   }
 
+  // ── FEAT-VOX-006: voice note ────────────────────────────────────────────
+  /// Dialog that synthesises a voice note from either the last assistant
+  /// message (pre-filled) or typed text, then appends it as a [ChatMessage]
+  /// carrying `audioUrl`. The bubble's inline player plays the local file.
+  Future<void> _showVoiceNoteDialog() async {
+    final lastAssistant = _messages.lastWhere(
+      (m) => m.role == 'assistant' && m.content.trim().isNotEmpty,
+      orElse: () => ChatMessage(role: 'assistant', content: ''),
+    );
+    final ctrl = TextEditingController(text: lastAssistant.content);
+    bool synthesizing = false;
+    final result = await showDialog<(String, String)?>(
+      context: context,
+      barrierDismissible: !synthesizing,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialogState) => AlertDialog(
+          backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+          title: Text(
+            '🎤 Voice note',
+            style: GoogleFonts.outfit(
+              color: Theme.of(context).colorScheme.onSurface,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          content: TextField(
+            controller: ctrl,
+            autofocus: true,
+            maxLines: 4,
+            style: GoogleFonts.outfit(
+              color: Theme.of(context).colorScheme.onSurface,
+            ),
+            decoration: InputDecoration(
+              hintText: 'Text to speak… (defaults to last reply)',
+              hintStyle: GoogleFonts.outfit(
+                color: Theme.of(
+                  context,
+                ).colorScheme.onSurface.withValues(alpha: 0.4),
+              ),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: synthesizing ? null : () => Navigator.pop(ctx, null),
+              child: Text(
+                'Cancel',
+                style: GoogleFonts.outfit(
+                  color: Theme.of(
+                    context,
+                  ).colorScheme.onSurface.withValues(alpha: 0.6),
+                ),
+              ),
+            ),
+            FilledButton(
+              onPressed: synthesizing
+                  ? null
+                  : () async {
+                      final text = ctrl.text.trim();
+                      if (text.isEmpty) return;
+                      final messenger = ScaffoldMessenger.of(context);
+                      setDialogState(() => synthesizing = true);
+                      final file = await VoiceNoteService(
+                        tts: _ttsService,
+                      ).synthesizeNote(text);
+                      if (file == null) {
+                        if (ctx.mounted) {
+                          setDialogState(() => synthesizing = false);
+                        }
+                        if (context.mounted) {
+                          messenger.showSnackBar(
+                            const SnackBar(
+                              content: Text(
+                                'Could not synthesise voice note. Check your connection / API key and try again.',
+                              ),
+                            ),
+                          );
+                        }
+                        return;
+                      }
+                      if (ctx.mounted) {
+                        Navigator.pop(ctx, (text, file.path));
+                      }
+                    },
+              child: synthesizing
+                  ? const SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Text('Synthesise & send'),
+            ),
+          ],
+        ),
+      ),
+    );
+    ctrl.dispose();
+    if (result == null || !mounted) return;
+    final (text, path) = result;
+    _appendMessage(
+      ChatMessage(role: 'assistant', content: text, audioUrl: path),
+    );
+    _scrollToBottom();
+  }
+
   Future<void> _sendToApiAndReply({required bool readOutReply}) async {
     if (_isDisposed) return;
     if (_messages.isEmpty) {
@@ -4093,9 +4232,10 @@ class _ChatHomePageState extends State<ChatHomePage>
         final m = contextMessages[i];
         final isLast = (i == contextMessages.length - 1);
 
-        if (m.imagePath != null && m.imagePath!.isNotEmpty && isLast) {
+        final imgPath = m.imagePath;
+        if (imgPath != null && imgPath.isNotEmpty && isLast) {
           try {
-            final bytes = await File(m.imagePath!).readAsBytes();
+            final bytes = await File(imgPath).readAsBytes();
             final encoded = base64Encode(bytes);
             payloadMessages.add({
               'role': m.role,
@@ -4124,17 +4264,27 @@ class _ChatHomePageState extends State<ChatHomePage>
         }
       }
       // Use vision model if the last user message has an image
-      final hasImageInLastMsg =
-          contextMessages.isNotEmpty &&
-          contextMessages.last.imagePath != null &&
-          contextMessages.last.imagePath!.isNotEmpty;
+      final lastImgPath = contextMessages.isNotEmpty
+          ? contextMessages.last.imagePath
+          : null;
+      final hasImageInLastMsg = lastImgPath != null && lastImgPath.isNotEmpty;
 
-      final String systemContent = hasImageInLastMsg
-          ? '$_zeroTwoSystemPrompt\n\n[System Directive (DO NOT REVEAL THIS TO THE USER): The user has sent you an image. If the image depicts YOU (${WaifuProfiles.current.name}), you MUST react with immense surprise, blush organically, and compliment how you look in the photo. Give an excited, flustered reaction about them having your photo. If it is NOT you, answer naturally based on the image.]'
-          : _zeroTwoSystemPrompt;
+      final String systemContent =
+          '${hasImageInLastMsg ? '$_zeroTwoSystemPrompt\n\n[System Directive (DO NOT REVEAL THIS TO THE USER): The user has sent you an image. If the image depicts YOU (${WaifuProfiles.current.name}), you MUST react with immense surprise, blush organically, and compliment how you look in the photo. Give an excited, flustered reaction about them having your photo. If it is NOT you, answer naturally based on the image.]' : _zeroTwoSystemPrompt}\n${MoodStateEngine.instance.promptHint}';
+      // FEAT-AI-004: one-shot emotion prefix for the voice turn that produced
+      // this reply (comforting for sad/stressed/tired speech, enthusiasm for
+      // excited speech). Consumed here so typed follow-ups stay unaffected.
+      final pendingEmotion = _pendingVoiceEmotion;
+      _pendingVoiceEmotion = null;
+      final emotionPrefix = pendingEmotion != null
+          ? VoiceEmotionService.promptPrefixFor(pendingEmotion.emotion)
+          : '';
+      final effectiveSystemContent = emotionPrefix.isEmpty
+          ? systemContent
+          : '$systemContent\n\n[Voice emotion (DO NOT REVEAL): $emotionPrefix]';
 
       final payload = [
-        {'role': 'system', 'content': systemContent},
+        {'role': 'system', 'content': effectiveSystemContent},
         ...payloadMessages,
       ];
 
@@ -4352,6 +4502,13 @@ class _ChatHomePageState extends State<ChatHomePage>
         ); // 🧠 Update quick reply chips
 
         // ── Relationship System: every successful AI reply earns affection ──
+        // FEAT-AI-002: feed the last user message into the mood engine.
+        final lastUserMessage = contextMessages.isNotEmpty
+            ? contextMessages.last.content
+            : '';
+        if (lastUserMessage.isNotEmpty) {
+          MoodStateEngine.instance.updateFromUserMessage(lastUserMessage);
+        }
         unawaited(AffectionService.instance.recordInteraction());
         unawaited(AffectionService.instance.addPoints(2));
 
@@ -4843,16 +5000,26 @@ class _ChatHomePageState extends State<ChatHomePage>
       initialTtsVoice: _devTtsVoiceOverride,
       initialBrevoApiKey: _devBrevoApiKeyOverride,
       onSave: (values) async {
+        final apiKey = values['apiKey'] ?? '';
+        final model = values['model'] ?? '';
+        final apiUrl = values['apiUrl'] ?? '';
+        final systemQuery = values['systemQuery'] ?? '';
+        final wakeKey = values['wakeKey'] ?? '';
+        final ttsApiKey = values['ttsApiKey'] ?? '';
+        final ttsModel = values['ttsModel'] ?? '';
+        final ttsVoice = values['ttsVoice'] ?? '';
+        final brevoApiKey = values['brevoApiKey'] ?? '';
+
         await _sp.applyDevConfig(
-          apiKey: values['apiKey']!,
-          model: values['model']!,
-          apiUrl: values['apiUrl']!,
-          systemQuery: values['systemQuery']!,
-          wakeKey: values['wakeKey']!,
-          ttsApiKey: values['ttsApiKey']!,
-          ttsModel: values['ttsModel']!,
-          ttsVoice: values['ttsVoice']!,
-          brevoApiKey: values['brevoApiKey']!,
+          apiKey: apiKey,
+          model: model,
+          apiUrl: apiUrl,
+          systemQuery: systemQuery,
+          wakeKey: wakeKey,
+          ttsApiKey: ttsApiKey,
+          ttsModel: ttsModel,
+          ttsVoice: ttsVoice,
+          brevoApiKey: brevoApiKey,
         );
         // Remove old plaintext backups if they exist to prevent leakage
         final prefs = PrefsCache.instance;
@@ -4861,20 +5028,20 @@ class _ChatHomePageState extends State<ChatHomePage>
         await prefs.remove(PrefsKeys.devBrevoApiKeyOverride);
         await prefs.remove(PrefsKeys.devWakeKeyOverride);
         _apiService.configure(
-          apiKeyOverride: values['apiKey']!,
-          modelOverride: values['model']!,
-          urlOverride: values['apiUrl']!,
-          brevoApiKeyOverride: values['brevoApiKey']!,
+          apiKeyOverride: apiKey,
+          modelOverride: model,
+          urlOverride: apiUrl,
+          brevoApiKeyOverride: brevoApiKey,
         );
-        _speechService.configure(apiKeyOverride: values['apiKey']!);
-        _wakeWordService.configure(accessKeyOverride: values['wakeKey']!);
-        final ttsSaveKey = values['ttsApiKey']!.trim().isNotEmpty
-            ? values['ttsApiKey']!.trim()
+        _speechService.configure(apiKeyOverride: apiKey);
+        _wakeWordService.configure(accessKeyOverride: wakeKey);
+        final ttsSaveKey = ttsApiKey.trim().isNotEmpty
+            ? ttsApiKey.trim()
             : const String.fromEnvironment('API_KEY', defaultValue: '');
         _ttsService.configure(
           apiKeyOverride: ttsSaveKey.isNotEmpty ? ttsSaveKey : null,
-          modelOverride: values['ttsModel']!,
-          voiceOverride: values['ttsVoice']!,
+          modelOverride: ttsModel,
+          voiceOverride: ttsVoice,
         );
         await _reloadWakeWordService();
         _checkApiKey();
@@ -5123,6 +5290,17 @@ class _ChatHomePageState extends State<ChatHomePage>
     await _ensureWakeWordActive();
   }
 
+  /// Shell back hook: consume only when chat is on an internal page.
+  bool _handleEmbeddedBack() {
+    if (_navIndex != 0) {
+      if (mounted) {
+        setState(() => _navIndex = 0);
+      }
+      return true;
+    }
+    return false;
+  }
+
   @override
   Widget build(BuildContext context) {
     return ValueListenableBuilder<AppThemeMode>(
@@ -5138,11 +5316,16 @@ class _ChatHomePageState extends State<ChatHomePage>
           canPop: false,
           onPopInvokedWithResult: (bool didPop, _) {
             if (didPop) return;
+            // Embedded in LauncherShell: only handle chat's internal pages.
+            // Tab exit / app exit is owned by the shell via EmbeddedBackBridge.
             if (_navIndex != 0) {
               if (mounted) {
                 setState(() => _navIndex = 0);
               }
-            } else if (Navigator.canPop(context)) {
+              return;
+            }
+            if (widget.embedInShell) return;
+            if (Navigator.canPop(context)) {
               Navigator.pop(context);
             } else {
               SystemNavigator.pop();
@@ -5242,13 +5425,16 @@ class _ChatHomePageState extends State<ChatHomePage>
                                             decoration: BoxDecoration(
                                               gradient: LinearGradient(
                                                 colors: [
-                                                  primary.withValues(alpha: 0.14),
-                                                  primary.withValues(alpha: 0.06),
+                                                  primary.withValues(
+                                                    alpha: 0.14,
+                                                  ),
+                                                  primary.withValues(
+                                                    alpha: 0.06,
+                                                  ),
                                                 ],
                                               ),
-                                              borderRadius: BorderRadius.circular(
-                                                12,
-                                              ),
+                                              borderRadius:
+                                                  BorderRadius.circular(12),
                                               border: Border.all(
                                                 color: primary.withValues(
                                                   alpha: 0.18,
@@ -5266,14 +5452,65 @@ class _ChatHomePageState extends State<ChatHomePage>
                                       ),
                                       const Spacer(),
                                       // Streak — hide text label on very narrow, keep pill
-                                      if (AffectionService.instance.streakDays >=
+                                      if (AffectionService
+                                              .instance
+                                              .streakDays >=
                                           2) ...[
                                         AnimatedStreakBadge(
-                                          streak:
-                                              AffectionService.instance.streakDays,
+                                          streak: AffectionService
+                                              .instance
+                                              .streakDays,
                                         ),
                                         const SizedBox(width: 6),
                                       ],
+                                      // Stats & Habits Button — 42px glass
+                                      GestureDetector(
+                                        onTap: () {
+                                          if (_hapticFeedbackEnabled) {
+                                            HapticGate.run(
+                                              HapticFeedback.selectionClick,
+                                            );
+                                          }
+                                          Navigator.push(
+                                            context,
+                                            MaterialPageRoute(
+                                              builder: (_) =>
+                                                  const StatsAndHabitsPage(),
+                                            ),
+                                          );
+                                        },
+                                        child: Container(
+                                          width: 42,
+                                          height: 42,
+                                          decoration: BoxDecoration(
+                                            gradient: LinearGradient(
+                                              colors: [
+                                                tokens.panelElevated.withValues(
+                                                  alpha: 0.9,
+                                                ),
+                                                tokens.panel.withValues(
+                                                  alpha: 0.85,
+                                                ),
+                                              ],
+                                            ),
+                                            borderRadius: BorderRadius.circular(
+                                              12,
+                                            ),
+                                            border: Border.all(
+                                              color: tokens.outline.withValues(
+                                                alpha: 0.22,
+                                              ),
+                                              width: 0.8,
+                                            ),
+                                          ),
+                                          child: Icon(
+                                            Icons.insights_rounded,
+                                            color: primary,
+                                            size: 20,
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 6),
                                       // Notif bell — 42px glass, never clipped
                                       GestureDetector(
                                         onTap: () {
@@ -5303,16 +5540,22 @@ class _ChatHomePageState extends State<ChatHomePage>
                                                     ]
                                                   : [
                                                       tokens.panelElevated
-                                                          .withValues(alpha: 0.9),
+                                                          .withValues(
+                                                            alpha: 0.9,
+                                                          ),
                                                       tokens.panel.withValues(
                                                         alpha: 0.85,
                                                       ),
                                                     ],
                                             ),
-                                            borderRadius: BorderRadius.circular(12),
+                                            borderRadius: BorderRadius.circular(
+                                              12,
+                                            ),
                                             border: Border.all(
                                               color: _hasUnreadNotifs
-                                                  ? primary.withValues(alpha: 0.32)
+                                                  ? primary.withValues(
+                                                      alpha: 0.32,
+                                                    )
                                                   : tokens.outline.withValues(
                                                       alpha: 0.22,
                                                     ),
@@ -5337,12 +5580,14 @@ class _ChatHomePageState extends State<ChatHomePage>
                                                 _hasUnreadNotifs
                                                     ? Icons
                                                           .notifications_active_rounded
-                                                    : Icons.notifications_outlined,
+                                                    : Icons
+                                                          .notifications_outlined,
                                                 color: _hasUnreadNotifs
                                                     ? primary
-                                                    : colors.onSurface.withValues(
-                                                        alpha: 0.85,
-                                                      ),
+                                                    : colors.onSurface
+                                                          .withValues(
+                                                            alpha: 0.85,
+                                                          ),
                                                 size: 20,
                                               ),
                                               if (_navIndex != 1 &&
@@ -5357,12 +5602,14 @@ class _ChatHomePageState extends State<ChatHomePage>
                                                       color: Colors.redAccent,
                                                       shape: BoxShape.circle,
                                                       border: Border.all(
-                                                        color: tokens.panelElevated,
+                                                        color: tokens
+                                                            .panelElevated,
                                                         width: 1.4,
                                                       ),
                                                       boxShadow: [
                                                         BoxShadow(
-                                                          color: Colors.redAccent
+                                                          color: Colors
+                                                              .redAccent
                                                               .withValues(
                                                                 alpha: 0.5,
                                                               ),
@@ -5425,9 +5672,7 @@ class _ChatHomePageState extends State<ChatHomePage>
                                           mainAxisSize: MainAxisSize.min,
                                           children: [
                                             Container(
-                                              padding: const EdgeInsets.all(
-                                                4,
-                                              ),
+                                              padding: const EdgeInsets.all(4),
                                               decoration: BoxDecoration(
                                                 color: primary.withValues(
                                                   alpha: 0.16,
@@ -5445,8 +5690,7 @@ class _ChatHomePageState extends State<ChatHomePage>
                                               child: Text(
                                                 WaifuProfiles.current.aiLabel,
                                                 maxLines: 1,
-                                                overflow:
-                                                    TextOverflow.ellipsis,
+                                                overflow: TextOverflow.ellipsis,
                                                 style: GoogleFonts.outfit(
                                                   fontWeight: FontWeight.w800,
                                                   letterSpacing: 1.4,
@@ -5498,6 +5742,23 @@ class _ChatHomePageState extends State<ChatHomePage>
                             chatList: Column(
                               children: [
                                 const CompanionBanner(),
+                                // FEAT-AI-004: emotion chip for the latest voice turn.
+                                if (_lastVoiceEmotion != null)
+                                  Padding(
+                                    padding: const EdgeInsets.only(top: 6),
+                                    child: Chip(
+                                      avatar: Text(
+                                        _lastVoiceEmotion!.emotion.emoji,
+                                        style: const TextStyle(fontSize: 13),
+                                      ),
+                                      label: Text(
+                                        VoiceEmotionService.chipLabelFor(
+                                          _lastVoiceEmotion!,
+                                        ),
+                                        style: const TextStyle(fontSize: 12),
+                                      ),
+                                    ),
+                                  ),
                                 Expanded(child: _buildChatList()),
                               ],
                             ),
@@ -5581,9 +5842,11 @@ class _ChatHomePageState extends State<ChatHomePage>
                       _messages.isEmpty &&
                       !_isBusy)
                     Positioned.fill(child: ParticleOverlay(key: _particleKey)),
-                  // ── VRM Companion Overlay (draggable floating waifu) ──────
-                  if (_navIndex == 0 && !_isMultiSelectMode)
-                    const VrmCompanionOverlay(),
+                  // ── Companion Overlay (only when NOT in shell) ─────
+                  if (!widget.embedInShell &&
+                      _navIndex == 0 &&
+                      !_isMultiSelectMode)
+                    const UnifiedCompanionOverlay(),
                   // ── Multi-Select Delete Action Bar ────────────────────────────
                   if (_isMultiSelectMode)
                     ChatUiHelpers.buildDeleteActionBar(
@@ -5688,7 +5951,7 @@ class _ChatHomePageState extends State<ChatHomePage>
             const SnackBar(
               content: Text('Swipe down once more to load older messages...'),
               duration: Duration(seconds: 2),
-              backgroundColor: Color(0xFF9B59B6),
+              backgroundColor: AppPalette.cFF9B59B6,
             ),
           );
           await Future.delayed(const Duration(milliseconds: 600));
@@ -5747,7 +6010,7 @@ class _ChatHomePageState extends State<ChatHomePage>
 
   /// Triggers floating particle animation based on message emotion
   void _triggerParticles(String text) {
-    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
+    final tokens = context.appTokens;
     final emotion = EmotionBubbleTheme.detect(text, tokens);
     if (emotion.glowColor.alpha == 0) return; // neutral — no particles
     final emotionName = ChatController.emotionName(emotion);
@@ -5856,7 +6119,7 @@ class _ChatHomePageState extends State<ChatHomePage>
           if (!await extDir.exists()) await extDir.create(recursive: true);
           final extFile = File('${extDir.path}/$fileName');
           await extFile.writeAsBytes(response.bodyBytes);
-        } catch (_) {
+        } catch (e) {
           // External storage may not be accessible, app-internal save is enough
         }
 
@@ -5938,11 +6201,28 @@ class _ChatHomePageState extends State<ChatHomePage>
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 // Image preview — modular attachment pill
-                if (_selectedImage != null)
+                if (_selectedImage case final img?)
                   ChatImageAttachmentPreview(
-                    imageFile: _selectedImage!,
+                    imageFile: img,
                     onRemove: _removeSelectedImage,
                   ),
+                // FEAT-VOX-006 — voice note entry point
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton.icon(
+                    onPressed: () => unawaited(_showVoiceNoteDialog()),
+                    icon: const Icon(Icons.mic_rounded, size: 16),
+                    label: const Text('Voice note'),
+                    style: TextButton.styleFrom(
+                      visualDensity: VisualDensity.compact,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 2,
+                      ),
+                      foregroundColor: primary,
+                    ),
+                  ),
+                ),
                 // BEAST input bar — perfect alignment, buttery morph
                 RepaintBoundary(
                   child: PremiumChatInputBar(
@@ -6078,7 +6358,7 @@ class _ChatHomePageState extends State<ChatHomePage>
             return Map<String, String>.from(decoded);
           }
           return {'msg': s, 'ts': ''};
-        } catch (_) {
+        } catch (e) {
           return {'msg': s, 'ts': ''};
         }
       }).toList();

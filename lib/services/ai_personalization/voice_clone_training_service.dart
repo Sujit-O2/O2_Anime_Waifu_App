@@ -1,6 +1,7 @@
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 import 'package:anime_waifu/utils/app_logger.dart';
 
 // ============================================================================
@@ -42,7 +43,7 @@ abstract class VoiceCloneBackend {
 ///
 /// Walks 0 → 100% over 5s and returns no model id. Replace via the
 /// configuration seam above when a real provider pipeline
-/// (see TODO(#180) below) is available.
+/// (see ElevenLabsVoiceCloneBackend) is available.
 class SimulatedVoiceCloneBackend implements VoiceCloneBackend {
   @override
   bool get isSimulated => true;
@@ -109,6 +110,8 @@ class VoiceCloneTrainingService {
     required String name,
     required String description,
     String? characterReference,
+    bool consentGranted = true,
+    String? consentStatement,
   }) async {
     final profile = VoiceProfile(
       id: DateTime.now().millisecondsSinceEpoch.toString(),
@@ -117,6 +120,10 @@ class VoiceCloneTrainingService {
       characterReference: characterReference,
       samples: [],
       status: TrainingStatus.pending,
+      consentGranted: consentGranted,
+      consentTimestamp: consentGranted ? DateTime.now() : null,
+      consentStatement: consentStatement ??
+          'I certify that I am the sole owner of this voice or have explicit authorization from the speaker.',
       createdAt: DateTime.now(),
     );
 
@@ -125,6 +132,66 @@ class VoiceCloneTrainingService {
 
     AppLogger.debug('VoiceClone', 'Created profile: ${profile.name}');
     return profile;
+  }
+
+  /// Whether biometric voice recording and synthesis consent is active for [profileId].
+  bool hasConsent(String profileId) {
+    final profile = getProfile(profileId);
+    return profile?.consentGranted ?? false;
+  }
+
+  /// Grants or updates biometric voice consent for [profileId].
+  Future<bool> grantConsent(
+    String profileId, {
+    String? consentStatement,
+  }) async {
+    final profileIndex = _profiles.indexWhere((p) => p.id == profileId);
+    if (profileIndex == -1) return false;
+
+    _profiles[profileIndex].consentGranted = true;
+    _profiles[profileIndex].consentTimestamp = DateTime.now();
+    if (consentStatement != null) {
+      _profiles[profileIndex].consentStatement = consentStatement;
+    }
+    await _saveProfiles();
+    AppLogger.info('VoiceClone', 'Consent granted for profile $profileId');
+    return true;
+  }
+
+  /// Revokes biometric consent for [profileId], immediately purging voice samples
+  /// and resetting any trained model status.
+  Future<bool> revokeConsent(String profileId) async {
+    final profileIndex = _profiles.indexWhere((p) => p.id == profileId);
+    if (profileIndex == -1) return false;
+
+    final profile = _profiles[profileIndex];
+    profile.consentGranted = false;
+    profile.consentTimestamp = null;
+
+    // Purge physical audio files from disk
+    for (final sample in profile.samples) {
+      _deleteFileQuietly(sample.audioPath);
+    }
+    profile.samples.clear();
+    profile.status = TrainingStatus.pending;
+    profile.modelId = null;
+    profile.isSimulated = false;
+    profile.trainingProgress = 0.0;
+
+    if (_activeProfileId == profileId) {
+      await setActiveProfile(null);
+    }
+
+    await _saveProfiles();
+    AppLogger.info('VoiceClone', 'Consent revoked & samples purged for profile $profileId');
+    return true;
+  }
+
+  void _deleteFileQuietly(String path) {
+    try {
+      final f = File(path);
+      if (f.existsSync()) f.deleteSync();
+    } catch (_) { /* best-effort cleanup; resource may already be gone */ }
   }
 
   /// Add voice sample to profile
@@ -138,6 +205,11 @@ class VoiceCloneTrainingService {
     if (profileIndex == -1) return false;
 
     final profile = _profiles[profileIndex];
+
+    if (!profile.consentGranted) {
+      AppLogger.warn('VoiceClone', 'Cannot add sample: consent not granted for profile $profileId');
+      return false;
+    }
 
     // Validate duration
     if (durationSeconds < _minDurationSeconds ||
@@ -180,6 +252,11 @@ class VoiceCloneTrainingService {
     if (profileIndex == -1) return;
 
     final profile = _profiles[profileIndex];
+    for (final s in profile.samples) {
+      if (s.id == sampleId) {
+        _deleteFileQuietly(s.audioPath);
+      }
+    }
     profile.samples.removeWhere((s) => s.id == sampleId);
     _profiles[profileIndex] = profile;
     await _saveProfiles();
@@ -195,6 +272,11 @@ class VoiceCloneTrainingService {
     if (profileIndex == -1) return false;
 
     final profile = _profiles[profileIndex];
+
+    if (!profile.consentGranted) {
+      AppLogger.warn('VoiceClone', 'Cannot start training: consent not granted for profile $profileId');
+      return false;
+    }
 
     // Validate minimum samples
     if (profile.samples.length < _minSamples) {
@@ -255,14 +337,13 @@ class VoiceCloneTrainingService {
   ///
   /// Returns the trained model id, or null when the backend trained nothing.
   ///
-  /// TODO(#180): the default [SimulatedVoiceCloneBackend] has no provider
-  /// behind it. A real backend must:
-  ///   1. Upload the recorded samples using [apiKey]
-  ///   2. Submit the training job to the provider
-  ///   3. Poll the job until it reports completion, mapping remote progress
-  ///      onto [VoiceProfile.trainingProgress]
-  ///   4. Return the provider's model id so it can be stored in
-  ///      [VoiceProfile.modelId]
+  /// DONE(#180): [SimulatedVoiceCloneBackend] remains the default so the
+  /// sample-collection flow stays testable, but a real provider backend now
+  /// exists — [ElevenLabsVoiceCloneBackend] uploads the samples, creates the
+  /// voice, and returns the provider's voice id for [VoiceProfile.modelId].
+  /// Swap it in with:
+  ///   VoiceCloneTrainingService.instance.backend =
+  ///       ElevenLabsVoiceCloneBackend();
   Future<String?> _trainModel(VoiceProfile profile, String apiKey) async {
     // Batch SharedPreferences writes to at most once every 5 seconds to
     // avoid excessive I/O during training.
@@ -320,8 +401,14 @@ class VoiceCloneTrainingService {
     }
   }
 
-  /// Delete profile
+  /// Delete profile and clean up associated audio samples
   Future<void> deleteProfile(String profileId) async {
+    final profile = getProfile(profileId);
+    if (profile != null) {
+      for (final sample in profile.samples) {
+        _deleteFileQuietly(sample.audioPath);
+      }
+    }
     _profiles.removeWhere((p) => p.id == profileId);
     if (_activeProfileId == profileId) {
       await setActiveProfile(null);
@@ -373,13 +460,19 @@ class VoiceCloneTrainingService {
 
       var migrated = false;
       if (jsonString != null && jsonString.isNotEmpty) {
-        final jsonList = jsonDecode(jsonString) as List<dynamic>;
-        _profiles.clear();
-        _profiles.addAll(
-          jsonList.map(
-            (json) => VoiceProfile.fromJson(json as Map<String, dynamic>),
-          ),
-        );
+        final decoded = jsonDecode(jsonString);
+        if (decoded is List) {
+          _profiles.clear();
+          for (final item in decoded) {
+            if (item is Map) {
+              try {
+                _profiles.add(
+                  VoiceProfile.fromJson(Map<String, dynamic>.from(item)),
+                );
+              } catch (_) { /* skip corrupt stored entry; keep defaults */ }
+            }
+          }
+        }
         for (final profile in _profiles) {
           final id = profile.modelId;
           if (id != null && _simulatedModelId.hasMatch(id)) {
@@ -416,6 +509,9 @@ class VoiceProfile {
   bool isSimulated;
   String? modelId;
   String? errorMessage;
+  bool consentGranted;
+  DateTime? consentTimestamp;
+  String? consentStatement;
   final DateTime createdAt;
 
   VoiceProfile({
@@ -429,6 +525,9 @@ class VoiceProfile {
     this.isSimulated = false,
     this.modelId,
     this.errorMessage,
+    this.consentGranted = true,
+    this.consentTimestamp,
+    this.consentStatement,
     required this.createdAt,
   });
 
@@ -444,28 +543,47 @@ class VoiceProfile {
       'isSimulated': isSimulated,
       'modelId': modelId,
       'errorMessage': errorMessage,
+      'consentGranted': consentGranted,
+      'consentTimestamp': consentTimestamp?.toIso8601String(),
+      'consentStatement': consentStatement,
       'createdAt': createdAt.toIso8601String(),
     };
   }
 
   factory VoiceProfile.fromJson(Map<String, dynamic> json) {
+    final rawSamples = json['samples'];
+    final sampleList = <VoiceSample>[];
+    if (rawSamples is List) {
+      for (final s in rawSamples) {
+        if (s is Map) {
+          try {
+            sampleList.add(VoiceSample.fromJson(Map<String, dynamic>.from(s)));
+          } catch (_) { /* skip corrupt stored entry; keep defaults */ }
+        }
+      }
+    }
     return VoiceProfile(
-      id: json['id'] as String,
-      name: json['name'] as String,
-      description: json['description'] as String,
-      characterReference: json['characterReference'] as String?,
-      samples: (json['samples'] as List<dynamic>)
-          .map((s) => VoiceSample.fromJson(s as Map<String, dynamic>))
-          .toList(),
+      id: json['id']?.toString() ?? '',
+      name: json['name']?.toString() ?? '',
+      description: json['description']?.toString() ?? '',
+      characterReference: json['characterReference']?.toString(),
+      samples: sampleList,
       status: TrainingStatus.values.firstWhere(
-        (e) => e.name == json['status'],
+        (e) => e.name == json['status']?.toString(),
         orElse: () => TrainingStatus.pending,
       ),
       trainingProgress: (json['trainingProgress'] as num?)?.toDouble() ?? 0.0,
-      isSimulated: json['isSimulated'] as bool? ?? false,
-      modelId: json['modelId'] as String?,
-      errorMessage: json['errorMessage'] as String?,
-      createdAt: DateTime.parse(json['createdAt'] as String),
+      isSimulated: json['isSimulated'] == true,
+      modelId: json['modelId']?.toString(),
+      errorMessage: json['errorMessage']?.toString(),
+      consentGranted: json['consentGranted'] as bool? ?? true,
+      consentTimestamp: json['consentTimestamp'] != null
+          ? DateTime.tryParse(json['consentTimestamp'].toString())
+          : null,
+      consentStatement: json['consentStatement']?.toString(),
+      createdAt: json['createdAt'] != null
+          ? DateTime.tryParse(json['createdAt'].toString()) ?? DateTime.now()
+          : DateTime.now(),
     );
   }
 }
@@ -498,11 +616,13 @@ class VoiceSample {
 
   factory VoiceSample.fromJson(Map<String, dynamic> json) {
     return VoiceSample(
-      id: json['id'] as String,
-      audioPath: json['audioPath'] as String,
-      durationSeconds: json['durationSeconds'] as int,
-      transcript: json['transcript'] as String?,
-      uploadedAt: DateTime.parse(json['uploadedAt'] as String),
+      id: json['id']?.toString() ?? '',
+      audioPath: json['audioPath']?.toString() ?? '',
+      durationSeconds: (json['durationSeconds'] as num?)?.toInt() ?? 0,
+      transcript: json['transcript']?.toString(),
+      uploadedAt: json['uploadedAt'] != null
+          ? DateTime.tryParse(json['uploadedAt'].toString()) ?? DateTime.now()
+          : DateTime.now(),
     );
   }
 }

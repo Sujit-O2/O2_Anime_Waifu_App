@@ -57,7 +57,10 @@ class MainBottomNav extends StatelessWidget {
   Widget build(BuildContext context) {
     final bottomPadding = MediaQuery.paddingOf(context).bottom;
     final disableAnimations = MediaQuery.disableAnimationsOf(context);
-    final navItems = (items == null || items!.isEmpty) ? defaultItems : items!;
+    final explicitItems = items;
+    final navItems = (explicitItems != null && explicitItems.isNotEmpty)
+        ? explicitItems
+        : defaultItems;
     final selectedIndex = currentIndex.clamp(0, navItems.length - 1);
     final tokens = context.appTokens;
 

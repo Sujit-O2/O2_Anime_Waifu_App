@@ -292,8 +292,8 @@ class DataStoragePersistenceCoordinator {
   final Map<String, Completer<void>> _storageLocks = {};
 
   Future<T> withStorageLock<T>(String key, Future<T> Function() action) async {
-    while (_storageLocks.containsKey(key)) {
-      await _storageLocks[key]!.future;
+    while (_storageLocks[key] != null) {
+      await _storageLocks[key]?.future;
     }
 
     final completer = Completer<void>();
@@ -362,8 +362,8 @@ class DataStoragePersistenceCoordinator {
 
     for (final entry in cacheStore.entries) {
       final content = uniqueContentExtractor(entry.value);
-      if (seen.containsKey(content)) {
-        final existingKey = seen[content]!;
+      final existingKey = seen[content];
+      if (existingKey != null) {
         final existingTime = timestampExtractor(cacheStore[existingKey]);
         final incomingTime = timestampExtractor(entry.value);
 

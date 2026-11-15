@@ -734,10 +734,10 @@ class NetworkIntegrationCoordinator {
     SyncPriority priority = SyncPriority.normal,
   }) async {
     // NET-006: Coalesce duplicate in-flight executions
-    if (_inflightSyncTasks.containsKey(jobId)) {
+    final existing = _inflightSyncTasks[jobId];
+    if (existing != null) {
       AppLogger.info(_tag, 'Coalescing in-flight sync task for jobId: $jobId');
-      final existingFuture = _inflightSyncTasks[jobId]! as Future<NetworkResult<T>>;
-      return existingFuture;
+      return existing as Future<NetworkResult<T>>;
     }
 
     // NET-005: Mutex lock to prevent duplicate execution across queues
@@ -935,8 +935,8 @@ class NetworkIntegrationCoordinator {
   }
 
   String resolveEndpoint(String endpoint) {
-    if (_deprecatedEndpointRedirects.containsKey(endpoint)) {
-      final target = _deprecatedEndpointRedirects[endpoint]!;
+    final target = _deprecatedEndpointRedirects[endpoint];
+    if (target != null) {
       _deprecatedAccessedEndpoints.add(endpoint);
       AppLogger.warn(_tag, 'Route $endpoint is deprecated! Redirected to $target');
       return target;

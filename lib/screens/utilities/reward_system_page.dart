@@ -148,6 +148,7 @@ class _RewardSystemPageState extends State<RewardSystemPage>
       return;
     }
 
+    if (!mounted) return;
     setState(() => _claimingId = reward.id);
     // Recorded before the grant, so a retry can never pay it out twice.
     await RewardClaimLedger.markClaimed(prefs, reward.id, now);

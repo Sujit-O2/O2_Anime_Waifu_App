@@ -102,10 +102,11 @@ class CloudSettingsSyncService {
         'checksum': _calculateChecksum(allSettings),
       }, SetOptions(merge: true));
 
-      _lastSyncTime = DateTime.now();
+      final now = DateTime.now();
+      _lastSyncTime = now;
       await _prefs.setString(
         'cloud_settings_last_backup',
-        _lastSyncTime!.toIso8601String(),
+        now.toIso8601String(),
       );
 
       AppLogger.debug('General', '✅ Settings backed up to cloud');
@@ -135,10 +136,11 @@ class CloudSettingsSyncService {
           : settings;
       await _applySettings(settingsToApply);
 
-      _lastSyncTime = DateTime.now();
+      final now = DateTime.now();
+      _lastSyncTime = now;
       await _prefs.setString(
         'cloud_settings_last_restore',
-        _lastSyncTime!.toIso8601String(),
+        now.toIso8601String(),
       );
 
       AppLogger.debug('General', '✅ Settings restored from cloud');

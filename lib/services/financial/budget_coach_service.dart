@@ -665,31 +665,43 @@ class BudgetCoachService {
       }
       // Load from Firestore
       _budgets.clear();
-      _budgets.addAll(
-        (data['budgets'] as List<dynamic>? ?? []).map(
-          (b) => Budget.fromJson(b as Map<String, dynamic>),
-        ),
-      );
+      final rawBudgets = data['budgets'];
+      if (rawBudgets is List) {
+        _budgets.addAll(
+          rawBudgets
+              .whereType<Map<dynamic, dynamic>>()
+              .map((b) => Budget.fromJson(Map<String, dynamic>.from(b))),
+        );
+      }
       _transactions.clear();
-      _transactions.addAll(
-        (data['transactions'] as List<dynamic>? ?? []).map(
-          (t) => Transaction.fromJson(t as Map<String, dynamic>),
-        ),
-      );
+      final rawTxns = data['transactions'];
+      if (rawTxns is List) {
+        _transactions.addAll(
+          rawTxns
+              .whereType<Map<dynamic, dynamic>>()
+              .map((t) => Transaction.fromJson(Map<String, dynamic>.from(t))),
+        );
+      }
       _categories.clear();
-      _categories.addAll(
-        (data['categories'] as List<dynamic>? ?? []).map(
-          (c) => Category.fromJson(c as Map<String, dynamic>),
-        ),
-      );
+      final rawCats = data['categories'];
+      if (rawCats is List) {
+        _categories.addAll(
+          rawCats
+              .whereType<Map<dynamic, dynamic>>()
+              .map((c) => Category.fromJson(Map<String, dynamic>.from(c))),
+        );
+      }
       _savingsGoals.clear();
-      _savingsGoals.addAll(
-        (data['savingsGoals'] as List<dynamic>? ?? []).map(
-          (g) => SavingsGoal.fromJson(g as Map<String, dynamic>),
-        ),
-      );
+      final rawGoals = data['savingsGoals'];
+      if (rawGoals is List) {
+        _savingsGoals.addAll(
+          rawGoals
+              .whereType<Map<dynamic, dynamic>>()
+              .map((g) => SavingsGoal.fromJson(Map<String, dynamic>.from(g))),
+        );
+      }
       _totalTransactions =
-          data['totalTransactions'] as int? ?? _transactions.length;
+          (data['totalTransactions'] as num?)?.toInt() ?? _transactions.length;
       _totalSpent = (data['totalSpent'] as num?)?.toDouble() ?? 0;
       _totalSaved = (data['totalSaved'] as num?)?.toDouble() ?? 0;
       _recalculateTotals();
@@ -707,38 +719,52 @@ class BudgetCoachService {
           : prefs.getString(_storageKey);
 
       if (jsonString != null && jsonString.isNotEmpty) {
-        final data = jsonDecode(jsonString) as Map<String, dynamic>;
+        final decoded = jsonDecode(jsonString);
+        if (decoded is! Map) return;
+        final data = Map<String, dynamic>.from(decoded);
 
         _budgets.clear();
-        _budgets.addAll(
-          (data['budgets'] as List<dynamic>? ?? []).map(
-            (b) => Budget.fromJson(b as Map<String, dynamic>),
-          ),
-        );
+        final rawBudgets = data['budgets'];
+        if (rawBudgets is List) {
+          _budgets.addAll(
+            rawBudgets
+                .whereType<Map<dynamic, dynamic>>()
+                .map((b) => Budget.fromJson(Map<String, dynamic>.from(b))),
+          );
+        }
 
         _transactions.clear();
-        _transactions.addAll(
-          (data['transactions'] as List<dynamic>? ?? []).map(
-            (t) => Transaction.fromJson(t as Map<String, dynamic>),
-          ),
-        );
+        final rawTxns = data['transactions'];
+        if (rawTxns is List) {
+          _transactions.addAll(
+            rawTxns
+                .whereType<Map<dynamic, dynamic>>()
+                .map((t) => Transaction.fromJson(Map<String, dynamic>.from(t))),
+          );
+        }
 
         _categories.clear();
-        _categories.addAll(
-          (data['categories'] as List<dynamic>? ?? []).map(
-            (c) => Category.fromJson(c as Map<String, dynamic>),
-          ),
-        );
+        final rawCats = data['categories'];
+        if (rawCats is List) {
+          _categories.addAll(
+            rawCats
+                .whereType<Map<dynamic, dynamic>>()
+                .map((c) => Category.fromJson(Map<String, dynamic>.from(c))),
+          );
+        }
 
         _savingsGoals.clear();
-        _savingsGoals.addAll(
-          (data['savingsGoals'] as List<dynamic>? ?? []).map(
-            (g) => SavingsGoal.fromJson(g as Map<String, dynamic>),
-          ),
-        );
+        final rawGoals = data['savingsGoals'];
+        if (rawGoals is List) {
+          _savingsGoals.addAll(
+            rawGoals
+                .whereType<Map<dynamic, dynamic>>()
+                .map((g) => SavingsGoal.fromJson(Map<String, dynamic>.from(g))),
+          );
+        }
 
         _totalTransactions =
-            data['totalTransactions'] as int? ?? _transactions.length;
+            (data['totalTransactions'] as num?)?.toInt() ?? _transactions.length;
         _totalSpent = (data['totalSpent'] as num?)?.toDouble() ?? 0;
         _totalSaved = (data['totalSaved'] as num?)?.toDouble() ?? 0;
         _recalculateTotals();
@@ -759,14 +785,19 @@ class BudgetCoachService {
         return;
       }
 
-      final decoded = jsonDecode(raw) as List<dynamic>;
+      final decoded = jsonDecode(raw);
+      if (decoded is! List) {
+        await prefs.setBool(_legacyMigratedKey, true);
+        return;
+      }
       final migrated = decoded
+          .whereType<Map<dynamic, dynamic>>()
           .map((item) {
-            final map = Map<String, dynamic>.from(item as Map);
+            final map = Map<String, dynamic>.from(item);
             final amount = ((map['amount'] as num?)?.toDouble() ?? 0).abs();
-            final time =
-                map['time'] as int? ?? DateTime.now().millisecondsSinceEpoch;
-            final isExpense = map['isExpense'] as bool? ?? true;
+            final time = (map['time'] as num?)?.toInt() ??
+                DateTime.now().millisecondsSinceEpoch;
+            final isExpense = map['isExpense'] == true;
             final label = (map['label'] ?? map['cat'] ?? 'Migrated transaction')
                 .toString();
             final category = _normalizeLegacyCategory(
@@ -867,17 +898,23 @@ class Budget {
   };
 
   factory Budget.fromJson(Map<String, dynamic> json) => Budget(
-    id: json['id'],
-    name: json['name'],
-    amount: (json['amount'] as num).toDouble(),
-    startDate: DateTime.parse(json['startDate']),
-    endDate: DateTime.parse(json['endDate']),
-    categories: List<String>.from(json['categories'] ?? []),
+    id: json['id']?.toString() ?? '',
+    name: json['name']?.toString() ?? '',
+    amount: (json['amount'] as num?)?.toDouble() ?? 0.0,
+    startDate: DateTime.tryParse(json['startDate']?.toString() ?? '') ??
+        DateTime.now(),
+    endDate: DateTime.tryParse(json['endDate']?.toString() ?? '') ??
+        DateTime.now(),
+    categories: (json['categories'] as List?)
+            ?.map((e) => e.toString())
+            .toList() ??
+        [],
     status: BudgetStatus.values.firstWhere(
       (e) => e.name == json['status'],
       orElse: () => BudgetStatus.active,
     ),
-    createdAt: DateTime.parse(json['createdAt']),
+    createdAt: DateTime.tryParse(json['createdAt']?.toString() ?? '') ??
+        DateTime.now(),
   );
 }
 
@@ -914,17 +951,18 @@ class Transaction {
   };
 
   factory Transaction.fromJson(Map<String, dynamic> json) => Transaction(
-    id: json['id'],
-    description: json['description'],
-    amount: (json['amount'] as num).toDouble(),
-    category: json['category'],
-    date: DateTime.parse(json['date']),
+    id: json['id']?.toString() ?? '',
+    description: json['description']?.toString() ?? '',
+    amount: (json['amount'] as num?)?.toDouble() ?? 0.0,
+    category: json['category']?.toString() ?? 'Other',
+    date: DateTime.tryParse(json['date']?.toString() ?? '') ?? DateTime.now(),
     type: TransactionType.values.firstWhere(
       (e) => e.name == json['type'],
       orElse: () => TransactionType.expense,
     ),
-    notes: json['notes'],
-    createdAt: DateTime.parse(json['createdAt']),
+    notes: json['notes']?.toString(),
+    createdAt: DateTime.tryParse(json['createdAt']?.toString() ?? '') ??
+        DateTime.now(),
   );
 }
 
@@ -946,9 +984,9 @@ class Category {
   };
 
   factory Category.fromJson(Map<String, dynamic> json) => Category(
-    name: json['name'],
-    budget: (json['budget'] as num).toDouble(),
-    color: json['color'],
+    name: json['name']?.toString() ?? '',
+    budget: (json['budget'] as num?)?.toDouble() ?? 0.0,
+    color: json['color']?.toString() ?? '#000000',
   );
 }
 
@@ -998,17 +1036,19 @@ class SavingsGoal {
   };
 
   factory SavingsGoal.fromJson(Map<String, dynamic> json) => SavingsGoal(
-    id: json['id'],
-    name: json['name'],
-    targetAmount: (json['targetAmount'] as num).toDouble(),
-    currentAmount: (json['currentAmount'] as num).toDouble(),
-    targetDate: DateTime.parse(json['targetDate']),
-    description: json['description'],
+    id: json['id']?.toString() ?? '',
+    name: json['name']?.toString() ?? '',
+    targetAmount: (json['targetAmount'] as num?)?.toDouble() ?? 0.0,
+    currentAmount: (json['currentAmount'] as num?)?.toDouble() ?? 0.0,
+    targetDate: DateTime.tryParse(json['targetDate']?.toString() ?? '') ??
+        DateTime.now(),
+    description: json['description']?.toString() ?? '',
     status: GoalStatus.values.firstWhere(
       (e) => e.name == json['status'],
       orElse: () => GoalStatus.inProgress,
     ),
-    createdAt: DateTime.parse(json['createdAt']),
+    createdAt: DateTime.tryParse(json['createdAt']?.toString() ?? '') ??
+        DateTime.now(),
   );
 }
 

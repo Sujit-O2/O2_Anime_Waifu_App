@@ -147,7 +147,23 @@ class _AutoLifeManagerPageState extends State<AutoLifeManagerPage> {
     setState(() {
       _managerActive = active;
       if (raw != null) {
-        _schedule = List<Map<String, dynamic>>.from(jsonDecode(raw));
+        try {
+          final decoded = jsonDecode(raw);
+          if (decoded is List) {
+            _schedule = decoded
+                .whereType<Map<dynamic, dynamic>>()
+                .map((e) => Map<String, dynamic>.from(e))
+                .toList();
+          } else {
+            _schedule = _defaultSchedule
+                .map((e) => Map<String, dynamic>.from(e))
+                .toList();
+          }
+        } catch (_) {
+          _schedule = _defaultSchedule
+              .map((e) => Map<String, dynamic>.from(e))
+              .toList();
+        }
       } else {
         _schedule = _defaultSchedule
             .map((e) => Map<String, dynamic>.from(e))
@@ -201,7 +217,7 @@ class _AutoLifeManagerPageState extends State<AutoLifeManagerPage> {
 
   void _toggleTask(int i) {
     setState(() {
-      _schedule[i]['done'] = !(_schedule[i]['done'] as bool);
+      _schedule[i]['done'] = !(_schedule[i]['done'] == true);
       _completedToday = _schedule.where((t) => t['done'] == true).length;
     });
     _save();
@@ -223,9 +239,14 @@ class _AutoLifeManagerPageState extends State<AutoLifeManagerPage> {
     final nowMin = now.hour * 60 + now.minute;
     for (final t in _schedule) {
       if (t['done'] == true) continue;
-      final parts = (t['time'] as String).split(':');
-      final taskMin = int.parse(parts[0]) * 60 + int.parse(parts[1]);
-      if (taskMin <= nowMin + 60) return t['task'] as String;
+      final timeStr = t['time']?.toString() ?? '';
+      final parts = timeStr.split(':');
+      if (parts.length >= 2) {
+        final h = int.tryParse(parts[0]) ?? 0;
+        final m = int.tryParse(parts[1]) ?? 0;
+        final taskMin = h * 60 + m;
+        if (taskMin <= nowMin + 60) return t['task']?.toString() ?? 'Task';
+      }
     }
     return 'All tasks complete! 🎉';
   }

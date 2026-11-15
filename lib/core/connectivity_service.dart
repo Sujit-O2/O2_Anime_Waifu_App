@@ -15,7 +15,7 @@ class ConnectivityService {
     try {
       final results = await Connectivity().checkConnectivity();
       return results.isNotEmpty && !results.contains(ConnectivityResult.none);
-    } catch (_) {
+    } catch (e) {
       return true;
     }
   }

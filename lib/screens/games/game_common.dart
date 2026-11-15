@@ -119,12 +119,12 @@ class GameCardShimmer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Shimmer.fromColors(
-      baseColor: Colors.grey[800]!,
-      highlightColor: Colors.grey[700]!,
+      baseColor: Colors.grey.shade800,
+      highlightColor: Colors.grey.shade700,
       child: Container(
         decoration: BoxDecoration(
           gradient: LinearGradient(
-            colors: [Colors.grey[800]!, Colors.grey[700]!],
+            colors: [Colors.grey.shade800, Colors.grey.shade700],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),

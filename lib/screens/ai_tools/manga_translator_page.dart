@@ -13,7 +13,6 @@ import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 /// AI Manga Translator — Pick or capture manga panels, OCR + GPT translates.
 class MangaTranslatorPage extends StatefulWidget {
-  // TODO: Ensure TextEditingController is disposed
 
   const MangaTranslatorPage({super.key});
   @override
@@ -21,7 +20,6 @@ class MangaTranslatorPage extends StatefulWidget {
 }
 
 class _MangaTranslatorPageState extends State<MangaTranslatorPage> {
-  // TODO: Ensure TextEditingController is disposed
 
   File? _image;
   bool _translating = false;
@@ -60,7 +58,8 @@ class _MangaTranslatorPageState extends State<MangaTranslatorPage> {
   }
 
   Future<void> _translate() async {
-    if (_image == null) return;
+    final imageFile = _image;
+    if (imageFile == null) return;
     setState(() {
       _translating = true;
       _error = null;
@@ -85,7 +84,7 @@ class _MangaTranslatorPageState extends State<MangaTranslatorPage> {
       }
 
       // Convert image to base64
-      final bytes = await _image!.readAsBytes();
+      final bytes = await imageFile.readAsBytes();
       final base64Img = base64Encode(bytes);
 
       // Use Groq API with vision-capable model
@@ -152,6 +151,9 @@ class _MangaTranslatorPageState extends State<MangaTranslatorPage> {
 
   @override
   Widget build(BuildContext context) {
+    final imageFile = _image;
+    final errorMessage = _error;
+    final translationText = _translation;
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
@@ -238,10 +240,10 @@ class _MangaTranslatorPageState extends State<MangaTranslatorPage> {
             const SizedBox(height: 16),
 
             // Image area
-            if (_image != null)
+            if (imageFile != null)
               ClipRRect(
                 borderRadius: BorderRadius.circular(16),
-                child: Image.file(_image!, fit: BoxFit.contain, height: 300),
+                child: Image.file(imageFile, fit: BoxFit.contain, height: 300),
               )
             else
               Container(
@@ -294,17 +296,17 @@ class _MangaTranslatorPageState extends State<MangaTranslatorPage> {
                   child: _actionBtn(
                     _translating ? '⏳...' : '🔤 Translate',
                     Colors.deepPurple,
-                    _image != null && !_translating ? _translate : null,
+                    imageFile != null && !_translating ? _translate : null,
                   ),
                 ),
               ],
             ),
 
-            if (_error != null)
+            if (errorMessage != null)
               Padding(
                 padding: const EdgeInsets.only(top: 12),
                 child: Text(
-                  _error!,
+                  errorMessage,
                   style: const TextStyle(color: Colors.redAccent, fontSize: 12),
                 ),
               ),
@@ -318,7 +320,7 @@ class _MangaTranslatorPageState extends State<MangaTranslatorPage> {
               ),
 
             // Translation result
-            if (_translation != null) ...[
+            if (translationText != null) ...[
               const SizedBox(height: 16),
               Container(
                 padding: const EdgeInsets.all(16),
@@ -350,7 +352,7 @@ class _MangaTranslatorPageState extends State<MangaTranslatorPage> {
                         GestureDetector(
                           onTap: () {
                             Clipboard.setData(
-                              ClipboardData(text: _translation!),
+                              ClipboardData(text: translationText),
                             );
                             if (!mounted) return;
                             ScaffoldMessenger.of(context).showSnackBar(
@@ -371,7 +373,7 @@ class _MangaTranslatorPageState extends State<MangaTranslatorPage> {
                     ),
                     const SizedBox(height: 8),
                     SelectableText(
-                      _translation!,
+                      translationText,
                       style: const TextStyle(
                         color: Colors.white,
                         fontSize: 13,

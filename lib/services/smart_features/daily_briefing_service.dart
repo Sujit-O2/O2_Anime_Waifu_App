@@ -16,8 +16,8 @@ class DailyBriefingService {
 
   Future<Map<String, String>> _fetchWeather() async {
     try {
-      final apiKey = (const bool.hasEnvironment('OPENWEATHER_API_KEY') ? const String.fromEnvironment('OPENWEATHER_API_KEY') : null) ?? '';
-      final city = (const bool.hasEnvironment('DEFAULT_CITY') ? const String.fromEnvironment('DEFAULT_CITY') : null) ?? 'Bhubaneswar';
+      const apiKey = (bool.hasEnvironment('OPENWEATHER_API_KEY') ? String.fromEnvironment('OPENWEATHER_API_KEY') : null) ?? '';
+      const city = (bool.hasEnvironment('DEFAULT_CITY') ? String.fromEnvironment('DEFAULT_CITY') : null) ?? 'Bhubaneswar';
 
       if (apiKey.isNotEmpty) {
         final uri = Uri.parse(
@@ -27,28 +27,36 @@ class DailyBriefingService {
             .get(uri)
             .timeout(const Duration(seconds: 10));
         if (res.statusCode == 200) {
-          final data = jsonDecode(res.body) as Map<String, dynamic>;
-          final name = data['name']?.toString() ?? city;
-          final main = data['main'] as Map<String, dynamic>? ?? const {};
-          final weather =
-              (data['weather'] as List?)?.first as Map<String, dynamic>? ??
-              const {};
-          final temp = (main['temp'] as num?)?.toStringAsFixed(1) ?? '?';
-          final feelsLike =
-              (main['feels_like'] as num?)?.toStringAsFixed(1) ?? '?';
-          final humidity = main['humidity']?.toString() ?? '?';
-          final desc = weather['description']?.toString() ?? 'unknown';
-          final wind = (data['wind'] as Map?)?['speed']?.toString() ?? '?';
-          final icon = weather['icon']?.toString() ?? '';
-          return {
-            'location': name,
-            'temp': temp,
-            'feels_like': feelsLike,
-            'humidity': humidity,
-            'description': desc,
-            'wind': wind,
-            'icon': icon,
-          };
+          final decoded = jsonDecode(res.body);
+          if (decoded is Map) {
+            final data = Map<String, dynamic>.from(decoded);
+            final name = data['name']?.toString() ?? city;
+            final main = data['main'] is Map
+                ? Map<String, dynamic>.from(data['main'] as Map)
+                : const <String, dynamic>{};
+            final rawWeather = data['weather'];
+            final weather = rawWeather is List &&
+                    rawWeather.isNotEmpty &&
+                    rawWeather.first is Map
+                ? Map<String, dynamic>.from(rawWeather.first as Map)
+                : const <String, dynamic>{};
+            final temp = (main['temp'] as num?)?.toStringAsFixed(1) ?? '?';
+            final feelsLike =
+                (main['feels_like'] as num?)?.toStringAsFixed(1) ?? '?';
+            final humidity = main['humidity']?.toString() ?? '?';
+            final desc = weather['description']?.toString() ?? 'unknown';
+            final wind = (data['wind'] as Map?)?['speed']?.toString() ?? '?';
+            final icon = weather['icon']?.toString() ?? '';
+            return {
+              'location': name,
+              'temp': temp,
+              'feels_like': feelsLike,
+              'humidity': humidity,
+              'description': desc,
+              'wind': wind,
+              'icon': icon,
+            };
+          }
         }
       }
 
@@ -59,37 +67,47 @@ class DailyBriefingService {
           .get(wttrUri)
           .timeout(const Duration(seconds: 10));
       if (wttrRes.statusCode == 200) {
-        final data = jsonDecode(wttrRes.body) as Map<String, dynamic>;
-        final current =
-            (data['current_condition'] as List?)?.first
-                as Map<String, dynamic>? ??
-            const {};
-        final nearestArea =
-            (data['nearest_area'] as List?)?.first as Map<String, dynamic>? ??
-            const {};
-        final areaName =
-            ((nearestArea['areaName'] as List?)?.first
-                    as Map<String, dynamic>?)?['value']
-                ?.toString() ??
-            city;
-        final weatherDesc =
-            ((current['weatherDesc'] as List?)?.first
-                    as Map<String, dynamic>?)?['value']
-                ?.toString() ??
-            'unknown';
-        final temp = current['temp_C']?.toString() ?? '?';
-        final feelsLike = current['FeelsLikeC']?.toString() ?? '?';
-        final humidity = current['humidity']?.toString() ?? '?';
-        final wind = current['windspeedKmph']?.toString() ?? '?';
-        return {
-          'location': areaName,
-          'temp': temp,
-          'feels_like': feelsLike,
-          'humidity': humidity,
-          'description': weatherDesc,
-          'wind': wind,
-          'icon': '',
-        };
+        final decoded = jsonDecode(wttrRes.body);
+        if (decoded is Map) {
+          final data = Map<String, dynamic>.from(decoded);
+          final rawCurrent = data['current_condition'];
+          final current = rawCurrent is List &&
+                  rawCurrent.isNotEmpty &&
+                  rawCurrent.first is Map
+              ? Map<String, dynamic>.from(rawCurrent.first as Map)
+              : const <String, dynamic>{};
+          final rawNearest = data['nearest_area'];
+          final nearestArea = rawNearest is List &&
+                  rawNearest.isNotEmpty &&
+                  rawNearest.first is Map
+              ? Map<String, dynamic>.from(rawNearest.first as Map)
+              : const <String, dynamic>{};
+          final areaNameList = nearestArea['areaName'];
+          final areaName = areaNameList is List &&
+                  areaNameList.isNotEmpty &&
+                  areaNameList.first is Map
+              ? (areaNameList.first as Map)['value']?.toString() ?? city
+              : city;
+          final weatherDescList = current['weatherDesc'];
+          final weatherDesc = weatherDescList is List &&
+                  weatherDescList.isNotEmpty &&
+                  weatherDescList.first is Map
+              ? (weatherDescList.first as Map)['value']?.toString() ?? 'unknown'
+              : 'unknown';
+          final temp = current['temp_C']?.toString() ?? '?';
+          final feelsLike = current['FeelsLikeC']?.toString() ?? '?';
+          final humidity = current['humidity']?.toString() ?? '?';
+          final wind = current['windspeedKmph']?.toString() ?? '?';
+          return {
+            'location': areaName,
+            'temp': temp,
+            'feels_like': feelsLike,
+            'humidity': humidity,
+            'description': weatherDesc,
+            'wind': wind,
+            'icon': '',
+          };
+        }
       }
     } catch (e) {
       if (kDebugMode)
@@ -111,13 +129,19 @@ class DailyBriefingService {
       final prefs = PrefsCache.instance;
       final raw = prefs.getString('assistant_reminders_v1');
       if (raw == null) return [];
-      final list = jsonDecode(raw) as List;
+      final decoded = jsonDecode(raw);
+      if (decoded is! List) return [];
       final now = DateTime.now();
       final todayStart = DateTime(now.year, now.month, now.day);
       final todayEnd = todayStart.add(const Duration(days: 1));
 
-      return list.map((e) => Map<String, dynamic>.from(e as Map)).where((r) {
-        final triggerAt = DateTime.parse(r['triggerAt'] as String);
+      return decoded
+          .whereType<Map<dynamic, dynamic>>()
+          .map((e) => Map<String, dynamic>.from(e))
+          .where((r) {
+        final triggerStr = r['triggerAt']?.toString() ?? '';
+        final triggerAt = DateTime.tryParse(triggerStr);
+        if (triggerAt == null) return false;
         return triggerAt.isAfter(todayStart) && triggerAt.isBefore(todayEnd);
       }).toList();
     } catch (e) {
@@ -133,14 +157,17 @@ class DailyBriefingService {
       final memData = prefs.getString('memory_stack_data');
       if (memData == null || memData.isEmpty) return [];
 
-      final decoded = jsonDecode(memData) as Map<String, dynamic>;
-      final short = decoded['short'] as List? ?? [];
+      final decodedRaw = jsonDecode(memData);
+      if (decodedRaw is! Map) return [];
+      final decoded = Map<String, dynamic>.from(decodedRaw);
+      final short = decoded['short'] is List ? (decoded['short'] as List) : [];
       final now = DateTime.now();
       final todayStart = DateTime(now.year, now.month, now.day);
 
       final todayMemories = <String>[];
       for (final entry in short) {
-        final map = entry as Map<String, dynamic>;
+        if (entry is! Map) continue;
+        final map = Map<String, dynamic>.from(entry);
         final timeStr = map['time']?.toString() ?? '';
         if (timeStr.isNotEmpty) {
           final time = DateTime.tryParse(timeStr);
@@ -283,7 +310,9 @@ Respond with ONLY the tip, nothing else.''';
       final prefs = PrefsCache.instance;
       final raw = prefs.getString(_briefingKey);
       if (raw == null || raw.isEmpty) return null;
-      final data = jsonDecode(raw) as Map<String, dynamic>;
+      final decoded = jsonDecode(raw);
+      if (decoded is! Map) return null;
+      final data = Map<String, dynamic>.from(decoded);
 
       final storedDate = data['date'] as String? ?? '';
       final today = DateTime.now();

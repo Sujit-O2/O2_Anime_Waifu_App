@@ -394,9 +394,16 @@ class _InboxCopilotPageState extends State<InboxCopilotPage>
 
         const SizedBox(height: 8),
 
-        ...summaries.map((email) => _emailCard(email)),
-
-        const SizedBox(height: 32),
+        // ── Virtualised email cards ──────────────────────────────────────
+        ListView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          itemCount: summaries.length + 1, // +1 for bottom spacer
+          itemBuilder: (_, i) {
+            if (i == summaries.length) return const SizedBox(height: 32);
+            return _emailCard(summaries[i]);
+          },
+        ),
       ],
     );
   }

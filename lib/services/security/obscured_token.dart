@@ -16,12 +16,16 @@ class ObscuredToken {
   ObscuredToken.empty() : _codes = <int>[];
 
   bool get isCleared => _cleared || _codes == null;
-  bool get isEmpty => isCleared || _codes!.isEmpty;
+  bool get isEmpty {
+    final codes = _codes;
+    return isCleared || codes == null || codes.isEmpty;
+  }
 
   /// Materializes the secret only inside [fn]. Never store the result.
   Future<T> use<T>(FutureOr<T> Function(String clearText) fn) {
-    if (isCleared) throw StateError('ObscuredToken already cleared');
-    final clear = String.fromCharCodes(_codes!);
+    final codes = _codes;
+    if (_cleared || codes == null) throw StateError('ObscuredToken already cleared');
+    final clear = String.fromCharCodes(codes);
     try {
       return Future.sync(() => fn(clear));
     } finally {
@@ -33,8 +37,9 @@ class ObscuredToken {
 
   /// Synchronous variant for header builders etc.
   T useSync<T>(T Function(String clearText) fn) {
-    if (isCleared) throw StateError('ObscuredToken already cleared');
-    return fn(String.fromCharCodes(_codes!));
+    final codes = _codes;
+    if (_cleared || codes == null) throw StateError('ObscuredToken already cleared');
+    return fn(String.fromCharCodes(codes));
   }
 
   /// Zeroes the buffer. Idempotent — safe to call from `dispose()`.

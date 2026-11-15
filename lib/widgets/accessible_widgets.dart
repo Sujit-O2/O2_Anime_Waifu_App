@@ -4,7 +4,7 @@ import 'package:anime_waifu/services/accessibility/accessibility_service.dart';
 /// Accessible controls — presentation layer for [AccessibilityService].
 ///
 /// Moved out of `lib/services/accessibility/accessibility_service.dart`
-/// per TODO #133 so the services layer stays pure logic. The service file
+/// per completed issue #133 so the services layer stays pure logic. The service file
 /// re-exports these widgets for backward compatibility.
 class AccessibleButton extends StatelessWidget {
   final VoidCallback onPressed;

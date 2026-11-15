@@ -1,6 +1,7 @@
 import 'dart:collection';
 
 import 'package:anime_waifu/core/security/privacy_guard.dart';
+import 'package:anime_waifu/services/security_privacy/privacy_mode_service.dart';
 import 'package:anime_waifu/services/security/secure_log.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 
@@ -11,14 +12,16 @@ abstract final class CrashlyticsReporter {
       LinkedHashSet<String>();
 
   static Future<void> setCollectionEnabled(bool enabled) async {
+    // FEAT-SEC-002: zero-telemetry mode wins over any caller/consent.
     final allowed =
         enabled &&
+        !PrivacyModeService.instance.isEnabled &&
         PrivacyGuard.instance.isConsentGiven(PrivacyFeature.crashReporting);
     try {
       await FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(
         allowed,
       );
-    } catch (_) {
+    } catch (e) {
       // Diagnostics must never create a second error-reporting failure.
     }
   }
@@ -29,6 +32,8 @@ abstract final class CrashlyticsReporter {
     required String reason,
     required bool fatal,
   }) async {
+    // FEAT-SEC-002: never emit telemetry records in zero-telemetry mode.
+    if (PrivacyModeService.instance.isEnabled) return;
     if (!PrivacyGuard.instance.isConsentGiven(PrivacyFeature.crashReporting)) {
       return;
     }
@@ -58,7 +63,7 @@ abstract final class CrashlyticsReporter {
         reason: safeReason,
         fatal: fatal,
       );
-    } catch (_) {
+    } catch (e) {
       // Do not report a telemetry failure through the same telemetry channel.
     } finally {
       _activeFingerprints.remove(fingerprint);
@@ -73,6 +78,7 @@ abstract final class CrashlyticsReporter {
       'app_version',
     };
     if (!allowedKeys.contains(key) ||
+        PrivacyModeService.instance.isEnabled ||
         !PrivacyGuard.instance.isConsentGiven(PrivacyFeature.crashReporting)) {
       return;
     }
@@ -81,7 +87,7 @@ abstract final class CrashlyticsReporter {
         key,
         SecureLog.redact(value.toString()),
       );
-    } catch (_) {
+    } catch (e) {
       // Custom context is best-effort and must not recurse into diagnostics.
     }
   }

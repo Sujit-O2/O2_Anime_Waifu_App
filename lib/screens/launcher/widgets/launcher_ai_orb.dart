@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'package:anime_waifu/config/app_palette.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
@@ -267,8 +268,8 @@ class LauncherAiOrb extends StatelessWidget {
                               LauncherColors.accent.withValues(
                                 alpha: 0.72 + pulse * 0.12,
                               ),
-                              const Color(0xFF9333EA).withValues(alpha: 0.55),
-                              const Color(0xFF1A0030).withValues(alpha: 0.95),
+                              AppPalette.cFF9333EA.withValues(alpha: 0.55),
+                              AppPalette.cFF1A0030.withValues(alpha: 0.95),
                             ],
                             stops: const [0.0, 0.55, 1.0],
                           ),

@@ -105,8 +105,9 @@ class QuestsService extends ChangeNotifier {
         {'role': 'user', 'content': prompt},
       ]);
       final jsonMatch = RegExp(r'\[[\s\S]*\]').firstMatch(response);
-      if (jsonMatch == null) throw Exception('No JSON in response');
-      final List<dynamic> parsed = jsonDecode(jsonMatch.group(0)!);
+      final jsonStr = jsonMatch?.group(0);
+      if (jsonStr == null) throw Exception('No JSON in response');
+      final List<dynamic> parsed = jsonDecode(jsonStr);
       _dailyQuests = parsed
           .asMap()
           .entries

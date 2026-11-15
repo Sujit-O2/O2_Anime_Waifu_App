@@ -257,8 +257,14 @@ class A11yLocalizationCoordinator extends ChangeNotifier {
     required int count,
     required Map<String, String> forms, // 'zero', 'one', 'other'
   }) {
-    if (count == 0 && forms.containsKey('zero')) return forms['zero']!;
-    if (count == 1 && forms.containsKey('one')) return forms['one']!;
+    if (count == 0) {
+      final zero = forms['zero'];
+      if (zero != null) return zero;
+    }
+    if (count == 1) {
+      final one = forms['one'];
+      if (one != null) return one;
+    }
     return forms['other'] ?? forms.values.firstOrNull ?? '';
   }
 
@@ -337,7 +343,7 @@ class A11yLocalizationCoordinator extends ChangeNotifier {
     try {
       final formatter = DateFormat(format, locale);
       return formatter.format(date);
-    } catch (_) {
+    } catch (e) {
       return date.toIso8601String().split('T').first;
     }
   }
@@ -346,7 +352,7 @@ class A11yLocalizationCoordinator extends ChangeNotifier {
     try {
       final formatter = NumberFormat.decimalPattern(locale);
       return formatter.format(value);
-    } catch (_) {
+    } catch (e) {
       return value.toString();
     }
   }

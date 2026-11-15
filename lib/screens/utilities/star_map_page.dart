@@ -350,7 +350,7 @@ class _StarMapPageState extends State<StarMapPage>
   void initState() {
     super.initState();
     unawaited(AppDB.instance.recordUsage('star_map'));
-    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
+    final tokens = Theme.of(context).extension<AppDesignTokens>() ?? AppDesignTokens.fallback();
     _stars = List.from(_allStars(tokens));
     _twinkleCtrl = AnimationController(
       vsync: this,
@@ -460,7 +460,7 @@ class _StarMapPageState extends State<StarMapPage>
     if (mounted) {
       setState(() {
         _stars = _allStars(
-          Theme.of(context).extension<AppDesignTokens>()!,
+          Theme.of(context).extension<AppDesignTokens>() ?? AppDesignTokens.fallback(),
         ).map((s) => s.copyWith(unlocked: allUnlocked.contains(s.id))).toList();
         _loading = false;
       });
@@ -488,7 +488,7 @@ class _StarMapPageState extends State<StarMapPage>
 
   @override
   Widget build(BuildContext context) {
-    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
+    final tokens = Theme.of(context).extension<AppDesignTokens>() ?? AppDesignTokens.fallback();
     return Scaffold(
       backgroundColor: Colors.black,
       body: Stack(
@@ -693,8 +693,8 @@ class _StarMapPageState extends State<StarMapPage>
                 const Spacer(),
 
                 // ── Star detail card (when tapped) ──────────────────────
-                if (_tappedIdx != null && _tappedIdx! < _stars.length)
-                  _buildStarCard(_stars[_tappedIdx!]),
+                if (_tappedIdx case final idx? when idx >= 0 && idx < _stars.length)
+                  _buildStarCard(_stars[idx]),
 
                 // ── Legend ──────────────────────────────────────────────
                 if (_tappedIdx == null)

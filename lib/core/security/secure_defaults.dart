@@ -62,11 +62,10 @@ abstract final class SecureDefaults {
 
   // ─── Database ─────────────────────────────────────────────────────────
 
-  /// SQLite encryption flag. Currently `false` because full SQLCipher support
-  /// requires a separate native dependency not yet integrated.
-  ///
-  /// TODO: set to `true` once `sqflite_sqlcipher` is added to pubspec.yaml.
-  static const bool encryptLocalDb = false;
+  /// SQLite encryption flag. Backed by sqflite_sqlcipher + a key kept in
+  /// secure storage (see AppDB._open). Existing unencrypted databases are
+  /// migrated in place on first launch.
+  static const bool encryptLocalDb = true;
 
   // ─── Message retention ────────────────────────────────────────────────
 
@@ -162,7 +161,7 @@ abstract final class SecureDefaults {
     try {
       final prefs = await SharedPreferences.getInstance();
       return prefs.getInt(key) ?? fallback;
-    } catch (_) {
+    } catch (e) {
       return fallback;
     }
   }
@@ -171,7 +170,7 @@ abstract final class SecureDefaults {
     try {
       final prefs = await SharedPreferences.getInstance();
       return prefs.getBool(key) ?? fallback;
-    } catch (_) {
+    } catch (e) {
       return fallback;
     }
   }

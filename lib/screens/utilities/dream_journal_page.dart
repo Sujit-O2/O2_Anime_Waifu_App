@@ -53,13 +53,17 @@ class _DreamJournalPageState extends State<DreamJournalPage>
         if (doc.exists) {
           final raw = doc.data()?['entries'] as String?;
           if (raw != null && raw.isNotEmpty) {
-            _entries = (jsonDecode(raw) as List)
-                .map((e) => Map<String, dynamic>.from(e))
-                .toList();
-            if (mounted) {
-              setState(() => _loading = false);
-              _fadeCtrl.forward();
-              return;
+            final decoded = jsonDecode(raw);
+            if (decoded is List) {
+              _entries = decoded
+                  .whereType<Map<dynamic, dynamic>>()
+                  .map((e) => Map<String, dynamic>.from(e))
+                  .toList();
+              if (mounted) {
+                setState(() => _loading = false);
+                _fadeCtrl.forward();
+                return;
+              }
             }
           }
         }
@@ -70,9 +74,13 @@ class _DreamJournalPageState extends State<DreamJournalPage>
     }
     final p = PrefsCache.instance;
     try {
-      _entries = (jsonDecode(p.getString('dreams') ?? '[]') as List)
-          .map((e) => Map<String, dynamic>.from(e))
-          .toList();
+      final decoded = jsonDecode(p.getString('dreams') ?? '[]');
+      if (decoded is List) {
+        _entries = decoded
+            .whereType<Map<dynamic, dynamic>>()
+            .map((e) => Map<String, dynamic>.from(e))
+            .toList();
+      }
     } catch (e) {
       if (kDebugMode)
         AppLogger.debug(

@@ -83,11 +83,13 @@ class _FocusModePageState extends State<FocusModePage>
     await V2Storage.init();
     final saved = V2Storage.getMap('focus_data');
     if (saved != null) {
-      _sessions =
-          (saved['sessions'] as List?)
-              ?.map((s) => FocusSession.fromJson(s))
-              .toList() ??
-          [];
+      final rawSessions = saved['sessions'];
+      _sessions = (rawSessions is List)
+          ? rawSessions
+              .whereType<Map<dynamic, dynamic>>()
+              .map((s) => FocusSession.fromJson(Map<String, dynamic>.from(s)))
+              .toList()
+          : [];
       _totalMinutes = (saved['totalMinutes'] as num?)?.toInt() ?? 0;
       _streak = (saved['streak'] as num?)?.toInt() ?? 0;
     }
@@ -334,7 +336,7 @@ class _FocusModePageState extends State<FocusModePage>
                       if (!mounted) return;
                       setState(() {
                         _selectedMode = mode;
-                        _selectedMinutes = _modeDurations[mode]!;
+                        _selectedMinutes = _modeDurations[mode] ?? 25;
                         _remainingSeconds = _selectedMinutes * 60;
                       });
                     },
@@ -581,11 +583,11 @@ class FocusSession {
     required this.completedAt,
   });
   factory FocusSession.fromJson(Map<String, dynamic> json) => FocusSession(
-    id: json['id'] as String? ?? '',
-    mode: json['mode'] as String? ?? '',
+    id: json['id']?.toString() ?? '',
+    mode: json['mode']?.toString() ?? '',
     duration: (json['duration'] as num?)?.toInt() ?? 0,
     completedAt: json['completedAt'] != null
-        ? DateTime.tryParse(json['completedAt'] as String) ?? DateTime.now()
+        ? DateTime.tryParse(json['completedAt'].toString()) ?? DateTime.now()
         : DateTime.now(),
   );
   Map<String, dynamic> toJson() => {

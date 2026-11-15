@@ -177,7 +177,18 @@ class DownloadService {
   static Future<List<DownloadItem>> getDownloads() async {
     final prefs = PrefsCache.instance;
     final raw = prefs.getStringList(_downloadsKey) ?? [];
-    return raw.map((s) => DownloadItem.fromJson(jsonDecode(s))).toList();
+    return raw
+        .map((s) {
+          try {
+            final decoded = jsonDecode(s);
+            if (decoded is Map) {
+              return DownloadItem.fromJson(Map<String, dynamic>.from(decoded));
+            }
+          } catch (_) { /* skip corrupt stored entry; keep defaults */ }
+          return null;
+        })
+        .whereType<DownloadItem>()
+        .toList();
   }
 
   /// Delete a downloaded item.
@@ -186,7 +197,7 @@ class DownloadService {
     DownloadItem? item;
     try {
       item = items.firstWhere((e) => e.id == id);
-    } catch (_) {
+    } catch (e) {
       item = null;
     }
     if (item != null) {
@@ -265,12 +276,14 @@ class DownloadItem {
   };
 
   factory DownloadItem.fromJson(Map<String, dynamic> j) => DownloadItem(
-    id: j['id'] ?? '',
-    title: j['title'] ?? '',
-    coverUrl: j['coverUrl'] ?? '',
-    type: j['type'] ?? '',
-    localPath: j['localPath'] ?? '',
-    pageCount: j['pageCount'] ?? 0,
-    downloadedAt: DateTime.tryParse(j['downloadedAt'] ?? '') ?? DateTime.now(),
+    id: j['id']?.toString() ?? '',
+    title: j['title']?.toString() ?? '',
+    coverUrl: j['coverUrl']?.toString() ?? '',
+    type: j['type']?.toString() ?? '',
+    localPath: j['localPath']?.toString() ?? '',
+    pageCount: (j['pageCount'] as num?)?.toInt() ?? 0,
+    downloadedAt: j['downloadedAt'] != null
+        ? DateTime.tryParse(j['downloadedAt'].toString()) ?? DateTime.now()
+        : DateTime.now(),
   );
 }

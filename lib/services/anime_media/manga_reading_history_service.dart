@@ -52,7 +52,7 @@ class MangaReadingEntry {
       description: json['description']?.toString() ?? '',
       status: json['status']?.toString() ?? 'unknown',
       contentRating: json['contentRating']?.toString() ?? 'safe',
-      year: json['year'] as int?,
+      year: (json['year'] as num?)?.toInt(),
       coverFileName: json['coverFileName']?.toString(),
       externalCoverUrl: cover,
       tags: tags,
@@ -85,10 +85,12 @@ class MangaReadingHistoryService {
     for (final value in raw) {
       try {
         final decoded = jsonDecode(value);
-        if (decoded is Map<String, dynamic>) {
-          entries.add(MangaReadingEntry.fromJson(decoded));
+        if (decoded is Map) {
+          entries.add(
+            MangaReadingEntry.fromJson(Map<String, dynamic>.from(decoded)),
+          );
         }
-      } on FormatException {
+      } catch (_) {
         // Ignore corrupt history rows and keep the rest of the shelf usable.
       }
     }

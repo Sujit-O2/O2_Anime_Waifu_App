@@ -1,7 +1,7 @@
 name: anime_waifu
 description: A Voice AI assistant with continuous listening, TTS, STT, and conversation memory.
 publish_to: "none"
-version: 20.0.2+2
+version: 0.2.21+3
 
 environment:
   sdk: ">=3.8.0 <4.0.0"
@@ -35,6 +35,11 @@ dependencies:
   flutter_cache_manager: 3.4.2
   chewie: 1.16.3
   flutter_inappwebview: 6.1.5
+  # Vendored: pub.dev 1.0.3 archive omits assets/web (publisher's .gitignore
+  # dropped the build output), which breaks asset bundling for every app.
+  # See packages/live2d_flutter/README.vendor.md.
+  live2d_flutter:
+    path: packages/live2d_flutter
   sensors_plus: 7.1.0
   provider: 6.1.5+1
   file_picker: 13.1.0
@@ -78,6 +83,12 @@ dependencies:
   battery_plus: 7.1.2
   flutter_markdown: 0.7.7+1
   flutter_timezone: 5.1.1
+  model_viewer_plus: ^1.10.0
+  sqflite_sqlcipher: ^3.4.1
+  injectable: ^3.0.0
+  injectable_generator: ^3.1.3
+  go_router: ^18.1.4
+  flutter_dotenv: ^5.2.1
 
 dependency_overrides:
   permission_handler_android: 13.0.1
@@ -95,10 +106,34 @@ dev_dependencies:
   test: 1.32.0
   json_serializable: 6.14.1
   golden_toolkit: ^0.15.0
+  sqflite_common_ffi: ^2.4.3
 
 flutter:
   generate: true
   uses-material-design: true
+
+  # Font families shipped as real font-faces. This puts them in
+  # FontManifest.json so google_fonts resolves the family synchronously on
+  # first use instead of async-loading from assets — an asset load that
+  # lands between a widget's layout and paint changes text metrics and trips
+  # TextPainter's `debugSize == size` assertion (admin hub T6 test).
+  fonts:
+    - family: Outfit
+      fonts:
+        - asset: assets/fonts/Outfit-Light.ttf
+          weight: 300
+        - asset: assets/fonts/Outfit-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Outfit-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Outfit-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Outfit-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/Outfit-ExtraBold.ttf
+          weight: 800
+        - asset: assets/fonts/Outfit-Black.ttf
+          weight: 900
 
   # Keep wake-word models under assets/wakeword for stable release loading.
   assets:
@@ -106,14 +141,43 @@ flutter:
     - assets/img/rem/
     - assets/img/celty/
     - assets/img/mikasa/
+    # Dating-sim chapter backgrounds (procedural, in-repo).
+    - assets/bgs/
+    # CONTENT-011 fallback media + catalog placeholders.
+    - assets/audio/
+    - assets/images/
+    - assets/images/wallpapers/
+    - assets/games/
+    - assets/icons/
+    - assets/themes/
+    - assets/expressions/
+    # Root-level file + non-waifu subfolders (Flutter dirs are non-recursive).
+    - assets/img/
+    - assets/img/icons/
+    - assets/img/scenes/
+    # Ambient loops live in a subfolder of sounds/ and need their own entry.
+    - assets/sounds/ambient/
     - assets/wakeword/
     - assets/template/
     - assets/sounds/
     - assets/data/
     - assets/data/waifu_profiles.json
-    - assets/vrm/
     - assets/web/three/
     - assets/web/vrm/
+    - assets/models/offline_slm/
+    # Live2D companion model (Hot Nun) — mature VTuber model.
+    - assets/models/hot_nun/
+    - assets/models/hot_nun/HotNUN.16384/
+    # Live2D companion model (Lisette) — full runtime: moc3/textures/motions/expressions.
+    # Flutter's folder assets are NOT recursive — every subdirectory is listed.
+    - assets/models/lisette/
+    - assets/models/lisette/Animations/
+    - assets/models/lisette/Expressions/
+    - assets/models/lisette/Lisette.4096/
+    # Bundled Google Fonts TTFs — required because allowRuntimeFetching=false.
+    # Filenames must end with "<Family>-<WeightPart>.ttf" (e.g. Orbitron-ExtraBold.ttf)
+    # so google_fonts can resolve them from the asset manifest.
+    - assets/fonts/
     # AO1: .env MUST NOT be bundled (extractable from APK/IPA).
     # Secrets arrive via --dart-define (see docs/SECURITY_DART_DEFINE_MIGRATION.md).
 

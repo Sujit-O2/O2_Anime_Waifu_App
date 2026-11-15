@@ -468,9 +468,14 @@ Format:
       _summaries.clear();
       for (final item in data) {
         try {
-          _summaries.add(
-            EmailSummary.fromJson(jsonDecode(item) as Map<String, dynamic>),
-          );
+          final decoded = jsonDecode(item);
+          if (decoded is Map<String, dynamic>) {
+            _summaries.add(EmailSummary.fromJson(decoded));
+          } else if (decoded is Map) {
+            _summaries.add(
+              EmailSummary.fromJson(Map<String, dynamic>.from(decoded)),
+            );
+          }
         } catch (e) {
           if (kDebugMode)
             AppLogger.debug('Auto', '[InboxCopilot] Load error: $e');
@@ -526,7 +531,7 @@ class EmailSummary {
           [],
       suggestedReply: json['suggestedReply'] as String? ?? '',
       timestamp: json['timestamp'] != null
-          ? DateTime.parse(json['timestamp'] as String)
+          ? DateTime.tryParse(json['timestamp'].toString()) ?? DateTime.now()
           : DateTime.now(),
     );
   }

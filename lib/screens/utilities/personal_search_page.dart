@@ -34,11 +34,35 @@ class _PersonalSearchPageState extends State<PersonalSearchPage> {
     final prefs = PrefsCache.instance;
     final results = <Map<String, dynamic>>[];
 
+    List<Map<String, dynamic>> safeList(String? raw) {
+      if (raw == null) return const [];
+      try {
+        final decoded = jsonDecode(raw);
+        if (decoded is List) {
+          return decoded
+              .whereType<Map<dynamic, dynamic>>()
+              .map((e) => Map<String, dynamic>.from(e))
+              .toList();
+        }
+      } catch (_) { /* skip corrupt stored entry; keep defaults */ }
+      return const [];
+    }
+
+    Map<String, dynamic> safeMap(String? raw) {
+      if (raw == null) return const {};
+      try {
+        final decoded = jsonDecode(raw);
+        if (decoded is Map) {
+          return Map<String, dynamic>.from(decoded);
+        }
+      } catch (_) { /* skip corrupt stored entry; keep defaults */ }
+      return const {};
+    }
+
     // Search Second Brain notes
     final brainData = prefs.getString('second_brain_notes');
     if (brainData != null) {
-      for (final note
-          in (jsonDecode(brainData) as List).cast<Map<String, dynamic>>()) {
+      for (final note in safeList(brainData)) {
         if ((note['title'] ?? '').toString().toLowerCase().contains(_query) ||
             (note['content'] ?? '').toString().toLowerCase().contains(_query)) {
           results.add({
@@ -55,8 +79,7 @@ class _PersonalSearchPageState extends State<PersonalSearchPage> {
     // Search Thought Capture
     final thoughtData = prefs.getString('thought_capture');
     if (thoughtData != null) {
-      for (final t
-          in (jsonDecode(thoughtData) as List).cast<Map<String, dynamic>>()) {
+      for (final t in safeList(thoughtData)) {
         if ((t['text'] ?? '').toString().toLowerCase().contains(_query)) {
           results.add({
             'source': '💭 Thought',
@@ -72,8 +95,7 @@ class _PersonalSearchPageState extends State<PersonalSearchPage> {
     // Search Error Memory
     final errorData = prefs.getString('error_memory_entries');
     if (errorData != null) {
-      for (final e
-          in (jsonDecode(errorData) as List).cast<Map<String, dynamic>>()) {
+      for (final e in safeList(errorData)) {
         if ((e['error'] ?? '').toString().toLowerCase().contains(_query) ||
             (e['solution'] ?? '').toString().toLowerCase().contains(_query)) {
           results.add({
@@ -90,9 +112,14 @@ class _PersonalSearchPageState extends State<PersonalSearchPage> {
     // Search Knowledge Graph
     final kgData = prefs.getString('knowledge_graph_data');
     if (kgData != null) {
-      final decoded = jsonDecode(kgData) as Map<String, dynamic>;
-      final nodes =
-          (decoded['nodes'] as List?)?.cast<Map<String, dynamic>>() ?? [];
+      final decoded = safeMap(kgData);
+      final rawNodes = decoded['nodes'];
+      final nodes = rawNodes is List
+          ? rawNodes
+              .whereType<Map<dynamic, dynamic>>()
+              .map((e) => Map<String, dynamic>.from(e))
+              .toList()
+          : <Map<String, dynamic>>[];
       for (final n in nodes) {
         if ((n['label'] ?? '').toString().toLowerCase().contains(_query)) {
           results.add({
@@ -109,9 +136,14 @@ class _PersonalSearchPageState extends State<PersonalSearchPage> {
     // Search Memory Stack (Short-term chat history)
     final memStack = prefs.getString('memory_stack_data');
     if (memStack != null) {
-      final decoded = jsonDecode(memStack) as Map<String, dynamic>;
-      final short =
-          (decoded['short'] as List?)?.cast<Map<String, dynamic>>() ?? [];
+      final decoded = safeMap(memStack);
+      final rawShort = decoded['short'];
+      final short = rawShort is List
+          ? rawShort
+              .whereType<Map<dynamic, dynamic>>()
+              .map((e) => Map<String, dynamic>.from(e))
+              .toList()
+          : <Map<String, dynamic>>[];
       for (final m in short) {
         if ((m['text'] ?? '').toString().toLowerCase().contains(_query)) {
           results.add({
@@ -128,8 +160,7 @@ class _PersonalSearchPageState extends State<PersonalSearchPage> {
     // Search Goals
     final goalData = prefs.getString('goal_tracker_goals');
     if (goalData != null) {
-      for (final g
-          in (jsonDecode(goalData) as List).cast<Map<String, dynamic>>()) {
+      for (final g in safeList(goalData)) {
         if ((g['title'] ?? '').toString().toLowerCase().contains(_query)) {
           results.add({
             'source': '🎯 Goal',
@@ -145,8 +176,7 @@ class _PersonalSearchPageState extends State<PersonalSearchPage> {
     // Search Digital Clone samples
     final cloneData = prefs.getString('digital_clone_samples');
     if (cloneData != null) {
-      for (final s
-          in (jsonDecode(cloneData) as List).cast<Map<String, dynamic>>()) {
+      for (final s in safeList(cloneData)) {
         if ((s['input'] ?? '').toString().toLowerCase().contains(_query)) {
           results.add({
             'source': '🧬 Clone Data',

@@ -576,7 +576,7 @@ class _HubPageState extends State<HubPage> with TickerProviderStateMixin {
                 ),
               ),
             ),
-            if (feature.badge != null) ...[
+            if (feature.badge case final badge?) ...[
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                 decoration: BoxDecoration(
@@ -599,7 +599,7 @@ class _HubPageState extends State<HubPage> with TickerProviderStateMixin {
                   ],
                 ),
                 child: Text(
-                  feature.badge!,
+                  badge,
                   style: GoogleFonts.outfit(
                     color: feature.color,
                     fontSize: 10,

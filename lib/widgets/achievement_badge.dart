@@ -4,7 +4,7 @@ import 'package:anime_waifu/services/games_gamification/achievements_service.dar
 /// Widget to display achievement badges on the achievements page.
 ///
 /// Moved out of `lib/services/games_gamification/achievements_service.dart`
-/// per TODO #133 so the service stays pure logic. The service file
+/// per completed issue #133 so the service stays pure logic. The service file
 /// re-exports this widget for backward compatibility.
 class AchievementBadge extends StatelessWidget {
   final AchievementDef def;

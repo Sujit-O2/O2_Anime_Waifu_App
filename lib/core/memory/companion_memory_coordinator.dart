@@ -356,7 +356,8 @@ class CompanionMemoryCoordinator {
       final item = entry.value;
 
       // Check explicit expiration date
-      if (item.expiresAt != null && currentTime.isAfter(item.expiresAt!)) {
+      final expiresAt = item.expiresAt;
+      if (expiresAt != null && currentTime.isAfter(expiresAt)) {
         keysToRemove.add(entry.key);
         continue;
       }

@@ -42,7 +42,8 @@ class _GratitudeJournalPageState extends State<GratitudeJournalPage>
   ];
   int _promptIdx = 0;
   int get _weeklyEntries => _entries.where((entry) {
-    final time = entry['time'] as int? ?? 0;
+    final time = (entry['time'] as num?)?.toInt() ?? 0;
+    if (time <= 0) return false;
     return DateTime.now()
             .difference(DateTime.fromMillisecondsSinceEpoch(time))
             .inDays <
@@ -76,9 +77,13 @@ class _GratitudeJournalPageState extends State<GratitudeJournalPage>
         if (doc.exists) {
           final raw = doc.data()?['entries'] as String?;
           if (raw != null) {
-            _entries = (jsonDecode(raw) as List)
-                .map((e) => Map<String, dynamic>.from(e))
-                .toList();
+            final decoded = jsonDecode(raw);
+            if (decoded is List) {
+              _entries = decoded
+                  .whereType<Map<dynamic, dynamic>>()
+                  .map((e) => Map<String, dynamic>.from(e))
+                  .toList();
+            }
             if (mounted) {
               setState(() => _loading = false);
               _fadeCtrl.forward();
@@ -97,9 +102,13 @@ class _GratitudeJournalPageState extends State<GratitudeJournalPage>
     }
     final p = PrefsCache.instance;
     try {
-      _entries = (jsonDecode(p.getString('gratitude') ?? '[]') as List)
-          .map((e) => Map<String, dynamic>.from(e as Map))
-          .toList();
+      final decoded = jsonDecode(p.getString('gratitude') ?? '[]');
+      if (decoded is List) {
+        _entries = decoded
+            .whereType<Map<dynamic, dynamic>>()
+            .map((e) => Map<String, dynamic>.from(e))
+            .toList();
+      }
     } catch (e, st) {
       AppLogger.error(
         'GratitudeJournalPage._load: local decode failed',
@@ -153,6 +162,7 @@ class _GratitudeJournalPageState extends State<GratitudeJournalPage>
   }
 
   String _date(int ms) {
+    if (ms <= 0) return 'Today';
     final d = DateTime.fromMillisecondsSinceEpoch(ms);
     const m = [
       'Jan',
@@ -172,7 +182,8 @@ class _GratitudeJournalPageState extends State<GratitudeJournalPage>
     final diff = now.difference(d).inDays;
     if (diff == 0) return 'Today';
     if (diff == 1) return 'Yesterday';
-    return '${m[d.month - 1]} ${d.day}';
+    final monthIdx = (d.month - 1).clamp(0, m.length - 1);
+    return '${m[monthIdx]} ${d.day}';
   }
 
   @override
@@ -464,7 +475,7 @@ class _GratitudeJournalPageState extends State<GratitudeJournalPage>
                       itemBuilder: (ctx, i) {
                         final e = _entries[i];
                         return Dismissible(
-                          key: ValueKey(e['time']),
+                          key: ValueKey(e['time'] ?? i),
                           direction: DismissDirection.endToStart,
                           background: Container(
                             alignment: Alignment.centerRight,
@@ -480,7 +491,13 @@ class _GratitudeJournalPageState extends State<GratitudeJournalPage>
                             ),
                           ),
                           onDismissed: (_) {
-                            setState(() => _entries.removeAt(i));
+                            setState(() {
+                              if (i < _entries.length && _entries[i] == e) {
+                                _entries.removeAt(i);
+                              } else {
+                                _entries.remove(e);
+                              }
+                            });
                             _sync();
                           },
                           child: Container(
@@ -520,7 +537,7 @@ class _GratitudeJournalPageState extends State<GratitudeJournalPage>
                                       ),
                                       const SizedBox(height: 4),
                                       Text(
-                                        _date(e['time'] as int),
+                                        _date((e['time'] as num?)?.toInt() ?? 0),
                                         style: GoogleFonts.outfit(
                                           color: Colors.white.withValues(
                                             alpha: 0.24,
@@ -549,10 +566,11 @@ class _GratitudeJournalPageState extends State<GratitudeJournalPage>
     int streak = 1;
     final now = DateTime.now();
     for (int i = 0; i < _entries.length - 1; i++) {
-      final d = DateTime.fromMillisecondsSinceEpoch(_entries[i]['time'] as int);
-      final prev = DateTime.fromMillisecondsSinceEpoch(
-        _entries[i + 1]['time'] as int,
-      );
+      final timeCurrent = (_entries[i]['time'] as num?)?.toInt() ?? 0;
+      final timePrev = (_entries[i + 1]['time'] as num?)?.toInt() ?? 0;
+      if (timeCurrent <= 0 || timePrev <= 0) continue;
+      final d = DateTime.fromMillisecondsSinceEpoch(timeCurrent);
+      final prev = DateTime.fromMillisecondsSinceEpoch(timePrev);
       if (now.difference(d).inDays > 1 && i == 0) return 0;
       if (d.difference(prev).inDays <= 1) {
         streak++;

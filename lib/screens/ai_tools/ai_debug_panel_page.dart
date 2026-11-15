@@ -51,21 +51,47 @@ class _AiDebugPanelPageState extends State<AiDebugPanelPage>
     final rawLogs = prefs.getString('ai_debug_panel_logs_v2');
     final rawCalls = prefs.getString('ai_debug_panel_calls_v2');
     final rawStats = prefs.getString('ai_debug_panel_stats_v2');
+    List<Map<String, dynamic>> logs = _generateSampleLogs();
+    if (rawLogs != null) {
+      try {
+        final decoded = jsonDecode(rawLogs);
+        if (decoded is List) {
+          logs = decoded
+              .whereType<Map<dynamic, dynamic>>()
+              .map((item) => _deserializeLog(Map<String, dynamic>.from(item)))
+              .toList();
+        }
+      } catch (_) { /* skip corrupt stored entry; keep defaults */ }
+    }
+
+    List<Map<String, dynamic>> apiCalls = _generateSampleApiCalls();
+    if (rawCalls != null) {
+      try {
+        final decoded = jsonDecode(rawCalls);
+        if (decoded is List) {
+          apiCalls = decoded
+              .whereType<Map<dynamic, dynamic>>()
+              .map((item) => Map<String, dynamic>.from(item))
+              .toList();
+        }
+      } catch (_) { /* skip corrupt stored entry; keep defaults */ }
+    }
+
+    Map<String, dynamic> stats = _buildStats(apiCalls);
+    if (rawStats != null) {
+      try {
+        final decoded = jsonDecode(rawStats);
+        if (decoded is Map) {
+          stats = Map<String, dynamic>.from(decoded);
+        }
+      } catch (_) { /* skip corrupt stored entry; keep defaults */ }
+    }
+
     if (!mounted) return;
     setState(() {
-      _logs = rawLogs == null
-          ? _generateSampleLogs()
-          : (jsonDecode(rawLogs) as List)
-                .map((item) => _deserializeLog(Map<String, dynamic>.from(item)))
-                .toList();
-      _apiCalls = rawCalls == null
-          ? _generateSampleApiCalls()
-          : (jsonDecode(rawCalls) as List)
-                .map((item) => Map<String, dynamic>.from(item))
-                .toList();
-      _stats = rawStats == null
-          ? _buildStats(_apiCalls)
-          : Map<String, dynamic>.from(jsonDecode(rawStats) as Map);
+      _logs = logs;
+      _apiCalls = apiCalls;
+      _stats = stats;
       _selectedFilter = prefs.getString('ai_debug_panel_filter_v2') ?? 'All';
       _isLoading = false;
     });
@@ -83,9 +109,13 @@ class _AiDebugPanelPageState extends State<AiDebugPanelPage>
   }
 
   Map<String, dynamic> _serializeLog(Map<String, dynamic> log) {
+    final ts = log['timestamp'];
+    final tsStr = ts is DateTime
+        ? ts.toIso8601String()
+        : ts?.toString() ?? DateTime.now().toIso8601String();
     return <String, dynamic>{
       ...log,
-      'timestamp': (log['timestamp'] as DateTime).toIso8601String(),
+      'timestamp': tsStr,
     };
   }
 
@@ -101,13 +131,14 @@ class _AiDebugPanelPageState extends State<AiDebugPanelPage>
   Map<String, dynamic> _buildStats(List<Map<String, dynamic>> calls) {
     final totalRequests = calls.length;
     final successCount = calls
-        .where((item) => ((item['status'] as int?) ?? 500) < 300)
+        .where((item) => ((item['status'] as num?)?.toInt() ?? 500) < 300)
         .length;
     final avgDuration = totalRequests == 0
         ? 0
         : calls.fold<int>(
                 0,
-                (sum, item) => sum + ((item['duration'] as int?) ?? 0),
+                (sum, item) =>
+                    sum + ((item['duration'] as num?)?.toInt() ?? 0),
               ) ~/
               totalRequests;
     return <String, dynamic>{

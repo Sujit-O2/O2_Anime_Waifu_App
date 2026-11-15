@@ -272,7 +272,8 @@ class DeviceIntegrationCoordinator {
   }) {
     final keys = _shortcuts.keys.toList();
     for (final key in keys) {
-      final item = _shortcuts[key]!;
+      final item = _shortcuts[key];
+      if (item == null) continue;
       final isEnabled = activeFeatureKeys.contains(key);
       _shortcuts[key] = item.copyWith(isEnabled: isEnabled);
     }

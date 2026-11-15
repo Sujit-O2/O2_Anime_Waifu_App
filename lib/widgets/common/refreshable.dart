@@ -2,6 +2,7 @@
 library;
 
 import 'package:flutter/material.dart';
+import 'package:anime_waifu/config/app_palette.dart';
 
 /// Wraps any scrollable with a [RefreshIndicator] using the app accent.
 class AppRefresh extends StatelessWidget {
@@ -13,7 +14,7 @@ class AppRefresh extends StatelessWidget {
     super.key,
     required this.onRefresh,
     required this.child,
-    this.color = const Color(0xFF22D3EE),
+    this.color = AppPalette.cFF22D3EE,
   });
 
   @override

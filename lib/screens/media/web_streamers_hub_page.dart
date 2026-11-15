@@ -1,4 +1,6 @@
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
+import 'package:anime_waifu/l10n/app_localizations.dart';
+import 'package:anime_waifu/config/app_palette.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:flutter/material.dart';
@@ -64,7 +66,7 @@ class _WebStreamersHubPageState extends State<WebStreamersHubPage> {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
+    final tokens = context.appTokens;
     final visible = _visibleSites(tokens);
 
     return Scaffold(
@@ -112,7 +114,7 @@ class _WebStreamersHubPageState extends State<WebStreamersHubPage> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: <Widget>[
                                   Text(
-                                    /* TODO(i18n) */ 'Web Streamers Hub',
+                                     AppLocalizations.of(context).webStreamersHub,
                                     style: GoogleFonts.outfit(
                                       color: Colors.white,
                                       fontSize: 22,
@@ -120,7 +122,7 @@ class _WebStreamersHubPageState extends State<WebStreamersHubPage> {
                                     ),
                                   ),
                                   Text(
-                                    /* TODO(i18n) */ 'Launch a site inside the app browser with the clean ad-block shell.',
+                                     AppLocalizations.of(context).launchASiteInsideTheAppBrowserWi,
                                     style: GoogleFonts.outfit(
                                       color: Colors.white.withValues(
                                         alpha: 0.54,
@@ -159,7 +161,7 @@ class _WebStreamersHubPageState extends State<WebStreamersHubPage> {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: <Widget>[
                                     Text(
-                                      /* TODO(i18n) */ 'Streaming shortcuts',
+                                       AppLocalizations.of(context).streamingShortcuts,
                                       style: GoogleFonts.outfit(
                                         color: Colors.white,
                                         fontSize: 18,
@@ -168,7 +170,7 @@ class _WebStreamersHubPageState extends State<WebStreamersHubPage> {
                                     ),
                                     const SizedBox(height: 6),
                                     Text(
-                                      /* TODO(i18n) */ 'Pick a source, browse inside the in-app shell, and keep the navigation consistent.',
+                                       AppLocalizations.of(context).pickASourceBrowseInsideTheInAppS,
                                       style: GoogleFonts.outfit(
                                         color: Colors.white.withValues(
                                           alpha: 0.7,
@@ -407,7 +409,7 @@ List<_StreamerSite> _sites(AppDesignTokens tokens) => <_StreamerSite>[
   const _StreamerSite(
     name: 'AnimoTV Slash',
     source: AnimeWebSource.animotvslash,
-    color: Color(0xFF00E5FF),
+    color: AppPalette.cFF00E5FF,
     description:
         'Fast, clean anime streaming. Sub & dub with a modern interface.',
     group: 'Anime',
@@ -415,14 +417,14 @@ List<_StreamerSite> _sites(AppDesignTokens tokens) => <_StreamerSite>[
   const _StreamerSite(
     name: 'AniKoto',
     source: AnimeWebSource.anikoto,
-    color: Color(0xFF7C4DFF),
+    color: AppPalette.cFF7C4DFF,
     description: 'Free anime streaming with sub & dub in a sleek player.',
     group: 'Anime',
   ),
   const _StreamerSite(
     name: 'AniKoto.to',
     source: AnimeWebSource.anikotoTo,
-    color: Color(0xFF7C4DFF),
+    color: AppPalette.cFF7C4DFF,
     description: 'AniKoto mirror — sub & dub streaming.',
     group: 'Anime',
   ),

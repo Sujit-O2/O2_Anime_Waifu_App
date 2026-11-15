@@ -150,22 +150,24 @@ class AssetValidator {
     }
 
     // Check channels
-    if (entry.channels != null && (entry.channels! < 1 || entry.channels! > 2)) {
+    final channels = entry.channels;
+    if (channels != null && (channels < 1 || channels > 2)) {
       findings.add(AssetValidationFinding(
         code: 'audio-invalid-channels',
         severity: AssetSeverity.error,
         assetId: entry.id,
-        message: 'Channel count ${entry.channels} is invalid; expected mono (1) or stereo (2).',
+        message: 'Channel count $channels is invalid; expected mono (1) or stereo (2).',
       ));
     }
 
     // Check duration limit (e.g. max 360 seconds for bundled sound)
-    if (entry.durationSeconds != null && entry.durationSeconds! > 360) {
+    final durationSeconds = entry.durationSeconds;
+    if (durationSeconds != null && durationSeconds > 360) {
       findings.add(AssetValidationFinding(
         code: 'audio-exceeds-duration-limit',
         severity: AssetSeverity.warning,
         assetId: entry.id,
-        message: 'Audio duration ${entry.durationSeconds}s exceeds bundled recommendation of 360s.',
+        message: 'Audio duration ${durationSeconds}s exceeds bundled recommendation of 360s.',
       ));
     }
   }

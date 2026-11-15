@@ -48,18 +48,27 @@ class MalSyncService {
           .timeout(const Duration(seconds: 12));
 
       if (resp.statusCode != 200) return [];
-      final json = jsonDecode(resp.body) as Map<String, dynamic>;
-      final data = json['data'] as List? ?? [];
+      final decoded = jsonDecode(resp.body);
+      if (decoded is! Map) return [];
+      final rawData = decoded['data'];
+      final data = rawData is List ? rawData : [];
 
       return data.take(limit).map((e) {
-        final entry = e as Map<String, dynamic>;
-        final anime = entry['anime'] as Map<String, dynamic>? ?? {};
-        final images = anime['images'] as Map<String, dynamic>? ?? {};
-        final jpg = images['jpg'] as Map<String, dynamic>? ?? {};
+        if (e is! Map) return null;
+        final entry = Map<String, dynamic>.from(e);
+        final anime = entry['anime'] is Map
+            ? Map<String, dynamic>.from(entry['anime'] as Map)
+            : <String, dynamic>{};
+        final images = anime['images'] is Map
+            ? Map<String, dynamic>.from(anime['images'] as Map)
+            : <String, dynamic>{};
+        final jpg = images['jpg'] is Map
+            ? Map<String, dynamic>.from(images['jpg'] as Map)
+            : <String, dynamic>{};
 
         // Map Jikan status int to MAL string
         String statusStr = 'Unknown';
-        final statusCode = entry['watching_status'] as int? ?? 0;
+        final statusCode = (entry['watching_status'] as num?)?.toInt() ?? 0;
         switch (statusCode) {
           case 1:
             statusStr = 'watching';
@@ -79,14 +88,16 @@ class MalSyncService {
         }
 
         return MalAnimeEntry(
-          malId: anime['mal_id'] as int? ?? 0,
-          title: anime['title'] as String? ?? 'Unknown Anime',
-          coverUrl: jpg['large_image_url'] ?? jpg['image_url'] ?? '',
+          malId: (anime['mal_id'] as num?)?.toInt() ?? 0,
+          title: anime['title']?.toString() ?? 'Unknown Anime',
+          coverUrl: jpg['large_image_url']?.toString() ??
+              jpg['image_url']?.toString() ??
+              '',
           status: statusStr,
-          episodesWatched: entry['episodes_watched'] as int? ?? 0,
-          score: entry['score'] as int? ?? 0,
+          episodesWatched: (entry['episodes_watched'] as num?)?.toInt() ?? 0,
+          score: (entry['score'] as num?)?.toInt() ?? 0,
         );
-      }).toList();
+      }).whereType<MalAnimeEntry>().toList();
     } catch (e) {
       if (kDebugMode) AppLogger.debug('Auto', 'MAL list fetch failed: $e');
       return [];

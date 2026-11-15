@@ -63,18 +63,22 @@ class _CharacterDatabasePageState extends State<CharacterDatabasePage>
 
     if (!forceRefresh && cachedData != null) {
       try {
-        final data = jsonDecode(cachedData) as List;
-        if (mounted) {
-          setState(() {
-            _characters = data
-                .map((e) => Map<String, dynamic>.from(e as Map))
-                .toList();
-            _filteredCharacters = _characters;
-            _loading = false;
-          });
+        final decoded = jsonDecode(cachedData);
+        if (decoded is List) {
+          final data = decoded
+              .whereType<Map<dynamic, dynamic>>()
+              .map((e) => Map<String, dynamic>.from(e))
+              .toList();
+          if (mounted) {
+            setState(() {
+              _characters = data;
+              _filteredCharacters = _characters;
+              _loading = false;
+            });
+          }
+          _animationController.forward();
+          return;
         }
-        _animationController.forward();
-        return;
       } catch (e) {
         if (kDebugMode)
           AppLogger.debug('Auto', '[CharDB] cache parse failed: $e');
@@ -91,11 +95,14 @@ class _CharacterDatabasePageState extends State<CharacterDatabasePage>
           )
           .timeout(const Duration(seconds: 12));
       if (resp.statusCode == 200) {
-        final data = jsonDecode(resp.body)['data'] as List? ?? [];
+        final decoded = jsonDecode(resp.body);
+        final rawList = decoded is Map<String, dynamic> ? decoded['data'] : null;
+        final data = rawList is List ? rawList : const [];
         final characters = data
-            .map((e) => Map<String, dynamic>.from(e as Map))
+            .whereType<Map<dynamic, dynamic>>()
+            .map((e) => Map<String, dynamic>.from(e))
             .toList();
-        await prefs.setString(cacheKey, jsonEncode(data));
+        await prefs.setString(cacheKey, jsonEncode(characters));
         if (mounted) {
           setState(() {
             _characters = characters;
@@ -298,16 +305,21 @@ class _CharacterTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final char = data['character'] as Map<String, dynamic>? ?? {};
-    final role = data['role'] as String? ?? '';
-    final name = char['name'] as String? ?? 'Unknown';
-    final charImage = char['images']?['jpg']?['image_url'] ?? '';
+    final charRaw = data['character'];
+    final char = charRaw is Map ? Map<String, dynamic>.from(charRaw) : <String, dynamic>{};
+    final role = data['role']?.toString() ?? '';
+    final name = char['name']?.toString() ?? 'Unknown';
+    final imagesMap = char['images'] is Map ? char['images'] as Map : null;
+    final jpgMap = (imagesMap != null && imagesMap['jpg'] is Map) ? imagesMap['jpg'] as Map : null;
+    final charImage = jpgMap?['image_url']?.toString() ?? '';
 
     // Voice actors
-    final voiceActors = data['voice_actors'] as List? ?? [];
+    final rawVA = data['voice_actors'];
+    final voiceActors = rawVA is List ? rawVA : const [];
     final jpVA = voiceActors
-        .map((e) => Map<String, dynamic>.from(e as Map))
-        .where((va) => va['language'] == 'Japanese')
+        .whereType<Map<dynamic, dynamic>>()
+        .map((e) => Map<String, dynamic>.from(e))
+        .where((va) => va['language']?.toString() == 'Japanese')
         .toList();
 
     return AnimatedEntry(

@@ -482,7 +482,7 @@ class _TypewriterTextState extends State<TypewriterText> {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
+    final tokens = context.appTokens;
     final visible = widget.text.substring(0, _charCount);
     final showBlinkCursor =
         widget.showCursor && _charCount < widget.text.length;

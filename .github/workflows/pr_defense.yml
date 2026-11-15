@@ -1,0 +1,63 @@
+name: "PR Defense & Anti-Tampering Shield"
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    branches: [ "main", "feat/**" ]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  pr_security_audit:
+    name: PR Security & Anti-Tampering Gate
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Scan PR Changes for Leaked Secrets
+        run: |
+          echo "🔍 Scanning PR diff against secret signatures..."
+          # Extract changed lines in the PR
+          git diff origin/${{ github.base_ref }}...HEAD > pr_diff.txt
+          
+          # Check for forbidden secret patterns
+          if grep -E "(gsk_[a-zA-Z0-9]{20,}|xkeysib-[a-zA-Z0-9]{64}|ghp_[a-zA-Z0-9]{36}|AIzaSy[a-zA-Z0-9_-]{33}|-----BEGIN (RSA|OPENSSH|PRIVATE) KEY-----)" pr_diff.txt; then
+            echo "❌ CRITICAL SECURITY ERROR: Suspicious API key or private secret detected in PR diff!"
+            exit 1
+          fi
+          echo "✅ No secrets detected in PR diff."
+
+      - name: Check for Unauthorized Workflow Tampering
+        run: |
+          # If the PR author is not the repository owner, verify they did not modify security workflows
+          PR_AUTHOR="${{ github.actor }}"
+          REPO_OWNER="${{ github.repository_owner }}"
+          
+          if [ "$PR_AUTHOR" != "$REPO_OWNER" ]; then
+            CHANGED_WORKFLOWS=$(git diff --name-only origin/${{ github.base_ref }}...HEAD | grep -E '^\.github/' || true)
+            if [ -n "$CHANGED_WORKFLOWS" ]; then
+              echo "⚠️ External PR modified GitHub workflows or security files:"
+              echo "$CHANGED_WORKFLOWS"
+              echo "External changes to .github/ require manual verification by $REPO_OWNER."
+            fi
+          fi
+
+      - name: Run Repository Health & Bug Hunter
+        run: |
+          python3 tool/repo_health_check.py
+          python3 tool/bug_hunter.py

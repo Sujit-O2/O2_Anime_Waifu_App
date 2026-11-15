@@ -1,9 +1,10 @@
 import 'package:anime_waifu/core/async/safe_async.dart';
+import 'package:anime_waifu/config/app_palette.dart';
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'package:anime_waifu/services/utilities_core/proactive_worker.dart'
     show callbackDispatcher;
+import 'package:anime_waifu/services/companion/autonomous_companion_engine.dart';
 import 'dart:async';
-import 'dart:ui';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:anime_waifu/core/observability/crashlytics_reporter.dart';
@@ -37,6 +38,9 @@ import 'package:anime_waifu/config/app_themes.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:anime_waifu/core/router/app_info_cache.dart';
 import 'package:anime_waifu/core/app_config.dart';
+import 'package:anime_waifu/services/smart_features/morning_briefing_service.dart';
+import 'package:anime_waifu/utils/stt.dart';
+import 'package:anime_waifu/utils/tts.dart';
 
 class AppBootstrapper {
   /// BOOT-011 Stage A — the lazy services that must be registered and
@@ -75,18 +79,20 @@ class AppBootstrapper {
       try {
         tzdata.initializeTimeZones();
       } catch (e, st) {
-        if (kDebugMode) AppLogger.debug('Bootstrap', 'initializeTimeZones failed: $e\n$st');
+        if (kDebugMode)
+          AppLogger.debug('Bootstrap', 'initializeTimeZones failed: $e\n$st');
       }
 
       try {
         final packageInfo = await appPackageInfo();
         di.sl<AppConfig>().appVersion = 'v${packageInfo.version}';
       } catch (e, st) {
-        if (kDebugMode) AppLogger.debug('Bootstrap', 'appPackageInfo failed: $e\n$st');
+        if (kDebugMode)
+          AppLogger.debug('Bootstrap', 'appPackageInfo failed: $e\n$st');
       }
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode)
-        AppLogger.debug('Bootstrap', 'DI container init failed: $e');
+        AppLogger.debug('Bootstrap', 'DI container init failed: $e\n$st');
     }
     registerLazyPlatformServices();
     await LazyServiceLoader.initCritical(stageACriticalLazyServices);
@@ -99,11 +105,34 @@ class AppBootstrapper {
   /// startup. Work is identical to the pre-BOOT-011 single-pass bootstrap —
   /// only the start time moved.
   static Future<void> bootstrapDeferredServices() async {
+    safeUnawaited(
+      () => AutonomousCompanionEngine.instance.initialize(),
+      context: 'Bootstrap.companionEngine',
+    );
+
+    // Voice warmup: initialise the platform TTS engine and the STT recorder
+    // up-front so the first tap on the mic / first spoken reply is not stuck
+    // behind engine init and voice discovery.
+    safeUnawaited(
+      () => di.sl<TtsService>().warmUp(),
+      context: 'Bootstrap.ttsWarmUp',
+    );
+    safeUnawaited(
+      () => di.sl<SpeechService>().warmUp(),
+      context: 'Bootstrap.sttWarmUp',
+    );
+
     // AL19: fire-and-forget with guaranteed error reporting (never raw
     // `unawaited` for fallible futures).
     safeUnawaited(
       () => proactive_worker.ensureProactiveBackgroundHealthy(),
       context: 'Bootstrap.proactive',
+    );
+    // Morning briefing: the background isolate cannot post notifications
+    // (no platform context), so the app posts it on first start instead.
+    safeUnawaited(
+      () => MorningBriefingService.maybeShowMorningBriefingIfDue(),
+      context: 'Bootstrap.morningBriefing',
     );
     safeUnawaited(
       StorageMaintenanceService.runDailyStorageMaintenance,
@@ -140,42 +169,49 @@ class AppBootstrapper {
     unawaited(() async {
       try {
         await PerformanceMonitoringService.logAppLaunch();
-      } catch (e) {
+      } catch (e, st) {
         if (kDebugMode)
-          AppLogger.debug('Bootstrap', 'PerformanceMonitoring failed: $e');
+          AppLogger.debug('Bootstrap', 'PerformanceMonitoring failed: $e\n$st');
       }
       // ⚡ Adaptive performance engine — battery/frame-aware quality scaling
       try {
         await AdaptivePerformanceEngine().initialize();
-      } catch (e) {
+      } catch (e, st) {
         if (kDebugMode)
-          AppLogger.debug('Bootstrap', 'AdaptivePerformanceEngine failed: $e');
+          AppLogger.debug(
+            'Bootstrap',
+            'AdaptivePerformanceEngine failed: $e\n$st',
+          );
       }
       // 📍 Geo Intelligence — location clustering, geo-fencing, heatmaps
       try {
         await GeoIntelligenceService().initialize();
-      } catch (e) {
+      } catch (e, st) {
         if (kDebugMode)
-          AppLogger.debug('Bootstrap', 'GeoIntelligenceService failed: $e');
+          AppLogger.debug(
+            'Bootstrap',
+            'GeoIntelligenceService failed: $e\n$st',
+          );
       }
       // Android Bridge — event stream for native → Flutter communication
       try {
         await AndroidBridge.instance.initialize();
-      } catch (e) {
+      } catch (e, st) {
         if (kDebugMode)
-          AppLogger.debug('Bootstrap', 'AndroidBridge init failed: $e');
+          AppLogger.debug('Bootstrap', 'AndroidBridge init failed: $e\n$st');
       }
       // 📞 Call Monitor — AI auto-SMS on missed calls (native service handles detection)
       try {
         await CallMonitorService.instance.initialize();
-      } catch (e) {
-        if (kDebugMode) AppLogger.debug('Bootstrap', 'CallMonitor failed: $e');
+      } catch (e, st) {
+        if (kDebugMode)
+          AppLogger.debug('Bootstrap', 'CallMonitor failed: $e\n$st');
       }
       try {
         final orchestrator = MegaPowerfulServicesOrchestrator();
         await orchestrator.initializeAll();
-      } catch (e) {
-        if (kDebugMode) AppLogger.debug('Orchestrator', 'init failed: $e');
+      } catch (e, st) {
+        if (kDebugMode) AppLogger.debug('Orchestrator', 'init failed: $e\n$st');
       }
     }());
   }
@@ -197,15 +233,19 @@ class AppBootstrapper {
     try {
       await NotificationService().initialize();
       if (kDebugMode) AppLogger.debug('Auto', 'O2TRACE: FCM initialized');
-    } catch (fcmError) {
+    } catch (fcmError, st) {
       if (kDebugMode)
-        AppLogger.debug('Auto', 'O2TRACE: FCM init failed: $fcmError');
+        AppLogger.debug('Auto', 'O2TRACE: FCM init failed: $fcmError\n$st');
     }
   }
 
   static Future<void> loadEnvSafely() async {
     // Relying on String.fromEnvironment instead of flutter_dotenv.
-    if (kDebugMode) AppLogger.debug('Env', 'Environment variables should be provided via --dart-define');
+    if (kDebugMode)
+      AppLogger.debug(
+        'Env',
+        'Environment variables should be provided via --dart-define',
+      );
   }
 
   static Future<void> restoreThemePreferences() async {
@@ -283,7 +323,7 @@ class AppBootstrapper {
           padding: const EdgeInsets.all(12),
           margin: const EdgeInsets.symmetric(vertical: 4),
           decoration: BoxDecoration(
-            color: const Color(0xFF1A0030).withValues(alpha: 0.6),
+            color: AppPalette.cFF1A0030.withValues(alpha: 0.6),
             borderRadius: BorderRadius.circular(14),
             border: Border.all(
               color: Colors.pinkAccent.withValues(alpha: 0.25),
@@ -347,20 +387,23 @@ class AppBootstrapper {
     LazyServiceLoader.register('smartNotification', () async {
       try {
         await SmartNotificationService.instance.recordAppOpen();
-      } catch (e) {
+      } catch (e, st) {
         if (kDebugMode)
           AppLogger.debug(
             'Bootstrap',
-            'SmartNotification bootstrap failed: $e',
+            'SmartNotification bootstrap failed: $e\n$st',
           );
       }
     });
     LazyServiceLoader.register('reminderService', () async {
       try {
         ReminderService.instance.restoreActiveReminders();
-      } catch (e) {
+      } catch (e, st) {
         if (kDebugMode)
-          AppLogger.debug('Bootstrap', 'ReminderService restore failed: $e');
+          AppLogger.debug(
+            'Bootstrap',
+            'ReminderService restore failed: $e\n$st',
+          );
       }
     });
 
@@ -376,9 +419,9 @@ class AppBootstrapper {
         final prefs = PrefsCache.instance;
         await prefs.setBool('true_background_proactive_enabled', true);
         await proactive_worker.configureProactiveBackgroundTask(enabled: true);
-      } catch (e) {
+      } catch (e, st) {
         if (kDebugMode)
-          AppLogger.debug('Bootstrap', 'Workmanager bootstrap failed: $e');
+          AppLogger.debug('Bootstrap', 'Workmanager bootstrap failed: $e\n$st');
       }
     });
   }

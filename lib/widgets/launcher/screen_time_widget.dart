@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:anime_waifu/config/app_palette.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -10,6 +11,7 @@ import 'package:anime_waifu/widgets/launcher/app_icon.dart';
 import 'package:anime_waifu/widgets/launcher/premium_glass_card.dart';
 import 'launcher_widget_spacing.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 
 class ScreenTimeTrackerWidget extends StatefulWidget {
   const ScreenTimeTrackerWidget({super.key});
@@ -25,17 +27,17 @@ class _ScreenTimeTrackerWidgetState extends State<ScreenTimeTrackerWidget>
 
   static const List<Color> _appColors = [
     LauncherColors.red,
-    Color(0xFFE11D48),
+    AppPalette.cFFE11D48,
     LauncherColors.gold,
-    Color(0xFF10B981),
-    Color(0xFF3B82F6),
+    AppPalette.cFF10B981,
+    AppPalette.cFF3B82F6,
     LauncherColors.secondary,
-    Color(0xFFEC4899),
+    AppPalette.cFFEC4899,
     LauncherColors.cyan,
-    Color(0xFF14B8A6),
-    Color(0xFFF97316),
-    Color(0xFFA855F7),
-    Color(0xFF22C55E),
+    AppPalette.cFF14B8A6,
+    AppPalette.cFFF97316,
+    AppPalette.cFFA855F7,
+    AppPalette.cFF22C55E,
   ];
 
   UsageStatsData _data = UsageStatsData.empty();
@@ -57,14 +59,23 @@ class _ScreenTimeTrackerWidgetState extends State<ScreenTimeTrackerWidget>
   }
 
   Future<void> _loadGoals() async {
-    final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getString('screen_time_goals') ?? '{}';
-    final decoded = Map<String, dynamic>.from(
-      const JsonDecoder().convert(raw) as Map,
-    );
-    setState(() {
-      _goals = decoded.map((k, v) => MapEntry(k, (v as num).toInt()));
-    });
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString('screen_time_goals') ?? '{}';
+      final dynamic parsed = jsonDecode(raw);
+      if (parsed is Map) {
+        final goals = <String, int>{};
+        for (final entry in parsed.entries) {
+          final val = entry.value;
+          if (val is num) {
+            goals[entry.key.toString()] = val.toInt();
+          }
+        }
+        if (mounted) setState(() => _goals = goals);
+      }
+    } catch (e, st) {
+      AppLogger.warn('ScreenTimeWidget', 'Failed to load goals: $e', e, st);
+    }
   }
 
   Future<void> _saveGoals() async {
@@ -98,7 +109,7 @@ class _ScreenTimeTrackerWidgetState extends State<ScreenTimeTrackerWidget>
           _data = data;
         });
       }
-    } catch (_) {
+    } catch (e) {
       if (mounted) {
         setState(() {
           _loading = false;
@@ -174,13 +185,13 @@ class _ScreenTimeTrackerWidgetState extends State<ScreenTimeTrackerWidget>
         const GlassCardHeader(
           title: 'SCREEN TIME',
           icon: Icons.screen_lock_portrait_rounded,
-          accentColor: Color(0xFFEC4899),
+          accentColor: AppPalette.cFFEC4899,
         ),
         const Spacer(),
         Text(
           '${_data.weeklyHours.toStringAsFixed(1)}h / wk',
           style: GoogleFonts.orbitron(
-            color: const Color(0xFFEC4899).withValues(alpha: 0.70),
+            color: AppPalette.cFFEC4899.withValues(alpha: 0.70),
             fontSize: LauncherWidgetSpacing.fontSmall,
             fontWeight: FontWeight.w600,
           ),
@@ -222,7 +233,7 @@ class _ScreenTimeTrackerWidgetState extends State<ScreenTimeTrackerWidget>
             child: Text(
               'Tap to retry',
               style: GoogleFonts.outfit(
-                color: const Color(0xFFEC4899).withValues(alpha: 0.70),
+                color: AppPalette.cFFEC4899.withValues(alpha: 0.70),
                 fontSize: LauncherWidgetSpacing.fontSmall,
                 fontWeight: FontWeight.w600,
               ),
@@ -249,7 +260,7 @@ class _ScreenTimeTrackerWidgetState extends State<ScreenTimeTrackerWidget>
               child: CircularProgressIndicator(
                 strokeWidth: 2,
                 valueColor: AlwaysStoppedAnimation(
-                  const Color(0xFFEC4899).withValues(alpha: 0.60),
+                  AppPalette.cFFEC4899.withValues(alpha: 0.60),
                 ),
               ),
             ),
@@ -269,7 +280,7 @@ class _ScreenTimeTrackerWidgetState extends State<ScreenTimeTrackerWidget>
         Center(
           child: Icon(
             Icons.bar_chart_rounded,
-            color: const Color(0xFFEC4899).withValues(alpha: 0.50),
+            color: AppPalette.cFFEC4899.withValues(alpha: 0.50),
             size: LauncherWidgetSpacing.iconContainerLarge,
           ),
         ),
@@ -303,14 +314,14 @@ class _ScreenTimeTrackerWidgetState extends State<ScreenTimeTrackerWidget>
               padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 9),
               decoration: BoxDecoration(
                 gradient: const LinearGradient(
-                  colors: [Color(0xFFEC4899), LauncherColors.secondary],
+                  colors: [AppPalette.cFFEC4899, LauncherColors.secondary],
                 ),
                 borderRadius: BorderRadius.circular(
                   LauncherWidgetSpacing.radiusLarge,
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: const Color(0xFFEC4899).withValues(alpha: 0.30),
+                    color: AppPalette.cFFEC4899.withValues(alpha: 0.30),
                     blurRadius: 12,
                     spreadRadius: -2,
                   ),
@@ -380,10 +391,7 @@ class _ScreenTimeTrackerWidgetState extends State<ScreenTimeTrackerWidget>
                           begin: Alignment.bottomCenter,
                           end: Alignment.topCenter,
                           colors: isToday
-                              ? [
-                                  const Color(0xFFEC4899),
-                                  LauncherColors.secondary,
-                                ]
+                              ? [AppPalette.cFFEC4899, LauncherColors.secondary]
                               : [
                                   Colors.white.withValues(alpha: 0.15),
                                   Colors.white.withValues(alpha: 0.06),
@@ -408,7 +416,7 @@ class _ScreenTimeTrackerWidgetState extends State<ScreenTimeTrackerWidget>
                       labels[i],
                       style: GoogleFonts.outfit(
                         color: isToday
-                            ? const Color(0xFFEC4899).withValues(alpha: 0.80)
+                            ? AppPalette.cFFEC4899.withValues(alpha: 0.80)
                             : Colors.white.withValues(alpha: 0.30),
                         fontSize: LauncherWidgetSpacing.fontTiny,
                         fontWeight: isToday ? FontWeight.w700 : FontWeight.w500,
@@ -575,7 +583,7 @@ class _ScreenTimeTrackerWidgetState extends State<ScreenTimeTrackerWidget>
                         _expanded
                             ? Icons.keyboard_arrow_up_rounded
                             : Icons.keyboard_arrow_down_rounded,
-                        color: const Color(0xFFEC4899).withValues(alpha: 0.70),
+                        color: AppPalette.cFFEC4899.withValues(alpha: 0.70),
                         size: LauncherWidgetSpacing.iconMedium,
                       ),
                     ],
@@ -651,12 +659,12 @@ class _GoalPickerSheetState extends State<_GoalPickerSheet> {
           end: Alignment.bottomRight,
           colors: [
             LauncherColors.surface.withValues(alpha: 0.98),
-            const Color(0xFF0D0A14).withValues(alpha: 0.98),
+            AppPalette.cFF0D0A14.withValues(alpha: 0.98),
           ],
         ),
         borderRadius: BorderRadius.circular(24),
         border: Border.all(
-          color: const Color(0xFFEC4899).withValues(alpha: 0.15),
+          color: AppPalette.cFFEC4899.withValues(alpha: 0.15),
           width: 0.5,
         ),
       ),
@@ -685,9 +693,9 @@ class _GoalPickerSheetState extends State<_GoalPickerSheet> {
           Text(
             label,
             style: GoogleFonts.orbitron(
-              color: const Color(0xFFEC4899),
+              color: AppPalette.cFFEC4899,
               fontSize: LauncherWidgetSpacing.fontLarge * 2.25,
-              fontWeight: FontWeight.w300,
+              fontWeight: FontWeight.w400,
             ),
           ),
           const SizedBox(height: LauncherWidgetSpacing.large),
@@ -696,7 +704,7 @@ class _GoalPickerSheetState extends State<_GoalPickerSheet> {
             min: 5,
             max: 480,
             divisions: 95,
-            activeColor: const Color(0xFFEC4899),
+            activeColor: AppPalette.cFFEC4899,
             inactiveColor: Colors.white.withValues(alpha: 0.10),
             onChanged: (v) {
               setState(() {
@@ -768,7 +776,10 @@ class _GoalPickerSheetState extends State<_GoalPickerSheet> {
                     ),
                     decoration: BoxDecoration(
                       gradient: const LinearGradient(
-                        colors: [Color(0xFFEC4899), LauncherColors.secondary],
+                        colors: [
+                          AppPalette.cFFEC4899,
+                          LauncherColors.secondary,
+                        ],
                       ),
                       borderRadius: BorderRadius.circular(
                         LauncherWidgetSpacing.radiusLarge,

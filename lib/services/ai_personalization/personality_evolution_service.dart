@@ -40,7 +40,7 @@ class PersonalityEvolutionService {
     try {
       await future;
       _initialized = true;
-    } catch (_) {
+    } catch (e) {
       _initialization = null;
       rethrow;
     }
@@ -363,23 +363,37 @@ class PersonalityEvolutionService {
       final jsonString = await StorageMigration.readLargeString(_storageKey);
 
       if (jsonString != null && jsonString.isNotEmpty) {
-        final data = jsonDecode(jsonString) as Map<String, dynamic>;
+        final decoded = jsonDecode(jsonString);
+        if (decoded is! Map) return;
+        final data = Map<String, dynamic>.from(decoded);
 
         _traits.clear();
-        (data['traits'] as Map<String, dynamic>).forEach((k, v) {
-          final trait = EvolutionTrait.values.firstWhere(
-            (t) => t.name == k,
-            orElse: () => EvolutionTrait.confidence,
-          );
-          _traits[trait] = (v as num).toDouble();
-        });
+        final rawTraits = data['traits'];
+        if (rawTraits is Map) {
+          rawTraits.forEach((k, v) {
+            final trait = EvolutionTrait.values.firstWhere(
+              (t) => t.name == k?.toString(),
+              orElse: () => EvolutionTrait.confidence,
+            );
+            if (v is num) {
+              _traits[trait] = v.toDouble();
+            }
+          });
+        }
 
         _interactionHistory.clear();
-        _interactionHistory.addAll(
-          (data['interactionHistory'] as List<dynamic>).map(
-            (r) => InteractionRecord.fromJson(r as Map<String, dynamic>),
-          ),
-        );
+        final rawHistory = data['interactionHistory'];
+        if (rawHistory is List) {
+          for (final r in rawHistory) {
+            if (r is Map) {
+              try {
+                _interactionHistory.add(
+                  InteractionRecord.fromJson(Map<String, dynamic>.from(r)),
+                );
+              } catch (_) { /* skip corrupt stored entry; keep defaults */ }
+            }
+          }
+        }
         // #299: enforce 500 cap after load (legacy prefs payloads included).
         if (_interactionHistory.length > _maxHistory) {
           _interactionHistory.removeRange(
@@ -389,16 +403,20 @@ class PersonalityEvolutionService {
         }
 
         _behaviorPatterns.clear();
-        _behaviorPatterns.addAll(
-          (data['behaviorPatterns'] as Map<String, dynamic>).map(
-            (k, v) => MapEntry(k, (v as num).toInt()),
-          ),
-        );
+        final rawPatterns = data['behaviorPatterns'];
+        if (rawPatterns is Map) {
+          rawPatterns.forEach((k, v) {
+            final count = (v as num?)?.toInt();
+            if (k != null && count != null) {
+              _behaviorPatterns[k.toString()] = count;
+            }
+          });
+        }
 
         _totalInteractions = (data['totalInteractions'] as num?)?.toInt() ?? 0;
 
         if (data['lastEvolution'] != null) {
-          _lastEvolution = DateTime.parse(data['lastEvolution'] as String);
+          _lastEvolution = DateTime.tryParse(data['lastEvolution'].toString());
         }
       }
     } catch (e) {
@@ -432,14 +450,17 @@ class InteractionRecord {
 
   factory InteractionRecord.fromJson(Map<String, dynamic> json) =>
       InteractionRecord(
-        timestamp: DateTime.parse(json['timestamp']),
-        userMessage: json['userMessage'],
-        aiResponse: json['aiResponse'],
+        timestamp: json['timestamp'] != null
+            ? DateTime.tryParse(json['timestamp'].toString()) ?? DateTime.now()
+            : DateTime.now(),
+        userMessage: json['userMessage']?.toString() ?? '',
+        aiResponse: json['aiResponse']?.toString() ?? '',
         type: InteractionType.values.firstWhere(
-          (t) => t.name == json['type'],
+          (t) => t.name == json['type']?.toString(),
           orElse: () => InteractionType.casual,
         ),
-        emotionalIntensity: (json['emotionalIntensity'] as num).toDouble(),
+        emotionalIntensity:
+            (json['emotionalIntensity'] as num?)?.toDouble() ?? 0.0,
       );
 }
 

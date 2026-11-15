@@ -1,4 +1,5 @@
 import 'dart:math';
+import 'package:anime_waifu/config/app_palette.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -37,32 +38,32 @@ class _CardBattlePageState extends State<CardBattlePage>
       'Slash',
       15,
       Icons.content_cut,
-      Color(0xFFE53935),
+      AppPalette.cFFE53935,
       'Quick strike',
     ),
     _CardData(
       'Fireball',
       25,
       Icons.local_fire_department,
-      Color(0xFFFF6D00),
+      AppPalette.cFFFF6D00,
       'Burns enemy',
     ),
-    _CardData('Shield', 0, Icons.shield, Color(0xFF2196F3), '+20 HP restore'),
-    _CardData('Lightning', 30, Icons.bolt, Color(0xFFFFEB3B), 'High damage'),
-    _CardData('Heal', 0, Icons.favorite, Color(0xFF4CAF50), '+30 HP restore'),
+    _CardData('Shield', 0, Icons.shield, AppPalette.cFF2196F3, '+20 HP restore'),
+    _CardData('Lightning', 30, Icons.bolt, AppPalette.cFFFFEB3B, 'High damage'),
+    _CardData('Heal', 0, Icons.favorite, AppPalette.cFF4CAF50, '+30 HP restore'),
     _CardData(
       'Poison',
       20,
       Icons.science,
-      Color(0xFF9C27B0),
+      AppPalette.cFF9C27B0,
       'Poisons over time',
     ),
-    _CardData('Ice', 18, Icons.ac_unit, Color(0xFF00BCD4), 'Freezes enemy'),
+    _CardData('Ice', 18, Icons.ac_unit, AppPalette.cFF00BCD4, 'Freezes enemy'),
     _CardData(
       'Dark Void',
       35,
       Icons.dark_mode,
-      Color(0xFF311B92),
+      AppPalette.cFF311B92,
       'Devastating hit',
     ),
   ];
@@ -256,10 +257,10 @@ class _CardBattlePageState extends State<CardBattlePage>
   ) {
     final hpRatio = hp / 100;
     final gradientColors = hpRatio > 0.5
-        ? [color, Color.lerp(color, const Color(0xFF4CAF50), 0.4) ?? color]
+        ? [color, Color.lerp(color, AppPalette.cFF4CAF50, 0.4) ?? color]
         : hpRatio > 0.25
-        ? [color, Color.lerp(color, const Color(0xFFFFEB3B), 0.3) ?? color]
-        : [color, const Color(0xFFE53935)];
+        ? [color, Color.lerp(color, AppPalette.cFFFFEB3B, 0.3) ?? color]
+        : [color, AppPalette.cFFE53935];
     return Column(
       children: [
         Text(
@@ -353,7 +354,7 @@ class _CardBattlePageState extends State<CardBattlePage>
                   size: 60,
                   color: _gameOver
                       ? (_playerHP > 0
-                            ? const Color(0xFFFFD700)
+                            ? AppPalette.cFFFFD700
                             : theme.colorScheme.error)
                       : theme.colorScheme.primary,
                 ),
@@ -396,7 +397,7 @@ class _CardBattlePageState extends State<CardBattlePage>
                 style: GoogleFonts.outfit(
                   color: _playerEnergy <= 1
                       ? theme.colorScheme.error
-                      : const Color(0xFFFFEB3B),
+                      : AppPalette.cFFFFEB3B,
                   fontWeight: FontWeight.w700,
                   fontSize: 13,
                 ),

@@ -304,13 +304,13 @@ class _AiCopilotPageState extends State<AiCopilotPage> {
                           ),
                           const SizedBox(height: 8),
                           Text(_suggestion),
-                          if (_sentiment != null) ...[
+                          if (_sentiment case final sent?) ...[
                             const Divider(height: 24),
                             Text(
                               'Tone read from your words: '
-                              '${_sentiment!.category.name} '
+                              '${sent.category.name} '
                               '(keyword score '
-                              '${(_sentiment!.score * 100).round()}%)',
+                              '${(sent.score * 100).round()}%)',
                               style: theme.textTheme.bodySmall,
                             ),
                           ],

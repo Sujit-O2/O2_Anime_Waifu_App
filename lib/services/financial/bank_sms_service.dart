@@ -1,4 +1,5 @@
 import 'package:flutter/services.dart';
+import 'package:anime_waifu/core/security/permission_request_queue.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'budget_coach_service.dart';
@@ -55,7 +56,9 @@ class BankSmsService {
     try {
       // Check and request permission first
       if (!await Permission.sms.isGranted) {
-        final status = await Permission.sms.request();
+        final status = await PermissionRequestQueue.run(
+          () => Permission.sms.request(),
+        );
         if (!status.isGranted) return [];
       }
 

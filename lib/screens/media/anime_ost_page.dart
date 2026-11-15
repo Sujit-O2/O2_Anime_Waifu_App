@@ -70,14 +70,17 @@ class _AnimeOstPageState extends State<AnimeOstPage>
   Future<void> _saveState() async {
     final prefs = PrefsCache.instance;
     await prefs.setString('anime_ost_last_query_v2', _searchCtrl.text.trim());
-    if (_selectedAnimeId != null) {
-      await prefs.setString('anime_ost_last_id_v2', _selectedAnimeId!);
+    final animeId = _selectedAnimeId;
+    if (animeId != null) {
+      await prefs.setString('anime_ost_last_id_v2', animeId);
     }
-    if (_selectedTitle != null) {
-      await prefs.setString('anime_ost_last_title_v2', _selectedTitle!);
+    final title = _selectedTitle;
+    if (title != null) {
+      await prefs.setString('anime_ost_last_title_v2', title);
     }
-    if (_lastPlayedSong != null) {
-      await prefs.setString('anime_ost_last_song_v2', _lastPlayedSong!);
+    final song = _lastPlayedSong;
+    if (song != null) {
+      await prefs.setString('anime_ost_last_song_v2', song);
     }
   }
 
@@ -101,11 +104,14 @@ class _AnimeOstPageState extends State<AnimeOstPage>
           )
           .timeout(const Duration(seconds: 10));
       if (resp.statusCode == 200) {
-        final data = (jsonDecode(resp.body)['data'] as List<dynamic>?) ?? [];
+        final dynamic decoded = jsonDecode(resp.body);
+        final list = decoded is Map ? decoded['data'] : null;
+        final data = list is List ? list : const [];
         if (mounted) {
           setState(() {
             _results = data
-                .map((item) => Map<String, dynamic>.from(item as Map? ?? {}))
+                .whereType<Map<dynamic, dynamic>>()
+                .map((item) => Map<String, dynamic>.from(item))
                 .toList();
             _loading = false;
           });
@@ -136,17 +142,20 @@ class _AnimeOstPageState extends State<AnimeOstPage>
           )
           .timeout(const Duration(seconds: 10));
       if (resp.statusCode == 200) {
-        final data =
-            (jsonDecode(resp.body)['data'] as Map<String, dynamic>?) ?? {};
+        final dynamic decoded = jsonDecode(resp.body);
+        final map = decoded is Map && decoded['data'] is Map ? decoded['data'] as Map : null;
+        final openingsRaw = map?['openings'];
+        final endingsRaw = map?['endings'];
+        final openings = openingsRaw is List
+            ? openingsRaw.map((item) => item.toString()).toList()
+            : <String>[];
+        final endings = endingsRaw is List
+            ? endingsRaw.map((item) => item.toString()).toList()
+            : <String>[];
         if (mounted) {
           setState(() {
-            _openings[malId] =
-                (data['openings'] as List<dynamic>? ?? <dynamic>[])
-                    .map((item) => item.toString())
-                    .toList();
-            _endings[malId] = (data['endings'] as List<dynamic>? ?? <dynamic>[])
-                .map((item) => item.toString())
-                .toList();
+            _openings[malId] = openings;
+            _endings[malId] = endings;
             _loadingThemes = false;
           });
         }
@@ -165,8 +174,10 @@ class _AnimeOstPageState extends State<AnimeOstPage>
 
   Future<void> _refresh() async {
     final query = _searchCtrl.text.trim();
-    if (_selectedAnimeId != null && _selectedTitle != null) {
-      await _loadThemes(_selectedAnimeId!, _selectedTitle!);
+    final animeId = _selectedAnimeId;
+    final title = _selectedTitle;
+    if (animeId != null && title != null) {
+      await _loadThemes(animeId, title);
       return;
     }
     if (query.isNotEmpty) {
@@ -493,6 +504,8 @@ class _StatCard extends StatelessWidget {
   final Color? color;
   @override
   Widget build(BuildContext context) {
+    final val = value;
+    final lbl = label;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
@@ -505,19 +518,19 @@ class _StatCard extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (value != null)
+          if (val != null)
             Text(
-              value!,
+              val,
               style: GoogleFonts.outfit(
                 color: color ?? Colors.white,
                 fontSize: 18,
                 fontWeight: FontWeight.w800,
               ),
             ),
-          if (label != null) ...[
+          if (lbl != null) ...[
             const SizedBox(height: 2),
             Text(
-              label!,
+              lbl,
               style: GoogleFonts.outfit(
                 color: Colors.white.withValues(alpha: 0.54),
                 fontSize: 10,

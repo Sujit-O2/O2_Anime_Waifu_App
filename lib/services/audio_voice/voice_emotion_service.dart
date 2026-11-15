@@ -315,6 +315,83 @@ class VoiceEmotionService {
     return baseConfidence.clamp(0.6, 0.95);
   }
 
+  // ── FEAT-AI-004: Comfort-loop mapping (pure helpers, unit-tested) ─────────
+
+  /// Emotions that call for a comforting reply. The classifier has no
+  /// dedicated "fatigued" label, so low-energy sad/stressed speech covers it;
+  /// angry speech also gets a soothing rather than escalating reply.
+  static bool isComforting(EmotionType emotion) {
+    switch (emotion) {
+      case EmotionType.sad:
+      case EmotionType.stressed:
+      case EmotionType.angry:
+        return true;
+      case EmotionType.happy:
+      case EmotionType.excited:
+      case EmotionType.calm:
+      case EmotionType.neutral:
+        return false;
+    }
+  }
+
+  /// Short bracketed instruction prepended to the user message before it is
+  /// sent to the AI, so the reply matches how the user *sounded*. Sad /
+  /// stressed / fatigued-sounding speech gets a comforting prefix; excited
+  /// speech gets an enthusiasm prefix; neutral speech adds nothing.
+  static String promptPrefixFor(EmotionType emotion) {
+    if (isComforting(emotion)) {
+      return '[Voice emotion: ${emotion.label.toLowerCase()}. '
+          'The user sounds sad/stressed/tired — respond with a comforting, '
+          'gentle, reassuring tone and offer support.] ';
+    }
+    switch (emotion) {
+      case EmotionType.excited:
+        return '[Voice emotion: excited. '
+            'Match their enthusiasm — be energetic and celebratory.] ';
+      case EmotionType.happy:
+        return '[Voice emotion: happy. Match their happy energy.] ';
+      case EmotionType.calm:
+        return '[Voice emotion: calm. Keep a serene, thoughtful tone.] ';
+      case EmotionType.sad:
+      case EmotionType.stressed:
+      case EmotionType.angry:
+        return ''; // Handled by isComforting above.
+      case EmotionType.neutral:
+        return '';
+    }
+  }
+
+  /// Prefixes [userText] with the emotion instruction for [emotion].
+  /// Returns [userText] unchanged for neutral speech or empty input.
+  static String applyToMessage(String userText, EmotionType emotion) {
+    final prefix = promptPrefixFor(emotion);
+    if (prefix.isEmpty || userText.trim().isEmpty) return userText;
+    return '$prefix$userText';
+  }
+
+  /// Label for the in-chat emotion chip, e.g. "😢 Sad · 85%".
+  static String chipLabelFor(VoiceEmotion emotion) {
+    final pct = (emotion.confidence * 100).round();
+    return '${emotion.emotion.emoji} ${emotion.emotion.label} · $pct%';
+  }
+
+  /// Analyzes a WAV file's bytes (44-byte RIFF header skipped when present).
+  /// Returns null when there is not enough PCM to analyze, so callers can
+  /// simply skip the comfort loop for silent/truncated clips.
+  static VoiceEmotion? analyzeWavBytes(Uint8List bytes) {
+    var pcm = bytes;
+    const riff = [0x52, 0x49, 0x46, 0x46]; // 'RIFF'
+    if (bytes.length > 44 &&
+        bytes[0] == riff[0] &&
+        bytes[1] == riff[1] &&
+        bytes[2] == riff[2] &&
+        bytes[3] == riff[3]) {
+      pcm = bytes.sublist(44);
+    }
+    if (pcm.length < _frameSize * 2) return null;
+    return instance.analyzeEmotion(pcm);
+  }
+
   /// Get emotion-appropriate response modifier
   String getResponseModifier(EmotionType emotion) {
     switch (emotion) {

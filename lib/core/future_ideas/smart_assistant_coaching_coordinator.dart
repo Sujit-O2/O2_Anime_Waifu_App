@@ -577,13 +577,14 @@ class VoiceInteractionSessionManager {
 
   /// Starts a new continuous voice session.
   String startSession({String initialTopic = 'general_companion_chat'}) {
-    _currentSessionId = 'voice_session_${DateTime.now().millisecondsSinceEpoch}';
+    final id = 'voice_session_${DateTime.now().millisecondsSinceEpoch}';
+    _currentSessionId = id;
     _state = VoiceSessionState.listening;
     _activeTopic = initialTopic;
     if (!_recentTopics.contains(initialTopic)) {
       _recentTopics.add(initialTopic);
     }
-    return _currentSessionId!;
+    return id;
   }
 
   /// Appends a new voice turn and updates conversational state.
@@ -1505,8 +1506,9 @@ class ContentPacingController {
     }
 
     // Min gap check
-    if (_lastPromptTime != null) {
-      final elapsed = currentTime.difference(_lastPromptTime!).inSeconds;
+    final lastPrompt = _lastPromptTime;
+    if (lastPrompt != null) {
+      final elapsed = currentTime.difference(lastPrompt).inSeconds;
       // If user repeatedly dismissed, expand the required gap (backoff)
       final backoffGap = minSecondsBetweenPrompts * (1 + _consecutiveDismissals);
       if (elapsed < backoffGap) {

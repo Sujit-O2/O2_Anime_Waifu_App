@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Cached SharedPreferences singleton — avoids repeated disk reads.
@@ -13,29 +14,37 @@ class PrefsCache {
   static bool get isInitialized => _prefs != null;
 
   static SharedPreferences get instance {
-    if (_prefs == null) {
+    final prefs = _prefs;
+    if (prefs == null) {
       throw StateError(
         'PrefsCache not initialized — call PrefsCache.ensureInitialized() first',
       );
     }
-    return _prefs!;
+    return prefs;
   }
 
   /// Ensures SharedPreferences is initialized with a timeout to guard against slow storage (PERF-007, PERF-016).
   static Future<SharedPreferences> ensureInitialized({
     Duration timeout = const Duration(seconds: 3),
   }) async {
-    if (_prefs != null) return _prefs!;
+    final cached = _prefs;
+    if (cached != null) return cached;
     try {
-      _prefs = await SharedPreferences.getInstance().timeout(timeout);
-      return _prefs!;
-    } catch (_) {
+      final loaded = await SharedPreferences.getInstance().timeout(timeout);
+      _prefs = loaded;
+      return loaded;
+    } catch (e) {
       // Under slow storage or test conditions where platform channel hangs,
       // try normal await or let in-memory overlay handle key-value calls safely.
       try {
-        _prefs = await SharedPreferences.getInstance();
-      } catch (_) {}
-      if (_prefs != null) return _prefs!;
+        final fallback = await SharedPreferences.getInstance();
+        _prefs = fallback;
+        return fallback;
+      } catch (e, stackTrace) {
+        debugPrint('Ignoring error in prefs_cache.dart: $e $stackTrace');
+      }
+      final finalPrefs = _prefs;
+      if (finalPrefs != null) return finalPrefs;
       throw TimeoutException('SharedPreferences failed to initialize within $timeout');
     }
   }
@@ -87,32 +96,38 @@ class PrefsCache {
 
   static Future<bool> setBool(String key, bool value) async {
     _memoryOverlay[key] = value;
-    return _prefs != null ? _prefs!.setBool(key, value) : true;
+    final p = _prefs;
+    return p != null ? p.setBool(key, value) : true;
   }
 
   static Future<bool> setInt(String key, int value) async {
     _memoryOverlay[key] = value;
-    return _prefs != null ? _prefs!.setInt(key, value) : true;
+    final p = _prefs;
+    return p != null ? p.setInt(key, value) : true;
   }
 
   static Future<bool> setDouble(String key, double value) async {
     _memoryOverlay[key] = value;
-    return _prefs != null ? _prefs!.setDouble(key, value) : true;
+    final p = _prefs;
+    return p != null ? p.setDouble(key, value) : true;
   }
 
   static Future<bool> setString(String key, String value) async {
     _memoryOverlay[key] = value;
-    return _prefs != null ? _prefs!.setString(key, value) : true;
+    final p = _prefs;
+    return p != null ? p.setString(key, value) : true;
   }
 
   static Future<bool> setStringList(String key, List<String> value) async {
     _memoryOverlay[key] = value;
-    return _prefs != null ? _prefs!.setStringList(key, value) : true;
+    final p = _prefs;
+    return p != null ? p.setStringList(key, value) : true;
   }
 
   static Future<bool> remove(String key) async {
     _memoryOverlay.remove(key);
-    return _prefs != null ? _prefs!.remove(key) : true;
+    final p = _prefs;
+    return p != null ? p.remove(key) : true;
   }
 
   /// Returns a stable per-device anonymous ID. Generated once, stored in prefs.

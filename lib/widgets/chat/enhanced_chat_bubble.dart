@@ -115,12 +115,12 @@ class EnhancedChatBubble extends StatelessWidget {
                                 height: 1.5,
                               ),
                             ),
-                            if (message.imageUrl != null) ...[
+                            if (message.imageUrl case final imageUrl?) ...[
                               const SizedBox(height: 12),
                               ClipRRect(
                                 borderRadius: BorderRadius.circular(12),
                                 child: Image.network(
-                                  message.imageUrl!,
+                                  imageUrl,
                                   cacheWidth: 300,
                                   height: 180,
                                   fit: BoxFit.cover,

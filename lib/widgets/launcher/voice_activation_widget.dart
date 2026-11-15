@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:anime_waifu/config/app_palette.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/config/launcher_colors.dart';
@@ -103,12 +104,12 @@ class _VoiceActivationWidgetState extends State<VoiceActivationWidget>
                     colors: widget.isListening
                         ? [
                             LauncherColors.accent.withValues(alpha: 0.9),
-                            const Color(0xFF9333EA).withValues(alpha: 0.6),
-                            const Color(0xFF1E1B4B).withValues(alpha: 0.4),
+                            AppPalette.cFF9333EA.withValues(alpha: 0.6),
+                            AppPalette.cFF1E1B4B.withValues(alpha: 0.4),
                           ]
                         : [
                             LauncherColors.secondary.withValues(alpha: 0.8),
-                            const Color(0xFF6B46C1).withValues(alpha: 0.5),
+                            AppPalette.cFF6B46C1.withValues(alpha: 0.5),
                           ],
                   ),
                   boxShadow: [
@@ -256,7 +257,7 @@ class _VoiceCommandPromptState extends State<VoiceCommandPrompt>
                 gradient: const LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
-                  colors: [LauncherColors.surface, Color(0xFF0A0012)],
+                  colors: [LauncherColors.surface, AppPalette.cFF0A0012],
                 ),
                 borderRadius: BorderRadius.circular(24),
                 border: Border.all(

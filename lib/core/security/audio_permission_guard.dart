@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 import 'package:anime_waifu/utils/app_logger.dart';
+import 'package:anime_waifu/core/security/permission_request_queue.dart';
 
 const String _tag = 'AudioPermissionGuard';
 
@@ -73,7 +74,9 @@ class AudioPermissionGuard {
         return false;
       }
 
-      final result = await Permission.microphone.request();
+      final result = await PermissionRequestQueue.run(
+        () => Permission.microphone.request(),
+      );
       AppLogger.info(_tag, 'Microphone permission result: ${result.name}');
       return result.isGranted;
     } catch (e, st) {
@@ -108,6 +111,7 @@ class AudioPermissionGuard {
       if (status.isGranted) return true;
 
       if (status.isDenied) {
+        if (!context.mounted) return false;
         final proceed = await _showRationaleDialog(
           context,
           title: 'Enable Notifications',
@@ -130,7 +134,9 @@ class AudioPermissionGuard {
         return false;
       }
 
-      final result = await Permission.notification.request();
+      final result = await PermissionRequestQueue.run(
+        () => Permission.notification.request(),
+      );
       AppLogger.info(
           _tag, 'Notification permission result: ${result.name}');
       return result.isGranted;

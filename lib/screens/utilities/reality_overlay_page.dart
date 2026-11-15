@@ -123,11 +123,13 @@ class _RealityOverlayPageState extends State<RealityOverlayPage>
     _scanTimer?.cancel();
     _scanTimer = Timer(const Duration(milliseconds: 1500), () {
       if (!mounted || !_cameraActive) return;
-      final obj = _simulatedObjects[_mode]!;
-      setState(() {
-        _detectedObject = obj['object'] as String;
-        _overlayData = obj['data'] as Map<String, dynamic>;
-      });
+      final obj = _simulatedObjects[_mode];
+      if (obj != null) {
+        setState(() {
+          _detectedObject = (obj['object'] as String?) ?? '';
+          _overlayData = obj['data'] as Map<String, dynamic>?;
+        });
+      }
     });
   }
 

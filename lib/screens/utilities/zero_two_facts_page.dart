@@ -135,7 +135,7 @@ class _ZeroTwoFactsPageState extends State<ZeroTwoFactsPage>
 
   @override
   Widget build(BuildContext context) {
-    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
+    final tokens = Theme.of(context).extension<AppDesignTokens>() ?? AppDesignTokens.fallback();
     final fact = _facts.isEmpty ? null : _facts[_currentIdx];
     final isFav = _favorites.contains(_currentIdx);
     final isLocked = _isFactLocked(_currentIdx);
@@ -148,10 +148,11 @@ class _ZeroTwoFactsPageState extends State<ZeroTwoFactsPage>
         tint: const Color(0xFF090714),
         child: GestureDetector(
           onHorizontalDragEnd: (d) {
-            if (d.primaryVelocity != null) {
-              if (d.primaryVelocity! < -200) {
+            final vel = d.primaryVelocity;
+            if (vel != null) {
+              if (vel < -200) {
                 _next();
-              } else if (d.primaryVelocity! > 200) {
+              } else if (vel > 200) {
                 _prev();
               }
             }
@@ -417,7 +418,7 @@ class _ZeroTwoFactsPageState extends State<ZeroTwoFactsPage>
                                             ),
                                             const SizedBox(height: 16),
                                             Text(
-                                              fact!,
+                                              fact ?? '',
                                               textAlign: TextAlign.center,
                                               style: GoogleFonts.outfit(
                                                 color: Colors.white,

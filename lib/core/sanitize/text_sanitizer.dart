@@ -87,7 +87,7 @@ abstract final class TextSanitizer {
 
   static String _keepBasicFormatting(String input) {
     return input.replaceAllMapped(_tagRegExp, (match) {
-      final tag = match.group(0)!;
+      final tag = match.group(0) ?? '';
       final nameMatch = RegExp(r'</?([a-zA-Z]+)').firstMatch(tag);
       final name = nameMatch?.group(1)?.toLowerCase() ?? '';
       if (!_allowedTags.contains(name)) return '';

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:anime_waifu/config/app_palette.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -60,7 +61,9 @@ class _CryptoTrackerWidgetState extends State<CryptoTrackerWidget>
           .get(uri)
           .timeout(const Duration(seconds: 10));
       if (res.statusCode == 200) {
-        final data = jsonDecode(res.body) as Map<String, dynamic>;
+        final dynamic parsed = jsonDecode(res.body);
+        if (parsed is! Map) return;
+        final data = Map<String, dynamic>.from(parsed);
         final coins = <CryptoCoin>[];
         void add(String id, String sym, String name) {
           final m = data[id] as Map<String, dynamic>?;
@@ -87,7 +90,7 @@ class _CryptoTrackerWidgetState extends State<CryptoTrackerWidget>
           return;
         }
       }
-    } catch (_) {
+    } catch (e) {
       // Network/API failure — keep last good data, just stop the spinner.
     }
     if (mounted) setState(() => _isLoading = false);
@@ -99,7 +102,7 @@ class _CryptoTrackerWidgetState extends State<CryptoTrackerWidget>
       gradient: const LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
-        colors: [LauncherColors.gold, Color(0xFFD97706)],
+        colors: [LauncherColors.gold, AppPalette.cFFD97706],
       ),
       accentColor: GlassAccents.gold,
       child: Padding(
@@ -217,7 +220,7 @@ class _CryptoTrackerWidgetState extends State<CryptoTrackerWidget>
               Text(
                 '${isUp ? '+' : ''}${coin.change24h.toStringAsFixed(2)}%',
                 style: GoogleFonts.outfit(
-                  color: isUp ? LauncherColors.green : const Color(0xFFFF3B30),
+                  color: isUp ? LauncherColors.green : AppPalette.cFFFF3B30,
                   fontSize: LauncherWidgetSpacing.fontTiny,
                   fontWeight: FontWeight.w600,
                 ),

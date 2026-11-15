@@ -55,14 +55,18 @@ class _TasksWidgetState extends State<TasksWidget> {
     final raw = PrefsCache.instance.getString(_kTasks);
     if (raw == null || raw.isEmpty) return;
     try {
-      final list = (jsonDecode(raw) as List)
-          .map((e) => _Task.fromMap(Map<String, dynamic>.from(e)))
-          .toList();
-      setState(() {
-        _tasks
-          ..clear()
-          ..addAll(list);
-      });
+      final decoded = jsonDecode(raw);
+      if (decoded is List) {
+        final list = decoded
+            .whereType<Map<dynamic, dynamic>>()
+            .map((e) => _Task.fromMap(Map<String, dynamic>.from(e)))
+            .toList();
+        setState(() {
+          _tasks
+            ..clear()
+            ..addAll(list);
+        });
+      }
     } catch (e, st) {
       AppLogger.warn('TasksWidget', 'Caught: $e', e, st);
     }
@@ -74,7 +78,7 @@ class _TasksWidgetState extends State<TasksWidget> {
         _kTasks,
         jsonEncode(_tasks.map((t) => t.toMap()).toList()),
       );
-    } catch (_) {
+    } catch (e) {
       // Non-fatal: persistence failed, in-memory list still works.
     }
   }

@@ -49,10 +49,16 @@ class _MemoryCapsulePageState extends State<MemoryCapsulePage>
     final json = prefs.getString('memory_capsules_v1');
     if (json != null) {
       try {
-        final list = jsonDecode(json) as List;
-        setState(() {
-          _capsules = list.map((e) => _Capsule.fromJson(e)).toList();
-        });
+        final decoded = jsonDecode(json);
+        if (decoded is List) {
+          if (!mounted) return;
+          setState(() {
+            _capsules = decoded
+                .whereType<Map<dynamic, dynamic>>()
+                .map((e) => _Capsule.fromJson(Map<String, dynamic>.from(e)))
+                .toList();
+          });
+        }
       } catch (e, st) {
         AppLogger.warn('MemoryCapsule', 'Caught: $e', e, st);
       }
@@ -603,9 +609,13 @@ class _Capsule {
   };
 
   factory _Capsule.fromJson(Map<String, dynamic> json) => _Capsule(
-    message: json['message'] as String,
-    unlockDate: DateTime.parse(json['unlockDate']),
-    createdAt: DateTime.parse(json['createdAt']),
+    message: json['message']?.toString() ?? '',
+    unlockDate:
+        DateTime.tryParse(json['unlockDate']?.toString() ?? '') ??
+        DateTime.now(),
+    createdAt:
+        DateTime.tryParse(json['createdAt']?.toString() ?? '') ??
+        DateTime.now(),
   );
 }
 

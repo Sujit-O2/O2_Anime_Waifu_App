@@ -598,7 +598,8 @@ class PersonalityRelationshipManager {
   /// Resumes emotional continuity on next app session (P73).
   SessionResumeContext generateSessionResumeContext({DateTime? currentTime}) {
     final now = currentTime ?? DateTime.now();
-    if (_lastHandoff == null) {
+    final handoff = _lastHandoff;
+    if (handoff == null) {
       return const SessionResumeContext(
         elapsedSinceLastSession: Duration.zero,
         greetingPhrase: 'Welcome back! It is so good to see you again.',
@@ -607,7 +608,7 @@ class PersonalityRelationshipManager {
       );
     }
 
-    final diff = now.difference(_lastHandoff!.sessionEndTime);
+    final diff = now.difference(handoff.sessionEndTime);
     final hours = diff.inHours;
 
     String greeting;
@@ -616,13 +617,14 @@ class PersonalityRelationshipManager {
 
     if (hours < 1) {
       greeting = 'Back already? I was still smiling about what we were talking about!';
-      emotionalRef = 'Earlier we touched upon "${_lastHandoff!.activeTopic}".';
+      emotionalRef = 'Earlier we touched upon "${handoff.activeTopic}".';
     } else if (hours < 12) {
       greeting = 'Welcome back! I hope the rest of your hours have treated you kindly.';
-      emotionalRef = _lastHandoff!.emotionalThread != null
-          ? 'I kept thinking about when you mentioned: "${_lastHandoff!.emotionalThread}".'
-          : 'Continuing from our chat about "${_lastHandoff!.activeTopic}".';
-      final lowerMood = _lastHandoff!.lastUserMood.toLowerCase();
+      final thread = handoff.emotionalThread;
+      emotionalRef = thread != null
+          ? 'I kept thinking about when you mentioned: "$thread".'
+          : 'Continuing from our chat about "${handoff.activeTopic}".';
+      final lowerMood = handoff.lastUserMood.toLowerCase();
       checkinDue = lowerMood.contains('tired') ||
           lowerMood.contains('exhaust') ||
           lowerMood.contains('sad') ||
@@ -631,7 +633,7 @@ class PersonalityRelationshipManager {
           lowerMood.contains('down');
     } else if (hours < 36) {
       greeting = 'Good to see you today! I missed having our little chats.';
-      emotionalRef = 'Last time we wrapped up feeling ${_lastHandoff!.companionConcludingSentiment}.';
+      emotionalRef = 'Last time we wrapped up feeling ${handoff.companionConcludingSentiment}.';
       checkinDue = true;
     } else {
       greeting = 'It feels so nice to hear from you again after a little while.';
@@ -961,10 +963,9 @@ class CustomizationAndToneManager {
 
   /// Returns effective companion name, taking into account VIP bespoke nickname (P80).
   String resolveCompanionDisplayName(String defaultName) {
-    if (_premiumConfig.isVip &&
-        _premiumConfig.bespokeCompanionNickname != null &&
-        _premiumConfig.bespokeCompanionNickname!.trim().isNotEmpty) {
-      return _premiumConfig.bespokeCompanionNickname!;
+    final nick = _premiumConfig.bespokeCompanionNickname;
+    if (_premiumConfig.isVip && nick != null && nick.trim().isNotEmpty) {
+      return nick;
     }
     return defaultName;
   }
@@ -2014,8 +2015,9 @@ class LayeredProgressionManager {
 
     // Unequip any existing item of same category
     for (final id in _items.keys) {
-      if (_items[id]!.category == target.category && _items[id]!.isEquipped) {
-        _items[id] = _items[id]!.copyWith(isEquipped: false);
+      final it = _items[id];
+      if (it != null && it.category == target.category && it.isEquipped) {
+        _items[id] = it.copyWith(isEquipped: false);
       }
     }
 

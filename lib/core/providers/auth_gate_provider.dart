@@ -144,8 +144,8 @@ class AuthGateProvider extends ChangeNotifier {
       // users just because an older install lacks the onboarding flag.
       _personaNeeded = selectedPersona.isEmpty;
       _resolve();
-    } catch (e) {
-      AppLogger.info('Auth', 'Auth check error: $e');
+    } catch (e, st) {
+      AppLogger.info('Auth', 'Auth check error: $e\n$st');
       // Previous behaviour: the check is considered finished and the flags
       // keep whatever the last successful check produced.
       _resolve();
@@ -187,9 +187,9 @@ class AuthGateProvider extends ChangeNotifier {
   bool get _isSignedIn {
     try {
       return FirebaseAuth.instance.currentUser != null;
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) {
-        AppLogger.debug('Auth', 'FirebaseAuth unavailable: $e');
+        AppLogger.debug('Auth', 'FirebaseAuth unavailable: $e\n$st');
       }
       return false;
     }

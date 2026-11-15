@@ -126,7 +126,12 @@ class AuditLoggingService {
           .limit(limit)
           .get();
       return snapshot.docs
-          .map((doc) => doc.data() as Map<String, dynamic>)
+          .map((doc) {
+            final data = doc.data();
+            return data is Map
+                ? Map<String, dynamic>.from(data)
+                : <String, dynamic>{};
+          })
           .toList();
     } catch (e) {
       if (kDebugMode)
@@ -139,37 +144,37 @@ class AuditLoggingService {
   Future<Map<String, dynamic>> getAuditSummary(String uid) async {
     try {
       final logs = await getUserAuditLogs(uid, limit: 1000);
-
-      final summary = {
-        'total_events': logs.length,
-        'events_by_type': <String, int>{},
-        'events_by_severity': <String, int>{},
-        'last_event': logs.isNotEmpty ? logs.first['timestamp'] : null,
-        'high_severity_count': 0,
-        'critical_count': 0,
-      };
+      final eventsByType = <String, int>{};
+      final eventsBySeverity = <String, int>{};
+      int highSeverityCount = 0;
+      int criticalCount = 0;
 
       for (final log in logs) {
-        final eventType = log['event'] as String?;
-        final severity = log['severity'] as String?;
+        final eventType = log['event']?.toString();
+        final severity = log['severity']?.toString();
 
         if (eventType != null) {
-          summary['events_by_type'][eventType] =
-              (summary['events_by_type'][eventType] ?? 0) + 1;
+          eventsByType[eventType] = (eventsByType[eventType] ?? 0) + 1;
         }
         if (severity != null) {
-          summary['events_by_severity'][severity] =
-              (summary['events_by_severity'][severity] ?? 0) + 1;
+          eventsBySeverity[severity] = (eventsBySeverity[severity] ?? 0) + 1;
         }
         if (severity == severityHigh) {
-          summary['high_severity_count']++;
+          highSeverityCount++;
         }
         if (severity == severityCritical) {
-          summary['critical_count']++;
+          criticalCount++;
         }
       }
 
-      return summary;
+      return {
+        'total_events': logs.length,
+        'events_by_type': eventsByType,
+        'events_by_severity': eventsBySeverity,
+        'last_event': logs.isNotEmpty ? logs.first['timestamp'] : null,
+        'high_severity_count': highSeverityCount,
+        'critical_count': criticalCount,
+      };
     } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[AuditLog] Error generating summary: $e');

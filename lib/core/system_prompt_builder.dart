@@ -1,4 +1,5 @@
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
+import 'package:anime_waifu/services/ai_personalization/code_switching.dart';
 import 'package:anime_waifu/services/user_profile/user_profile_service.dart';
 import 'package:anime_waifu/services/user_profile/relationship_progression_service.dart';
 import 'package:anime_waifu/config/persona_prompts.dart';
@@ -242,7 +243,7 @@ $personalizationModeClose
       description = RelationshipProgressionService.stages
           .firstWhere((s) => s.name.toLowerCase() == name.toLowerCase())
           .description;
-    } catch (_) {
+    } catch (e) {
       description = ''; // Unknown/custom stage name — render the name only.
     }
     final line = description.isEmpty
@@ -276,6 +277,7 @@ $personalizationModeClose
     String? userInfoBlock,
     String? userEmail,
     String? email,
+    String? lastUserMessage,
   }) {
     return SystemPromptBuilder.buildPrompt(
       selectedPersona: selectedPersona,
@@ -288,6 +290,7 @@ $personalizationModeClose
       userInfoBlock: userInfoBlock,
       userEmail: userEmail,
       email: email,
+      lastUserMessage: lastUserMessage,
     );
   }
 
@@ -303,6 +306,7 @@ $personalizationModeClose
     String? userInfoBlock,
     String? userEmail,
     String? email,
+    String? lastUserMessage,
   }) {
     final selectedPersona = (personaName ?? '').trim();
     return SystemPromptBuilder.buildPrompt(
@@ -317,6 +321,7 @@ $personalizationModeClose
       userInfoBlock: userInfoBlock,
       userEmail: userEmail,
       email: email,
+      lastUserMessage: lastUserMessage,
     );
   }
 
@@ -332,6 +337,7 @@ $personalizationModeClose
     String? userInfoBlock,
     String? userEmail,
     String? email,
+    String? lastUserMessage,
   }) {
     final _ = messages;
     return SystemPromptBuilder.buildPrompt(
@@ -345,6 +351,7 @@ $personalizationModeClose
       userInfoBlock: userInfoBlock,
       userEmail: userEmail,
       email: email,
+      lastUserMessage: lastUserMessage,
     );
   }
 
@@ -360,6 +367,7 @@ $personalizationModeClose
     String? userInfoBlock,
     String? userEmail,
     String? email,
+    String? lastUserMessage,
   }) {
     if (devSystemQuery.isNotEmpty) return devSystemQuery;
     if (waifuPromptOverride.trim().isNotEmpty) {
@@ -377,6 +385,13 @@ $personalizationModeClose
     // persona block. Empty when no tone stored, keeping the layout identical.
     final toneBlock = buildToneDirectiveBlock();
 
+    // Code-switching hint (FEAT-AI-010): inserted after the tone block so the
+    // tone's "directly after persona" contract is untouched. Reads the last
+    // user message when supplied so the engaged hint fires exactly when the
+    // user is in an anime register.
+    final codeSwitchingBlock =
+        CodeSwitching.promptHintBlock(lastUserMessage);
+
     final personalizationModeBlock = buildPersonalizationModeBlock();
     final relationshipStageBlock = buildRelationshipStageBlock(
       relationshipStage,
@@ -392,7 +407,7 @@ $personalizationModeClose
     final baseSystemPrompt =
         '''
 $personaBase
-$toneBlock
+$toneBlock$codeSwitchingBlock
 $memoryBlock
 
 $personalizationModeBlock

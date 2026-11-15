@@ -720,6 +720,7 @@ class _ZeroTwoEpisodesPlayerState extends State<_ZeroTwoEpisodesPlayer>
       return;
     }
     if (workingController == null) {
+      if (!mounted) return;
       setState(() {
         _loading = false;
         _error =
@@ -737,6 +738,7 @@ class _ZeroTwoEpisodesPlayerState extends State<_ZeroTwoEpisodesPlayer>
     }
     _endHandled = false;
     _attachController(workingController);
+    if (!mounted) return;
     setState(() {
       _activeVideoUrl = workingUrl;
       _loading = false;
@@ -821,6 +823,7 @@ class _ZeroTwoEpisodesPlayerState extends State<_ZeroTwoEpisodesPlayer>
       if (wasPlaying) {
         await _controller!.play();
       }
+      if (!mounted) return;
       setState(() {});
     }
 
@@ -1342,6 +1345,7 @@ class _LandscapeEpisodePlayerPageState
       }
       _endHandledLandscape = false; // reset guard for new video
       _attachController(controller);
+      if (!mounted) return;
       setState(() {
         _loading = false;
       });

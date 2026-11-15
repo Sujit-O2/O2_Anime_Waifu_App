@@ -75,7 +75,7 @@ class _AiQuickActionsWidgetState extends State<AiQuickActionsWidget> {
           _loading = false;
         });
       }
-    } catch (_) {
+    } catch (e) {
       if (mounted) {
         setState(() {
           _suggestions = _getFallbackSuggestions();

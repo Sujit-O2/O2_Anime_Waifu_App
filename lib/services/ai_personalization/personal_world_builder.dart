@@ -33,7 +33,14 @@ class PersonalWorldBuilder {
       final prefs = PrefsCache.instance;
       final raw = prefs.getString(_worldKey);
       if (raw != null) {
-        _world = WorldState.fromJson(jsonDecode(raw) as Map<String, dynamic>);
+        final decoded = jsonDecode(raw);
+        if (decoded is Map<String, dynamic>) {
+          _world = WorldState.fromJson(decoded);
+        } else if (decoded is Map) {
+          _world = WorldState.fromJson(
+            decoded.map((k, v) => MapEntry(k.toString(), v)),
+          );
+        }
       }
     } catch (e, st) {
       AppLogger.error('PersonalWorldBuilder.load', '', e, st);
@@ -237,8 +244,8 @@ class WorldState {
   );
 
   factory WorldState.fromJson(Map<String, dynamic> j) => WorldState(
-    level: j['level'] as int? ?? 1,
-    totalInteractions: j['total'] as int? ?? 0,
+    level: (j['level'] as num?)?.toInt() ?? 1,
+    totalInteractions: (j['total'] as num?)?.toInt() ?? 0,
     theme: WorldTheme.values.firstWhere(
       (t) => t.name == j['theme'],
       orElse: () => WorldTheme.simpleRoom,
@@ -252,7 +259,7 @@ class WorldState {
       orElse: () => RoomAmbiance.peaceful,
     ),
     unlockedObjects: (j['objects'] as List<dynamic>? ?? [])
-        .map((n) => WorldObjects.fromName(n as String))
+        .map((n) => WorldObjects.fromName(n.toString()))
         .whereType<WorldObject>()
         .toList(),
   );

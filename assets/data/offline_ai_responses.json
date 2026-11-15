@@ -76,7 +76,7 @@
       "Reading manga offline is the best! What are you reading right now?"
     ],
     "offline": [
-      "Yes, it seems we lost connection to the server. But do not worry, my local backup module is keeping me company with you! 🤖",
+      "Yes, it seems we lost connection to the server. But do not worry, my local fallback module is keeping me company with you! 🤖",
       "No internet? No problem! I am downloaded right into your heart."
     ],
     "internet": [

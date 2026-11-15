@@ -56,14 +56,28 @@ class _AutoLearningPageState extends State<AutoLearningPage>
     if (!mounted) return;
     try {
       final d = prefs.getString('auto_learning_prefs');
-      if (d != null)
-        setState(() => _preferences = Map<String, int>.from(jsonDecode(d)));
+      if (d != null) {
+        final decodedD = jsonDecode(d);
+        if (decodedD is Map) {
+          setState(() {
+            _preferences = decodedD.map(
+              (k, v) => MapEntry(k.toString(), (v as num?)?.toInt() ?? 50),
+            );
+          });
+        }
+      }
       final f = prefs.getString('auto_learning_feedback');
-      if (f != null)
-        setState(
-          () => _feedbackLog = (jsonDecode(f) as List)
-              .cast<Map<String, dynamic>>(),
-        );
+      if (f != null) {
+        final decodedF = jsonDecode(f);
+        if (decodedF is List) {
+          setState(
+            () => _feedbackLog = decodedF
+                .whereType<Map<dynamic, dynamic>>()
+                .map((e) => Map<String, dynamic>.from(e))
+                .toList(),
+          );
+        }
+      }
       _totalInteractions = prefs.getInt('auto_learning_total') ?? 0;
     } catch (e) {
       if (kDebugMode)
@@ -287,7 +301,7 @@ class _AutoLearningPageState extends State<AutoLearningPage>
                         child: Row(
                           children: [
                             Text(
-                              f['positive'] ? '📈' : '📉',
+                              f['positive'] == true ? '📈' : '📉',
                               style: const TextStyle(fontSize: 14),
                             ),
                             const SizedBox(width: 8),
@@ -300,9 +314,9 @@ class _AutoLearningPageState extends State<AutoLearningPage>
                             ),
                             const Spacer(),
                             Text(
-                              f['positive'] ? '+5%' : '-5%',
+                              f['positive'] == true ? '+5%' : '-5%',
                               style: GoogleFonts.outfit(
-                                color: f['positive']
+                                color: f['positive'] == true
                                     ? Colors.greenAccent
                                     : Colors.redAccent,
                                 fontSize: 11,

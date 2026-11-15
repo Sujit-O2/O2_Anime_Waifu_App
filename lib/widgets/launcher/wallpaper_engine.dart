@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'package:anime_waifu/config/app_palette.dart';
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:anime_waifu/config/launcher_colors.dart';
@@ -20,8 +21,8 @@ class WallpaperEngine extends StatefulWidget {
     super.key,
     required this.child,
     this.style = WallpaperStyle.gradient,
-    this.primaryColor = const Color(0xFF0A0015),
-    this.secondaryColor = const Color(0xFF1A0040),
+    this.primaryColor = AppPalette.cFF0A0015,
+    this.secondaryColor = AppPalette.cFF1A0040,
     this.enableParticles = true,
     this.enableBlur = false,
     this.blurIntensity = 2.0,
@@ -155,7 +156,7 @@ class _WallpaperEngineState extends State<WallpaperEngine>
               colors: [
                 widget.primaryColor,
                 widget.secondaryColor.withValues(alpha: 0.6),
-                const Color(0xFF05000A),
+                AppPalette.cFF05000A,
               ],
             ),
           ),
@@ -176,7 +177,7 @@ class _WallpaperEngineState extends State<WallpaperEngine>
               end: Alignment(1 - t * 2, 1),
               colors: [
                 widget.primaryColor,
-                const Color(0xFF00FF88).withValues(alpha: 0.08),
+                AppPalette.cFF00FF88.withValues(alpha: 0.08),
                 widget.secondaryColor,
                 LauncherColors.accent.withValues(alpha: 0.06),
                 widget.primaryColor,

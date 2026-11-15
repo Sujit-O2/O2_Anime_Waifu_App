@@ -7,6 +7,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:isolate';
+import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/widgets/waifu_background.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 
@@ -98,11 +99,16 @@ class _PomodoroPageState extends State<PomodoroPage>
     try {
       final raw = p.getString('pomodoro_log') ?? '[]';
       if (!mounted) return;
-      final decoded = await Isolate.run(
-        () => (jsonDecode(raw) as List)
-            .map((e) => Map<String, dynamic>.from(e as Map))
-            .toList(),
-      );
+      final decoded = await Isolate.run(() {
+        final parsed = jsonDecode(raw);
+        if (parsed is List) {
+          return parsed
+              .whereType<Map<dynamic, dynamic>>()
+              .map((e) => Map<String, dynamic>.from(e))
+              .toList();
+        }
+        return <Map<String, dynamic>>[];
+      });
       if (!mounted) return;
       setState(() {
         _log = decoded;
@@ -214,6 +220,122 @@ class _PomodoroPageState extends State<PomodoroPage>
 
   double get _progress => _totalSeconds > 0 ? _remaining / _totalSeconds : 0;
 
+  /// FEAT-LIFE-003: companion status by phase.
+  String get _companionStatus {
+    if (_isBreak) return 'Break time — stretch with me!';
+    if (_running || _remaining < _totalSeconds) {
+      return 'Studying with you...';
+    }
+    return 'Ready when you are';
+  }
+
+  /// FEAT-LIFE-003: today's completed work sessions from [_log].
+  /// Log entries have shape {'session': int, 'time': msEpoch, 'type': 'work'}
+  /// with no stored duration, so each counts as [_workMins] minutes
+  /// (or its 'minutes' value if one was ever stored). Derived only —
+  /// nothing new is persisted.
+  ({int minutes, int sessions}) get _todayFocus {
+    final now = DateTime.now();
+    var minutes = 0;
+    var sessions = 0;
+    for (final e in _log) {
+      if ((e['type']?.toString() ?? 'work') != 'work') continue;
+      final t = e['time'];
+      final int? ms = t is int
+          ? t
+          : (t is num ? t.toInt() : int.tryParse(t?.toString() ?? ''));
+      if (ms == null) continue;
+      final d = DateTime.fromMillisecondsSinceEpoch(ms);
+      if (d.year != now.year || d.month != now.month || d.day != now.day) {
+        continue;
+      }
+      final m = e['minutes'];
+      minutes += m is num ? m.toInt() : _workMins;
+      sessions++;
+    }
+    return (minutes: minutes, sessions: sessions);
+  }
+
+  String get _todayFocusLabel {
+    final f = _todayFocus;
+    return 'Today: ${f.minutes ~/ 60}h ${f.minutes % 60}m focused '
+        '· ${f.sessions} session${f.sessions == 1 ? '' : 's'}';
+  }
+
+  Widget _buildCompanionCard() {
+    WaifuProfile waifu;
+    try {
+      waifu = WaifuProfiles.current;
+    } catch (_) {
+      waifu = WaifuProfiles.zeroTwo;
+    }
+    final avatarPath = waifu.avatar.isNotEmpty
+        ? waifu.avatar
+        : WaifuProfiles.zeroTwo.avatar;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.04),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: Colors.white12),
+        ),
+        child: Row(
+          children: [
+            ClipOval(
+              child: Image.asset(
+                avatarPath,
+                width: 44,
+                height: 44,
+                fit: BoxFit.cover,
+                errorBuilder: (_, _, _) => Image.asset(
+                  WaifuProfiles.zeroTwo.avatar,
+                  width: 44,
+                  height: 44,
+                  fit: BoxFit.cover,
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    waifu.name,
+                    style: GoogleFonts.outfit(
+                      color: Colors.white,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    _companionStatus,
+                    style: GoogleFonts.outfit(
+                      color: _themeColor.withValues(alpha: 0.85),
+                      fontSize: 11,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    _todayFocusLabel,
+                    style: GoogleFonts.outfit(
+                      color: Colors.white.withValues(alpha: 0.54),
+                      fontSize: 11,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Color get _themeColor =>
       _isBreak ? Colors.greenAccent : Theme.of(context).colorScheme.primary;
 
@@ -279,6 +401,11 @@ class _PomodoroPageState extends State<PomodoroPage>
                   ],
                 ),
               ),
+
+              const SizedBox(height: 12),
+
+              // FEAT-LIFE-003: companion studies-alongside card + today's total
+              _buildCompanionCard(),
 
               const SizedBox(height: 12),
 
@@ -450,7 +577,7 @@ class _PomodoroPageState extends State<PomodoroPage>
               ),
 
               // #121: Show error UI when JSON corruption was detected.
-              if (_logLoadError != null) ...[
+              if (_logLoadError case final err?) ...[
                 const Divider(color: Colors.white12, height: 20),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -487,7 +614,7 @@ class _PomodoroPageState extends State<PomodoroPage>
                               ),
                               const SizedBox(height: 2),
                               Text(
-                                _logLoadError!,
+                                err,
                                 style: GoogleFonts.outfit(
                                   color: Colors.white.withValues(alpha: 0.6),
                                   fontSize: 11,
@@ -545,7 +672,7 @@ class _PomodoroPageState extends State<PomodoroPage>
                       itemBuilder: (ctx, i) {
                         final l = _log[i];
                         final d = DateTime.fromMillisecondsSinceEpoch(
-                          l['time'] as int,
+                          (l['time'] as num?)?.toInt() ?? 0,
                         );
                         return Padding(
                           padding: const EdgeInsets.only(bottom: 6),
@@ -610,7 +737,7 @@ class _PomodoroPageState extends State<PomodoroPage>
                     itemBuilder: (ctx, i) {
                       final l = _log[i];
                       final d = DateTime.fromMillisecondsSinceEpoch(
-                        l['time'] as int,
+                        (l['time'] as num?)?.toInt() ?? 0,
                       );
                       return Padding(
                         padding: const EdgeInsets.only(bottom: 6),

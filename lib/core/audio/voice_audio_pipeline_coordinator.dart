@@ -511,12 +511,14 @@ class VoiceAudioPipelineCoordinator extends ChangeNotifier {
     }
 
     // Check silence hangover: if speech previously started and silence exceeds hangover threshold
-    if (_speechStartedAt != null && _lastSpeechDetectedAt != null) {
+    final speechStart = _speechStartedAt;
+    final lastSpeech = _lastSpeechDetectedAt;
+    if (speechStart != null && lastSpeech != null) {
       final silenceDurationMs =
-          timestamp.difference(_lastSpeechDetectedAt!).inMilliseconds;
+          timestamp.difference(lastSpeech).inMilliseconds;
       if (silenceDurationMs >= _vadConfig.silenceHangoverMs) {
         final totalSpeechDurationMs =
-            _lastSpeechDetectedAt!.difference(_speechStartedAt!).inMilliseconds;
+            lastSpeech.difference(speechStart).inMilliseconds;
         // Reset VAD state
         _speechStartedAt = null;
         _consecutiveSpeechFrames = 0;
@@ -597,13 +599,14 @@ class VoiceAudioPipelineCoordinator extends ChangeNotifier {
     required int priority,
     required void Function() onPreempted,
   }) {
-    if (_currentMicLease != null) {
-      if (priority > _currentMicLease!.priority) {
+    final currentLease = _currentMicLease;
+    if (currentLease != null) {
+      if (priority > currentLease.priority) {
         AppLogger.info(
           _kTag,
-          'Mic lease preempted: ${_currentMicLease!.featureId} (pri ${_currentMicLease!.priority}) by $featureId (pri $priority)',
+          'Mic lease preempted: ${currentLease.featureId} (pri ${currentLease.priority}) by $featureId (pri $priority)',
         );
-        _currentMicLease!.onPreempted();
+        currentLease.onPreempted();
         _currentMicLease = MicLease(
           featureId: featureId,
           priority: priority,
@@ -614,7 +617,7 @@ class VoiceAudioPipelineCoordinator extends ChangeNotifier {
       } else {
         AppLogger.warn(
           _kTag,
-          'Mic lease request denied for $featureId (pri $priority): held by ${_currentMicLease!.featureId} (pri ${_currentMicLease!.priority})',
+          'Mic lease request denied for $featureId (pri $priority): held by ${currentLease.featureId} (pri ${currentLease.priority})',
         );
         return false;
       }
@@ -684,9 +687,10 @@ class VoiceAudioPipelineCoordinator extends ChangeNotifier {
 
   /// Checks hard stop conditions like maximum recording duration (VOICE-006).
   bool checkStopConditions({int maxDurationSeconds = 60}) {
-    if (!_isListening || _sessionStartedAt == null) return false;
+    final sessionStart = _sessionStartedAt;
+    if (!_isListening || sessionStart == null) return false;
 
-    final duration = DateTime.now().difference(_sessionStartedAt!).inSeconds;
+    final duration = DateTime.now().difference(sessionStart).inSeconds;
     if (duration >= maxDurationSeconds) {
       stopListening(reason: 'Max session duration reached ($maxDurationSeconds s)');
       return true;

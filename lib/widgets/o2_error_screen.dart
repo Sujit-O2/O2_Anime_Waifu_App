@@ -129,8 +129,9 @@ class O2ErrorScreen extends StatelessWidget {
                 ],
               ),
               // Debug info (only in debug mode)
-              if (kDebugMode && details != null)
-                Padding(
+              if (kDebugMode)
+                if (details case final errorDetails?)
+                  Padding(
                   padding: const EdgeInsets.only(top: 32),
                   child: Container(
                     constraints: const BoxConstraints(maxHeight: 120),
@@ -144,7 +145,7 @@ class O2ErrorScreen extends StatelessWidget {
                     ),
                     child: SingleChildScrollView(
                       child: Text(
-                        details!.exceptionAsString(),
+                        errorDetails.exceptionAsString(),
                         style: GoogleFonts.firaCode(
                           color: cs.error.withValues(alpha: 0.6),
                           fontSize: 10,

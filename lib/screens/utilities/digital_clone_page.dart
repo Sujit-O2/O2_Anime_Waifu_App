@@ -35,13 +35,18 @@ class _DigitalClonePageState extends State<DigitalClonePage> {
     final d = prefs.getString('digital_clone_samples');
     if (d != null) {
       if (!mounted) return;
-      setState(() {
-        _samples = (jsonDecode(d) as List)
-            .cast<Map<String, dynamic>>()
-            .map((m) => m.map((k, v) => MapEntry(k, v.toString())))
-            .toList();
-        _accuracy = (_samples.length * 4.5).clamp(0, 95);
-      });
+      try {
+        final decoded = jsonDecode(d);
+        if (decoded is List) {
+          setState(() {
+            _samples = decoded
+                .whereType<Map<dynamic, dynamic>>()
+                .map((m) => m.map((k, v) => MapEntry(k.toString(), v?.toString() ?? '')))
+                .toList();
+            _accuracy = (_samples.length * 4.5).clamp(0, 95);
+          });
+        }
+      } catch (_) { /* skip corrupt stored entry; keep defaults */ }
     }
   }
 

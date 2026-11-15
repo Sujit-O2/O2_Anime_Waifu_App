@@ -1,0 +1,42 @@
+{
+ "Type": "Live2D Expression",
+ "FadeInTime": 0.04,
+ "FadeOutTime": 0.1,
+ "Parameters": [
+  {
+   "Id": "ParamEyehighlightL",
+   "Value": -1,
+   "Blend": "Add"
+  },
+  {
+   "Id": "ParamEyehighlightR",
+   "Value": -1,
+   "Blend": "Add"
+  },
+  {
+   "Id": "ParamSad",
+   "Value": 1,
+   "Blend": "Add"
+  },
+  {
+   "Id": "ParamEyeBallSize",
+   "Value": -0.1,
+   "Blend": "Add"
+  },
+  {
+   "Id": "ParamDarkSad",
+   "Value": 1,
+   "Blend": "Add"
+  },
+  {
+   "Id": "ParamTear",
+   "Value": 1,
+   "Blend": "Add"
+  },
+  {
+   "Id": "ParamMouthOpenY",
+   "Value": 0.7,
+   "Blend": "Overwrite"
+  }
+ ]
+}

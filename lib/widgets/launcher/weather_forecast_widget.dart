@@ -70,7 +70,7 @@ class _WeatherForecastWidgetState extends State<WeatherForecastWidget>
         });
         _slideController.forward();
       }
-    } catch (_) {
+    } catch (e) {
       if (mounted) {
         setState(() {
           _hasError = true;

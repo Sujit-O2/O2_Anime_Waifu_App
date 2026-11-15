@@ -1,4 +1,5 @@
 import 'dart:ui' as ui;
+import 'package:anime_waifu/config/app_palette.dart';
 import 'dart:math';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
@@ -12,7 +13,8 @@ class DynamicThemeService {
 
   /// Extract dominant colors from an image URL.
   static Future<ColorPalette> extractColors(String imageUrl) async {
-    if (_cache.containsKey(imageUrl)) return _cache[imageUrl]!;
+    final cached = _cache[imageUrl];
+    if (cached != null) return cached;
 
     try {
       final resp = await secureHttpClient
@@ -122,9 +124,9 @@ class ColorPalette {
   });
 
   factory ColorPalette.fallback() => const ColorPalette(
-    dominant: Color(0xFF6200EA),
-    secondary: Color(0xFF9C27B0),
-    tertiary: Color(0xFF7C4DFF),
+    dominant: AppPalette.cFF6200EA,
+    secondary: AppPalette.cFF9C27B0,
+    tertiary: AppPalette.cFF7C4DFF,
     isDark: true,
     textColor: Colors.white,
   );
@@ -133,7 +135,7 @@ class ColorPalette {
   LinearGradient get backgroundGradient => LinearGradient(
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
-    colors: [dominant.withValues(alpha: 0.6), const Color(0xFF0D0D0D)],
+    colors: [dominant.withValues(alpha: 0.6), AppPalette.cFF0D0D0D],
   );
 
   /// Accent gradient between dominant and secondary

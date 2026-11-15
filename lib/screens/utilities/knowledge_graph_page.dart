@@ -41,9 +41,15 @@ class _KnowledgeGraphPageState extends State<KnowledgeGraphPage> {
     if (d != null && mounted) {
       try {
         if (!mounted) return;
-        setState(
-          () => _nodes = (jsonDecode(d) as List).cast<Map<String, dynamic>>(),
-        );
+        final decoded = jsonDecode(d);
+        if (decoded is List) {
+          setState(
+            () => _nodes = decoded
+                .whereType<Map<dynamic, dynamic>>()
+                .map((e) => Map<String, dynamic>.from(e))
+                .toList(),
+          );
+        }
       } catch (e) {
         if (kDebugMode)
           AppLogger.debug('Auto', '[KnowledgeGraph] _load failed: $e');
@@ -65,7 +71,10 @@ class _KnowledgeGraphPageState extends State<KnowledgeGraphPage> {
         .map((t) => t.trim())
         .where((t) => t.isNotEmpty)
         .toList();
-    final nodeType = _nodeTypes.firstWhere((n) => n['type'] == type);
+    final nodeType = _nodeTypes.firstWhere(
+      (n) => n['type'] == type,
+      orElse: () => _nodeTypes.first,
+    );
     setState(() {
       _nodes.insert(0, {
         'text': text,
@@ -211,9 +220,9 @@ class _KnowledgeGraphPageState extends State<KnowledgeGraphPage> {
                     itemCount: _filtered.length,
                     itemBuilder: (_, i) {
                       final n = _filtered[i];
-                      final c = Color(n['color'] as int);
+                      final c = Color((n['color'] as num?)?.toInt() ?? 0xFF00E5FF);
                       return Dismissible(
-                        key: Key(n['id'] ?? '$i'),
+                        key: Key(n['id']?.toString() ?? '$i'),
                         onDismissed: (_) {
                           setState(
                             () =>
@@ -241,7 +250,7 @@ class _KnowledgeGraphPageState extends State<KnowledgeGraphPage> {
                                   const SizedBox(width: 8),
                                   Expanded(
                                     child: Text(
-                                      n['text'],
+                                      n['text']?.toString() ?? '',
                                       style: GoogleFonts.outfit(
                                         color: Colors.white.withValues(
                                           alpha: 0.7,
@@ -266,7 +275,7 @@ class _KnowledgeGraphPageState extends State<KnowledgeGraphPage> {
                                 const SizedBox(height: 4),
                                 Wrap(
                                   spacing: 4,
-                                  children: (n['tags'] as List)
+                                  children: ((n['tags'] as List?) ?? const [])
                                       .map(
                                         (t) => Container(
                                           padding: const EdgeInsets.symmetric(
