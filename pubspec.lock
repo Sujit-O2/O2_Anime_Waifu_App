@@ -658,26 +658,26 @@ packages:
     dependency: "direct main"
     description:
       name: flutter_device_apps
-      sha256: "16c9184521f37477c49f7c12e19db02b55454d5e0fc6de72b65c65acbac028fa"
+      sha256: a3d9203faad6aa37058bae946b883cbef51b7a8fb42cca7b226a9e81dc937db4
       url: "https://pub.dev"
     source: hosted
-    version: "0.8.1"
+    version: "1.1.0"
   flutter_device_apps_android:
     dependency: transitive
     description:
       name: flutter_device_apps_android
-      sha256: "68ad605d7fb9f1b31e0d7e1d9ad5e08cb092af086fae2a7ba046ae2bfcb706d0"
+      sha256: e1528d1a757ce4096d426639e733e52cfc59bc5e89d86785f28897dbdbfd925b
       url: "https://pub.dev"
     source: hosted
-    version: "0.8.0"
+    version: "1.1.0"
   flutter_device_apps_platform_interface:
     dependency: transitive
     description:
       name: flutter_device_apps_platform_interface
-      sha256: "776edb31e55f470ba4d3af3b1b476ebef313e39f7536fd5afb4b61854f525943"
+      sha256: ac820cd1e46321f448d80f969ae15e803d5bad582b8ea282d5d0e2656f2835ae
       url: "https://pub.dev"
     source: hosted
-    version: "0.7.0"
+    version: "1.1.0"
   flutter_dotenv:
     dependency: "direct main"
     description:
@@ -1340,13 +1340,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "6.1.0"
-  live2d_flutter:
-    dependency: "direct main"
-    description:
-      path: "packages/live2d_flutter"
-      relative: true
-    source: path
-    version: "1.0.3"
   listen:
     dependency: transitive
     description:
@@ -1355,6 +1348,13 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.0.1"
+  live2d_flutter:
+    dependency: "direct main"
+    description:
+      path: "packages/live2d_flutter"
+      relative: true
+    source: path
+    version: "1.0.3"
   local_auth:
     dependency: "direct main"
     description:
