@@ -25,7 +25,7 @@ If applicable, add screenshots or recordings to help explain the problem.
 **Environment Information:**
  - Device: [e.g. Google Pixel 8, Samsung S24, Android Emulator]
  - OS Version: [e.g. Android 14 / SDK 34, Android 15 / SDK 35]
- - App Version: [e.g. v19.0.2]
+ - App Version: [e.g. v0.2.21]
  - Alter Ego Active: [Zero Two / Rem / Mikasa / Celty]
 
 **Additional Context**

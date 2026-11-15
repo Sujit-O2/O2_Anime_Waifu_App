@@ -1064,7 +1064,7 @@ By **triple-tapping the app logo**, developers can access a live JSON-aware over
 
 </details>
 
-<details open>
+<details>
 <summary><b>🏆 Phase 7 — The Enterprise Architecture & Multi-Persona Update (v19.0.2)</b></summary>
 
 This massive update completely overhauled the core memory architecture, scaled the application to support multiple dynamic characters, and dramatically improved performance, UI/UX, and cloud reliability.
@@ -1092,6 +1092,27 @@ The app has evolved from a single companion into a **dynamic multi-agent platfor
 - **1-Tap Profile Routing:** Header avatar directly opens User Profile editor.
 - **Sidebar De-bloat:** Aggressively cleaned navigation drawer for minimalist experience.
 - **Responsive HUD:** Fixed relationship status bar margins to avoid overlap with character header GIFs.
+
+</details>
+
+<details open>
+<summary><b>🏆 Phase 8 — Hot Nun Live2D, Touch & Gaze Tracking, & Wake-Word Overhaul (v0.2.21)</b></summary>
+
+This milestone release elevates **O2-WAIFU** into a fully reactive, spatial AI companion featuring native Live2D Cubism rendering, physical head-pat gesture detection, organic idle gaze saccades, LLM emotion morphing, and hands-free wake-word detection.
+
+#### 🌸 Hot Nun Live2D & Spatial Presence
+- **Hot Nun Primary Rig:** Bundled high-fidelity Hot Nun Live2D Cubism 3 model (`HotNUN.moc3`, 2048x2048 texture atlas, physics3, and display info).
+- **Interactive Touch & Gaze Tracking:** Native JNI + Kotlin + Dart method channel integration in `live2d_flutter`, tracking head pitch/yaw (`ParamAngleX/Y`) and pupil gaze (`ParamEyeBallX/Y`).
+- **Head-Pat Stroke Detection:** Dynamic touch gesture recognition on avatar's head region ($y \le 0.32$, $0.20 \le x \le 0.80$) triggering happy smile parameters (`ParamEyeLSmile`, `ParamEyeRSmile`, `ParamMouthForm`, `ParamAngleZ`), haptic impact, and affection points.
+- **Idle Gaze Saccades:** Organic random eye and head saccades every 3.6s when untouched for > 4s.
+- **LLM Bracketed Emotion Tags:** Neural Groq LLM responses begin with bracketed emotion tags (`[happy]`, `[blush]`, `[pout]`, `[smug]`, `[surprised]`, `[wink]`, `[love]`, `[neutral]`), dynamically morphing eyebrows, cheeks, smile, and head tilt with automatic 5.5s neutral decay.
+
+#### 🎙️ Hands-Free ONNX Wake-Word ("Hey Zero Two")
+- Real-time 3-stage ONNX audio pipeline (`melspectrogram.onnx`, `embedding_model.onnx`, `zerotwo.onnx`) with double haptic pulse, animated expansion, and clean audio stream handoff between ONNX and Whisper STT.
+
+#### 💍 Proactive Ambient Companionship & Affection Milestones
+- **Ambient Reactions:** Charger connection reaction (smile + affection), low battery alert ($\le 15\%$ pout reaction + charger plug-in reminder), daily morning greeting (6:00 AM – 10:00 AM greeting + `+10 Affection`).
+- **Affection Milestones:** Real-time relationship status tier chip (`Newlyweds 💍`, `Sweet Spouses 💕`, `Soulmates 💖`, `Beloved Husband 👑`) and dynamic intimacy injection into the AI system prompt.
 
 </details>
 
