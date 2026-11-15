@@ -79,9 +79,11 @@ class OptimizedImage extends StatelessWidget {
     final cacheWidth = decodeWidthFor(width, context);
     final cacheHeight = decodeHeightFor(height, context);
     final Widget image;
-    if (assetPath != null) {
+    final currentAssetPath = assetPath;
+    final currentImageUrl = imageUrl;
+    if (currentAssetPath != null) {
       image = Image.asset(
-        assetPath!,
+        currentAssetPath,
         width: width,
         height: height,
         fit: fit,
@@ -89,10 +91,10 @@ class OptimizedImage extends StatelessWidget {
         cacheHeight: cacheHeight,
         errorBuilder: (context, _, _) => _fallback(context),
       );
-    } else {
+    } else if (currentImageUrl != null) {
       image = CachedNetworkImage(
-        imageUrl: imageUrl!,
-        cacheKey: CdnCachePolicy.instance.cacheKeyFor(imageUrl!),
+        imageUrl: currentImageUrl,
+        cacheKey: CdnCachePolicy.instance.cacheKeyFor(currentImageUrl),
         width: width,
         height: height,
         fit: fit,
@@ -108,6 +110,8 @@ class OptimizedImage extends StatelessWidget {
             ),
         errorWidget: (context, _, _) => errorWidget ?? _fallback(context),
       );
+    } else {
+      image = _fallback(context);
     }
     if (borderRadius == null) return image;
     return ClipRRect(
@@ -251,7 +255,6 @@ class ThumbnailImage extends StatefulWidget {
 
 class _ThumbnailImageState extends State<ThumbnailImage>
     with SingleTickerProviderStateMixin {
-  bool _fullLoaded = false;
   late AnimationController _fadeCtrl;
   late Animation<double> _fadeAnim;
 
@@ -273,35 +276,36 @@ class _ThumbnailImageState extends State<ThumbnailImage>
 
   void _onFullLoaded() {
     if (!mounted) return;
-    setState(() => _fullLoaded = true);
     _fadeCtrl.forward();
   }
 
   @override
   Widget build(BuildContext context) {
     final dpr = MediaQuery.devicePixelRatioOf(context);
-    final cacheW = widget.width != null ? (widget.width! * dpr).round() : null;
-    final cacheH =
-        widget.height != null ? (widget.height! * dpr).round() : null;
+    final widthVal = widget.width;
+    final heightVal = widget.height;
+    final cacheW = widthVal != null ? (widthVal * dpr).round() : null;
+    final cacheH = heightVal != null ? (heightVal * dpr).round() : null;
     final thumbW = cacheW != null ? (cacheW * 0.1).round() : null;
     final thumbH = cacheH != null ? (cacheH * 0.1).round() : null;
 
+    final thumbnailUrlVal = widget.thumbnailUrl;
     final Widget stack = Stack(
       fit: StackFit.passthrough,
       children: [
         // ── Thumbnail (blurred placeholder) ──────────────────────────────
-        if (widget.thumbnailUrl != null)
+        if (thumbnailUrlVal != null)
           CachedNetworkImage(
-            imageUrl: widget.thumbnailUrl!,
+            imageUrl: thumbnailUrlVal,
             cacheKey: CdnCachePolicy.instance
-                .cacheKeyFor(widget.thumbnailUrl!),
+                .cacheKeyFor(thumbnailUrlVal),
             width: widget.width,
             height: widget.height,
             fit: widget.fit,
             memCacheWidth: thumbW,
             memCacheHeight: thumbH,
             imageBuilder: (context, imageProvider) => ImageFiltered(
-              imageFilter: ColorFilter.matrix([
+              imageFilter: const ColorFilter.matrix([
                 1, 0, 0, 0, 0, // R
                 0, 1, 0, 0, 0, // G
                 0, 0, 1, 0, 0, // B
@@ -345,14 +349,15 @@ class _ThumbnailImageState extends State<ThumbnailImage>
               );
             },
             placeholder: (context, _) => const SizedBox.shrink(),
-            errorWidget: (context, _, __) => const SizedBox.shrink(),
+            errorWidget: (context, _, error) => const SizedBox.shrink(),
           ),
         ),
       ],
     );
 
-    if (widget.borderRadius == null) return stack;
-    return ClipRRect(borderRadius: widget.borderRadius!, child: stack);
+    final borderR = widget.borderRadius;
+    if (borderR == null) return stack;
+    return ClipRRect(borderRadius: borderR, child: stack);
   }
 }
 

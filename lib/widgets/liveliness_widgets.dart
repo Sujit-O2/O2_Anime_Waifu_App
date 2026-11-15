@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'package:anime_waifu/config/app_palette.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -44,8 +45,8 @@ class EmotionBubbleTheme {
     ])) {
       return EmotionBubbleTheme(
         glowColor: tokens.glowColor,
-        borderColor: const Color(0xFFFF6EB4),
-        bgTint: const Color(0x18FF4FA8),
+        borderColor: AppPalette.cFFFF6EB4,
+        bgTint: AppPalette.c18FF4FA8,
         entranceCurve: Curves.elasticOut,
         emoji: '💕',
       );
@@ -104,8 +105,8 @@ class EmotionBubbleTheme {
     ])) {
       return EmotionBubbleTheme(
         glowColor: tokens.tertiary,
-        borderColor: const Color(0xFFD070FF),
-        bgTint: const Color(0x14BB52FF),
+        borderColor: AppPalette.cFFD070FF,
+        bgTint: AppPalette.c14BB52FF,
         entranceCurve: Curves.easeOutBack,
         emoji: '✨',
       );
@@ -161,8 +162,8 @@ class EmotionBubbleTheme {
     ])) {
       return EmotionBubbleTheme(
         glowColor: tokens.glowColor,
-        borderColor: const Color(0xFFFF69B4),
-        bgTint: const Color(0x18FF4FA8),
+        borderColor: AppPalette.cFFFF69B4,
+        bgTint: AppPalette.c18FF4FA8,
         entranceCurve: Curves.easeOutBack,
         emoji: '😘',
       );
@@ -185,58 +186,58 @@ class EmotionBubbleTheme {
   static bool _any(String t, List<String> kw) => kw.any((k) => t.contains(k));
 
   static const _amused = EmotionBubbleTheme(
-    glowColor: Color(0xFFFFD700),
-    borderColor: Color(0xFFFFE54C),
-    bgTint: Color(0x14FFD700),
+    glowColor: AppPalette.cFFFFD700,
+    borderColor: AppPalette.cFFFFE54C,
+    bgTint: AppPalette.c14FFD700,
     entranceCurve: Curves.bounceOut,
     emoji: '😂',
   );
   static const _sad = EmotionBubbleTheme(
-    glowColor: Color(0xFF79C0FF),
-    borderColor: Color(0xFF56A6FF),
-    bgTint: Color(0x1279C0FF),
+    glowColor: AppPalette.cFF79C0FF,
+    borderColor: AppPalette.cFF56A6FF,
+    bgTint: AppPalette.c1279C0FF,
     entranceCurve: Curves.easeInOutSine,
     emoji: '🥹',
   );
   static const _angry = EmotionBubbleTheme(
-    glowColor: Color(0xFFFF6B35),
-    borderColor: Color(0xFFFF4500),
-    bgTint: Color(0x14FF6B35),
+    glowColor: AppPalette.cFFFF6B35,
+    borderColor: AppPalette.cFFFF4500,
+    bgTint: AppPalette.c14FF6B35,
     entranceCurve: Curves.easeInBack,
     emoji: '😤',
   );
   static const _shy = EmotionBubbleTheme(
-    glowColor: Color(0xFFFF9EB0),
-    borderColor: Color(0xFFFFB6C1),
-    bgTint: Color(0x12FF9EB0),
+    glowColor: AppPalette.cFFFF9EB0,
+    borderColor: AppPalette.cFFFFB6C1,
+    bgTint: AppPalette.c12FF9EB0,
     entranceCurve: Curves.easeOutQuart,
     emoji: '🥺',
   );
   static const _grateful = EmotionBubbleTheme(
-    glowColor: Color(0xFFFFD166),
-    borderColor: Color(0xFFFFE08A),
-    bgTint: Color(0x14FFD166),
+    glowColor: AppPalette.cFFFFD166,
+    borderColor: AppPalette.cFFFFE08A,
+    bgTint: AppPalette.c14FFD166,
     entranceCurve: Curves.easeOutQuart,
     emoji: '💝',
   );
   static const _sleepy = EmotionBubbleTheme(
-    glowColor: Color(0xFF607D8B),
-    borderColor: Color(0xFF78909C),
-    bgTint: Color(0x10607D8B),
+    glowColor: AppPalette.cFF607D8B,
+    borderColor: AppPalette.cFF78909C,
+    bgTint: AppPalette.c10607D8B,
     entranceCurve: Curves.easeInOutQuad,
     emoji: '🌙',
   );
   static const _curious = EmotionBubbleTheme(
-    glowColor: Color(0xFF7B68EE),
-    borderColor: Color(0xFF9370DB),
-    bgTint: Color(0x147B68EE),
+    glowColor: AppPalette.cFF7B68EE,
+    borderColor: AppPalette.cFF9370DB,
+    bgTint: AppPalette.c147B68EE,
     entranceCurve: Curves.easeOutQuart,
     emoji: '🤔',
   );
   static const _neutral = EmotionBubbleTheme(
-    glowColor: Color(0x00000000),
-    borderColor: Color(0x00000000),
-    bgTint: Color(0x00000000),
+    glowColor: AppPalette.c00000000,
+    borderColor: AppPalette.c00000000,
+    bgTint: AppPalette.c00000000,
     entranceCurve: Curves.easeOut,
     emoji: '',
   );
@@ -360,87 +361,84 @@ class _MoodGradientBackgroundState extends State<MoodGradientBackground>
     final l = label.toLowerCase();
     if (l.contains('happy')) {
       return [
-        const Color(0xFF1A0A1E),
-        const Color(0xFF2D0A24),
-        const Color(0xFF1A0A1E),
+        AppPalette.cFF1A0A1E,
+        AppPalette.cFF2D0A24,
+        AppPalette.cFF1A0A1E,
       ];
     }
     if (l.contains('playful')) {
       return [
-        const Color(0xFF1A0D00),
-        const Color(0xFF2A1500),
-        const Color(0xFF0D0A00),
+        AppPalette.cFF1A0D00,
+        AppPalette.cFF2A1500,
+        AppPalette.cFF0D0A00,
       ];
     }
     if (l.contains('clingy')) {
       return [
-        const Color(0xFF1E0015),
-        const Color(0xFF3A0030),
-        const Color(0xFF1A0015),
+        AppPalette.cFF1E0015,
+        AppPalette.cFF3A0030,
+        AppPalette.cFF1A0015,
       ];
     }
     if (l.contains('jealous')) {
       return [
-        const Color(0xFF1A0800),
-        const Color(0xFF2A1000),
-        const Color(0xFF150600),
+        AppPalette.cFF1A0800,
+        AppPalette.cFF2A1000,
+        AppPalette.cFF150600,
       ];
     }
     if (l.contains('cold')) {
       return [
-        const Color(0xFF001629),
-        const Color(0xFF00203D),
-        const Color(0xFF001020),
+        AppPalette.cFF001629,
+        AppPalette.cFF00203D,
+        AppPalette.cFF001020,
       ];
     }
     if (l.contains('guarded')) {
       return [
-        const Color(0xFF120020),
-        const Color(0xFF1E0035),
-        const Color(0xFF0E0018),
+        AppPalette.cFF120020,
+        AppPalette.cFF1E0035,
+        AppPalette.cFF0E0018,
       ];
     }
     if (l.contains('sad')) {
       return [
-        const Color(0xFF080E1A),
-        const Color(0xFF0F1628),
-        const Color(0xFF060A14),
+        AppPalette.cFF080E1A,
+        AppPalette.cFF0F1628,
+        AppPalette.cFF060A14,
       ];
     }
     if (l.contains('sleepy')) {
       return [
-        const Color(0xFF050810),
-        const Color(0xFF0A0E1B),
-        const Color(0xFF040609),
+        AppPalette.cFF050810,
+        AppPalette.cFF0A0E1B,
+        AppPalette.cFF040609,
       ];
     }
     if (l.contains('flirty') || l.contains('romantic')) {
       return [
-        const Color(0xFF1A0515),
-        const Color(0xFF2D0820),
-        const Color(0xFF1A0515),
+        AppPalette.cFF1A0515,
+        AppPalette.cFF2D0820,
+        AppPalette.cFF1A0515,
       ];
     }
     if (l.contains('excited') || l.contains('energetic')) {
       return [
-        const Color(0xFF1A0A2E),
-        const Color(0xFF2D0F3E),
+        AppPalette.cFF1A0A2E,
+        AppPalette.cFF2D0F3E,
         tokens.panelMuted,
       ];
     }
     return [
-      const Color(0xFF0D0D19),
-      const Color(0xFF16161E),
-      const Color(0xFF0D0D19),
+      AppPalette.cFF0D0D19,
+      AppPalette.cFF16161E,
+      AppPalette.cFF0D0D19,
     ];
   }
 
   @override
   void initState() {
     super.initState();
-    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
-    _prevColors = _colorsForMood(widget.moodLabel, tokens);
-    _nextColors = _prevColors;
     _ctrl = AnimationController(
       vsync: this,
       duration: const Duration(seconds: 3),
@@ -449,11 +447,21 @@ class _MoodGradientBackgroundState extends State<MoodGradientBackground>
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_prevColors.isEmpty) {
+      final tokens = context.appTokens;
+      _prevColors = _colorsForMood(widget.moodLabel, tokens);
+      _nextColors = _prevColors;
+    }
+  }
+
+  @override
   void didUpdateWidget(MoodGradientBackground old) {
     super.didUpdateWidget(old);
     if (old.moodLabel != widget.moodLabel) {
       _prevColors = _currentColors;
-      final tokens = Theme.of(context).extension<AppDesignTokens>()!;
+      final tokens = context.appTokens;
       _nextColors = _colorsForMood(widget.moodLabel, tokens);
       _ctrl.forward(from: 0);
     }
@@ -704,12 +712,12 @@ class _EnhancedTypingIndicatorState extends State<EnhancedTypingIndicator>
 
   Color _dotColor(String mood, AppDesignTokens tokens) {
     final l = mood.toLowerCase();
-    if (l.contains('jealous')) return const Color(0xFFFF6B35);
-    if (l.contains('cold')) return const Color(0xFF79C0FF);
-    if (l.contains('sad')) return const Color(0xFF79C0FF);
+    if (l.contains('jealous')) return AppPalette.cFFFF6B35;
+    if (l.contains('cold')) return AppPalette.cFF79C0FF;
+    if (l.contains('sad')) return AppPalette.cFF79C0FF;
     if (l.contains('guarded')) return tokens.tertiary;
     if (l.contains('clingy')) return tokens.glowColor;
-    if (l.contains('playful')) return const Color(0xFFFFD700);
+    if (l.contains('playful')) return AppPalette.cFFFFD700;
     return tokens.glowColor;
   }
 
@@ -780,7 +788,7 @@ class _EnhancedTypingIndicatorState extends State<EnhancedTypingIndicator>
 
   @override
   Widget build(BuildContext context) {
-    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
+    final tokens = context.appTokens;
     final dotColor = _dotColor(widget.moodLabel, tokens);
     final text = _moodText(widget.moodLabel);
     return RepaintBoundary(
@@ -914,7 +922,7 @@ class _AnimatedStreakBadgeState extends State<AnimatedStreakBadge>
 
   @override
   Widget build(BuildContext context) {
-    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
+    final tokens = context.appTokens;
     final isHot = widget.streak >= 7;
     return ScaleTransition(
       scale: _scaleAnim,
@@ -923,13 +931,13 @@ class _AnimatedStreakBadgeState extends State<AnimatedStreakBadge>
         decoration: BoxDecoration(
           gradient: LinearGradient(
             colors: isHot
-                ? [const Color(0xFFFF6B35), tokens.glowColor]
-                : [const Color(0xFFFF5252), const Color(0xFFD50000)],
+                ? [AppPalette.cFFFF6B35, tokens.glowColor]
+                : [AppPalette.cFFFF5252, AppPalette.cFFD50000],
           ),
           borderRadius: BorderRadius.circular(20),
           boxShadow: [
             BoxShadow(
-              color: (isHot ? tokens.glowColor : const Color(0xFFFF5252))
+              color: (isHot ? tokens.glowColor : AppPalette.cFFFF5252)
                   .withValues(alpha: 0.4),
               blurRadius: 8,
             ),
@@ -996,7 +1004,7 @@ class _MessageReactionBarState extends State<MessageReactionBar>
       builder: (_, _) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
         decoration: BoxDecoration(
-          color: const Color(0xFF1E1E2E),
+          color: AppPalette.cFF1E1E2E,
           borderRadius: BorderRadius.circular(24),
           border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
           boxShadow: [
@@ -1081,7 +1089,7 @@ class _SurpriseMeButtonState extends State<SurpriseMeButton>
 
   @override
   Widget build(BuildContext context) {
-    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
+    final tokens = context.appTokens;
     return GestureDetector(
       onTap: () {
         HapticGate.run(HapticFeedback.mediumImpact);

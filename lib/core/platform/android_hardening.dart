@@ -66,7 +66,7 @@ class AndroidHardening {
           AppLogger.warn(_tag, 'Root indicator: su binary found at $path');
           return true;
         }
-      } catch (_) {
+      } catch (e) {
         // Denied access means path is protected — not necessarily rooted.
       }
     }
@@ -186,7 +186,7 @@ class AndroidHardening {
   static bool _isAndroid() {
     try {
       return Platform.isAndroid;
-    } catch (_) {
+    } catch (e) {
       return false;
     }
   }

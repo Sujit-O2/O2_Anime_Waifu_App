@@ -943,12 +943,16 @@ class _DailyRitualPageState extends State<DailyRitualPage>
     final titleController = TextEditingController(
       text: current?.title ?? 'My daily path',
     );
+    final initialSteps =
+        DailyJourneyTemplates.steps[selectedTheme] ?? const <String>[];
     final stepControllers = List<TextEditingController>.generate(
       DailyJourney.length,
       (index) => TextEditingController(
         text:
             current?.steps[index] ??
-            DailyJourneyTemplates.steps[selectedTheme]![index],
+            (index < initialSteps.length
+                ? initialSteps[index]
+                : 'Step ${index + 1}'),
       ),
     );
 
@@ -1001,8 +1005,8 @@ class _DailyRitualPageState extends State<DailyRitualPage>
                       if (theme == null) return;
                       dialogSetState(() {
                         selectedTheme = theme;
-                        final starter = DailyJourneyTemplates.steps[theme]!;
-                        for (var i = 0; i < starter.length; i++) {
+                        final starter = DailyJourneyTemplates.steps[theme] ?? const <String>[];
+                        for (var i = 0; i < starter.length && i < stepControllers.length; i++) {
                           stepControllers[i].text = starter[i];
                         }
                       });

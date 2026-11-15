@@ -80,7 +80,7 @@ class OfflineAiService {
       "I can't stream anime right now since we are offline, but we can talk about our favorites!",
     ],
     'offline': <String>[
-      'Yes, it seems we lost connection to the server. But do not worry, my local backup module is keeping me company with you! 🤖',
+      'Yes, it seems we lost connection to the server. But do not worry, my local fallback module is keeping me company with you! 🤖',
       'No internet? No problem! I am downloaded right into your heart.',
     ],
     'internet': <String>[
@@ -183,13 +183,13 @@ class OfflineAiService {
     try {
       final raw = await rootBundle.loadString(responsesAssetPath);
       final decoded = jsonDecode(raw);
-      if (decoded is! Map<String, dynamic>) {
+      if (decoded is! Map) {
         throw const FormatException(
           'offline responses asset must be a JSON object',
         );
       }
       final responses = _OfflineResponses.fromJson(
-        decoded,
+        Map<String, dynamic>.from(decoded),
         source: responsesAssetPath,
       );
       _responses = responses;
@@ -432,10 +432,11 @@ class _OfflineResponses {
     );
     final moodFlavor = <String, List<_Flavor>>{};
     final rawFlavor = json['moodFlavor'];
-    if (rawFlavor is Map<String, dynamic>) {
+    if (rawFlavor is Map) {
       rawFlavor.forEach((key, value) {
         final flavors = _parseFlavors(value);
-        if (flavors.isNotEmpty) moodFlavor[key.toLowerCase().trim()] = flavors;
+        if (flavors.isNotEmpty)
+          moodFlavor[key.toString().toLowerCase().trim()] = flavors;
       });
     }
     moodFlavor.putIfAbsent(
@@ -486,14 +487,14 @@ class _OfflineResponses {
           });
     return <_KeywordRule>[
       for (final keyword in keywords)
-        if (dictionary[keyword] != null)
+        if (dictionary[keyword] case final resp? when resp.isNotEmpty)
           _KeywordRule(
             keyword: keyword,
             matcher: RegExp(
               '\\b${RegExp.escape(keyword)}\\b',
               caseSensitive: false,
             ),
-            responses: dictionary[keyword]!,
+            responses: resp,
           ),
     ];
   }

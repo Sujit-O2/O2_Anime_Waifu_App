@@ -60,9 +60,13 @@ class _MedicationReminderPageState extends State<MedicationReminderPage>
   Future<void> _load() async {
     final p = PrefsCache.instance;
     try {
-      final decoded =
-          jsonDecode(p.getString('medication_data') ?? '[]') as List;
-      _meds = decoded.map((e) => Map<String, dynamic>.from(e as Map)).toList();
+      final decoded = jsonDecode(p.getString('medication_data') ?? '[]');
+      if (decoded is List) {
+        _meds = decoded
+            .whereType<Map<dynamic, dynamic>>()
+            .map((e) => Map<String, dynamic>.from(e))
+            .toList();
+      }
     } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[MedReminder] _load decode failed: $e');

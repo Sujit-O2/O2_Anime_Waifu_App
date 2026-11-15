@@ -135,6 +135,22 @@ class PrefsKeys {
   /// relying on the hardcoded 0.004 default.
   static const String wakeNoiseFloorRms = 'wake_noise_floor_rms_v1';
 
+  /// FEAT-VOX-004: whether battery-adaptive wake-word duty cycling is on.
+  ///
+  /// Defaults to `true`; when off the listener always uses the performance
+  /// profile (every chunk, stock VAD windows).
+  static const String wakePowerAdaptiveEnabled = 'wake_power_adaptive_v1';
+
+  /// FEAT-VOX-004: JSON-encoded battery level samples backing the drain
+  /// estimator (`%`/h).  Owned by `WakePowerManager`.
+  static const String wakePowerDrainSamples = 'wake_power_drain_samples_v1';
+
+  /// FEAT-AI-005: whether the on-device SLM fallback path is enabled.
+  ///
+  /// When `false`, every offline request goes straight to the keyword-based
+  /// offline AI service and no model download is attempted.
+  static const String offlineSlmEnabled = 'offline_slm_enabled_v1';
+
   static const String outfitV1 = 'flutter.outfit_v1';
 
   // Onboarding progress (P1/P6/P12)
@@ -267,4 +283,34 @@ class PrefsKeys {
   /// ISO timestamp of the last activity/routine interaction, used to offer a
   /// genuinely no-pressure exit rather than implying work was lost (GAME-011).
   static const String gameLastSessionAt = 'game_last_session_at_v1';
+
+  // Dual-Tier AI Guardrails (FEAT-AI-009)
+  /// Whether Tier-2 friendly in-character redirections are enabled.
+  /// When off, Tier-2 hits fall back to a Tier-1 hard block. Default on.
+  static const String guardrailTier2Enabled = 'guardrail_tier2_enabled_v1';
+
+  // Affective Mood State Engine (FEAT-AI-002)
+  /// Persisted [CompanionMood] name of the companion mood engine.
+  static const String companionMood = 'companion_mood_v1';
+
+  /// Epoch-ms of the last mood transition.
+  static const String companionMoodUpdatedAtMs =
+      'companion_mood_updated_at_v1';
+
+  /// Interactions recorded today by the mood engine (resets on day change).
+  static const String companionMoodInteractionsToday =
+      'companion_mood_interactions_v1';
+
+  /// ISO date (yyyy-MM-dd) the interaction counter above belongs to.
+  static const String companionMoodInteractionsDate =
+      'companion_mood_interactions_date_v1';
+
+  // Zero-Telemetry Privacy Mode (FEAT-SEC-002)
+  /// Whether Zero-Telemetry Local Privacy Mode is enabled. When true, the
+  /// app disables Crashlytics collection and pauses Firestore/cloud sync.
+  static const String zeroTelemetryMode = 'zero_telemetry_mode';
+
+  // Lock Screen Companion Glance (FEAT-OS-004)
+  /// Whether the lock-screen companion glance notification may be posted.
+  static const String companionGlanceEnabled = 'companion_glance_enabled_v1';
 }

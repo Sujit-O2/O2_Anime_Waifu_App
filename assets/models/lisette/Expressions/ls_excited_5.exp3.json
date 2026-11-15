@@ -1,0 +1,17 @@
+{
+ "Type": "Live2D Expression",
+ "FadeInTime": 0.04,
+ "FadeOutTime": 0.1,
+ "Parameters": [
+  {
+   "Id": "ParamTongueOut",
+   "Value": "1",
+   "Blend": "Add"
+  },
+  {
+   "Id": "ParamMouthOpenY",
+   "Value": 0.5,
+   "Blend": "Overwrite"
+  }
+ ]
+}

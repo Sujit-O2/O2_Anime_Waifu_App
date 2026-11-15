@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:anime_waifu/config/app_palette.dart';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -161,11 +162,11 @@ class _FinalJudgmentPageState extends State<FinalJudgmentPage>
         title: Text(
           '⚔️ Final Judgment',
           style: GoogleFonts.orbitron(
-            color: const Color(0xFFFF2244),
+            color: AppPalette.cFFFF2244,
             fontWeight: FontWeight.bold,
           ),
         ),
-        iconTheme: const IconThemeData(color: Color(0xFFFF2244)),
+        iconTheme: const IconThemeData(color: AppPalette.cFFFF2244),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
@@ -196,14 +197,14 @@ class _FinalJudgmentPageState extends State<FinalJudgmentPage>
           gradient: RadialGradient(
             colors: _executing
                 ? [
-                    const Color(0xFFFF2244).withAlpha(80),
-                    const Color(0xFF0A0A0A),
+                    AppPalette.cFFFF2244.withAlpha(80),
+                    AppPalette.cFF0A0A0A,
                   ]
-                : [const Color(0xFF1A1111), const Color(0xFF0A0A0A)],
+                : [AppPalette.cFF1A1111, AppPalette.cFF0A0A0A],
           ),
           border: Border.all(
             color: _executing
-                ? const Color(0xFFFF2244).withAlpha(200)
+                ? AppPalette.cFFFF2244.withAlpha(200)
                 : Colors.white12,
           ),
         ),
@@ -221,10 +222,10 @@ class _FinalJudgmentPageState extends State<FinalJudgmentPage>
                     Icons.gavel,
                     size: 60 * _swordAnim.value,
                     color: _executing
-                        ? const Color(0xFFFF2244)
+                        ? AppPalette.cFFFF2244
                         : _onCooldown
                         ? Colors.grey
-                        : const Color(0xFFFF2244).withAlpha(180),
+                        : AppPalette.cFFFF2244.withAlpha(180),
                   ),
                 ),
               ),
@@ -237,7 +238,7 @@ class _FinalJudgmentPageState extends State<FinalJudgmentPage>
                     : 'SELECT A TARGET BELOW 20% HP',
                 style: GoogleFonts.orbitron(
                   color: _executing
-                      ? const Color(0xFFFF2244)
+                      ? AppPalette.cFFFF2244
                       : Colors.white.withValues(alpha: 0.38),
                   fontSize: 11,
                 ),
@@ -253,7 +254,7 @@ class _FinalJudgmentPageState extends State<FinalJudgmentPage>
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: const Color(0xFF111111),
+        color: AppPalette.cFF111111,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: Colors.white12),
       ),
@@ -263,7 +264,7 @@ class _FinalJudgmentPageState extends State<FinalJudgmentPage>
           Text(
             'TARGETS',
             style: GoogleFonts.orbitron(
-              color: const Color(0xFFFF2244),
+              color: AppPalette.cFFFF2244,
               fontSize: 11,
             ),
           ),
@@ -285,7 +286,7 @@ class _FinalJudgmentPageState extends State<FinalJudgmentPage>
                     color: dead
                         ? Colors.white12
                         : executable
-                        ? const Color(0xFFFF2244)
+                        ? AppPalette.cFFFF2244
                         : Colors.white.withValues(alpha: 0.38),
                     size: 20,
                   ),
@@ -303,7 +304,7 @@ class _FinalJudgmentPageState extends State<FinalJudgmentPage>
                                 color: dead
                                     ? Colors.white.withValues(alpha: 0.24)
                                     : executable
-                                    ? const Color(0xFFFF2244)
+                                    ? AppPalette.cFFFF2244
                                     : Colors.white.withValues(alpha: 0.7),
                                 fontSize: 12,
                                 fontWeight: FontWeight.bold,
@@ -318,7 +319,7 @@ class _FinalJudgmentPageState extends State<FinalJudgmentPage>
                                 color: dead
                                     ? Colors.white.withValues(alpha: 0.24)
                                     : executable
-                                    ? const Color(0xFFFF2244)
+                                    ? AppPalette.cFFFF2244
                                     : Colors.white.withValues(alpha: 0.38),
                                 fontSize: 11,
                               ),
@@ -336,7 +337,7 @@ class _FinalJudgmentPageState extends State<FinalJudgmentPage>
                               dead
                                   ? Colors.white12
                                   : executable
-                                  ? const Color(0xFFFF2244)
+                                  ? AppPalette.cFFFF2244
                                   : Colors.green,
                             ),
                           ),
@@ -381,7 +382,7 @@ class _FinalJudgmentPageState extends State<FinalJudgmentPage>
                         ),
                         decoration: BoxDecoration(
                           color: executable && !_onCooldown
-                              ? const Color(0xFFFF2244)
+                              ? AppPalette.cFFFF2244
                               : Colors.white12,
                           borderRadius: BorderRadius.circular(6),
                         ),
@@ -420,7 +421,7 @@ class _FinalJudgmentPageState extends State<FinalJudgmentPage>
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFF111111),
+        color: AppPalette.cFF111111,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: Colors.white12),
       ),
@@ -434,7 +435,7 @@ class _FinalJudgmentPageState extends State<FinalJudgmentPage>
             : 'Damage enemies below 20% HP to unlock execution',
         style: TextStyle(
           color: executableCount > 0 && !_onCooldown
-              ? const Color(0xFFFF2244)
+              ? AppPalette.cFFFF2244
               : Colors.white.withValues(alpha: 0.54),
           fontSize: 13,
         ),
@@ -447,7 +448,7 @@ class _FinalJudgmentPageState extends State<FinalJudgmentPage>
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFF111111),
+        color: AppPalette.cFF111111,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: Colors.white12),
       ),
@@ -467,7 +468,7 @@ class _FinalJudgmentPageState extends State<FinalJudgmentPage>
       crossAxisAlignment: CrossAxisAlignment.center,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Icon(icon, color: const Color(0xFFFF2244), size: 20),
+        Icon(icon, color: AppPalette.cFFFF2244, size: 20),
         const SizedBox(height: 4),
         Text(
           value,
@@ -486,7 +487,7 @@ class _FinalJudgmentPageState extends State<FinalJudgmentPage>
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFF0F0F0F),
+        color: AppPalette.cFF0F0F0F,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: Colors.white10),
       ),
@@ -496,7 +497,7 @@ class _FinalJudgmentPageState extends State<FinalJudgmentPage>
           Text(
             'ABILITY INFO',
             style: GoogleFonts.orbitron(
-              color: const Color(0xFFFF2244),
+              color: AppPalette.cFFFF2244,
               fontSize: 11,
             ),
           ),

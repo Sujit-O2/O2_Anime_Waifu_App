@@ -38,7 +38,7 @@ class ConnectivityBloc extends ChangeNotifier {
     late final List<ConnectivityResult> results;
     try {
       results = await _checkConnectivity();
-    } catch (_) {
+    } catch (e) {
       // Connectivity can be temporarily unavailable on some platform
       // versions. Keep the last known state and wait for the next event.
       return;

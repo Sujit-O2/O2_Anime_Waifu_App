@@ -27,7 +27,7 @@ void main() {
     });
 
     test('Serialization and deserialization roundtrip', () {
-      final original = WaifuDomain.rem;
+      const original = WaifuDomain.rem;
       final json = original.toJson();
       final reconstructed = WaifuDomain.fromJson(json);
 

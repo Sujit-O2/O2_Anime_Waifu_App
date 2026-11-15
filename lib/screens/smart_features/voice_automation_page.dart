@@ -113,6 +113,7 @@ class _VoiceAutomationPageState extends State<VoiceAutomationPage>
       return;
     }
 
+    if (!mounted) return;
     setState(() {
       _isListening = true;
       _recognizedText = '';
@@ -145,17 +146,20 @@ class _VoiceAutomationPageState extends State<VoiceAutomationPage>
     if (text.trim().isEmpty) return;
     final result = await _service.processVoiceCommand(text);
     final actionType = result['actionType'] as String? ?? 'unknown';
-    final params = Map<String, dynamic>.from(
-      result['parameters'] as Map? ?? {},
-    );
+    final paramsRaw = result['parameters'];
+    final Map<String, dynamic> params = paramsRaw is Map
+        ? paramsRaw.map((k, v) => MapEntry(k.toString(), v))
+        : {};
 
     if (actionType == 'unknown') {
+      if (!mounted) return;
       setState(() {
         _lastResult = 'Command not recognized. Try: "open youtube"';
         _lastSuccess = false;
       });
     } else {
       final success = await _service.executeAction(actionType, params);
+      if (!mounted) return;
       setState(() {
         _lastSuccess = success;
         _lastResult = success
@@ -179,6 +183,7 @@ class _VoiceAutomationPageState extends State<VoiceAutomationPage>
     return actionType
         .replaceAll('_', ' ')
         .split(' ')
+        .where((w) => w.isNotEmpty)
         .map((w) => w[0].toUpperCase() + w.substring(1))
         .join(' ');
   }
@@ -211,7 +216,7 @@ class _VoiceAutomationPageState extends State<VoiceAutomationPage>
   }
 
   Color _getCommandColor(Map<String, dynamic> cmd) {
-    return Color(cmd['color'] as int? ?? 0xFF00BCD4);
+    return Color((cmd['color'] as num?)?.toInt() ?? 0xFF00BCD4);
   }
 
   String _formatTimestamp(DateTime ts) {
@@ -332,7 +337,7 @@ class _VoiceAutomationPageState extends State<VoiceAutomationPage>
                 onTap: () {
                   HapticGate.run(HapticFeedback.selectionClick);
                   final examples =
-                      (cmd['examples'] as List?)?.first?.toString() ?? '';
+                      (cmd['examples'] as List?)?.firstOrNull?.toString() ?? '';
                   if (examples.isNotEmpty) {
                     _textCtrl.text = examples;
                     _submitTextInput();

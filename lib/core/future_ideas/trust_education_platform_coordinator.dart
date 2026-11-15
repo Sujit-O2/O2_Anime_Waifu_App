@@ -125,10 +125,13 @@ class DeviceCategoryAdaptationEngine {
     bool isLowMemoryDevice = false,
     String? overrideKey,
   }) {
-    if (overrideKey != null && _breakpointOverrides.containsKey(overrideKey)) {
-      _currentProfile = _breakpointOverrides[overrideKey]!;
-      _postureController.add(_currentProfile);
-      return _currentProfile;
+    if (overrideKey != null) {
+      final override = _breakpointOverrides[overrideKey];
+      if (override != null) {
+        _currentProfile = override;
+        _postureController.add(_currentProfile);
+        return _currentProfile;
+      }
     }
 
     if (isAutomotive) {
@@ -1578,7 +1581,7 @@ class SystemBackupRestoreVault {
   Future<BackupSnapshot> createEncryptedBackup({
     required Map<String, dynamic> data,
     required String encryptionKeyPhrase,
-    String appVersion = '20.0.2',
+    String appVersion = '0.2.21',
     int schemaVersion = 1,
   }) async {
     final rawJson = jsonEncode(data);

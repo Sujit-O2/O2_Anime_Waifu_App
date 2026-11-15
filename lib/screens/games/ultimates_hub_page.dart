@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:anime_waifu/config/app_palette.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class UltimatesHubPage extends StatelessWidget {
@@ -137,14 +138,14 @@ class UltimatesHubPage extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: const BoxDecoration(
         gradient: LinearGradient(
-          colors: [Color(0xFF1A0A2A), Color(0xFF080810)],
+          colors: [AppPalette.cFF1A0A2A, AppPalette.cFF080810],
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
         ),
       ),
       child: Row(
         children: [
-          const Icon(Icons.bolt, color: Color(0xFFFFDD44), size: 18),
+          const Icon(Icons.bolt, color: AppPalette.cFFFFDD44, size: 18),
           const SizedBox(width: 8),
           Text(
             '${_ultimates.length} Ultimate Abilities — Tap to play',
@@ -159,12 +160,15 @@ class UltimatesHubPage extends StatelessWidget {
   }
 
   Widget _buildCard(BuildContext context, Map<String, dynamic> ult, int index) {
-    final color = Color(ult['color'] as int);
-    final tags = ult['tags'] as List<String>;
+    final color = Color((ult['color'] as num?)?.toInt() ?? 0xFF888888);
+    final tags = (ult['tags'] as List?)?.map((e) => e.toString()).toList() ?? const [];
 
     return GestureDetector(
       behavior: HitTestBehavior.translucent,
-      onTap: () => Navigator.pushNamed(context, ult['route'] as String),
+      onTap: () {
+        final route = ult['route'] as String?;
+        if (route != null) Navigator.pushNamed(context, route);
+      },
       child: Padding(
         padding: const EdgeInsets.only(bottom: 12),
         child: Material(
@@ -175,11 +179,11 @@ class UltimatesHubPage extends StatelessWidget {
               duration: const Duration(milliseconds: 200),
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: const Color(0xFF111122),
+                color: AppPalette.cFF111122,
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(color: color.withAlpha(80)),
                 gradient: LinearGradient(
-                  colors: [color.withAlpha(20), const Color(0xFF111122)],
+                  colors: [color.withAlpha(20), AppPalette.cFF111122],
                   begin: Alignment.centerLeft,
                   end: Alignment.centerRight,
                 ),

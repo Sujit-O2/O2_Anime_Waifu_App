@@ -45,7 +45,9 @@ class MonetizationService {
     final stored = _prefs?.getStringList(_subscriptionsKey) ?? const [];
     for (final item in stored) {
       try {
-        final sub = Subscription.fromJson(jsonDecode(item) as Map<String, dynamic>);
+        final decoded = jsonDecode(item);
+        if (decoded is! Map) continue;
+        final sub = Subscription.fromJson(Map<String, dynamic>.from(decoded));
         if (sub.tier != tier) continue;
         if (!sub.endDate.isAfter(DateTime.now())) {
           if (kDebugMode) {
@@ -101,13 +103,24 @@ class Subscription {
   };
 
   factory Subscription.fromJson(Map<String, dynamic> json) {
+    final rawFeatures = json['features'];
+    final featuresList = <String>[];
+    if (rawFeatures is List) {
+      for (final f in rawFeatures) {
+        if (f != null) featuresList.add(f.toString());
+      }
+    }
     return Subscription(
-      id: json['id'] as String,
-      tier: json['tier'] as String,
-      startDate: DateTime.parse(json['startDate'] as String),
-      endDate: DateTime.parse(json['endDate'] as String),
-      autoRenew: json['autoRenew'] as bool,
-      features: List<String>.from(json['features'] as List),
+      id: json['id']?.toString() ?? '',
+      tier: json['tier']?.toString() ?? '',
+      startDate: json['startDate'] != null
+          ? DateTime.tryParse(json['startDate'].toString()) ?? DateTime.now()
+          : DateTime.now(),
+      endDate: json['endDate'] != null
+          ? DateTime.tryParse(json['endDate'].toString()) ?? DateTime.now()
+          : DateTime.now(),
+      autoRenew: json['autoRenew'] == true,
+      features: featuresList,
     );
   }
 }

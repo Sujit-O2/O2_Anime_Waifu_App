@@ -95,9 +95,13 @@ class _HabitStreakPageState extends State<HabitStreakPage>
     final prefs = PrefsCache.instance;
     final raw = prefs.getString('habit_streaks') ?? '[]';
     try {
-      _habits = (jsonDecode(raw) as List)
-          .map((e) => Map<String, dynamic>.from(e))
-          .toList();
+      final decoded = jsonDecode(raw);
+      if (decoded is List) {
+        _habits = decoded
+            .whereType<Map<dynamic, dynamic>>()
+            .map((e) => Map<String, dynamic>.from(e))
+            .toList();
+      }
     } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[HabitStreak] _loadHabits failed: $e');
@@ -369,7 +373,6 @@ class _HabitStreakPageState extends State<HabitStreakPage>
   }
 
   Widget _buildHabitList(AppDesignTokens tokens, ThemeData theme) {
-    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     if (_habits.isEmpty) {
       return Center(
         child: Column(
@@ -397,9 +400,9 @@ class _HabitStreakPageState extends State<HabitStreakPage>
       itemCount: _habits.length,
       itemBuilder: (_, i) {
         final h = _habits[i];
-        final color = Color(h['color'] as int);
-        final done = h['completedToday'] as bool;
-        final streak = h['streak'] as int;
+        final color = Color((h['color'] as num?)?.toInt() ?? 0xFFFF0057);
+        final done = h['completedToday'] == true;
+        final streak = (h['streak'] as num?)?.toInt() ?? 0;
 
         return Dismissible(
           key: Key('$i'),

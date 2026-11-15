@@ -10,6 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:speech_to_text/speech_to_text.dart' as stt;
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 import 'package:anime_waifu/core/async/safe_async.dart';
+import 'package:anime_waifu/core/security/permission_request_queue.dart';
 import 'package:anime_waifu/services/profile/profile_service.dart';
 
 /// On-device "AI Receptionist" — robust half-duplex loop.
@@ -139,7 +140,9 @@ Never mention you are a text AI.''';
 
   Future<void> _start() async {
     if (_active) return;
-    final mic = await Permission.microphone.request();
+    final mic = await PermissionRequestQueue.run(
+      () => Permission.microphone.request(),
+    );
     if (!mic.isGranted) {
       _setStatus('idle');
       return;

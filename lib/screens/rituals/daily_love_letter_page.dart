@@ -79,10 +79,14 @@ class _DailyLoveLetterPageState extends State<DailyLoveLetterPage>
     final raw = prefs.getString('love_letter_archive_v2');
     if (raw != null && mounted) {
       try {
-        setState(
-          () =>
-              _archive = (jsonDecode(raw) as List).cast<Map<String, dynamic>>(),
-        );
+        final decoded = jsonDecode(raw);
+        if (decoded is List) {
+          final items = decoded
+              .whereType<Map<dynamic, dynamic>>()
+              .map((e) => Map<String, dynamic>.from(e))
+              .toList();
+          setState(() => _archive = items);
+        }
       } catch (e, st) {
         AppLogger.error('Auto', 'Error in daily_love_letter_page.dart', e, st);
         if (kDebugMode)
@@ -195,7 +199,7 @@ class _DailyLoveLetterPageState extends State<DailyLoveLetterPage>
 
   @override
   Widget build(BuildContext context) {
-    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
+    final tokens = context.appTokens;
     final now = DateTime.now();
     const months = [
       'January',
@@ -540,7 +544,7 @@ class _DailyLoveLetterPageState extends State<DailyLoveLetterPage>
   }
 
   Widget _buildLoadingState() {
-    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
+    final tokens = context.appTokens;
     final theme = Theme.of(context);
 
     return Container(
@@ -602,7 +606,7 @@ class _DailyLoveLetterPageState extends State<DailyLoveLetterPage>
   }
 
   Widget _buildLetterCard(String dateStr) {
-    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
+    final tokens = context.appTokens;
     final theme = Theme.of(context);
 
     return Container(

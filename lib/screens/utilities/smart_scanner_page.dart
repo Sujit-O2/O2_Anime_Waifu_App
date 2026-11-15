@@ -35,9 +35,15 @@ class _SmartScannerPageState extends State<SmartScannerPage> {
     final raw = p.getString('smart_scanner_history') ?? '[]';
     try {
       if (!mounted) return;
-      setState(
-        () => _history = (jsonDecode(raw) as List).cast<Map<String, dynamic>>(),
-      );
+      final decoded = jsonDecode(raw);
+      if (decoded is List) {
+        setState(
+          () => _history = decoded
+              .whereType<Map<dynamic, dynamic>>()
+              .map((e) => Map<String, dynamic>.from(e))
+              .toList(),
+        );
+      }
     } catch (e, st) {
       AppLogger.error('smart_scanner_page', '', e, st);
     }
@@ -446,7 +452,7 @@ class _SmartScannerPageState extends State<SmartScannerPage> {
                                     ),
                                     const SizedBox(width: 8),
                                     Text(
-                                      _timeAgo(h['time'] as int),
+                                      _timeAgo((h['time'] as num?)?.toInt() ?? 0),
                                       style: GoogleFonts.outfit(
                                         color: Colors.white.withValues(
                                           alpha: 0.24,

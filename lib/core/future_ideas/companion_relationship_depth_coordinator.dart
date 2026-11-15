@@ -293,9 +293,9 @@ class StoryRelationshipArcManager {
     if (!arc.chosenOptionIds.contains(choiceId)) {
       arc.chosenOptionIds.add(choiceId);
       _trustPoints += choice.trustBonus;
-      if (choice.unlockedTag != null &&
-          !arc.unlockedMilestones.contains(choice.unlockedTag)) {
-        arc.unlockedMilestones.add(choice.unlockedTag!);
+      final tag = choice.unlockedTag;
+      if (tag != null && !arc.unlockedMilestones.contains(tag)) {
+        arc.unlockedMilestones.add(tag);
       }
     }
     return choice;
@@ -896,7 +896,7 @@ class MemoryRecapReplayGenerator {
   MilestoneReplayItem? getMilestoneById(String milestoneId) {
     try {
       return _milestones.firstWhere((m) => m.milestoneId == milestoneId);
-    } catch (_) {
+    } catch (e) {
       return null;
     }
   }
@@ -1208,11 +1208,11 @@ class DailyLifePresenceStateMachine {
     required String userName,
     DateTime? currentTime,
   }) {
-    if (_lastSessionRecord == null) {
+    final record = _lastSessionRecord;
+    if (record == null) {
       return 'Welcome home, $userName! It is always wonderful to see you.';
     }
 
-    final record = _lastSessionRecord!;
     final now = currentTime ?? DateTime.now();
     final diffHours = now.difference(record.lastSessionClosedAt).inHours;
 

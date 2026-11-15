@@ -1,4 +1,5 @@
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
+import 'package:anime_waifu/config/app_palette.dart';
 import 'package:anime_waifu/core/di/service_locator.dart';
 import 'dart:convert';
 import 'dart:isolate';
@@ -19,7 +20,6 @@ import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 import 'package:anime_waifu/core/async/safe_async.dart';
 
 class RecipeRecommenderPage extends StatefulWidget {
-  // TODO: Ensure TextEditingController is disposed
 
   const RecipeRecommenderPage({super.key});
   @override
@@ -150,6 +150,7 @@ class _RecipeRecommenderPageState extends State<RecipeRecommenderPage>
     try {
       final picked = await _picker.pickImage(source: ImageSource.gallery, imageQuality: 80, maxWidth: 1024, maxHeight: 1024);
       if (picked == null) return;
+      if (!mounted) return;
       setState(() {
         _pickedImage = File(picked.path);
         _aiLoading = true;
@@ -230,7 +231,7 @@ class _RecipeRecommenderPageState extends State<RecipeRecommenderPage>
         margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
         decoration: BoxDecoration(
-          color: const Color(0xFF1A0A2E),
+          color: AppPalette.cFF1A0A2E,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
         ),
@@ -323,12 +324,12 @@ class _RecipeRecommenderPageState extends State<RecipeRecommenderPage>
 
   @override
   Widget build(BuildContext context) {
-    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
+    final tokens = context.appTokens;
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: WaifuBackground(
         opacity: 0.10,
-        tint: const Color(0xFF090710),
+        tint: AppPalette.cFF090710,
         child: SafeArea(
           child: Column(
             children: [
@@ -503,8 +504,10 @@ class _RecipeRecommenderPageState extends State<RecipeRecommenderPage>
                                   _diets,
                                   _selectedDiet,
                                 );
-                                if (v != null)
+                                if (v != null) {
+                                  if (!mounted) return;
                                   setState(() => _selectedDiet = v);
+                                }
                                                                 safeUnawaited(
                                   () => _savePrefs(),
                                   context: 'recipe_recommender_page.savePrefs',
@@ -522,8 +525,10 @@ class _RecipeRecommenderPageState extends State<RecipeRecommenderPage>
                                   _cuisines,
                                   _selectedCuisine,
                                 );
-                                if (v != null)
+                                if (v != null) {
+                                  if (!mounted) return;
                                   setState(() => _selectedCuisine = v);
+                                }
                                                                 safeUnawaited(
                                   () => _savePrefs(),
                                   context: 'recipe_recommender_page.savePrefs',
@@ -541,8 +546,10 @@ class _RecipeRecommenderPageState extends State<RecipeRecommenderPage>
                                   _times,
                                   _selectedTime,
                                 );
-                                if (v != null)
+                                if (v != null) {
+                                  if (!mounted) return;
                                   setState(() => _selectedTime = v);
+                                }
                                                                 safeUnawaited(
                                   () => _savePrefs(),
                                   context: 'recipe_recommender_page.savePrefs',
@@ -645,12 +652,12 @@ class _RecipeRecommenderPageState extends State<RecipeRecommenderPage>
                           ),
                         ],
                       ),
-                      if (_pickedImage != null) ...[
+                      if (_pickedImage case final pickedImage?) ...[
                         const SizedBox(height: 10),
                         ClipRRect(
                           borderRadius: BorderRadius.circular(12),
                           child: Image.file(
-                            _pickedImage!,
+                            pickedImage,
                             height: 110,
                             width: double.infinity,
                             fit: BoxFit.cover,
@@ -765,146 +772,147 @@ class _RecipeRecommenderPageState extends State<RecipeRecommenderPage>
                           ],
                         ),
                       )
-                    : _meal == null
-                    ? Center(
-                        child: GestureDetector(
-                          onTap: _loadMeal,
-                          child: Text(
-                            'Tap to load recipe ??',
-                            style: GoogleFonts.outfit(
-                              color: Colors.white.withValues(alpha: 0.38),
-                            ),
-                          ),
-                        ),
-                      )
-                    : FadeTransition(
-                        opacity: _fadeCtrl,
-                        child: SingleChildScrollView(
-                          padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              // Image
-                              if (_meal!['image']?.isNotEmpty == true)
-                                ClipRRect(
-                                  borderRadius: BorderRadius.circular(20),
-                                  child: AppCachedImage(
-                                    url: _meal!['image'],
-                                    width: double.infinity,
-                                    height: 220,
-                                    fit: BoxFit.cover,
-                                  ),
-                                ),
-                              const SizedBox(height: 14),
-
-                              // Title + tags
-                              Text(
-                                _meal!['name'] ?? '',
-                                style: GoogleFonts.outfit(
-                                  color: Colors.white,
-                                  fontSize: 22,
-                                  fontWeight: FontWeight.w900,
-                                ),
-                              ),
-                              const SizedBox(height: 6),
-                              Row(
+                    : switch (_meal) {
+                        final meal? => FadeTransition(
+                            opacity: _fadeCtrl,
+                            child: SingleChildScrollView(
+                              padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  if (_meal!['category']?.isNotEmpty == true)
-                                    _tag(
-                                      _meal!['category'],
-                                      Colors.orangeAccent,
-                                    ),
-                                  const SizedBox(width: 8),
-                                  if (_meal!['area']?.isNotEmpty == true)
-                                    _tag(
-                                      '?? ${_meal!['area']}',
-                                      Colors.tealAccent,
-                                    ),
-                                ],
-                              ),
-                              const SizedBox(height: 16),
-
-                              // Toggle tabs
-                              Container(
-                                height: 40,
-                                decoration: BoxDecoration(
-                                  color: Colors.white.withValues(alpha: 0.05),
-                                  borderRadius: BorderRadius.circular(12),
-                                  border: Border.all(
-                                    color: Colors.white.withValues(alpha: 0.08),
-                                  ),
-                                ),
-                                child: Row(
-                                  children: [
-                                    _tabBtn(
-                                      'Ingredients ??',
-                                      _showIngredients,
-                                      () => setState(
-                                        () => _showIngredients = true,
+                                  // Image
+                                  if (meal['image']?.isNotEmpty == true)
+                                    ClipRRect(
+                                      borderRadius: BorderRadius.circular(20),
+                                      child: AppCachedImage(
+                                        url: meal['image'],
+                                        width: double.infinity,
+                                        height: 220,
+                                        fit: BoxFit.cover,
                                       ),
                                     ),
-                                    _tabBtn(
-                                      'Instructions ??',
-                                      !_showIngredients,
-                                      () => setState(
-                                        () => _showIngredients = false,
+                                  const SizedBox(height: 14),
+
+                                  // Title + tags
+                                  Text(
+                                    meal['name'] ?? '',
+                                    style: GoogleFonts.outfit(
+                                      color: Colors.white,
+                                      fontSize: 22,
+                                      fontWeight: FontWeight.w900,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 6),
+                                  Row(
+                                    children: [
+                                      if (meal['category']?.isNotEmpty == true)
+                                        _tag(
+                                          meal['category'],
+                                          Colors.orangeAccent,
+                                        ),
+                                      const SizedBox(width: 8),
+                                      if (meal['area']?.isNotEmpty == true)
+                                        _tag(
+                                          '?? ${meal['area']}',
+                                          Colors.tealAccent,
+                                        ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 16),
+
+                                  // Toggle tabs
+                                  Container(
+                                    height: 40,
+                                    decoration: BoxDecoration(
+                                      color: Colors.white.withValues(alpha: 0.05),
+                                      borderRadius: BorderRadius.circular(12),
+                                      border: Border.all(
+                                        color: Colors.white.withValues(alpha: 0.08),
+                                      ),
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        _tabBtn(
+                                          'Ingredients ??',
+                                          _showIngredients,
+                                          () => setState(
+                                            () => _showIngredients = true,
+                                          ),
+                                        ),
+                                        _tabBtn(
+                                          'Instructions ??',
+                                          !_showIngredients,
+                                          () => setState(
+                                            () => _showIngredients = false,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  const SizedBox(height: 12),
+
+                                  // Content
+                                  if (_showIngredients) ...[
+                                    ...(meal['ingredients'] as List<dynamic>? ??
+                                            [])
+                                        .map(
+                                          (ing) => Padding(
+                                            padding: const EdgeInsets.only(
+                                              bottom: 8,
+                                            ),
+                                            child: Row(
+                                              children: [
+                                                Container(
+                                                  width: 6,
+                                                  height: 6,
+                                                  decoration: BoxDecoration(
+                                                    shape: BoxShape.circle,
+                                                    color: Colors.orangeAccent
+                                                        .withValues(alpha: 0.7),
+                                                  ),
+                                                ),
+                                                const SizedBox(width: 12),
+                                                Expanded(
+                                                  child: Text(
+                                                    ing.toString(),
+                                                    style: GoogleFonts.outfit(
+                                                      color: Colors.white
+                                                          .withValues(alpha: 0.7),
+                                                      fontSize: 13,
+                                                      height: 1.4,
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ),
+                                  ] else ...[
+                                    Text(
+                                      meal['instructions'] ?? '',
+                                      style: GoogleFonts.outfit(
+                                        color: Colors.white.withValues(alpha: 0.7),
+                                        fontSize: 13,
+                                        height: 1.7,
                                       ),
                                     ),
                                   ],
+                                ],
+                              ),
+                            ),
+                          ),
+                        null => Center(
+                            child: GestureDetector(
+                              onTap: _loadMeal,
+                              child: Text(
+                                'Tap to load recipe ??',
+                                style: GoogleFonts.outfit(
+                                  color: Colors.white.withValues(alpha: 0.38),
                                 ),
                               ),
-                              const SizedBox(height: 12),
-
-                              // Content
-                              if (_showIngredients) ...[
-                                ...(_meal!['ingredients'] as List<dynamic>? ??
-                                        [])
-                                    .map(
-                                      (ing) => Padding(
-                                        padding: const EdgeInsets.only(
-                                          bottom: 8,
-                                        ),
-                                        child: Row(
-                                          children: [
-                                            Container(
-                                              width: 6,
-                                              height: 6,
-                                              decoration: BoxDecoration(
-                                                shape: BoxShape.circle,
-                                                color: Colors.orangeAccent
-                                                    .withValues(alpha: 0.7),
-                                              ),
-                                            ),
-                                            const SizedBox(width: 12),
-                                            Expanded(
-                                              child: Text(
-                                                ing.toString(),
-                                                style: GoogleFonts.outfit(
-                                                  color: Colors.white
-                                                      .withValues(alpha: 0.7),
-                                                  fontSize: 13,
-                                                  height: 1.4,
-                                                ),
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                              ] else ...[
-                                Text(
-                                  _meal!['instructions'] ?? '',
-                                  style: GoogleFonts.outfit(
-                                    color: Colors.white.withValues(alpha: 0.7),
-                                    fontSize: 13,
-                                    height: 1.7,
-                                  ),
-                                ),
-                              ],
-                            ],
+                            ),
                           ),
-                        ),
-                      ),
+                      },
               ),
             ],
           ),

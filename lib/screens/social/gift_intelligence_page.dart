@@ -35,18 +35,19 @@ class _GiftIntelligencePageState extends State<GiftIntelligencePage> {
   }
 
   Future<void> _generateIdea() async {
-    if (!_formKey.currentState!.validate()) return;
+    if (!(_formKey.currentState?.validate() ?? false)) return;
 
     try {
       final interests = _interestsController.text
           .split(',')
           .map((e) => e.trim())
+          .where((e) => e.isNotEmpty)
           .toList();
-      final budget = double.tryParse(_budgetController.text) ?? 50;
+      final budget = double.tryParse(_budgetController.text.trim()) ?? 50.0;
 
       final idea = await _service.generateGiftIdea(
-        forPerson: _personController.text,
-        occasion: _occasionController.text,
+        forPerson: _personController.text.trim(),
+        occasion: _occasionController.text.trim(),
         budget: budget,
         interests: interests,
       );
@@ -85,7 +86,7 @@ class _GiftIntelligencePageState extends State<GiftIntelligencePage> {
                           prefixIcon: Icon(Icons.person),
                         ),
                         validator: (String? v) =>
-                            v?.isEmpty ?? true ? 'Required' : null,
+                            v == null || v.trim().isEmpty ? 'Required' : null,
                       ),
                       const SizedBox(height: 12),
                       TextFormField(
@@ -96,7 +97,7 @@ class _GiftIntelligencePageState extends State<GiftIntelligencePage> {
                           hintText: 'Birthday, Anniversary, etc.',
                         ),
                         validator: (String? v) =>
-                            v?.isEmpty ?? true ? 'Required' : null,
+                            v == null || v.trim().isEmpty ? 'Required' : null,
                       ),
                       const SizedBox(height: 12),
                       TextFormField(
@@ -106,8 +107,13 @@ class _GiftIntelligencePageState extends State<GiftIntelligencePage> {
                           prefixIcon: Icon(Icons.attach_money),
                         ),
                         keyboardType: TextInputType.number,
-                        validator: (String? v) =>
-                            v?.isEmpty ?? true ? 'Required' : null,
+                        validator: (String? v) {
+                          if (v == null || v.trim().isEmpty) return 'Required';
+                          if (double.tryParse(v.trim()) == null) {
+                            return 'Enter a valid number';
+                          }
+                          return null;
+                        },
                       ),
                       const SizedBox(height: 12),
                       TextFormField(
@@ -136,7 +142,7 @@ class _GiftIntelligencePageState extends State<GiftIntelligencePage> {
                   ),
                 ),
               ),
-              if (_lastIdea != null) ...[
+              if (_lastIdea case final idea?) ...[
                 const SizedBox(height: 16),
                 Card(
                   child: Padding(
@@ -145,21 +151,21 @@ class _GiftIntelligencePageState extends State<GiftIntelligencePage> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          '🎁 Gift Ideas for ${_lastIdea!.forPerson}',
+                          '🎁 Gift Ideas for ${idea.forPerson}',
                           style: Theme.of(context).textTheme.titleLarge
                               ?.copyWith(fontWeight: FontWeight.bold),
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          'Occasion: ${_lastIdea!.occasion}',
+                          'Occasion: ${idea.occasion}',
                           style: Theme.of(context).textTheme.bodyMedium,
                         ),
                         Text(
-                          'Budget: \$${_lastIdea!.budget.toStringAsFixed(2)}',
+                          'Budget: \$${idea.budget.toStringAsFixed(2)}',
                           style: Theme.of(context).textTheme.bodyMedium,
                         ),
                         const Divider(height: 24),
-                        ..._lastIdea!.suggestedGifts
+                        ...idea.suggestedGifts
                             .take(10)
                             .map(
                               (gift) => Padding(

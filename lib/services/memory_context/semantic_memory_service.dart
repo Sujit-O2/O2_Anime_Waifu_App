@@ -488,9 +488,10 @@ class SemanticMemoryService {
     score += (memory.importance * 15).clamp(0, 15);
 
     // ── 5. Recency Score (0–10) ──────────────────────────────────────────────
-    if (memory.timestamp != null) {
+    final ts = memory.timestamp;
+    if (ts != null) {
       final daysOld = DateTime.now()
-          .difference(memory.timestamp!)
+          .difference(ts)
           .inDays
           .toDouble();
       // Exponential decay: score halves every _recencyHalfLife days
@@ -712,8 +713,9 @@ class SemanticMemoryService {
       final scoreTag = score != null
           ? ' [relevance: ${score.toStringAsFixed(0)}]'
           : '';
-      final ageDays = m.timestamp != null
-          ? DateTime.now().difference(m.timestamp!).inDays
+      final mTs = m.timestamp;
+      final ageDays = mTs != null
+          ? DateTime.now().difference(mTs).inDays
           : null;
       final ageStr = ageDays != null
           ? (ageDays == 0

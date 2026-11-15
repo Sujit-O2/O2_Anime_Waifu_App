@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:anime_waifu/config/app_palette.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -53,7 +54,7 @@ class _ClockFaceWidgetState extends State<ClockFaceWidget>
           const GlassCardHeader(
             title: 'Clock',
             icon: Icons.watch_rounded,
-            accentColor: Color(0xFF3B82F6),
+            accentColor: AppPalette.cFF3B82F6,
           ),
           const SizedBox(height: LauncherWidgetSpacing.headerSpacing),
           // Analog clock face
@@ -81,7 +82,7 @@ class _ClockFaceWidgetState extends State<ClockFaceWidget>
                 label: 'LOCAL',
                 time:
                     '${_now.hour.toString().padLeft(2, '0')}:${_now.minute.toString().padLeft(2, '0')}',
-                color: const Color(0xFF3B82F6),
+                color: AppPalette.cFF3B82F6,
                 active: true,
               ),
               _timezonePill(
@@ -180,7 +181,7 @@ class _ClockPainter extends CustomPainter {
 
     // Clock border
     final borderPaint = Paint()
-      ..color = const Color(0xFF3B82F6).withValues(alpha: 0.2)
+      ..color = AppPalette.cFF3B82F6.withValues(alpha: 0.2)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1;
     canvas.drawCircle(center, radius, borderPaint);
@@ -245,7 +246,7 @@ class _ClockPainter extends CustomPainter {
     // Second hand
     final secondAngle = second * 6 - 90;
     final secondPaint = Paint()
-      ..color = const Color(0xFF3B82F6)
+      ..color = AppPalette.cFF3B82F6
       ..strokeWidth = 1
       ..strokeCap = StrokeCap.round;
     final secondLength = radius * 0.8;
@@ -262,8 +263,8 @@ class _ClockPainter extends CustomPainter {
     final centerPaint = Paint()
       ..shader = RadialGradient(
         colors: [
-          const Color(0xFF3B82F6),
-          const Color(0xFF3B82F6).withValues(alpha: 0.3),
+          AppPalette.cFF3B82F6,
+          AppPalette.cFF3B82F6.withValues(alpha: 0.3),
         ],
       ).createShader(Rect.fromCircle(center: center, radius: 3));
     canvas.drawCircle(center, 3, centerPaint);

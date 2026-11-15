@@ -33,7 +33,7 @@ class _ConversationContextWidgetState extends State<ConversationContextWidget> {
     try {
       final mood = MoodService().currentMood.value;
       _moodLabel = MoodService.moodDisplay(mood);
-    } catch (_) {
+    } catch (e) {
       _moodLabel = '☀️ Energetic';
     }
   }

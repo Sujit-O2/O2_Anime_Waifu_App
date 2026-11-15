@@ -155,11 +155,13 @@ class _AmbientSoundscapesPageState extends State<AmbientSoundscapesPage>
     if (_isPlaying) {
       // Pause
       await _player?.pause();
+      if (!mounted) return;
       setState(() => _isPlaying = false);
       return;
     }
 
     // Play: create or resume
+    if (!mounted) return;
     setState(() => _isPlaying = true);
 
     if (_player != null) {
@@ -180,15 +182,15 @@ class _AmbientSoundscapesPageState extends State<AmbientSoundscapesPage>
       if (scene.audioUrl != null) {
         try {
           await player.setUrl(scene.audioUrl!);
-          player.play();
+          await player.play();
         } catch (_) {
           // URL failed — fall back to local asset
           await player.setAsset('assets/${scene.audioAsset}');
-          player.play();
+          await player.play();
         }
       } else {
         await player.setAsset('assets/${scene.audioAsset}');
-        player.play();
+        await player.play();
       }
     } catch (e) {
       if (mounted) {

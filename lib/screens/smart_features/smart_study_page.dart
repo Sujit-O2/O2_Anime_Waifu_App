@@ -74,7 +74,7 @@ class _SmartStudyPageState extends State<SmartStudyPage>
     final results = _service.getQuizResults();
     final progress = await _service.getStudyProgress();
     final weakTopics = await _service.getWeakTopics();
-    final streak = progress['streak'] as int? ?? 0;
+    final streak = (progress['streak'] as num?)?.toInt() ?? 0;
     if (mounted) {
       setState(() {
         _flashcards = List<Flashcard>.from(flashcards);
@@ -110,14 +110,17 @@ class _SmartStudyPageState extends State<SmartStudyPage>
         type: FileType.custom,
         allowedExtensions: ['txt', 'pdf', 'md'],
       );
-      if (picked != null && picked.path != null) {
-        final file = File(picked.path!);
-        final content = await file.readAsString();
-        if (mounted) {
-          setState(() {
-            _contentCtrl.text = content;
-            _titleCtrl.text = picked.name;
-          });
+      if (picked != null) {
+        final filePath = picked.path;
+        if (filePath != null) {
+          final file = File(filePath);
+          final content = await file.readAsString();
+          if (mounted) {
+            setState(() {
+              _contentCtrl.text = content;
+              _titleCtrl.text = picked.name;
+            });
+          }
         }
       }
     } catch (e, st) {
@@ -223,24 +226,27 @@ class _SmartStudyPageState extends State<SmartStudyPage>
   }
 
   Future<void> _submitQuizAnswer() async {
-    if (_selectedAnswer == null || _activeQuiz == null) return;
+    final quiz = _activeQuiz;
+    final selected = _selectedAnswer;
+    if (selected == null || quiz == null) return;
     HapticGate.run(HapticFeedback.mediumImpact);
-    final question = _activeQuiz!.questions[_currentQuestionIndex];
-    final correct = _selectedAnswer == question.correctAnswer;
+    if (_currentQuestionIndex < 0 || _currentQuestionIndex >= quiz.questions.length) return;
+    final question = quiz.questions[_currentQuestionIndex];
+    final correct = selected == question.correctAnswer;
     if (correct) {
       setState(() => _quizScore++);
     }
     setState(() {
-      _userAnswers.add(_selectedAnswer!);
+      _userAnswers.add(selected);
       _selectedAnswer = null;
     });
-    if (_currentQuestionIndex < _activeQuiz!.questions.length - 1) {
+    if (_currentQuestionIndex < quiz.questions.length - 1) {
       setState(() => _currentQuestionIndex++);
     } else {
       await _service.recordQuizScore(
-        quizId: _activeQuiz!.id,
+        quizId: quiz.id,
         score: _quizScore,
-        total: _activeQuiz!.questions.length,
+        total: quiz.questions.length,
       );
       await _refreshData();
       if (mounted) setState(() => _quizFinished = true);
@@ -489,9 +495,12 @@ class _SmartStudyPageState extends State<SmartStudyPage>
       );
     }
 
+    final activeQuiz = _activeQuiz;
+    if (activeQuiz == null) return const SizedBox.shrink();
+
     if (_quizFinished) {
       return _QuizResultView(
-        quiz: _activeQuiz!,
+        quiz: activeQuiz,
         score: _quizScore,
         userAnswers: _userAnswers,
         onRetry: () {
@@ -503,21 +512,26 @@ class _SmartStudyPageState extends State<SmartStudyPage>
       );
     }
 
-    final question = _activeQuiz!.questions[_currentQuestionIndex];
+    if (_currentQuestionIndex < 0 || _currentQuestionIndex >= activeQuiz.questions.length) {
+      return const SizedBox.shrink();
+    }
+    final question = activeQuiz.questions[_currentQuestionIndex];
     return Padding(
       padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            children: [Text(
-                'Question ${_currentQuestionIndex + 1}/${_activeQuiz!.questions.length}',
+            children: [
+              Text(
+                'Question ${_currentQuestionIndex + 1}/${activeQuiz.questions.length}',
                 style: GoogleFonts.outfit(
                   color: Colors.white.withValues(alpha: 0.7),
                   fontSize: 13,
                 ),
               ),
-              const Spacer(),Text(
+              const Spacer(),
+              Text(
                 'Score: $_quizScore',
                 style: GoogleFonts.outfit(
                   color: const Color(0xFF00BCD4),
@@ -529,7 +543,9 @@ class _SmartStudyPageState extends State<SmartStudyPage>
           ),
           const SizedBox(height: 8),
           LinearProgressIndicator(
-            value: (_currentQuestionIndex + 1) / _activeQuiz!.questions.length,
+            value: activeQuiz.questions.isEmpty
+                ? 0
+                : (_currentQuestionIndex + 1) / activeQuiz.questions.length,
             backgroundColor: Colors.white12,
             color: const Color(0xFF00BCD4),
             borderRadius: BorderRadius.circular(4),
@@ -574,7 +590,7 @@ class _SmartStudyPageState extends State<SmartStudyPage>
                 ),
               ),
               child: Text(
-                _currentQuestionIndex < _activeQuiz!.questions.length - 1
+                _currentQuestionIndex < activeQuiz.questions.length - 1
                     ? 'Next Question'
                     : 'Finish Quiz',
                 style: GoogleFonts.outfit(fontWeight: FontWeight.w600),
@@ -624,10 +640,10 @@ class _SmartStudyPageState extends State<SmartStudyPage>
   }
 
   Widget _buildProgressTab() {
-    final materialsCount = _progress['totalMaterials'] as int? ?? 0;
-    final flashcardsCount = _progress['totalFlashcards'] as int? ?? 0;
-    final learned = _progress['learnedFlashcards'] as int? ?? 0;
-    final avgScore = _progress['avgScore'] as int? ?? 0;
+    final materialsCount = (_progress['totalMaterials'] as num?)?.toInt() ?? 0;
+    final flashcardsCount = (_progress['totalFlashcards'] as num?)?.toInt() ?? 0;
+    final learned = (_progress['learnedFlashcards'] as num?)?.toInt() ?? 0;
+    final avgScore = (_progress['avgScore'] as num?)?.toInt() ?? 0;
 
     return ListView(
       padding: const EdgeInsets.all(16),
@@ -1488,6 +1504,9 @@ class _StatCard extends StatelessWidget {
   final Color? color;
   @override
   Widget build(BuildContext context) {
+    final c = color;
+    final v = value;
+    final l = label;
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
@@ -1499,29 +1518,29 @@ class _StatCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (icon != null && color != null)
+          if (icon != null && c != null)
             Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: color!.withValues(alpha: 0.15),
+                color: c.withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: Icon(icon, color: color, size: 18),
+              child: Icon(icon, color: c, size: 18),
             ),
           const SizedBox(height: 8),
-          if (value != null)
+          if (v != null)
             Text(
-              value!,
+              v,
               style: GoogleFonts.outfit(
                 color: Colors.white,
                 fontSize: 18,
                 fontWeight: FontWeight.w800,
               ),
             ),
-          if (label != null) ...[
+          if (l != null) ...[
             const SizedBox(height: 2),
             Text(
-              label!,
+              l,
               style: GoogleFonts.outfit(
                 color: Colors.white.withValues(alpha: 0.54),
                 fontSize: 11,

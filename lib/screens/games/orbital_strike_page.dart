@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'package:anime_waifu/l10n/app_localizations.dart';
+import 'package:anime_waifu/config/app_palette.dart';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -88,6 +90,7 @@ class _OrbitalStrikePageState extends State<OrbitalStrikePage>
     _strikeCtrl.forward(from: 0);
     await Future.delayed(const Duration(milliseconds: 800));
     final dmg = 800 + _rng.nextInt(400);
+    if (!mounted) return;
     setState(() {
       _striking = false;
       _totalStrikes++;
@@ -126,13 +129,13 @@ class _OrbitalStrikePageState extends State<OrbitalStrikePage>
       appBar: AppBar(
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         title: Text(
-          '☄️ Orbital Strike',
+          AppLocalizations.of(context).orbitalStrikeTitle,
           style: GoogleFonts.orbitron(
-            color: const Color(0xFFFF4500) /* TODO(i18n) */,
+            color: AppPalette.cFFFF4500,
             fontWeight: FontWeight.bold,
           ),
         ),
-        iconTheme: const IconThemeData(color: Color(0xFFFF4500)),
+        iconTheme: const IconThemeData(color: AppPalette.cFFFF4500),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
@@ -161,9 +164,9 @@ class _OrbitalStrikePageState extends State<OrbitalStrikePage>
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(16),
         gradient: const RadialGradient(
-          colors: [Color(0xFF1A0A00), Color(0xFF0A0A1A)],
+          colors: [AppPalette.cFF1A0A00, AppPalette.cFF0A0A1A],
         ),
-        border: Border.all(color: const Color(0xFFFF4500).withAlpha(80)),
+        border: Border.all(color: AppPalette.cFFFF4500.withAlpha(80)),
       ),
       child: Stack(
         alignment: Alignment.center,
@@ -179,7 +182,7 @@ class _OrbitalStrikePageState extends State<OrbitalStrikePage>
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   border: Border.all(
-                    color: const Color(0xFFFF4500).withAlpha(120 - i * 30),
+                    color: AppPalette.cFFFF4500.withAlpha(120 - i * 30),
                     width: 1.5,
                   ),
                 ),
@@ -204,7 +207,7 @@ class _OrbitalStrikePageState extends State<OrbitalStrikePage>
           // Center icon
           Icon(
             _striking ? Icons.local_fire_department : Icons.gps_fixed,
-            color: _striking ? Colors.orange : const Color(0xFFFF4500),
+            color: _striking ? Colors.orange : AppPalette.cFFFF4500,
             size: 40,
           ),
           // Label
@@ -213,7 +216,7 @@ class _OrbitalStrikePageState extends State<OrbitalStrikePage>
             child: Text(
               _striking ? '💥 IMPACT!' : 'TARGET ZONE',
               style: GoogleFonts.orbitron(
-                color: const Color(0xFFFF4500),
+                color: AppPalette.cFFFF4500,
                 fontSize: 12,
               ),
             ),
@@ -227,9 +230,9 @@ class _OrbitalStrikePageState extends State<OrbitalStrikePage>
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFF111122),
+        color: AppPalette.cFF111122,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFFF4500).withAlpha(60)),
+        border: Border.all(color: AppPalette.cFFFF4500.withAlpha(60)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -238,18 +241,20 @@ class _OrbitalStrikePageState extends State<OrbitalStrikePage>
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'ORBITAL CHARGE',
+                AppLocalizations.of(context).orbitalCharge,
                 style: GoogleFonts.orbitron(
-                  color: const Color(0xFFFF4500) /* TODO(i18n) */,
+                  color: AppPalette.cFFFF4500,
                   fontSize: 12,
                 ),
               ),
               Text(
-                '${(_ultimateMeter * 100).toInt()}%',
+                AppLocalizations.of(
+                  context,
+                ).chargePercent((_ultimateMeter * 100).toInt()),
                 style: GoogleFonts.orbitron(
                   color: Colors.white,
                   fontWeight: FontWeight.bold,
-                ) /* TODO(i18n) */,
+                ),
               ),
             ],
           ),
@@ -261,7 +266,7 @@ class _OrbitalStrikePageState extends State<OrbitalStrikePage>
               minHeight: 12,
               backgroundColor: Theme.of(context).scaffoldBackgroundColor,
               valueColor: AlwaysStoppedAnimation<Color>(
-                _ultimateMeter >= 1.0 ? Colors.orange : const Color(0xFFFF4500),
+                _ultimateMeter >= 1.0 ? Colors.orange : AppPalette.cFFFF4500,
               ),
             ),
           ),
@@ -272,11 +277,10 @@ class _OrbitalStrikePageState extends State<OrbitalStrikePage>
                 const Icon(Icons.timer, color: Colors.grey, size: 14),
                 const SizedBox(width: 4),
                 Text(
-                  'Cooldown: $_cooldownSec s',
-                  style: const TextStyle(
-                    color: Colors.grey,
-                    fontSize: 12,
-                  ) /* TODO(i18n) */,
+                  AppLocalizations.of(
+                    context,
+                  ).cooldownSecs(_cooldownSec),
+                  style: const TextStyle(color: Colors.grey, fontSize: 12),
                 ),
               ],
             ),
@@ -291,7 +295,7 @@ class _OrbitalStrikePageState extends State<OrbitalStrikePage>
       width: double.infinity,
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFF111122),
+        color: AppPalette.cFF111122,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: Colors.white12),
       ),
@@ -313,7 +317,7 @@ class _OrbitalStrikePageState extends State<OrbitalStrikePage>
           child: ElevatedButton.icon(
             onPressed: _onCooldown || _striking ? null : _chargeUltimate,
             icon: const Icon(Icons.bolt),
-            label: const Text('CHARGE') /* TODO(i18n) */,
+            label: Text(AppLocalizations.of(context).charge) ,
             style: ElevatedButton.styleFrom(
               backgroundColor: Theme.of(context).scaffoldBackgroundColor,
               foregroundColor: Colors.white,
@@ -328,9 +332,9 @@ class _OrbitalStrikePageState extends State<OrbitalStrikePage>
                 ? _fireOrbitalStrike
                 : null,
             icon: const Icon(Icons.rocket_launch),
-            label: const Text('FIRE!') /* TODO(i18n) */,
+            label: Text(AppLocalizations.of(context).fire) ,
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFFF4500),
+              backgroundColor: AppPalette.cFFFF4500,
               foregroundColor: Colors.white,
               padding: const EdgeInsets.symmetric(vertical: 14),
             ),
@@ -344,7 +348,7 @@ class _OrbitalStrikePageState extends State<OrbitalStrikePage>
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFF111122),
+        color: AppPalette.cFF111122,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: Colors.white12),
       ),
@@ -364,7 +368,7 @@ class _OrbitalStrikePageState extends State<OrbitalStrikePage>
       crossAxisAlignment: CrossAxisAlignment.center,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Icon(icon, color: const Color(0xFFFF4500), size: 22),
+        Icon(icon, color: AppPalette.cFFFF4500, size: 22),
         const SizedBox(height: 4),
         Text(
           value,
@@ -383,7 +387,7 @@ class _OrbitalStrikePageState extends State<OrbitalStrikePage>
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFF0D0D1F),
+        color: AppPalette.cFF0D0D1F,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: Colors.white10),
       ),
@@ -391,21 +395,17 @@ class _OrbitalStrikePageState extends State<OrbitalStrikePage>
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'ABILITY INFO',
+            AppLocalizations.of(context).abilityInfoOrbital,
             style: GoogleFonts.orbitron(
-              color: const Color(0xFFFF4500) /* TODO(i18n) */,
+              color: AppPalette.cFFFF4500,
               fontSize: 11,
             ),
           ),
           const SizedBox(height: 8),
           Text(
-            '• Charge meter by tapping CHARGE (5 taps = full)\n'
-            '• Fire when meter is 100% for maximum devastation\n'
-            '• Deals 800–1200 damage in 120m radius\n'
-            '• 30-second cooldown after each strike\n'
-            '• Telegraphed by warning circle — enemies can evade!',
+            AppLocalizations.of(context).orbitalStrikeInfo,
             style: TextStyle(
-              color: Colors.white.withValues(alpha: 0.54) /* TODO(i18n) */,
+              color: Colors.white.withValues(alpha: 0.54),
               fontSize: 12,
               height: 1.6,
             ),

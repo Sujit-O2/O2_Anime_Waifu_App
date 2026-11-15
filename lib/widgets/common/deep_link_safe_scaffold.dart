@@ -28,7 +28,8 @@ class DeepLinkSafeScaffold extends StatelessWidget {
 
   Future<bool> _handleBack(BuildContext context) async {
     FocusManager.instance.primaryFocus?.unfocus();
-    if (onBack != null && !(await onBack!())) return false;
+    final back = onBack;
+    if (back != null && !(await back())) return false;
     if (!context.mounted) return false;
     if (Navigator.canPop(context)) return true;
     Navigator.of(context).pushReplacementNamed(fallbackRoute);

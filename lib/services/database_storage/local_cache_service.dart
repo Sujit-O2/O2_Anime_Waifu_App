@@ -36,7 +36,7 @@ class LocalCacheService {
       // Best-effort removal of any legacy plaintext blob for this persona.
       try {
         await prefs.remove(_getKey(personaId));
-      } catch (_) {
+      } catch (e) {
         /* ignore */
       }
     } catch (e) {
@@ -59,7 +59,7 @@ class LocalCacheService {
         try {
           await EncryptedStore.saveChatJson(legacy, personaId: personaId);
           await prefs.remove(_getKey(personaId));
-        } catch (_) {
+        } catch (e) {
           /* ignore */
         }
       }

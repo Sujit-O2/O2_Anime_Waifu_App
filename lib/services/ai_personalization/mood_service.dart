@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:injectable/injectable.dart';
 
 enum WaifuMood { happy, clingy, jealous, playful, sad, cold, guarded, sleepy }
 
+@lazySingleton
 class MoodService {
   static final MoodService _instance = MoodService._();
   factory MoodService() => _instance;

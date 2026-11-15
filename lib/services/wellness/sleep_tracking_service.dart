@@ -189,24 +189,33 @@ class SleepTrackingService {
       final jsonString = prefs.getString(_storageKey);
 
       if (jsonString != null && jsonString.isNotEmpty) {
-        final data = jsonDecode(jsonString) as Map<String, dynamic>;
+        final decoded = jsonDecode(jsonString);
+        if (decoded is! Map) return;
+        final data = Map<String, dynamic>.from(decoded);
 
         _sleepHistory.clear();
-        _sleepHistory.addAll(
-          (data['sleepHistory'] as List<dynamic>).map(
-            (s) => SleepSession.fromJson(s as Map<String, dynamic>),
-          ),
-        );
+        final rawHistory = data['sleepHistory'];
+        if (rawHistory is List) {
+          _sleepHistory.addAll(
+            rawHistory
+                .whereType<Map<dynamic, dynamic>>()
+                .map((s) => SleepSession.fromJson(Map<String, dynamic>.from(s))),
+          );
+        }
 
-        _totalNightsTracked = data['totalNightsTracked'] as int;
-        final loadedScores = Map<String, double>.from(
-          data['sleepScores'] ?? {},
-        );
+        _totalNightsTracked = (data['totalNightsTracked'] as num?)?.toInt() ?? 0;
+        final rawScores = data['sleepScores'];
+        final loadedScores = <String, double>{};
+        if (rawScores is Map) {
+          rawScores.forEach((k, v) {
+            if (v is num) loadedScores[k.toString()] = v.toDouble();
+          });
+        }
         _sleepScores.clear();
         _sleepScores.addAll(loadedScores);
 
         if (data['lastAnalysis'] != null) {
-          _lastAnalysis = DateTime.parse(data['lastAnalysis'] as String);
+          _lastAnalysis = DateTime.tryParse(data['lastAnalysis'].toString());
         }
       }
     } catch (e) {
@@ -245,12 +254,15 @@ class SleepSession {
   };
 
   factory SleepSession.fromJson(Map<String, dynamic> json) => SleepSession(
-    startTime: DateTime.parse(json['startTime']),
-    endTime: DateTime.parse(json['endTime']),
-    durationHours: (json['durationHours'] as num).toDouble(),
-    sleepQuality: (json['sleepQuality'] as num).toDouble(),
-    remPercentage: (json['remPercentage'] as num).toDouble(),
-    deepSleepPercentage: (json['deepSleepPercentage'] as num).toDouble(),
-    awakeCount: (json['awakeCount'] as int),
+    startTime: DateTime.tryParse(json['startTime']?.toString() ?? '') ??
+        DateTime.now(),
+    endTime: DateTime.tryParse(json['endTime']?.toString() ?? '') ??
+        DateTime.now(),
+    durationHours: (json['durationHours'] as num?)?.toDouble() ?? 0.0,
+    sleepQuality: (json['sleepQuality'] as num?)?.toDouble() ?? 0.0,
+    remPercentage: (json['remPercentage'] as num?)?.toDouble() ?? 0.0,
+    deepSleepPercentage:
+        (json['deepSleepPercentage'] as num?)?.toDouble() ?? 0.0,
+    awakeCount: (json['awakeCount'] as num?)?.toInt() ?? 0,
   );
 }

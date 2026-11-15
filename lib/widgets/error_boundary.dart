@@ -79,9 +79,10 @@ class _ErrorBoundaryState extends State<ErrorBoundary> {
 
   @override
   Widget build(BuildContext context) {
-    if (_error != null) {
+    final err = _error;
+    if (err != null) {
       return _ErrorRecoveryScreen(
-        error: _error!,
+        error: err,
         stackTrace: _stackTrace,
         onReset: _reset,
         retriesRemaining: _maxRetries - _retryCount,
@@ -106,7 +107,7 @@ class _ErrorRecoveryScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
+    final tokens = context.appTokens;
     return Scaffold(
       body: Container(
         decoration: BoxDecoration(

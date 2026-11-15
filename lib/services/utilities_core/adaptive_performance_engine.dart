@@ -178,7 +178,9 @@ class AdaptivePerformanceEngine extends ChangeNotifier {
         for (final listener in List.of(_slowScreenListeners)) {
           try {
             listener(_currentScreenName, ms);
-          } catch (_) {}
+          } catch (e, stackTrace) {
+        debugPrint('Ignoring error in adaptive_performance_engine.dart: $e $stackTrace');
+      }
         }
       }
     }

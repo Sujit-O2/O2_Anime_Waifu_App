@@ -37,7 +37,18 @@ class EpisodeAlertService {
   static Future<List<FollowedAnime>> getFollowedAnime() async {
     final prefs = PrefsCache.instance;
     final raw = prefs.getStringList(_followedKey) ?? [];
-    return raw.map((s) => FollowedAnime.fromJson(jsonDecode(s))).toList();
+    final list = <FollowedAnime>[];
+    for (final s in raw) {
+      try {
+        final decoded = jsonDecode(s);
+        if (decoded is Map<String, dynamic>) {
+          list.add(FollowedAnime.fromJson(decoded));
+        } else if (decoded is Map) {
+          list.add(FollowedAnime.fromJson(Map<String, dynamic>.from(decoded)));
+        }
+      } catch (_) { /* skip corrupt stored entry; keep defaults */ }
+    }
+    return list;
   }
 
   /// Check for new episodes (call periodically or on app launch).
@@ -67,10 +78,12 @@ class EpisodeAlertService {
               .timeout(const Duration(seconds: 10));
 
           if (resp.statusCode == 200) {
-            final data =
-                jsonDecode(resp.body)['data'] as Map<String, dynamic>? ?? {};
-            final currentEps = data['episodes'] as int? ?? 0;
-            final status = data['status'] as String? ?? '';
+            final decoded = jsonDecode(resp.body);
+            final data = decoded is Map
+                ? (decoded['data'] as Map<dynamic, dynamic>? ?? {})
+                : {};
+            final currentEps = (data['episodes'] as num?)?.toInt() ?? 0;
+            final status = data['status']?.toString() ?? '';
 
             if (currentEps > localEpisode) {
               localAlert = EpisodeAlert(
@@ -105,7 +118,8 @@ class EpisodeAlertService {
     for (final r in results) {
       followed[r.index].lastKnownEpisode = r.episode;
       followed[r.index].isAiring = r.isAiring;
-      if (r.alert != null) alerts.add(r.alert!);
+      final alert = r.alert;
+      if (alert != null) alerts.add(alert);
     }
 
     await _saveFollowed(followed);
@@ -120,7 +134,18 @@ class EpisodeAlertService {
   static Future<List<EpisodeAlert>> getPendingAlerts() async {
     final prefs = PrefsCache.instance;
     final raw = prefs.getStringList(_alertsKey) ?? [];
-    return raw.map((s) => EpisodeAlert.fromJson(jsonDecode(s))).toList();
+    final list = <EpisodeAlert>[];
+    for (final s in raw) {
+      try {
+        final decoded = jsonDecode(s);
+        if (decoded is Map<String, dynamic>) {
+          list.add(EpisodeAlert.fromJson(decoded));
+        } else if (decoded is Map) {
+          list.add(EpisodeAlert.fromJson(Map<String, dynamic>.from(decoded)));
+        }
+      } catch (_) { /* skip corrupt stored entry; keep defaults */ }
+    }
+    return list;
   }
 
   /// Clear all pending alerts.
@@ -176,11 +201,11 @@ class FollowedAnime {
   };
 
   factory FollowedAnime.fromJson(Map<String, dynamic> j) => FollowedAnime(
-    malId: j['malId'] ?? 0,
-    title: j['title'] ?? '',
-    coverUrl: j['coverUrl'] ?? '',
-    lastKnownEpisode: j['lastKnownEpisode'] ?? 0,
-    isAiring: j['isAiring'] ?? true,
+    malId: (j['malId'] as num?)?.toInt() ?? 0,
+    title: j['title']?.toString() ?? '',
+    coverUrl: j['coverUrl']?.toString() ?? '',
+    lastKnownEpisode: (j['lastKnownEpisode'] as num?)?.toInt() ?? 0,
+    isAiring: j['isAiring'] == true,
   );
 }
 
@@ -211,11 +236,12 @@ class EpisodeAlert {
   };
 
   factory EpisodeAlert.fromJson(Map<String, dynamic> j) => EpisodeAlert(
-    malId: j['malId'] ?? 0,
-    title: j['title'] ?? '',
-    coverUrl: j['coverUrl'] ?? '',
-    newEpisode: j['newEpisode'] ?? 0,
-    previousEpisode: j['previousEpisode'] ?? 0,
-    createdAt: DateTime.tryParse(j['createdAt'] ?? '') ?? DateTime.now(),
+    malId: (j['malId'] as num?)?.toInt() ?? 0,
+    title: j['title']?.toString() ?? '',
+    coverUrl: j['coverUrl']?.toString() ?? '',
+    newEpisode: (j['newEpisode'] as num?)?.toInt() ?? 0,
+    previousEpisode: (j['previousEpisode'] as num?)?.toInt() ?? 0,
+    createdAt: DateTime.tryParse(j['createdAt']?.toString() ?? '') ??
+        DateTime.now(),
   );
 }

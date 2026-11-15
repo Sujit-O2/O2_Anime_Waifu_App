@@ -116,6 +116,7 @@ class _LinuxShellPageState extends State<LinuxShellPage> {
         {'package': 'com.termux'},
       );
       if (opened == true) {
+        if (!mounted) return;
         setState(() {
           _consoleMessage = 'Command copied · paste it in Termux to run';
         });
@@ -127,6 +128,7 @@ class _LinuxShellPageState extends State<LinuxShellPage> {
     } on PlatformException {
       // Non-Android and devices without Termux use the install guide below.
     }
+    if (!mounted) return;
     setState(() => _consoleMessage = 'Termux is not installed yet');
     _toast('Install Termux first, then return here.');
   }

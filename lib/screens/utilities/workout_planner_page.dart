@@ -57,15 +57,17 @@ class _WorkoutPlannerPageState extends State<WorkoutPlannerPage> {
       return;
     }
     try {
-      final List<dynamic> decoded = jsonDecode(raw) as List<dynamic>;
-      _exercises = decoded
-          .whereType<Map<dynamic, dynamic>>()
-          .map(
-            (Map<dynamic, dynamic> entry) => entry.map(
-              (dynamic key, dynamic value) => MapEntry(key.toString(), value),
-            ),
-          )
-          .toList();
+      final decoded = jsonDecode(raw);
+      if (decoded is List) {
+        _exercises = decoded
+            .whereType<Map<dynamic, dynamic>>()
+            .map(
+              (Map<dynamic, dynamic> entry) => entry.map(
+                (dynamic key, dynamic value) => MapEntry(key.toString(), value),
+              ),
+            )
+            .toList();
+      }
       _completed
         ..clear()
         ..addAll(

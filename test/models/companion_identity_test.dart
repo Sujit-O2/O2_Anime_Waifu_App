@@ -174,11 +174,11 @@ void main() {
     test('visual asset paths stay authored by the const objects', () {
       WaifuProfiles.mergeFromJsonString(_validCatalog);
       final zeroTwo = WaifuProfiles.getById('zero_two');
-      expect(zeroTwo.avatar, 'assets/img/zero_two/avatar.jpg');
-      expect(zeroTwo.outfit, 'assets/img/zero_two/bg.jpg');
-      expect(zeroTwo.sleepGif, 'assets/img/zero_two/sleep.gif');
-      expect(zeroTwo.sidebarTop, 'assets/img/zero_two/sidebar_top.gif');
-      expect(zeroTwo.appIcon, 'assets/img/zero_two/app_icon.jpg');
+      expect(zeroTwo.avatar, 'assets/img/zero_two/avatar.webp');
+      expect(zeroTwo.outfit, 'assets/img/zero_two/bg.webp');
+      expect(zeroTwo.sleepGif, 'assets/img/zero_two/sleep.webp');
+      expect(zeroTwo.sidebarTop, 'assets/img/zero_two/sidebar_top.webp');
+      expect(zeroTwo.appIcon, 'assets/img/zero_two/app_icon.webp');
       expect(zeroTwo.assetFolder, 'assets/img/zero_two');
     });
 

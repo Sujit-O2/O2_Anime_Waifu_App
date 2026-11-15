@@ -460,33 +460,47 @@ class TravelPlannerService {
       final jsonString = prefs.getString(_storageKey);
 
       if (jsonString != null && jsonString.isNotEmpty) {
-        final data = jsonDecode(jsonString) as Map<String, dynamic>;
+        final decoded = jsonDecode(jsonString);
+        if (decoded is! Map) return;
+        final data = Map<String, dynamic>.from(decoded);
 
         _trips.clear();
-        _trips.addAll(
-          (data['trips'] as List<dynamic>? ?? []).map(
-            (t) => Trip.fromJson(t as Map<String, dynamic>),
-          ),
-        );
+        final rawTrips = data['trips'];
+        if (rawTrips is List) {
+          _trips.addAll(
+            rawTrips
+                .whereType<Map<dynamic, dynamic>>()
+                .map((t) => Trip.fromJson(Map<String, dynamic>.from(t))),
+          );
+        }
 
         _destinations.clear();
-        _destinations.addAll(
-          (data['destinations'] as List<dynamic>? ?? []).map(
-            (d) => Destination.fromJson(d as Map<String, dynamic>),
-          ),
-        );
+        final rawDests = data['destinations'];
+        if (rawDests is List) {
+          _destinations.addAll(
+            rawDests
+                .whereType<Map<dynamic, dynamic>>()
+                .map((d) => Destination.fromJson(Map<String, dynamic>.from(d))),
+          );
+        }
 
         _preferences.clear();
-        _preferences.addAll(List<String>.from(data['preferences'] ?? []));
+        final rawPrefs = data['preferences'];
+        if (rawPrefs is List) {
+          _preferences.addAll(rawPrefs.map((e) => e.toString()));
+        }
 
         _memories.clear();
-        _memories.addAll(
-          (data['memories'] as List<dynamic>? ?? []).map(
-            (m) => TravelMemory.fromJson(m as Map<String, dynamic>),
-          ),
-        );
+        final rawMemories = data['memories'];
+        if (rawMemories is List) {
+          _memories.addAll(
+            rawMemories
+                .whereType<Map<dynamic, dynamic>>()
+                .map((m) => TravelMemory.fromJson(Map<String, dynamic>.from(m))),
+          );
+        }
 
-        _totalTrips = data['totalTrips'] as int? ?? 0;
+        _totalTrips = (data['totalTrips'] as num?)?.toInt() ?? 0;
       }
     } catch (e) {
       if (kDebugMode) AppLogger.debug('Auto', '[TravelPlanner] Load error: $e');
@@ -564,26 +578,34 @@ class Trip {
   };
 
   factory Trip.fromJson(Map<String, dynamic> json) => Trip(
-    id: json['id'],
-    title: json['title'],
-    destination: json['destination'],
-    startDate: DateTime.parse(json['startDate']),
-    endDate: DateTime.parse(json['endDate']),
-    travelers: json['travelers'],
-    budget: (json['budget'] as num).toDouble(),
-    interests: List<String>.from(json['interests'] ?? []),
-    notes: json['notes'] ?? '',
+    id: json['id']?.toString() ?? '',
+    title: json['title']?.toString() ?? '',
+    destination: json['destination']?.toString() ?? '',
+    startDate: DateTime.tryParse(json['startDate']?.toString() ?? '') ??
+        DateTime.now(),
+    endDate: DateTime.tryParse(json['endDate']?.toString() ?? '') ??
+        DateTime.now(),
+    travelers: (json['travelers'] as num?)?.toInt() ?? 1,
+    budget: (json['budget'] as num?)?.toDouble() ?? 0.0,
+    interests: (json['interests'] as List?)
+            ?.map((e) => e.toString())
+            .toList() ??
+        [],
+    notes: json['notes']?.toString() ?? '',
     status: TripStatus.values.firstWhere(
       (e) => e.name == json['status'],
       orElse: () => TripStatus.planning,
     ),
-    itinerary: (json['itinerary'] as List<dynamic>? ?? [])
-        .map((i) => ItineraryItem.fromJson(i as Map<String, dynamic>))
+    itinerary: (json['itinerary'] as List? ?? [])
+        .whereType<Map<dynamic, dynamic>>()
+        .map((i) => ItineraryItem.fromJson(Map<String, dynamic>.from(i)))
         .toList(),
-    expenses: (json['expenses'] as List<dynamic>? ?? [])
-        .map((e) => Expense.fromJson(e as Map<String, dynamic>))
+    expenses: (json['expenses'] as List? ?? [])
+        .whereType<Map<dynamic, dynamic>>()
+        .map((e) => Expense.fromJson(Map<String, dynamic>.from(e)))
         .toList(),
-    createdAt: DateTime.parse(json['createdAt']),
+    createdAt: DateTime.tryParse(json['createdAt']?.toString() ?? '') ??
+        DateTime.now(),
   );
 }
 
@@ -629,13 +651,13 @@ class ItineraryItem {
   };
 
   factory ItineraryItem.fromJson(Map<String, dynamic> json) => ItineraryItem(
-    id: json['id'],
-    date: json['date'],
-    time: json['time'],
-    activity: json['activity'],
-    location: json['location'],
-    notes: json['notes'],
-    completed: json['completed'] ?? false,
+    id: json['id']?.toString() ?? '',
+    date: json['date']?.toString() ?? '',
+    time: json['time']?.toString() ?? '',
+    activity: json['activity']?.toString() ?? '',
+    location: json['location']?.toString() ?? '',
+    notes: json['notes']?.toString(),
+    completed: json['completed'] == true,
   );
 }
 
@@ -666,12 +688,12 @@ class Expense {
   };
 
   factory Expense.fromJson(Map<String, dynamic> json) => Expense(
-    id: json['id'],
-    description: json['description'],
-    amount: (json['amount'] as num).toDouble(),
-    category: json['category'],
-    date: DateTime.parse(json['date']),
-    notes: json['notes'],
+    id: json['id']?.toString() ?? '',
+    description: json['description']?.toString() ?? '',
+    amount: (json['amount'] as num?)?.toDouble() ?? 0.0,
+    category: json['category']?.toString() ?? 'other',
+    date: DateTime.tryParse(json['date']?.toString() ?? '') ?? DateTime.now(),
+    notes: json['notes']?.toString(),
   );
 }
 
@@ -714,22 +736,25 @@ class Destination {
   };
 
   factory Destination.fromJson(Map<String, dynamic> json) => Destination(
-    name: json['name'],
-    country: json['country'],
+    name: json['name']?.toString() ?? '',
+    country: json['country']?.toString() ?? '',
     type: DestinationType.values.firstWhere(
       (e) => e.name == json['type'],
       orElse: () => DestinationType.city,
     ),
-    description: json['description'],
-    bestTimeToVisit: json['bestTimeToVisit'],
+    description: json['description']?.toString() ?? '',
+    bestTimeToVisit: json['bestTimeToVisit']?.toString() ?? '',
     budget: BudgetLevel.values.firstWhere(
       (e) => e.name == json['budget'],
       orElse: () => BudgetLevel.medium,
     ),
-    activities: List<String>.from(json['activities'] ?? []),
-    climate: json['climate'],
-    language: json['language'],
-    visaRequired: json['visaRequired'] ?? false,
+    activities: (json['activities'] as List?)
+            ?.map((e) => e.toString())
+            .toList() ??
+        [],
+    climate: json['climate']?.toString() ?? '',
+    language: json['language']?.toString() ?? '',
+    visaRequired: json['visaRequired'] == true,
   );
 }
 
@@ -763,13 +788,14 @@ class TravelMemory {
   };
 
   factory TravelMemory.fromJson(Map<String, dynamic> json) => TravelMemory(
-    id: json['id'],
-    tripId: json['tripId'],
-    title: json['title'],
-    description: json['description'],
-    photoUrl: json['photoUrl'],
-    rating: json['rating'],
-    createdAt: DateTime.parse(json['createdAt']),
+    id: json['id']?.toString() ?? '',
+    tripId: json['tripId']?.toString() ?? '',
+    title: json['title']?.toString() ?? '',
+    description: json['description']?.toString() ?? '',
+    photoUrl: json['photoUrl']?.toString(),
+    rating: (json['rating'] as num?)?.toInt() ?? 5,
+    createdAt: DateTime.tryParse(json['createdAt']?.toString() ?? '') ??
+        DateTime.now(),
   );
 }
 

@@ -87,7 +87,7 @@ class _DailyAffirmationsPageState extends State<DailyAffirmationsPage>
 
   @override
   Widget build(BuildContext context) {
-    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
+    final tokens = context.appTokens;
     return FeaturePageV2(
       title: 'DAILY AFFIRMATIONS',
       onBack: () => Navigator.pop(context),

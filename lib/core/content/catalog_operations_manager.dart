@@ -2,28 +2,13 @@ import 'package:flutter/foundation.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 
 /// Content categories supported across catalogs (CONTENT-001).
-enum ContentCategory {
-  character,
-  voice,
-  wallpaper,
-  theme,
-  game,
-  badge,
-}
+enum ContentCategory { character, voice, wallpaper, theme, game, badge }
 
 /// Age rating suitability categories (CONTENT-012).
-enum ContentAgeRating {
-  allAges,
-  teen,
-  mature,
-}
+enum ContentAgeRating { allAges, teen, mature }
 
 /// Content moderation status (CONTENT-012).
-enum ModerationStatus {
-  approved,
-  pendingReview,
-  rejected,
-}
+enum ModerationStatus { approved, pendingReview, rejected }
 
 /// License and attribution specifications (CONTENT-005).
 class AssetLicense {
@@ -44,13 +29,13 @@ class AssetLicense {
   });
 
   Map<String, dynamic> toJson() => {
-        'licenseType': licenseType,
-        'author': author,
-        'sourceUrl': sourceUrl,
-        'attributionRequired': attributionRequired,
-        'commercialUsePermitted': commercialUsePermitted,
-        'expirationDate': expirationDate?.toIso8601String(),
-      };
+    'licenseType': licenseType,
+    'author': author,
+    'sourceUrl': sourceUrl,
+    'attributionRequired': attributionRequired,
+    'commercialUsePermitted': commercialUsePermitted,
+    'expirationDate': expirationDate?.toIso8601String(),
+  };
 
   factory AssetLicense.fromJson(Map<String, dynamic> json) {
     return AssetLicense(
@@ -80,18 +65,23 @@ class MediaDimensions {
     this.audioSampleRate,
   });
 
-  bool get hasValidImageDimensions =>
-      width != null && height != null && width! > 0 && height! > 0;
+  bool get hasValidImageDimensions {
+    final w = width;
+    final h = height;
+    return w != null && h != null && w > 0 && h > 0;
+  }
 
-  bool get hasValidAudioDimensions =>
-      durationSeconds != null && durationSeconds! > 0;
+  bool get hasValidAudioDimensions {
+    final d = durationSeconds;
+    return d != null && d > 0;
+  }
 
   Map<String, dynamic> toJson() => {
-        'width': width,
-        'height': height,
-        'durationSeconds': durationSeconds,
-        'audioSampleRate': audioSampleRate,
-      };
+    'width': width,
+    'height': height,
+    'durationSeconds': durationSeconds,
+    'audioSampleRate': audioSampleRate,
+  };
 
   factory MediaDimensions.fromJson(Map<String, dynamic> json) {
     return MediaDimensions(
@@ -180,23 +170,23 @@ class ContentItemMetadata {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'title': title,
-        'version': version,
-        'category': category.name,
-        'tags': tags,
-        'aliases': aliases,
-        'assetUri': assetUri,
-        'thumbnailUri': thumbnailUri,
-        'license': license.toJson(),
-        'ageRating': ageRating.name,
-        'moderationStatus': moderationStatus.name,
-        'checksum': checksum,
-        'fileSizeBytes': fileSizeBytes,
-        'dimensions': dimensions.toJson(),
-        'isBundled': isBundled,
-        'createdAt': createdAt.toIso8601String(),
-      };
+    'id': id,
+    'title': title,
+    'version': version,
+    'category': category.name,
+    'tags': tags,
+    'aliases': aliases,
+    'assetUri': assetUri,
+    'thumbnailUri': thumbnailUri,
+    'license': license.toJson(),
+    'ageRating': ageRating.name,
+    'moderationStatus': moderationStatus.name,
+    'checksum': checksum,
+    'fileSizeBytes': fileSizeBytes,
+    'dimensions': dimensions.toJson(),
+    'isBundled': isBundled,
+    'createdAt': createdAt.toIso8601String(),
+  };
 
   factory ContentItemMetadata.fromJson(Map<String, dynamic> json) {
     return ContentItemMetadata(
@@ -214,7 +204,8 @@ class ContentItemMetadata {
       thumbnailUri: json['thumbnailUri'] as String?,
       license: json['license'] != null
           ? AssetLicense.fromJson(
-              Map<String, dynamic>.from(json['license'] as Map))
+              Map<String, dynamic>.from(json['license'] as Map),
+            )
           : const AssetLicense(
               licenseType: 'Proprietary',
               author: 'Unknown',
@@ -232,10 +223,12 @@ class ContentItemMetadata {
       fileSizeBytes: json['fileSizeBytes'] as int? ?? 0,
       dimensions: json['dimensions'] != null
           ? MediaDimensions.fromJson(
-              Map<String, dynamic>.from(json['dimensions'] as Map))
+              Map<String, dynamic>.from(json['dimensions'] as Map),
+            )
           : const MediaDimensions(),
       isBundled: json['isBundled'] as bool? ?? false,
-      createdAt: DateTime.tryParse(json['createdAt'] as String? ?? '') ??
+      createdAt:
+          DateTime.tryParse(json['createdAt'] as String? ?? '') ??
           DateTime.now(),
     );
   }
@@ -256,11 +249,11 @@ class CatalogManifest {
   });
 
   Map<String, dynamic> toJson() => {
-        'schemaVersion': schemaVersion,
-        'catalogVersion': catalogVersion,
-        'releaseTimestamp': releaseTimestamp.toIso8601String(),
-        'items': items.map((i) => i.toJson()).toList(),
-      };
+    'schemaVersion': schemaVersion,
+    'catalogVersion': catalogVersion,
+    'releaseTimestamp': releaseTimestamp.toIso8601String(),
+    'items': items.map((i) => i.toJson()).toList(),
+  };
 
   factory CatalogManifest.fromJson(Map<String, dynamic> json) {
     return CatalogManifest(
@@ -268,10 +261,14 @@ class CatalogManifest {
       catalogVersion: json['catalogVersion'] as int? ?? 1,
       releaseTimestamp:
           DateTime.tryParse(json['releaseTimestamp'] as String? ?? '') ??
-              DateTime.now(),
-      items: (json['items'] as List?)
-              ?.map((item) => ContentItemMetadata.fromJson(
-                  Map<String, dynamic>.from(item as Map)))
+          DateTime.now(),
+      items:
+          (json['items'] as List?)
+              ?.map(
+                (item) => ContentItemMetadata.fromJson(
+                  Map<String, dynamic>.from(item as Map),
+                ),
+              )
               .toList() ??
           [],
     );
@@ -293,11 +290,11 @@ class CatalogFilterState {
   });
 
   Map<String, dynamic> toJson() => {
-        'selectedCategory': selectedCategory?.name,
-        'selectedTags': selectedTags,
-        'sortBy': sortBy,
-        'sortAscending': sortAscending,
-      };
+    'selectedCategory': selectedCategory?.name,
+    'selectedTags': selectedTags,
+    'sortBy': sortBy,
+    'sortAscending': sortAscending,
+  };
 
   factory CatalogFilterState.fromJson(Map<String, dynamic> json) {
     return CatalogFilterState(
@@ -309,7 +306,7 @@ class CatalogFilterState {
           : null,
       selectedTags:
           (json['selectedTags'] as List?)?.map((e) => e.toString()).toList() ??
-              [],
+          [],
       sortBy: json['sortBy'] as String? ?? 'name',
       sortAscending: json['sortAscending'] as bool? ?? true,
     );
@@ -355,8 +352,10 @@ class CatalogOperationsManager extends ChangeNotifier {
   CatalogManifest? _previousSnapshot; // Safe rollback snapshot (CONTENT-004)
 
   final Set<String> _userFavoriteIds = {}; // Stable IDs (CONTENT-007)
-  final Map<String, DownloadedItemRecord> _downloadedItems = {}; // Storage cleanup (CONTENT-013)
-  CatalogFilterState _filterState = const CatalogFilterState(); // Persistent filter (CONTENT-009)
+  final Map<String, DownloadedItemRecord> _downloadedItems =
+      {}; // Storage cleanup (CONTENT-013)
+  CatalogFilterState _filterState =
+      const CatalogFilterState(); // Persistent filter (CONTENT-009)
 
   int cellularDownloadThresholdBytes; // Cellular guard (CONTENT-014)
 
@@ -364,21 +363,23 @@ class CatalogOperationsManager extends ChangeNotifier {
     CatalogManifest? bundledFallback,
     CatalogManifest? initialManifest,
     this.cellularDownloadThresholdBytes = 10 * 1024 * 1024, // 10 MB default
-  })  : _bundledFallbackManifest = bundledFallback ??
-            CatalogManifest(
-              schemaVersion: 1,
-              catalogVersion: 1,
-              releaseTimestamp: DateTime.now(),
-              items: [],
-            ),
-        _currentManifest = initialManifest ??
-            bundledFallback ??
-            CatalogManifest(
-              schemaVersion: 1,
-              catalogVersion: 1,
-              releaseTimestamp: DateTime.now(),
-              items: [],
-            );
+  }) : _bundledFallbackManifest =
+           bundledFallback ??
+           CatalogManifest(
+             schemaVersion: 1,
+             catalogVersion: 1,
+             releaseTimestamp: DateTime.now(),
+             items: [],
+           ),
+       _currentManifest =
+           initialManifest ??
+           bundledFallback ??
+           CatalogManifest(
+             schemaVersion: 1,
+             catalogVersion: 1,
+             releaseTimestamp: DateTime.now(),
+             items: [],
+           );
 
   CatalogManifest get currentManifest => _currentManifest;
   CatalogManifest get bundledFallbackManifest => _bundledFallbackManifest;
@@ -394,21 +395,22 @@ class CatalogOperationsManager extends ChangeNotifier {
     final errors = <String>[];
     if (item.id.trim().isEmpty) errors.add('Item ID cannot be empty');
     if (item.title.trim().isEmpty) errors.add('Item title cannot be empty');
-    if (item.assetUri.trim().isEmpty) errors.add('Item assetUri cannot be empty');
-    if (item.checksum.trim().isEmpty) errors.add('Item checksum cannot be empty');
+    if (item.assetUri.trim().isEmpty)
+      errors.add('Item assetUri cannot be empty');
+    if (item.checksum.trim().isEmpty)
+      errors.add('Item checksum cannot be empty');
     if (item.fileSizeBytes < 0) errors.add('fileSizeBytes cannot be negative');
-    if (item.license.author.trim().isEmpty) errors.add('License author is required');
-    if (item.license.licenseType.trim().isEmpty) errors.add('License type is required');
+    if (item.license.author.trim().isEmpty)
+      errors.add('License author is required');
+    if (item.license.licenseType.trim().isEmpty)
+      errors.add('License type is required');
     return errors;
   }
 
   // ===========================================================================
   // CONTENT-002: Catalog reference validation
   // ===========================================================================
-  bool validateAssetReference(
-    String uri, {
-    Set<String>? availableLocalAssets,
-  }) {
+  bool validateAssetReference(String uri, {Set<String>? availableLocalAssets}) {
     if (uri.trim().isEmpty) return false;
     if (uri.startsWith('http://') || uri.startsWith('https://')) {
       return Uri.tryParse(uri)?.hasAuthority ?? false;
@@ -427,11 +429,17 @@ class CatalogOperationsManager extends ChangeNotifier {
   // ===========================================================================
   /// Ingests a new catalog release with validation, safe rollback, and deduplication.
   bool ingestCatalogRelease(CatalogManifest newManifest) {
-    AppLogger.info(_tag, 'Ingesting catalog version ${newManifest.catalogVersion} (CONTENT-003, CONTENT-004)');
+    AppLogger.info(
+      _tag,
+      'Ingesting catalog version ${newManifest.catalogVersion} (CONTENT-003, CONTENT-004)',
+    );
 
     // 1. Enforce version monotonicity
     if (newManifest.catalogVersion <= _currentManifest.catalogVersion) {
-      AppLogger.warn(_tag, 'Ignoring catalog update: new version ${newManifest.catalogVersion} is not newer than ${_currentManifest.catalogVersion}');
+      AppLogger.warn(
+        _tag,
+        'Ignoring catalog update: new version ${newManifest.catalogVersion} is not newer than ${_currentManifest.catalogVersion}',
+      );
       return false;
     }
 
@@ -447,7 +455,10 @@ class CatalogOperationsManager extends ChangeNotifier {
     // 3. Audit integrity of new release before accepting (CONTENT-015)
     final audit = auditCatalogIntegrity(sanitizedManifest);
     if (!audit.isValid) {
-      AppLogger.error(_tag, 'Catalog release failed validation: ${audit.errors}. Initiating safe rollback.');
+      AppLogger.error(
+        _tag,
+        'Catalog release failed validation: ${audit.errors}. Initiating safe rollback.',
+      );
       rollbackToPrevious();
       return false;
     }
@@ -463,9 +474,13 @@ class CatalogOperationsManager extends ChangeNotifier {
 
   /// Rolls back to previous verified catalog snapshot or bundled fallback (CONTENT-004).
   void rollbackToPrevious() {
-    AppLogger.warn(_tag, 'Rolling back catalog to previous snapshot or bundled fallback (CONTENT-004)');
-    if (_previousSnapshot != null) {
-      _currentManifest = _previousSnapshot!;
+    AppLogger.warn(
+      _tag,
+      'Rolling back catalog to previous snapshot or bundled fallback (CONTENT-004)',
+    );
+    final prev = _previousSnapshot;
+    if (prev != null) {
+      _currentManifest = prev;
       _previousSnapshot = null;
     } else {
       _currentManifest = _bundledFallbackManifest;
@@ -474,10 +489,13 @@ class CatalogOperationsManager extends ChangeNotifier {
   }
 
   /// Merges duplicate entries preserving highest item version (CONTENT-006).
-  List<ContentItemMetadata> _deduplicateItems(List<ContentItemMetadata> incoming) {
+  List<ContentItemMetadata> _deduplicateItems(
+    List<ContentItemMetadata> incoming,
+  ) {
     final Map<String, ContentItemMetadata> map = {};
     for (final item in incoming) {
-      if (!map.containsKey(item.id) || item.version > map[item.id]!.version) {
+      final existing = map[item.id];
+      if (existing == null || item.version > existing.version) {
         map[item.id] = item;
       }
     }
@@ -490,7 +508,9 @@ class CatalogOperationsManager extends ChangeNotifier {
   String generateAttributionReport() {
     final buffer = StringBuffer();
     buffer.writeln('# Content Catalog Attribution & Licensing Report');
-    buffer.writeln('| Item ID | Title | Author | License | Source | Commercial Use | Expiration |');
+    buffer.writeln(
+      '| Item ID | Title | Author | License | Source | Commercial Use | Expiration |',
+    );
     buffer.writeln('|---|---|---|---|---|---|---|');
 
     for (final item in _currentManifest.items) {
@@ -550,7 +570,10 @@ class CatalogOperationsManager extends ChangeNotifier {
   String _normalizeSearchText(String text) {
     return text
         .toLowerCase()
-        .replaceAll(RegExp(r'[^\w\s\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff]'), '') // strips punctuation
+        .replaceAll(
+          RegExp(r'[^\w\s\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff]'),
+          '',
+        ) // strips punctuation
         .replaceAll(RegExp(r'\s+'), ' ')
         .trim();
   }
@@ -616,19 +639,20 @@ class CatalogOperationsManager extends ChangeNotifier {
 
     if (item.category == ContentCategory.wallpaper ||
         item.category == ContentCategory.character) {
-      if (dims.width == null || dims.width! <= 0 || dims.width! > 8192) {
-        errors.add('Invalid width for image asset: ${dims.width}');
+      final w = dims.width;
+      if (w == null || w <= 0 || w > 8192) {
+        errors.add('Invalid width for image asset: $w');
       }
-      if (dims.height == null || dims.height! <= 0 || dims.height! > 8192) {
-        errors.add('Invalid height for image asset: ${dims.height}');
+      final h = dims.height;
+      if (h == null || h <= 0 || h > 8192) {
+        errors.add('Invalid height for image asset: $h');
       }
     }
 
     if (item.category == ContentCategory.voice) {
-      if (dims.durationSeconds == null ||
-          dims.durationSeconds! <= 0 ||
-          dims.durationSeconds! > 600) {
-        errors.add('Voice duration exceeds limit or is non-positive: ${dims.durationSeconds}s');
+      final d = dims.durationSeconds;
+      if (d == null || d <= 0 || d > 600) {
+        errors.add('Voice duration exceeds limit or is non-positive: ${d}s');
       }
     }
 
@@ -645,7 +669,7 @@ class CatalogOperationsManager extends ChangeNotifier {
       case ContentCategory.wallpaper:
         return 'assets/images/default_wallpaper.jpg';
       case ContentCategory.voice:
-        return 'assets/audio/default_greeting.mp3';
+        return 'assets/audio/default_greeting.ogg';
       case ContentCategory.theme:
         return 'assets/themes/default_theme.json';
       case ContentCategory.game:
@@ -663,7 +687,8 @@ class CatalogOperationsManager extends ChangeNotifier {
     required ContentAgeRating userAgeLimit,
     bool allowUnapproved = false,
   }) {
-    if (!allowUnapproved && item.moderationStatus != ModerationStatus.approved) {
+    if (!allowUnapproved &&
+        item.moderationStatus != ModerationStatus.approved) {
       return false;
     }
     return item.ageRating.index <= userAgeLimit.index;
@@ -729,7 +754,9 @@ class CatalogOperationsManager extends ChangeNotifier {
 
     for (final item in manifest.items) {
       if (seenIds.contains(item.id)) {
-        errors.add('Duplicate item ID found: ${item.id} (CONTENT-006, CONTENT-015)');
+        errors.add(
+          'Duplicate item ID found: ${item.id} (CONTENT-006, CONTENT-015)',
+        );
       }
       seenIds.add(item.id);
 
@@ -740,7 +767,9 @@ class CatalogOperationsManager extends ChangeNotifier {
       errors.addAll(dimErrors);
 
       if (item.checksum.length < 16) {
-        warnings.add('Item ${item.id} has potentially weak checksum: ${item.checksum}');
+        warnings.add(
+          'Item ${item.id} has potentially weak checksum: ${item.checksum}',
+        );
       }
     }
 

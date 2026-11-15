@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'package:anime_waifu/config/app_palette.dart';
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:anime_waifu/config/launcher_colors.dart';
@@ -87,10 +88,10 @@ class _HolographicCardState extends State<HolographicCard>
     final colors =
         widget.holoColors ??
         [
-          tokens?.glowColor ?? const Color(0xFFFF0080),
-          tokens?.tertiary ?? const Color(0xFF00FFFF),
-          const Color(0xFF8000FF),
-          tokens?.glowColor ?? const Color(0xFFFF0080),
+          tokens?.glowColor ?? AppPalette.cFFFF0080,
+          tokens?.tertiary ?? AppPalette.cFF00FFFF,
+          AppPalette.cFF8000FF,
+          tokens?.glowColor ?? AppPalette.cFFFF0080,
         ];
     return GestureDetector(
       onPanUpdate: _onPanUpdate,

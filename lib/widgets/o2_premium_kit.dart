@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'package:anime_waifu/config/app_palette.dart';
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -13,14 +14,14 @@ import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 // ─── Palette ────────────────────────────────────────────────────────────────
 class O2Colors {
-  static const neonPink = Color(0xFFFF0057);
-  static const neonCyan = Color(0xFF00D1FF);
-  static const neonPurple = Color(0xFFBF00FF);
-  static const neonGold = Color(0xFFFFD700);
-  static const deepVoid = Color(0xFF0A0010);
-  static const glassSurface = Color(0x1AFFFFFF);
-  static const glassEdge = Color(0x33FFFFFF);
-  static const glassEdgeDim = Color(0x1AFFFFFF);
+  static const neonPink = AppPalette.cFFFF0057;
+  static const neonCyan = AppPalette.cFF00D1FF;
+  static const neonPurple = AppPalette.cFFBF00FF;
+  static const neonGold = AppPalette.cFFFFD700;
+  static const deepVoid = AppPalette.cFF0A0010;
+  static const glassSurface = AppPalette.c1AFFFFFF;
+  static const glassEdge = AppPalette.c33FFFFFF;
+  static const glassEdgeDim = AppPalette.c1AFFFFFF;
 }
 
 // ─── NeumorphicCard ──────────────────────────────────────────────────────────
@@ -91,14 +92,15 @@ class NeumorphicCard extends StatelessWidget {
       child: child,
     );
 
-    if (onTap != null) {
+    final tapHandler = onTap;
+    if (tapHandler != null) {
       return Material(
         color: Colors.transparent,
         borderRadius: BorderRadius.circular(radius),
         child: InkWell(
           onTap: () {
             HapticGate.run(HapticFeedback.lightImpact);
-            onTap!();
+            tapHandler();
           },
           borderRadius: BorderRadius.circular(radius),
           splashColor: glow.withValues(alpha: 0.12),
@@ -252,10 +254,10 @@ class _HolographicShimmerState extends State<HolographicShimmer>
               end: Alignment(-0.5 + t * 3, 0.5),
               colors: const [
                 Colors.transparent,
-                Color(0x55FF0057),
-                Color(0x55FF00FF),
-                Color(0x5500D1FF),
-                Color(0x5500FF88),
+                AppPalette.c55FF0057,
+                AppPalette.c55FF00FF,
+                AppPalette.c5500D1FF,
+                AppPalette.c5500FF88,
                 Colors.transparent,
               ],
               stops: const [0.0, 0.2, 0.4, 0.6, 0.8, 1.0],
@@ -358,7 +360,7 @@ class _PulseRingState extends State<PulseRing> with TickerProviderStateMixin {
                 ),
               ),
             ),
-          if (widget.child != null) widget.child!,
+          ?widget.child,
         ],
       ),
     );
@@ -514,7 +516,7 @@ class GlassPanel extends StatelessWidget {
             gradient: const LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [Color(0x22FFFFFF), Color(0x0AFFFFFF)],
+              colors: [AppPalette.c22FFFFFF, AppPalette.c0AFFFFFF],
             ),
             border: Border.all(
               color: showTopAccent ? accent : O2Colors.glassEdge,

@@ -71,7 +71,7 @@ class AffectionService extends ChangeNotifier {
       unawaited(
         _enqueue(() => _reloadForUser(FirebaseAuth.instance.currentUser)),
       );
-    } catch (_) {
+    } catch (e) {
       // Firebase not available (e.g. in tests) — run without auth sync
     }
   }
@@ -304,7 +304,7 @@ class AffectionService extends ChangeNotifier {
       } catch (e, st) {
         AppLogger.warn('AffectionService', 'Caught: $e', e, st);
       }
-    } catch (_) {
+    } catch (e) {
       // Save failed — in-memory state is still updated
     }
   }

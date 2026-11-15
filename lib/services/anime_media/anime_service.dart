@@ -1,4 +1,5 @@
 import 'package:anime_waifu/models/anime_models.dart';
+import 'package:injectable/injectable.dart';
 import 'package:anime_waifu/services/anime_providers/amvstrm_provider.dart';
 import 'package:anime_waifu/services/anime_providers/anilist_provider.dart';
 import 'package:anime_waifu/services/anime_providers/anime_provider.dart';
@@ -22,6 +23,7 @@ class _AnimeCacheEntry {
 /// selected provider global hidden state that tests could not isolate. It is
 /// now a normal instance service — obtain it through the DI container
 /// (`sl<AnimeService>()`) or construct your own for tests.
+@lazySingleton
 class AnimeService {
   AnimeService({
     AnimeSource initialSource = AnimeSource.anilist,
@@ -60,7 +62,7 @@ class AnimeService {
     AnimeSource.hanime: _hanime,
   };
 
-  AnimeProvider get _provider => _providers[currentSource]!;
+  AnimeProvider get _provider => _providers[currentSource] ?? _amvstrm;
 
   String get sourceName => _provider.name;
 
@@ -127,7 +129,7 @@ class AnimeService {
         _catalogCache.remove(_catalogCache.keys.first);
       }
       return items;
-    } catch (_) {
+    } catch (e) {
       if (cached != null) return cached.items;
       rethrow;
     } finally {

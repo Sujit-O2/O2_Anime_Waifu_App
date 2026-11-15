@@ -11,6 +11,7 @@
 //   AnimationPresets.scaleBounce(myButton)
 
 import 'package:flutter/material.dart';
+import 'package:anime_waifu/config/app_palette.dart';
 
 /// Pre-built animation recipes.
 ///
@@ -166,9 +167,9 @@ class _ShimmerBoxState extends State<ShimmerBox>
             begin: Alignment(-1.0 + 2.0 * _controller.value, 0),
             end: Alignment(1.0 + 2.0 * _controller.value, 0),
             colors: const [
-              Color(0xFFEEEEEE),
-              Color(0xFFDDDDDD),
-              Color(0xFFEEEEEE),
+              AppPalette.cFFEEEEEE,
+              AppPalette.cFFDDDDDD,
+              AppPalette.cFFEEEEEE,
             ],
           ),
         ),

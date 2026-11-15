@@ -1,4 +1,5 @@
 import 'dart:typed_data';
+import 'package:anime_waifu/config/app_palette.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/launcher/android_bridge.dart';
@@ -84,7 +85,7 @@ class _AppIconState extends State<AppIcon> {
       LauncherColors.cyan,
       LauncherColors.gold,
       LauncherColors.green,
-      Color(0xFFE11D48),
+      AppPalette.cFFE11D48,
     ];
     return colors[hash.abs() % colors.length];
   }
@@ -93,11 +94,12 @@ class _AppIconState extends State<AppIcon> {
   Widget build(BuildContext context) {
     final radius = BorderRadius.circular(widget.borderRadius);
 
-    if (_bytes != null) {
+    final bytes = _bytes;
+    if (bytes != null) {
       return ClipRRect(
         borderRadius: radius,
         child: Image.memory(
-          _bytes!,
+          bytes,
           width: widget.size,
           height: widget.size,
           fit: BoxFit.cover,

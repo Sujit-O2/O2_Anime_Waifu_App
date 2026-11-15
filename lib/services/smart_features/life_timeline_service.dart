@@ -31,12 +31,18 @@ class TimelineActivity {
 
   factory TimelineActivity.fromJson(Map<String, dynamic> json) =>
       TimelineActivity(
-        id: json['id'],
-        type: ActivityType.values.firstWhere((e) => e.name == json['type']),
-        title: json['title'],
-        description: json['description'],
-        timestamp: DateTime.parse(json['timestamp']),
-        metadata: json['metadata'],
+        id: json['id']?.toString() ?? '',
+        type: ActivityType.values.firstWhere(
+          (e) => e.name == json['type'],
+          orElse: () => ActivityType.note,
+        ),
+        title: json['title']?.toString() ?? '',
+        description: json['description']?.toString(),
+        timestamp: DateTime.tryParse(json['timestamp']?.toString() ?? '') ??
+            DateTime.now(),
+        metadata: json['metadata'] is Map
+            ? Map<String, dynamic>.from(json['metadata'] as Map)
+            : null,
       );
 }
 
@@ -66,11 +72,16 @@ class LifeTimelineService {
   }) async {
     final prefs = PrefsCache.instance;
     final raw = prefs.getString(_storageKey);
-    if (raw == null) return [];
+    if (raw == null || raw.isEmpty) return [];
 
-    List<dynamic> decoded = jsonDecode(raw);
-    var activities = decoded.map((e) => TimelineActivity.fromJson(e)).toList()
-      ..sort((a, b) => b.timestamp.compareTo(a.timestamp));
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! List) return [];
+      var activities = decoded
+          .whereType<Map<dynamic, dynamic>>()
+          .map((e) => TimelineActivity.fromJson(Map<String, dynamic>.from(e)))
+          .toList()
+        ..sort((a, b) => b.timestamp.compareTo(a.timestamp));
 
     if (date != null) {
       activities = activities
@@ -83,10 +94,13 @@ class LifeTimelineService {
           .toList();
     }
 
-    if (limit != null && activities.length > limit) {
-      activities = activities.take(limit).toList();
+      if (limit != null && activities.length > limit) {
+        activities = activities.take(limit).toList();
+      }
+      return activities;
+    } catch (_) {
+      return [];
     }
-    return activities;
   }
 
   Future<void> addActivity(TimelineActivity activity) async {

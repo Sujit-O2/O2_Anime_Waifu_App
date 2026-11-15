@@ -1,4 +1,5 @@
 import 'dart:math';
+import 'package:anime_waifu/config/app_palette.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -112,7 +113,7 @@ class _MilestoneCelebrationDialogState
 
   @override
   Widget build(BuildContext context) {
-    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
+    final tokens = context.appTokens;
     return FadeTransition(
       opacity: _fade,
       child: Dialog(
@@ -169,7 +170,7 @@ class _MilestoneCelebrationDialogState
                     borderRadius: BorderRadius.circular(20),
                     gradient: LinearGradient(
                       colors: widget.milestone >= 5000
-                          ? const [Color(0xFFFFD700), LauncherColors.orange]
+                          ? const [AppPalette.cFFFFD700, LauncherColors.orange]
                           : [tokens.glowColor, tokens.tertiary],
                     ),
                   ),

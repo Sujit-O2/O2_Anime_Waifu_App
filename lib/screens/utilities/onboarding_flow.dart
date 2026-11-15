@@ -8,6 +8,7 @@ import 'package:permission_handler/permission_handler.dart';
 
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'package:anime_waifu/core/constants.dart';
+import 'package:anime_waifu/core/security/permission_request_queue.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/screens/utilities/onboarding_copy.dart';
@@ -405,7 +406,9 @@ class _OnboardingFlowState extends State<OnboardingFlow>
 
   Future<void> _requestPermission(Permission permission) async {
     try {
-      final PermissionStatus status = await permission.request();
+      final PermissionStatus status = await PermissionRequestQueue.run(
+        () => permission.request(),
+      );
       if (!mounted) return;
       setState(() {
         if (permission == Permission.microphone) {
@@ -911,36 +914,38 @@ class _OnboardingFlowState extends State<OnboardingFlow>
         Wrap(
           spacing: 10,
           runSpacing: 10,
-          children: kOnboardingInterests.map((entry) {
-            final String label = entry.$1;
-            final bool selected = _interests.contains(label);
-            return Semantics(
-              selected: selected,
-              button: true,
-              child: FilterChip(
-                avatar: Icon(
-                  entry.$2,
-                  size: 16,
-                  color: selected ? Colors.white : Colors.white70,
-                ),
-                label: Text(label),
-                selected: selected,
-                showCheckmark: true,
-                backgroundColor: Colors.white.withValues(alpha: 0.06),
-                selectedColor: accent.withValues(alpha: 0.22),
-                side: BorderSide(
-                  color: selected
-                      ? accent
-                      : Colors.white.withValues(alpha: 0.15),
-                ),
-                labelStyle: GoogleFonts.outfit(
-                  color: selected ? Colors.white : Colors.white70,
-                  fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-                ),
-                onSelected: (_) => _toggleInterest(label),
-              ),
-            );
-          }).toList(growable: false),
+          children: kOnboardingInterests
+              .map((entry) {
+                final String label = entry.$1;
+                final bool selected = _interests.contains(label);
+                return Semantics(
+                  selected: selected,
+                  button: true,
+                  child: FilterChip(
+                    avatar: Icon(
+                      entry.$2,
+                      size: 16,
+                      color: selected ? Colors.white : Colors.white70,
+                    ),
+                    label: Text(label),
+                    selected: selected,
+                    showCheckmark: true,
+                    backgroundColor: Colors.white.withValues(alpha: 0.06),
+                    selectedColor: accent.withValues(alpha: 0.22),
+                    side: BorderSide(
+                      color: selected
+                          ? accent
+                          : Colors.white.withValues(alpha: 0.15),
+                    ),
+                    labelStyle: GoogleFonts.outfit(
+                      color: selected ? Colors.white : Colors.white70,
+                      fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                    ),
+                    onSelected: (_) => _toggleInterest(label),
+                  ),
+                );
+              })
+              .toList(growable: false),
         ),
         const SizedBox(height: 14),
         Text(

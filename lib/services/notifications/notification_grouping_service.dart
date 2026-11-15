@@ -163,13 +163,13 @@ class NotificationGroupingService {
     final notifId = payload.id ?? _nextId();
 
     // 1. Track lines for InboxStyle summary.
-    _lines[cat] ??= [];
+    final categoryLines = _lines.putIfAbsent(cat, () => []);
     _counts[cat] = (_counts[cat] ?? 0) + 1;
 
     final lineEntry = '${payload.title}: ${payload.body}';
-    _lines[cat]!.add(lineEntry);
-    if (_lines[cat]!.length > _maxLinesPerGroup) {
-      _lines[cat]!.removeAt(0);
+    categoryLines.add(lineEntry);
+    if (categoryLines.length > _maxLinesPerGroup) {
+      categoryLines.removeAt(0);
     }
 
     // 2. Show the individual notification with BigTextStyle (AF3).

@@ -207,7 +207,7 @@ class _DevConfigPageState extends State<DevConfigPage> {
                                 ?.trim()
                                 .isNotEmpty ==
                             true
-                        ? String.fromEnvironment('SENDER_EMAIL').trim()
+                        ? const String.fromEnvironment('SENDER_EMAIL').trim()
                         : '❌ Not set — add to .env',
                     (const bool.hasEnvironment('SENDER_EMAIL')
                                 ? const String.fromEnvironment('SENDER_EMAIL')

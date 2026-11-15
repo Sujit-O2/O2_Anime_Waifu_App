@@ -1,4 +1,5 @@
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
+import 'package:anime_waifu/config/app_palette.dart';
 import 'package:anime_waifu/services/user_profile/life_events_service.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -127,9 +128,10 @@ class _LifeEventsPageState extends State<LifeEventsPage>
                 _StatItem(value: '$days', label: 'Days Together', emoji: '📅'),
                 _divider(),
                 _StatItem(
-                  value: _data?.firstChatDate != null
-                      ? _formatShortDate(_data!.firstChatDate!)
-                      : '—',
+                  value: switch (_data?.firstChatDate) {
+                    final firstChatDate? => _formatShortDate(firstChatDate),
+                    _ => '—',
+                  },
                   label: 'First Chat',
                   emoji: '💬',
                 ),
@@ -164,9 +166,9 @@ class _LifeEventsPageState extends State<LifeEventsPage>
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(14),
-        color: const Color(0xFFFFD700).withValues(alpha: 0.08),
+        color: AppPalette.cFFFFD700.withValues(alpha: 0.08),
         border: Border.all(
-          color: const Color(0xFFFFD700).withValues(alpha: 0.3),
+          color: AppPalette.cFFFFD700.withValues(alpha: 0.3),
         ),
       ),
       child: Row(
@@ -180,7 +182,7 @@ class _LifeEventsPageState extends State<LifeEventsPage>
                 Text(
                   'Next: Day $next Milestone',
                   style: GoogleFonts.outfit(
-                    color: const Color(0xFFFFD700),
+                    color: AppPalette.cFFFFD700,
                     fontSize: 13,
                     fontWeight: FontWeight.bold,
                   ),
@@ -205,7 +207,7 @@ class _LifeEventsPageState extends State<LifeEventsPage>
                 CircularProgressIndicator(
                   value: days / next,
                   backgroundColor: Colors.white10,
-                  valueColor: const AlwaysStoppedAnimation(Color(0xFFFFD700)),
+                  valueColor: const AlwaysStoppedAnimation(AppPalette.cFFFFD700),
                   strokeWidth: 4,
                 ),
                 Text(
@@ -321,9 +323,9 @@ class _EventCard extends StatelessWidget {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
-                if (event.date != null)
+                if (event.date case final eventDate?)
                   Text(
-                    _formatDate(event.date!),
+                    _formatDate(eventDate),
                     style: GoogleFonts.outfit(
                       color: Colors.white.withValues(alpha: 0.38),
                       fontSize: 10,

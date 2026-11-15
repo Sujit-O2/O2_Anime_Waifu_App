@@ -120,15 +120,26 @@ class _PluginSystemPageState extends State<PluginSystemPage>
     try {
       // Load user-added plugins
       final stored = prefs.getString('user_plugins');
-      final userPlugins = stored != null
-          ? (jsonDecode(stored) as List).cast<Map<String, dynamic>>()
-          : <Map<String, dynamic>>[];
+      List<Map<String, dynamic>> userPlugins = <Map<String, dynamic>>[];
+      if (stored != null) {
+        final decoded = jsonDecode(stored);
+        if (decoded is List) {
+          userPlugins = decoded
+              .whereType<Map<dynamic, dynamic>>()
+              .map((e) => Map<String, dynamic>.from(e))
+              .toList();
+        }
+      }
 
       // Load persisted toggle states for built-in plugins
       final statesRaw = prefs.getString('plugin_toggle_states');
-      final toggleStates = statesRaw != null
-          ? (jsonDecode(statesRaw) as Map<String, dynamic>)
-          : <String, dynamic>{};
+      Map<String, dynamic> toggleStates = <String, dynamic>{};
+      if (statesRaw != null) {
+        final decodedStates = jsonDecode(statesRaw);
+        if (decodedStates is Map) {
+          toggleStates = Map<String, dynamic>.from(decodedStates);
+        }
+      }
 
       // Apply saved toggle states to built-in plugins (deep-copy to avoid
       // mutating the static list across hot-reloads)
@@ -136,7 +147,7 @@ class _PluginSystemPageState extends State<PluginSystemPage>
         final copy = Map<String, dynamic>.from(p);
         final id = copy['name'] as String;
         if (toggleStates.containsKey(id)) {
-          copy['enabled'] = toggleStates[id] as bool;
+          copy['enabled'] = toggleStates[id] == true;
         }
         return copy;
       }).toList();

@@ -119,11 +119,15 @@ class ImageGenService {
         )
         .timeout(const Duration(seconds: 60));
     _checkStatus(response.statusCode, response.body, 'Novita');
-    final data = jsonDecode(response.body) as Map<String, dynamic>;
+    final decoded = jsonDecode(response.body);
+    if (decoded is! Map) {
+      throw const ImageGenException('Novita returned invalid response.');
+    }
+    final data = Map<String, dynamic>.from(decoded);
     final images = data['images'] as List<dynamic>? ?? const [];
-    final url = images.isEmpty
-        ? null
-        : (images.first as Map<String, dynamic>)['image_url'] as String?;
+    final firstImage =
+        images.isNotEmpty && images.first is Map ? images.first as Map : null;
+    final url = firstImage?['image_url']?.toString();
     if (url == null || url.isEmpty) {
       throw const ImageGenException('Novita returned no image.');
     }
@@ -149,8 +153,12 @@ class ImageGenService {
         )
         .timeout(const Duration(seconds: 45));
     _checkStatus(submitted.statusCode, submitted.body, 'fal.ai');
-    final queued = jsonDecode(submitted.body) as Map<String, dynamic>;
-    final requestId = queued['request_id'] as String?;
+    final queuedRaw = jsonDecode(submitted.body);
+    if (queuedRaw is! Map) {
+      throw const ImageGenException('fal.ai returned invalid response.');
+    }
+    final queued = Map<String, dynamic>.from(queuedRaw);
+    final requestId = queued['request_id']?.toString();
     if (requestId == null || requestId.isEmpty) {
       throw const ImageGenException('fal.ai did not return a request ID.');
     }
@@ -167,18 +175,25 @@ class ImageGenService {
           .get(statusUri, headers: {'Authorization': 'Key $key'})
           .timeout(const Duration(seconds: 20));
       _checkStatus(status.statusCode, status.body, 'fal.ai');
-      final statusData = jsonDecode(status.body) as Map<String, dynamic>;
-      final state = statusData['status'] as String? ?? '';
+      final decodedStatus = jsonDecode(status.body);
+      final statusData = decodedStatus is Map
+          ? Map<String, dynamic>.from(decodedStatus)
+          : <String, dynamic>{};
+      final state = statusData['status']?.toString() ?? '';
       if (state == 'COMPLETED') {
         final result = await client
             .get(resultUri, headers: {'Authorization': 'Key $key'})
             .timeout(const Duration(seconds: 45));
         _checkStatus(result.statusCode, result.body, 'fal.ai');
-        final output = jsonDecode(result.body) as Map<String, dynamic>;
+        final decodedResult = jsonDecode(result.body);
+        final output = decodedResult is Map
+            ? Map<String, dynamic>.from(decodedResult)
+            : <String, dynamic>{};
         final images = output['images'] as List<dynamic>? ?? const [];
-        final url = images.isEmpty
-            ? null
-            : (images.first as Map<String, dynamic>)['url'] as String?;
+        final firstImage = images.isNotEmpty && images.first is Map
+            ? images.first as Map
+            : null;
+        final url = firstImage?['url']?.toString();
         if (url == null || url.isEmpty) {
           throw const ImageGenException('fal.ai returned no image.');
         }
@@ -254,7 +269,7 @@ class ImageGenService {
             provider: ImageGenProvider.pollinations,
           );
         }
-      } catch (_) {
+      } catch (e) {
         // Try the next free model.
       }
       await Future<void>.delayed(const Duration(milliseconds: 500));
@@ -288,16 +303,20 @@ class ImageGenService {
   static String _safeErrorMessage(String body) {
     try {
       final decoded = jsonDecode(body);
-      if (decoded is Map<String, dynamic>) {
+      if (decoded is Map) {
         final message =
             decoded['message'] ??
             decoded['detail'] ??
             (decoded['error'] is Map
                 ? (decoded['error'] as Map)['message']
                 : null);
-        if (message is String && message.isNotEmpty) return message;
+        if (message != null && message.toString().isNotEmpty) {
+          return message.toString();
+        }
       }
-    } catch (_) {}
+    } catch (e, stackTrace) {
+      debugPrint('Ignoring error in image_gen_service.dart: $e $stackTrace');
+    }
     return 'Check your provider key and account credits.';
   }
 

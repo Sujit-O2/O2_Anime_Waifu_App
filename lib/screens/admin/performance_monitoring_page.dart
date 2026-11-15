@@ -1,4 +1,5 @@
 import 'package:anime_waifu/widgets/list_skeleton.dart';
+import 'package:anime_waifu/config/app_palette.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/analytics_monitoring/advanced_performance_monitoring.dart';
@@ -178,7 +179,7 @@ class _PerformanceMonitoringPageState extends State<PerformanceMonitoringPage> {
 
   Widget _buildAlertCard(PerformanceAlert a) {
     final isWarning = a.severity == 'warning';
-    final color = isWarning ? const Color(0xFFEAB308) : LauncherColors.red;
+    final color = isWarning ? AppPalette.cFFEAB308 : LauncherColors.red;
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.all(12),

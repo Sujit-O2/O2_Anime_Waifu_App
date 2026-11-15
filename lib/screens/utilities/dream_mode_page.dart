@@ -87,10 +87,15 @@ class _DreamModePageState extends State<DreamModePage>
     if (raw != null && mounted) {
       try {
         if (!mounted) return;
-        setState(
-          () =>
-              _dreams = (jsonDecode(raw) as List).cast<Map<String, dynamic>>(),
-        );
+        final decoded = jsonDecode(raw);
+        if (decoded is List) {
+          setState(
+            () => _dreams = decoded
+                .whereType<Map<dynamic, dynamic>>()
+                .map((e) => Map<String, dynamic>.from(e))
+                .toList(),
+          );
+        }
       } catch (e) {
         if (kDebugMode)
           AppLogger.debug('Auto', '[DreamMode] _loadDreams failed: $e');

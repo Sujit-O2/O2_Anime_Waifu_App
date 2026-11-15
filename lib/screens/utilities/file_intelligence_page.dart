@@ -35,9 +35,17 @@ class _FileIntelligencePageState extends State<FileIntelligencePage> {
     final d = prefs.getString('file_intel_history');
     if (d != null) {
       if (!mounted) return;
-      setState(
-        () => _history = (jsonDecode(d) as List).cast<Map<String, dynamic>>(),
-      );
+      try {
+        final decoded = jsonDecode(d);
+        if (decoded is List) {
+          setState(
+            () => _history = decoded
+                .whereType<Map<dynamic, dynamic>>()
+                .map((e) => Map<String, dynamic>.from(e))
+                .toList(),
+          );
+        }
+      } catch (_) { /* skip corrupt stored entry; keep defaults */ }
     }
   }
 
@@ -52,9 +60,10 @@ class _FileIntelligencePageState extends State<FileIntelligencePage> {
   Future<void> _pickAndAnalyze() async {
     try {
       final picked = await FilePicker.pickFile(type: FileType.any);
-      if (picked == null || picked.path == null) return;
+      final pickedPath = picked?.path;
+      if (pickedPath == null) return;
 
-      final file = File(picked.path!);
+      final file = File(pickedPath);
       final path = file.path;
       final sizeMb = file.lengthSync() / (1024 * 1024);
 

@@ -83,11 +83,14 @@ class _AnimeMatchmakerPageState extends State<AnimeMatchmakerPage>
     if (raw == null || !mounted) {
       return;
     }
-    final decoded = ((jsonDecode(raw) as List<dynamic>?) ?? [])
-        .map((item) => item.toString())
-        .toSet();
-    if (!mounted) return;
-    setState(() => _requested.addAll(decoded));
+    try {
+      final dynamic decodedJson = jsonDecode(raw);
+      if (decodedJson is List) {
+        final decoded = decodedJson.map((item) => item.toString()).toSet();
+        if (!mounted) return;
+        setState(() => _requested.addAll(decoded));
+      }
+    } catch (_) { /* skip corrupt stored entry; keep defaults */ }
   }
 
   Future<void> _saveRequests() async {
@@ -109,7 +112,10 @@ class _AnimeMatchmakerPageState extends State<AnimeMatchmakerPage>
     }
     return _matches.where((match) {
       final query = _searchQuery.toLowerCase();
-      final common = (match['common'] as List<String>? ?? [])
+      final commonList = match['common'];
+      final common = (commonList is List
+              ? commonList.map((e) => e.toString()).toList()
+              : <String>[])
           .join(' ')
           .toLowerCase();
       return match['name'].toString().toLowerCase().contains(query) ||
@@ -130,12 +136,14 @@ class _AnimeMatchmakerPageState extends State<AnimeMatchmakerPage>
 
   @override
   Widget build(BuildContext context) {
-    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
+    final tokens = Theme.of(context).extension<AppDesignTokens>() ??
+        AppDesignTokens.fallback();
     final filtered = _filteredMatches;
     final averageSimilarity = _matches.isEmpty
         ? 0
         : (_matches
-                      .map((match) => match['similarity'] as int)
+                      .map((match) =>
+                          (match['similarity'] as num?)?.toInt() ?? 0)
                       .reduce((a, b) => a + b) /
                   _matches.length)
               .round();
@@ -301,10 +309,14 @@ class _AnimeMatchmakerPageState extends State<AnimeMatchmakerPage>
   }
 
   Widget _matchCard(Map<String, dynamic> match) {
-    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
+    final tokens = Theme.of(context).extension<AppDesignTokens>() ??
+        AppDesignTokens.fallback();
     final name = match['name'].toString();
     final requested = _requested.contains(name);
-    final common = (match['common'] as List<String>? ?? []).cast<String>();
+    final commonList = match['common'];
+    final common = (commonList is List
+        ? commonList.map((e) => e.toString()).toList()
+        : <String>[]);
 
     return GlassCard(
       child: Column(

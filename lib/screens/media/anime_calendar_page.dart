@@ -1,4 +1,5 @@
 import 'dart:async' show unawaited;
+import 'package:anime_waifu/config/app_palette.dart';
 import 'dart:convert';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/material.dart';
@@ -134,9 +135,13 @@ class _AnimeCalendarPageState extends State<AnimeCalendarPage>
       // request was in flight.
       if (_disposed || requestId != _requestId) return;
       if (resp.statusCode == 200) {
-        final data = jsonDecode(resp.body)['data'] as List? ?? [];
+        final dynamic parsed = jsonDecode(resp.body);
+        final data = (parsed is Map && parsed['data'] is List)
+            ? parsed['data'] as List
+            : const [];
         _schedule[day] = data
-            .map((e) => Map<String, dynamic>.from(e as Map? ?? {}))
+            .whereType<Map<dynamic, dynamic>>()
+            .map((e) => Map<String, dynamic>.from(e))
             .toList();
         if (mounted) setState(() {});
       }
@@ -161,7 +166,7 @@ class _AnimeCalendarPageState extends State<AnimeCalendarPage>
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: WaifuBackground(
         opacity: 0.06,
-        tint: const Color(0xFF060A14),
+        tint: AppPalette.cFF060A14,
         child: SafeArea(
           child: Column(
             children: [

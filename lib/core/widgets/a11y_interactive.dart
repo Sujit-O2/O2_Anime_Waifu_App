@@ -62,11 +62,12 @@ class _A11yInteractiveState extends State<A11yInteractive> {
   }
 
   KeyEventResult _handleKey(FocusNode node, KeyEvent event) {
-    if (widget.onTap == null) return KeyEventResult.ignored;
+    final onTap = widget.onTap;
+    if (onTap == null) return KeyEventResult.ignored;
     if (event is KeyDownEvent &&
         (event.logicalKey == LogicalKeyboardKey.enter ||
             event.logicalKey == LogicalKeyboardKey.space)) {
-      widget.onTap!();
+      onTap();
       return KeyEventResult.handled;
     }
     return KeyEventResult.ignored;

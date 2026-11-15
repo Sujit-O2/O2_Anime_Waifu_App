@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:anime_waifu/config/app_palette.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/launcher/android_bridge.dart';
@@ -48,10 +49,10 @@ class _QuickSettingsPanelState extends State<QuickSettingsPanel> {
 
     if (mounted) {
       setState(() {
-        _wifiEnabled = results[0] as bool;
-        _bluetoothEnabled = results[1] as bool;
-        _volume = results[2] as int;
-        _brightness = results[3] as double;
+        _wifiEnabled = results[0] as bool? ?? false;
+        _bluetoothEnabled = results[1] as bool? ?? false;
+        _volume = (results[2] as num?)?.toInt() ?? 50;
+        _brightness = (results[3] as num?)?.toDouble() ?? 0.5;
         _isLoading = false;
       });
     }
@@ -64,7 +65,7 @@ class _QuickSettingsPanelState extends State<QuickSettingsPanel> {
     return Container(
       margin: EdgeInsets.only(top: topPadding + 40),
       decoration: const BoxDecoration(
-        color: Color(0xFF0D0020),
+        color: AppPalette.cFF0D0020,
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       child: Column(
@@ -150,7 +151,7 @@ class _QuickSettingsPanelState extends State<QuickSettingsPanel> {
                       icon: Icons.bluetooth_rounded,
                       label: 'Bluetooth',
                       isActive: _bluetoothEnabled,
-                      activeColor: const Color(0xFF3B82F6),
+                      activeColor: AppPalette.cFF3B82F6,
                       onTap: () async {
                         HapticGate.run(HapticFeedback.lightImpact);
                         final result = await AndroidBridge.instance

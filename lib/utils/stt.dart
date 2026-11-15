@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:injectable/injectable.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
@@ -6,6 +7,7 @@ import 'dart:math';
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/services/audio_voice/gladia_stt_service.dart';
+import 'package:anime_waifu/services/audio_voice/voice_emotion_service.dart';
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
@@ -35,6 +37,7 @@ enum SttState {
 
 /// Silent STT using [AudioRecorder] → Groq Whisper transcription.
 /// No system beeps. Silence-based auto-stop. Random API key rotation.
+@lazySingleton
 class SpeechService {
   final AudioRecorder _recorder = AudioRecorder();
   static final Random _rng = Random();
@@ -42,6 +45,13 @@ class SpeechService {
   Function(String)? onStatus;
   Function(String)? onError;
   Function(String, bool)? onResult;
+
+  /// FEAT-AI-004: emotion detected in the final recorded clip when it is WAV
+  /// PCM (Gladia always records WAV; the Groq path only when its WAV encoder
+  /// fallback was used — AAC bytes are not PCM and are skipped). Null when
+  /// unavailable. Mirrors [GladiaSttService.lastEmotion] for the Gladia path.
+  VoiceEmotion? lastEmotion;
+  Function(VoiceEmotion)? onEmotion;
 
   bool listening = false;
 
@@ -211,9 +221,7 @@ class SpeechService {
     if (sttProvider != null) {
       _sttProvider = sttProvider;
       // Wire callbacks to Gladia service
-      _gladiaService.onResult = onResult;
-      _gladiaService.onStatus = onStatus;
-      _gladiaService.onError = onError;
+      _syncGladiaCallbacks();
     }
   }
 
@@ -227,6 +235,12 @@ class SpeechService {
     _gladiaService.onResult = onResult;
     _gladiaService.onStatus = onStatus;
     _gladiaService.onError = onError;
+    // FEAT-AI-004: forward emotion + mirror it onto this service's
+    // lastEmotion so chat has one place to read it regardless of provider.
+    _gladiaService.onEmotion = (emotion) {
+      lastEmotion = emotion;
+      onEmotion?.call(emotion);
+    };
   }
 
   // ── State machine (F7) ─────────────────────────────────────────────────────
@@ -580,6 +594,21 @@ class SpeechService {
     }
   }
 
+  /// First-run warmup: resolves mic availability, sensitivity prefs, the
+  /// Gladia client and the temp-file sweep before the user taps the mic, so
+  /// `startListening()` does not pay for them on the interaction path.
+  Future<void> warmUp() async {
+    if (_warmUpStarted) return;
+    _warmUpStarted = true;
+    try {
+      await init();
+    } catch (e, st) {
+      AppLogger.debug('STT', 'warmUp failed: $e', e, st);
+    }
+  }
+
+  bool _warmUpStarted = false;
+
   Future<bool> startListening() => _runExclusive(_startExclusive);
 
   Future<bool> _startExclusive() async {
@@ -597,16 +626,18 @@ class SpeechService {
 
   Future<bool> _startGroqListening() async {
     // Safety: if starting got stuck (>3s), full cleanup.
+    final startingAt = _startingAt;
     if (_state == SttState.starting &&
-        _startingAt != null &&
-        DateTime.now().difference(_startingAt!) > const Duration(seconds: 3)) {
+        startingAt != null &&
+        DateTime.now().difference(startingAt) > const Duration(seconds: 3)) {
       AppLogger.warn('STT', 'starting was stuck, force-resetting');
       await _cancelGroq();
     }
     // Safety: if listening got stuck (>25s), force-reset it.
+    final startAt = _startAt;
     if (_state == SttState.listening &&
-        _startAt != null &&
-        DateTime.now().difference(_startAt!) > const Duration(seconds: 25)) {
+        startAt != null &&
+        DateTime.now().difference(startAt) > const Duration(seconds: 25)) {
       AppLogger.warn('STT', 'listening was stuck, force-resetting');
       await _cancelGroq();
     }
@@ -627,7 +658,7 @@ class SpeechService {
     if (!_available) {
       _startingAt = null;
       _setState(SttState.idle);
-      if (onError != null) onError!('record_permission_denied');
+      onError?.call('record_permission_denied');
       return false;
     }
 
@@ -636,7 +667,7 @@ class SpeechService {
       if (!await dir.exists()) {
         _startingAt = null;
         _setState(SttState.idle);
-        if (onError != null) onError!('temp_dir_unavailable');
+        onError?.call('temp_dir_unavailable');
         return false;
       }
 
@@ -698,7 +729,7 @@ class SpeechService {
       _hadVoiceSignal = false;
       _lastRecordedDuration = null;
       _beginCalibration();
-      if (onStatus != null) onStatus!('listening');
+      onStatus?.call('listening');
 
       // Amplitude-based voice-activity detection.
       await _amplitudeSub?.cancel();
@@ -714,7 +745,8 @@ class SpeechService {
         if (!listening || _state != SttState.listening) return;
         final startedAt = _startAt ?? DateTime.now();
         final now = DateTime.now();
-        if (_calibrationUntil != null && now.isAfter(_calibrationUntil!)) {
+        final calUntil = _calibrationUntil;
+        if (calUntil != null && now.isAfter(calUntil)) {
           _finishCalibration();
         }
         final elapsed = now.difference(startedAt);
@@ -740,19 +772,19 @@ class SpeechService {
       AppLogger.error('STT', 'record start PlatformException', e, st);
       _startingAt = null;
       _setState(SttState.idle);
-      if (onError != null) onError!('record_start_failed: $e');
+      onError?.call('record_start_failed: $e');
       return false;
     } on FileSystemException catch (e, st) {
       AppLogger.error('STT', 'record start FileSystemException', e, st);
       _startingAt = null;
       _setState(SttState.idle);
-      if (onError != null) onError!('record_start_failed: $e');
+      onError?.call('record_start_failed: $e');
       return false;
     } catch (e, st) {
       AppLogger.error('STT', 'record start failed', e, st);
       _startingAt = null;
       _setState(SttState.idle);
-      if (onError != null) onError!('record_start_failed: $e');
+      onError?.call('record_start_failed: $e');
       return false;
     }
   }
@@ -791,7 +823,7 @@ class SpeechService {
     if (!wasListening) {
       _startingAt = null;
       _setState(SttState.idle);
-      if (onStatus != null) onStatus!('notListening');
+      onStatus?.call('notListening');
       return null;
     }
     try {
@@ -802,7 +834,7 @@ class SpeechService {
       return _finishStop(path);
     } catch (e) {
       AppLogger.error('STT', 'Record stop error', e);
-      if (onError != null) onError!('record_stop_failed: $e');
+      onError?.call('record_stop_failed: $e');
       return _finishStop(null);
     }
   }
@@ -812,15 +844,16 @@ class SpeechService {
   _StoppedClip? _finishStop(String? recorderPath) {
     _setState(SttState.idle);
     _startingAt = null;
-    if (onStatus != null) onStatus!('done');
+    onStatus?.call('done');
 
     final targetPath = recorderPath ?? _currentPath;
     _unmarkTempPath(_currentPath);
     _currentPath = null;
     // Measured wall-clock clip length — the most accurate duration signal we
     // have (F2/F3).
-    final recordedDuration = _startAt != null
-        ? DateTime.now().difference(_startAt!)
+    final startAt = _startAt;
+    final recordedDuration = startAt != null
+        ? DateTime.now().difference(startAt)
         : _lastRecordedDuration;
     _startAt = null;
     _lastVoiceAt = null;
@@ -873,7 +906,7 @@ class SpeechService {
 
     String text = '';
     if (_transcribing) {
-      if (onError != null) onError!('transcription_busy');
+      onError?.call('transcription_busy');
     } else {
       _transcribing = true;
       try {
@@ -885,7 +918,21 @@ class SpeechService {
         _transcribing = false;
       }
     }
-    if (onResult != null) onResult!(text, true);
+    // FEAT-AI-004: WAV clips are raw PCM — analyze for emotion before the
+    // temp file is deleted (AAC/m4a bytes are not PCM and are skipped).
+    if (clip.path.toLowerCase().endsWith('.wav')) {
+      try {
+        final bytes = await File(clip.path).readAsBytes();
+        final emotion = VoiceEmotionService.analyzeWavBytes(bytes);
+        if (emotion != null) {
+          lastEmotion = emotion;
+          onEmotion?.call(emotion);
+        }
+      } catch (e) {
+        AppLogger.debug('STT', 'Emotion analysis failed: $e');
+      }
+    }
+    onResult?.call(text, true);
     unawaited(_deleteFile(clip.path));
   }
 
@@ -935,7 +982,7 @@ class SpeechService {
 
     _unmarkTempPath(pendingPath);
     if (pendingPath != null) unawaited(_deleteFile(pendingPath));
-    if (onStatus != null) onStatus!('notListening');
+    onStatus?.call('notListening');
   }
 
   Future<bool> recover() => _runExclusive(_recoverExclusive);
@@ -1007,7 +1054,7 @@ class SpeechService {
     final keys = _allKeys;
     if (keys.isEmpty) {
       AppLogger.warn('STT', 'No API key available for transcription');
-      if (onError != null) onError!('stt_no_api_key');
+      onError?.call('stt_no_api_key');
       return '';
     }
 
@@ -1035,7 +1082,7 @@ class SpeechService {
     // F8: don't spend the whole upload budget waiting on a dead network.
     if (!await hasNetworkConnection()) {
       AppLogger.warn('STT', 'Offline — skipping transcription upload');
-      if (onError != null) onError!('stt_offline');
+      onError?.call('stt_offline');
       return '';
     }
 
@@ -1122,9 +1169,7 @@ class SpeechService {
       'STT',
       'All ${keys.length} key(s) failed: ${keyFailures.join(', ')}',
     );
-    if (onError != null) {
-      onError!('stt_all_keys_failed: ${keyFailures.join(' | ')}');
-    }
+    onError?.call('stt_all_keys_failed: ${keyFailures.join(' | ')}');
     return '';
   }
 

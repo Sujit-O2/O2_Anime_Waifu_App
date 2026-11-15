@@ -1,4 +1,5 @@
 import 'package:anime_waifu/core/constants.dart';
+import 'package:injectable/injectable.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 /// Centralized runtime configuration.
@@ -7,13 +8,14 @@ import 'package:package_info_plus/package_info_plus.dart';
 /// `dotenv.env[...]` access across UI and service layers. This makes feature
 /// services easier to test, avoids inconsistent fallback logic, and gives the
 /// app one place to validate sensitive integration settings.
+@lazySingleton
 class AppConfig {
   AppConfig();
 
   /// C1: fallback version used until [init] resolves the real version via
   /// [PackageInfo.fromPlatform()]. Kept identical to the previous hardcoded
   /// default so UI/tests without platform channels keep working.
-  static const String fallbackAppVersion = 'v20.0.2';
+  static const String fallbackAppVersion = 'v0.2.21';
 
   /// C3: immutable ordered fallback chain for AI models. The first entry is
   /// the default used when `MODEL` is unset. Consumers should prefer reading
@@ -52,7 +54,7 @@ class AppConfig {
       if (raw.isNotEmpty) {
         appVersion = raw.startsWith('v') ? raw : 'v$raw';
       }
-    } catch (_) {
+    } catch (e) {
       appVersion = fallbackAppVersion;
     }
     _versionInitialized = true;

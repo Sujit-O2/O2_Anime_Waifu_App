@@ -213,8 +213,9 @@ class BackgroundSchedulerMaintainabilityController {
 
     try {
       bool success = true;
-      if (config.action != null) {
-        success = await config.action!().timeout(
+      final action = config.action;
+      if (action != null) {
+        success = await action().timeout(
           config.timeout,
           onTimeout: () => throw TimeoutException('Task ${config.name} timed out'),
         );
@@ -262,8 +263,9 @@ class BackgroundSchedulerMaintainabilityController {
         failing++;
       }
 
-      if (entry.value.nextScheduledTime != null &&
-          now.isAfter(entry.value.nextScheduledTime!.add(const Duration(minutes: 15)))) {
+      final nextTime = entry.value.nextScheduledTime;
+      if (nextTime != null &&
+          now.isAfter(nextTime.add(const Duration(minutes: 15)))) {
         missed.add(entry.key);
       }
     }

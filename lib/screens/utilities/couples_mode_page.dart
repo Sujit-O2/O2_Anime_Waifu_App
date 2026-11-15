@@ -83,6 +83,7 @@ class _CouplesModePageState extends State<CouplesModePage>
           _roomCode = code;
           _isLocalMode = false;
           _listenToRoom(code);
+          if (!mounted) return;
           setState(() => _loading = false);
           return;
         }
@@ -92,6 +93,7 @@ class _CouplesModePageState extends State<CouplesModePage>
     }
     // Fallback to local SharedPreferences
     await _loadLocalData();
+    if (!mounted) return;
     setState(() => _loading = false);
   }
 
@@ -137,17 +139,22 @@ class _CouplesModePageState extends State<CouplesModePage>
       _anniversary = annivStr != null ? DateTime.tryParse(annivStr) : null;
       final notesRaw = prefs.getString('couple_notes') ?? '[]';
       try {
-        _sharedNotes = List<String>.from(
-          (jsonDecode(notesRaw) as List).cast<String>(),
-        );
+        final decodedNotes = jsonDecode(notesRaw);
+        if (decodedNotes is List) {
+          _sharedNotes = decodedNotes.map((e) => e.toString()).toList();
+        }
       } catch (e, st) {
         AppLogger.warn('CouplesMode', 'Caught: $e', e, st);
       }
       final thinkingRaw = prefs.getString('couple_thinking') ?? '[]';
       try {
-        _thinkingOfYou = (jsonDecode(thinkingRaw) as List)
-            .map((e) => _ThinkingOfYou.fromJson(e as Map<String, dynamic>))
-            .toList();
+        final decodedThinking = jsonDecode(thinkingRaw);
+        if (decodedThinking is List) {
+          _thinkingOfYou = decodedThinking
+              .whereType<Map<dynamic, dynamic>>()
+              .map((e) => _ThinkingOfYou.fromJson(Map<String, dynamic>.from(e)))
+              .toList();
+        }
       } catch (e, st) {
         AppLogger.warn('CouplesMode', 'Caught: $e', e, st);
       }

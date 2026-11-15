@@ -213,10 +213,10 @@ class _ThemesPageState extends State<ThemesPage> {
           FutureBuilder<List<CustomTheme>>(
             future: _customThemeService.getAllCustomThemes(),
             builder: (ctx, snap) {
-              if (!snap.hasData || snap.data!.isEmpty) {
+              final customThemes = snap.data;
+              if (customThemes == null || customThemes.isEmpty) {
                 return const SliverToBoxAdapter(child: SizedBox.shrink());
               }
-              final customThemes = snap.data!;
               return SliverToBoxAdapter(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
@@ -344,7 +344,7 @@ class _ThemesPageState extends State<ThemesPage> {
   }
 
   void _showCreateThemeDialog() {
-    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
+    final tokens = Theme.of(context).extension<AppDesignTokens>() ?? AppDesignTokens.fallback();
     final nameCtrl = TextEditingController();
     final primaryColorNotifier = ValueNotifier<Color>(Colors.red);
     final accentColorNotifier = ValueNotifier<Color>(tokens.glowColor);
@@ -498,7 +498,7 @@ class _ThemesPageState extends State<ThemesPage> {
   }
 
   Widget _colorPickerRow(String label, Color color, Function(Color) onChanged) {
-    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
+    final tokens = Theme.of(context).extension<AppDesignTokens>() ?? AppDesignTokens.fallback();
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [

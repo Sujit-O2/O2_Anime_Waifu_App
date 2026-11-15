@@ -180,7 +180,7 @@ class StreakService {
       kept[date] = ordinal;
     }
     final sorted = kept.keys.toList()
-      ..sort((a, b) => kept[a]!.compareTo(kept[b]!));
+      ..sort((a, b) => (kept[a] ?? 0).compareTo(kept[b] ?? 0));
     return sorted;
   }
 

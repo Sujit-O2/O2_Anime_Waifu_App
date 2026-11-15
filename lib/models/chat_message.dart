@@ -194,6 +194,7 @@ class ChatMessage extends Equatable {
     if (reaction != null) 'reaction': reaction,
     if (imagePath != null) 'imagePath': imagePath,
     if (imageUrl != null) 'imageUrl': imageUrl,
+    if (audioUrl != null) 'audioUrl': audioUrl,
     if (videoUrl != null) 'videoUrl': videoUrl,
     // Only persisted when it differs from the role-derived default, so existing
     // stored chats do not grow a redundant field — [fromJson] restores the
@@ -219,10 +220,12 @@ class ChatMessage extends Equatable {
     if (str.isEmpty) return DateTime.now();
     // Firestore `Timestamp` serializes as "Timestamp(seconds=<n>, nanos=<n>)".
     final secondsMatch = RegExp(r'seconds=(\d+)').firstMatch(str);
-    if (secondsMatch != null) {
-      return DateTime.fromMillisecondsSinceEpoch(
-        int.parse(secondsMatch.group(1)!) * 1000,
-      );
+    final secondsStr = secondsMatch?.group(1);
+    if (secondsStr != null) {
+      final parsed = int.tryParse(secondsStr);
+      if (parsed != null) {
+        return DateTime.fromMillisecondsSinceEpoch(parsed * 1000);
+      }
     }
     return DateTime.tryParse(str) ?? DateTime.now();
   }

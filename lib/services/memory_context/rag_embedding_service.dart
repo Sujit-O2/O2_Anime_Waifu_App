@@ -1,9 +1,8 @@
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:convert';
 import 'dart:math' as math;
+import 'package:anime_waifu/services/security/encrypted_store.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
-
-import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 
 /// ─────────────────────────────────────────────────────────────────────────────
 /// RagEmbeddingService — True Vector Embedding RAG for AI Chat
@@ -29,10 +28,10 @@ class RagEmbeddingService {
   RagEmbeddingService._();
 
   static const String _storageKey = 'rag_vector_store_v1';
-  static const String _embeddingModel = 'text-embedding-3-small';
   static const int _maxStoredChunks = 200;
   static const int _topK = 5;
-  static const double _minSimilarity = 0.35;
+  static const int _embeddingDimensions = 384;
+  static const double _minSimilarity = 0.18;
   static const int _cooldownSeconds =
       300; // Min seconds between RAG calls (PERF-007: 5-min)
   static const int _minTextLength =
@@ -51,8 +50,9 @@ class RagEmbeddingService {
     if (currentMessage.trim().length < _minTextLength) return '';
 
     // Cooldown: skip if last call was too recent
-    if (_lastRagCall != null) {
-      final elapsed = DateTime.now().difference(_lastRagCall!).inSeconds;
+    final lastCall = _lastRagCall;
+    if (lastCall != null) {
+      final elapsed = DateTime.now().difference(lastCall).inSeconds;
       if (elapsed < _cooldownSeconds) {
         AppLogger.debug(
           'General',
@@ -63,12 +63,7 @@ class RagEmbeddingService {
     }
 
     try {
-      final apiKey = await _getApiKey();
-      if (apiKey == null || apiKey.isEmpty) return '';
-
-      // ── SINGLE API CALL: embed the current message ─────────────────────
-      final queryEmbedding = await _embed(currentMessage, apiKey);
-      if (queryEmbedding == null) return '';
+      final queryEmbedding = _embed(currentMessage);
 
       _lastRagCall = DateTime.now();
 
@@ -109,7 +104,7 @@ class RagEmbeddingService {
       if (topResults.isEmpty) return '';
 
       final buf = StringBuffer(
-        '\n// [RAG Memory Retrieval — semantically relevant past conversations]:\n',
+        '\n// [RAG Memory Retrieval — locally matched past conversations]:\n',
       );
       for (final r in topResults) {
         final age = DateTime.now().difference(r.chunk.timestamp);
@@ -140,11 +135,7 @@ class RagEmbeddingService {
     if (_assistantMsgCount % 3 != 0) return; // Skip 2 out of 3
 
     try {
-      final apiKey = await _getApiKey();
-      if (apiKey == null || apiKey.isEmpty) return;
-
-      final embedding = await _embed(text, apiKey);
-      if (embedding == null) return;
+      final embedding = _embed(text);
 
       final store = await _loadStore();
       store.add(
@@ -169,9 +160,6 @@ class RagEmbeddingService {
 
   /// Bulk ingest (e.g., memories on first run). Rate limited internally.
   Future<void> ingestBulk(List<String> texts, String source) async {
-    final apiKey = await _getApiKey();
-    if (apiKey == null || apiKey.isEmpty) return;
-
     for (final text in texts) {
       if (text.trim().length < _minTextLength) continue;
       try {
@@ -179,8 +167,7 @@ class RagEmbeddingService {
         final textHash = text.hashCode.toString();
         if (store.any((c) => c.id == textHash)) continue;
 
-        final embedding = await _embed(text, apiKey);
-        if (embedding == null) continue;
+        final embedding = _embed(text);
 
         store.add(
           RagChunk(
@@ -205,39 +192,50 @@ class RagEmbeddingService {
     }
   }
 
-  // ── EMBEDDING API CALL ─────────────────────────────────────────────────────
-  Future<List<double>?> _embed(String text, String apiKey) async {
-    try {
-      final resp = await secureHttpClient
-          .post(
-            Uri.parse('https://api.openai.com/v1/embeddings'),
-            headers: {
-              'Authorization': 'Bearer $apiKey',
-              'Content-Type': 'application/json',
-            },
-            body: jsonEncode({
-              'model': _embeddingModel,
-              'input': text.replaceAll('\n', ' ').trim(),
-            }),
-          )
-          .timeout(const Duration(seconds: 15));
-
-      if (resp.statusCode == 200) {
-        final data = jsonDecode(resp.body);
-        final embeddingData = data['data']?[0]?['embedding'] as List?;
-        if (embeddingData != null) {
-          return embeddingData
-              .map<double>((e) => (e as num).toDouble())
-              .toList();
+  List<double> _embed(String text) {
+    final vector = List<double>.filled(_embeddingDimensions, 0);
+    final tokens = <List<int>>[];
+    for (final rawToken in text.toLowerCase().split(RegExp(r'\s+'))) {
+      final runes = rawToken.runes.where(_isWordRune).toList();
+      if (runes.isEmpty) continue;
+      tokens.add(runes);
+      _addFeature(vector, runes, 1.5);
+      for (var size = 2; size <= 3; size++) {
+        if (runes.length < size) continue;
+        for (var start = 0; start <= runes.length - size; start++) {
+          _addFeature(vector, runes.sublist(start, start + size), 1);
         }
-      } else {
-        AppLogger.debug('General', 'Embedding API ${resp.statusCode}');
       }
-      return null;
-    } catch (e) {
-      AppLogger.debug('General', 'Embedding API failed: $e');
-      return null;
     }
+    for (var i = 1; i < tokens.length; i++) {
+      _addFeature(vector, [...tokens[i - 1], 32, ...tokens[i]], 0.5);
+    }
+    return vector;
+  }
+
+  bool _isWordRune(int rune) {
+    if ((rune >= 48 && rune <= 57) ||
+        (rune >= 65 && rune <= 90) ||
+        (rune >= 97 && rune <= 122)) {
+      return true;
+    }
+    return (rune >= 0x00c0 && rune <= 0x02ff) ||
+        (rune >= 0x0300 && rune <= 0x052f) ||
+        (rune >= 0x0590 && rune <= 0x08ff) ||
+        (rune >= 0x0900 && rune <= 0x0dff) ||
+        (rune >= 0x0e00 && rune <= 0x0eff) ||
+        (rune >= 0x3040 && rune <= 0x30ff) ||
+        (rune >= 0x3400 && rune <= 0x9fff) ||
+        (rune >= 0xac00 && rune <= 0xd7af);
+  }
+
+  void _addFeature(List<double> vector, List<int> runes, double weight) {
+    var hash = 0x811c9dc5;
+    for (final rune in runes) {
+      hash = ((hash ^ rune) * 0x01000193) & 0xffffffff;
+    }
+    final index = hash % _embeddingDimensions;
+    vector[index] += (hash & 0x80000000) == 0 ? weight : -weight;
   }
 
   // ── COSINE SIMILARITY ──────────────────────────────────────────────────────
@@ -253,18 +251,76 @@ class RagEmbeddingService {
     return magnitude > 0 ? dot / magnitude : 0.0;
   }
 
-  // ── LOCAL STORAGE ──────────────────────────────────────────────────────────
+  /// Evaluates cosine similarity between two embedding vectors.
+  double computeSimilarity(List<double> a, List<double> b) =>
+      _cosineSimilarity(a, b);
+
+  /// Generates a deterministic 384-dimensional character n-gram feature hashing vector.
+  List<double> computeEmbedding(String text) => _embed(text);
+
+  /// Search the vector store directly with top-K cosine ranking.
+  Future<List<RagResult>> search(
+    String query, {
+    int topK = _topK,
+    double minSimilarity = _minSimilarity,
+  }) async {
+    final queryEmbedding = _embed(query);
+    final store = await _loadStore();
+    final results = <RagResult>[];
+
+    for (final chunk in store) {
+      if (chunk.embedding.isEmpty) continue;
+      final sim = _cosineSimilarity(queryEmbedding, chunk.embedding);
+      if (sim >= minSimilarity) {
+        results.add(RagResult(chunk: chunk, similarity: sim));
+      }
+    }
+
+    results.sort((a, b) => b.similarity.compareTo(a.similarity));
+    return results.take(topK).toList();
+  }
+
+  /// Resets cooldown (used in tests or manual forced refresh).
+  void resetCooldown() {
+    _lastRagCall = null;
+  }
+
+  // ── LOCAL STORAGE (Encrypted at rest with fallback) ─────────────────────────
   Future<List<RagChunk>> _loadStore() async {
-    if (_cache != null) return _cache!;
+    final cached = _cache;
+    if (cached != null) return cached;
     try {
       final prefs = PrefsCache.instance;
       final raw = prefs.getString(_storageKey);
       if (raw == null || raw.isEmpty) return [];
-      final list = jsonDecode(raw) as List;
-      _cache = list
+
+      String decodedJson = raw;
+      try {
+        final unsealed = await EncryptedStore.open(raw);
+        if (unsealed != null && unsealed.isNotEmpty) {
+          decodedJson = unsealed;
+        }
+      } catch (_) {
+        // Fall back to raw string (unencrypted legacy or test environment)
+      }
+
+      final list = jsonDecode(decodedJson) as List;
+      final loaded = list
           .map((j) => RagChunk.fromJson(j as Map<String, dynamic>))
+          .map(
+            (chunk) => chunk.embedding.length == _embeddingDimensions
+                ? chunk
+                : RagChunk(
+                    id: chunk.id,
+                    text: chunk.text,
+                    source: chunk.source,
+                    embedding: _embed(chunk.text),
+                    timestamp: chunk.timestamp,
+                  ),
+          )
           .toList();
-      return _cache!;
+      _cache = loaded;
+      return loaded;
     } catch (e) {
       AppLogger.debug('General', 'RAG store load failed: $e');
       return [];
@@ -275,19 +331,16 @@ class RagEmbeddingService {
     try {
       final prefs = PrefsCache.instance;
       final json = jsonEncode(store.map((c) => c.toJson()).toList());
-      await prefs.setString(_storageKey, json);
+      String toStore = json;
+      try {
+        toStore = await EncryptedStore.seal(json);
+      } catch (e) {
+        AppLogger.debug('General', 'RAG encrypted store seal failed, fallback to raw: $e');
+      }
+      await prefs.setString(_storageKey, toStore);
     } catch (e) {
       AppLogger.debug('General', 'RAG store save failed: $e');
     }
-  }
-
-  Future<String?> _getApiKey() async {
-    // Try dotenv first (primary source)
-    final envKey = (const bool.hasEnvironment('API_KEY') ? const String.fromEnvironment('API_KEY') : null);
-    if (envKey != null && envKey.isNotEmpty) return envKey;
-    // Fallback to SharedPreferences dev override
-    final prefs = PrefsCache.instance;
-    return prefs.getString('dev_api_key_override');
   }
 
   // ── STATS ──────────────────────────────────────────────────────────────────

@@ -39,7 +39,7 @@ class _SocialEventPlannerPageState extends State<SocialEventPlannerPage>
   }
 
   Future<void> _createEvent() async {
-    if (!_formKey.currentState!.validate()) return;
+    if (!(_formKey.currentState?.validate() ?? false)) return;
 
     await _service.createEvent(
       title: _titleController.text,
@@ -61,6 +61,11 @@ class _SocialEventPlannerPageState extends State<SocialEventPlannerPage>
       _budgetController.clear();
       setState(() {});
     }
+  }
+
+  String _formatDate(DateTime dt) {
+    final s = dt.toString();
+    return s.length >= 10 ? s.substring(0, 10) : s;
   }
 
   @override
@@ -103,7 +108,8 @@ class _SocialEventPlannerPageState extends State<SocialEventPlannerPage>
                         labelText: 'Event Title',
                         prefixIcon: Icon(Icons.title),
                       ),
-                      validator: (v) => v?.isEmpty ?? true ? 'Required' : null,
+                      validator: (v) =>
+                          v == null || v.trim().isEmpty ? 'Required' : null,
                     ),
                     const SizedBox(height: 12),
                     TextFormField(
@@ -113,7 +119,8 @@ class _SocialEventPlannerPageState extends State<SocialEventPlannerPage>
                         prefixIcon: Icon(Icons.description),
                       ),
                       maxLines: 3,
-                      validator: (v) => v?.isEmpty ?? true ? 'Required' : null,
+                      validator: (v) =>
+                          v == null || v.trim().isEmpty ? 'Required' : null,
                     ),
                     const SizedBox(height: 12),
                     DropdownButtonFormField<EventType>(
@@ -128,7 +135,9 @@ class _SocialEventPlannerPageState extends State<SocialEventPlannerPage>
                           child: Text(type.label),
                         );
                       }).toList(),
-                      onChanged: (v) => setState(() => _eventType = v!),
+                      onChanged: (v) {
+                        if (v != null) setState(() => _eventType = v);
+                      },
                     ),
                     const SizedBox(height: 12),
                     TextFormField(
@@ -137,7 +146,8 @@ class _SocialEventPlannerPageState extends State<SocialEventPlannerPage>
                         labelText: 'Location',
                         prefixIcon: Icon(Icons.location_on),
                       ),
-                      validator: (v) => v?.isEmpty ?? true ? 'Required' : null,
+                      validator: (v) =>
+                          v == null || v.trim().isEmpty ? 'Required' : null,
                     ),
                     const SizedBox(height: 12),
                     TextFormField(
@@ -147,13 +157,19 @@ class _SocialEventPlannerPageState extends State<SocialEventPlannerPage>
                         prefixIcon: Icon(Icons.attach_money),
                       ),
                       keyboardType: TextInputType.number,
-                      validator: (v) => v?.isEmpty ?? true ? 'Required' : null,
+                      validator: (v) {
+                        if (v == null || v.trim().isEmpty) return 'Required';
+                        if (double.tryParse(v.trim()) == null) {
+                          return 'Enter valid number';
+                        }
+                        return null;
+                      },
                     ),
                     const SizedBox(height: 16),
                     ListTile(
                       leading: const Icon(Icons.calendar_today),
                       title: const Text('Event Date'),
-                      subtitle: Text(_selectedDate.toString().substring(0, 10)),
+                      subtitle: Text(_formatDate(_selectedDate)),
                       trailing: const Icon(Icons.edit),
                       onTap: () async {
                         final date = await showDatePicker(
@@ -164,7 +180,7 @@ class _SocialEventPlannerPageState extends State<SocialEventPlannerPage>
                             const Duration(days: 365),
                           ),
                         );
-                        if (date != null) {
+                        if (date != null && mounted) {
                           setState(() => _selectedDate = date);
                         }
                       },
@@ -219,7 +235,7 @@ class _SocialEventPlannerPageState extends State<SocialEventPlannerPage>
                 ),
                 title: Text(event.title),
                 subtitle: Text(
-                  '${event.type.label} • ${event.date.toString().substring(0, 10)}',
+                  '${event.type.label} • ${_formatDate(event.date)}',
                 ),
                 children: [
                   Padding(

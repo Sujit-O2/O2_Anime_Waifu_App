@@ -1,4 +1,5 @@
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
+import 'package:injectable/injectable.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'dart:async';
 import 'dart:convert';
@@ -8,6 +9,7 @@ import 'dart:math';
 import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/services/app_log.dart';
 import 'package:anime_waifu/services/ai/response_gate.dart';
+import 'package:anime_waifu/services/ai/offline_slm_service.dart';
 import 'package:anime_waifu/services/ai_personalization/offline_ai_service.dart';
 import 'package:anime_waifu/services/database_storage/long_term_memory_db.dart';
 import 'package:anime_waifu/services/email/email_service.dart';
@@ -69,6 +71,7 @@ class _CachedResponse {
 }
 
 /// Groq API
+@lazySingleton
 class ApiService {
   static final _secureRandom = Random.secure();
 
@@ -227,6 +230,13 @@ class ApiService {
         final lastUserMsg = messages.isNotEmpty
             ? messages.last['content']?.toString() ?? ''
             : '';
+        // FEAT-AI-005: try the on-device SLM first, then keyword fallback.
+        final slm = await OfflineSlmService.instance.generate(
+          lastUserMsg,
+          mood: offlineMood,
+        );
+        final slmText = slm.text;
+        if (slm.isSuccess && slmText != null) return slmText;
         return await OfflineAiService.instance.generateLocalResponse(
           lastUserMsg,
           offlineMood,
@@ -281,6 +291,13 @@ class ApiService {
     if (keys.isEmpty) {
       final lastUserMsg = messages.last['content']?.toString() ?? '';
       AppLogger.debug('API', 'No API keys configured — using offline fallback');
+      // FEAT-AI-005: on-device SLM first, keyword fallback second.
+      final slm = await OfflineSlmService.instance.generate(
+        lastUserMsg,
+        mood: offlineMood,
+      );
+      final slmText = slm.text;
+      if (slm.isSuccess && slmText != null) return slmText;
       return OfflineAiService.instance.generateLocalResponse(
         lastUserMsg,
         offlineMood,
@@ -640,6 +657,12 @@ class ApiService {
       final lastUserMsg = messages.isNotEmpty
           ? messages.last['content'].toString()
           : '';
+      final slm = await OfflineSlmService.instance.generate(
+        lastUserMsg,
+        mood: offlineMood,
+      );
+      final slmText = slm.text;
+      if (slm.isSuccess && slmText != null) return slmText;
       return await OfflineAiService.instance.generateLocalResponse(
         lastUserMsg,
         offlineMood,

@@ -42,16 +42,19 @@ class FocusSession {
   };
 
   factory FocusSession.fromJson(Map<String, dynamic> json) => FocusSession(
-    id: json['id'],
-    goal: json['goal'],
-    plannedDuration: json['plannedDuration'],
-    actualTime: json['actualTime'],
-    startTime: DateTime.parse(json['startTime']),
-    endTime: json['endTime'] != null ? DateTime.parse(json['endTime']) : null,
-    isPaused: json['isPaused'] ?? false,
-    distractions: json['distractions'] ?? 0,
-    score: json['score'] ?? 0,
-    notes: json['notes'] ?? '',
+    id: json['id']?.toString() ?? '',
+    goal: json['goal']?.toString() ?? '',
+    plannedDuration: (json['plannedDuration'] as num?)?.toInt() ?? 0,
+    actualTime: (json['actualTime'] as num?)?.toInt() ?? 0,
+    startTime: DateTime.tryParse(json['startTime']?.toString() ?? '') ??
+        DateTime.now(),
+    endTime: json['endTime'] != null
+        ? DateTime.tryParse(json['endTime'].toString())
+        : null,
+    isPaused: json['isPaused'] == true,
+    distractions: (json['distractions'] as num?)?.toInt() ?? 0,
+    score: (json['score'] as num?)?.toInt() ?? 0,
+    notes: json['notes']?.toString() ?? '',
   );
 }
 
@@ -84,23 +87,24 @@ class FocusModeService {
   }
 
   Future<FocusSession?> endFocusSession() async {
-    if (_activeSession == null) return null;
+    final session = _activeSession;
+    if (session == null) return null;
     final endTime = DateTime.now();
     final totalElapsed = endTime
-        .difference(_activeSession!.startTime)
+        .difference(session.startTime)
         .inSeconds;
     final distractions = _calculateDistractions(totalElapsed);
     final score = _calculateScore(
-      _activeSession!.plannedDuration,
+      session.plannedDuration,
       totalElapsed,
       distractions,
     );
     final completedSession = FocusSession(
-      id: _activeSession!.id,
-      goal: _activeSession!.goal,
-      plannedDuration: _activeSession!.plannedDuration,
+      id: session.id,
+      goal: session.goal,
+      plannedDuration: session.plannedDuration,
       actualTime: totalElapsed,
-      startTime: _activeSession!.startTime,
+      startTime: session.startTime,
       endTime: endTime,
       distractions: distractions,
       score: score,
@@ -118,52 +122,53 @@ class FocusModeService {
   }
 
   Future<void> pauseSession() async {
-    if (_activeSession != null && !_activeSession!.isPaused) {
+    final session = _activeSession;
+    if (session != null && !session.isPaused) {
       _pauseStartTime = DateTime.now();
-      _activeSession = FocusSession(
-        id: _activeSession!.id,
-        goal: _activeSession!.goal,
-        plannedDuration: _activeSession!.plannedDuration,
-        actualTime: _activeSession!.actualTime,
-        startTime: _activeSession!.startTime,
-        endTime: _activeSession!.endTime,
+      final updated = FocusSession(
+        id: session.id,
+        goal: session.goal,
+        plannedDuration: session.plannedDuration,
+        actualTime: session.actualTime,
+        startTime: session.startTime,
+        endTime: session.endTime,
         isPaused: true,
-        distractions: _activeSession!.distractions,
-        score: _activeSession!.score,
-        notes: _activeSession!.notes,
+        distractions: session.distractions,
+        score: session.score,
+        notes: session.notes,
       );
+      _activeSession = updated;
       final prefs = _prefs;
       await prefs.setString(
         _activeSessionKey,
-        jsonEncode(_activeSession!.toJson()),
+        jsonEncode(updated.toJson()),
       );
     }
   }
 
   Future<void> resumeSession() async {
-    if (_activeSession != null &&
-        _activeSession!.isPaused &&
-        _pauseStartTime != null) {
-      final pauseDuration = DateTime.now()
-          .difference(_pauseStartTime!)
-          .inSeconds;
-      _activeSession = FocusSession(
-        id: _activeSession!.id,
-        goal: _activeSession!.goal,
-        plannedDuration: _activeSession!.plannedDuration,
-        actualTime: _activeSession!.actualTime + pauseDuration,
-        startTime: _activeSession!.startTime,
-        endTime: _activeSession!.endTime,
+    final session = _activeSession;
+    final pauseStart = _pauseStartTime;
+    if (session != null && session.isPaused && pauseStart != null) {
+      final pauseDuration = DateTime.now().difference(pauseStart).inSeconds;
+      final updated = FocusSession(
+        id: session.id,
+        goal: session.goal,
+        plannedDuration: session.plannedDuration,
+        actualTime: session.actualTime + pauseDuration,
+        startTime: session.startTime,
+        endTime: session.endTime,
         isPaused: false,
-        distractions: _activeSession!.distractions,
-        score: _activeSession!.score,
-        notes: _activeSession!.notes,
+        distractions: session.distractions,
+        score: session.score,
+        notes: session.notes,
       );
+      _activeSession = updated;
       _pauseStartTime = null;
       final prefs = _prefs;
       await prefs.setString(
         _activeSessionKey,
-        jsonEncode(_activeSession!.toJson()),
+        jsonEncode(updated.toJson()),
       );
     }
   }
@@ -171,9 +176,17 @@ class FocusModeService {
   Future<List<FocusSession>> getSessionHistory() async {
     final prefs = _prefs;
     final data = prefs.getString(_sessionsKey);
-    if (data == null) return [];
-    final List<dynamic> jsonList = jsonDecode(data);
-    return jsonList.map((json) => FocusSession.fromJson(json)).toList();
+    if (data == null || data.isEmpty) return [];
+    try {
+      final decoded = jsonDecode(data);
+      if (decoded is! List) return [];
+      return decoded
+          .whereType<Map<dynamic, dynamic>>()
+          .map((json) => FocusSession.fromJson(Map<String, dynamic>.from(json)))
+          .toList();
+    } catch (_) {
+      return [];
+    }
   }
 
   Future<Map<String, dynamic>> getFocusStats() async {
@@ -182,17 +195,16 @@ class FocusModeService {
     final weekStart = now.subtract(Duration(days: now.weekday - 1));
     final monthStart = DateTime(now.year, now.month, 1);
     final weekSessions = sessions
-        .where((s) => s.endTime != null && s.endTime!.isAfter(weekStart))
+        .where((s) => s.endTime?.isAfter(weekStart) ?? false)
         .toList();
     final monthSessions = sessions
-        .where((s) => s.endTime != null && s.endTime!.isAfter(monthStart))
+        .where((s) => s.endTime?.isAfter(monthStart) ?? false)
         .toList();
     int calculateStreak(List<FocusSession> allSessions) {
       final dates = allSessions
-          .where((s) => s.endTime != null)
-          .map(
-            (s) => DateTime(s.endTime!.year, s.endTime!.month, s.endTime!.day),
-          )
+          .map((s) => s.endTime)
+          .whereType<DateTime>()
+          .map((e) => DateTime(e.year, e.month, e.day))
           .toSet()
           .toList();
       dates.sort((a, b) => b.compareTo(a));
@@ -269,10 +281,11 @@ class FocusModeService {
   }
 
   int getDistractionCount() {
-    if (_activeSession == null) return 0;
+    final session = _activeSession;
+    if (session == null) return 0;
     final elapsed =
-        DateTime.now().difference(_activeSession!.startTime).inSeconds -
-        _activeSession!.actualTime;
+        DateTime.now().difference(session.startTime).inSeconds -
+        session.actualTime;
     return _calculateDistractions(elapsed);
   }
 
@@ -295,8 +308,18 @@ class FocusModeService {
     if (_activeSession != null) return _activeSession;
     final prefs = _prefs;
     final data = prefs.getString(_activeSessionKey);
-    if (data == null) return null;
-    _activeSession = FocusSession.fromJson(jsonDecode(data));
+    if (data == null || data.isEmpty) return null;
+    try {
+      final decoded = jsonDecode(data);
+      if (decoded is Map<String, dynamic>) {
+        _activeSession = FocusSession.fromJson(decoded);
+      } else if (decoded is Map) {
+        _activeSession =
+            FocusSession.fromJson(Map<String, dynamic>.from(decoded));
+      }
+    } catch (_) {
+      return null;
+    }
     return _activeSession;
   }
 
@@ -308,11 +331,13 @@ class FocusModeService {
       final date = DateTime(now.year, now.month, now.day - i);
       final key = '${date.month}/${date.day}';
       final daySessions = sessions.where(
-        (s) =>
-            s.endTime != null &&
-            s.endTime!.year == date.year &&
-            s.endTime!.month == date.month &&
-            s.endTime!.day == date.day,
+        (s) {
+          final end = s.endTime;
+          return end != null &&
+              end.year == date.year &&
+              end.month == date.month &&
+              end.day == date.day;
+        },
       );
       result[key] = daySessions.fold(0, (sum, s) => sum + s.actualTime);
     }

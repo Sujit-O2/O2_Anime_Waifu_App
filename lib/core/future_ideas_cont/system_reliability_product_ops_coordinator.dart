@@ -210,8 +210,8 @@ class MonetizationTrustExperimentEngine {
     if (variants == null || variants.isEmpty) return null;
 
     final key = '${userId}_$experimentId';
-    if (_userAssignments.containsKey(key)) {
-      final assignedId = _userAssignments[key]!;
+    final assignedId = _userAssignments[key];
+    if (assignedId != null) {
       return variants.firstWhere((v) => v.variantId == assignedId, orElse: () => variants.first);
     }
 
@@ -1061,7 +1061,8 @@ class MultiFeatureComponentOrchestrationBus {
       bool canPreemptAll = true;
       final preemptTargets = <FeatureComponentType>{};
       for (var res in conflictingResources) {
-        final holdingComp = _lockedResources[res]!;
+        final holdingComp = _lockedResources[res];
+        if (holdingComp == null) continue;
         final holdingReq = _activeComponents[holdingComp];
         if (holdingReq != null && holdingReq.priority.value >= request.priority.value) {
           canPreemptAll = false;

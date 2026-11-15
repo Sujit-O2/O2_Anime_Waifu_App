@@ -8,7 +8,11 @@ void main() {
 
     setUpAll(() async {
       // Initialize dotenv with test values
-      await dotenv.load(fileName: '.env');
+      try {
+        await dotenv.load(fileName: '.env');
+      } catch (_) {
+        dotenv.testLoad(fileInput: 'GROQ_API_KEY=test_groq_key_12345\n');
+      }
     });
 
     setUp(() {

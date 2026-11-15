@@ -43,18 +43,20 @@ class ResponsiveLayout extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final width = constraints.maxWidth;
-        if (width >= AppBreakpoints.desktop && desktop != null) {
+        final desktopBuilder = desktop;
+        if (width >= AppBreakpoints.desktop && desktopBuilder != null) {
           return Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(
                 maxWidth: AppBreakpoints.maxContentWidth * 2,
               ),
-              child: desktop!(context),
+              child: desktopBuilder(context),
             ),
           );
         }
-        if (width >= AppBreakpoints.tablet && tablet != null) {
-          return tablet!(context);
+        final tabletBuilder = tablet;
+        if (width >= AppBreakpoints.tablet && tabletBuilder != null) {
+          return tabletBuilder(context);
         }
         return phone(context);
       },
@@ -78,8 +80,10 @@ class ResponsiveValue<T> {
   /// Resolves the value for [context] via [LayoutBuilder]-safe width.
   T of(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
-    if (width >= AppBreakpoints.desktop && desktop != null) return desktop!;
-    if (width >= AppBreakpoints.tablet && tablet != null) return tablet!;
+    final d = desktop;
+    if (width >= AppBreakpoints.desktop && d != null) return d;
+    final t = tablet;
+    if (width >= AppBreakpoints.tablet && t != null) return t;
     return phone;
   }
 }

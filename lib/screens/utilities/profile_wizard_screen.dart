@@ -594,8 +594,8 @@ class _ProfileWizardScreenState extends State<ProfileWizardScreen> {
   );
 
   static String _label(String value) => value
-      .replaceAllMapped(RegExp(r'[A-Z]'), (m) => ' ${m[0]}')
-      .replaceFirstMapped(RegExp(r'^[a-z]'), (m) => m[0]!.toUpperCase());
+      .replaceAllMapped(RegExp(r'[A-Z]'), (m) => ' ${m[0] ?? ''}')
+      .replaceFirstMapped(RegExp(r'^[a-z]'), (m) => m[0]?.toUpperCase() ?? '');
 }
 
 class _ChoiceTile extends StatelessWidget {

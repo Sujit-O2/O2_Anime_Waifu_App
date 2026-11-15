@@ -181,7 +181,9 @@ class MemoryPressureHandler with WidgetsBindingObserver {
   Future<void> _syncBatteryState() async {
     try {
       await BatteryAwareService.instance.init();
-    } catch (_) {}
+    } catch (e, stackTrace) {
+        debugPrint('Ignoring error in memory_pressure_handler.dart: $e $stackTrace');
+      }
   }
 }
 

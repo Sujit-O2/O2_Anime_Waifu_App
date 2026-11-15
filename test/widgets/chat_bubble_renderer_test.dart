@@ -47,7 +47,7 @@ void main() {
                 onShowNotification: (_) {},
                 onDownloadImage: (_) {},
                 onRetryFailedMessage: onRetryFailedMessage,
-                chatImageAsset: 'assets/img/zero_two/bg.jpg',
+                chatImageAsset: 'assets/img/zero_two/bg.webp',
                 effectiveChatCustomPath: null,
                 imageProviderFor: ({required assetPath, required customPath}) =>
                     AssetImage(customPath ?? assetPath),

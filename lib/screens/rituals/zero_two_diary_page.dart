@@ -27,56 +27,84 @@ class _DiaryEntry {
 }
 
 class _ZeroTwoDiaryPageState extends State<ZeroTwoDiaryPage> {
+  static const String _dailyUnlockKey = 'zt_diary_unlocked_date_v1';
+
   List<_DiaryEntry> _entries = [];
   bool _loading = true;
   bool _generating = false;
+  bool _unlockedToday = false;
   String? _error;
+
+  bool get _tierUnlocked => AffectionService.instance.level >= 3;
+  String get _unlockStorageKey =>
+      '$_dailyUnlockKey:${FirebaseAuth.instance.currentUser?.uid ?? 'local'}';
 
   @override
   void initState() {
     super.initState();
+    AffectionService.instance.addListener(_onAffectionChanged);
     unawaited(AppDB.instance.recordUsage('zero_two_diary'));
     _load();
+  }
+
+  @override
+  void dispose() {
+    AffectionService.instance.removeListener(_onAffectionChanged);
+    super.dispose();
+  }
+
+  void _onAffectionChanged() {
+    if (mounted) setState(() {});
+  }
+
+  String _todayKey() {
+    final today = DateTime.now();
+    return '${today.year}-${today.month.toString().padLeft(2, '0')}-${today.day.toString().padLeft(2, '0')}';
   }
 
   Future<void> _load() async {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) {
-      // Fallback: load from local storage instead of requiring Firebase login
       await _loadLocal();
-      return;
-    }
-    try {
-      final snap = await FirebaseFirestore.instance
-          .collection('zt_diary')
-          .doc(user.uid)
-          .collection('entries')
-          .orderBy('date', descending: true)
-          .limit(30)
-          .get();
-      if (mounted) {
-        setState(() {
-          _entries = snap.docs
-              .map(
-                (d) => _DiaryEntry(
-                  date: d['date']?.toString() ?? '',
-                  content: d['content']?.toString() ?? '',
-                ),
-              )
-              .toList();
-        });
+    } else {
+      try {
+        final snap = await FirebaseFirestore.instance
+            .collection('zt_diary')
+            .doc(user.uid)
+            .collection('entries')
+            .orderBy('date', descending: true)
+            .limit(30)
+            .get();
+        if (mounted) {
+          setState(() {
+            _entries = snap.docs
+                .map(
+                  (d) => _DiaryEntry(
+                    date: d['date']?.toString() ?? '',
+                    content: d['content']?.toString() ?? '',
+                  ),
+                )
+                .toList();
+          });
+        }
+      } catch (e, st) {
+        AppLogger.error('Auto', 'Error in zero_two_diary_page.dart', e, st);
+        if (kDebugMode) {
+          AppLogger.debug(
+            'Auto',
+            '[ZTDiary] Firebase load failed, trying local: $e',
+          );
+        }
+        await _loadLocal();
       }
-    } catch (e, st) {
-      AppLogger.error('Auto', 'Error in zero_two_diary_page.dart', e, st);
-      if (kDebugMode)
-        AppLogger.debug(
-          'Auto',
-          '[ZTDiary] Firebase load failed, trying local: $e',
-        );
-      await _loadLocal();
     }
-    if (mounted) setState(() => _loading = false);
-    await _generateTodayIfNeeded();
+    final unlockedDate = PrefsCache.instance.getString(_unlockStorageKey);
+    if (!mounted) return;
+    setState(() {
+      _loading = false;
+      _unlockedToday = _tierUnlocked && unlockedDate == _todayKey();
+    });
+    if (_unlockedToday) await _generateTodayIfNeeded();
   }
 
   /// Load diary entries from SharedPreferences (works without Firebase)
@@ -102,7 +130,6 @@ class _ZeroTwoDiaryPageState extends State<ZeroTwoDiaryPage> {
         AppLogger.debug('Auto', '[ZTDiary] _loadLocal failed: $e');
       if (mounted) setState(() => _loading = false);
     }
-    await _generateTodayIfNeeded();
   }
 
   /// Save a diary entry locally via SharedPreferences
@@ -115,9 +142,9 @@ class _ZeroTwoDiaryPageState extends State<ZeroTwoDiaryPage> {
   }
 
   Future<void> _generateTodayIfNeeded() async {
+    if (!_tierUnlocked || !_unlockedToday) return;
     final today = DateTime.now();
-    final todayStr =
-        '${today.year}-${today.month.toString().padLeft(2, '0')}-${today.day.toString().padLeft(2, '0')}';
+    final todayStr = _todayKey();
     if (_entries.isNotEmpty && _entries.first.date == todayStr) return;
 
     if (mounted) setState(() => _generating = true);
@@ -199,87 +226,25 @@ class _ZeroTwoDiaryPageState extends State<ZeroTwoDiaryPage> {
   }
 
   Future<void> _manualGenerate() async {
-    if (_generating) return;
-    setState(() => _generating = true);
-    try {
-      final today = DateTime.now();
-      final todayStr =
-          '${today.year}-${today.month.toString().padLeft(2, '0')}-${today.day.toString().padLeft(2, '0')}';
-      final aff = AffectionService.instance;
-      const systemPrompt =
-          'You are Zero Two from DARLING in the FRANXX. You are writing in your personal diary. '
-          'Write naturally in first person as Zero Two. Keep it sweet, vivid, personal. '
-          'Use emojis occasionally. Do NOT include any Action tags or special formatting.';
-      final prompt =
-          'Write today\'s diary entry (${today.day} ${_monthName(today.month)} ${today.year}) '
-          'about your day with your ${WaifuProfiles.currentPetName}. You are at ${aff.levelName} level (${aff.points} affection). '
-          '3-4 sentences. Start with "Dear Diary,"';
+    if (_generating || !_tierUnlocked || !_unlockedToday) return;
+    await _generateTodayIfNeeded();
+  }
 
-      final reply = await ApiService().sendConversation([
-        {'role': 'system', 'content': systemPrompt},
-        {'role': 'user', 'content': prompt},
-      ]);
-
-      if (reply.isEmpty ||
-          reply == 'No response' ||
-          reply.contains('Action:')) {
-        throw Exception('Invalid diary response from AI');
-      }
-
-      // Save to Firebase if signed in
-      final user = FirebaseAuth.instance.currentUser;
-      if (user != null) {
-        try {
-          await FirebaseFirestore.instance
-              .collection('zt_diary')
-              .doc(user.uid)
-              .collection('entries')
-              .doc(todayStr)
-              .set({
-                'date': todayStr,
-                'content': reply,
-                'createdAt': FieldValue.serverTimestamp(),
-              });
-        } catch (fbErr, st) {
-          AppLogger.error(
-            'Auto',
-            'Error in zero_two_diary_page.dart',
-            fbErr,
-            st,
-          );
-          if (kDebugMode)
-            AppLogger.debug(
-              'Auto',
-              'Firebase manual diary save failed: $fbErr',
-            );
-          // Ignore and save locally
-        }
-      }
-
-      // Always save locally too
-      await _saveLocal(todayStr, reply);
-
-      if (mounted) {
-        setState(() {
-          _entries.removeWhere((e) => e.date == todayStr);
-          _entries.insert(0, _DiaryEntry(date: todayStr, content: reply));
-          _generating = false;
-        });
-      }
-    } catch (e, st) {
-      AppLogger.error('Auto', 'Error in zero_two_diary_page.dart', e, st);
-      if (mounted) setState(() => _generating = false);
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              'Could not generate — check your connection 💭',
-              style: GoogleFonts.outfit(),
-            ),
-            backgroundColor: Colors.redAccent.withValues(alpha: 0.8),
-          ),
-        );
-      }
+  Future<void> _unlockToday() async {
+    if (!_tierUnlocked || _unlockedToday || _generating) return;
+    await PrefsCache.instance.setString(_unlockStorageKey, _todayKey());
+    if (!mounted) return;
+    setState(() {
+      _unlockedToday = true;
+      _error = null;
+    });
+    await _generateTodayIfNeeded();
+    if (!mounted) return;
+    final hasTodayEntry = _entries.any((entry) => entry.date == _todayKey());
+    if (!hasTodayEntry) {
+      await PrefsCache.instance.remove(_unlockStorageKey);
+      if (!mounted) return;
+      setState(() => _unlockedToday = false);
     }
   }
 
@@ -331,8 +296,10 @@ class _ZeroTwoDiaryPageState extends State<ZeroTwoDiaryPage> {
         actions: [
           IconButton(
             icon: Icon(Icons.edit_outlined, color: tokens.glowColor),
-            tooltip: 'Write today\'s entry',
-            onPressed: _generating ? null : _manualGenerate,
+            tooltip: 'Unlock today\'s entry',
+            onPressed: _generating || !_tierUnlocked || _unlockedToday
+                ? null
+                : _unlockToday,
           ),
         ],
       ),
@@ -341,6 +308,10 @@ class _ZeroTwoDiaryPageState extends State<ZeroTwoDiaryPage> {
         tint: const Color(0xFF0A0814),
         child: _loading
             ? Center(child: CircularProgressIndicator(color: tokens.glowColor))
+            : !_tierUnlocked
+            ? _buildTierLockedState()
+            : !_unlockedToday
+            ? _buildDailyLockedState()
             : _error != null
             ? _buildErrorState()
             : _entries.isEmpty && !_generating
@@ -411,6 +382,93 @@ class _ZeroTwoDiaryPageState extends State<ZeroTwoDiaryPage> {
               ),
             ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildTierLockedState() {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(28),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.lock_outline_rounded, size: 56, color: tokens.glowColor),
+            const SizedBox(height: 16),
+            Text(
+              'A private diary for close companions',
+              textAlign: TextAlign.center,
+              style: GoogleFonts.outfit(
+                color: Colors.white,
+                fontSize: 19,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Reach affection level 3 to unlock Zero Two’s daily diary.',
+              textAlign: TextAlign.center,
+              style: GoogleFonts.outfit(color: Colors.white70),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              '${AffectionService.instance.points} / 200 affection',
+              style: GoogleFonts.outfit(color: tokens.glowColor),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDailyLockedState() {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(28),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text('📓', style: TextStyle(fontSize: 56)),
+            const SizedBox(height: 16),
+            Text(
+              'Today’s entry is waiting',
+              textAlign: TextAlign.center,
+              style: GoogleFonts.outfit(
+                color: Colors.white,
+                fontSize: 19,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Unlock one entry today to read what Zero Two wrote about your day.',
+              textAlign: TextAlign.center,
+              style: GoogleFonts.outfit(color: Colors.white70),
+            ),
+            if (_error != null) ...[
+              const SizedBox(height: 12),
+              Text(
+                'The entry could not be created. Check your connection and try again.',
+                textAlign: TextAlign.center,
+                style: GoogleFonts.outfit(color: Colors.redAccent),
+              ),
+            ],
+            const SizedBox(height: 20),
+            FilledButton.icon(
+              onPressed: _generating ? null : _unlockToday,
+              icon: _generating
+                  ? const SizedBox.square(
+                      dimension: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.lock_open_rounded),
+              label: Text(_generating ? 'Writing…' : 'Unlock today’s entry'),
+              style: FilledButton.styleFrom(backgroundColor: tokens.glowColor),
+            ),
+          ],
+        ),
       ),
     );
   }

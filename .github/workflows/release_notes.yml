@@ -1,0 +1,35 @@
+name: "Automated Release Notes & Drafter"
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+  workflow_dispatch:
+    inputs:
+      tag_name:
+        description: 'Tag name for release (e.g., v8.0.0)'
+        required: true
+        default: 'v8.0.0'
+
+permissions:
+  contents: write
+
+jobs:
+  release_drafter:
+    name: Generate Release Notes
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Generate Release Notes & Changelog
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.event.inputs.tag_name || github.ref_name }}
+          name: "🌸 O2-WAIFU ${{ github.event.inputs.tag_name || github.ref_name }}"
+          generate_release_notes: true
+          draft: false
+          prerelease: false

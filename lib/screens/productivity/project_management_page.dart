@@ -103,12 +103,13 @@ class _ProjectManagementPageState extends State<ProjectManagementPage>
   }
 
   Future<void> _createTask() async {
-    if (_taskTitleCtrl.text.trim().isEmpty || _selectedProjectId == null) {
+    final projectId = _selectedProjectId;
+    if (_taskTitleCtrl.text.trim().isEmpty || projectId == null) {
       return;
     }
     HapticGate.run(HapticFeedback.mediumImpact);
     await _service.createTask(
-      projectId: _selectedProjectId!,
+      projectId: projectId,
       title: _taskTitleCtrl.text.trim(),
       description: _taskDescCtrl.text.trim().isEmpty
           ? 'No description'
@@ -132,10 +133,11 @@ class _ProjectManagementPageState extends State<ProjectManagementPage>
         data: ThemeData.dark().copyWith(
           colorScheme: const ColorScheme.dark(primary: _accent),
         ),
-        child: child!,
+        child: child ?? const SizedBox.shrink(),
       ),
     );
     if (date != null) {
+      if (!mounted) return;
       setState(() {
         if (isProject) {
           _deadline = date;
@@ -508,10 +510,12 @@ class _ProjectManagementPageState extends State<ProjectManagementPage>
         ),
       );
     }
-    return ListView(
+    return ListView.builder(
       padding: const EdgeInsets.all(16),
-      children: [
-        ...projects.map((p) {
+      itemCount: projects.length + 1, // +1 bottom spacer
+      itemBuilder: (_, idx) {
+        if (idx == projects.length) return const SizedBox(height: 32);
+        final p = projects[idx];
           final c = _pColor(p.priority);
           final sc = _statusColor(p.status);
           final tasks = _service.getTasksForProject(p.id);
@@ -642,9 +646,7 @@ class _ProjectManagementPageState extends State<ProjectManagementPage>
               ],
             ),
           );
-        }),
-        const SizedBox(height: 32),
-      ],
+        },
     );
   }
 
@@ -690,7 +692,9 @@ class _ProjectManagementPageState extends State<ProjectManagementPage>
                   ),
                   child: DropdownButtonHideUnderline(
                     child: DropdownButton<String>(
-                      value: _selectedProjectId,
+                      value: projects.any((p) => p.id == _selectedProjectId)
+                          ? _selectedProjectId
+                          : null,
                       hint: Text(
                         /* TODO(i18n) */ 'Select Project',
                         style: GoogleFonts.outfit(

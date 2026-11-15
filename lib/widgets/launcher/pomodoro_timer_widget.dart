@@ -1,4 +1,5 @@
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
+import 'package:anime_waifu/config/app_palette.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -45,7 +46,7 @@ class _PomodoroTimerWidgetState extends State<PomodoroTimerWidget>
   int _loadSessionCount() {
     try {
       return PrefsCache.instance.getInt(_sessionsKey) ?? 0;
-    } catch (_) {
+    } catch (e) {
       return 0;
     }
   }
@@ -253,8 +254,8 @@ class _PomodoroTimerWidgetState extends State<PomodoroTimerWidget>
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       colors: _isBreak
-                          ? [LauncherColors.cyan, const Color(0xFF0891B2)]
-                          : [LauncherColors.accent, const Color(0xFFE11D48)],
+                          ? [LauncherColors.cyan, AppPalette.cFF0891B2]
+                          : [LauncherColors.accent, AppPalette.cFFE11D48],
                     ),
                     shape: BoxShape.circle,
                     boxShadow: [

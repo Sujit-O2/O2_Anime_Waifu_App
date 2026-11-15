@@ -57,36 +57,38 @@ class _StatsAndHabitsPageState extends State<StatsAndHabitsPage>
 
     for (var s in saved) {
       try {
-        final map = jsonDecode(s) as Map<String, dynamic>;
+        final decoded = jsonDecode(s);
+        if (decoded is! Map) continue;
+        final map = Map<String, dynamic>.from(decoded);
         final msg = ChatMessage.fromJson(map);
         if (msg.role == 'user') {
           final text = msg.content.toLowerCase();
           if (text.contains('anime') ||
               text.contains('manga') ||
               text.contains('otaku')) {
-            topics['anime'] = topics['anime']! + 1;
+            topics['anime'] = (topics['anime'] ?? 0) + 1;
           }
           if (text.contains('music') ||
               text.contains('song') ||
               text.contains('play')) {
-            topics['music'] = topics['music']! + 1;
+            topics['music'] = (topics['music'] ?? 0) + 1;
           }
           if (text.contains('game') ||
               text.contains('play') ||
               text.contains('wordle') ||
               text.contains('quiz')) {
-            topics['games'] = topics['games']! + 1;
+            topics['games'] = (topics['games'] ?? 0) + 1;
           }
           if (text.contains('sad') ||
               text.contains('happy') ||
               text.contains('feel') ||
               text.contains('love')) {
-            topics['feelings'] = topics['feelings']! + 1;
+            topics['feelings'] = (topics['feelings'] ?? 0) + 1;
           }
           if (text.contains('help') ||
               text.contains('how') ||
               text.contains('what')) {
-            topics['help'] = topics['help']! + 1;
+            topics['help'] = (topics['help'] ?? 0) + 1;
           }
         }
       } catch (e, st) {
@@ -110,14 +112,18 @@ class _StatsAndHabitsPageState extends State<StatsAndHabitsPage>
     final hString = prefs.getString('user_habits');
     if (hString != null) {
       try {
-        final List<dynamic> decoded = jsonDecode(hString);
-        if (!mounted) return;
-        setState(() {
-          _habits = decoded
-              .map((e) => Map<String, dynamic>.from(e as Map))
+        final decoded = jsonDecode(hString);
+        if (decoded is List) {
+          final habits = decoded
+              .whereType<Map<dynamic, dynamic>>()
+              .map((e) => Map<String, dynamic>.from(e))
               .toList();
-        });
-        _checkHabitResets();
+          if (!mounted) return;
+          setState(() {
+            _habits = habits;
+          });
+          _checkHabitResets();
+        }
       } catch (e, st) {
         AppLogger.error('stats_habits_page', '', e, st);
       }
@@ -162,22 +168,22 @@ class _StatsAndHabitsPageState extends State<StatsAndHabitsPage>
   }
 
   void _toggleHabit(int index) {
+    if (index < 0 || index >= _habits.length) return;
     setState(() {
       final hab = _habits[index];
       final now = DateTime.now();
       final today = '${now.year}-${now.month}-${now.day}';
+      final currentStreak = (hab['streak'] as num?)?.toInt() ?? 0;
 
       if (hab['isDoneToday'] == true) {
         // Undo
         hab['isDoneToday'] = false;
-        hab['streak'] = (hab['streak'] as int) > 0
-            ? (hab['streak'] as int) - 1
-            : 0;
+        hab['streak'] = currentStreak > 0 ? currentStreak - 1 : 0;
         hab['lastDoneDate'] = ''; // Overly simple, but works for immediate undo
       } else {
         // Do
         hab['isDoneToday'] = true;
-        hab['streak'] = (hab['streak'] as int) + 1;
+        hab['streak'] = currentStreak + 1;
         hab['lastDoneDate'] = today;
 
         // Reward affection for completing a habit!
@@ -188,6 +194,7 @@ class _StatsAndHabitsPageState extends State<StatsAndHabitsPage>
   }
 
   void _deleteHabit(int index) {
+    if (index < 0 || index >= _habits.length) return;
     setState(() {
       _habits.removeAt(index);
     });
@@ -359,7 +366,7 @@ class _StatsAndHabitsPageState extends State<StatsAndHabitsPage>
                           onPressed: () => _toggleHabit(i),
                         ),
                         title: Text(
-                          hab['name'],
+                          hab['name']?.toString() ?? '',
                           style: GoogleFonts.outfit(
                             color: Colors.white,
                             fontSize: 18,
@@ -372,7 +379,7 @@ class _StatsAndHabitsPageState extends State<StatsAndHabitsPage>
                           ),
                         ),
                         subtitle: Text(
-                          '🔥 ${hab['streak']} day streak',
+                          '🔥 ${hab['streak'] ?? 0} day streak',
                           style: TextStyle(color: Colors.orangeAccent.shade200),
                         ),
                         trailing: IconButton(

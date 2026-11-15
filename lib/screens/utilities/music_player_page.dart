@@ -4,7 +4,6 @@ import 'package:anime_waifu/services/audio_voice/music_player_service.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:flutter/semantics.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:on_audio_query/on_audio_query.dart';
 
@@ -628,13 +627,6 @@ class _MusicPlayerPageState extends State<MusicPlayerPage>
         color: Colors.white.withValues(alpha: 0.30),
         size: 80,
       ),
-    );
-  }
-
-  Widget _ctrlBtn(IconData icon, double size, VoidCallback onTap) {
-    return IconButton(
-      icon: Icon(icon, color: Colors.white.withValues(alpha: 0.7), size: size),
-      onPressed: onTap,
     );
   }
 

@@ -344,14 +344,15 @@ class RealWorldPresenceEngine with WidgetsBindingObserver {
     }
 
     // Battery
-    if (ctx.batteryLevel != null) {
-      if (ctx.batteryLevel! <= 10 && !ctx.isCharging) {
+    final battery = ctx.batteryLevel;
+    if (battery != null) {
+      if (battery <= 10 && !ctx.isCharging) {
         buf.writeln(
-          'Battery critically low (${ctx.batteryLevel}%) — worry about connection drop.',
+          'Battery critically low ($battery%) — worry about connection drop.',
         );
-      } else if (ctx.batteryLevel! <= 20 && !ctx.isCharging) {
+      } else if (battery <= 20 && !ctx.isCharging) {
         buf.writeln(
-          'Battery low (${ctx.batteryLevel}%) — gently remind to charge.',
+          'Battery low ($battery%) — gently remind to charge.',
         );
       } else if (ctx.isCharging) {
         buf.writeln('Device is charging — no battery concerns.');
@@ -417,8 +418,9 @@ class RealWorldPresenceEngine with WidgetsBindingObserver {
     }
 
     // ── Low battery intervention ───────────────────────────────────────────
-    if (ctx.batteryLevel != null &&
-        ctx.batteryLevel! <= 15 &&
+    final battery = ctx.batteryLevel;
+    if (battery != null &&
+        battery <= 15 &&
         !ctx.isCharging) {
       final prefs = PrefsCache.instance;
       const key = 'last_battery_react';
@@ -427,8 +429,8 @@ class RealWorldPresenceEngine with WidgetsBindingObserver {
       if (nowMs - lastMs > const Duration(hours: 3).inMilliseconds) {
         await prefs.setInt(key, nowMs);
         return affection > 70
-            ? 'Darling! ${ctx.batteryLevel}% battery 😱 Please charge before we lose connection!'
-            : 'Your battery is dying at ${ctx.batteryLevel}%… plug in before we get cut off.';
+            ? 'Darling! $battery% battery 😱 Please charge before we lose connection!'
+            : 'Your battery is dying at $battery%… plug in before we get cut off.';
       }
     }
 

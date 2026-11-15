@@ -101,8 +101,8 @@ class _AppBootstrapState extends State<_AppBootstrap> {
           }
           await prefs.setBool(migratedKey, true);
         }
-      } catch (e) {
-        AppLogger.warn('AppBootstrap', 'Waifu reskin migration skipped: $e');
+      } catch (e, st) {
+        AppLogger.warn('AppBootstrap', 'Waifu reskin migration skipped: $e\n$st');
       }
 
       final activeCompanion = companionProfiles.active;
@@ -111,10 +111,10 @@ class _AppBootstrapState extends State<_AppBootstrap> {
           if (!mounted) return;
           await WaifuProfileApplier.apply(context, activeCompanion.personaId);
           await themeProvider.setAccentColor(activeCompanion.theme.color);
-        } catch (e) {
+        } catch (e, st) {
           AppLogger.warn(
             'AppBootstrap',
-            'Companion profile reskin skipped: $e',
+            'Companion profile reskin skipped: $e\n$st',
           );
         }
       }

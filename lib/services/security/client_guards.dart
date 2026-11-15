@@ -114,7 +114,7 @@ abstract final class SecureDelete {
     } catch (e) {
       try {
         await file.delete();
-      } catch (_) {
+      } catch (e) {
         /* best effort */
       }
       if (kDebugMode)

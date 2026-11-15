@@ -1,4 +1,5 @@
 import 'package:anime_waifu/services/ai_personalization/attention_strategy.dart';
+import 'package:injectable/injectable.dart';
 import 'package:anime_waifu/services/ai_personalization/attention_focus_system.dart';
 import 'package:anime_waifu/services/ai_personalization/context_awareness_service.dart';
 import 'package:anime_waifu/services/ai_personalization/emotional_moment_engine.dart';
@@ -26,6 +27,7 @@ import 'package:anime_waifu/services/user_profile/habit_life_service.dart';
 ///
 /// This is what the user specified as the "master state object."
 /// ─────────────────────────────────────────────────────────────────────────────
+@lazySingleton
 class MasterStateObject {
   static final MasterStateObject instance = MasterStateObject();
 

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:anime_waifu/config/app_palette.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:timezone/timezone.dart' as tz;
@@ -48,7 +49,7 @@ class _WorldClockWidgetState extends State<WorldClockWidget> {
     if (zoneId == 'utc') return _now.toUtc();
     try {
       return tz.TZDateTime.now(tz.getLocation(zoneId));
-    } catch (_) {
+    } catch (e) {
       // tz DB not initialised or unknown zone — fall back to UTC.
       return _now.toUtc();
     }
@@ -64,7 +65,7 @@ class _WorldClockWidgetState extends State<WorldClockWidget> {
           const GlassCardHeader(
             title: 'World Clock',
             icon: Icons.public_rounded,
-            accentColor: Color(0xFF3B82F6),
+            accentColor: AppPalette.cFF3B82F6,
           ),
           const SizedBox(height: LauncherWidgetSpacing.headerSpacing),
           ...(_zones.map((zone) {
@@ -74,7 +75,7 @@ class _WorldClockWidgetState extends State<WorldClockWidget> {
             final isNoon = displayTime.hour >= 12;
             final dotColor = isNoon
                 ? LauncherColors.gold
-                : const Color(0xFF3B82F6);
+                : AppPalette.cFF3B82F6;
 
             return Padding(
               padding: const EdgeInsets.only(

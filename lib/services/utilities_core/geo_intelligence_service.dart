@@ -39,11 +39,13 @@ class GeoPoint {
   };
 
   factory GeoPoint.fromJson(Map<String, dynamic> j) => GeoPoint(
-    lat: (j['lat'] as num).toDouble(),
-    lng: (j['lng'] as num).toDouble(),
-    timestamp: DateTime.fromMillisecondsSinceEpoch(j['ts'] as int),
-    label: j['label'] as String?,
-    visitCount: (j['visits'] as int?) ?? 1,
+    lat: (j['lat'] as num?)?.toDouble() ?? 0.0,
+    lng: (j['lng'] as num?)?.toDouble() ?? 0.0,
+    timestamp: j['ts'] != null
+        ? DateTime.fromMillisecondsSinceEpoch((j['ts'] as num).toInt())
+        : DateTime.now(),
+    label: j['label']?.toString(),
+    visitCount: (j['visits'] as num?)?.toInt() ?? 1,
   );
 
   /// Haversine distance in meters
@@ -89,14 +91,16 @@ class GeoFence {
   };
 
   factory GeoFence.fromJson(Map<String, dynamic> j) => GeoFence(
-    id: j['id'] as String,
-    name: j['name'] as String,
-    lat: (j['lat'] as num).toDouble(),
-    lng: (j['lng'] as num).toDouble(),
-    radiusMeters: (j['radius'] as num).toDouble(),
-    triggerMessage: j['msg'] as String,
-    active: (j['active'] as bool?) ?? true,
-    createdAt: DateTime.fromMillisecondsSinceEpoch(j['created'] as int),
+    id: j['id']?.toString() ?? '',
+    name: j['name']?.toString() ?? '',
+    lat: (j['lat'] as num?)?.toDouble() ?? 0.0,
+    lng: (j['lng'] as num?)?.toDouble() ?? 0.0,
+    radiusMeters: (j['radius'] as num?)?.toDouble() ?? 100.0,
+    triggerMessage: j['msg']?.toString() ?? '',
+    active: j['active'] != false,
+    createdAt: j['created'] != null
+        ? DateTime.fromMillisecondsSinceEpoch((j['created'] as num).toInt())
+        : DateTime.now(),
   );
 }
 
@@ -536,18 +540,30 @@ class GeoIntelligenceService {
 
       final histJson = prefs.getString('geo_history');
       if (histJson != null) {
-        final list = jsonDecode(histJson) as List;
-        _history.addAll(
-          list.map((e) => GeoPoint.fromJson(e as Map<String, dynamic>)),
-        );
+        final decoded = jsonDecode(histJson);
+        if (decoded is List) {
+          for (final e in decoded) {
+            if (e is Map) {
+              try {
+                _history.add(GeoPoint.fromJson(Map<String, dynamic>.from(e)));
+              } catch (_) { /* skip corrupt stored entry; keep defaults */ }
+            }
+          }
+        }
       }
 
       final fenceJson = prefs.getString('geo_fences');
       if (fenceJson != null) {
-        final list = jsonDecode(fenceJson) as List;
-        _fences.addAll(
-          list.map((e) => GeoFence.fromJson(e as Map<String, dynamic>)),
-        );
+        final decoded = jsonDecode(fenceJson);
+        if (decoded is List) {
+          for (final e in decoded) {
+            if (e is Map) {
+              try {
+                _fences.add(GeoFence.fromJson(Map<String, dynamic>.from(e)));
+              } catch (_) { /* skip corrupt stored entry; keep defaults */ }
+            }
+          }
+        }
       }
 
       _recluster();

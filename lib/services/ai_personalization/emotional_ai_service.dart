@@ -139,7 +139,8 @@ class EmotionalAIService {
     final custom = _customKeywordsByLocale[locale]?[emotion];
     if (custom != null) return custom;
     return _emotionKeywordsByLocale[locale]?[emotion] ??
-        _emotionKeywordsByLocale['en']![emotion]!;
+        _emotionKeywordsByLocale['en']?[emotion] ??
+        const [];
   }
 
   // ===== EMOTION DETECTION =====
@@ -577,10 +578,17 @@ ${trend.emotionalStability > 0.7 ? '✓ Your emotional state is stable and healt
     final data = _prefs.getStringList('emotional_history') ?? [];
     for (final item in data) {
       try {
-        final decoded = jsonDecode(item) as Map<String, dynamic>;
-        final date = DateTime.parse(decoded['date'] as String);
+        final raw = jsonDecode(item);
+        if (raw is! Map) continue;
+        final decoded = Map<String, dynamic>.from(raw);
+        final dateStr = decoded['date']?.toString();
+        if (dateStr == null) continue;
+        final date = DateTime.tryParse(dateStr);
+        if (date == null) continue;
+        final stateRaw = decoded['state'];
+        if (stateRaw is! Map) continue;
         final state = EmotionalState.fromJson(
-          decoded['state'] as Map<String, dynamic>,
+          Map<String, dynamic>.from(stateRaw),
         );
         _emotionalHistory[date] = state;
       } catch (e) {
@@ -639,16 +647,23 @@ class EmotionalState {
   };
 
   factory EmotionalState.fromJson(Map<String, dynamic> json) {
+    final rawScores = json['emotionScores'];
+    final scores = <String, double>{};
+    if (rawScores is Map) {
+      for (final entry in rawScores.entries) {
+        if (entry.key != null && entry.value is num) {
+          scores[entry.key.toString()] = (entry.value as num).toDouble();
+        }
+      }
+    }
     return EmotionalState(
-      timestamp: DateTime.parse(json['timestamp'] as String),
-      primaryEmotion: json['primaryEmotion'] as String,
-      emotionScores: Map<String, double>.from(
-        (json['emotionScores'] as Map).map(
-          (k, v) => MapEntry(k as String, (v as num).toDouble()),
-        ),
-      ),
-      intensity: (json['intensity'] as num).toDouble(),
-      trigger: json['trigger'] as String? ?? 'unknown',
+      timestamp: json['timestamp'] != null
+          ? DateTime.tryParse(json['timestamp'].toString()) ?? DateTime.now()
+          : DateTime.now(),
+      primaryEmotion: json['primaryEmotion']?.toString() ?? 'neutral',
+      emotionScores: scores,
+      intensity: (json['intensity'] as num?)?.toDouble() ?? 0.0,
+      trigger: json['trigger']?.toString() ?? 'unknown',
     );
   }
 }

@@ -1,4 +1,5 @@
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
+import 'package:anime_waifu/config/app_palette.dart';
 import 'dart:async' show unawaited;
 import 'dart:math';
 
@@ -8,6 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
+import 'package:anime_waifu/services/smart_features/morning_briefing_service.dart';
 
 class MorningGreetingCard extends StatefulWidget {
   const MorningGreetingCard({super.key, required this.onDismiss});
@@ -62,6 +64,23 @@ class _MorningGreetingCardState extends State<MorningGreetingCard>
   late final AnimationController _ctrl;
   late final Animation<double> _fadeAnim;
   late final Animation<double> _slideAnim;
+
+  MorningBriefing? _briefing;
+  bool _briefingLoading = true;
+
+  Future<void> _loadBriefing() async {
+    try {
+      final briefing = await MorningBriefingService().buildBriefing();
+      if (!mounted) return;
+      setState(() {
+        _briefing = briefing;
+        _briefingLoading = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _briefingLoading = false);
+    }
+  }
 
   String get _greeting {
     final int h = DateTime.now().hour;
@@ -133,6 +152,7 @@ class _MorningGreetingCardState extends State<MorningGreetingCard>
       end: 0,
     ).animate(CurvedAnimation(parent: _ctrl, curve: Curves.easeOutCubic));
     _ctrl.forward();
+    unawaited(_loadBriefing());
   }
 
   @override
@@ -170,9 +190,9 @@ class _MorningGreetingCardState extends State<MorningGreetingCard>
                   borderRadius: BorderRadius.circular(28),
                   gradient: const LinearGradient(
                     colors: <Color>[
-                      Color(0xFF6C1B3A),
-                      Color(0xFF2D0030),
-                      Color(0xFF0D0613),
+                      AppPalette.cFF6C1B3A,
+                      AppPalette.cFF2D0030,
+                      AppPalette.cFF0D0613,
                     ],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
@@ -226,6 +246,42 @@ class _MorningGreetingCardState extends State<MorningGreetingCard>
                       ),
                     ),
                     const SizedBox(height: 20),
+                    if (_briefingLoading)
+                      const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 12),
+                        child: SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: V2Theme.primaryColor,
+                          ),
+                        ),
+                      )
+                    else if (_briefing case final briefing?) ...<Widget>[
+                      _BriefingRow(
+                        icon: Icons.wb_sunny_rounded,
+                        text: briefing.weatherLine,
+                      ),
+                      const SizedBox(height: 8),
+                      _BriefingRow(
+                        icon: Icons.umbrella_rounded,
+                        text: briefing.umbrellaAdvice,
+                      ),
+                      const SizedBox(height: 8),
+                      for (final line in briefing.agendaLines) ...<Widget>[
+                        _BriefingRow(
+                          icon: Icons.check_circle_outline_rounded,
+                          text: line,
+                        ),
+                        const SizedBox(height: 8),
+                      ],
+                      _BriefingRow(
+                        icon: Icons.auto_awesome_rounded,
+                        text: briefing.encouragement,
+                      ),
+                      const SizedBox(height: 8),
+                    ],
                     Container(
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
@@ -256,7 +312,7 @@ class _MorningGreetingCardState extends State<MorningGreetingCard>
                           const SizedBox(width: 10),
                           Expanded(
                             child: Text(
-                              quote,
+                              '“$quote”',
                               style: GoogleFonts.outfit(
                                 color: Colors.white,
                                 fontSize: 13,
@@ -335,3 +391,32 @@ class _MorningGreetingCardState extends State<MorningGreetingCard>
     );
   }
 }
+
+class _BriefingRow extends StatelessWidget {
+  const _BriefingRow({required this.icon, required this.text});
+
+  final IconData icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Icon(icon, color: V2Theme.primaryColor, size: 16),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            text,
+            style: GoogleFonts.outfit(
+              color: Colors.white,
+              fontSize: 13,
+              height: 1.5,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+

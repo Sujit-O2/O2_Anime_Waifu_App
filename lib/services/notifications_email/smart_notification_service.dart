@@ -94,8 +94,12 @@ class SmartNotificationService {
 
   /// Returns a check-in message for the given persona.
   static String getDailyCheckInMessage(String persona) {
-    final msgs = _checkInMessages[persona] ?? _checkInMessages['Default']!;
-    return msgs[math.Random().nextInt(msgs.length)];
+    final msgs = _checkInMessages[persona] ??
+        _checkInMessages['Default'] ??
+        const <String>[];
+    return msgs.isNotEmpty
+        ? msgs[math.Random().nextInt(msgs.length)]
+        : 'Thinking of you today~ 💕';
   }
 
   /// Returns a streak reminder message.

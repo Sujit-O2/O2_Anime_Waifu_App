@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:anime_waifu/config/app_palette.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -112,9 +113,10 @@ class _HabitTrackerWidgetState extends State<HabitTrackerWidget>
 
   void _toggleHabit(String habit) {
     HapticGate.run(HapticFeedback.lightImpact);
+    final nextVal = !(_habits[habit] ?? false);
     setState(() {
-      _habits[habit] = !(_habits[habit] ?? false);
-      if (_habits[habit]!) {
+      _habits[habit] = nextVal;
+      if (nextVal) {
         _streaks[habit] = (_streaks[habit] ?? 0) + 1;
       } else {
         _streaks[habit] = ((_streaks[habit] ?? 1) - 1).clamp(0, 999);
@@ -173,7 +175,7 @@ class _HabitTrackerWidgetState extends State<HabitTrackerWidget>
             child: LinearProgressIndicator(
               value: _completionRate,
               backgroundColor: Colors.white.withValues(alpha: 0.06),
-              valueColor: const AlwaysStoppedAnimation(Color(0xFF10B981)),
+              valueColor: const AlwaysStoppedAnimation(AppPalette.cFF10B981),
               minHeight: 3,
             ),
           ),
@@ -181,7 +183,7 @@ class _HabitTrackerWidgetState extends State<HabitTrackerWidget>
 
           // ── Habit items ──────────────────────────────────────────────────
           ..._habits.entries.map((entry) {
-            final color = _habitColors[entry.key]!;
+            final color = _habitColors[entry.key] ?? AppPalette.cFF10B981;
             final streak = _streaks[entry.key] ?? 0;
             final isDone = entry.value;
 

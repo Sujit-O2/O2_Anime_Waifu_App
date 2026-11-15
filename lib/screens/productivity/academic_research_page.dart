@@ -95,9 +95,10 @@ class _AcademicResearchPageState extends State<AcademicResearchPage>
         data: ThemeData.dark().copyWith(
           colorScheme: const ColorScheme.dark(primary: _accent),
         ),
-        child: child!,
+        child: child ?? const SizedBox.shrink(),
       ),
     );
+    if (!mounted) return;
     if (date != null) setState(() => _deadline = date);
   }
 

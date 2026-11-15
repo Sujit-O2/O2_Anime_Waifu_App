@@ -28,15 +28,17 @@ class AmvstrmProvider implements AnimeProvider {
           .get(Uri.parse('$_baseUrl/search?q=$q'), headers: _headers)
           .timeout(const Duration(seconds: 10));
       if (resp.statusCode == 200) {
-        final json = jsonDecode(resp.body) as Map<String, dynamic>;
-        final results = json['results'] as List? ?? [];
-        final parsed = results
-            .whereType<Map<String, dynamic>>()
-            .map(_fromAmv)
-            .take(limit)
-            .toList();
-        if (parsed.isNotEmpty) {
-          return parsed;
+        final decoded = jsonDecode(resp.body);
+        if (decoded is Map) {
+          final results = decoded['results'] as List? ?? [];
+          final parsed = results
+              .whereType<Map<dynamic, dynamic>>()
+              .map((e) => _fromAmv(Map<String, dynamic>.from(e)))
+              .take(limit)
+              .toList();
+          if (parsed.isNotEmpty) {
+            return parsed;
+          }
         }
       }
     } catch (e) {
@@ -53,15 +55,17 @@ class AmvstrmProvider implements AnimeProvider {
           .get(Uri.parse('$_baseUrl/trending'), headers: _headers)
           .timeout(const Duration(seconds: 10));
       if (resp.statusCode == 200) {
-        final json = jsonDecode(resp.body) as Map<String, dynamic>;
-        final results = json['results'] as List? ?? [];
-        final parsed = results
-            .whereType<Map<String, dynamic>>()
-            .map(_fromAmv)
-            .take(limit)
-            .toList();
-        if (parsed.isNotEmpty) {
-          return parsed;
+        final decoded = jsonDecode(resp.body);
+        if (decoded is Map) {
+          final results = decoded['results'] as List? ?? [];
+          final parsed = results
+              .whereType<Map<dynamic, dynamic>>()
+              .map((e) => _fromAmv(Map<String, dynamic>.from(e)))
+              .take(limit)
+              .toList();
+          if (parsed.isNotEmpty) {
+            return parsed;
+          }
         }
       }
     } catch (e) {
@@ -78,15 +82,17 @@ class AmvstrmProvider implements AnimeProvider {
           .get(Uri.parse('$_baseUrl/popular'), headers: _headers)
           .timeout(const Duration(seconds: 10));
       if (resp.statusCode == 200) {
-        final json = jsonDecode(resp.body) as Map<String, dynamic>;
-        final results = json['results'] as List? ?? [];
-        final parsed = results
-            .whereType<Map<String, dynamic>>()
-            .map(_fromAmv)
-            .take(limit)
-            .toList();
-        if (parsed.isNotEmpty) {
-          return parsed;
+        final decoded = jsonDecode(resp.body);
+        if (decoded is Map) {
+          final results = decoded['results'] as List? ?? [];
+          final parsed = results
+              .whereType<Map<dynamic, dynamic>>()
+              .map((e) => _fromAmv(Map<String, dynamic>.from(e)))
+              .take(limit)
+              .toList();
+          if (parsed.isNotEmpty) {
+            return parsed;
+          }
         }
       }
     } catch (e) {
@@ -103,20 +109,22 @@ class AmvstrmProvider implements AnimeProvider {
           .get(Uri.parse('$_baseUrl/info/$animeId'), headers: _headers)
           .timeout(const Duration(seconds: 10));
       if (resp.statusCode == 200) {
-        final json = jsonDecode(resp.body) as Map<String, dynamic>;
-        final episodes = json['episodes'] as List? ?? [];
-        final parsed = episodes.whereType<Map<dynamic, dynamic>>().map((
-          episode,
-        ) {
-          return AnimeEpisode(
-            id: episode['id']?.toString() ?? '',
-            number: int.tryParse(episode['number']?.toString() ?? '') ?? 0,
-            title:
-                episode['title']?.toString() ?? 'Episode ${episode['number']}',
-          );
-        }).toList();
-        if (parsed.isNotEmpty) {
-          return parsed.reversed.toList();
+        final decoded = jsonDecode(resp.body);
+        if (decoded is Map) {
+          final episodes = decoded['episodes'] as List? ?? [];
+          final parsed = episodes.whereType<Map<dynamic, dynamic>>().map((
+            episode,
+          ) {
+            return AnimeEpisode(
+              id: episode['id']?.toString() ?? '',
+              number: int.tryParse(episode['number']?.toString() ?? '') ?? 0,
+              title:
+                  episode['title']?.toString() ?? 'Episode ${episode['number']}',
+            );
+          }).toList();
+          if (parsed.isNotEmpty) {
+            return parsed.reversed.toList();
+          }
         }
       }
     } catch (e) {
@@ -133,17 +141,20 @@ class AmvstrmProvider implements AnimeProvider {
           .get(Uri.parse('$_baseUrl/stream/$episodeId'), headers: _headers)
           .timeout(const Duration(seconds: 15));
       if (resp.statusCode == 200) {
-        final json = jsonDecode(resp.body) as Map<String, dynamic>;
-        final streamUrl = json['stream']?['multi']?['main']?['url'] as String?;
-        if (streamUrl != null && streamUrl.isNotEmpty) {
-          return [
-            AnimeVideoSource(
-              url: streamUrl,
-              quality: 'Auto',
-              isM3U8: streamUrl.contains('.m3u8'),
-              headers: const {'Referer': 'https://api.amvstr.me/'},
-            ),
-          ];
+        final decoded = jsonDecode(resp.body);
+        if (decoded is Map) {
+          final streamUrl =
+              decoded['stream']?['multi']?['main']?['url']?.toString();
+          if (streamUrl != null && streamUrl.isNotEmpty) {
+            return [
+              AnimeVideoSource(
+                url: streamUrl,
+                quality: 'Auto',
+                isM3U8: streamUrl.contains('.m3u8'),
+                headers: const {'Referer': 'https://api.amvstr.me/'},
+              ),
+            ];
+          }
         }
       }
     } catch (e) {
@@ -154,7 +165,10 @@ class AmvstrmProvider implements AnimeProvider {
   }
 
   AnimeItem _fromAmv(Map<String, dynamic> value) {
-    final titleInfo = value['title'] as Map<String, dynamic>? ?? {};
+    final titleRaw = value['title'];
+    final titleInfo = titleRaw is Map
+        ? Map<String, dynamic>.from(titleRaw)
+        : const <String, dynamic>{};
     final title =
         titleInfo['english'] ??
         titleInfo['romaji'] ??
@@ -172,7 +186,7 @@ class AmvstrmProvider implements AnimeProvider {
       status: value['status']?.toString() ?? 'Unknown',
       totalEpisodes:
           int.tryParse(value['totalEpisodes']?.toString() ?? '') ??
-          value['episodes'] as int? ??
+          (value['episodes'] as num?)?.toInt() ??
           1,
       score: double.tryParse(value['averageScore']?.toString() ?? '') ?? 0.0,
       genres:

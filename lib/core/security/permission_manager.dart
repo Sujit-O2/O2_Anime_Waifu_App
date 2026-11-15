@@ -7,6 +7,7 @@ library;
 
 import 'package:permission_handler/permission_handler.dart';
 
+import 'package:anime_waifu/core/security/permission_request_queue.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 
 const String _tag = 'PermissionManager';
@@ -78,7 +79,10 @@ class PermissionManager {
   /// Returns the resulting [PermissionStatus].
   Future<PermissionStatus> request(AppPermission permission) async {
     try {
-      final status = await _toHandler(permission).request();
+      // Serialized: permission_handler rejects overlapping requests.
+      final status = await PermissionRequestQueue.run(
+        () => _toHandler(permission).request(),
+      );
       AppLogger.info(
           _tag, 'Permission ${permission.name}: ${status.name}');
       return status;

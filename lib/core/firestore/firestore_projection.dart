@@ -26,7 +26,7 @@ abstract final class FirestoreProjection {
       final data = snap.data();
       if (data == null) return <String, dynamic>{};
       return project(data, keys);
-    } catch (_) {
+    } catch (e) {
       return <String, dynamic>{};
     }
   }

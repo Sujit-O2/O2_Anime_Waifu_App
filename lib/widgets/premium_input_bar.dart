@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:anime_waifu/config/app_palette.dart';
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -55,6 +56,18 @@ class _PremiumChatInputBarState extends State<PremiumChatInputBar> {
     widget.focusNode?.addListener(_onFocus);
   }
 
+  /// The owning page may dispose the controller before this widget unmounts
+  /// (route teardown order is not guaranteed). Touching a disposed
+  /// ChangeNotifier throws — that surfaced as
+  /// "A TextEditingController was used after being disposed".
+  void _safeRemoveListener(ChangeNotifier notifier, VoidCallback listener) {
+    try {
+      notifier.removeListener(listener);
+    } catch (_) {
+      // Controller already disposed by its owner — nothing to detach.
+    }
+  }
+
   void _onFocus() {
     final f = widget.focusNode?.hasFocus ?? false;
     if (f != _isFocused) setState(() => _isFocused = f);
@@ -71,20 +84,24 @@ class _PremiumChatInputBarState extends State<PremiumChatInputBar> {
   void didUpdateWidget(PremiumChatInputBar old) {
     super.didUpdateWidget(old);
     if (widget.controller != old.controller) {
-      old.controller.removeListener(_onText);
+      _safeRemoveListener(old.controller, _onText);
       widget.controller.addListener(_onText);
       _onText();
     }
     if (widget.focusNode != old.focusNode) {
-      old.focusNode?.removeListener(_onFocus);
+      if (old.focusNode != null) {
+        _safeRemoveListener(old.focusNode!, _onFocus);
+      }
       widget.focusNode?.addListener(_onFocus);
     }
   }
 
   @override
   void dispose() {
-    widget.controller.removeListener(_onText);
-    widget.focusNode?.removeListener(_onFocus);
+    _safeRemoveListener(widget.controller, _onText);
+    if (widget.focusNode != null) {
+      _safeRemoveListener(widget.focusNode!, _onFocus);
+    }
     _sendDebounce?.cancel();
     super.dispose();
   }
@@ -137,7 +154,7 @@ class _PremiumChatInputBarState extends State<PremiumChatInputBar> {
           padding: const EdgeInsets.fromLTRB(10, 8, 8, 8),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(24),
-            color: const Color(0xED12131B),
+            color: AppPalette.cED12131B,
             border: Border.all(
               color: widget.isListening || _isFocused
                   ? accent.withValues(alpha: 0.72)
@@ -179,13 +196,13 @@ class _PremiumChatInputBarState extends State<PremiumChatInputBar> {
                     ? _buildListeningIndicator(accent)
                     : _buildTextField(accent),
               ),
-              if (widget.onImagePick != null)
+              if (widget.onImagePick case final onImagePick?)
                 _composerButton(
                   icon: widget.hasImage
                       ? Icons.image_rounded
                       : Icons.add_photo_alternate_outlined,
                   color: widget.hasImage ? accent : Colors.white70,
-                  onTap: widget.onImagePick!,
+                  onTap: onImagePick,
                 ),
               if (!showSend)
                 _composerButton(

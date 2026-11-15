@@ -472,11 +472,11 @@ class _WorkoutTimerPageState extends State<WorkoutTimerPage>
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             child: Row(
               children: [
-                Text(w['icon'] as String, style: const TextStyle(fontSize: 24)),
+                Text(w['icon']?.toString() ?? '', style: const TextStyle(fontSize: 24)),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
-                    w['name'] as String,
+                    w['name']?.toString() ?? '',
                     style: GoogleFonts.outfit(
                       color: tokens.onSurface,
                       fontWeight: FontWeight.w600,

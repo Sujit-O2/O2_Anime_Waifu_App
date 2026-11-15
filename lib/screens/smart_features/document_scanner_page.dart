@@ -1,4 +1,5 @@
 import 'dart:async' show unawaited;
+import 'package:anime_waifu/config/app_palette.dart';
 import 'dart:io';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/material.dart';
@@ -115,7 +116,7 @@ class _DocumentScannerPageState extends State<DocumentScannerPage>
               'Scanning image for text~',
               style: GoogleFonts.outfit(color: Colors.white),
             ),
-            backgroundColor: const Color(0xFF00BCD4),
+            backgroundColor: AppPalette.cFF00BCD4,
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
@@ -207,7 +208,7 @@ class _DocumentScannerPageState extends State<DocumentScannerPage>
             'Please enter a title and document text~',
             style: GoogleFonts.outfit(color: Colors.white),
           ),
-          backgroundColor: const Color(0xFF00BCD4),
+          backgroundColor: AppPalette.cFF00BCD4,
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
@@ -245,7 +246,7 @@ class _DocumentScannerPageState extends State<DocumentScannerPage>
               'Document "${doc.title}" saved and analyzed~',
               style: GoogleFonts.outfit(color: Colors.white),
             ),
-            backgroundColor: const Color(0xFF00BCD4),
+            backgroundColor: AppPalette.cFF00BCD4,
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
@@ -263,6 +264,7 @@ class _DocumentScannerPageState extends State<DocumentScannerPage>
           text: text,
           docType: _selectedDocType,
         );
+        if (!mounted) return;
         setState(() {
           _scanResult = 'Document saved (AI analysis failed, will retry later)';
         });
@@ -341,7 +343,7 @@ class _DocumentScannerPageState extends State<DocumentScannerPage>
                           ),
                           child: Icon(
                             _getDocTypeIcon(doc.docType),
-                            color: const Color(0xFF00BCD4),
+                            color: AppPalette.cFF00BCD4,
                             size: 20,
                           ),
                         ),
@@ -399,7 +401,7 @@ class _DocumentScannerPageState extends State<DocumentScannerPage>
                           Text(
                             'DOCUMENT TEXT',
                             style: GoogleFonts.outfit(
-                              color: const Color(0xFF00BCD4),
+                              color: AppPalette.cFF00BCD4,
                               fontSize: 11,
                               fontWeight: FontWeight.w700,
                               letterSpacing: 1.5,
@@ -439,14 +441,14 @@ class _DocumentScannerPageState extends State<DocumentScannerPage>
                               children: [
                                 const Icon(
                                   Icons.auto_awesome,
-                                  color: Color(0xFF00BCD4),
+                                  color: AppPalette.cFF00BCD4,
                                   size: 16,
                                 ),
                                 const SizedBox(width: 6),
                                 Text(
                                   'AI SUMMARY',
                                   style: GoogleFonts.outfit(
-                                    color: const Color(0xFF00BCD4),
+                                    color: AppPalette.cFF00BCD4,
                                     fontSize: 11,
                                     fontWeight: FontWeight.w700,
                                     letterSpacing: 1.5,
@@ -612,16 +614,16 @@ class _DocumentScannerPageState extends State<DocumentScannerPage>
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(14),
-                  color: const Color(0xFF00BCD4).withValues(alpha: 0.06),
+                  color: AppPalette.cFF00BCD4.withValues(alpha: 0.06),
                   border: Border.all(
-                    color: const Color(0xFF00BCD4).withValues(alpha: 0.2),
+                    color: AppPalette.cFF00BCD4.withValues(alpha: 0.2),
                   ),
                 ),
                 child: Row(
                   children: [
                     const Icon(
                       Icons.document_scanner,
-                      color: Color(0xFF00BCD4),
+                      color: AppPalette.cFF00BCD4,
                       size: 22,
                     ),
                     const SizedBox(width: 10),
@@ -665,7 +667,7 @@ class _DocumentScannerPageState extends State<DocumentScannerPage>
                           children: [
                             const Icon(
                               Icons.camera_alt_outlined,
-                              color: Color(0xFF00BCD4),
+                              color: AppPalette.cFF00BCD4,
                               size: 18,
                             ),
                             const SizedBox(width: 8),
@@ -698,7 +700,7 @@ class _DocumentScannerPageState extends State<DocumentScannerPage>
                           children: [
                             const Icon(
                               Icons.photo_library_outlined,
-                              color: Color(0xFF00BCD4),
+                              color: AppPalette.cFF00BCD4,
                               size: 18,
                             ),
                             const SizedBox(width: 8),
@@ -733,13 +735,13 @@ class _DocumentScannerPageState extends State<DocumentScannerPage>
                   color: Colors.white.withValues(alpha: 0.04),
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(
-                    color: const Color(0xFF00BCD4).withValues(alpha: 0.15),
+                    color: AppPalette.cFF00BCD4.withValues(alpha: 0.15),
                   ),
                 ),
                 child: TextField(
                   controller: _titleCtrl,
                   style: GoogleFonts.outfit(color: Colors.white, fontSize: 13),
-                  cursorColor: const Color(0xFF00BCD4),
+                  cursorColor: AppPalette.cFF00BCD4,
                   decoration: InputDecoration(
                     border: InputBorder.none,
                     contentPadding: const EdgeInsets.all(14),
@@ -824,14 +826,14 @@ class _DocumentScannerPageState extends State<DocumentScannerPage>
                   color: Colors.white.withValues(alpha: 0.04),
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(
-                    color: const Color(0xFF00BCD4).withValues(alpha: 0.15),
+                    color: AppPalette.cFF00BCD4.withValues(alpha: 0.15),
                   ),
                 ),
                 child: TextField(
                   controller: _textCtrl,
                   maxLines: 8,
                   style: GoogleFonts.outfit(color: Colors.white, fontSize: 13),
-                  cursorColor: const Color(0xFF00BCD4),
+                  cursorColor: AppPalette.cFF00BCD4,
                   decoration: InputDecoration(
                     border: InputBorder.none,
                     contentPadding: const EdgeInsets.all(14),
@@ -851,11 +853,11 @@ class _DocumentScannerPageState extends State<DocumentScannerPage>
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(16),
                     gradient: const LinearGradient(
-                      colors: [Color(0xFF00BCD4), Color(0xFF00838F)],
+                      colors: [AppPalette.cFF00BCD4, AppPalette.cFF00838F],
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: const Color(0xFF00BCD4).withValues(alpha: 0.25),
+                        color: AppPalette.cFF00BCD4.withValues(alpha: 0.25),
                         blurRadius: 14,
                       ),
                     ],
@@ -954,7 +956,7 @@ class _DocumentScannerPageState extends State<DocumentScannerPage>
                 child: TextField(
                   controller: _searchCtrl,
                   style: GoogleFonts.outfit(color: Colors.white, fontSize: 13),
-                  cursorColor: const Color(0xFF00BCD4),
+                  cursorColor: AppPalette.cFF00BCD4,
                   decoration: InputDecoration(
                     border: InputBorder.none,
                     contentPadding: const EdgeInsets.symmetric(
@@ -1067,7 +1069,7 @@ class _DocumentScannerPageState extends State<DocumentScannerPage>
                               ),
                               child: Icon(
                                 _getDocTypeIcon(doc.docType),
-                                color: const Color(0xFF00BCD4),
+                                color: AppPalette.cFF00BCD4,
                                 size: 18,
                               ),
                             ),

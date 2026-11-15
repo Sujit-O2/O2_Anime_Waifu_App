@@ -1,4 +1,5 @@
 import 'dart:async' show unawaited;
+import 'package:anime_waifu/l10n/app_localizations.dart';
 
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
@@ -166,9 +167,7 @@ class _CheckinStreakPageState extends State<CheckinStreakPage> {
         showDialog(
           context: context,
           builder: (dialogContext) {
-            final tokens = Theme.of(
-              dialogContext,
-            ).extension<AppDesignTokens>()!;
+            final tokens = dialogContext.appTokens;
             return AlertDialog(
               backgroundColor: Theme.of(
                 context,
@@ -179,13 +178,12 @@ class _CheckinStreakPageState extends State<CheckinStreakPage> {
               content: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Text(
-                    /* TODO(i18n) */ '🎉',
+                  const Text( '🎉',
                     style: TextStyle(fontSize: 48),
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    /* TODO(i18n) */ 'Check-in Complete!',
+                     AppLocalizations.of(context).checkInComplete,
                     style: GoogleFonts.outfit(
                       color: Colors.white,
                       fontWeight: FontWeight.bold,
@@ -194,7 +192,7 @@ class _CheckinStreakPageState extends State<CheckinStreakPage> {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    /* TODO(i18n) */ '${derived.current} day streak! +$bonus XP 💕',
+                     AppLocalizations.of(context).pDayStreakPXp(derived.current, bonus),
                     style: GoogleFonts.outfit(
                       color: tokens.glowColor,
                       fontSize: 14,
@@ -214,7 +212,7 @@ class _CheckinStreakPageState extends State<CheckinStreakPage> {
                   ],
                   const SizedBox(height: 4),
                   Text(
-                    /* TODO(i18n) */ '"Good morning ${WaifuProfiles.currentPetName}~ I\'ve been waiting for you!" 🌸',
+                    AppLocalizations.of(context).goodMorningWaitingForYou(WaifuProfiles.currentPetName),
                     style: GoogleFonts.outfit(
                       color: Colors.white.withValues(alpha: 0.54),
                       fontSize: 12,
@@ -231,7 +229,7 @@ class _CheckinStreakPageState extends State<CheckinStreakPage> {
                       ),
                     ),
                     child: Text(
-                      /* TODO(i18n) */ 'Thanks! 💕',
+                       AppLocalizations.of(context).thanks,
                       style: GoogleFonts.outfit(
                         color: Colors.white,
                         fontWeight: FontWeight.bold,
@@ -254,7 +252,7 @@ class _CheckinStreakPageState extends State<CheckinStreakPage> {
   }
 
   void _snack(String msg) {
-    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
+    final tokens = context.appTokens;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(msg, style: GoogleFonts.outfit()),
@@ -266,7 +264,7 @@ class _CheckinStreakPageState extends State<CheckinStreakPage> {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
+    final tokens = context.appTokens;
     return FeaturePageV2(
       title: 'DAILY CHECK-IN',
       onBack: () => Navigator.pop(context),
@@ -309,12 +307,11 @@ class _CheckinStreakPageState extends State<CheckinStreakPage> {
                           crossAxisAlignment: CrossAxisAlignment.center,
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            const Text(
-                              /* TODO(i18n) */ '🔥',
+                            const Text( '🔥',
                               style: TextStyle(fontSize: 44),
                             ),
                             Text(
-                              /* TODO(i18n) */ '$_currentStreak',
+                               AppLocalizations.of(context).p5(_currentStreak),
                               style: GoogleFonts.outfit(
                                 color: Colors.orangeAccent,
                                 fontSize: 26,
@@ -327,7 +324,7 @@ class _CheckinStreakPageState extends State<CheckinStreakPage> {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      /* TODO(i18n) */ 'Day Streak',
+                       AppLocalizations.of(context).dayStreak,
                       style: GoogleFonts.outfit(
                         color: Colors.white.withValues(alpha: 0.54),
                         fontSize: 14,
@@ -422,7 +419,7 @@ class _CheckinStreakPageState extends State<CheckinStreakPage> {
                     if (_checkedInToday) ...[
                       const SizedBox(height: 12),
                       Text(
-                        /* TODO(i18n) */ '"Come back tomorrow, ${WaifuProfiles.currentPetName}~ I\'ll be waiting! 🌸"',
+                        AppLocalizations.of(context).comeBackTomorrowName(WaifuProfiles.currentPetName),
                         style: GoogleFonts.outfit(
                           color: tokens.glowColor.withValues(alpha: 0.7),
                           fontSize: 13,
@@ -467,7 +464,7 @@ class _CheckinStreakPageState extends State<CheckinStreakPage> {
   );
 
   Widget _milestonesWidget() {
-    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
+    final tokens = context.appTokens;
     final milestones = [3, 7, 14, 30, 60, 100];
     return GlassCard(
       margin: EdgeInsets.zero,
@@ -476,7 +473,7 @@ class _CheckinStreakPageState extends State<CheckinStreakPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            /* TODO(i18n) */ 'STREAK MILESTONES',
+             AppLocalizations.of(context).streakMilestones,
             style: GoogleFonts.outfit(
               color: Colors.white.withValues(alpha: 0.38),
               fontSize: 11,
@@ -515,7 +512,7 @@ class _CheckinStreakPageState extends State<CheckinStreakPage> {
                               size: 20,
                             )
                           : Text(
-                              /* TODO(i18n) */ '$m',
+                               AppLocalizations.of(context).p5(m),
                               style: GoogleFonts.outfit(
                                 color: Colors.white.withValues(alpha: 0.38),
                                 fontSize: 11,
@@ -526,7 +523,7 @@ class _CheckinStreakPageState extends State<CheckinStreakPage> {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    /* TODO(i18n) */ '$m d',
+                     AppLocalizations.of(context).pD(m),
                     style: GoogleFonts.outfit(
                       color: reached
                           ? tokens.glowColor

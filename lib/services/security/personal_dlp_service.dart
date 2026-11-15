@@ -14,6 +14,7 @@ import 'package:receive_sharing_intent/receive_sharing_intent.dart';
 import 'package:sqflite/sqflite.dart';
 
 import 'package:anime_waifu/core/constants.dart';
+import 'package:anime_waifu/core/security/permission_request_queue.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 
 /// ─────────────────────────────────────────────────────────────────────────────
@@ -128,7 +129,7 @@ class _DlpVault {
       final encrypter = enc.Encrypter(enc.AES(key, mode: enc.AESMode.gcm));
       final decrypted = encrypter.decrypt(enc.Encrypted(cipherBytes), iv: iv);
       return decrypted;
-    } catch (_) {
+    } catch (e) {
       return null;
     }
   }
@@ -392,7 +393,7 @@ class PersonalDlpService with WidgetsBindingObserver {
   bool get isOptIn {
     try {
       return PrefsCache.instance.getBool(_kPrefsOptIn) ?? false;
-    } catch (_) {
+    } catch (e) {
       return false;
     }
   }
@@ -400,19 +401,21 @@ class PersonalDlpService with WidgetsBindingObserver {
   // ── DB ────────────────────────────────────────────────────────────────────
 
   Future<Database> get _database async {
-    if (_db != null) return _db!;
+    final db = _db;
+    if (db != null) return db;
     if (_disposed) throw StateError('PersonalDlpService disposed');
-    _dbCompleter ??= Completer<Database>();
-    if (!_dbCompleter!.isCompleted) {
+    final completer = _dbCompleter ??= Completer<Database>();
+    if (!completer.isCompleted) {
       try {
-        _db = await _openDb();
-        _dbCompleter!.complete(_db);
+        final opened = await _openDb();
+        _db = opened;
+        if (!completer.isCompleted) completer.complete(opened);
       } catch (e, st) {
-        if (!_dbCompleter!.isCompleted) _dbCompleter!.completeError(e, st);
+        if (!completer.isCompleted) completer.completeError(e, st);
         rethrow;
       }
     }
-    return _dbCompleter!.future;
+    return completer.future;
   }
 
   Future<Database> _openDb() async {
@@ -545,7 +548,7 @@ class PersonalDlpService with WidgetsBindingObserver {
       try {
         photos = await Permission.photos.status;
         if (photos.isGranted || photos.isLimited) return true;
-      } catch (_) {
+      } catch (e) {
         photos = PermissionStatus.denied;
       }
 
@@ -553,7 +556,7 @@ class PersonalDlpService with WidgetsBindingObserver {
       try {
         storage = await Permission.storage.status;
         if (storage.isGranted || storage.isLimited) return true;
-      } catch (_) {
+      } catch (e) {
         storage = PermissionStatus.denied;
       }
 
@@ -561,7 +564,7 @@ class PersonalDlpService with WidgetsBindingObserver {
       try {
         mediaLib = await Permission.mediaLibrary.status;
         if (mediaLib.isGranted || mediaLib.isLimited) return true;
-      } catch (_) {
+      } catch (e) {
         mediaLib = PermissionStatus.denied;
       }
 
@@ -570,7 +573,9 @@ class PersonalDlpService with WidgetsBindingObserver {
         // Prefer photos first (READ_MEDIA_IMAGES)
         if (photos.isDenied) {
           try {
-            final req = await Permission.photos.request();
+            final req = await PermissionRequestQueue.run(
+              () => Permission.photos.request(),
+            );
             if (req.isGranted || req.isLimited) return true;
           } catch (e) {
             AppLogger.debug(_kTag, 'photos request failed: $e');
@@ -578,7 +583,9 @@ class PersonalDlpService with WidgetsBindingObserver {
         }
         if (storage.isDenied) {
           try {
-            final req = await Permission.storage.request();
+            final req = await PermissionRequestQueue.run(
+              () => Permission.storage.request(),
+            );
             if (req.isGranted || req.isLimited) return true;
           } catch (e) {
             AppLogger.debug(_kTag, 'storage request failed: $e');
@@ -774,7 +781,7 @@ class PersonalDlpService with WidgetsBindingObserver {
       files.sort((a, b) {
         try {
           return b.statSync().modified.compareTo(a.statSync().modified);
-        } catch (_) {
+        } catch (e) {
           return 0;
         }
       });
@@ -851,7 +858,7 @@ class PersonalDlpService with WidgetsBindingObserver {
               : text;
           buf.write('\n');
           buf.write(truncated);
-        } catch (_) {
+        } catch (e) {
           // Binary or unreadable — gracefully skip content, keep filename
         }
       } else {
@@ -913,7 +920,9 @@ class PersonalDlpService with WidgetsBindingObserver {
           if (pat.type == 'phone') {
             final m = pat.regex.firstMatch(text);
             if (m != null) {
-              final digits = m.group(0)!.replaceAll(RegExp(r'\D'), '');
+              final matched = m.group(0);
+              if (matched == null) continue;
+              final digits = matched.replaceAll(RegExp(r'\D'), '');
               if (digits.length < 10) continue;
               // Skip if surrounded by letters (likely not a phone)
             }
@@ -1007,7 +1016,7 @@ class PersonalDlpService with WidgetsBindingObserver {
         limit: 1,
       );
       return rows.isNotEmpty;
-    } catch (_) {
+    } catch (e) {
       return false;
     }
   }
@@ -1101,11 +1110,12 @@ class PersonalDlpService with WidgetsBindingObserver {
                     path: 'share:text:${_DlpVault.shortHash(text)}',
                   );
                 }
-                if (f.message != null && f.message!.isNotEmpty) {
+                final shareMsg = f.message;
+                if (shareMsg != null && shareMsg.isNotEmpty) {
                   await _scanText(
-                    f.message!,
+                    shareMsg,
                     source: 'share_text',
-                    path: 'share:text:${_DlpVault.shortHash(f.message!)}',
+                    path: 'share:text:${_DlpVault.shortHash(shareMsg)}',
                   );
                 }
                 continue;
@@ -1118,8 +1128,9 @@ class PersonalDlpService with WidgetsBindingObserver {
               } else {
                 await _scanText(path, source: 'share_media', path: path);
               }
-              if (f.message != null && f.message!.isNotEmpty) {
-                await _scanText(f.message!, source: 'share_media', path: path);
+              final mediaMsg = f.message;
+              if (mediaMsg != null && mediaMsg.isNotEmpty) {
+                await _scanText(mediaMsg, source: 'share_media', path: path);
               }
             } catch (e) {
               AppLogger.debug(_kTag, 'share media scan failed: $e');
@@ -1156,11 +1167,12 @@ class PersonalDlpService with WidgetsBindingObserver {
                 source: 'share_text',
                 path: 'share:text:${_DlpVault.shortHash(f.path)}',
               );
-              if (f.message != null && f.message!.isNotEmpty) {
+              final singleMsg = f.message;
+              if (singleMsg != null && singleMsg.isNotEmpty) {
                 await _scanText(
-                  f.message!,
+                  singleMsg,
                   source: 'share_text',
-                  path: 'share:text:${_DlpVault.shortHash(f.message!)}',
+                  path: 'share:text:${_DlpVault.shortHash(singleMsg)}',
                 );
               }
             } else {
@@ -1296,7 +1308,7 @@ class PersonalDlpService with WidgetsBindingObserver {
       final where = unacknowledgedOnly ? 'WHERE acknowledged = 0' : '';
       final r = await db.rawQuery('SELECT COUNT(*) as c FROM $_kTable $where');
       return (r.first['c'] as num?)?.toInt() ?? 0;
-    } catch (_) {
+    } catch (e) {
       return 0;
     }
   }
@@ -1369,7 +1381,7 @@ class PersonalDlpService with WidgetsBindingObserver {
     if (plain == null) return null;
     try {
       return jsonDecode(plain) as Map<String, dynamic>;
-    } catch (_) {
+    } catch (e) {
       return <String, dynamic>{'raw': plain};
     }
   }
@@ -1455,8 +1467,9 @@ class PersonalDlpService with WidgetsBindingObserver {
     }
 
     try {
-      if (_db != null) {
-        await _db!.close();
+      final db = _db;
+      if (db != null) {
+        await db.close();
         _db = null;
         _dbCompleter = null;
       }

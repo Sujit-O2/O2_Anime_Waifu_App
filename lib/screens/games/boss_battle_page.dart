@@ -1,4 +1,5 @@
 import 'dart:async' show unawaited;
+import 'package:anime_waifu/config/app_palette.dart';
 import 'dart:convert';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:math';
@@ -32,11 +33,11 @@ class _BossBattlePageState extends State<BossBattlePage>
   late Animation<double> _shakeAnim;
 
   static const _bosses = [
-    _Boss('👹 Goblin Slayer', 80, Color(0xFF4CAF50), 'Easy'),
-    _Boss('🐉 Shenron', 120, Color(0xFFFFC107), 'Medium'),
-    _Boss('😈 Sukuna', 160, Color(0xFFF44336), 'Hard'),
-    _Boss('💀 Muzan', 200, Color(0xFF9C27B0), 'Nightmare'),
-    _Boss('🌟 Goku Ultra', 250, Color(0xFFFF9800), 'God'),
+    _Boss('👹 Goblin Slayer', 80, AppPalette.cFF4CAF50, 'Easy'),
+    _Boss('🐉 Shenron', 120, AppPalette.cFFFFC107, 'Medium'),
+    _Boss('😈 Sukuna', 160, AppPalette.cFFF44336, 'Hard'),
+    _Boss('💀 Muzan', 200, AppPalette.cFF9C27B0, 'Nightmare'),
+    _Boss('🌟 Goku Ultra', 250, AppPalette.cFFFF9800, 'God'),
   ];
 
   _Boss get _currentBoss => _bosses[min(_bossLevel - 1, _bosses.length - 1)];
@@ -82,21 +83,35 @@ class _BossBattlePageState extends State<BossBattlePage>
           .get(Uri.parse('https://api.jikan.moe/v4/random/anime'))
           .timeout(const Duration(seconds: 8));
       if (resp.statusCode == 200) {
-        final anime = jsonDecode(resp.body)['data'];
+        final decoded = jsonDecode(resp.body);
+        final anime = decoded is Map<String, dynamic> ? decoded['data'] : null;
+        if (anime is! Map) {
+          _loadOfflineQuestion();
+          if (mounted) setState(() => _loading = false);
+          return;
+        }
         final title = anime['title']?.toString() ?? 'Unknown';
-        final genres =
-            (anime['genres'] as List?)
-                ?.map((g) => g['name'].toString())
-                .toList() ??
-            [];
+        final rawGenres = anime['genres'];
+        final genres = <String>[];
+        if (rawGenres is List) {
+          for (final g in rawGenres) {
+            if (g is Map && g['name'] != null) {
+              genres.add(g['name'].toString());
+            }
+          }
+        }
 
         int year = 0;
         if (anime['year'] != null) {
           year = int.tryParse(anime['year'].toString()) ?? 0;
-        } else if (anime['aired']?['prop']?['from']?['year'] != null) {
-          year =
-              int.tryParse(anime['aired']['prop']['from']['year'].toString()) ??
-              0;
+        } else if (anime['aired'] is Map) {
+          final prop = (anime['aired'] as Map)['prop'];
+          if (prop is Map && prop['from'] is Map) {
+            final fromYear = (prop['from'] as Map)['year'];
+            if (fromYear != null) {
+              year = int.tryParse(fromYear.toString()) ?? 0;
+            }
+          }
         }
 
         int episodes = 0;
@@ -111,8 +126,9 @@ class _BossBattlePageState extends State<BossBattlePage>
 
         if (qType == 0 && genres.isNotEmpty) {
           _currentQ = 'What genre is "$title"?';
-          _correctAnswer = genres[rng.nextInt(genres.length)];
-          _options = _generateFakeOptions(_correctAnswer!, [
+          final correct = genres[rng.nextInt(genres.length)];
+          _correctAnswer = correct;
+          _options = _generateFakeOptions(correct, [
             'Action',
             'Romance',
             'Comedy',
@@ -186,9 +202,10 @@ class _BossBattlePageState extends State<BossBattlePage>
       },
     ];
     final q = questions[Random().nextInt(questions.length)];
-    _currentQ = q['q'] as String;
-    _correctAnswer = q['a'] as String;
-    _options = (q['opts'] as List).cast<String>()..shuffle();
+    _currentQ = q['q']?.toString() ?? '';
+    _correctAnswer = q['a']?.toString() ?? '';
+    _options = (q['opts'] as List?)?.map((e) => e.toString()).toList() ?? [];
+    _options.shuffle();
   }
 
   List<String> _generateFakeOptions(String correct, List<String> pool) {

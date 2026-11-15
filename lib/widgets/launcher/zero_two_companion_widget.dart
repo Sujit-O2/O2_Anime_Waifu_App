@@ -94,7 +94,7 @@ class _ZeroTwoCompanionWidgetState extends State<ZeroTwoCompanionWidget>
       }
       p.setInt(_kLastDay, _todayIndex);
       unawaited(_migrateLegacyAffection());
-    } catch (_) {
+    } catch (e) {
       // Prefs unavailable — fall back to safe defaults, never throw.
     }
     if (mounted) setState(() {});

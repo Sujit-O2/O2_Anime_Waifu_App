@@ -356,9 +356,10 @@ class InvestmentCompanionService {
       buffer.writeln('➡️ This investment is at break-even.');
     }
 
-    if (investment.notes != null && investment.notes!.isNotEmpty) {
+    final notes = investment.notes;
+    if (notes != null && notes.isNotEmpty) {
       buffer.writeln('');
-      buffer.writeln('Notes: ${investment.notes}');
+      buffer.writeln('Notes: $notes');
     }
 
     return buffer.toString();
@@ -542,38 +543,60 @@ class InvestmentCompanionService {
       final jsonString = prefs.getString(_storageKey);
 
       if (jsonString != null && jsonString.isNotEmpty) {
-        final data = jsonDecode(jsonString) as Map<String, dynamic>;
+        final decoded = jsonDecode(jsonString);
+        if (decoded is! Map) return;
+        final data = Map<String, dynamic>.from(decoded);
 
         _portfolios.clear();
-        _portfolios.addAll(
-          (data['portfolios'] as List<dynamic>? ?? []).map(
-            (p) => Portfolio.fromJson(p as Map<String, dynamic>),
-          ),
-        );
+        final rawPortfolios = data['portfolios'];
+        if (rawPortfolios is List) {
+          _portfolios.addAll(
+            rawPortfolios
+                .whereType<Map<dynamic, dynamic>>()
+                .map((p) => Portfolio.fromJson(Map<String, dynamic>.from(p))),
+          );
+        }
 
         _investments.clear();
-        _investments.addAll(
-          (data['investments'] as List<dynamic>? ?? []).map(
-            (i) => Investment.fromJson(i as Map<String, dynamic>),
-          ),
-        );
+        final rawInvestments = data['investments'];
+        if (rawInvestments is List) {
+          _investments.addAll(
+            rawInvestments
+                .whereType<Map<dynamic, dynamic>>()
+                .map((i) => Investment.fromJson(Map<String, dynamic>.from(i))),
+          );
+        }
 
         _concepts.clear();
-        _concepts.addAll(
-          (data['concepts'] as List<dynamic>? ?? []).map(
-            (c) => FinancialConcept.fromJson(c as Map<String, dynamic>),
-          ),
-        );
+        final rawConcepts = data['concepts'];
+        if (rawConcepts is List) {
+          _concepts.addAll(
+            rawConcepts
+                .whereType<Map<dynamic, dynamic>>()
+                .map(
+                  (c) => FinancialConcept.fromJson(
+                    Map<String, dynamic>.from(c),
+                  ),
+                ),
+          );
+        }
 
         _marketWatches.clear();
-        _marketWatches.addAll(
-          (data['marketWatches'] as List<dynamic>? ?? []).map(
-            (m) => MarketWatch.fromJson(m as Map<String, dynamic>),
-          ),
-        );
+        final rawWatches = data['marketWatches'];
+        if (rawWatches is List) {
+          _marketWatches.addAll(
+            rawWatches
+                .whereType<Map<dynamic, dynamic>>()
+                .map(
+                  (m) => MarketWatch.fromJson(
+                    Map<String, dynamic>.from(m),
+                  ),
+                ),
+          );
+        }
 
-        _totalPortfolios = data['totalPortfolios'] as int? ?? 0;
-        _totalInvestments = data['totalInvestments'] as int? ?? 0;
+        _totalPortfolios = (data['totalPortfolios'] as num?)?.toInt() ?? 0;
+        _totalInvestments = (data['totalInvestments'] as num?)?.toInt() ?? 0;
       }
     } catch (e) {
       AppLogger.debug('InvestmentCompanion', 'Load error: $e');
@@ -635,18 +658,23 @@ class Portfolio {
   };
 
   factory Portfolio.fromJson(Map<String, dynamic> json) => Portfolio(
-    id: json['id'],
-    name: json['name'],
-    description: json['description'],
+    id: json['id']?.toString() ?? '',
+    name: json['name']?.toString() ?? '',
+    description: json['description']?.toString() ?? '',
     type: PortfolioType.values.firstWhere(
       (e) => e.name == json['type'],
       orElse: () => PortfolioType.stocks,
     ),
-    initialInvestment: (json['initialInvestment'] as num).toDouble(),
-    currentValue: (json['currentValue'] as num).toDouble(),
-    holdings: List<String>.from(json['holdings'] ?? []),
-    createdAt: DateTime.parse(json['createdAt']),
-    lastUpdated: DateTime.parse(json['lastUpdated']),
+    initialInvestment: (json['initialInvestment'] as num?)?.toDouble() ?? 0.0,
+    currentValue: (json['currentValue'] as num?)?.toDouble() ?? 0.0,
+    holdings: (json['holdings'] as List?)
+            ?.map((e) => e.toString())
+            .toList() ??
+        [],
+    createdAt: DateTime.tryParse(json['createdAt']?.toString() ?? '') ??
+        DateTime.now(),
+    lastUpdated: DateTime.tryParse(json['lastUpdated']?.toString() ?? '') ??
+        DateTime.now(),
   );
 }
 
@@ -708,17 +736,19 @@ class Investment {
   };
 
   factory Investment.fromJson(Map<String, dynamic> json) => Investment(
-    id: json['id'],
-    portfolioId: json['portfolioId'],
-    symbol: json['symbol'],
-    name: json['name'],
-    type: json['type'],
-    quantity: json['quantity'],
-    purchasePrice: (json['purchasePrice'] as num).toDouble(),
-    currentPrice: (json['currentPrice'] as num).toDouble(),
-    purchaseDate: DateTime.parse(json['purchaseDate']),
-    notes: json['notes'],
-    createdAt: DateTime.parse(json['createdAt']),
+    id: json['id']?.toString() ?? '',
+    portfolioId: json['portfolioId']?.toString() ?? '',
+    symbol: json['symbol']?.toString() ?? '',
+    name: json['name']?.toString() ?? '',
+    type: json['type']?.toString() ?? 'stock',
+    quantity: (json['quantity'] as num?)?.toInt() ?? 0,
+    purchasePrice: (json['purchasePrice'] as num?)?.toDouble() ?? 0.0,
+    currentPrice: (json['currentPrice'] as num?)?.toDouble() ?? 0.0,
+    purchaseDate: DateTime.tryParse(json['purchaseDate']?.toString() ?? '') ??
+        DateTime.now(),
+    notes: json['notes']?.toString(),
+    createdAt: DateTime.tryParse(json['createdAt']?.toString() ?? '') ??
+        DateTime.now(),
   );
 }
 
@@ -750,8 +780,8 @@ class FinancialConcept {
 
   factory FinancialConcept.fromJson(Map<String, dynamic> json) =>
       FinancialConcept(
-        title: json['title'],
-        description: json['description'],
+        title: json['title']?.toString() ?? '',
+        description: json['description']?.toString() ?? '',
         category: ConceptCategory.values.firstWhere(
           (e) => e.name == json['category'],
           orElse: () => ConceptCategory.fundamental,
@@ -760,8 +790,14 @@ class FinancialConcept {
           (e) => e.name == json['difficulty'],
           orElse: () => ConceptDifficulty.beginner,
         ),
-        keyPoints: List<String>.from(json['keyPoints'] ?? []),
-        examples: List<String>.from(json['examples'] ?? []),
+        keyPoints: (json['keyPoints'] as List?)
+                ?.map((e) => e.toString())
+                .toList() ??
+            [],
+        examples: (json['examples'] as List?)
+                ?.map((e) => e.toString())
+                .toList() ??
+            [],
       );
 }
 
@@ -819,15 +855,16 @@ class MarketWatch {
   };
 
   factory MarketWatch.fromJson(Map<String, dynamic> json) => MarketWatch(
-    id: json['id'],
-    symbol: json['symbol'],
-    name: json['name'],
-    type: json['type'],
-    exchange: json['exchange'],
-    currentPrice: (json['currentPrice'] as num).toDouble(),
-    change: (json['change'] as num).toDouble(),
-    changePercent: (json['changePercent'] as num).toDouble(),
-    addedAt: DateTime.parse(json['addedAt']),
+    id: json['id']?.toString() ?? '',
+    symbol: json['symbol']?.toString() ?? '',
+    name: json['name']?.toString() ?? '',
+    type: json['type']?.toString() ?? 'stock',
+    exchange: json['exchange']?.toString() ?? 'NYSE',
+    currentPrice: (json['currentPrice'] as num?)?.toDouble() ?? 0.0,
+    change: (json['change'] as num?)?.toDouble() ?? 0.0,
+    changePercent: (json['changePercent'] as num?)?.toDouble() ?? 0.0,
+    addedAt: DateTime.tryParse(json['addedAt']?.toString() ?? '') ??
+        DateTime.now(),
   );
 }
 

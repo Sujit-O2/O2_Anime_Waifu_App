@@ -339,7 +339,7 @@ class ChatController {
     )) {
       return null;
     }
-    final remaining = minInterval - now.difference(lastSendAt!);
+    final remaining = minInterval - now.difference(lastSendAt ?? now);
     return remaining.inMilliseconds.clamp(1, minInterval.inMilliseconds);
   }
 

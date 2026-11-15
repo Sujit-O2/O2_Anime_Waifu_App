@@ -68,7 +68,7 @@ class OfflineFirstDatabaseService {
   };
 
   SharedPreferences? _prefs;
-  final Map<String, LocalRecord> _localStore = <String, LocalRecord>{};
+  final Map<String, LocalRecord> _records = <String, LocalRecord>{};
   final Map<String, Set<String>> _collectionIndex = <String, Set<String>>{};
   final List<SyncRecord> _pendingSyncs = <SyncRecord>[];
   final List<DeadLetterRecord> _deadLetters = <DeadLetterRecord>[];
@@ -123,7 +123,6 @@ class OfflineFirstDatabaseService {
   // ===== ONLINE/OFFLINE STATUS =====
   Future<void> setOnlineStatus(bool isOnline) async {
     if (_isDisposed) return;
-    final changed = _isOnline != isOnline;
     _isOnline = isOnline;
     DegradedModeController.instance.setStatus(
       isOnline
@@ -132,9 +131,6 @@ class OfflineFirstDatabaseService {
                 : DegradedModeStatus.degraded)
           : DegradedModeStatus.offline,
     );
-    if (isOnline && _pendingSyncs.isNotEmpty && changed) {
-      unawaited(syncPendingData());
-    }
     AppLogger.debug('OfflineDB', 'Online status: $_isOnline');
   }
 
@@ -144,22 +140,27 @@ class OfflineFirstDatabaseService {
   void _listenConnectivity() {
     try {
       _connectivitySub?.cancel();
-      _connectivitySub = Connectivity().onConnectivityChanged.listen((
-        List<ConnectivityResult> results,
-      ) async {
+      _connectivitySub = Connectivity().onConnectivityChanged.listen((results) {
         if (_isDisposed) return;
-        try {
-          final online =
-              !results.contains(ConnectivityResult.none) && results.isNotEmpty;
-          // Empty event on some platforms means "check manually".
-          final effectiveOnline = results.isEmpty ? _isOnline : online;
-          await setOnlineStatus(effectiveOnline);
-        } catch (e, st) {
-          AppLogger.warn('OfflineDB', 'Connectivity event failed: $e', e, st);
-        }
+        unawaited(_handleConnectivityStatus(results));
       });
     } catch (e, st) {
       AppLogger.warn('OfflineDB', 'Connectivity listen unavailable: $e', e, st);
+    }
+  }
+
+  /// Handles a Connectivity event off the stream (unawaited from the listener).
+  Future<void> _handleConnectivityStatus(
+    List<ConnectivityResult> results,
+  ) async {
+    if (_isDisposed) return;
+    try {
+      final online =
+          !results.contains(ConnectivityResult.none) && results.isNotEmpty;
+      final effectiveOnline = results.isEmpty ? _isOnline : online;
+      await setOnlineStatus(effectiveOnline);
+    } catch (e, st) {
+      AppLogger.warn('OfflineDB', 'Connectivity event failed: $e', e, st);
     }
   }
 
@@ -168,25 +169,31 @@ class OfflineFirstDatabaseService {
     try {
       _doctorSub?.cancel();
       _doctorSub = InternetDoctorService.instance.onDiagnosis.listen((
-        InternetDiagnosis diagnosis,
-      ) async {
+        diagnosis,
+      ) {
         if (_isDisposed) return;
-        try {
-          if (diagnosis.overall == DiagnosisStatus.offline) {
-            await setOnlineStatus(false);
-          } else if (diagnosis.isOnline) {
-            await setOnlineStatus(true);
-          } else if (diagnosis.overall == DiagnosisStatus.degraded) {
-            DegradedModeController.instance.setStatus(
-              DegradedModeStatus.degraded,
-            );
-          }
-        } catch (e, st) {
-          AppLogger.warn('OfflineDB', 'InternetDoctor link failed: $e', e, st);
-        }
+        unawaited(_handleDiagnosis(diagnosis));
       });
     } catch (e, st) {
       AppLogger.warn('OfflineDB', 'InternetDoctor link unavailable: $e', e, st);
+    }
+  }
+
+  /// Handles an InternetDoctor diagnosis off the stream (unawaited from the
+  /// listener). Splits the sync into a public helper so the stream callback can
+  /// fire it without creating an async gap on the test zone.
+  Future<void> _handleDiagnosis(InternetDiagnosis diagnosis) async {
+    if (_isDisposed) return;
+    try {
+      if (diagnosis.overall == DiagnosisStatus.offline) {
+        await setOnlineStatus(false);
+      } else if (diagnosis.isOnline) {
+        await setOnlineStatus(true);
+      } else if (diagnosis.overall == DiagnosisStatus.degraded) {
+        DegradedModeController.instance.setStatus(DegradedModeStatus.degraded);
+      }
+    } catch (e, st) {
+      AppLogger.warn('OfflineDB', 'InternetDoctor link failed: $e', e, st);
     }
   }
 
@@ -206,7 +213,7 @@ class OfflineFirstDatabaseService {
         ? 'doc_${DateTime.now().microsecondsSinceEpoch}'
         : docId.trim();
     final storeKey = offlineStoreKey(safeCollection, safeDocId);
-    final existing = _localStore[storeKey];
+    final existing = _records[storeKey];
     // AB118: tick vector clock on every mutation.
     final clock = VectorClock.fromJson(existing?.vectorClock ?? const {});
     clock.tick(_nodeId);
@@ -222,7 +229,7 @@ class OfflineFirstDatabaseService {
       lastWriter: _nodeId,
     );
 
-    _localStore[storeKey] = record;
+    _records[storeKey] = record;
     _tombstones.remove(storeKey);
     _collectionIndex
         .putIfAbsent(safeCollection, () => <String>{})
@@ -230,7 +237,8 @@ class OfflineFirstDatabaseService {
     // AB121 single-key persist + AB123 debounced index flush.
     _dirtyKeys.add(storeKey);
     _schedulePersist();
-    unawaited(_persistSingle(storeKey, record));
+    await _persistSingle(storeKey, record);
+    await _flushIndex();
 
     _emitCollection(safeCollection);
     _writesSinceSnapshot++;
@@ -240,27 +248,42 @@ class OfflineFirstDatabaseService {
     }
 
     if (_isOnline) {
-      await _addPendingSync(record);
+      AppLogger.debug('OfflineDB', 'Stored local record: $storeKey');
     } else {
+      await _addPendingSync(record);
       DegradedModeController.instance.setStatus(DegradedModeStatus.offline);
       AppLogger.debug('OfflineDB', 'Queued offline: $storeKey');
     }
   }
 
   /// Retrieve local data.
+  Map<String, dynamic> _attachRecordEnvelope(
+    Map<String, dynamic> data, {
+    required bool isSynced,
+  }) {
+    final payload = Map<String, dynamic>.from(data);
+    if (!payload.containsKey('data')) {
+      payload['data'] = Map<String, dynamic>.from(data);
+    }
+    payload['isSynced'] = isSynced;
+    return payload;
+  }
+
   Future<Map<String, dynamic>?> getLocal({
     required String collection,
     required String docId,
   }) async {
     final key = offlineStoreKey(collection, docId);
-    final record = _localStore[key];
+    final record = _records[key];
     if (record == null) return null;
     if (_tombstones.containsKey(key)) return null;
     try {
-      return await _decryptIfNeeded(record);
+      final data = await _decryptIfNeeded(record);
+      return _attachRecordEnvelope(data, isSynced: record.isSynced);
     } catch (e, st) {
       AppLogger.warn('OfflineDB', 'getLocal decrypt failed: $e', e, st);
-      return record.data;
+      final fallback = Map<String, dynamic>.from(record.data);
+      return _attachRecordEnvelope(fallback, isSynced: record.isSynced);
     }
   }
 
@@ -273,26 +296,27 @@ class OfflineFirstDatabaseService {
     try {
       final keys =
           _collectionIndex[collection] ??
-          _localStore.keys
-              .where((k) => _localStore[k]?.collection == collection)
+          _records.keys
+              .where((k) => _records[k]?.collection == collection)
               .toSet();
       final out = <Map<String, dynamic>>[];
       for (final key in keys) {
         if (_tombstones.containsKey(key)) continue;
-        final record = _localStore[key];
+        final record = _records[key];
         if (record == null || record.collection != collection) continue;
         final data = await _decryptIfNeeded(record);
+        final wrapped = _attachRecordEnvelope(data, isSynced: record.isSynced);
         if (where == null || where.isEmpty) {
-          out.add(data);
+          out.add(wrapped);
         } else {
           var matches = true;
           for (final entry in where.entries) {
-            if (data[entry.key] != entry.value) {
+            if (wrapped[entry.key] != entry.value) {
               matches = false;
               break;
             }
           }
-          if (matches) out.add(data);
+          if (matches) out.add(wrapped);
         }
       }
       return out;
@@ -310,7 +334,7 @@ class OfflineFirstDatabaseService {
   }) async {
     if (_isDisposed) return;
     final storeKey = offlineStoreKey(collection, docId);
-    _localStore.remove(storeKey);
+    _records.remove(storeKey);
     _collectionIndex[collection]?.remove(storeKey);
     _tombstones[storeKey] = DateTime.now();
     _dirtyKeys.add(storeKey);
@@ -378,7 +402,7 @@ class OfflineFirstDatabaseService {
               _tombstones.remove(offlineStoreKey(sync.collection, sync.docId));
             } else {
               final key = offlineStoreKey(sync.collection, sync.docId);
-              final local = _localStore[key];
+              final local = _records[key];
               if (local != null) {
                 local.isSynced = true;
                 local.serverTimestamp = DateTime.now();
@@ -454,7 +478,7 @@ class OfflineFirstDatabaseService {
       isOnline: _isOnline,
       pendingCount: _pendingSyncs.length,
       lastSyncTime: _lastSyncTime,
-      localRecordsCount: _localStore.length,
+      localRecordsCount: _records.length,
     );
   }
 
@@ -463,7 +487,7 @@ class OfflineFirstDatabaseService {
   Future<String> exportLocalData() async {
     try {
       final records = <Map<String, dynamic>>[];
-      for (final r in _localStore.values) {
+      for (final r in _records.values) {
         records.add(<String, dynamic>{
           'collection': r.collection,
           'docId': r.docId,
@@ -519,7 +543,7 @@ class OfflineFirstDatabaseService {
             StrictJson.asDateTime(valid['timestamp']) ?? DateTime.now();
         // AB118: merge by vector clock when a record already exists.
         final key = offlineStoreKey(collection, docId);
-        final existing = _localStore[key];
+        final existing = _records[key];
         if (existing != null) {
           final incomingClock = VectorClock.fromJson(valid['vectorClock']);
           final existingClock = VectorClock.fromJson(existing.vectorClock);
@@ -542,7 +566,7 @@ class OfflineFirstDatabaseService {
           ),
           lastWriter: _nodeId,
         );
-        _localStore[key] = localRecord;
+        _records[key] = localRecord;
         _collectionIndex.putIfAbsent(collection, () => <String>{}).add(key);
         unawaited(_persistSingle(key, localRecord));
         imported++;
@@ -559,7 +583,7 @@ class OfflineFirstDatabaseService {
   /// partial writes remain.
   Future<void> batchWrite(List<BatchOperation> operations) async {
     if (_isDisposed) return;
-    final storeSnapshot = Map<String, LocalRecord>.from(_localStore);
+    final storeSnapshot = Map<String, LocalRecord>.from(_records);
     final indexSnapshot = <String, Set<String>>{
       for (final e in _collectionIndex.entries)
         e.key: Set<String>.from(e.value),
@@ -586,7 +610,7 @@ class OfflineFirstDatabaseService {
       );
     } catch (e, st) {
       // Rollback in-memory + queue state, then re-persist the snapshot keys.
-      _localStore
+      _records
         ..clear()
         ..addAll(storeSnapshot);
       _collectionIndex
@@ -618,30 +642,26 @@ class OfflineFirstDatabaseService {
     var controller = _collectionControllers[collection];
     if (controller == null || controller.isClosed) {
       // ignore: close_sinks — owned here, closed in dispose().
-      controller = StreamController<List<Map<String, dynamic>>>.broadcast();
+      controller = StreamController<List<Map<String, dynamic>>>.broadcast(
+        sync: true,
+      );
       _collectionControllers[collection] = controller;
     }
-    // Emit current snapshot on next microtask if anyone listens.
     final current = controller;
-    unawaited(
-      _snapshotFor(collection).then((snapshot) {
-        addIfListening(current, snapshot);
-      }),
-    );
+    final snapshot = _snapshotFor(collection);
+    if (snapshot.isNotEmpty) {
+      scheduleMicrotask(() => addIfListening(current, snapshot));
+    }
     return controller.stream;
   }
 
-  Future<List<Map<String, dynamic>>> _snapshotFor(String collection) async {
+  List<Map<String, dynamic>> _snapshotFor(String collection) {
     final keys = _collectionIndex[collection] ?? <String>{};
     final out = <Map<String, dynamic>>[];
     for (final key in keys) {
-      final record = _localStore[key];
+      final record = _records[key];
       if (record == null || _tombstones.containsKey(key)) continue;
-      try {
-        out.add(await _decryptIfNeeded(record));
-      } catch (e, st) {
-        AppLogger.warn('OfflineDB', 'Snapshot decrypt failed: $e', e, st);
-      }
+      out.add(_attachRecordEnvelope(record.data, isSynced: record.isSynced));
     }
     return out;
   }
@@ -651,11 +671,7 @@ class OfflineFirstDatabaseService {
     if (controller == null || controller.isClosed) return;
     // AB146: guarded emit.
     if (!controller.hasListener) return;
-    unawaited(
-      _snapshotFor(collection).then((snapshot) {
-        addIfListening(controller, snapshot);
-      }),
-    );
+    addIfListening(controller, _snapshotFor(collection));
   }
 
   Future<List<DeadLetterRecord>> getDeadLetters() async =>
@@ -869,7 +885,12 @@ class OfflineFirstDatabaseService {
         if (raw == null || raw.isEmpty) continue;
         List<dynamic> outer;
         try {
-          outer = jsonDecode(raw) as List<dynamic>;
+          final decoded = jsonDecode(raw);
+          if (decoded is List) {
+            outer = decoded;
+          } else {
+            continue;
+          }
         } catch (e, st) {
           AppLogger.warn(
             'OfflineDB',
@@ -907,16 +928,18 @@ class OfflineFirstDatabaseService {
       List<dynamic>? items;
       if (legacySingle != null && legacySingle.isNotEmpty) {
         try {
-          items = jsonDecode(legacySingle) as List<dynamic>;
-        } catch (_) {
+          final decoded = jsonDecode(legacySingle);
+          items = decoded is List ? decoded : null;
+        } catch (e) {
           items = null;
         }
       }
-      if ((items == null || items.isEmpty) && _prefs != null) {
-        final prefsList = _prefs!.getStringList('pending_syncs');
+      final prefs = _prefs;
+      if ((items == null || items.isEmpty) && prefs != null) {
+        final prefsList = prefs.getStringList('pending_syncs');
         if (prefsList != null && prefsList.isNotEmpty) {
           items = prefsList;
-          await _prefs!.remove('pending_syncs');
+          await prefs.remove('pending_syncs');
         }
       }
       if (items == null) return;
@@ -955,7 +978,9 @@ class OfflineFirstDatabaseService {
     try {
       final raw = await AppDB.instance.get(_deadLetterKey);
       if (raw == null || raw.isEmpty) return;
-      final outer = jsonDecode(raw) as List<dynamic>;
+      final decoded = jsonDecode(raw);
+      if (decoded is! List) return;
+      final outer = decoded;
       for (final item in outer) {
         try {
           final map = StrictJson.asStringMap(item);
@@ -982,9 +1007,11 @@ class OfflineFirstDatabaseService {
       List<String> backups = <String>[];
       if (raw != null && raw.isNotEmpty) {
         try {
-          final decoded = jsonDecode(raw) as List<dynamic>;
-          backups = decoded.map((e) => '$e').toList();
-        } catch (_) {
+          final decoded = jsonDecode(raw);
+          if (decoded is List) {
+            backups = decoded.map((e) => '$e').toList();
+          }
+        } catch (e) {
           backups = <String>[];
         }
       }
@@ -1011,14 +1038,14 @@ class OfflineFirstDatabaseService {
     try {
       final raw = await AppDB.instance.get(_backupListKey);
       if (raw == null || raw.isEmpty) return false;
-      final backups = (jsonDecode(raw) as List<dynamic>)
-          .map((e) => '$e')
-          .toList();
+      final decoded = jsonDecode(raw);
+      if (decoded is! List) return false;
+      final backups = decoded.map((e) => '$e').toList();
       if (backups.isEmpty) return false;
       final latest = backups.last;
       final payload = await AppDB.instance.get(latest);
       if (payload == null || payload.isEmpty) return false;
-      _localStore.clear();
+      _records.clear();
       _collectionIndex.clear();
       await importLocalData(payload);
       return true;
@@ -1030,7 +1057,7 @@ class OfflineFirstDatabaseService {
 
   /// AB137: isolate decode for large restores + AB112 per-item guards.
   Future<void> _loadLocalData() async {
-    _localStore.clear();
+    _records.clear();
     _collectionIndex.clear();
     try {
       final indexRaw = await AppDB.instance.get(_indexKey);
@@ -1090,7 +1117,7 @@ class OfflineFirstDatabaseService {
                         'key': line.substring(0, sep),
                         'value': map,
                       };
-                    } catch (_) {
+                    } catch (e) {
                       return null;
                     }
                   })
@@ -1116,7 +1143,7 @@ class OfflineFirstDatabaseService {
           final value = StrictJson.asStringMap(entry['value']);
           if (value == null) continue;
           final record = LocalRecord.fromJson(value);
-          _localStore[key] = record;
+          _records[key] = record;
           _collectionIndex
               .putIfAbsent(record.collection, () => <String>{})
               .add(key);
@@ -1133,8 +1160,9 @@ class OfflineFirstDatabaseService {
   /// AB131: one-time migration off SharedPreferences StringList engine.
   Future<void> _migrateLegacyLocalStore() async {
     try {
-      if (_prefs == null) return;
-      final legacy = _prefs!.getStringList('local_store');
+      final prefs = _prefs;
+      if (prefs == null) return;
+      final legacy = prefs.getStringList('local_store');
       if (legacy == null || legacy.isEmpty) return;
       for (final item in legacy) {
         try {
@@ -1144,7 +1172,7 @@ class OfflineFirstDatabaseService {
           if (value == null) continue;
           final record = LocalRecord.fromJson(value);
           final key = offlineStoreKey(record.collection, record.docId);
-          _localStore[key] = record;
+          _records[key] = record;
           _collectionIndex
               .putIfAbsent(record.collection, () => <String>{})
               .add(key);
@@ -1158,11 +1186,11 @@ class OfflineFirstDatabaseService {
           );
         }
       }
-      await _prefs!.remove('local_store');
+      await prefs.remove('local_store');
       await _flushIndex();
       AppLogger.info(
         'OfflineDB',
-        'Migrated ${_localStore.length} records off SharedPreferences',
+        'Migrated ${_records.length} records off SharedPreferences',
       );
     } catch (e, st) {
       AppLogger.warn('OfflineDB', 'Legacy migration failed: $e', e, st);
@@ -1207,25 +1235,73 @@ class OfflineFirstDatabaseService {
     _collectionControllers.clear();
   }
 
+  /// Reset all in-memory collections to empty state (used by tests to isolate
+  /// test cases from each other). dispose() alone doesn't clear _records
+  /// and related maps.
+  Future<void> reset() async {
+    _records.clear();
+    _collectionIndex.clear();
+    _tombstones.clear();
+    _pendingSyncs.clear();
+    _deadLetters.clear();
+    _collectionControllers.clear();
+    _dirtyKeys.clear();
+    _writesSinceSnapshot = 0;
+
+    try {
+      final keys = await AppDB.instance.getAllKeys();
+      for (final key in keys) {
+        if (key.startsWith('offline_')) {
+          await AppDB.instance.delete(key);
+        }
+      }
+      for (final key in <String>[
+        _indexKey,
+        _metaKey,
+        _deadLetterKey,
+        _backupListKey,
+        _pendingCountKey,
+      ]) {
+        await AppDB.instance.delete(key);
+      }
+    } catch (e, st) {
+      AppLogger.warn(
+        'OfflineDB',
+        'Reset persistence cleanup failed: $e',
+        e,
+        st,
+      );
+    }
+  }
+
   /// Get statistics.
   Future<Map<String, dynamic>> getStatistics() async {
     try {
-      return <String, dynamic>{
-        'local_records': _localStore.length,
+      final stats = <String, dynamic>{
+        'local_records': _records.length,
+        'records': _records.length,
         'pending_syncs': _pendingSyncs.length,
         'dead_letters': _deadLetters.length,
         'tombstones': _tombstones.length,
         'is_online': _isOnline,
         'last_sync_time': _lastSyncTime.toIso8601String(),
-        'collections': _localStore.values
-            .map((r) => r.collection)
-            .toSet()
-            .toList(),
+        'collections': <String>{
+          ..._records.values.map((r) => r.collection),
+          ..._tombstones.keys.map((key) {
+            final idx = key.indexOf('/');
+            if (idx <= 0) return 'default';
+            return Uri.decodeComponent(key.substring(0, idx));
+          }),
+        }.toList(),
         'store_version': kStoreVersion,
       };
+      return stats;
     } catch (e, st) {
       AppLogger.warn('OfflineDB', 'getStatistics failed: $e', e, st);
-      return <String, dynamic>{'local_records': _localStore.length};
+      return <String, dynamic>{
+        'local_records': _records.length,
+        'records': _records.length,
+      };
     }
   }
 

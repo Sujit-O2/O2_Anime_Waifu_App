@@ -247,11 +247,12 @@ Reply now with ONLY the message:''';
         .timeout(timeout);
 
     if (resp.statusCode == 200) {
-      final data = jsonDecode(resp.body) as Map<String, dynamic>;
-      final candidates = data['candidates'] as List<dynamic>?;
+      final decoded = jsonDecode(resp.body);
+      if (decoded is! Map) return null;
+      final candidates = decoded['candidates'] as List<dynamic>?;
       final text =
           candidates?.firstOrNull?['content']?['parts']?.firstOrNull?['text']
-              as String?;
+              ?.toString();
       return text?.trim();
     }
     return null;
@@ -286,10 +287,11 @@ Reply now with ONLY the message:''';
         .timeout(timeout);
 
     if (resp.statusCode == 200) {
-      final data = jsonDecode(resp.body) as Map<String, dynamic>;
-      return (data['choices'] as List<dynamic>?)
+      final decoded = jsonDecode(resp.body);
+      if (decoded is! Map) return null;
+      return (decoded['choices'] as List<dynamic>?)
               ?.firstOrNull?['message']?['content']
-          as String?;
+          ?.toString();
     }
     return null;
   }

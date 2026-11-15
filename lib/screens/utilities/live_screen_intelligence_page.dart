@@ -89,6 +89,7 @@ class _LiveScreenIntelligencePageState
       _startScanning();
     } else {
       _scanTimer?.cancel();
+      if (!mounted) return;
       setState(() {
         _detectedContext = 'Monitoring paused';
         _aiSuggestion = '';
@@ -107,10 +108,10 @@ class _LiveScreenIntelligencePageState
 
   void _updateContext() {
     if (!mounted) return;
-    final ctx = _appContexts[_simulatedApp]!;
+    final ctx = _appContexts[_simulatedApp] ?? const <String, String>{};
     setState(() {
-      _detectedContext = ctx['context']!;
-      _aiSuggestion = ctx['hint']!;
+      _detectedContext = ctx['context'] ?? '';
+      _aiSuggestion = ctx['hint'] ?? '';
     });
   }
 
@@ -315,7 +316,7 @@ class _LiveScreenIntelligencePageState
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           ),
           child: Text(
-            _appContexts[_simulatedApp]!['action']!,
+            _appContexts[_simulatedApp]?['action'] ?? '',
             style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
           ),
         ),

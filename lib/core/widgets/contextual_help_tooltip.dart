@@ -7,12 +7,12 @@ class ContextualHelpTooltip extends StatelessWidget {
   final Duration? waitDuration;
 
   const ContextualHelpTooltip({
-    Key? key,
+    super.key,
     required this.child,
     required this.message,
     this.showDuration,
     this.waitDuration,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

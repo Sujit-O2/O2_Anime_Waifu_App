@@ -37,9 +37,13 @@ class _ClipboardManagerPageState extends State<ClipboardManagerPage> {
   Future<void> _load() async {
     final p = PrefsCache.instance;
     try {
-      _clips =
-          (jsonDecode(p.getString('clipboard_history_data') ?? '[]') as List)
-              .cast<Map<String, dynamic>>();
+      final decoded = jsonDecode(p.getString('clipboard_history_data') ?? '[]');
+      if (decoded is List) {
+        _clips = decoded
+            .whereType<Map<dynamic, dynamic>>()
+            .map((e) => Map<String, dynamic>.from(e))
+            .toList();
+      }
     } catch (e) {
       if (kDebugMode) AppLogger.debug('Auto', '[Clipboard] _load failed: $e');
     }
@@ -90,11 +94,12 @@ class _ClipboardManagerPageState extends State<ClipboardManagerPage> {
 
   Future<void> _addFromClipboard() async {
     final data = await Clipboard.getData(Clipboard.kTextPlain);
-    if (data?.text == null || data!.text!.isEmpty) {
+    final text = data?.text;
+    if (text == null || text.isEmpty) {
       _snack('📋 Clipboard is empty', Colors.white.withValues(alpha: 0.38));
       return;
     }
-    _addClip(data.text!);
+    _addClip(text);
   }
 
   void _addManual() {
@@ -389,7 +394,7 @@ class _ClipboardManagerPageState extends State<ClipboardManagerPage> {
                                         ),
                                         const SizedBox(height: 2),
                                         Text(
-                                          '${type.toUpperCase()} • ${_timeAgo(clip['time'] as int)}',
+                                          '${type.toUpperCase()} • ${_timeAgo((clip['time'] as num?)?.toInt() ?? 0)}',
                                           style: GoogleFonts.outfit(
                                             color: Colors.white.withValues(
                                               alpha: 0.24,

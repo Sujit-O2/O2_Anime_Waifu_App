@@ -1,5 +1,6 @@
 // ignore_for_file: deprecated_member_use
 import 'dart:math' as math;
+import 'package:anime_waifu/config/app_palette.dart';
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:visibility_detector/visibility_detector.dart';
@@ -78,7 +79,7 @@ class _O2MapWidgetState extends State<O2MapWidget>
 
   @override
   Widget build(BuildContext context) {
-    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
+    final tokens = context.appTokens;
     return VisibilityDetector(
       key: Key('o2map_${widget.hashCode}'),
       onVisibilityChanged: (info) {
@@ -111,8 +112,9 @@ class _O2MapWidgetState extends State<O2MapWidget>
                   onScaleUpdate: (d) {
                     setState(() {
                       _scale = (_scale * d.scale).clamp(0.5, 5.0);
-                      if (_lastFocalPoint != null) {
-                        _offset += d.focalPoint - _lastFocalPoint!;
+                      final focal = _lastFocalPoint;
+                      if (focal != null) {
+                        _offset += d.focalPoint - focal;
                         _lastFocalPoint = d.focalPoint;
                       }
                     });
@@ -130,12 +132,13 @@ class _O2MapWidgetState extends State<O2MapWidget>
                               : [],
                           fences: widget.showFences ? _geo.fences : [],
                           clusters: widget.showClusters ? _geo.clusters : [],
-                          currentPos: _geo.lastPosition != null
-                              ? {
-                                  'lat': _geo.lastPosition!.latitude,
-                                  'lng': _geo.lastPosition!.longitude,
-                                }
-                              : null,
+                          currentPos: switch (_geo.lastPosition) {
+                            final pos? => {
+                                'lat': pos.latitude,
+                                'lng': pos.longitude,
+                              },
+                            null => null,
+                          },
                           pulse: _pulse.value,
                           pathProgress: _pathProgress.value,
                           scale: _scale,
@@ -263,7 +266,7 @@ class _GridPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = const Color(0xFF00D1FF).withValues(alpha: 0.06)
+      ..color = AppPalette.cFF00D1FF.withValues(alpha: 0.06)
       ..strokeWidth = 0.5;
 
     const step = 30.0;
@@ -330,15 +333,16 @@ class _MapPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     // Determine center
     double centerLat = 0, centerLng = 0;
-    if (currentPos != null) {
-      centerLat = currentPos!['lat']!;
-      centerLng = currentPos!['lng']!;
+    final curr = currentPos;
+    if (curr != null && curr['lat'] != null && curr['lng'] != null) {
+      centerLat = (curr['lat'] as num).toDouble();
+      centerLng = (curr['lng'] as num).toDouble();
     } else if (clusters.isNotEmpty) {
       centerLat = clusters.first.lat;
       centerLng = clusters.first.lng;
-    } else if (path.isNotEmpty) {
-      centerLat = path.last['lat']!;
-      centerLng = path.last['lng']!;
+    } else if (path.isNotEmpty && path.last['lat'] != null && path.last['lng'] != null) {
+      centerLat = (path.last['lat'] as num).toDouble();
+      centerLng = (path.last['lng'] as num).toDouble();
     } else {
       _drawNoData(canvas, size);
       return;
@@ -348,25 +352,28 @@ class _MapPainter extends CustomPainter {
 
     // ── Heatmap ──────────────────────────────────────────────────────────────
     for (final h in heatmap) {
+      final hLat = (h['lat'] as num?)?.toDouble();
+      final hLng = (h['lng'] as num?)?.toDouble();
+      if (hLat == null || hLng == null) continue;
       final pos = _project(
-        h['lat']!,
-        h['lng']!,
+        hLat,
+        hLng,
         size,
         centerLat,
         centerLng,
         metersPerPixel,
       );
-      final intensity = h['intensity']!;
+      final intensity = (h['intensity'] as num?)?.toDouble() ?? 0.5;
       final radius = 20.0 + intensity * 40;
       final paint = Paint()
         ..shader = RadialGradient(
           colors: [
             Color.lerp(
-                  const Color(0xFF00D1FF),
+                  AppPalette.cFF00D1FF,
                   glowColor,
                   intensity,
                 )?.withValues(alpha: 0.5 * intensity) ??
-                const Color(0xFF00D1FF).withValues(alpha: 0.5 * 0),
+                AppPalette.cFF00D1FF.withValues(alpha: 0.5 * 0),
             Colors.transparent,
           ],
         ).createShader(Rect.fromCircle(center: pos, radius: radius));
@@ -376,7 +383,7 @@ class _MapPainter extends CustomPainter {
     // ── Travel Path ───────────────────────────────────────────────────────────
     if (path.length >= 2) {
       final pathPaint = Paint()
-        ..color = const Color(0xFF00D1FF).withValues(alpha: 0.6)
+        ..color = AppPalette.cFF00D1FF.withValues(alpha: 0.6)
         ..strokeWidth = 2
         ..style = PaintingStyle.stroke
         ..strokeCap = StrokeCap.round;
@@ -386,27 +393,35 @@ class _MapPainter extends CustomPainter {
         1,
         path.length,
       );
-      final first = _project(
-        path[0]['lat']!,
-        path[0]['lng']!,
-        size,
-        centerLat,
-        centerLng,
-        metersPerPixel,
-      );
-      pathObj.moveTo(first.dx, first.dy);
-      for (int i = 1; i < visibleCount; i++) {
-        final p = _project(
-          path[i]['lat']!,
-          path[i]['lng']!,
+      final firstLat = path[0]['lat'];
+      final firstLng = path[0]['lng'];
+      if (firstLat != null && firstLng != null) {
+        final first = _project(
+          firstLat,
+          firstLng,
           size,
           centerLat,
           centerLng,
           metersPerPixel,
         );
-        pathObj.lineTo(p.dx, p.dy);
+        pathObj.moveTo(first.dx, first.dy);
+        for (int i = 1; i < visibleCount; i++) {
+          final pLat = path[i]['lat'];
+          final pLng = path[i]['lng'];
+          if (pLat != null && pLng != null) {
+            final p = _project(
+              pLat,
+              pLng,
+              size,
+              centerLat,
+              centerLng,
+              metersPerPixel,
+            );
+            pathObj.lineTo(p.dx, p.dy);
+          }
+        }
+        canvas.drawPath(pathObj, pathPaint);
       }
-      canvas.drawPath(pathObj, pathPaint);
     }
 
     // ── Geo-Fence Rings ───────────────────────────────────────────────────────
@@ -423,14 +438,14 @@ class _MapPainter extends CustomPainter {
 
       // Animated ring
       final ringPaint = Paint()
-        ..color = const Color(0xFFBF00FF).withValues(alpha: 0.3 * pulse)
+        ..color = AppPalette.cFFBF00FF.withValues(alpha: 0.3 * pulse)
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.5;
       canvas.drawCircle(pos, r * pulse, ringPaint);
 
       // Solid inner ring
       final innerPaint = Paint()
-        ..color = const Color(0xFFBF00FF).withValues(alpha: 0.15)
+        ..color = AppPalette.cFFBF00FF.withValues(alpha: 0.15)
         ..style = PaintingStyle.fill;
       canvas.drawCircle(pos, r * 0.8, innerPaint);
 
@@ -439,7 +454,7 @@ class _MapPainter extends CustomPainter {
         canvas,
         pos + Offset(0, -r - 8),
         fence.name,
-        const Color(0xFFBF00FF),
+        AppPalette.cFFBF00FF,
       );
     }
 
@@ -455,12 +470,14 @@ class _MapPainter extends CustomPainter {
       );
       final r = 6.0 + cluster.heatIntensity * 10;
 
+      final pinColor = Color.lerp(
+            AppPalette.cFF00D1FF,
+            glowColor,
+            cluster.heatIntensity,
+          ) ??
+          glowColor;
       final pinPaint = Paint()
-        ..color = Color.lerp(
-          const Color(0xFF00D1FF),
-          glowColor,
-          cluster.heatIntensity,
-        )!
+        ..color = pinColor
         ..style = PaintingStyle.fill;
       canvas.drawCircle(pos, r, pinPaint);
 
@@ -470,49 +487,55 @@ class _MapPainter extends CustomPainter {
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8);
       canvas.drawCircle(pos, r * 1.5, glowPaint);
 
-      if (cluster.inferredLabel != null) {
+      final inferredLabel = cluster.inferredLabel;
+      if (inferredLabel != null) {
         _drawLabel(
           canvas,
           pos + Offset(0, -r - 6),
-          cluster.inferredLabel!,
+          inferredLabel,
           pinPaint.color,
         );
       }
     }
 
     // ── Current Position ──────────────────────────────────────────────────────
-    if (currentPos != null) {
-      final pos = _project(
-        currentPos!['lat']!,
-        currentPos!['lng']!,
-        size,
-        centerLat,
-        centerLng,
-        metersPerPixel,
-      );
+    final curPos = currentPos;
+    if (curPos != null) {
+      final curLat = curPos['lat'];
+      final curLng = curPos['lng'];
+      if (curLat != null && curLng != null) {
+        final pos = _project(
+          curLat,
+          curLng,
+          size,
+          centerLat,
+          centerLng,
+          metersPerPixel,
+        );
 
-      // Pulse ring
-      final pulsePaint = Paint()
-        ..color = glowColor.withValues(alpha: 0.4 * (2 - pulse))
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2;
-      canvas.drawCircle(pos, 16 * pulse, pulsePaint);
+        // Pulse ring
+        final pulsePaint = Paint()
+          ..color = glowColor.withValues(alpha: 0.4 * (2 - pulse))
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2;
+        canvas.drawCircle(pos, 16 * pulse, pulsePaint);
 
-      // Dot
-      canvas.drawCircle(
-        pos,
-        8,
-        Paint()
-          ..color = glowColor
-          ..style = PaintingStyle.fill,
-      );
-      canvas.drawCircle(
-        pos,
-        4,
-        Paint()
-          ..color = Colors.white
-          ..style = PaintingStyle.fill,
-      );
+        // Dot
+        canvas.drawCircle(
+          pos,
+          8,
+          Paint()
+            ..color = glowColor
+            ..style = PaintingStyle.fill,
+        );
+        canvas.drawCircle(
+          pos,
+          4,
+          Paint()
+            ..color = Colors.white
+            ..style = PaintingStyle.fill,
+        );
+      }
     }
   }
 
@@ -536,7 +559,7 @@ class _MapPainter extends CustomPainter {
     final tp = TextPainter(
       text: const TextSpan(
         text: '📍 No location data yet\nEnable location to see your map',
-        style: TextStyle(color: Color(0x8800D1FF), fontSize: 13, height: 1.6),
+        style: TextStyle(color: AppPalette.c8800D1FF, fontSize: 13, height: 1.6),
       ),
       textAlign: TextAlign.center,
       textDirection: TextDirection.ltr,

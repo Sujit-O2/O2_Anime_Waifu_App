@@ -19,7 +19,7 @@ String hopAbbrev(String label) {
   final clean = label.replaceAll(RegExp(r'[^A-Za-z0-9 ]'), ' ').trim();
   if (clean.isEmpty) return '?';
   if (clean.length <= 3) return clean.toUpperCase();
-  final words = clean.split(RegExp(r'\s+'));
+  final words = clean.split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();
   if (words.length > 1) {
     return words.take(2).map((w) => w[0]).join().toUpperCase();
   }
@@ -584,8 +584,8 @@ class _InternetDoctorPageState extends State<InternetDoctorPage> {
                           padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
                           sliver: SliverList(
                             delegate: SliverChildBuilderDelegate((ctx, i) {
-                              final hd = _history[i + 1];
                               if (i + 1 >= _history.length) return null;
+                              final hd = _history[i + 1];
                               return Container(
                                 margin: const EdgeInsets.only(bottom: 6),
                                 padding: const EdgeInsets.symmetric(

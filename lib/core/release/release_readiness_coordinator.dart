@@ -86,7 +86,7 @@ class ReleaseReadinessCoordinator {
       StartupType.appResume: Duration(milliseconds: 300),
     };
 
-    final allowedLimit = limits[type]!;
+    final allowedLimit = limits[type] ?? const Duration(milliseconds: 2500);
     final withinBudget = latency <= allowedLimit;
     AppLogger.info('ReleaseCoordinator', 'Startup ${type.name}: ${latency.inMilliseconds}ms (limit: ${allowedLimit.inMilliseconds}ms, pass: $withinBudget)');
     return withinBudget;
@@ -162,7 +162,8 @@ class ReleaseReadinessCoordinator {
     const requiredKeys = ['apiBaseUrl', 'authDomain', 'storageBucket', 'telemetryEndpoint'];
     final missingKeys = <String>[];
     for (final key in requiredKeys) {
-      if (!configs.containsKey(key) || configs[key]!.trim().isEmpty) {
+      final val = configs[key];
+      if (val == null || val.trim().isEmpty) {
         missingKeys.add(key);
       }
     }

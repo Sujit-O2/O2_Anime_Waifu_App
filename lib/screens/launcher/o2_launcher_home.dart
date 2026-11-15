@@ -1,6 +1,10 @@
 import 'package:anime_waifu/widgets/companion/companion_quick_card.dart';
-import 'package:anime_waifu/widgets/vrm/vrm_companion_overlay.dart';
+import 'package:anime_waifu/widgets/launcher/launcher_notifications_section.dart';
+import 'package:anime_waifu/widgets/launcher/launcher_padding.dart';
+import 'package:anime_waifu/config/app_palette.dart';
 import 'package:anime_waifu/services/companion/autonomous_companion_engine.dart';
+import 'package:anime_waifu/core/router/app_router.dart';
+import 'package:go_router/go_router.dart';
 // ignore_for_file: unused_import, unused_element, prefer_const_constructors, prefer_const_literals_to_create_immutables
 import 'dart:async';
 import 'dart:math' as math;
@@ -38,7 +42,7 @@ import 'package:anime_waifu/widgets/launcher/ai_insights_widget.dart';
 import 'package:anime_waifu/widgets/launcher/smart_search_widget.dart';
 import 'package:anime_waifu/widgets/launcher/wellness_dashboard_widget.dart';
 import 'package:anime_waifu/widgets/launcher/expense_tracker_widget.dart';
-import 'package:anime_waifu/widgets/launcher/customizable_dock.dart';
+import 'package:anime_waifu/widgets/launcher/apps_carousel_sheet.dart';
 import 'package:anime_waifu/widgets/launcher/zero_two_companion_widget.dart';
 import 'package:anime_waifu/widgets/launcher/tasks_widget.dart';
 import 'package:anime_waifu/core/providers/settings_provider.dart';
@@ -84,19 +88,11 @@ class O2LauncherHome extends StatefulWidget {
 
 class _O2LauncherHomeState extends State<O2LauncherHome>
     with TickerProviderStateMixin, WidgetsBindingObserver {
-  // TODO(#102) Responsive padding duplicated — extracted to helper.
-  // Previously duplicated as `MediaQuery.sizeOf(context).width < 380 ? 16 : 20`
-  // across this file (and lib/widgets/launcher/launcher_top_bar.dart).
-  // Consolidated here; use getHorizontalPadding(context) everywhere.
-  static const double _launcherNarrowBreakpoint = 380.0;
-  static const double _launcherHorizontalPaddingNarrow = 16.0;
-  static const double _launcherHorizontalPaddingWide = 20.0;
+  // Responsive padding lives in the shared launcher_padding helper.
   static double getHorizontalPadding(BuildContext context) =>
-      MediaQuery.sizeOf(context).width < _launcherNarrowBreakpoint
-      ? _launcherHorizontalPaddingNarrow
-      : _launcherHorizontalPaddingWide;
+      getLauncherHorizontalPadding(context);
   static bool isNarrowScreen(BuildContext context) =>
-      MediaQuery.sizeOf(context).width < _launcherNarrowBreakpoint;
+      MediaQuery.sizeOf(context).width < 380.0;
 
   // fade, stagger, orb pulse, orb menu, and clock animation controllers.
   late final AnimationController _fadeController;
@@ -267,10 +263,7 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
               ? results[0] as BatteryInfo
               : const BatteryInfo(level: -1, isCharging: false);
           _recentNotifs = results[1] is List
-              ? (results[1] as List)
-                    .cast<Map<String, dynamic>>()
-                    .map((e) => NotificationInfo.fromMap(e))
-                    .toList()
+              ? (results[1] as List).cast<NotificationInfo>().toList()
               : <NotificationInfo>[];
           _notificationCount = _recentNotifs.length;
         });
@@ -322,13 +315,16 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
         opacity: _fadeController,
         child: Stack(
           children: [
-            // Ambient aurora — scroll reactive
+            // Ambient aurora — scroll reactive. Isolated in a RepaintBoundary so
+            // its continuous animation does not repaint the whole launcher.
             Positioned.fill(
-              child: ValueListenableBuilder<double>(
-                valueListenable: _scrollOffsetNotifier,
-                builder: (context, offset, child) => AuroraBackground(
-                  scrollOffset: offset,
-                  child: const SizedBox.expand(),
+              child: RepaintBoundary(
+                child: ValueListenableBuilder<double>(
+                  valueListenable: _scrollOffsetNotifier,
+                  builder: (context, offset, child) => AuroraBackground(
+                    scrollOffset: offset,
+                    child: const SizedBox.expand(),
+                  ),
                 ),
               ),
             ),
@@ -337,30 +333,32 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
               top: 0,
               left: 0,
               right: 0,
-              child: IgnorePointer(
-                child: ShaderMask(
-                  shaderCallback: (rect) => const LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [Colors.white, Colors.white, Colors.transparent],
-                    stops: [0.0, 0.5, 1.0],
-                  ).createShader(rect),
-                  blendMode: BlendMode.dstIn,
-                  child: Image.asset(
-                    WaifuProfiles.current.outfit,
-                    cacheWidth: fullBleedImageCacheWidth(
-                      context,
-                      heightFactor: 0.52,
+              child: RepaintBoundary(
+                child: IgnorePointer(
+                  child: ShaderMask(
+                    shaderCallback: (rect) => const LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [Colors.white, Colors.white, Colors.transparent],
+                      stops: [0.0, 0.5, 1.0],
+                    ).createShader(rect),
+                    blendMode: BlendMode.dstIn,
+                    child: Image.asset(
+                      WaifuProfiles.current.outfit,
+                      cacheWidth: fullBleedImageCacheWidth(
+                        context,
+                        heightFactor: 0.52,
+                      ),
+                      height: MediaQuery.of(context).size.height * 0.52,
+                      width: double.infinity,
+                      fit: BoxFit.cover,
+                      filterQuality: FilterQuality.medium,
+                      alignment: Alignment.topCenter,
+                      // Moody darken so foreground text stays legible.
+                      color: Colors.black.withValues(alpha: 0.32),
+                      colorBlendMode: BlendMode.darken,
+                      errorBuilder: (_, _, _) => const SizedBox.shrink(),
                     ),
-                    height: MediaQuery.of(context).size.height * 0.52,
-                    width: double.infinity,
-                    fit: BoxFit.cover,
-                    filterQuality: FilterQuality.medium,
-                    alignment: Alignment.topCenter,
-                    // Moody darken so foreground text stays legible.
-                    color: Colors.black.withValues(alpha: 0.32),
-                    colorBlendMode: BlendMode.darken,
-                    errorBuilder: (_, _, _) => const SizedBox.shrink(),
                   ),
                 ),
               ),
@@ -395,35 +393,29 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
                 Expanded(
                   child: NotificationListener<ScrollNotification>(
                     onNotification: _onLauncherScrollNotification,
-                    child: SingleChildScrollView(
+                    child: ListView.builder(
                       controller: _scrollController,
                       physics: const AlwaysScrollableScrollPhysics(
                         parent: ClampingScrollPhysics(),
                       ),
-                      padding: EdgeInsets.symmetric(
-                        horizontal: getHorizontalPadding(context),
+                      padding: EdgeInsets.fromLTRB(
+                        getHorizontalPadding(context),
+                        14,
+                        getHorizontalPadding(context),
+                        96,
                       ),
-                      child: Center(
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 760),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              const SizedBox(height: 14),
-                              ..._buildOrderedSections(),
-                              const SizedBox(height: 96),
-                            ],
-                          ),
-                        ),
-                      ),
+                      // Lazily build sections so off-screen cards do not run
+                      // their initState (weather, news, DB queries) on the
+                      // first frame.
+                      cacheExtent: 400,
+                      itemCount: _sectionItemCount,
+                      itemBuilder: (context, index) => _buildSectionItem(index),
                     ),
                   ),
                 ),
                 _buildDock(),
               ],
             ),
-            // VRM floating companion overlay
-            const VrmCompanionOverlay(),
             if (_showConfetti)
               Positioned.fill(
                 child: IgnorePointer(
@@ -700,7 +692,11 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
         color: LauncherColors.secondary,
         onTap: () {
           _closeOrbMenu();
-          widget.onOpenChat?.call();
+          if (widget.onOpenChat != null) {
+            widget.onOpenChat!();
+          } else {
+            context.go(AppRouter.launcherChat);
+          }
         },
       ),
       (
@@ -797,7 +793,7 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
               const SizedBox(height: 4),
               DecoratedBox(
                 decoration: BoxDecoration(
-                  color: const Color(0xEE170D23),
+                  color: AppPalette.cEE170D23,
                   borderRadius: BorderRadius.circular(8),
                   border: Border.all(color: it.color.withValues(alpha: 0.35)),
                 ),
@@ -961,7 +957,11 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
                 color: LauncherColors.secondary,
                 onTap: () {
                   Navigator.pop(context);
-                  widget.onOpenChat?.call();
+                  if (widget.onOpenChat != null) {
+                    widget.onOpenChat!();
+                  } else {
+                    context.go(AppRouter.launcherChat);
+                  }
                 },
               ),
               _orbMenuItem(
@@ -1072,153 +1072,25 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
 
   Widget _buildNotificationsSection() {
     if (_recentNotifs.isEmpty) return const SizedBox.shrink();
-    return RepaintBoundary(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SectionHeader(
-            label: 'Recent',
-            trailing: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.06),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Text(
-                '${_recentNotifs.length}',
-                style: GoogleFonts.orbitron(
-                  color: Colors.white.withValues(alpha: 0.5),
-                  fontSize: 10,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
+    return LauncherNotificationsSection(
+      notifications: _recentNotifs
+          .map(
+            (n) => LauncherNotification(
+              appName: n.appName,
+              title: n.title,
+              body: n.body,
             ),
-          ),
-          const SizedBox(height: 2),
-          ..._recentNotifs.take(4).toList().asMap().entries.map((entry) {
-            final index = entry.key;
-            final notif = entry.value;
-            if (_dismissedNotifs.contains(index))
-              return const SizedBox.shrink();
-            return Dismissible(
-              key: ValueKey('notif_$index'),
-              direction: DismissDirection.endToStart,
-              onDismissed: (_) {
-                HapticGate.run(HapticFeedback.mediumImpact);
-                setState(() => _dismissedNotifs.add(index));
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(
-                      'Notification dismissed',
-                      style: GoogleFonts.outfit(
-                        color: Colors.white,
-                        fontSize: 12,
-                      ),
-                    ),
-                    backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-                    behavior: SnackBarBehavior.floating,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    action: SnackBarAction(
-                      label: 'Undo',
-                      textColor: LauncherColors.accent,
-                      onPressed: () =>
-                          setState(() => _dismissedNotifs.remove(index)),
-                    ),
-                    duration: const Duration(seconds: 3),
-                  ),
-                );
-              },
-              background: Container(
-                margin: const EdgeInsets.only(bottom: 12),
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [
-                      LauncherColors.red.withValues(alpha: 0.3),
-                      LauncherColors.red.withValues(alpha: 0.1),
-                    ],
-                  ),
-                  borderRadius: BorderRadius.circular(18),
-                ),
-                alignment: Alignment.centerRight,
-                padding: const EdgeInsets.only(right: 20),
-                child: Icon(
-                  Icons.delete_rounded,
-                  color: LauncherColors.red.withValues(alpha: 0.8),
-                  size: 20,
-                ),
-              ),
-              child: Container(
-                margin: const EdgeInsets.only(bottom: 10),
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [
-                      Colors.white.withValues(alpha: 0.06),
-                      Colors.white.withValues(alpha: 0.02),
-                    ],
-                  ),
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.06),
-                  ),
-                ),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 36,
-                      height: 36,
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [
-                            LauncherColors.accent.withValues(alpha: 0.15),
-                            LauncherColors.secondary.withValues(alpha: 0.15),
-                          ],
-                        ),
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Icon(
-                        Icons.notifications_active_rounded,
-                        color: LauncherColors.accentSoft.withValues(alpha: 0.8),
-                        size: 16,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            '${notif.appName} • ${notif.title}',
-                            style: GoogleFonts.outfit(
-                              color: Colors.white.withValues(alpha: 0.85),
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            notif.body,
-                            style: GoogleFonts.outfit(
-                              color: Colors.white.withValues(alpha: 0.35),
-                              fontSize: 11,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            );
-          }),
-        ],
-      ),
+          )
+          .toList(),
+      dismissedIndices: _dismissedNotifs,
+      onDismiss: (index) {
+        showNotificationDismissedSnackBar(
+          context,
+          () => setState(() => _dismissedNotifs.remove(index)),
+        );
+        setState(() => _dismissedNotifs.add(index));
+      },
+      onUndo: (index) => setState(() => _dismissedNotifs.remove(index)),
     );
   }
 
@@ -1226,66 +1098,68 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
   // ORDERED SECTIONS
   // ═══════════════════════════════════════════════════════════════════
 
-  List<Widget> _buildOrderedSections() {
-    final List<Widget> sections = [];
-    int staggerIdx = 0;
-    final visibleOrder = _widgetOrder
-        .where((k) => !_hiddenSections.contains(k))
-        .toList();
+  List<String> _visibleSectionOrder() => _widgetOrder
+      .where((k) => !_hiddenSections.contains(k))
+      .toList(growable: false);
 
-    for (int i = 0; i < visibleOrder.length; i++) {
-      final key = visibleOrder[i];
-      Widget? section;
+  int get _sectionItemCount {
+    final count = _visibleSectionOrder().length;
+    return count == 0 ? 0 : count * 2 - 1;
+  }
 
-      switch (key) {
-        case 'companion':
-          section = const CompanionQuickCard();
-          break;
-        case 'search':
-          section = _buildSearchBar();
-          break;
-        case 'orb':
-          section = Stack(
-            alignment: Alignment.center,
-            clipBehavior: Clip.none,
-            children: [
-              _buildAiOrbWithVisualizer(),
-              if (_orbMenuOpen) ..._buildOrbRadialMenu(),
-            ],
-          );
-          break;
-        case 'now_card':
-          section = const NowCard();
-          break;
-        case 'date_weather':
-          section = _buildDateAndWeatherRow();
-          break;
-        case 'widgets':
-          section = _buildWidgetGrid();
-          break;
-        case 'screen_time':
-          section = _buildScreenTimeSection();
-          break;
-        case 'analytics':
-          section = _buildAnalyticsSection();
-          break;
-        case 'notifications':
-          if (_recentNotifs.isNotEmpty) section = _buildNotificationsSection();
-          break;
-      }
+  Widget _buildSectionItem(int itemIndex) {
+    if (itemIndex.isOdd) return const SizedBox(height: 16);
+    final index = itemIndex ~/ 2;
+    final visibleOrder = _visibleSectionOrder();
+    if (index >= visibleOrder.length) return const SizedBox.shrink();
+    final key = visibleOrder[index];
+    final section = _buildSectionByKey(key);
 
-      if (section != null) {
-        sections.add(
-          RepaintBoundary(
-            child: _stagger(staggerIdx++, _wrapSectionForDrag(section, key, i)),
+    if (section == null) return const SizedBox.shrink();
+
+    return Center(
+      key: ValueKey('section_$key'),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 760),
+        child: SizedBox(
+          width: double.infinity,
+          child: RepaintBoundary(
+            child: _stagger(index, _wrapSectionForDrag(section, key, index)),
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget? _buildSectionByKey(String key) {
+    switch (key) {
+      case 'companion':
+        return const CompanionQuickCard();
+      case 'search':
+        return _buildSearchBar();
+      case 'orb':
+        return Stack(
+          alignment: Alignment.center,
+          clipBehavior: Clip.none,
+          children: [
+            _buildAiOrbWithVisualizer(),
+            if (_orbMenuOpen) ..._buildOrbRadialMenu(),
+          ],
         );
-        if (i < visibleOrder.length - 1) {
-          sections.add(const SizedBox(height: 16));
-        }
-      }
+      case 'now_card':
+        return const NowCard();
+      case 'date_weather':
+        return _buildDateAndWeatherRow();
+      case 'widgets':
+        return _buildWidgetGrid();
+      case 'screen_time':
+        return _buildScreenTimeSection();
+      case 'analytics':
+        return _buildAnalyticsSection();
+      case 'notifications':
+        return _recentNotifs.isEmpty ? null : _buildNotificationsSection();
     }
-    return sections;
+    return null;
   }
 
   // ═══════════════════════════════════════════════════════════════════
@@ -1405,7 +1279,7 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
           gradient: const LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [LauncherColors.avatarFallback, Color(0xFF140A22)],
+            colors: [LauncherColors.avatarFallback, AppPalette.cFF140A22],
           ),
           borderRadius: BorderRadius.circular(16),
           border: Border.all(color: accent.withValues(alpha: 0.7), width: 1.5),
@@ -1568,10 +1442,25 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
   }
 
   Widget _buildDock() {
-    return CustomizableDock(
-      onVoiceActivate: () =>
-          context.read<VoiceProvider>().startManualMicCallback?.call(),
-      onOpenChat: widget.onOpenChat,
+    // Single footer button — opens the rotatable all-apps carousel sheet.
+    // The old 4-app quick dock was removed by request.
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 6, 16, 14),
+      child: Center(
+        child: Material(
+          color: Colors.white.withValues(alpha: 0.08),
+          borderRadius: BorderRadius.circular(18),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(18),
+            onTap: () => showAppsCarouselSheet(context),
+            child: const SizedBox(
+              width: 56,
+              height: 56,
+              child: Icon(Icons.apps_rounded, size: 26, color: Colors.white70),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
@@ -1635,7 +1524,7 @@ class _ConfettiPainter extends CustomPainter {
       LauncherColors.gold,
       LauncherColors.green,
       LauncherColors.accentSoft,
-      const Color(0xFFA855F7),
+      AppPalette.cFFA855F7,
     ];
     for (int i = 0; i < 40; i++) {
       final startX = size.width * 0.5;
@@ -1776,9 +1665,9 @@ const List<Color> _catalogAccents = [
   LauncherColors.accent,
   LauncherColors.secondary,
   LauncherColors.cyan,
-  Color(0xFFFFC107),
-  Color(0xFF10B981),
-  Color(0xFFF97316),
+  AppPalette.cFFFFC107,
+  AppPalette.cFF10B981,
+  AppPalette.cFFF97316,
 ];
 
 const List<String> _gridWidgetKeys = [
@@ -1906,7 +1795,7 @@ class _LauncherCustomizeSheetState extends State<_LauncherCustomizeSheet> {
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [Color(0xFF241032), Color(0xFF12071E)],
+          colors: [AppPalette.cFF241032, AppPalette.cFF12071E],
         ),
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
@@ -1977,7 +1866,7 @@ class _LauncherCustomizeSheetState extends State<_LauncherCustomizeSheet> {
               ],
             ),
           ),
-          const Divider(color: Color(0x33FFFFFF), height: 1),
+          const Divider(color: AppPalette.c33FFFFFF, height: 1),
           Expanded(
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
@@ -2357,7 +2246,7 @@ class _LauncherCustomizeSheetState extends State<_LauncherCustomizeSheet> {
   void _showSizeChooser(String key, Color accent) {
     showModalBottomSheet(
       context: context,
-      backgroundColor: const Color(0xFF1C0F2B),
+      backgroundColor: AppPalette.cFF1C0F2B,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),

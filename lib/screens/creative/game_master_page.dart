@@ -1,4 +1,5 @@
 import 'package:anime_waifu/widgets/list_skeleton.dart';
+import 'package:anime_waifu/config/app_palette.dart';
 import 'package:anime_waifu/services/creative/game_master_service.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
@@ -119,7 +120,7 @@ class _GameMasterPageState extends State<GameMasterPage>
               background: Container(
                 decoration: const BoxDecoration(
                   gradient: LinearGradient(
-                    colors: [Color(0xFF4E342E), Color(0xFF795548)],
+                    colors: [AppPalette.cFF4E342E, AppPalette.cFF795548],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
@@ -129,7 +130,7 @@ class _GameMasterPageState extends State<GameMasterPage>
             bottom: PreferredSize(
               preferredSize: const Size.fromHeight(48),
               child: Container(
-                color: const Color(0xFF4E342E),
+                color: AppPalette.cFF4E342E,
                 child: TabBar(
                   controller: _tabs,
                   indicatorColor: Colors.white,
@@ -177,7 +178,7 @@ class _GameMasterPageState extends State<GameMasterPage>
         onPressed: _showCreateSheet,
         icon: const Icon(Icons.flag),
         label: Text('New Campaign', style: GoogleFonts.outfit()),
-        backgroundColor: const Color(0xFF4E342E),
+        backgroundColor: AppPalette.cFF4E342E,
         foregroundColor: Colors.white,
       ),
     );
@@ -294,10 +295,10 @@ class _CampaignCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 CircleAvatar(
-                  backgroundColor: const Color(0xFF4E342E).withAlpha(30),
+                  backgroundColor: AppPalette.cFF4E342E.withAlpha(30),
                   child: Icon(
                     _genreIcon,
-                    color: const Color(0xFF4E342E),
+                    color: AppPalette.cFF4E342E,
                     size: 18,
                   ),
                 ),
@@ -522,7 +523,7 @@ class _EncounterTab extends StatelessWidget {
                     icon: const Icon(Icons.casino),
                     label: Text('Roll Encounter', style: GoogleFonts.outfit()),
                     style: FilledButton.styleFrom(
-                      backgroundColor: const Color(0xFF4E342E),
+                      backgroundColor: AppPalette.cFF4E342E,
                     ),
                   ),
                 ),
@@ -533,7 +534,7 @@ class _EncounterTab extends StatelessWidget {
         if (encounter.isNotEmpty) ...[
           const SizedBox(height: 12),
           Card(
-            color: const Color(0xFF4E342E).withAlpha(15),
+            color: AppPalette.cFF4E342E.withAlpha(15),
             child: Padding(
               padding: const EdgeInsets.all(16),
               child: Column(
@@ -543,7 +544,7 @@ class _EncounterTab extends StatelessWidget {
                     children: [
                       const Icon(
                         Icons.shield,
-                        color: Color(0xFF4E342E),
+                        color: AppPalette.cFF4E342E,
                         size: 18,
                       ),
                       const SizedBox(width: 8),
@@ -551,7 +552,7 @@ class _EncounterTab extends StatelessWidget {
                         'Encounter',
                         style: GoogleFonts.outfit(
                           fontWeight: FontWeight.w600,
-                          color: const Color(0xFF4E342E),
+                          color: AppPalette.cFF4E342E,
                         ),
                       ),
                     ],
@@ -790,7 +791,7 @@ class _CreateCampaignSheetState extends State<_CreateCampaignSheet> {
               icon: const Icon(Icons.add),
               label: Text('Create Campaign', style: GoogleFonts.outfit()),
               style: FilledButton.styleFrom(
-                backgroundColor: const Color(0xFF4E342E),
+                backgroundColor: AppPalette.cFF4E342E,
               ),
             ),
           ),

@@ -31,12 +31,14 @@ class _WakewordDebugPageState extends State<WakewordDebugPage> {
       AppLogger.error('WakewordDebugPage._start', '', e, st);
       _snack('Start failed: $e');
     }
+    if (!mounted) return;
     setState(() {});
   }
 
   Future<void> _stop() async {
     await svc.stop();
     _snack('Wake engine stopped');
+    if (!mounted) return;
     setState(() {});
   }
 

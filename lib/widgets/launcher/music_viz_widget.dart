@@ -29,7 +29,7 @@ class _MusicVizWidgetState extends State<MusicVizWidget>
 
   @override
   Widget build(BuildContext context) {
-    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
+    final tokens = context.appTokens;
     return Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(20),

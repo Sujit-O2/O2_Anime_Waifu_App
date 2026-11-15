@@ -96,7 +96,10 @@ class _AiTherapistPageState extends State<AiTherapistPage>
                       'You are Zero Two, a caring and empathetic AI companion. Act as a gentle therapist - listen deeply, validate feelings, ask thoughtful questions, and offer practical coping strategies. Be warm, non-judgmental, and supportive. Keep responses concise (2-4 sentences). Never diagnose or prescribe medication. If someone is in crisis, gently suggest professional help.$moodContext$profileContext',
                 },
                 ..._messages.map(
-                  (m) => {'role': m['role']!, 'content': m['content']!},
+                  (m) => {
+                    'role': m['role'] ?? 'user',
+                    'content': m['content'] ?? '',
+                  },
                 ),
               ],
               'temperature': 0.7,
@@ -106,14 +109,21 @@ class _AiTherapistPageState extends State<AiTherapistPage>
           .timeout(const Duration(seconds: 30));
 
       if (resp.statusCode == 200) {
-        final data = jsonDecode(resp.body) as Map<String, dynamic>;
-        final choices = data['choices'] as List<dynamic>?;
-        final message = (choices != null && choices.isNotEmpty)
-            ? choices[0]['message'] as Map<String, dynamic>?
-            : null;
-        final content =
-            message?['content'] as String? ??
-            'I\'m here for you. Can you tell me more?';
+        final decoded = jsonDecode(resp.body);
+        String content = 'I\'m here for you. Can you tell me more?';
+        if (decoded is Map) {
+          final choices = decoded['choices'];
+          if (choices is List && choices.isNotEmpty) {
+            final firstChoice = choices.first;
+            if (firstChoice is Map) {
+              final message = firstChoice['message'];
+              if (message is Map) {
+                final text = message['content']?.toString();
+                if (text != null && text.isNotEmpty) content = text;
+              }
+            }
+          }
+        }
         if (mounted) {
           setState(
             () => _messages.add({'role': 'assistant', 'content': content}),

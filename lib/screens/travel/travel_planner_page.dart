@@ -163,6 +163,7 @@ class _TravelPlannerPageState extends State<TravelPlannerPage>
                           ),
                         );
                         if (date != null) {
+                          if (!mounted) return;
                           setState(() => _startDate = date);
                         }
                       },
@@ -182,6 +183,7 @@ class _TravelPlannerPageState extends State<TravelPlannerPage>
                           ),
                         );
                         if (date != null) {
+                          if (!mounted) return;
                           setState(() => _endDate = date);
                         }
                       },

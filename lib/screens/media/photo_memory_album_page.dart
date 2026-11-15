@@ -621,6 +621,7 @@ class _MemoryDetailSheetState extends State<_MemoryDetailSheet> {
                       ),
                       onPressed: () async {
                         await _service.toggleFavorite(widget.memory.id);
+                        if (!mounted) return;
                         setState(() => _isFavorite = !_isFavorite);
                       },
                     ),

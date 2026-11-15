@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:anime_waifu/config/app_palette.dart';
 import 'dart:io';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
@@ -97,13 +98,13 @@ extension DiagnosisStatusX on DiagnosisStatus {
   Color get displayColor {
     switch (this) {
       case DiagnosisStatus.online:
-        return const Color(0xFF00E676); // greenAccent
+        return AppPalette.cFF00E676; // greenAccent
       case DiagnosisStatus.degraded:
-        return const Color(0xFFFFAB40); // orangeAccent
+        return AppPalette.cFFFFAB40; // orangeAccent
       case DiagnosisStatus.offline:
-        return const Color(0xFFFF5252); // redAccent
+        return AppPalette.cFFFF5252; // redAccent
       case DiagnosisStatus.unknown:
-        return const Color(0xFFFFFFFF);
+        return AppPalette.cFFFFFFFF;
     }
   }
 
@@ -279,8 +280,10 @@ class WifiSignalInfo {
   });
 
   /// Whether Wi-Fi is actually associated to an AP.
-  bool get isLinked =>
-      ssid != null && ssid!.isNotEmpty && ssid != '<unknown ssid>';
+  bool get isLinked {
+    final s = ssid;
+    return s != null && s.isNotEmpty && s != '<unknown ssid>';
+  }
 
   Map<String, dynamic> toMap() => <String, dynamic>{
     'ssid': ssid,
@@ -815,7 +818,8 @@ class InternetDoctorService {
         totalSw,
       );
     } else if (!isWifiLinked && phoneHop.extra['connectionTypes'] is List) {
-      final types = phoneHop.extra['connectionTypes'] as List;
+      final types = (phoneHop.extra['connectionTypes'] as List<dynamic>?) ??
+          const <dynamic>[];
       final isMobile = types.any((t) => t.toString().contains('mobile'));
       if (isMobile) {
         // On mobile data there is no local router — mark skipped with info.
@@ -1017,7 +1021,7 @@ class InternetDoctorService {
     _closeTlsPool();
     try {
       await _diagnosisController.close();
-    } catch (_) {
+    } catch (e) {
       // Already closed — ignore.
     }
     AppLogger.debug(_kTag, 'disposed');
@@ -1049,7 +1053,7 @@ class InternetDoctorService {
     for (final c in _tlsPool) {
       try {
         c.close();
-      } catch (_) {
+      } catch (e) {
         // Ignore close errors during teardown.
       }
     }
@@ -1177,7 +1181,8 @@ class InternetDoctorService {
 
     // Not on Wi-Fi — check if we have an IP at all (mobile data case).
     final isLinked = s.isLinked;
-    final hasIp = s.ip != null && s.ip!.isNotEmpty;
+    final sIp = s.ip;
+    final hasIp = sIp != null && sIp.isNotEmpty;
 
     if (!isLinked && !hasIp) {
       // AB78: cellular is a valid, healthy connection — report ok instead of
@@ -1413,8 +1418,9 @@ class InternetDoctorService {
             'System DNS timeout for $host after ${timeout.inSeconds}s';
       } on SocketException catch (e) {
         // AB58-adjacent: keep the OS error code — refused vs unreachable differ.
-        final code = e.osError != null
-            ? ' (osError ${e.osError!.errorCode}: ${e.osError!.message})'
+        final osError = e.osError;
+        final code = osError != null
+            ? ' (osError ${osError.errorCode}: ${osError.message})'
             : '';
         dnsSw.stop();
         systemError = 'System DNS failed for $host: ${e.message}$code';
@@ -1912,21 +1918,26 @@ class InternetDoctorService {
       summary = 'Degraded — $hopLabels warning';
       // Append worst signal / loss hint
       final worstLoss = hops
-          .where((h) => h.pingStats != null)
-          .map((h) => h.pingStats!.packetLossPercent)
+          .map((h) => h.pingStats?.packetLossPercent)
+          .whereType<double>()
           .fold<double>(0, (a, b) => a > b ? a : b);
       if (worstLoss > 0) {
         summary += ' • packet loss ${worstLoss.toStringAsFixed(0)}%';
       }
-      if (wifiSignal?.rssiDbm != null && wifiSignal!.rssiDbm! < -75) {
-        summary += ' • weak Wi-Fi ${wifiSignal.rssiDbm} dBm';
+      final rssiDbm = wifiSignal?.rssiDbm;
+      if (rssiDbm != null && rssiDbm < -75) {
+        summary += ' • weak Wi-Fi $rssiDbm dBm';
       }
     } else {
       overall = DiagnosisStatus.online;
       HopResult? slowest;
       for (final h in hops) {
-        if (h.latencyMs == null) continue;
-        if (slowest == null || h.latencyMs! > slowest.latencyMs!) slowest = h;
+        final lat = h.latencyMs;
+        if (lat == null) continue;
+        final slowestLat = slowest?.latencyMs;
+        if (slowest == null || slowestLat == null || lat > slowestLat) {
+          slowest = h;
+        }
       }
       if (slowest != null) {
         summary =
@@ -2088,7 +2099,7 @@ class InternetDoctorService {
     } finally {
       try {
         socket?.destroy();
-      } catch (_) {
+      } catch (e) {
         // Ignore destroy errors — socket already closed.
       }
     }
@@ -2110,13 +2121,13 @@ class InternetDoctorService {
           timeout: const Duration(seconds: 2),
         );
         s.destroy();
-      } catch (_) {
+      } catch (e) {
         // Refused/timeout both fine — we only time the attempt itself.
       }
       sw.stop();
       final ms = sw.elapsedMilliseconds;
       _socketOverheadMs = ms <= 50 ? ms : 0;
-    } catch (_) {
+    } catch (e) {
       _socketOverheadMs = 0;
     }
     return _socketOverheadMs ?? 0;
@@ -2272,7 +2283,7 @@ class InternetDoctorService {
       // Expected on desktop / tests where plugin not registered.
     } on PlatformException catch (e) {
       AppLogger.debug(_kTag, 'getWifiSignalStrength failed: ${e.code}');
-    } catch (_) {
+    } catch (e) {
       // Ignore unexpected errors — treat as no RSSI.
     }
     return null;
@@ -2285,7 +2296,7 @@ class InternetDoctorService {
       if (r is int) return r;
       if (r is num) return r.toInt();
       if (r is String) return int.tryParse(r);
-    } catch (_) {
+    } catch (e) {
       // Bridge not implemented — no link speed available.
     }
     return null;

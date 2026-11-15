@@ -176,10 +176,10 @@ class MiniGameService {
   }
 
   static String checkTriviaAnswer(String answer) {
-    if (_pendingAnswer == null) {
+    final correct = _pendingAnswer;
+    if (correct == null) {
       return "Say 'trivia' first to get a question!";
     }
-    final correct = _pendingAnswer!;
     _pendingAnswer = null;
     _triviaTotal++;
 
@@ -233,30 +233,31 @@ class MiniGameService {
   static bool hasPendingTTT() => _tttBoard != null;
 
   static String playTTT(String input) {
-    if (_tttBoard == null) return "Say 'tic tac toe' to start!";
+    final board = _tttBoard;
+    if (board == null) return "Say 'tic tac toe' to start!";
     final cleaned = input.trim().replaceAll(RegExp(r'[^0-9]'), '');
     final move = int.tryParse(cleaned.isNotEmpty ? cleaned[0] : '');
     if (move == null || move < 1 || move > 9) {
       return 'Say a number between 1 and 9 for your move! 😤';
     }
     final idx = move - 1;
-    if (_tttBoard![idx].isNotEmpty) {
+    if (board[idx].isNotEmpty) {
       return 'That cell is already taken! Choose another one.';
     }
-    _tttBoard![idx] = 'X';
+    board[idx] = 'X';
     unawaited(GameSoundsService.instance.playTap());
 
-    var winner = _tttWinner(_tttBoard!);
+    var winner = _tttWinner(board);
     if (winner != null) {
-      final finalBoard = _renderBoard(_tttBoard!);
+      final finalBoard = _renderBoard(board);
       _tttBoard = null;
       _tttWins++;
       unawaited(_saveStats());
       unawaited(GameSoundsService.instance.playMiniGameWin());
       return '🎉 You win! Well played, darling!\n$finalBoard';
     }
-    if (!_tttBoard!.contains('')) {
-      final finalBoard = _renderBoard(_tttBoard!);
+    if (!board.contains('')) {
+      final finalBoard = _renderBoard(board);
       _tttBoard = null;
       unawaited(GameSoundsService.instance.playMiniGameRound());
       return "It's a draw! You're as good as me 😏\n$finalBoard";
@@ -276,12 +277,12 @@ class MiniGameService {
 
     // 1. Check if AI can win (2 O's + 1 empty)
     for (final l in lines) {
-      final cells = [l[0], l[1], l[2]].map((i) => _tttBoard![i]).toList();
+      final cells = [l[0], l[1], l[2]].map((i) => board[i]).toList();
       final empties = [
         l[0],
         l[1],
         l[2],
-      ].where((i) => _tttBoard![i].isEmpty).toList();
+      ].where((i) => board[i].isEmpty).toList();
       if (empties.length == 1 && cells.where((c) => c == 'O').length == 2) {
         aiIdx = empties.first;
         break;
@@ -291,12 +292,12 @@ class MiniGameService {
     // 2. Check if user can win (block: 2 X's + 1 empty)
     if (aiIdx == -1) {
       for (final l in lines) {
-        final cells = [l[0], l[1], l[2]].map((i) => _tttBoard![i]).toList();
+        final cells = [l[0], l[1], l[2]].map((i) => board[i]).toList();
         final empties = [
           l[0],
           l[1],
           l[2],
-        ].where((i) => _tttBoard![i].isEmpty).toList();
+        ].where((i) => board[i].isEmpty).toList();
         if (empties.length == 1 && cells.where((c) => c == 'X').length == 2) {
           aiIdx = empties.first;
           break;
@@ -305,13 +306,13 @@ class MiniGameService {
     }
 
     // 3. Pick center if empty
-    if (aiIdx == -1 && _tttBoard![4].isEmpty) aiIdx = 4;
+    if (aiIdx == -1 && board[4].isEmpty) aiIdx = 4;
 
     // 4. Pick a corner if empty
     if (aiIdx == -1) {
       final corners = [0, 2, 6, 8]..shuffle(_rng);
       for (final c in corners) {
-        if (_tttBoard![c].isEmpty) {
+        if (board[c].isEmpty) {
           aiIdx = c;
           break;
         }
@@ -319,22 +320,22 @@ class MiniGameService {
     }
 
     // 5. Pick first empty
-    if (aiIdx == -1) aiIdx = _tttBoard!.indexWhere((c) => c.isEmpty);
-    _tttBoard![aiIdx] = 'O';
-    winner = _tttWinner(_tttBoard!);
-    final board = _renderBoard(_tttBoard!);
+    if (aiIdx == -1) aiIdx = board.indexWhere((c) => c.isEmpty);
+    board[aiIdx] = 'O';
+    winner = _tttWinner(board);
+    final renderedBoard = _renderBoard(board);
     if (winner != null) {
       _tttBoard = null;
       _tttLosses++;
       unawaited(_saveStats());
       unawaited(GameSoundsService.instance.playMiniGameLose());
-      return '😏 I win! Better luck next time!\n$board';
+      return '😏 I win! Better luck next time!\n$renderedBoard';
     }
-    if (!_tttBoard!.contains('')) {
+    if (!board.contains('')) {
       _tttBoard = null;
       unawaited(GameSoundsService.instance.playMiniGameRound());
-      return 'Draw! Great minds think alike 😄\n$board';
+      return 'Draw! Great minds think alike 😄\n$renderedBoard';
     }
-    return 'I played **${aiIdx + 1}**. Your turn!\n$board';
+    return 'I played **${aiIdx + 1}**. Your turn!\n$renderedBoard';
   }
 }

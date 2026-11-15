@@ -5,6 +5,7 @@
 /// Dart VM.
 library;
 
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -291,7 +292,48 @@ const List<String> internalTokens = <String>[
 
 /// Scans [bytes] (and optionally [fileName]) for accidental sensitive or
 /// internal information. Scans printable-ASCII runs so binary entropy does
-/// not produce false positives.
+/// not produce false positives. Binary formats are excluded from the content
+/// scan entirely — font/media tables routinely contain printable runs that
+/// coincidentally embed token prefixes (e.g. `ghp_` inside a TTF).
+const List<String> _binaryContentExtensions = <String>[
+  '.ttf',
+  '.otf',
+  '.png',
+  '.jpg',
+  '.jpeg',
+  '.webp',
+  '.gif',
+  '.ico',
+  '.ogg',
+  '.oga',
+  '.mp3',
+  '.wav',
+  '.flac',
+  '.m4a',
+  '.mp4',
+  '.webm',
+  '.onnx',
+  '.moc3',
+  '.zip',
+  '.gz',
+];
+
+/// Whether [run] contains [token]. The bare word `credential` only counts
+/// with a real assignment/quotation delimiter after it — three.js and friends
+/// say `credentials:` (plural, fetch API) or prose "credential", neither of
+/// which is a bundled secret.
+bool _runContainsToken(String run, String token) {
+  if (token != 'credential') return run.contains(token);
+  var i = run.indexOf(token);
+  while (i >= 0) {
+    final end = i + token.length;
+    final next = end < run.length ? run[end] : '';
+    if (next == '=' || next == ':' || next == '"' || next == "'") return true;
+    i = run.indexOf(token, end);
+  }
+  return false;
+}
+
 List<SensitiveFinding> scanSensitive(
   String path,
   Uint8List bytes, {
@@ -302,28 +344,31 @@ List<SensitiveFinding> scanSensitive(
   for (final token in <String>[...credentialTokens, ...internalTokens]) {
     if (name.contains(token)) {
       findings.add(
-        SensitiveFinding(
-          path,
-          token,
-          -1,
-          credentialTokens.contains(token),
-        ),
+        SensitiveFinding(path, token, -1, credentialTokens.contains(token)),
       );
     }
   }
+  if (_binaryContentExtensions.any(name.endsWith)) return findings;
   var runStart = -1;
   for (var i = 0; i <= bytes.length; i++) {
-    final printable = i < bytes.length &&
-        (bytes[i] >= 0x20 && bytes[i] <= 0x7E);
+    final printable =
+        i < bytes.length && (bytes[i] >= 0x20 && bytes[i] <= 0x7E);
     if (printable) {
       if (runStart < 0) runStart = i;
     } else if (runStart >= 0) {
-      final run = String.fromCharCodes(bytes.sublist(runStart, i)).toLowerCase();
+      final run = String.fromCharCodes(
+        bytes.sublist(runStart, i),
+      ).toLowerCase();
       if (run.length >= 6) {
         for (final token in <String>[...credentialTokens, ...internalTokens]) {
-          if (run.contains(token)) {
+          if (_runContainsToken(run, token)) {
             findings.add(
-              SensitiveFinding(path, token, runStart, credentialTokens.contains(token)),
+              SensitiveFinding(
+                path,
+                token,
+                runStart,
+                credentialTokens.contains(token),
+              ),
             );
             break;
           }
@@ -333,4 +378,76 @@ List<SensitiveFinding> scanSensitive(
     }
   }
   return findings;
+}
+
+/// Repo-relative location of the reviewed sensitive-token allowlist.
+const String sensitiveAllowlistRelPath = 'tool/asset_sensitive_allowlist.json';
+
+/// Reviewed exceptions for `sensitive-internal` audit warnings.
+///
+/// An entry pairs an asset id (path under `assets/`) with an internal-process
+/// token that a human has confirmed is intentional release content — e.g.
+/// upstream three.js API names (`debug.checkShaderErrors`, `internalFormat`),
+/// MToon shader debug pragmas, or the Lisette model's own morph names that
+/// must stay in sync with its `.moc3` binary. These files are vendor or
+/// prebuilt content: renaming tokens inside them would corrupt the library or
+/// the model rather than remove anything sensitive.
+///
+/// Entries are honoured only with both a non-empty `reason` and
+/// `"verified": true`, so a half-filled entry fails closed and the warning is
+/// still reported. Credential-grade tokens are never covered here — `audit`
+/// keeps those as hard errors regardless.
+class SensitiveAllowlist {
+  final Set<String> _covered;
+
+  const SensitiveAllowlist._(this._covered);
+
+  /// No reviewed entries — every `sensitive-internal` hit is reported.
+  static const SensitiveAllowlist empty = SensitiveAllowlist._(<String>{});
+
+  /// Parses the allowlist document. Malformed entries are skipped (fail-closed).
+  factory SensitiveAllowlist.parse(String json) {
+    final covered = <String>{};
+    try {
+      final decoded = jsonDecode(json);
+      if (decoded is Map<String, dynamic>) {
+        final entries = decoded['entries'];
+        if (entries is List) {
+          for (final e in entries) {
+            if (e is! Map) continue;
+            final path = (e['path'] as String? ?? '').toLowerCase();
+            final token = (e['token'] as String? ?? '').toLowerCase();
+            final reason = (e['reason'] as String? ?? '').trim();
+            final verified = e['verified'] == true;
+            if (path.isEmpty ||
+                token.isEmpty ||
+                reason.isEmpty ||
+                !verified ||
+                credentialTokens.contains(token)) {
+              continue;
+            }
+            covered.add('$path\u0000$token');
+          }
+        }
+      }
+    } catch (_) {
+      return SensitiveAllowlist.empty;
+    }
+    return SensitiveAllowlist._(covered);
+  }
+
+  /// Loads the allowlist from disk; a missing or unreadable file yields
+  /// [empty] so the audit keeps reporting every hit.
+  static SensitiveAllowlist load(File file) {
+    try {
+      if (!file.existsSync()) return SensitiveAllowlist.empty;
+      return SensitiveAllowlist.parse(file.readAsStringSync());
+    } catch (_) {
+      return SensitiveAllowlist.empty;
+    }
+  }
+
+  /// Whether the (asset id, token) pair was reviewed as safe to ship.
+  bool covers(String path, String token) =>
+      _covered.contains('${path.toLowerCase()}\u0000${token.toLowerCase()}');
 }

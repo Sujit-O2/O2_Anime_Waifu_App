@@ -48,7 +48,7 @@ class Live2DService {
     try {
       await rootBundle.load(modelPath);
       return true;
-    } catch (_) {
+    } catch (e) {
       return false;
     }
   }

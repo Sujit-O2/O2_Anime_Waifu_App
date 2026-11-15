@@ -1,4 +1,5 @@
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
+import 'package:anime_waifu/config/app_palette.dart';
 import 'package:anime_waifu/services/ai_personalization/emotional_ai_service.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
@@ -28,11 +29,11 @@ class _EmotionalAiPageState extends State<EmotionalAiPage> {
   List<String> _animeRecs = [];
 
   static const _emotionColors = {
-    'happiness': Color(0xFF4CAF50),
-    'sadness': Color(0xFF2196F3),
-    'anxiety': Color(0xFFFF9800),
-    'anger': Color(0xFFF44336),
-    'calm': Color(0xFF9C27B0),
+    'happiness': AppPalette.cFF4CAF50,
+    'sadness': AppPalette.cFF2196F3,
+    'anxiety': AppPalette.cFFFF9800,
+    'anger': AppPalette.cFFF44336,
+    'calm': AppPalette.cFF9C27B0,
   };
   static const _emotionEmojis = {
     'happiness': '😊',
@@ -77,9 +78,9 @@ class _EmotionalAiPageState extends State<EmotionalAiPage> {
       _service.getCopingStrategies(detected.primaryEmotion),
       _service.getAnimeRecommendationForMood(detected.primaryEmotion),
     ]);
-    final comfort = results[0] as String;
-    final strategies = results[1] as List<CopingStrategy>;
-    final recs = results[2] as List<String>;
+    final comfort = results[0] as String? ?? '';
+    final strategies = results[1] as List<CopingStrategy>? ?? const [];
+    final recs = results[2] as List<String>? ?? const [];
     final trend = await _service.getEmotionalTrend();
     final breakdown = await _service.getEmotionalBreakdown();
     if (mounted) {
@@ -103,6 +104,8 @@ class _EmotionalAiPageState extends State<EmotionalAiPage> {
     final theme = Theme.of(context);
     final tokens = context.appTokens;
     final primary = theme.colorScheme.primary;
+    final detected = _detected;
+    final trend = _trend;
 
     return FeaturePageV2(
       title: 'EMOTIONAL AI',
@@ -143,9 +146,9 @@ class _EmotionalAiPageState extends State<EmotionalAiPage> {
                               ),
                               const SizedBox(height: 6),
                               Text(
-                                _detected == null
+                                detected == null
                                     ? 'How are you feeling?'
-                                    : '${_emojiFor(_detected!.primaryEmotion)} ${_detected!.primaryEmotion.toUpperCase()}',
+                                    : '${_emojiFor(detected.primaryEmotion)} ${detected.primaryEmotion.toUpperCase()}',
                                 style: GoogleFonts.outfit(
                                   color: theme.colorScheme.onSurface,
                                   fontSize: 20,
@@ -154,14 +157,14 @@ class _EmotionalAiPageState extends State<EmotionalAiPage> {
                               ),
                               const SizedBox(height: 8),
                               Text(
-                                _detected == null
+                                detected == null
                                     ? 'Type anything below and I\'ll detect your emotional state in real time.'
                                     // P13: `DetectedEmotion.confidence` is a
                                     // hard-coded 0.8/0.5 in the service, so it is
                                     // not shown. `intensity` is the real
                                     // keyword-hit ratio.
                                     : 'Keyword match on what you wrote • '
-                                          'Intensity ${(_detected!.intensity * 100).toStringAsFixed(0)}%',
+                                          'Intensity ${(detected.intensity * 100).toStringAsFixed(0)}%',
                                 style: GoogleFonts.outfit(
                                   color: tokens.textMuted,
                                   fontSize: 12,
@@ -173,24 +176,24 @@ class _EmotionalAiPageState extends State<EmotionalAiPage> {
                         ),
                         const SizedBox(width: 16),
                         ProgressRing(
-                          progress: _detected?.intensity ?? 0,
-                          foreground: _detected == null
+                          progress: detected?.intensity ?? 0,
+                          foreground: detected == null
                               ? primary
-                              : _colorFor(_detected!.primaryEmotion),
+                              : _colorFor(detected.primaryEmotion),
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Text(
-                                _detected == null
+                                detected == null
                                     ? '💭'
-                                    : _emojiFor(_detected!.primaryEmotion),
+                                    : _emojiFor(detected.primaryEmotion),
                                 style: const TextStyle(fontSize: 28),
                               ),
                               const SizedBox(height: 4),
                               Text(
-                                _detected == null
+                                detected == null
                                     ? '--'
-                                    : '${(_detected!.intensity * 100).toStringAsFixed(0)}%',
+                                    : '${(detected.intensity * 100).toStringAsFixed(0)}%',
                                 style: GoogleFonts.outfit(
                                   color: theme.colorScheme.onSurface,
                                   fontSize: 16,
@@ -221,7 +224,7 @@ class _EmotionalAiPageState extends State<EmotionalAiPage> {
                       Expanded(
                         child: StatCard(
                           title: 'Dominant',
-                          value: _trend?.dominantEmotion ?? '--',
+                          value: trend?.dominantEmotion ?? '--',
                           icon: Icons.psychology_rounded,
                           color: primary,
                         ),
@@ -230,9 +233,9 @@ class _EmotionalAiPageState extends State<EmotionalAiPage> {
                       Expanded(
                         child: StatCard(
                           title: 'Stability',
-                          value: _trend == null
+                          value: trend == null
                               ? '--'
-                              : '${(_trend!.emotionalStability * 100).toStringAsFixed(0)}%',
+                              : '${(trend.emotionalStability * 100).toStringAsFixed(0)}%',
                           icon: Icons.balance_rounded,
                           color: Colors.lightGreenAccent,
                         ),
@@ -241,7 +244,7 @@ class _EmotionalAiPageState extends State<EmotionalAiPage> {
                       Expanded(
                         child: StatCard(
                           title: 'Trend',
-                          value: _trend?.trend ?? '--',
+                          value: trend?.trend ?? '--',
                           icon: Icons.trending_up_rounded,
                           color: Colors.amberAccent,
                         ),
@@ -255,9 +258,9 @@ class _EmotionalAiPageState extends State<EmotionalAiPage> {
                 AnimatedEntry(
                   index: 2,
                   child: WaifuCommentary(
-                    mood: _detected == null
+                    mood: detected == null
                         ? 'neutral'
-                        : (_detected!.intensity > 0.6
+                        : (detected.intensity > 0.6
                               ? 'relaxed'
                               : 'motivated'),
                     text: _comfortMsg.isNotEmpty ? _comfortMsg : null,
@@ -326,7 +329,7 @@ class _EmotionalAiPageState extends State<EmotionalAiPage> {
                 ),
 
                 // ── Emotion breakdown ──────────────────────────────────────
-                if (_detected != null) ...[
+                if (detected != null) ...[
                   const SizedBox(height: 20),
                   AnimatedEntry(
                     index: 4,
@@ -348,7 +351,7 @@ class _EmotionalAiPageState extends State<EmotionalAiPage> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.center,
                             mainAxisAlignment: MainAxisAlignment.center,
-                            children: _detected!.emotionScores.entries.map((e) {
+                            children: detected.emotionScores.entries.map((e) {
                               final c = _colorFor(e.key);
                               return Padding(
                                 padding: const EdgeInsets.only(bottom: 10),

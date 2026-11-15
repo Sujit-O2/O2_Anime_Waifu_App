@@ -86,8 +86,11 @@ class SeasonalEventsManager {
     final event = _campaigns[eventId];
     if (event != null && !event.participants.contains(userId)) {
       event.participants.add(userId);
-      _userProgress[userId] ??= UserEventProgress(userId: userId, events: {});
-      _userProgress[userId]!.events[eventId] = EventProgress(
+      final progress = _userProgress.putIfAbsent(
+        userId,
+        () => UserEventProgress(userId: userId, events: {}),
+      );
+      progress.events[eventId] = EventProgress(
         eventId: eventId,
         progression: 0,
         claimed: false,
@@ -106,10 +109,8 @@ class SeasonalEventsManager {
     final event = _campaigns[eventId];
     final userProgress = _userProgress[userId];
 
-    if (event != null &&
-        userProgress != null &&
-        userProgress.events.containsKey(eventId)) {
-      final prog = userProgress.events[eventId]!;
+    final prog = userProgress?.events[eventId];
+    if (event != null && prog != null) {
       prog.progression = (prog.progression + progressAmount).clamp(
         0,
         event.progressionRequired,

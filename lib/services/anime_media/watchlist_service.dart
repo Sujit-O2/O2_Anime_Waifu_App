@@ -12,7 +12,18 @@ class WatchlistService {
   static Future<List<WatchlistItem>> getAnimeWatchlist() async {
     final prefs = PrefsCache.instance;
     final raw = prefs.getStringList(_animeKey) ?? [];
-    return raw.map((s) => WatchlistItem.fromJson(jsonDecode(s))).toList();
+    final list = <WatchlistItem>[];
+    for (final s in raw) {
+      try {
+        final decoded = jsonDecode(s);
+        if (decoded is Map<String, dynamic>) {
+          list.add(WatchlistItem.fromJson(decoded));
+        } else if (decoded is Map) {
+          list.add(WatchlistItem.fromJson(Map<String, dynamic>.from(decoded)));
+        }
+      } catch (_) { /* skip corrupt stored entry; keep defaults */ }
+    }
+    return list;
   }
 
   static Future<void> addAnime(WatchlistItem item) async {
@@ -50,7 +61,18 @@ class WatchlistService {
   static Future<List<WatchlistItem>> getMangaWatchlist() async {
     final prefs = PrefsCache.instance;
     final raw = prefs.getStringList(_mangaKey) ?? [];
-    return raw.map((s) => WatchlistItem.fromJson(jsonDecode(s))).toList();
+    final list = <WatchlistItem>[];
+    for (final s in raw) {
+      try {
+        final decoded = jsonDecode(s);
+        if (decoded is Map<String, dynamic>) {
+          list.add(WatchlistItem.fromJson(decoded));
+        } else if (decoded is Map) {
+          list.add(WatchlistItem.fromJson(Map<String, dynamic>.from(decoded)));
+        }
+      } catch (_) { /* skip corrupt stored entry; keep defaults */ }
+    }
+    return list;
   }
 
   static Future<void> addManga(WatchlistItem item) async {
@@ -158,11 +180,15 @@ class WatchlistItem {
   };
 
   factory WatchlistItem.fromJson(Map<String, dynamic> j) => WatchlistItem(
-    id: j['id'] ?? '',
-    title: j['title'] ?? '',
-    coverUrl: j['coverUrl'] ?? '',
-    type: j['type'] ?? 'anime',
-    genres: (j['genres'] as List?)?.whereType<String>().toList() ?? const [],
-    addedAt: DateTime.tryParse(j['addedAt'] ?? '') ?? DateTime.now(),
+    id: j['id']?.toString() ?? '',
+    title: j['title']?.toString() ?? '',
+    coverUrl: j['coverUrl']?.toString() ?? '',
+    type: j['type']?.toString() ?? 'anime',
+    genres: (j['genres'] as List?)
+            ?.map((e) => e.toString())
+            .where((e) => e.isNotEmpty)
+            .toList() ??
+        const [],
+    addedAt: DateTime.tryParse(j['addedAt']?.toString() ?? '') ?? DateTime.now(),
   );
 }

@@ -3,6 +3,7 @@
 import 'package:anime_waifu/services/database_storage/user_data_wipe_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 /// Keys that must be wiped because they belong to the *account*, not the
 /// device. Anything added to [UserDataWipeService.deviceScopedKeys] that shows
@@ -35,6 +36,11 @@ const Map<String, Object> _accountScopedData = <String, Object>{
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  // The wipe steps (long-term memory, profiles, blobs) open SQLite. Without a
+  // factory the `databaseFactory not initialized` Bad state escapes through
+  // LongTermMemoryDb's completer as an unhandled zone error and fails every
+  // test — same rationale as offline_first_database_service_test.
+  databaseFactory = databaseFactoryFfi;
 
   Future<void> seed(Map<String, Object> values) async {
     SharedPreferences.setMockInitialValues(<String, Object>{...values});
@@ -51,19 +57,22 @@ void main() {
 
   group('resolvePreservedKeys', () {
     test('unions the caller keys instead of replacing the device flags', () {
-      final resolved = UserDataWipeService.resolvePreservedKeys(
-        <String>{'my_extra_flag'},
-      );
+      final resolved = UserDataWipeService.resolvePreservedKeys(<String>{
+        'my_extra_flag',
+      });
       expect(resolved, containsAll(UserDataWipeService.deviceScopedKeys));
       expect(resolved, contains('my_extra_flag'));
     });
 
-    test('a caller cannot remove a device-scoped flag by passing its own set', () {
-      final resolved = UserDataWipeService.resolvePreservedKeys(
-        <String>{'onboarding_completed_v1'},
-      );
-      expect(resolved, containsAll(UserDataWipeService.deviceScopedKeys));
-    });
+    test(
+      'a caller cannot remove a device-scoped flag by passing its own set',
+      () {
+        final resolved = UserDataWipeService.resolvePreservedKeys(<String>{
+          'onboarding_completed_v1',
+        });
+        expect(resolved, containsAll(UserDataWipeService.deviceScopedKeys));
+      },
+    );
 
     test('preserves every flag named in the audit (DATA-007)', () {
       expect(
@@ -80,26 +89,29 @@ void main() {
   });
 
   group('wipeOnLogout preservation', () {
-    test('device-scoped onboarding flags survive a bare wipeOnLogout()', () async {
-      await seed(<String, Object>{
-        'onboarding_completed_v1': true,
-        'onboarding_tour_page_v1': 2,
-        'onboarding_profile_step_v1': 4,
-        'profile_setup_complete': true,
-        'profile_setup_owner_uid': 'uid-a',
-        'selected_persona_v1': 'Yandere',
-      });
+    test(
+      'device-scoped onboarding flags survive a bare wipeOnLogout()',
+      () async {
+        await seed(<String, Object>{
+          'onboarding_completed_v1': true,
+          'onboarding_tour_page_v1': 2,
+          'onboarding_profile_step_v1': 4,
+          'profile_setup_complete': true,
+          'profile_setup_owner_uid': 'uid-a',
+          'selected_persona_v1': 'Yandere',
+        });
 
-      await logoutWipe();
-      final prefs = await SharedPreferences.getInstance();
+        await logoutWipe();
+        final prefs = await SharedPreferences.getInstance();
 
-      expect(prefs.getBool('onboarding_completed_v1'), isTrue);
-      expect(prefs.getInt('onboarding_tour_page_v1'), 2);
-      expect(prefs.getInt('onboarding_profile_step_v1'), 4);
-      expect(prefs.getBool('profile_setup_complete'), isTrue);
-      expect(prefs.getString('profile_setup_owner_uid'), 'uid-a');
-      expect(prefs.getString('selected_persona_v1'), 'Yandere');
-    });
+        expect(prefs.getBool('onboarding_completed_v1'), isTrue);
+        expect(prefs.getInt('onboarding_tour_page_v1'), 2);
+        expect(prefs.getInt('onboarding_profile_step_v1'), 4);
+        expect(prefs.getBool('profile_setup_complete'), isTrue);
+        expect(prefs.getString('profile_setup_owner_uid'), 'uid-a');
+        expect(prefs.getString('selected_persona_v1'), 'Yandere');
+      },
+    );
 
     test('no caller-supplied preserveKeys are needed to keep them', () async {
       await seed(<String, Object>{'onboarding_completed_v1': true});
@@ -110,15 +122,18 @@ void main() {
       expect(prefs.getBool('onboarding_completed_v1'), isTrue);
     });
 
-    test('an absent device flag is not resurrected as null-with-value', () async {
-      await seed(<String, Object>{'user_profile_name': 'Aoi'});
+    test(
+      'an absent device flag is not resurrected as null-with-value',
+      () async {
+        await seed(<String, Object>{'user_profile_name': 'Aoi'});
 
-      await logoutWipe();
-      final prefs = await SharedPreferences.getInstance();
+        await logoutWipe();
+        final prefs = await SharedPreferences.getInstance();
 
-      expect(prefs.containsKey('onboarding_completed_v1'), isFalse);
-      expect(prefs.getString('user_profile_name'), isNull);
-    });
+        expect(prefs.containsKey('onboarding_completed_v1'), isFalse);
+        expect(prefs.getString('user_profile_name'), isNull);
+      },
+    );
 
     test('account-scoped data is wiped while device flags survive', () async {
       await seed(<String, Object>{

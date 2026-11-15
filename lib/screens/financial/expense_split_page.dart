@@ -39,11 +39,16 @@ class _ExpenseSplitPageState extends State<ExpenseSplitPage> {
     final prefs = PrefsCache.instance;
     final raw = prefs.getString('split_expenses') ?? '[]';
     try {
-      _expenses = await Isolate.run(
-        () => (jsonDecode(raw) as List)
-            .map((e) => Map<String, dynamic>.from(e))
-            .toList(),
-      );
+      _expenses = await Isolate.run(() {
+        final decoded = jsonDecode(raw);
+        if (decoded is List) {
+          return decoded
+              .whereType<Map<dynamic, dynamic>>()
+              .map((e) => Map<String, dynamic>.from(e))
+              .toList();
+        }
+        return <Map<String, dynamic>>[];
+      });
     } catch (e, st) {
       AppLogger.error('ExpenseSplitPage._loadExpenses', '', e, st);
     }

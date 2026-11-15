@@ -379,7 +379,12 @@ ACCOUNT AGE:
     final stored = _prefs.getString('user_profile');
     if (stored != null) {
       try {
-        _profile = UserProfile.fromJson(jsonDecode(stored));
+        final decoded = jsonDecode(stored);
+        if (decoded is Map) {
+          _profile = UserProfile.fromJson(Map<String, dynamic>.from(decoded));
+        } else {
+          _profile = UserProfile.empty();
+        }
       } catch (e) {
         _profile = UserProfile.empty();
       }
@@ -401,11 +406,16 @@ ACCOUNT AGE:
     final data = _prefs.getStringList('persona_training') ?? [];
     for (final item in data) {
       try {
-        final decoded = jsonDecode(item) as Map<String, dynamic>;
-        final trait = PersonaTraits.fromJson(
-          decoded['value'] as Map<String, dynamic>,
-        );
-        _personaTraining[decoded['key'] as String] = trait;
+        final raw = jsonDecode(item);
+        if (raw is! Map) continue;
+        final decoded = Map<String, dynamic>.from(raw);
+        final key = decoded['key']?.toString();
+        final value = decoded['value'];
+        if (key != null && key.isNotEmpty && value is Map) {
+          final trait =
+              PersonaTraits.fromJson(Map<String, dynamic>.from(value));
+          _personaTraining[key] = trait;
+        }
       } catch (e) {
         if (kDebugMode)
           AppLogger.debug('Auto', '[UserProfile] Error loading persona: $e');
@@ -476,35 +486,69 @@ class UserProfile {
   };
 
   factory UserProfile.fromJson(Map<String, dynamic> json) {
+    final prefsMap = <String, double>{};
+    final rawPrefs = json['preferences'];
+    if (rawPrefs is Map) {
+      for (final entry in rawPrefs.entries) {
+        if (entry.key != null && entry.value is num) {
+          prefsMap[entry.key.toString()] = (entry.value as num).toDouble();
+        }
+      }
+    }
+
+    final moodsMap = <String, double>{};
+    final rawMoods = json['moods'];
+    if (rawMoods is Map) {
+      for (final entry in rawMoods.entries) {
+        if (entry.key != null && entry.value is num) {
+          moodsMap[entry.key.toString()] = (entry.value as num).toDouble();
+        }
+      }
+    }
+
+    final activitiesList = <ActivityRecord>[];
+    final rawActivities = json['activities'];
+    if (rawActivities is List) {
+      for (final a in rawActivities) {
+        if (a is Map) {
+          try {
+            activitiesList.add(
+              ActivityRecord.fromJson(Map<String, dynamic>.from(a)),
+            );
+          } catch (_) { /* skip corrupt stored entry; keep defaults */ }
+        }
+      }
+    }
+
+    final achievementsList = <Achievement>[];
+    final rawAchievements = json['achievements'];
+    if (rawAchievements is List) {
+      for (final a in rawAchievements) {
+        if (a is Map) {
+          try {
+            achievementsList.add(
+              Achievement.fromJson(Map<String, dynamic>.from(a)),
+            );
+          } catch (_) { /* skip corrupt stored entry; keep defaults */ }
+        }
+      }
+    }
+
     return UserProfile(
-      name: json['name'] as String? ?? 'User',
-      bio: json['bio'] as String? ?? '',
-      avatarUrl: json['avatar'] as String?,
-      favoriteAnime: json['favorite'] as String?,
-      joinDate: DateTime.parse(
-        json['joinDate'] as String? ?? DateTime.now().toIso8601String(),
-      ),
-      lastUpdated: DateTime.parse(
-        json['lastUpdated'] as String? ?? DateTime.now().toIso8601String(),
-      ),
-      preferences: Map<String, double>.from(
-        (json['preferences'] as Map?)?.map(
-              (k, v) => MapEntry(k as String, (v as num).toDouble()),
-            ) ??
-            {},
-      ),
-      moodHistory: Map<String, double>.from(
-        (json['moods'] as Map?)?.map(
-              (k, v) => MapEntry(k as String, (v as num).toDouble()),
-            ) ??
-            {},
-      ),
-      activityLog: ((json['activities'] as List?) ?? [])
-          .map((a) => ActivityRecord.fromJson(a as Map<String, dynamic>))
-          .toList(),
-      achievements: ((json['achievements'] as List?) ?? [])
-          .map((a) => Achievement.fromJson(a as Map<String, dynamic>))
-          .toList(),
+      name: json['name']?.toString() ?? 'User',
+      bio: json['bio']?.toString() ?? '',
+      avatarUrl: json['avatar']?.toString(),
+      favoriteAnime: json['favorite']?.toString(),
+      joinDate: json['joinDate'] != null
+          ? DateTime.tryParse(json['joinDate'].toString()) ?? DateTime.now()
+          : DateTime.now(),
+      lastUpdated: json['lastUpdated'] != null
+          ? DateTime.tryParse(json['lastUpdated'].toString()) ?? DateTime.now()
+          : DateTime.now(),
+      preferences: prefsMap,
+      moodHistory: moodsMap,
+      activityLog: activitiesList,
+      achievements: achievementsList,
     );
   }
 }
@@ -537,12 +581,14 @@ class PersonaTraits {
 
   factory PersonaTraits.fromJson(Map<String, dynamic> json) {
     return PersonaTraits(
-      category: json['category'] as String,
-      action: json['action'] as String,
-      value: (json['value'] as num).toDouble(),
-      context: json['context'] as String,
-      timestamp: DateTime.parse(json['timestamp'] as String),
-      weight: (json['weight'] as num).toDouble(),
+      category: json['category']?.toString() ?? 'general',
+      action: json['action']?.toString() ?? 'unknown',
+      value: (json['value'] as num?)?.toDouble() ?? 0.0,
+      context: json['context']?.toString() ?? '',
+      timestamp: json['timestamp'] != null
+          ? DateTime.tryParse(json['timestamp'].toString()) ?? DateTime.now()
+          : DateTime.now(),
+      weight: (json['weight'] as num?)?.toDouble() ?? 1.0,
     );
   }
 }

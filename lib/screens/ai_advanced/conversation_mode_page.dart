@@ -1,4 +1,5 @@
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
+import 'package:anime_waifu/config/app_palette.dart';
 import 'package:anime_waifu/services/conversation/conversation_mode_service.dart';
 import 'package:flutter/material.dart';
 import 'package:anime_waifu/config/app_themes.dart';
@@ -18,11 +19,11 @@ class _ConversationModePageState extends State<ConversationModePage> {
 
   static Map<ConversationMode, Color> _modeColors(AppDesignTokens tokens) => {
     ConversationMode.romantic: tokens.glowColor,
-    ConversationMode.professional: const Color(0xFF79C0FF),
-    ConversationMode.playful: const Color(0xFFFFD700),
-    ConversationMode.therapist: const Color(0xFF4CAF50),
-    ConversationMode.mentor: const Color(0xFFFF9800),
-    ConversationMode.friend: const Color(0xFF9C27B0),
+    ConversationMode.professional: AppPalette.cFF79C0FF,
+    ConversationMode.playful: AppPalette.cFFFFD700,
+    ConversationMode.therapist: AppPalette.cFF4CAF50,
+    ConversationMode.mentor: AppPalette.cFFFF9800,
+    ConversationMode.friend: AppPalette.cFF9C27B0,
   };
 
   static const _modeIcons = {
