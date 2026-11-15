@@ -67,6 +67,10 @@ class MainActivity : AudioServiceFragmentActivity() {
         registerAssistantChannels(flutterEngine)
         registerLiveWallpaperChannel(flutterEngine)
         registerAppLockChannel(flutterEngine)
+        // Presence channels (battery / media_info / motion / usage_stats).
+        // These were implemented but never registered, so every Dart call
+        // threw MissingPluginException.
+        registerPresenceChannels(flutterEngine)
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
