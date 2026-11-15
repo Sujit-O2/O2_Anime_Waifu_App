@@ -1,6 +1,5 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools"
-    package="com.example.anime_waifu">
+    xmlns:tools="http://schemas.android.com/tools">
 <!-- AO36: invasive permissions (usage-stats, call/SMS, background location,
      QUERY_ALL_PACKAGES) are opt-in with in-app rationale — see PermissionPolicy.
      Request lazily per-feature; every denial must degrade gracefully. -->
@@ -91,11 +90,6 @@
             <meta-data
               android:name="io.flutter.embedding.android.NormalTheme"
               android:resource="@style/NormalTheme"
-              />
-            <!-- Fix for "Lost connection to device" fatal crash on specific Androids -->
-            <meta-data
-              android:name="io.flutter.embedding.android.EnableImpeller"
-              android:value="false"
               />
             <meta-data
                 android:name="android.app.shortcuts"
@@ -194,11 +188,6 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
-
-        <!-- Fix for "Lost connection" crash: Disable Impeller/Vulkan at application level for Vivo/MTK devices -->
-        <meta-data
-            android:name="io.flutter.embedding.android.EnableImpeller"
-            android:value="false" />
 
         <service
             android:name=".AssistantForegroundService"
