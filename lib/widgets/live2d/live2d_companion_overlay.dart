@@ -2,9 +2,12 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:anime_waifu/config/launcher_colors.dart';
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'package:anime_waifu/core/di/service_locator.dart' as di;
 import 'package:anime_waifu/core/providers/vrm_overlay_settings.dart';
+import 'package:anime_waifu/core/services/battery_aware_service.dart';
 import 'package:anime_waifu/models/companion/companion_state.dart';
+import 'package:anime_waifu/services/ai/wake_word_service.dart';
 import 'package:anime_waifu/services/avatar/avatar_lipsync_service.dart';
 import 'package:anime_waifu/services/companion/autonomous_companion_engine.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
@@ -12,7 +15,9 @@ import 'package:anime_waifu/utils/api_call.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/utils/stt.dart';
 import 'package:anime_waifu/utils/tts.dart';
+import 'package:anime_waifu/widgets/live2d/companion_emotion_parser.dart';
 import 'package:anime_waifu/widgets/live2d/live2d_expression_map.dart';
+import 'package:battery_plus/battery_plus.dart' show BatteryState;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:live2d_flutter/live2d_flutter.dart';
@@ -118,6 +123,21 @@ class _Live2DCompanionOverlayState extends State<Live2DCompanionOverlay>
   String _userSpeech = '';
   String _waifuReply = '';
 
+  Timer? _saccadeTimer;
+  DateTime _lastTouchAt = DateTime.fromMillisecondsSinceEpoch(0);
+  bool _isHeadPatting = false;
+  Timer? _headPatResetTimer;
+
+  StreamSubscription<String>? _wakeWordSubscription;
+  VoidCallback? _batteryListener;
+  BatteryState? _lastBatteryState;
+  int _lastBatteryLevel = -1;
+  DateTime? _lastBatteryNotificationAt;
+  static const String _kLastMorningGreetingDateKey =
+      'companion_last_morning_greeting_date';
+  String? _affectionToastMessage;
+  Timer? _affectionToastTimer;
+
   @override
   void initState() {
     super.initState();
@@ -153,6 +173,12 @@ class _Live2DCompanionOverlayState extends State<Live2DCompanionOverlay>
     _companionStateListener = _onCompanionStateChanged;
     AutonomousCompanionEngine.instance.addListener(_companionStateListener!);
     _syncMoodFromCompanion();
+
+    _wakeWordSubscription = WakeWordService().onDetected.listen(
+      _onWakeWordDetected,
+    );
+    _batteryListener = _onBatteryChanged;
+    BatteryAwareService.instance.addListener(_batteryListener!);
   }
 
   @override
@@ -161,6 +187,15 @@ class _Live2DCompanionOverlayState extends State<Live2DCompanionOverlay>
     if (Live2DCompanionOverlay._activeState == this) {
       Live2DCompanionOverlay._activeState = null;
     }
+    _wakeWordSubscription?.cancel();
+    final batteryListener = _batteryListener;
+    if (batteryListener != null) {
+      BatteryAwareService.instance.removeListener(batteryListener);
+    }
+    _saccadeTimer?.cancel();
+    _headPatResetTimer?.cancel();
+    _emotionResetTimer?.cancel();
+    _affectionToastTimer?.cancel();
     final lipSyncListener = _lipSyncListener;
     if (lipSyncListener != null) {
       AvatarLipSyncService.instance.removeListener(lipSyncListener);
@@ -209,6 +244,12 @@ class _Live2DCompanionOverlayState extends State<Live2DCompanionOverlay>
   }
 
   void _closePage() {
+    _saccadeTimer?.cancel();
+    _headPatResetTimer?.cancel();
+    _emotionResetTimer?.cancel();
+    _affectionToastTimer?.cancel();
+    _isHeadPatting = false;
+    _controller.onTouchEnded().catchError((_) {});
     if (_fullScreen) {
       _toggleFullScreen();
       return;
@@ -227,8 +268,17 @@ class _Live2DCompanionOverlayState extends State<Live2DCompanionOverlay>
       });
       _pageSlide.forward();
       _setRenderingPaused(false);
+      _breathController.repeat();
+      _startSaccadeLoop();
       unawaited(_ensureModelLoaded());
+      _checkMorningGreeting();
     } else {
+      _saccadeTimer?.cancel();
+      _headPatResetTimer?.cancel();
+      _isHeadPatting = false;
+      _breathController.stop();
+      _breathController.reset();
+      _controller.onTouchEnded().catchError((_) {});
       _pageSlide.reverse();
       setState(() => _expanded = false);
       _setRenderingPaused(true);
@@ -278,6 +328,7 @@ class _Live2DCompanionOverlayState extends State<Live2DCompanionOverlay>
         });
         _applyCurrentExpression();
         _setRenderingPaused(!_expanded);
+        _startSaccadeLoop();
         // Gentle breathing loop so the model is alive instead of frozen;
         // nobody starts an Idle group automatically in Cubism.
         unawaited(
@@ -435,35 +486,157 @@ class _Live2DCompanionOverlayState extends State<Live2DCompanionOverlay>
     }
   }
 
+  Timer? _emotionResetTimer;
+
+  static const Map<String, Map<String, double>> _hotNunEmotionPresets = {
+    'happy': {
+      'ParamEyeLSmile': 1.0,
+      'ParamEyeRSmile': 1.0,
+      'ParamMouthForm': 0.9,
+      'ParamAngleY': 6.0,
+      'ParamCheek': 0.4,
+      'ParamBrowLY': 0.4,
+      'ParamBrowRY': 0.4,
+      'ParamBrowLForm': 0.8,
+      'ParamBrowRForm': 0.8,
+    },
+    'blush': {
+      'ParamCheek': 1.0,
+      'ParamEyeLSmile': 0.75,
+      'ParamEyeRSmile': 0.75,
+      'ParamMouthForm': 0.45,
+      'ParamAngleY': -6.0,
+      'ParamAngleZ': 4.0,
+      'ParamEyeBallY': -0.3,
+      'ParamBrowLY': -0.2,
+      'ParamBrowRY': -0.2,
+      'ParamBrowLForm': 0.3,
+      'ParamBrowRForm': 0.3,
+    },
+    'pout': {
+      'ParamBrowLForm': -0.85,
+      'ParamBrowRForm': -0.85,
+      'ParamBrowLY': -0.4,
+      'ParamBrowRY': -0.4,
+      'ParamBrowLAngle': 0.4,
+      'ParamBrowRAngle': 0.4,
+      'ParamMouthForm': -0.75,
+      'ParamAngleZ': -5.0,
+      'ParamCheek': 0.5,
+    },
+    'smug': {
+      'ParamBrowLY': 0.6,
+      'ParamBrowRY': -0.2,
+      'ParamMouthForm': 0.8,
+      'ParamAngleZ': 3.0,
+      'ParamAngleX': -5.0,
+      'ParamCheek': 0.25,
+    },
+    'surprised': {
+      'ParamEyeLOpen': 1.2,
+      'ParamEyeROpen': 1.2,
+      'ParamBrowLY': 0.9,
+      'ParamBrowRY': 0.9,
+      'ParamMouthForm': 0.0,
+      'ParamAngleY': 8.0,
+      'ParamCheek': 0.0,
+    },
+    'wink': {
+      'ParamEyeLOpen': 0.0,
+      'ParamEyeROpen': 1.0,
+      'ParamEyeLSmile': 1.0,
+      'ParamEyeRSmile': 1.0,
+      'ParamMouthForm': 0.8,
+      'ParamCheek': 0.6,
+      'ParamAngleZ': 4.0,
+    },
+    'love': {
+      'ParamCheek': 1.0,
+      'ParamEyeLSmile': 1.0,
+      'ParamEyeRSmile': 1.0,
+      'ParamMouthForm': 0.9,
+      'ParamAngleY': -2.0,
+      'ParamAngleZ': 5.0,
+      'ParamBodyAngleX': 3.0,
+    },
+    'neutral': {
+      'ParamCheek': 0.0,
+      'ParamEyeLSmile': 0.0,
+      'ParamEyeRSmile': 0.0,
+      'ParamMouthForm': 0.0,
+      'ParamBrowLY': 0.0,
+      'ParamBrowRY': 0.0,
+      'ParamBrowLForm': 0.0,
+      'ParamBrowRForm': 0.0,
+      'ParamBrowLAngle': 0.0,
+      'ParamBrowRAngle': 0.0,
+      'ParamAngleY': 0.0,
+      'ParamAngleZ': 0.0,
+      'ParamEyeLOpen': 1.0,
+      'ParamEyeROpen': 1.0,
+    },
+  };
+
+  void _applyEmotion(String emotion) {
+    if (!_modelReady) return;
+
+    if (_currentModelFileName.startsWith('HotNUN')) {
+      final preset =
+          _hotNunEmotionPresets[emotion] ?? _hotNunEmotionPresets['neutral']!;
+      preset.forEach((param, value) {
+        _controller.setParameter(param, value).catchError((_) {});
+      });
+
+      _emotionResetTimer?.cancel();
+      _emotionResetTimer = Timer(const Duration(milliseconds: 5500), () {
+        if (!mounted || !_modelReady || _isHeadPatting) return;
+        _resetHotNunEmotionToNeutral();
+      });
+    } else {
+      Live2DMood mood;
+      switch (emotion) {
+        case 'happy':
+        case 'love':
+        case 'blush':
+        case 'wink':
+          mood = Live2DMood.happy;
+          break;
+        case 'pout':
+        case 'angry':
+          mood = Live2DMood.angry;
+          break;
+        case 'surprised':
+          mood = Live2DMood.excited;
+          break;
+        default:
+          mood = Live2DMood.neutral;
+      }
+      _mood = mood;
+      _applyCurrentExpression();
+    }
+  }
+
+  void _resetHotNunEmotionToNeutral() {
+    if (!_modelReady || _isHeadPatting) return;
+    final neutral = _hotNunEmotionPresets['neutral']!;
+    neutral.forEach((param, value) {
+      _controller.setParameter(param, value).catchError((_) {});
+    });
+  }
+
   void _applyHotNunMood(Live2DMood mood) {
     switch (mood) {
       case Live2DMood.happy:
       case Live2DMood.excited:
-        _controller.setParameter('ParamEyeLSmile', 0.8).catchError((_) {});
-        _controller.setParameter('ParamEyeRSmile', 0.8).catchError((_) {});
-        _controller.setParameter('ParamCheek', 0.6).catchError((_) {});
-        break;
-      case Live2DMood.sad:
-        _controller.setParameter('ParamEyeLSmile', 0.0).catchError((_) {});
-        _controller.setParameter('ParamEyeRSmile', 0.0).catchError((_) {});
-        _controller.setParameter('ParamBrowLY', -0.6).catchError((_) {});
-        _controller.setParameter('ParamBrowRY', -0.6).catchError((_) {});
-        _controller.setParameter('ParamCheek', 0.0).catchError((_) {});
+        _applyEmotion('happy');
         break;
       case Live2DMood.angry:
-        _controller.setParameter('ParamBrowLForm', -0.8).catchError((_) {});
-        _controller.setParameter('ParamBrowRForm', -0.8).catchError((_) {});
-        _controller.setParameter('ParamCheek', 0.0).catchError((_) {});
+      case Live2DMood.sad:
+        _applyEmotion('pout');
         break;
       case Live2DMood.focused:
       case Live2DMood.neutral:
-        _controller.setParameter('ParamEyeLSmile', 0.0).catchError((_) {});
-        _controller.setParameter('ParamEyeRSmile', 0.0).catchError((_) {});
-        _controller.setParameter('ParamBrowLY', 0.0).catchError((_) {});
-        _controller.setParameter('ParamBrowRY', 0.0).catchError((_) {});
-        _controller.setParameter('ParamBrowLForm', 0.0).catchError((_) {});
-        _controller.setParameter('ParamBrowRForm', 0.0).catchError((_) {});
-        _controller.setParameter('ParamCheek', 0.0).catchError((_) {});
+        _applyEmotion('neutral');
         break;
     }
   }
@@ -542,6 +715,157 @@ class _Live2DCompanionOverlayState extends State<Live2DCompanionOverlay>
     );
   }
 
+  void _onWakeWordDetected(String keyword) {
+    if (!mounted) return;
+    AppLogger.info('Live2DOverlay', 'Wake word "$keyword" detected!');
+
+    // 1. Double haptic pulse
+    HapticFeedback.heavyImpact();
+    Future<void>.delayed(const Duration(milliseconds: 140), () {
+      HapticFeedback.lightImpact();
+    });
+
+    // 2. Expand overlay if collapsed
+    if (!_expanded) {
+      _toggleExpanded();
+    }
+
+    // 3. Hot Nun excited visual reaction
+    _applyEmotion('happy');
+    if (_controller.value.isAttached) {
+      _controller.setParameter('ParamAngleY', -8.0).catchError((_) {});
+      _controller.setParameter('ParamAngleZ', 4.0).catchError((_) {});
+    }
+
+    // 4. Voice interaction handoff
+    final stt = di.sl.isRegistered<SpeechService>()
+        ? di.sl<SpeechService>()
+        : null;
+    if (stt != null && !stt.listening && !_isListening && !_isProcessingAi) {
+      _startVoiceInteraction();
+    } else {
+      setState(() {
+        _isListening = true;
+        _userSpeech = 'Listening...';
+      });
+    }
+  }
+
+  void _resumeWakeWordIfNeeded() {
+    unawaited(
+      Future<void>(() async {
+        try {
+          if (!WakeWordService().isRunning) {
+            await WakeWordService().start().timeout(
+              const Duration(seconds: 2),
+              onTimeout: () {},
+            );
+          }
+        } catch (e) {
+          AppLogger.warn('Live2DOverlay', 'Could not resume wake-word: $e');
+        }
+      }),
+    );
+  }
+
+  void _showAffectionBadge(String message) {
+    if (!mounted) return;
+    _affectionToastTimer?.cancel();
+    setState(() {
+      _affectionToastMessage = message;
+    });
+    _affectionToastTimer = Timer(const Duration(milliseconds: 2400), () {
+      if (mounted) {
+        setState(() {
+          _affectionToastMessage = null;
+        });
+      }
+    });
+  }
+
+  void _onBatteryChanged() {
+    if (!mounted || !_expanded || _isListening || _isProcessingAi) return;
+
+    final battery = BatteryAwareService.instance;
+    final currentState = battery.batteryState;
+    final currentLevel = battery.batteryLevel;
+
+    final now = DateTime.now();
+    if (_lastBatteryNotificationAt != null &&
+        now.difference(_lastBatteryNotificationAt!) <
+            const Duration(minutes: 5)) {
+      return;
+    }
+
+    // 1. Device plugged into charger
+    if (_lastBatteryState != currentState &&
+        (currentState == BatteryState.charging ||
+            currentState == BatteryState.full)) {
+      _lastBatteryState = currentState;
+      _lastBatteryNotificationAt = now;
+      _applyEmotion('happy');
+      _awardInteractionPoints(1);
+      _showAffectionBadge('+1 Affection (Power Connected)');
+      setState(() {
+        _waifuReply = 'Mmm, charging up feels wonderful, darling~ ⚡';
+      });
+      return;
+    }
+
+    // 2. Battery low (<= 15%) while discharging
+    if (currentLevel <= 15 &&
+        currentLevel > 0 &&
+        _lastBatteryLevel > 15 &&
+        currentState == BatteryState.discharging) {
+      _lastBatteryLevel = currentLevel;
+      _lastBatteryNotificationAt = now;
+      _applyEmotion('pout');
+      setState(() {
+        _waifuReply =
+            'Darling, battery is at $currentLevel%! Please plug me in soon~ 🪫';
+      });
+      return;
+    }
+
+    _lastBatteryState = currentState;
+    _lastBatteryLevel = currentLevel;
+  }
+
+  void _checkMorningGreeting() {
+    try {
+      final now = DateTime.now();
+      if (now.hour < 6 || now.hour >= 10) return;
+
+      final todayStr =
+          '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
+      final lastDate = PrefsCache.getString(_kLastMorningGreetingDateKey);
+      if (lastDate == todayStr) return;
+
+      PrefsCache.setString(_kLastMorningGreetingDateKey, todayStr);
+
+      final aff = AffectionService.instance;
+      final greeting = aff.level >= 3
+          ? "Good morning, darling! I'm so happy to wake up with you. Have the best day today~ 💖"
+          : 'Good morning! Wishing you a productive and wonderful day ahead! ☀️';
+
+      setState(() {
+        _waifuReply = greeting;
+      });
+
+      _applyEmotion('happy');
+      _awardInteractionPoints(10);
+      _showAffectionBadge('+10 Affection (Morning Greeting)');
+
+      if (di.sl.isRegistered<TtsService>()) {
+        final tts = di.sl<TtsService>();
+        tts.cuteVoiceMode = VrmOverlaySettings.instance.cuteVoice;
+        unawaited(tts.speak(greeting));
+      }
+    } catch (e) {
+      AppLogger.warn('Live2DOverlay', 'Morning greeting check failed: $e');
+    }
+  }
+
   Future<void> _toggleVoiceInteraction() async {
     if (_isListening) {
       await _stopVoiceInteraction();
@@ -552,7 +876,27 @@ class _Live2DCompanionOverlayState extends State<Live2DCompanionOverlay>
 
   Future<void> _startVoiceInteraction() async {
     try {
-      final stt = di.sl<SpeechService>();
+      // Pause wake word mic stream so AudioRecord / SpeechService can capture cleanly
+      try {
+        if (WakeWordService().isRunning) {
+          await WakeWordService().stop().timeout(
+            const Duration(seconds: 2),
+            onTimeout: () {},
+          );
+          await Future<void>.delayed(const Duration(milliseconds: 60));
+        }
+      } catch (e) {
+        AppLogger.warn('Live2DOverlay', 'Could not pause wake-word: $e');
+      }
+
+      final stt = di.sl.isRegistered<SpeechService>()
+          ? di.sl<SpeechService>()
+          : null;
+      if (stt == null) {
+        if (mounted) setState(() => _isListening = false);
+        _resumeWakeWordIfNeeded();
+        return;
+      }
       setState(() {
         _isListening = true;
         _userSpeech = '';
@@ -566,6 +910,7 @@ class _Live2DCompanionOverlayState extends State<Live2DCompanionOverlay>
             _isProcessingAi = false;
           });
         }
+        _resumeWakeWordIfNeeded();
       };
 
       stt.onResult = (text, isFinal) {
@@ -574,27 +919,35 @@ class _Live2DCompanionOverlayState extends State<Live2DCompanionOverlay>
           _processUserVoiceMessage(text.trim());
         } else if (isFinal) {
           setState(() => _isListening = false);
+          _resumeWakeWordIfNeeded();
         }
       };
 
       final started = await stt.startListening();
       if (!started && mounted) {
         setState(() => _isListening = false);
+        _resumeWakeWordIfNeeded();
       }
     } catch (e, st) {
       AppLogger.error('Live2DOverlay', 'Failed to start voice', e, st);
       if (mounted) setState(() => _isListening = false);
+      _resumeWakeWordIfNeeded();
     }
   }
 
   Future<void> _stopVoiceInteraction() async {
     try {
-      final stt = di.sl<SpeechService>();
-      await stt.stopListening();
+      final stt = di.sl.isRegistered<SpeechService>()
+          ? di.sl<SpeechService>()
+          : null;
+      if (stt != null) {
+        await stt.stopListening();
+      }
     } catch (_) {
       /* STT may already be stopped or unavailable */
     }
     if (mounted) setState(() => _isListening = false);
+    _resumeWakeWordIfNeeded();
   }
 
   Future<void> _processUserVoiceMessage(String text) async {
@@ -605,19 +958,42 @@ class _Live2DCompanionOverlayState extends State<Live2DCompanionOverlay>
     });
 
     try {
-      final reply = await ApiService().sendConversation([
+      final aff = AffectionService.instance;
+      final relationshipTier = aff.levelName;
+      final promptMessages = [
+        {
+          'role': 'system',
+          'content':
+              'You are $_currentModelDisplayName, a charming, affectionate, and witty anime waifu companion. '
+              'Your current relationship status with the user is "$relationshipTier" (Affection Level ${aff.level}, ${aff.points} points). '
+              'Reflect this intimacy level naturally in your tone, vocabulary, and affection. '
+              'Respond concisely in 1 to 3 spoken sentences. '
+              'Always start your reply with exactly one emotion tag in brackets from: '
+              '[happy], [blush], [smug], [pout], [surprised], [wink], [love], or [neutral].',
+        },
         {'role': 'user', 'content': text},
-      ], includeCompanionContext: true);
+      ];
+
+      final reply = await ApiService().sendConversation(
+        promptMessages,
+        includeCompanionContext: true,
+      );
 
       if (!mounted) return;
+
+      final parsed = CompanionEmotionParser.parse(reply);
       setState(() {
         _isProcessingAi = false;
-        _waifuReply = reply;
+        _waifuReply = parsed.cleanText;
       });
 
-      final tts = di.sl<TtsService>();
-      tts.cuteVoiceMode = VrmOverlaySettings.instance.cuteVoice;
-      await tts.speak(reply);
+      _applyEmotion(parsed.emotion);
+
+      if (di.sl.isRegistered<TtsService>()) {
+        final tts = di.sl<TtsService>();
+        tts.cuteVoiceMode = VrmOverlaySettings.instance.cuteVoice;
+        await tts.speak(parsed.cleanText);
+      }
       await _awardInteractionPoints(3);
     } catch (e, st) {
       AppLogger.error('Live2DOverlay', 'Voice interaction AI error', e, st);
@@ -627,6 +1003,8 @@ class _Live2DCompanionOverlayState extends State<Live2DCompanionOverlay>
           _waifuReply = "I'm right here with you! Let's talk more.";
         });
       }
+    } finally {
+      _resumeWakeWordIfNeeded();
     }
   }
 
@@ -751,40 +1129,199 @@ class _Live2DCompanionOverlayState extends State<Live2DCompanionOverlay>
     );
   }
 
+  // ── Touch, Gaze & Head-Pat Interaction ─────────────────────────────────
+
+  void _onPointerDown(PointerDownEvent event, Size viewSize) {
+    if (!_modelReady) return;
+    _lastTouchAt = DateTime.now();
+    final x = event.localPosition.dx;
+    final y = event.localPosition.dy;
+
+    // Check for Head Pat: upper 32% of avatar vertically, and central 60% horizontally
+    if (viewSize.height > 0 &&
+        y < viewSize.height * 0.32 &&
+        x > viewSize.width * 0.20 &&
+        x < viewSize.width * 0.80) {
+      _triggerHeadPat();
+    }
+
+    _controller.onTouchBegan(x, y).catchError((_) {});
+  }
+
+  void _onPointerMove(PointerMoveEvent event, Size viewSize) {
+    if (!_modelReady) return;
+    _lastTouchAt = DateTime.now();
+    final x = event.localPosition.dx;
+    final y = event.localPosition.dy;
+    _controller.onTouchMoved(x, y).catchError((_) {});
+  }
+
+  void _onPointerUp(PointerEvent event) {
+    if (!_modelReady) return;
+    _controller.onTouchEnded().catchError((_) {});
+  }
+
+  void _triggerHeadPat() {
+    if (_isHeadPatting) return;
+    setState(() {
+      _isHeadPatting = true;
+      _waifuReply = 'Ehehe, that feels nice, darling~';
+    });
+    _showAffectionBadge('+2 Affection (Head Pat)');
+    unawaited(HapticFeedback.lightImpact());
+
+    unawaited(AffectionService.instance.addPoints(2));
+    unawaited(AffectionService.instance.recordInteraction());
+
+    // Apply smile parameters for Hot Nun
+    if (_currentModelFileName.startsWith('HotNUN')) {
+      _controller.setParameter('ParamEyeLSmile', 1.0).catchError((_) {});
+      _controller.setParameter('ParamEyeRSmile', 1.0).catchError((_) {});
+      _controller.setParameter('ParamMouthForm', 1.0).catchError((_) {});
+      _controller.setParameter('ParamAngleZ', 4.0).catchError((_) {});
+    } else {
+      _applyExpression(kLive2DMoodExpressionIndex[Live2DMood.happy] ?? 0);
+    }
+
+    _headPatResetTimer?.cancel();
+    _headPatResetTimer = Timer(const Duration(milliseconds: 2200), () {
+      if (!mounted) return;
+      setState(() {
+        _isHeadPatting = false;
+      });
+      if (!_modelReady) return;
+      if (_currentModelFileName.startsWith('HotNUN')) {
+        _controller.setParameter('ParamEyeLSmile', 0.0).catchError((_) {});
+        _controller.setParameter('ParamEyeRSmile', 0.0).catchError((_) {});
+        _controller.setParameter('ParamMouthForm', 0.0).catchError((_) {});
+        _controller.setParameter('ParamAngleZ', 0.0).catchError((_) {});
+      } else {
+        _applyCurrentExpression();
+      }
+    });
+  }
+
+  void _startSaccadeLoop() {
+    _saccadeTimer?.cancel();
+    _saccadeTimer = Timer.periodic(const Duration(milliseconds: 3600), (timer) {
+      if (!_modelReady || !_expanded || _isHeadPatting) return;
+      final timeSinceTouch = DateTime.now().difference(_lastTouchAt);
+      if (timeSinceTouch < const Duration(seconds: 4)) return;
+
+      // Generate subtle natural gaze shifts
+      final rng = math.Random();
+      final randomX = 200.0 + (rng.nextDouble() - 0.5) * 160.0;
+      final randomY = 300.0 + (rng.nextDouble() - 0.5) * 140.0;
+
+      _controller.onTouchMoved(randomX, randomY).catchError((_) {});
+
+      Future.delayed(const Duration(milliseconds: 1400), () {
+        if (!_modelReady || !_expanded) return;
+        final latestSinceTouch = DateTime.now().difference(_lastTouchAt);
+        if (latestSinceTouch >= const Duration(seconds: 4)) {
+          _controller.onTouchEnded().catchError((_) {});
+        }
+      });
+    });
+  }
+
   // ── View building ─────────────────────────────────────────────────────────
 
   Widget _buildModelView() {
     final loading = _loadInFlight || (!_modelReady && _error == null);
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        // Backdrop — night sky keeps the page in-theme and the model readable.
-        const Positioned.fill(
-          child: Image(
-            image: AssetImage('assets/bgs/bg_ch3_02_bg.webp'),
-            fit: BoxFit.cover,
-          ),
-        ),
-        // Soft scrim for header/action-row legibility over the scene.
-        const Positioned.fill(
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  Color(0x66000000),
-                  Color(0x22000000),
-                  Color(0x88000000),
-                ],
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final viewSize = constraints.biggest;
+        return Stack(
+          fit: StackFit.expand,
+          children: [
+            // Backdrop — night sky keeps the page in-theme and the model readable.
+            const Positioned.fill(
+              child: Image(
+                image: AssetImage('assets/bgs/bg_ch3_02_bg.webp'),
+                fit: BoxFit.cover,
               ),
             ),
-          ),
-        ),
-        // Always mounted while the page is alive: the controller only
-        // attaches (and loadModel only works) when this view exists.
-        Live2DView(controller: _controller),
-        if (loading)
+            // Soft scrim for header/action-row legibility over the scene.
+            const Positioned.fill(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Color(0x66000000),
+                      Color(0x22000000),
+                      Color(0x88000000),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            // Always mounted while the page is alive: the controller only
+            // attaches (and loadModel only works) when this view exists.
+            Positioned.fill(
+              child: Listener(
+                behavior: HitTestBehavior.translucent,
+                onPointerDown: (event) => _onPointerDown(event, viewSize),
+                onPointerMove: (event) => _onPointerMove(event, viewSize),
+                onPointerUp: _onPointerUp,
+                onPointerCancel: _onPointerUp,
+                child: Live2DView(controller: _controller),
+              ),
+            ),
+            if (_affectionToastMessage != null)
+              Positioned(
+                top: 70,
+                left: 0,
+                right: 0,
+                child: Center(
+                  child: TweenAnimationBuilder<double>(
+                    tween: Tween(begin: 0.8, end: 1.15),
+                    duration: const Duration(milliseconds: 400),
+                    curve: Curves.elasticOut,
+                    builder: (context, scale, child) {
+                      return Transform.scale(
+                        scale: scale,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 7,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.black.withValues(alpha: 0.7),
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(
+                              color: Colors.pinkAccent.withValues(alpha: 0.6),
+                              width: 1.2,
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(
+                                Icons.favorite_rounded,
+                                color: Colors.pinkAccent,
+                                size: 18,
+                              ),
+                              const SizedBox(width: 8),
+                              Text(
+                                _affectionToastMessage!,
+                                style: const TextStyle(
+                                  color: Colors.pinkAccent,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ),
+            if (loading)
           ColoredBox(
             color: const Color(0xFF141022),
             child: Center(
@@ -874,9 +1411,11 @@ class _Live2DCompanionOverlayState extends State<Live2DCompanionOverlay>
               ),
             ),
           ),
-      ],
-    );
-  }
+        ],
+      );
+    },
+  );
+}
 
   /// Collapsed chip (bottom-right). Draggable; tap opens the full page.
   Widget _buildChip(Size size) {
@@ -1177,14 +1716,46 @@ class _Live2DCompanionOverlayState extends State<Live2DCompanionOverlay>
                   ),
                 ),
                 const SizedBox(width: 8),
-                const Expanded(
-                  child: Text(
-                    'O2 Companion',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                    ),
+                Expanded(
+                  child: Row(
+                    children: [
+                      const Text(
+                        'O2 Companion',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      ListenableBuilder(
+                        listenable: AffectionService.instance,
+                        builder: (context, _) => Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AffectionService.instance.levelColor
+                                .withValues(alpha: 0.2),
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(
+                              color: AffectionService.instance.levelColor
+                                  .withValues(alpha: 0.6),
+                              width: 1,
+                            ),
+                          ),
+                          child: Text(
+                            AffectionService.instance.levelName,
+                            style: TextStyle(
+                              color: AffectionService.instance.levelColor,
+                              fontSize: 10,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
                 IconButton(

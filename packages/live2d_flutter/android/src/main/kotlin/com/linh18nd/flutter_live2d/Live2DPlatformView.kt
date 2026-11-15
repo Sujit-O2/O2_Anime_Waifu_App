@@ -97,6 +97,24 @@ class Live2DPlatformView(
             Live2DBridge.nativeSetMotionSpeed(nativeHandle, speed)
         }
     }
+
+    fun onTouchBegan(x: Float, y: Float) {
+        Live2DRenderHub.queueEvent(nativeHandle) {
+            Live2DBridge.nativeOnTouchBegan(nativeHandle, x, y)
+        }
+    }
+
+    fun onTouchMoved(x: Float, y: Float) {
+        Live2DRenderHub.queueEvent(nativeHandle) {
+            Live2DBridge.nativeOnTouchMoved(nativeHandle, x, y)
+        }
+    }
+
+    fun onTouchEnded() {
+        Live2DRenderHub.queueEvent(nativeHandle) {
+            Live2DBridge.nativeOnTouchEnded(nativeHandle, 0f, 0f)
+        }
+    }
 }
 
 private class Live2DTextureView(

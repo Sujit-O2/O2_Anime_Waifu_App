@@ -124,6 +124,37 @@ class FlutterLive2dPlugin : FlutterPlugin, MethodCallHandler {
                 result.success(null)
             }
 
+            "onTouchBegan" -> {
+                val viewId = call.requireInt("viewId", result) ?: return
+                val x = call.argument<Double>("x")?.toFloat() ?: 0f
+                val y = call.argument<Double>("y")?.toFloat() ?: 0f
+                val view = viewRegistry[viewId] ?: run {
+                    result.viewNotFound(viewId); return
+                }
+                view.onTouchBegan(x, y)
+                result.success(null)
+            }
+
+            "onTouchMoved" -> {
+                val viewId = call.requireInt("viewId", result) ?: return
+                val x = call.argument<Double>("x")?.toFloat() ?: 0f
+                val y = call.argument<Double>("y")?.toFloat() ?: 0f
+                val view = viewRegistry[viewId] ?: run {
+                    result.viewNotFound(viewId); return
+                }
+                view.onTouchMoved(x, y)
+                result.success(null)
+            }
+
+            "onTouchEnded" -> {
+                val viewId = call.requireInt("viewId", result) ?: return
+                val view = viewRegistry[viewId] ?: run {
+                    result.viewNotFound(viewId); return
+                }
+                view.onTouchEnded()
+                result.success(null)
+            }
+
             else -> result.notImplemented()
         }
     }
