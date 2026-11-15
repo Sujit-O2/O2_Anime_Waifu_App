@@ -177,6 +177,8 @@ class _Live2DCompanionOverlayState extends State<Live2DCompanionOverlay>
     _wakeWordSubscription = WakeWordService().onDetected.listen(
       _onWakeWordDetected,
     );
+    _lastBatteryState = BatteryAwareService.instance.batteryState;
+    _lastBatteryLevel = BatteryAwareService.instance.batteryLevel;
     _batteryListener = _onBatteryChanged;
     BatteryAwareService.instance.addListener(_batteryListener!);
   }
@@ -722,7 +724,7 @@ class _Live2DCompanionOverlayState extends State<Live2DCompanionOverlay>
     // 1. Double haptic pulse
     HapticFeedback.heavyImpact();
     Future<void>.delayed(const Duration(milliseconds: 140), () {
-      HapticFeedback.lightImpact();
+      if (mounted) HapticFeedback.lightImpact();
     });
 
     // 2. Expand overlay if collapsed
@@ -920,6 +922,8 @@ class _Live2DCompanionOverlayState extends State<Live2DCompanionOverlay>
         } else if (isFinal) {
           setState(() => _isListening = false);
           _resumeWakeWordIfNeeded();
+        } else if (text.trim().isNotEmpty) {
+          setState(() => _userSpeech = text.trim());
         }
       };
 
@@ -1132,7 +1136,6 @@ class _Live2DCompanionOverlayState extends State<Live2DCompanionOverlay>
   // ── Touch, Gaze & Head-Pat Interaction ─────────────────────────────────
 
   void _onPointerDown(PointerDownEvent event, Size viewSize) {
-    if (!_modelReady) return;
     _lastTouchAt = DateTime.now();
     final x = event.localPosition.dx;
     final y = event.localPosition.dy;
@@ -1145,12 +1148,14 @@ class _Live2DCompanionOverlayState extends State<Live2DCompanionOverlay>
       _triggerHeadPat();
     }
 
-    _controller.onTouchBegan(x, y).catchError((_) {});
+    if (_modelReady) {
+      _controller.onTouchBegan(x, y).catchError((_) {});
+    }
   }
 
   void _onPointerMove(PointerMoveEvent event, Size viewSize) {
-    if (!_modelReady) return;
     _lastTouchAt = DateTime.now();
+    if (!_modelReady) return;
     final x = event.localPosition.dx;
     final y = event.localPosition.dy;
     _controller.onTouchMoved(x, y).catchError((_) {});
@@ -1173,14 +1178,16 @@ class _Live2DCompanionOverlayState extends State<Live2DCompanionOverlay>
     unawaited(AffectionService.instance.addPoints(2));
     unawaited(AffectionService.instance.recordInteraction());
 
-    // Apply smile parameters for Hot Nun
-    if (_currentModelFileName.startsWith('HotNUN')) {
-      _controller.setParameter('ParamEyeLSmile', 1.0).catchError((_) {});
-      _controller.setParameter('ParamEyeRSmile', 1.0).catchError((_) {});
-      _controller.setParameter('ParamMouthForm', 1.0).catchError((_) {});
-      _controller.setParameter('ParamAngleZ', 4.0).catchError((_) {});
-    } else {
-      _applyExpression(kLive2DMoodExpressionIndex[Live2DMood.happy] ?? 0);
+    if (_modelReady) {
+      // Apply smile parameters for Hot Nun
+      if (_currentModelFileName.startsWith('HotNUN')) {
+        _controller.setParameter('ParamEyeLSmile', 1.0).catchError((_) {});
+        _controller.setParameter('ParamEyeRSmile', 1.0).catchError((_) {});
+        _controller.setParameter('ParamMouthForm', 1.0).catchError((_) {});
+        _controller.setParameter('ParamAngleZ', 4.0).catchError((_) {});
+      } else {
+        _applyExpression(kLive2DMoodExpressionIndex[Live2DMood.happy] ?? 0);
+      }
     }
 
     _headPatResetTimer?.cancel();
@@ -1232,45 +1239,44 @@ class _Live2DCompanionOverlayState extends State<Live2DCompanionOverlay>
     return LayoutBuilder(
       builder: (context, constraints) {
         final viewSize = constraints.biggest;
-        return Stack(
-          fit: StackFit.expand,
-          children: [
-            // Backdrop — night sky keeps the page in-theme and the model readable.
-            const Positioned.fill(
-              child: Image(
-                image: AssetImage('assets/bgs/bg_ch3_02_bg.webp'),
-                fit: BoxFit.cover,
+        return Listener(
+          behavior: HitTestBehavior.translucent,
+          onPointerDown: (event) => _onPointerDown(event, viewSize),
+          onPointerMove: (event) => _onPointerMove(event, viewSize),
+          onPointerUp: _onPointerUp,
+          onPointerCancel: _onPointerUp,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              // Backdrop — night sky keeps the page in-theme and the model readable.
+              const Positioned.fill(
+                child: Image(
+                  image: AssetImage('assets/bgs/bg_ch3_02_bg.webp'),
+                  fit: BoxFit.cover,
+                ),
               ),
-            ),
-            // Soft scrim for header/action-row legibility over the scene.
-            const Positioned.fill(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      Color(0x66000000),
-                      Color(0x22000000),
-                      Color(0x88000000),
-                    ],
+              // Soft scrim for header/action-row legibility over the scene.
+              const Positioned.fill(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Color(0x66000000),
+                        Color(0x22000000),
+                        Color(0x88000000),
+                      ],
+                    ),
                   ),
                 ),
               ),
-            ),
-            // Always mounted while the page is alive: the controller only
-            // attaches (and loadModel only works) when this view exists.
-            Positioned.fill(
-              child: Listener(
-                behavior: HitTestBehavior.translucent,
-                onPointerDown: (event) => _onPointerDown(event, viewSize),
-                onPointerMove: (event) => _onPointerMove(event, viewSize),
-                onPointerUp: _onPointerUp,
-                onPointerCancel: _onPointerUp,
+              // Always mounted while the page is alive: the controller only
+              // attaches (and loadModel only works) when this view exists.
+              Positioned.fill(
                 child: Live2DView(controller: _controller),
               ),
-            ),
-            if (_affectionToastMessage != null)
+              if (_affectionToastMessage != null)
               Positioned(
                 top: 70,
                 left: 0,
@@ -1412,9 +1418,10 @@ class _Live2DCompanionOverlayState extends State<Live2DCompanionOverlay>
             ),
           ),
         ],
-      );
-    },
-  );
+      ),
+    );
+  },
+);
 }
 
   /// Collapsed chip (bottom-right). Draggable; tap opens the full page.
