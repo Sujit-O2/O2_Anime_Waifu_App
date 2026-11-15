@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## [v21.0.0] — 2026-11-15
+## [v0.2.21] — 2026-11-15
 
 ### 🌸 Hot Nun Live2D & Neural Companion System
 - **Hot Nun Primary Live2D Rig**: Bundled high-fidelity Hot Nun Live2D Cubism 3 model (`HotNUN.moc3`, 2048x2048 texture atlas, physics3, and display info).
