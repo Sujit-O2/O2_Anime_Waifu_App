@@ -26,7 +26,7 @@ jobs:
           fetch-depth: 0
 
       - name: Generate Release Notes & Changelog
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ github.event.inputs.tag_name || github.ref_name }}
           name: "🌸 O2-WAIFU ${{ github.event.inputs.tag_name || github.ref_name }}"
