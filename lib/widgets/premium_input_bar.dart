@@ -56,6 +56,18 @@ class _PremiumChatInputBarState extends State<PremiumChatInputBar> {
     widget.focusNode?.addListener(_onFocus);
   }
 
+  /// The owning page may dispose the controller before this widget unmounts
+  /// (route teardown order is not guaranteed). Touching a disposed
+  /// ChangeNotifier throws — that surfaced as
+  /// "A TextEditingController was used after being disposed".
+  void _safeRemoveListener(ChangeNotifier notifier, VoidCallback listener) {
+    try {
+      notifier.removeListener(listener);
+    } catch (_) {
+      // Controller already disposed by its owner — nothing to detach.
+    }
+  }
+
   void _onFocus() {
     final f = widget.focusNode?.hasFocus ?? false;
     if (f != _isFocused) setState(() => _isFocused = f);
@@ -72,20 +84,24 @@ class _PremiumChatInputBarState extends State<PremiumChatInputBar> {
   void didUpdateWidget(PremiumChatInputBar old) {
     super.didUpdateWidget(old);
     if (widget.controller != old.controller) {
-      old.controller.removeListener(_onText);
+      _safeRemoveListener(old.controller, _onText);
       widget.controller.addListener(_onText);
       _onText();
     }
     if (widget.focusNode != old.focusNode) {
-      old.focusNode?.removeListener(_onFocus);
+      if (old.focusNode != null) {
+        _safeRemoveListener(old.focusNode!, _onFocus);
+      }
       widget.focusNode?.addListener(_onFocus);
     }
   }
 
   @override
   void dispose() {
-    widget.controller.removeListener(_onText);
-    widget.focusNode?.removeListener(_onFocus);
+    _safeRemoveListener(widget.controller, _onText);
+    if (widget.focusNode != null) {
+      _safeRemoveListener(widget.focusNode!, _onFocus);
+    }
     _sendDebounce?.cancel();
     super.dispose();
   }
