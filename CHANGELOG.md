@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [v21.0.0] — 2026-11-15
+
+### 🌸 Hot Nun Live2D & Neural Companion System
+- **Hot Nun Primary Live2D Rig**: Bundled high-fidelity Hot Nun Live2D Cubism 3 model (`HotNUN.moc3`, 2048x2048 texture atlas, physics3, and display info).
+- **Interactive Touch & Gaze Tracking**: Full native JNI + Kotlin + Dart method channel integration in `live2d_flutter`, tracking head pitch/yaw (`ParamAngleX/Y`) and pupil gaze (`ParamEyeBallX/Y`).
+- **Head-Pat Stroke Detection**: Dynamic touch gesture recognition on avatar's head region ($y \le 0.32$, $0.20 \le x \le 0.80$) triggering happy smile parameters (`ParamEyeLSmile`, `ParamEyeRSmile`, `ParamMouthForm`, `ParamAngleZ`), haptic impact, and affection points.
+- **Idle Gaze Saccades**: Organic random eye and head saccades every 3.6s when untouched for > 4s.
+- **LLM Bracketed Emotion Tags**: Neural Groq LLM responses begin with bracketed emotion tags (`[happy]`, `[blush]`, `[pout]`, `[smug]`, `[surprised]`, `[wink]`, `[love]`, `[neutral]`), dynamically morphing eyebrows, cheeks, smile, and head tilt with automatic 5.5s neutral decay.
+- **Hands-Free ONNX Wake-Word ("Hey Zero Two")**: Real-time 3-stage ONNX audio pipeline (`melspectrogram.onnx`, `embedding_model.onnx`, `zerotwo.onnx`) with double haptic pulse, animated expansion, and clean audio stream handoff between ONNX and Whisper STT.
+- **Proactive Ambient Companionship**:
+  - Charger connection reaction (`BatteryState.charging` → happy smile + `+1 Affection (Power Connected)`).
+  - Low battery alert ($\le 15\%$ → pout reaction + charger plug-in reminder).
+  - Daily morning greeting (6:00 AM – 10:00 AM → TTS spoken greeting + `+10 Affection (Morning Greeting)`).
+- **Affection & Intimacy Milestones**:
+  - Real-time relationship status tier chip in header (`Newlyweds 💍`, `Sweet Spouses 💕`, `Soulmates 💖`, `Beloved Husband 👑`).
+  - Dynamic intimacy injection into AI system prompt based on earned affection level and points.
+  - Floating animated affection toast badges for all reward events.
+
+---
+
 ## [Unreleased] — 2026-11-11
 
 ### 🛡️ Security & Supply-Chain Fortress Overhaul
