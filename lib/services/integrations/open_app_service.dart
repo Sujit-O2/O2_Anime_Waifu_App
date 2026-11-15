@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/services.dart';
+import 'package:anime_waifu/core/security/permission_request_queue.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -179,7 +180,9 @@ class OpenAppService {
     }
 
     // Request CALL_PHONE permission
-    final permStatus = await Permission.phone.request();
+    final permStatus = await PermissionRequestQueue.run(
+      () => Permission.phone.request(),
+    );
     if (permStatus.isGranted) {
       // Directly initiate the call via native channel (ACTION_CALL)
       try {
@@ -522,7 +525,9 @@ class OpenAppService {
     if (Platform.isAndroid) {
       final status = await Permission.camera.status;
       if (!status.isGranted) {
-        final result = await Permission.camera.request();
+        final result = await PermissionRequestQueue.run(
+          () => Permission.camera.request(),
+        );
         if (!result.isGranted) {
           return const OpenAppActionResult(
             launched: false,

@@ -14,6 +14,7 @@ import 'package:receive_sharing_intent/receive_sharing_intent.dart';
 import 'package:sqflite/sqflite.dart';
 
 import 'package:anime_waifu/core/constants.dart';
+import 'package:anime_waifu/core/security/permission_request_queue.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 
 /// ─────────────────────────────────────────────────────────────────────────────
@@ -572,7 +573,9 @@ class PersonalDlpService with WidgetsBindingObserver {
         // Prefer photos first (READ_MEDIA_IMAGES)
         if (photos.isDenied) {
           try {
-            final req = await Permission.photos.request();
+            final req = await PermissionRequestQueue.run(
+              () => Permission.photos.request(),
+            );
             if (req.isGranted || req.isLimited) return true;
           } catch (e) {
             AppLogger.debug(_kTag, 'photos request failed: $e');
@@ -580,7 +583,9 @@ class PersonalDlpService with WidgetsBindingObserver {
         }
         if (storage.isDenied) {
           try {
-            final req = await Permission.storage.request();
+            final req = await PermissionRequestQueue.run(
+              () => Permission.storage.request(),
+            );
             if (req.isGranted || req.isLimited) return true;
           } catch (e) {
             AppLogger.debug(_kTag, 'storage request failed: $e');
