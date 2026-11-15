@@ -508,7 +508,11 @@ class WakeWordService {
   bool get isRunning => _running;
   bool get isStrictMode => _isStrictMode;
   void configure({String? accessKeyOverride}) {}
-  void testTriggerByIndex(int i) => _onDetected?.call(i);
+  void testTriggerByIndex(int i) {
+    final label = (i >= 0 && i < _labels.length) ? _labels[i] : 'zerotwo';
+    if (!_detectionController.isClosed) _detectionController.add(label);
+    _onDetected?.call(i);
+  }
 
   Float32List getRecentAudio() {
     final result = Float32List(_recentAudioCount);

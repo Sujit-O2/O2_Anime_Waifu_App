@@ -110,4 +110,37 @@ class MethodChannelFlutterLive2d extends FlutterLive2dPlatform {
       'speed': speed,
     });
   }
+
+  @override
+  Future<void> onTouchBegan({
+    required int viewId,
+    required double x,
+    required double y,
+  }) async {
+    await methodChannel.invokeMethod<void>('onTouchBegan', {
+      'viewId': viewId,
+      'x': x,
+      'y': y,
+    });
+  }
+
+  @override
+  Future<void> onTouchMoved({
+    required int viewId,
+    required double x,
+    required double y,
+  }) async {
+    await methodChannel.invokeMethod<void>('onTouchMoved', {
+      'viewId': viewId,
+      'x': x,
+      'y': y,
+    });
+  }
+
+  @override
+  Future<void> onTouchEnded({required int viewId}) async {
+    await methodChannel.invokeMethod<void>('onTouchEnded', {
+      'viewId': viewId,
+    });
+  }
 }

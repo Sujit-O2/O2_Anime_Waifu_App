@@ -124,4 +124,21 @@ abstract class FlutterLive2dPlatform extends PlatformInterface {
   }) {
     throw UnimplementedError('setMotionSpeed() has not been implemented.');
   }
+
+  /// Forwards touch began to the native model on [viewId].
+  Future<void> onTouchBegan({
+    required int viewId,
+    required double x,
+    required double y,
+  }) async {}
+
+  /// Forwards touch drag / gaze movement to the native model on [viewId].
+  Future<void> onTouchMoved({
+    required int viewId,
+    required double x,
+    required double y,
+  }) async {}
+
+  /// Forwards touch release to the native model on [viewId], resetting gaze.
+  Future<void> onTouchEnded({required int viewId}) async {}
 }

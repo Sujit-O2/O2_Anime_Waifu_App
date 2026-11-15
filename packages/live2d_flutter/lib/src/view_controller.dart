@@ -291,6 +291,31 @@ class Live2DViewController extends ValueNotifier<Live2DViewState> {
         ),
       );
 
+  /// Forwards touch began to the native model view.
+  Future<void> onTouchBegan(double x, double y) => _wrap(
+        () => FlutterLive2dPlatform.instance.onTouchBegan(
+          viewId: _id,
+          x: x,
+          y: y,
+        ),
+      );
+
+  /// Forwards touch drag / gaze tracking to the native model view.
+  Future<void> onTouchMoved(double x, double y) => _wrap(
+        () => FlutterLive2dPlatform.instance.onTouchMoved(
+          viewId: _id,
+          x: x,
+          y: y,
+        ),
+      );
+
+  /// Forwards touch release to the native model view, resetting gaze.
+  Future<void> onTouchEnded() => _wrap(
+        () => FlutterLive2dPlatform.instance.onTouchEnded(
+          viewId: _id,
+        ),
+      );
+
   // -------------------------------------------------------------------------
   // Disposal
   // -------------------------------------------------------------------------
