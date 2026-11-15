@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'package:anime_waifu/config/app_palette.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:anime_waifu/config/launcher_colors.dart';
 
 /// Animated aurora background with floating gradient blobs
@@ -26,16 +27,32 @@ class AuroraBackground extends StatefulWidget {
 class _AuroraBackgroundState extends State<AuroraBackground>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
+  final Map<int, Shader> _shaderCache = <int, Shader>{};
   double _prevOffset = 0;
   double _scrollVelocity = 0;
+  double _progress = 0;
+  Duration? _lastPaint;
 
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(
-      duration: const Duration(seconds: 20),
-      vsync: this,
-    )..repeat();
+    _controller =
+        AnimationController(duration: const Duration(seconds: 20), vsync: this)
+          ..addListener(_onTick)
+          ..repeat();
+  }
+
+  /// Ambient motion does not need 60 fps. Throttling the repaint to ~30 fps
+  /// halves the GPU work of the five large gradients without a visible
+  /// difference, and leaves headroom for the scrollable content on top.
+  void _onTick() {
+    final now = SchedulerBinding.instance.currentFrameTimeStamp;
+    final last = _lastPaint;
+    if (last != null && now - last < const Duration(milliseconds: 32)) {
+      return;
+    }
+    _lastPaint = now;
+    if (mounted) setState(() => _progress = _controller.value);
   }
 
   @override
@@ -47,23 +64,21 @@ class _AuroraBackgroundState extends State<AuroraBackground>
 
   @override
   void dispose() {
-    _controller.dispose();
+    _controller
+      ..removeListener(_onTick)
+      ..dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _controller,
-      builder: (context, _) {
-        return CustomPaint(
-          painter: _AuroraPainter(
-            progress: _controller.value,
-            scrollVelocity: _scrollVelocity,
-          ),
-          child: widget.child,
-        );
-      },
+    return CustomPaint(
+      painter: _AuroraPainter(
+        progress: _progress,
+        scrollVelocity: _scrollVelocity,
+        shaderCache: _shaderCache,
+      ),
+      child: widget.child,
     );
   }
 }
@@ -71,8 +86,13 @@ class _AuroraBackgroundState extends State<AuroraBackground>
 class _AuroraPainter extends CustomPainter {
   final double progress;
   final double scrollVelocity;
+  final Map<int, Shader> shaderCache;
 
-  _AuroraPainter({required this.progress, this.scrollVelocity = 0});
+  _AuroraPainter({
+    required this.progress,
+    this.scrollVelocity = 0,
+    required this.shaderCache,
+  });
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -201,20 +221,15 @@ class _AuroraPainter extends CustomPainter {
       final particleSize = 1.0 + (i % 3).toDouble();
       final alpha = 0.08 + speedFactor * 0.02 + (i % 2) * 0.03;
 
+      // Solid low-alpha dots instead of a per-particle radial-gradient
+      // shader: 20 shader allocations per frame was the dominant cost on
+      // mid-range GPUs, and the dots are only 2–5 px across.
       final paint = Paint()
-        ..shader =
-            RadialGradient(
-              colors: [
-                particleColors[i % particleColors.length].withValues(
-                  alpha: alpha,
-                ),
-                Colors.transparent,
-              ],
-            ).createShader(
-              Rect.fromCircle(center: Offset(px, py), radius: particleSize * 3),
-            );
+        ..color = particleColors[i % particleColors.length].withValues(
+          alpha: (alpha * 1.5).clamp(0.0, 1.0),
+        );
 
-      canvas.drawCircle(Offset(px, py), particleSize * 3, paint);
+      canvas.drawCircle(Offset(px, py), particleSize * 2.2, paint);
     }
   }
 
@@ -225,18 +240,29 @@ class _AuroraPainter extends CustomPainter {
     required Color color,
     required double opacity,
   }) {
-    final paint = Paint()
-      // No MaskFilter here on purpose: the radial gradient already gives a soft
-      // falloff, and a per-frame blur on 5 large blobs every frame is costly.
-      ..shader = RadialGradient(
+    // The gradient is built once at the origin and reused; the canvas is
+    // translated to the blob centre. Creating five large gradient shaders on
+    // every frame was the main per-frame allocation in this painter.
+    final key = Object.hash(color.toARGB32(), opacity, radius.round());
+    final shader = shaderCache.putIfAbsent(
+      key,
+      () => RadialGradient(
         colors: [
           color.withValues(alpha: opacity),
           color.withValues(alpha: opacity * 0.3),
           Colors.transparent,
         ],
-      ).createShader(Rect.fromCircle(center: center, radius: radius));
+      ).createShader(Rect.fromCircle(center: Offset.zero, radius: radius)),
+    );
 
-    canvas.drawCircle(center, radius, paint);
+    // No MaskFilter here on purpose: the radial gradient already gives a soft
+    // falloff, and a per-frame blur on 5 large blobs every frame is costly.
+    final paint = Paint()..shader = shader;
+
+    canvas.save();
+    canvas.translate(center.dx, center.dy);
+    canvas.drawCircle(Offset.zero, radius, paint);
+    canvas.restore();
   }
 
   @override

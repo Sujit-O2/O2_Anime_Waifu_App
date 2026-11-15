@@ -42,7 +42,7 @@ import 'package:anime_waifu/widgets/launcher/ai_insights_widget.dart';
 import 'package:anime_waifu/widgets/launcher/smart_search_widget.dart';
 import 'package:anime_waifu/widgets/launcher/wellness_dashboard_widget.dart';
 import 'package:anime_waifu/widgets/launcher/expense_tracker_widget.dart';
-import 'package:anime_waifu/widgets/launcher/customizable_dock.dart';
+import 'package:anime_waifu/widgets/launcher/apps_carousel_sheet.dart';
 import 'package:anime_waifu/widgets/launcher/zero_two_companion_widget.dart';
 import 'package:anime_waifu/widgets/launcher/tasks_widget.dart';
 import 'package:anime_waifu/core/providers/settings_provider.dart';
@@ -263,9 +263,7 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
               ? results[0] as BatteryInfo
               : const BatteryInfo(level: -1, isCharging: false);
           _recentNotifs = results[1] is List
-              ? (results[1] as List)
-                    .cast<NotificationInfo>()
-                    .toList()
+              ? (results[1] as List).cast<NotificationInfo>().toList()
               : <NotificationInfo>[];
           _notificationCount = _recentNotifs.length;
         });
@@ -317,13 +315,16 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
         opacity: _fadeController,
         child: Stack(
           children: [
-            // Ambient aurora — scroll reactive
+            // Ambient aurora — scroll reactive. Isolated in a RepaintBoundary so
+            // its continuous animation does not repaint the whole launcher.
             Positioned.fill(
-              child: ValueListenableBuilder<double>(
-                valueListenable: _scrollOffsetNotifier,
-                builder: (context, offset, child) => AuroraBackground(
-                  scrollOffset: offset,
-                  child: const SizedBox.expand(),
+              child: RepaintBoundary(
+                child: ValueListenableBuilder<double>(
+                  valueListenable: _scrollOffsetNotifier,
+                  builder: (context, offset, child) => AuroraBackground(
+                    scrollOffset: offset,
+                    child: const SizedBox.expand(),
+                  ),
                 ),
               ),
             ),
@@ -332,30 +333,32 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
               top: 0,
               left: 0,
               right: 0,
-              child: IgnorePointer(
-                child: ShaderMask(
-                  shaderCallback: (rect) => const LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [Colors.white, Colors.white, Colors.transparent],
-                    stops: [0.0, 0.5, 1.0],
-                  ).createShader(rect),
-                  blendMode: BlendMode.dstIn,
-                  child: Image.asset(
-                    WaifuProfiles.current.outfit,
-                    cacheWidth: fullBleedImageCacheWidth(
-                      context,
-                      heightFactor: 0.52,
+              child: RepaintBoundary(
+                child: IgnorePointer(
+                  child: ShaderMask(
+                    shaderCallback: (rect) => const LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [Colors.white, Colors.white, Colors.transparent],
+                      stops: [0.0, 0.5, 1.0],
+                    ).createShader(rect),
+                    blendMode: BlendMode.dstIn,
+                    child: Image.asset(
+                      WaifuProfiles.current.outfit,
+                      cacheWidth: fullBleedImageCacheWidth(
+                        context,
+                        heightFactor: 0.52,
+                      ),
+                      height: MediaQuery.of(context).size.height * 0.52,
+                      width: double.infinity,
+                      fit: BoxFit.cover,
+                      filterQuality: FilterQuality.medium,
+                      alignment: Alignment.topCenter,
+                      // Moody darken so foreground text stays legible.
+                      color: Colors.black.withValues(alpha: 0.32),
+                      colorBlendMode: BlendMode.darken,
+                      errorBuilder: (_, _, _) => const SizedBox.shrink(),
                     ),
-                    height: MediaQuery.of(context).size.height * 0.52,
-                    width: double.infinity,
-                    fit: BoxFit.cover,
-                    filterQuality: FilterQuality.medium,
-                    alignment: Alignment.topCenter,
-                    // Moody darken so foreground text stays legible.
-                    color: Colors.black.withValues(alpha: 0.32),
-                    colorBlendMode: BlendMode.darken,
-                    errorBuilder: (_, _, _) => const SizedBox.shrink(),
                   ),
                 ),
               ),
@@ -390,27 +393,23 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
                 Expanded(
                   child: NotificationListener<ScrollNotification>(
                     onNotification: _onLauncherScrollNotification,
-                    child: SingleChildScrollView(
+                    child: ListView.builder(
                       controller: _scrollController,
                       physics: const AlwaysScrollableScrollPhysics(
                         parent: ClampingScrollPhysics(),
                       ),
-                      padding: EdgeInsets.symmetric(
-                        horizontal: getHorizontalPadding(context),
+                      padding: EdgeInsets.fromLTRB(
+                        getHorizontalPadding(context),
+                        14,
+                        getHorizontalPadding(context),
+                        96,
                       ),
-                      child: Center(
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 760),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              const SizedBox(height: 14),
-                              ..._buildOrderedSections(),
-                              const SizedBox(height: 96),
-                            ],
-                          ),
-                        ),
-                      ),
+                      // Lazily build sections so off-screen cards do not run
+                      // their initState (weather, news, DB queries) on the
+                      // first frame.
+                      cacheExtent: 400,
+                      itemCount: _sectionItemCount,
+                      itemBuilder: (context, index) => _buildSectionItem(index),
                     ),
                   ),
                 ),
@@ -1075,11 +1074,13 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
     if (_recentNotifs.isEmpty) return const SizedBox.shrink();
     return LauncherNotificationsSection(
       notifications: _recentNotifs
-          .map((n) => LauncherNotification(
-                appName: n.appName,
-                title: n.title,
-                body: n.body,
-              ))
+          .map(
+            (n) => LauncherNotification(
+              appName: n.appName,
+              title: n.title,
+              body: n.body,
+            ),
+          )
           .toList(),
       dismissedIndices: _dismissedNotifs,
       onDismiss: (index) {
@@ -1097,66 +1098,68 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
   // ORDERED SECTIONS
   // ═══════════════════════════════════════════════════════════════════
 
-  List<Widget> _buildOrderedSections() {
-    final List<Widget> sections = [];
-    int staggerIdx = 0;
-    final visibleOrder = _widgetOrder
-        .where((k) => !_hiddenSections.contains(k))
-        .toList();
+  List<String> _visibleSectionOrder() => _widgetOrder
+      .where((k) => !_hiddenSections.contains(k))
+      .toList(growable: false);
 
-    for (int i = 0; i < visibleOrder.length; i++) {
-      final key = visibleOrder[i];
-      Widget? section;
+  int get _sectionItemCount {
+    final count = _visibleSectionOrder().length;
+    return count == 0 ? 0 : count * 2 - 1;
+  }
 
-      switch (key) {
-        case 'companion':
-          section = const CompanionQuickCard();
-          break;
-        case 'search':
-          section = _buildSearchBar();
-          break;
-        case 'orb':
-          section = Stack(
-            alignment: Alignment.center,
-            clipBehavior: Clip.none,
-            children: [
-              _buildAiOrbWithVisualizer(),
-              if (_orbMenuOpen) ..._buildOrbRadialMenu(),
-            ],
-          );
-          break;
-        case 'now_card':
-          section = const NowCard();
-          break;
-        case 'date_weather':
-          section = _buildDateAndWeatherRow();
-          break;
-        case 'widgets':
-          section = _buildWidgetGrid();
-          break;
-        case 'screen_time':
-          section = _buildScreenTimeSection();
-          break;
-        case 'analytics':
-          section = _buildAnalyticsSection();
-          break;
-        case 'notifications':
-          if (_recentNotifs.isNotEmpty) section = _buildNotificationsSection();
-          break;
-      }
+  Widget _buildSectionItem(int itemIndex) {
+    if (itemIndex.isOdd) return const SizedBox(height: 16);
+    final index = itemIndex ~/ 2;
+    final visibleOrder = _visibleSectionOrder();
+    if (index >= visibleOrder.length) return const SizedBox.shrink();
+    final key = visibleOrder[index];
+    final section = _buildSectionByKey(key);
 
-      if (section != null) {
-        sections.add(
-          RepaintBoundary(
-            child: _stagger(staggerIdx++, _wrapSectionForDrag(section, key, i)),
+    if (section == null) return const SizedBox.shrink();
+
+    return Center(
+      key: ValueKey('section_$key'),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 760),
+        child: SizedBox(
+          width: double.infinity,
+          child: RepaintBoundary(
+            child: _stagger(index, _wrapSectionForDrag(section, key, index)),
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget? _buildSectionByKey(String key) {
+    switch (key) {
+      case 'companion':
+        return const CompanionQuickCard();
+      case 'search':
+        return _buildSearchBar();
+      case 'orb':
+        return Stack(
+          alignment: Alignment.center,
+          clipBehavior: Clip.none,
+          children: [
+            _buildAiOrbWithVisualizer(),
+            if (_orbMenuOpen) ..._buildOrbRadialMenu(),
+          ],
         );
-        if (i < visibleOrder.length - 1) {
-          sections.add(const SizedBox(height: 16));
-        }
-      }
+      case 'now_card':
+        return const NowCard();
+      case 'date_weather':
+        return _buildDateAndWeatherRow();
+      case 'widgets':
+        return _buildWidgetGrid();
+      case 'screen_time':
+        return _buildScreenTimeSection();
+      case 'analytics':
+        return _buildAnalyticsSection();
+      case 'notifications':
+        return _recentNotifs.isEmpty ? null : _buildNotificationsSection();
     }
-    return sections;
+    return null;
   }
 
   // ═══════════════════════════════════════════════════════════════════
@@ -1439,10 +1442,25 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
   }
 
   Widget _buildDock() {
-    return CustomizableDock(
-      onVoiceActivate: () =>
-          context.read<VoiceProvider>().startManualMicCallback?.call(),
-      onOpenChat: widget.onOpenChat,
+    // Single footer button — opens the rotatable all-apps carousel sheet.
+    // The old 4-app quick dock was removed by request.
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 6, 16, 14),
+      child: Center(
+        child: Material(
+          color: Colors.white.withValues(alpha: 0.08),
+          borderRadius: BorderRadius.circular(18),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(18),
+            onTap: () => showAppsCarouselSheet(context),
+            child: const SizedBox(
+              width: 56,
+              height: 56,
+              child: Icon(Icons.apps_rounded, size: 26, color: Colors.white70),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

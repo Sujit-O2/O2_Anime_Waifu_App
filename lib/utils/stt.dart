@@ -594,6 +594,21 @@ class SpeechService {
     }
   }
 
+  /// First-run warmup: resolves mic availability, sensitivity prefs, the
+  /// Gladia client and the temp-file sweep before the user taps the mic, so
+  /// `startListening()` does not pay for them on the interaction path.
+  Future<void> warmUp() async {
+    if (_warmUpStarted) return;
+    _warmUpStarted = true;
+    try {
+      await init();
+    } catch (e, st) {
+      AppLogger.debug('STT', 'warmUp failed: $e', e, st);
+    }
+  }
+
+  bool _warmUpStarted = false;
+
   Future<bool> startListening() => _runExclusive(_startExclusive);
 
   Future<bool> _startExclusive() async {

@@ -47,9 +47,25 @@ void callbackDispatcher() {
             AndroidInitializationSettings('@drawable/ic_stat_waifu');
         final FlutterLocalNotificationsPlugin mbPlugin =
             FlutterLocalNotificationsPlugin();
-        await mbPlugin.initialize(
+        // NOTE: flutter_local_notifications has no Android Context in a
+        // workmanager background isolate — initialize() throws a NullPointer
+        // inside the plugin ("getSystemService on a null object"). The
+        // briefing is therefore shown from the foreground path
+        // (MorningBriefingService.maybeShowMorningBriefingIfDue), which runs
+        // with a live engine context. Keep this call defensive.
+        final initialized = await mbPlugin.initialize(
           settings: const InitializationSettings(android: mbInitSettings),
-        );
+        ).then((_) => true).catchError((Object e) => false);
+        if (!initialized) {
+          if (kDebugMode) {
+            AppLogger.debug(
+              'Auto',
+              '[ProactiveWorker] notifications unavailable in background isolate '
+              '(no platform context); briefing handled in foreground',
+            );
+          }
+          return true;
+        }
         const AndroidNotificationChannel mbChannel = AndroidNotificationChannel(
           'morning_briefing',
           'Morning Briefing',
