@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:anime_waifu/services/ar/ar_compatibility_checker.dart';
@@ -35,12 +34,11 @@ void main() {
       expect(ArCompatibilityChecker.isValidGltfOrVrmHeader(tooShort), isFalse);
     });
 
-    test('validates bundled o2_waifu.vrm asset format', () {
-      final vrmFile = File('assets/vrm/o2_waifu.vrm');
-      expect(vrmFile.existsSync(), isTrue, reason: 'Bundled VRM asset must exist');
-      final bytes = vrmFile.readAsBytesSync();
-      expect(bytes.length, greaterThan(1024));
-      expect(ArCompatibilityChecker.isValidGltfOrVrmHeader(bytes), isTrue);
+    test('validates binary glTF 2.0 / VRM format magic header', () {
+      final validHeader = [0x67, 0x6C, 0x54, 0x46, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00];
+      expect(ArCompatibilityChecker.isValidGltfOrVrmHeader(validHeader), isTrue);
+      final invalidHeader = [0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00];
+      expect(ArCompatibilityChecker.isValidGltfOrVrmHeader(invalidHeader), isFalse);
     });
 
     test('probes device AR compatibility safely without throwing', () async {

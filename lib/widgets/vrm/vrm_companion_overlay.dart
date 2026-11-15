@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
 
-import 'package:anime_waifu/core/router/app_router.dart';
 import 'package:anime_waifu/config/launcher_colors.dart';
 import 'package:anime_waifu/services/avatar/avatar_lipsync_service.dart';
 import 'package:anime_waifu/services/companion/autonomous_companion_engine.dart';
@@ -21,8 +20,13 @@ import 'package:flutter/services.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/widgets/vrm/vrm_2d_fallback.dart';
+import 'package:anime_waifu/core/di/service_locator.dart' as di;
+import 'package:anime_waifu/utils/api_call.dart';
+import 'package:anime_waifu/utils/stt.dart';
+import 'package:anime_waifu/utils/tts.dart';
 
 class VrmCompanionOverlay extends StatefulWidget {
   const VrmCompanionOverlay({super.key});
@@ -53,6 +57,7 @@ class _VrmCompanionOverlayState extends State<VrmCompanionOverlay>
   static const int _maxRetries = 3;
   int _vrmLoadGeneration = 0;
   bool _modelReady = false;
+
   /// Once the full page has been opened, the WebView stays mounted (Offstage)
   /// so collapse does not tear down three.js + the 8MB model.
   bool _pageMounted = false;
@@ -73,6 +78,10 @@ class _VrmCompanionOverlayState extends State<VrmCompanionOverlay>
   DateTime? _lastInteractionRewardAt;
   bool _lastLipSyncSpeaking = false;
   bool _wasTwoDMode = false;
+  bool _isListening = false;
+  bool _isProcessingAi = false;
+  String _userSpeech = '';
+  String _waifuReply = '';
 
   @override
   void initState() {
@@ -216,7 +225,8 @@ class _VrmCompanionOverlayState extends State<VrmCompanionOverlay>
       if (uri == null) {
         setState(() {
           _loading = false;
-          _error = 'VRM model file not found. Please reinstall the app.';
+          _error =
+              'No 3D VRM model installed.\nTap "Import VRM" or switch to 2D companion.';
         });
         return;
       }
@@ -308,7 +318,9 @@ class _VrmCompanionOverlayState extends State<VrmCompanionOverlay>
           );
           final text = err is String ? err.trim() : '';
           if (text.isNotEmpty) message = text;
-        } catch (_) { /* error detail unavailable; keep generic message */ }
+        } catch (_) {
+          /* error detail unavailable; keep generic message */
+        }
         if (mounted && generation == _vrmLoadGeneration) {
           final lower = message.toLowerCase();
           final isWebGL = lower.contains('webgl');
@@ -375,8 +387,9 @@ class _VrmCompanionOverlayState extends State<VrmCompanionOverlay>
     try {
       final Uint8List bytes;
       if (VrmOverlaySettings.instance.twoDMode) {
-        final boundary = _twoDViewKey.currentContext?.findRenderObject()
-            as RenderRepaintBoundary?;
+        final boundary =
+            _twoDViewKey.currentContext?.findRenderObject()
+                as RenderRepaintBoundary?;
         if (boundary == null) {
           throw StateError('2D companion view not ready for capture');
         }
@@ -390,9 +403,9 @@ class _VrmCompanionOverlayState extends State<VrmCompanionOverlay>
         final controller = _webViewController;
         if (controller == null) {
           if (mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('WebView not ready')),
-            );
+            ScaffoldMessenger.of(
+              context,
+            ).showSnackBar(const SnackBar(content: Text('WebView not ready')));
           }
           return;
         }
@@ -426,7 +439,9 @@ class _VrmCompanionOverlayState extends State<VrmCompanionOverlay>
           '${stickersDir.path}/sticker_${DateTime.now().millisecondsSinceEpoch}.png',
         );
         await stickerFile.writeAsBytes(bytes, flush: true);
-      } catch (_) { /* sticker cache write is best-effort */ }
+      } catch (_) {
+        /* sticker cache write is best-effort */
+      }
 
       await SharePlus.instance.share(
         ShareParams(
@@ -455,21 +470,37 @@ class _VrmCompanionOverlayState extends State<VrmCompanionOverlay>
   Future<void> _loadCustomModel() async {
     try {
       final models = await VrmModelService.instance.getAvailableModels();
-      if (!mounted || models.isEmpty) return;
+      if (!mounted) return;
 
-      if (models.length == 1) {
-        await _loadModel(models.first.path);
-      } else {
-        await showModalBottomSheet(
-          context: context,
-          builder: (context) => _ModelSelectionSheet(
-            models: models,
-            onSelected: (model) => _loadModel(model.path),
-          ),
-        );
-      }
+      await showModalBottomSheet(
+        context: context,
+        builder: (context) => _ModelSelectionSheet(
+          models: models,
+          onSelected: (model) => _loadModel(model.path),
+          onPickCustom: _pickAndLoadVrmFromStorage,
+        ),
+      );
     } catch (e, st) {
       AppLogger.error('VrmOverlay', 'Failed to load custom model', e, st);
+    }
+  }
+
+  Future<void> _pickAndLoadVrmFromStorage() async {
+    try {
+      final files = await FilePicker.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: ['vrm'],
+      );
+      if (files.isEmpty || files.single.path == null) return;
+      final pickedPath = files.single.path!;
+      final cachedPath = await VrmModelService.instance.getCustomModelPath(
+        pickedPath,
+      );
+      if (cachedPath != null) {
+        await _loadModel(cachedPath);
+      }
+    } catch (e, st) {
+      AppLogger.error('VrmOverlay', 'Failed to pick custom VRM', e, st);
     }
   }
 
@@ -527,7 +558,9 @@ class _VrmCompanionOverlayState extends State<VrmCompanionOverlay>
         }
       ''',
       );
-    } catch (_) { /* optional morph may not exist */ }
+    } catch (_) {
+      /* optional morph may not exist */
+    }
   }
 
   Future<void> _pushWeatherLighting(InAppWebViewController controller) async {
@@ -541,7 +574,9 @@ class _VrmCompanionOverlayState extends State<VrmCompanionOverlay>
             'if (typeof window.applyWeatherLighting === "function") '
             'window.applyWeatherLighting(${jsonEncode(profile)});',
       );
-    } catch (_) { /* non-fatal; keep previous state */ }
+    } catch (_) {
+      /* non-fatal; keep previous state */
+    }
   }
 
   void _onCompanionStateChanged() {
@@ -557,11 +592,7 @@ class _VrmCompanionOverlayState extends State<VrmCompanionOverlay>
       return;
     }
     unawaited(
-      _pushCompanionExpression(
-        state.affect,
-        state.mode,
-        state.affectIntensity,
-      ),
+      _pushCompanionExpression(state.affect, state.mode, state.affectIntensity),
     );
   }
 
@@ -626,7 +657,9 @@ class _VrmCompanionOverlayState extends State<VrmCompanionOverlay>
         }
       ''',
       );
-    } catch (_) { /* optional morph may not exist */ }
+    } catch (_) {
+      /* optional morph may not exist */
+    }
   }
 
   Future<void> _onCompanionSingleTap() async {
@@ -648,7 +681,9 @@ class _VrmCompanionOverlayState extends State<VrmCompanionOverlay>
         }
       ''',
       );
-    } catch (_) { /* optional morph may not exist */ }
+    } catch (_) {
+      /* optional morph may not exist */
+    }
     await _awardInteractionPoints(1);
   }
 
@@ -673,7 +708,9 @@ class _VrmCompanionOverlayState extends State<VrmCompanionOverlay>
         }
       ''',
       );
-    } catch (_) { /* optional morph may not exist */ }
+    } catch (_) {
+      /* optional morph may not exist */
+    }
     await _awardInteractionPoints(2);
   }
 
@@ -698,7 +735,9 @@ class _VrmCompanionOverlayState extends State<VrmCompanionOverlay>
         }
       ''',
       );
-    } catch (_) { /* optional morph may not exist */ }
+    } catch (_) {
+      /* optional morph may not exist */
+    }
     await _awardInteractionPoints(5);
   }
 
@@ -711,6 +750,93 @@ class _VrmCompanionOverlayState extends State<VrmCompanionOverlay>
     }
     _lastInteractionRewardAt = now;
     await AffectionService.instance.addPoints(amount);
+  }
+
+  Future<void> _toggleVoiceInteraction() async {
+    if (_isListening) {
+      await _stopVoiceInteraction();
+    } else {
+      await _startVoiceInteraction();
+    }
+  }
+
+  Future<void> _startVoiceInteraction() async {
+    try {
+      final stt = di.sl<SpeechService>();
+      setState(() {
+        _isListening = true;
+        _userSpeech = '';
+        _waifuReply = '';
+      });
+
+      stt.onError = (err) {
+        if (mounted) {
+          setState(() {
+            _isListening = false;
+            _isProcessingAi = false;
+          });
+        }
+      };
+
+      stt.onResult = (transcript, isFinal) {
+        if (!mounted) return;
+        setState(() => _userSpeech = transcript);
+        if (isFinal && transcript.trim().isNotEmpty) {
+          unawaited(_processUserVoiceMessage(transcript.trim()));
+        }
+      };
+
+      final started = await stt.startListening();
+      if (!started && mounted) {
+        setState(() => _isListening = false);
+      }
+    } catch (e, st) {
+      AppLogger.error('VrmOverlay', 'Failed to start voice', e, st);
+      if (mounted) setState(() => _isListening = false);
+    }
+  }
+
+  Future<void> _stopVoiceInteraction() async {
+    try {
+      final stt = di.sl<SpeechService>();
+      await stt.stopListening();
+    } catch (_) {
+      /* STT may already be stopped or unavailable */
+    }
+    if (mounted) setState(() => _isListening = false);
+  }
+
+  Future<void> _processUserVoiceMessage(String text) async {
+    setState(() {
+      _isListening = false;
+      _isProcessingAi = true;
+      _userSpeech = text;
+    });
+
+    try {
+      final reply = await ApiService().sendConversation([
+        {'role': 'user', 'content': text},
+      ], includeCompanionContext: true);
+
+      if (!mounted) return;
+      setState(() {
+        _isProcessingAi = false;
+        _waifuReply = reply;
+      });
+
+      final tts = di.sl<TtsService>();
+      tts.cuteVoiceMode = VrmOverlaySettings.instance.cuteVoice;
+      await tts.speak(reply);
+      await _awardInteractionPoints(3);
+    } catch (e, st) {
+      AppLogger.error('VrmOverlay', 'Voice interaction AI error', e, st);
+      if (mounted) {
+        setState(() {
+          _isProcessingAi = false;
+          _waifuReply = "I heard you, darling! Let's talk more.";
+        });
+      }
+    }
   }
 
   /// Builds (and caches) the three.js HTML shell. Scripts are loaded from the
@@ -1289,37 +1415,40 @@ if (!checkWebGL()) {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Semantics(
-                    label: 'Retry loading 3D model',
+                    label: 'Pick custom 3D model from storage',
                     child: ElevatedButton.icon(
-                      onPressed: () {
-                        setState(() => _use2DFallback = false);
-                        _retryLoad();
-                      },
+                      onPressed: _pickAndLoadVrmFromStorage,
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: LauncherColors.accent,
+                        backgroundColor: LauncherColors.cyan,
                         foregroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
+                          horizontal: 14,
                           vertical: 8,
                         ),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
                         ),
                       ),
-                      icon: const Icon(Icons.refresh_rounded, size: 16),
-                      label: const Text('Retry', style: TextStyle(fontSize: 12)),
+                      icon: const Icon(Icons.folder_open_rounded, size: 16),
+                      label: const Text(
+                        'Import VRM',
+                        style: TextStyle(fontSize: 12),
+                      ),
                     ),
                   ),
                   const SizedBox(width: 8),
                   Semantics(
                     label: 'Use 2D companion instead',
                     child: ElevatedButton.icon(
-                      onPressed: () => setState(() => _use2DFallback = true),
+                      onPressed: () {
+                        VrmOverlaySettings.instance.twoDMode = true;
+                        setState(() => _use2DFallback = true);
+                      },
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: LauncherColors.secondary,
+                        backgroundColor: LauncherColors.accent,
                         foregroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
+                          horizontal: 14,
                           vertical: 8,
                         ),
                         shape: RoundedRectangleBorder(
@@ -1327,7 +1456,36 @@ if (!checkWebGL()) {
                         ),
                       ),
                       icon: const Icon(Icons.face_rounded, size: 16),
-                      label: const Text('2D', style: TextStyle(fontSize: 12)),
+                      label: const Text(
+                        '2D Companion',
+                        style: TextStyle(fontSize: 12),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Semantics(
+                    label: 'Retry loading 3D model',
+                    child: ElevatedButton.icon(
+                      onPressed: () {
+                        setState(() => _use2DFallback = false);
+                        _retryLoad();
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: LauncherColors.secondary,
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 8,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      icon: const Icon(Icons.refresh_rounded, size: 16),
+                      label: const Text(
+                        'Retry',
+                        style: TextStyle(fontSize: 12),
+                      ),
                     ),
                   ),
                 ],
@@ -1393,7 +1551,8 @@ if (!checkWebGL()) {
         // initialData + virtual docs can surface main-frame noise — ignore.
         final url = request.url.toString();
         final isMainFrame = request.isForMainFrame ?? true;
-        final isVirtualDoc = url.isEmpty ||
+        final isVirtualDoc =
+            url.isEmpty ||
             url == 'about:blank' ||
             url == 'http://127.0.0.1/' ||
             url == 'file:///' ||
@@ -1414,7 +1573,8 @@ if (!checkWebGL()) {
         if (_modelReady) return;
         final msg = consoleMessage.message;
         final lower = msg.toLowerCase();
-        final looksFatal = lower.contains('uncaught') ||
+        final looksFatal =
+            lower.contains('uncaught') ||
             lower.contains('model failed') ||
             lower.contains('webgl is not available') ||
             lower.contains('required libraries not loaded') ||
@@ -1449,6 +1609,151 @@ if (!checkWebGL()) {
           });
         }
       },
+    );
+  }
+
+  Widget _buildDialogueBubble() {
+    final hasReply = _waifuReply.isNotEmpty;
+    final isThinking = _isProcessingAi;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      decoration: BoxDecoration(
+        color: const Color(0xE61F1530),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: LauncherColors.accent.withValues(alpha: 0.65),
+          width: 1.5,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: LauncherColors.accent.withValues(alpha: 0.25),
+            blurRadius: 16,
+            spreadRadius: 2,
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            children: [
+              Icon(
+                hasReply ? Icons.auto_awesome_rounded : Icons.mic_rounded,
+                size: 14,
+                color: LauncherColors.accent,
+              ),
+              const SizedBox(width: 6),
+              Text(
+                hasReply
+                    ? WaifuProfiles.current.name
+                    : (isThinking
+                          ? '${WaifuProfiles.current.name} is thinking...'
+                          : 'You:'),
+                style: const TextStyle(
+                  color: LauncherColors.accent,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: 0.5,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          if (isThinking)
+            const Row(
+              children: [
+                SizedBox(
+                  width: 12,
+                  height: 12,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: LauncherColors.accent,
+                  ),
+                ),
+                SizedBox(width: 8),
+                Text(
+                  'Formulating response...',
+                  style: TextStyle(
+                    color: Colors.white70,
+                    fontSize: 13,
+                    fontStyle: FontStyle.italic,
+                  ),
+                ),
+              ],
+            )
+          else
+            Text(
+              hasReply ? _waifuReply : _userSpeech,
+              maxLines: 4,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 13.5,
+                height: 1.35,
+                fontWeight: FontWeight.w400,
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildVoiceControlBar() {
+    return Center(
+      child: GestureDetector(
+        onTap: _toggleVoiceInteraction,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 300),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(30),
+            gradient: LinearGradient(
+              colors: _isListening
+                  ? [const Color(0xFFFF2D6F), const Color(0xFFFF6B9D)]
+                  : [
+                      LauncherColors.accent.withValues(alpha: 0.85),
+                      LauncherColors.secondary.withValues(alpha: 0.85),
+                    ],
+            ),
+            boxShadow: [
+              BoxShadow(
+                color:
+                    (_isListening
+                            ? const Color(0xFFFF2D6F)
+                            : LauncherColors.accent)
+                        .withValues(alpha: 0.45),
+                blurRadius: _isListening ? 20 : 12,
+                spreadRadius: _isListening ? 4 : 1,
+              ),
+            ],
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                _isListening ? Icons.mic_rounded : Icons.mic_none_rounded,
+                color: Colors.white,
+                size: 20,
+              ),
+              const SizedBox(width: 8),
+              Text(
+                _isListening
+                    ? 'Listening... Tap to stop'
+                    : (_isProcessingAi
+                          ? 'Thinking...'
+                          : 'Tap to talk to ${WaifuProfiles.current.name}'),
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 
@@ -1625,22 +1930,32 @@ if (!checkWebGL()) {
                         onTap: _showSettings,
                         color: LauncherColors.orange,
                       ),
-                      _actionButton(
-                        icon: Icons.view_in_ar_rounded,
-                        label: 'AR',
-                        onTap: () => Navigator.pushNamed(
-                          context,
-                          AppRouter.arCompanion,
-                        ),
-                        color: LauncherColors.accent,
-                      ),
                     ],
                   ),
                 ),
                 Expanded(
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(16),
-                    child: _buildModelView(),
+                    child: Stack(
+                      children: [
+                        Positioned.fill(child: _buildModelView()),
+                        if (_waifuReply.isNotEmpty ||
+                            _isProcessingAi ||
+                            _userSpeech.isNotEmpty)
+                          Positioned(
+                            top: 14,
+                            left: 14,
+                            right: 14,
+                            child: _buildDialogueBubble(),
+                          ),
+                        Positioned(
+                          bottom: 14,
+                          left: 0,
+                          right: 0,
+                          child: _buildVoiceControlBar(),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -1675,12 +1990,7 @@ if (!checkWebGL()) {
     // Keep-alive tree when collapsed after a previous open (WebView not disposed).
     if (!_expanded && _pageMounted) {
       return Positioned.fill(
-        child: Stack(
-          children: [
-            pageLayer,
-            _buildChip(size, isWorking),
-          ],
-        ),
+        child: Stack(children: [pageLayer, _buildChip(size, isWorking)]),
       );
     }
 
@@ -1688,8 +1998,7 @@ if (!checkWebGL()) {
       return Positioned.fill(
         child: ListenableBuilder(
           listenable: AutonomousCompanionEngine.instance,
-          builder: (context, _) =>
-              _buildFullPage(size, isWorking: isWorking),
+          builder: (context, _) => _buildFullPage(size, isWorking: isWorking),
         ),
       );
     }
@@ -1737,8 +2046,13 @@ if (!checkWebGL()) {
 class _ModelSelectionSheet extends StatelessWidget {
   final List<VrmModelInfo> models;
   final Function(VrmModelInfo) onSelected;
+  final VoidCallback onPickCustom;
 
-  const _ModelSelectionSheet({required this.models, required this.onSelected});
+  const _ModelSelectionSheet({
+    required this.models,
+    required this.onSelected,
+    required this.onPickCustom,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -1760,6 +2074,28 @@ class _ModelSelectionSheet extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 16),
+          ListTile(
+            leading: const Icon(
+              Icons.file_upload_outlined,
+              color: LauncherColors.green,
+            ),
+            title: const Text(
+              'Import .VRM from device',
+              style: TextStyle(color: LauncherColors.textPrimary),
+            ),
+            subtitle: const Text(
+              'Select any .vrm file from Downloads or storage',
+              style: TextStyle(
+                color: LauncherColors.textSecondary,
+                fontSize: 12,
+              ),
+            ),
+            onTap: () {
+              Navigator.pop(context);
+              onPickCustom();
+            },
+          ),
+          const Divider(color: Colors.white12),
           ...models.map(
             (model) => ListTile(
               leading: Icon(
@@ -1803,8 +2139,9 @@ class _VrmSettingsSheetState extends State<_VrmSettingsSheet> {
   late bool _lowPerformanceMode;
   late bool _enableAnimations;
   late bool _autoLoadDefault;
-  late bool _twoDMode;
   late bool _toonMode;
+  late bool _cuteVoice;
+  late CompanionAvatarType _avatarType;
 
   @override
   void initState() {
@@ -1813,8 +2150,9 @@ class _VrmSettingsSheetState extends State<_VrmSettingsSheet> {
     _lowPerformanceMode = settings.lowPerformanceMode;
     _enableAnimations = settings.enableAnimations;
     _autoLoadDefault = settings.autoLoadDefaultModel;
-    _twoDMode = settings.twoDMode;
     _toonMode = settings.toonMode;
+    _cuteVoice = settings.cuteVoice;
+    _avatarType = settings.avatarType;
   }
 
   @override
@@ -1879,13 +2217,27 @@ class _VrmSettingsSheetState extends State<_VrmSettingsSheet> {
               },
             ),
             _SwitchTile(
-              icon: Icons.face_retouching_natural_rounded,
-              title: 'Use 2D Companion',
-              subtitle: 'Use the current waifu image with live expressions',
-              value: _twoDMode,
+              icon: Icons.record_voice_over_rounded,
+              title: 'Cute Anime Voice',
+              subtitle: 'High-pitch sweet waifu timbre pitch filter',
+              value: _cuteVoice,
               onChanged: (value) {
-                setState(() => _twoDMode = value);
-                VrmOverlaySettings.instance.twoDMode = value;
+                setState(() => _cuteVoice = value);
+                VrmOverlaySettings.instance.cuteVoice = value;
+                di.sl<TtsService>().cuteVoiceMode = value;
+              },
+            ),
+            _SwitchTile(
+              icon: Icons.view_in_ar_rounded,
+              title: '3D VRM Companion Mode',
+              subtitle: 'Mature Zero Two 3D avatar (toggle off for 2D Live2D)',
+              value: _avatarType == CompanionAvatarType.vrm3D,
+              onChanged: (value) {
+                final newType = value
+                    ? CompanionAvatarType.vrm3D
+                    : CompanionAvatarType.live2D;
+                setState(() => _avatarType = newType);
+                VrmOverlaySettings.instance.avatarType = newType;
               },
             ),
             const SizedBox(height: 16),

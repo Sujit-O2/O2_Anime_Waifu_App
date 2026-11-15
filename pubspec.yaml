@@ -162,10 +162,12 @@ flutter:
     - assets/sounds/
     - assets/data/
     - assets/data/waifu_profiles.json
-    - assets/vrm/
     - assets/web/three/
     - assets/web/vrm/
     - assets/models/offline_slm/
+    # Live2D companion model (Hot Nun) — mature VTuber model.
+    - assets/models/hot_nun/
+    - assets/models/hot_nun/HotNUN.16384/
     # Live2D companion model (Lisette) — full runtime: moc3/textures/motions/expressions.
     # Flutter's folder assets are NOT recursive — every subdirectory is listed.
     - assets/models/lisette/

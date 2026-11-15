@@ -50,7 +50,8 @@ abstract final class CoreRoutes {
   static const String checkinStreak = AppRouter.checkinStreak;
   static const String cloudSync = AppRouter.cloudSync;
   static const String commands = AppRouter.commands;
-  static const String comprehensiveFeaturesHub = AppRouter.comprehensiveFeaturesHub;
+  static const String comprehensiveFeaturesHub =
+      AppRouter.comprehensiveFeaturesHub;
   static const String dailyAffirmations = AppRouter.dailyAffirmations;
   static const String dailyChallenge = AppRouter.dailyChallenge;
   static const String dailyCoupleChallenge = AppRouter.dailyCoupleChallenge;
@@ -141,7 +142,6 @@ abstract final class CoreRoutes {
 /// Real-Life Utility routes.
 abstract final class RealLifeUtilityRoutes {
   static const String arRuler = AppRouter.arRuler;
-  static const String arCompanion = AppRouter.arCompanion;
   static const String billSplitter = AppRouter.billSplitter;
   static const String emergencySos = AppRouter.emergencySos;
   static const String medicationReminder = AppRouter.medicationReminder;
@@ -156,7 +156,8 @@ abstract final class RealLifeUtilityRoutes {
 abstract final class RecoveredRoutes {
   static const String aiDebugPanel = AppRouter.aiDebugPanel;
   static const String aiPersonalityModes = AppRouter.aiPersonalityModes;
-  static const String personalizationControls = AppRouter.personalizationControls;
+  static const String personalizationControls =
+      AppRouter.personalizationControls;
   static const String aiStoryGame = AppRouter.aiStoryGame;
   static const String autoLearning = AppRouter.autoLearning;
   static const String autoLifeLog = AppRouter.autoLifeLog;

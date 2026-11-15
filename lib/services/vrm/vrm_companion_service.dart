@@ -11,7 +11,6 @@ class VrmCompanionService {
 
   static const int _port = 8095;
   /// documentRoot is the `assets/` folder so requests are:
-  ///   /vrm/o2_waifu.vrm  → rootBundle key `assets/vrm/o2_waifu.vrm`
   ///   /web/three/three.min.js → `assets/web/three/three.min.js`
   static const String _documentRoot = 'assets';
 
@@ -46,13 +45,11 @@ class VrmCompanionService {
     AppLogger.info('VrmService', 'Localhost server started on port $_port');
   }
 
-  /// HTTP URL to the bundled VRM model.
+  /// HTTP URL to the bundled VRM model (null if no bundled model is packaged).
   Future<String?> getVrmFileUri() async {
     try {
       await _ensureServerStarted();
-      final uri = '$baseUrl/vrm/o2_waifu.vrm';
-      AppLogger.info('VrmService', 'VRM URI: $uri');
-      return uri;
+      return null;
     } catch (e, st) {
       AppLogger.error('VrmService', 'Failed to start localhost server', e, st);
       return null;
@@ -70,5 +67,5 @@ class VrmCompanionService {
   }
 
   bool get isCached => _started;
-  String? get cachedPath => _started ? '$baseUrl/vrm/o2_waifu.vrm' : null;
+  String? get cachedPath => null;
 }
