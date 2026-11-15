@@ -8,6 +8,7 @@ import 'package:anime_waifu/widgets/launcher/premium_glass_card.dart';
 import 'package:anime_waifu/widgets/launcher/launcher_widget_spacing.dart';
 import 'package:anime_waifu/config/launcher_colors.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
+import 'package:anime_waifu/core/security/permission_request_queue.dart';
 
 /// UpcomingEventsWidget — Countdown to next calendar event with animated timeline.
 ///
@@ -44,7 +45,9 @@ class _UpcomingEventsWidgetState extends State<UpcomingEventsWidget>
     try {
       // Calendar events need runtime permission — without it the native
       // query returns nothing and the widget looks empty/broken.
-      final status = await Permission.calendarFullAccess.request();
+      final status = await PermissionRequestQueue.run(
+        () => Permission.calendarFullAccess.request(),
+      );
       if (!status.isGranted) {
         if (mounted) {
           setState(() {
@@ -159,7 +162,9 @@ class _UpcomingEventsWidgetState extends State<UpcomingEventsWidget>
             GestureDetector(
               onTap: () async {
                 HapticGate.run(HapticFeedback.lightImpact);
-                final s = await Permission.calendarFullAccess.request();
+                final s = await PermissionRequestQueue.run(
+                  () => Permission.calendarFullAccess.request(),
+                );
                 if (s.isPermanentlyDenied) {
                   await openAppSettings();
                 } else if (s.isGranted && mounted) {

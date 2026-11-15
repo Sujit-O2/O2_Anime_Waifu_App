@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:anime_waifu/services/utilities_core/home_widget_service.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
+import 'package:anime_waifu/core/security/permission_request_queue.dart';
 
 /// System-level music player using just_audio + audio_service.
 /// Shows a persistent notification with album art, play/pause/skip controls
@@ -72,10 +73,14 @@ class MusicPlayerService extends BaseAudioHandler with SeekHandler {
   AudioPlayer get player => _player;
 
   Future<bool> requestPermission() async {
-    final status = await Permission.audio.request();
+    final status = await PermissionRequestQueue.run(
+      () => Permission.audio.request(),
+    );
     if (status.isGranted) return true;
     // Fallback for older Android versions
-    final storageStatus = await Permission.storage.request();
+    final storageStatus = await PermissionRequestQueue.run(
+      () => Permission.storage.request(),
+    );
     return storageStatus.isGranted;
   }
 

@@ -1,4 +1,5 @@
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
+import 'package:anime_waifu/core/security/permission_request_queue.dart';
 import 'dart:async';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:convert';
@@ -582,11 +583,11 @@ class PhoneTimeMachine {
       if (Platform.isAndroid) {
         final PermissionStatus photos = await Permission.photos.status;
         if (photos.isDenied) {
-          await Permission.photos.request();
+          await PermissionRequestQueue.run(() => Permission.photos.request());
         }
         final PermissionStatus storage = await Permission.storage.status;
         if (storage.isDenied) {
-          await Permission.storage.request();
+          await PermissionRequestQueue.run(() => Permission.storage.request());
         }
       }
     } catch (e) {
@@ -699,9 +700,7 @@ class PhoneTimeMachine {
         try {
           final String raw = await f.readAsString();
           // AQ27: Offload heavy JSON parsing to isolate to prevent UI freezing
-          final dynamic parsed = await Isolate.run(
-            () => jsonDecode(raw),
-          );
+          final dynamic parsed = await Isolate.run(() => jsonDecode(raw));
           if (parsed is! Map) return null;
           return PhoneSnapshot.fromJson(Map<String, dynamic>.from(parsed));
         } catch (e) {
@@ -737,9 +736,7 @@ class PhoneTimeMachine {
     try {
       final String raw = await file.readAsString();
       // AQ28: Offload heavy JSON parsing to isolate to prevent UI freezing
-      final dynamic parsed = await Isolate.run(
-        () => jsonDecode(raw),
-      );
+      final dynamic parsed = await Isolate.run(() => jsonDecode(raw));
       if (parsed is! Map) return null;
       return PhoneSnapshot.fromJson(Map<String, dynamic>.from(parsed));
     } catch (e) {

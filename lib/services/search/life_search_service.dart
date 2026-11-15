@@ -8,6 +8,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:anime_waifu/core/accessibility/semantic_helpers.dart';
+import 'package:anime_waifu/core/security/permission_request_queue.dart';
 import 'package:flutter/services.dart';
 import 'package:path/path.dart';
 import 'package:path_provider/path_provider.dart';
@@ -747,7 +748,9 @@ class LifeSearchService {
         if (permission == Permission.sms || permission == Permission.contacts) {
           final s = await permission.status;
           if (s.isGranted || s.isLimited) return true;
-          final r = await permission.request();
+          final r = await PermissionRequestQueue.run(
+            () => permission.request(),
+          );
           return r.isGranted || r.isLimited;
         }
       }
@@ -757,7 +760,9 @@ class LifeSearchService {
         AppLogger.debug(_tag, 'Permission $permission permanently denied');
         return false;
       }
-      final result = await permission.request();
+      final result = await PermissionRequestQueue.run(
+        () => permission.request(),
+      );
       final granted = result.isGranted || result.isLimited;
       if (!granted) {
         AppLogger.debug(_tag, 'Permission $permission denied: $result');

@@ -6,6 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:anime_waifu/services/launcher/android_bridge.dart';
 import 'package:anime_waifu/config/launcher_colors.dart';
+import 'package:anime_waifu/core/security/permission_request_queue.dart';
 import 'launcher_widget_spacing.dart';
 import 'premium_glass_card.dart';
 
@@ -70,7 +71,9 @@ class _ActivityRingsWidgetState extends State<ActivityRingsWidget>
   Future<void> _load() async {
     try {
       // Activity recognition is auto-granted pre-Android 10; request otherwise.
-      final status = await Permission.activityRecognition.request();
+      final status = await PermissionRequestQueue.run(
+        () => Permission.activityRecognition.request(),
+      );
       if (!status.isGranted) {
         if (mounted) {
           setState(() {

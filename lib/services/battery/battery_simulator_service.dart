@@ -9,6 +9,7 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:workmanager/workmanager.dart';
 
+import 'package:anime_waifu/core/security/permission_request_queue.dart';
 import 'package:anime_waifu/services/diagnostics/why_engine.dart';
 import 'package:anime_waifu/services/launcher/android_bridge.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
@@ -1024,7 +1025,12 @@ class BatterySimulatorService {
               .isBluetoothEnabled()
               .then((_) => true);
         } catch (e, stackTrace) {
-          AppLogger.warn(_kTag, 'isBluetoothEnabled fallback failed', e, stackTrace);
+          AppLogger.warn(
+            _kTag,
+            'isBluetoothEnabled fallback failed',
+            e,
+            stackTrace,
+          );
           out['bluetooth'] = true; // best-effort, don't block model
         }
       }
@@ -1046,7 +1052,9 @@ class BatterySimulatorService {
       // Location
       if (result['location'] == false) {
         try {
-          final s = await Permission.locationWhenInUse.request();
+          final s = await PermissionRequestQueue.run(
+            () => Permission.locationWhenInUse.request(),
+          );
           result['location'] = s.isGranted || s.isLimited;
         } catch (e) {
           // AB39: warn instead of swallowing — caller/UI can react.
@@ -1056,7 +1064,9 @@ class BatterySimulatorService {
       // Bluetooth
       if (result['bluetooth'] == false) {
         try {
-          final s = await Permission.bluetoothConnect.request();
+          final s = await PermissionRequestQueue.run(
+            () => Permission.bluetoothConnect.request(),
+          );
           result['bluetooth'] = s.isGranted || s.isLimited;
         } catch (e) {
           // AB39: warn instead of swallowing.
@@ -1466,9 +1476,7 @@ class BatterySimulatorService {
       await _loadCachedCoeffs();
       final freshLoaded = _cachedCoeffs;
       if (freshLoaded != null) {
-        final ageH = DateTime.now()
-            .difference(freshLoaded.trainedAt)
-            .inHours;
+        final ageH = DateTime.now().difference(freshLoaded.trainedAt).inHours;
         if (ageH < 12) return freshLoaded;
       }
     }
