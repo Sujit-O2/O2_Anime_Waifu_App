@@ -1955,11 +1955,26 @@ class FirestoreService {
   ) async {
     try {
       final prefs = PrefsCache.instance;
-      await prefs.setString('profile_cache_v1', jsonEncode(data));
+      await prefs.setString('profile_cache_v1', jsonEncode(_jsonSafe(data)));
       await prefs.setInt('profile_cache_ts_v1', nowMs);
     } catch (e, st) {
       AppLogger.error('Firestore', 'profile disk-cache persist failed', e, st);
     }
+  }
+
+  /// Converts a Firestore snapshot into JSON-encodable data.
+  /// `Timestamp` (and `DateTime`) instances are not encodable by `jsonEncode`
+  /// and used to abort the whole profile cache persist.
+  static Object? _jsonSafe(Object? value) {
+    if (value is Timestamp) return value.toDate().toIso8601String();
+    if (value is DateTime) return value.toIso8601String();
+    if (value is Map) {
+      return value.map((k, v) => MapEntry(k.toString(), _jsonSafe(v)));
+    }
+    if (value is Iterable) {
+      return value.map(_jsonSafe).toList();
+    }
+    return value;
   }
 
   void _invalidateProfileCache() => _profileCache = null;

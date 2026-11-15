@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'package:anime_waifu/core/repositories/weather_repository.dart';
 import 'package:anime_waifu/services/utilities_core/reminder_service.dart';
+import 'package:anime_waifu/services/notifications/fcm_service.dart';
 
 /// Injectable fetchers (constructor-injectable for testability).
 typedef WeatherFetcher = Future<WeatherData?> Function();
@@ -91,6 +92,38 @@ class MorningBriefingService {
     return needsUmbrella(description)
         ? 'Don\'t forget your umbrella today!'
         : 'No umbrella needed today.';
+  }
+
+  /// Shows the morning briefing once per day from the foreground.
+  ///
+  /// The background (workmanager) isolate cannot show notifications — the
+  /// plugin has no platform Context there — so the app shows the briefing on
+  /// its first start inside the morning window instead.
+  static Future<void> maybeShowMorningBriefingIfDue() async {
+    try {
+      final now = DateTime.now();
+      if (now.hour < 7 || now.hour > 11) return;
+
+      final dayKey =
+          '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
+      final sentKey = 'morning_briefing_sent_$dayKey';
+      if (PrefsCache.getBool(sentKey) ?? false) return;
+
+      final briefing = await MorningBriefingService().buildBriefing();
+      final body = [
+        briefing.weatherLine,
+        if (briefing.agendaLines.isNotEmpty) briefing.agendaLines.first,
+        if (briefing.encouragement.isNotEmpty) briefing.encouragement,
+      ].where((line) => line.trim().isNotEmpty).join('\n');
+
+      await NotificationService().showLocal(
+        title: '${briefing.greeting} ☀️',
+        body: body,
+      );
+      await PrefsCache.setBool(sentKey, true);
+    } catch (e) {
+      // Never break startup because the briefing failed.
+    }
   }
 
   Future<MorningBriefing> buildBriefing() async {

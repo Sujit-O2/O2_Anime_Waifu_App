@@ -29,6 +29,12 @@ class TtsService with WidgetsBindingObserver {
   StreamSubscription<Duration>? _playerPositionSub;
   double _speedMultiplier = 1.0;
 
+  /// Cute anime voice mode (pitch 1.35x + rate 0.50 for sweet waifu timbre).
+  bool cuteVoiceMode = true;
+
+  /// Prefer instant on-device cute voice instead of waiting for cloud Groq TTS.
+  bool preferLocalCuteVoice = false;
+
   /// Set playback speed multiplier (0.5 - 3.0). Raised beyond 2.0 for
   /// screen-reader users who want faster narration (G4).
   set speed(double v) => _speedMultiplier = v.clamp(0.5, 3.0).toDouble();
@@ -106,6 +112,27 @@ class TtsService with WidgetsBindingObserver {
     if (_arabicVoices.contains(voice)) return 'canopylabs/orpheus-arabic-saudi';
     return 'canopylabs/orpheus-v1-english'; // safe default
   }
+
+  /// Pre-initializes everything the first [speak] call would otherwise pay for
+  /// on the critical path: the on-disk cache and the platform TTS engine
+  /// (voice discovery + language/rate/pitch). Safe to call more than once.
+  Future<void> warmUp() async {
+    if (_warmUpStarted) return;
+    _warmUpStarted = true;
+    try {
+      // Opening the cache here turns the first speak() from a disk-open + read
+      // into a plain read.
+      unawaited(_audioCache());
+      await _configureFallbackVoice();
+      await _flutterTts.setSpeechRate(0.46);
+      await _flutterTts.setPitch(1.03);
+      await _flutterTts.setVolume(1.0);
+    } catch (e, st) {
+      if (kDebugMode) AppLogger.debug('TTS', 'warmUp failed: $e', e, st);
+    }
+  }
+
+  bool _warmUpStarted = false;
 
   void configure({
     String? apiKeyOverride,
@@ -381,6 +408,11 @@ class TtsService with WidgetsBindingObserver {
     onStart?.call();
 
     try {
+      if (preferLocalCuteVoice) {
+        await _speakWithFallbackTts(cleanText, sessionId);
+        return;
+      }
+
       // L16: a repeat of a line we have already synthesised is a file read, not
       // a round trip to Groq. The key includes voice + model so switching voice
       // never plays the wrong timbre.
@@ -422,9 +454,7 @@ class TtsService with WidgetsBindingObserver {
         return;
       }
 
-      onSpeechAmplitudeEnvelope?.call(
-        WavAmplitudeAnalyzer.analyze(audioBytes),
-      );
+      onSpeechAmplitudeEnvelope?.call(WavAmplitudeAnalyzer.analyze(audioBytes));
       AppLogger.debug('TTS', 'Got ${audioBytes.length} bytes from Groq API');
 
       // L16: persist the freshly synthesised WAV so the next identical line is
@@ -505,15 +535,18 @@ class TtsService with WidgetsBindingObserver {
 
   Future<void> _speakWithFallbackTts(String text, int sessionId) async {
     try {
-      final syntheticEnvelope =
-          WavAmplitudeAnalyzer.synthesizeSpeechEnvelope(text);
+      final syntheticEnvelope = WavAmplitudeAnalyzer.synthesizeSpeechEnvelope(
+        text,
+      );
       onSpeechAmplitudeEnvelope?.call(syntheticEnvelope);
       _fallbackSessionId = sessionId;
       _playerSessionId = 0;
       await _flutterTts.stop();
       await _configureFallbackVoice();
-      await _flutterTts.setPitch(1.03);
-      await _flutterTts.setSpeechRate(0.46);
+      final pitch = cuteVoiceMode ? 1.35 : 1.03;
+      final rate = cuteVoiceMode ? 0.50 : 0.46;
+      await _flutterTts.setPitch(pitch);
+      await _flutterTts.setSpeechRate(rate);
       await _flutterTts.setVolume(1.0);
 
       final result = await _flutterTts.speak(text);
@@ -727,5 +760,4 @@ class TtsService with WidgetsBindingObserver {
       AppLogger.error('Error', '', e, st);
     }
   }
-
 }

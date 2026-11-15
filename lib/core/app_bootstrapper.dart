@@ -38,6 +38,9 @@ import 'package:anime_waifu/config/app_themes.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:anime_waifu/core/router/app_info_cache.dart';
 import 'package:anime_waifu/core/app_config.dart';
+import 'package:anime_waifu/services/smart_features/morning_briefing_service.dart';
+import 'package:anime_waifu/utils/stt.dart';
+import 'package:anime_waifu/utils/tts.dart';
 
 class AppBootstrapper {
   /// BOOT-011 Stage A — the lazy services that must be registered and
@@ -107,11 +110,29 @@ class AppBootstrapper {
       context: 'Bootstrap.companionEngine',
     );
 
+    // Voice warmup: initialise the platform TTS engine and the STT recorder
+    // up-front so the first tap on the mic / first spoken reply is not stuck
+    // behind engine init and voice discovery.
+    safeUnawaited(
+      () => di.sl<TtsService>().warmUp(),
+      context: 'Bootstrap.ttsWarmUp',
+    );
+    safeUnawaited(
+      () => di.sl<SpeechService>().warmUp(),
+      context: 'Bootstrap.sttWarmUp',
+    );
+
     // AL19: fire-and-forget with guaranteed error reporting (never raw
     // `unawaited` for fallible futures).
     safeUnawaited(
       () => proactive_worker.ensureProactiveBackgroundHealthy(),
       context: 'Bootstrap.proactive',
+    );
+    // Morning briefing: the background isolate cannot post notifications
+    // (no platform context), so the app posts it on first start instead.
+    safeUnawaited(
+      () => MorningBriefingService.maybeShowMorningBriefingIfDue(),
+      context: 'Bootstrap.morningBriefing',
     );
     safeUnawaited(
       StorageMaintenanceService.runDailyStorageMaintenance,
