@@ -18,7 +18,7 @@ dependencies:
   flutter_tts: 4.2.5
   shared_preferences: 2.5.6
   intl: 0.20.3
-  timezone: 0.11.1
+  timezone: 0.11.2
   flutter_onnxruntime: 1.8.5
   record: 7.1.1
   speech_to_text: 7.5.0
