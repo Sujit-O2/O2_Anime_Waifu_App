@@ -75,9 +75,12 @@
             android:hardwareAccelerated="true"
             android:supportsPictureInPicture="true"
             android:windowSoftInputMode="adjustResize">
+            <!-- LAUNCHER category intentionally absent: the drawer icon comes
+                 from the enabled activity-alias (default: IconZeroTwo), so the
+                 app shows exactly one icon. MainActivity keeps HOME/DEFAULT so
+                 it can still be set as the default launcher app. -->
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
-                <category android:name="android.intent.category.LAUNCHER"/>
                 <category android:name="android.intent.category.HOME"/>
                 <category android:name="android.intent.category.DEFAULT"/>
             </intent-filter>
