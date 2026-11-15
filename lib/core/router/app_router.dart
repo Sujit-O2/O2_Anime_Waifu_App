@@ -251,9 +251,6 @@ import 'package:anime_waifu/screens/launcher/app_drawer_page.dart';
 import 'package:anime_waifu/screens/auth/auth_guard_screen.dart';
 import 'package:anime_waifu/screens/home/launcher_shell.dart';
 
-// ── AR Screens ────────────────────────────────────────────────────────────
-import 'package:anime_waifu/screens/ar/ar_companion_page.dart';
-
 // ── Admin Screens ─────────────────────────────────────────────────────────
 import 'package:anime_waifu/screens/admin/crash_reporting_page.dart';
 import 'package:anime_waifu/screens/admin/performance_monitoring_page.dart';
@@ -542,9 +539,6 @@ class AppRouter {
   static const String aiChef = '/ai-chef';
   static const String aiFashionStylist = '/ai-fashion-stylist';
 
-  // ── AR Routes ─────────────────────────────────────────────────────────
-  static const String arCompanion = '/ar-companion';
-
   // ── Admin Routes ──────────────────────────────────────────────────────
   static const String crashReporting = '/crash-reporting';
   static const String performanceMonitoring = '/performance-monitoring';
@@ -810,9 +804,6 @@ class AppRouter {
     AppRouter.performanceMonitoring: (_) => const PerformanceMonitoringPage(),
     AppRouter.achievementManager: (_) => const AchievementManagerPage(),
     AppRouter.abTesting: (_) => const ABTestingPage(),
-
-    // ── AR Route Mappings ─────────────────────────────────────────────
-    AppRouter.arCompanion: (_) => const ArCompanionPage(),
   };
 
   /// N9: routes whose screen cannot be built from the route name alone.

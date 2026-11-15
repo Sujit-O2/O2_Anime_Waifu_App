@@ -4,8 +4,8 @@
     {
       "id": "ATTRIBUTION.json",
       "kind": "data",
-      "bytes": 6547,
-      "sha256": "671f5ef83a75152d86811f192b73e4dcff000830290ee04e6a1c081db8b10e60"
+      "bytes": 7091,
+      "sha256": "4588f3257e912a759aa9e3c50d58a2e6770e5124e4445f407269e1c61fedba8f"
     },
     {
       "id": "ATTRIBUTION.md",
@@ -865,6 +865,39 @@
       "sha256": "5459c06b84b660c9e10d4deafcebf9deb8684c094b5e53a04de86200587b3d89",
       "width": 540,
       "height": 304
+    },
+    {
+      "id": "models/hot_nun/HotNUN.16384/texture_00.png",
+      "kind": "image",
+      "format": "png",
+      "bytes": 798696,
+      "sha256": "8a3acd23e510e6dbb3cc956b2aff2ac37c6dc0700fa48974af95b5435e453506",
+      "width": 4096,
+      "height": 2048
+    },
+    {
+      "id": "models/hot_nun/HotNUN.cdi3.json",
+      "kind": "data",
+      "bytes": 7500,
+      "sha256": "742a099d385b6288fa51dbf6326fe99dbbe86c5d896693ff2b697194580ead4e"
+    },
+    {
+      "id": "models/hot_nun/HotNUN.moc3",
+      "kind": "data",
+      "bytes": 574080,
+      "sha256": "e173020d102cc9775e43d10c32d0051ab4f176e31402bb3db3b2ae80ab8ebcc5"
+    },
+    {
+      "id": "models/hot_nun/HotNUN.model3.json",
+      "kind": "data",
+      "bytes": 395,
+      "sha256": "55b24010fc73e63d80bac60b7aa111dc67e7f693df2704bf995a991e61426cf1"
+    },
+    {
+      "id": "models/hot_nun/HotNUN.physics3.json",
+      "kind": "data",
+      "bytes": 26891,
+      "sha256": "2f10b01639a7efcc1b72806b887fdc01913953a79a12cb33a69d212657ce101b"
     },
     {
       "id": "models/lisette/Animations/angry_face_expression.motion3.json",
@@ -2182,12 +2215,6 @@
       "kind": "data",
       "bytes": 46,
       "sha256": "bc5850d9f9ed4244d77b6df8694d6efd00f25b41464298c099fa034a81e24340"
-    },
-    {
-      "id": "vrm/o2_waifu.vrm",
-      "kind": "data",
-      "bytes": 8267192,
-      "sha256": "5167b8dd576325d25c60e1bde854756d24fceaedcb908914c2867dbf39cfa47c"
     },
     {
       "id": "wakeword/MODEL_CARD.md",

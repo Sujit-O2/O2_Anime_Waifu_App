@@ -1,11 +1,17 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:anime_waifu/config/launcher_colors.dart';
+import 'package:anime_waifu/core/di/service_locator.dart' as di;
+import 'package:anime_waifu/core/providers/vrm_overlay_settings.dart';
 import 'package:anime_waifu/models/companion/companion_state.dart';
 import 'package:anime_waifu/services/avatar/avatar_lipsync_service.dart';
 import 'package:anime_waifu/services/companion/autonomous_companion_engine.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
+import 'package:anime_waifu/utils/api_call.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
+import 'package:anime_waifu/utils/stt.dart';
+import 'package:anime_waifu/utils/tts.dart';
 import 'package:anime_waifu/widgets/live2d/live2d_expression_map.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -52,10 +58,26 @@ class Live2DCompanionOverlay extends StatefulWidget {
 }
 
 class _Live2DCompanionOverlayState extends State<Live2DCompanionOverlay>
-    with WidgetsBindingObserver, SingleTickerProviderStateMixin {
-  static const String _modelDir = 'assets/models/lisette/';
-  static const String _modelFileName = 'Lisette.model3.json';
+    with WidgetsBindingObserver, TickerProviderStateMixin {
   static const int _maxRetries = 3;
+
+  String get _currentModelDir {
+    final name = VrmOverlaySettings.instance.live2DModelName;
+    if (name == 'lisette') return 'assets/models/lisette/';
+    return 'assets/models/hot_nun/';
+  }
+
+  String get _currentModelFileName {
+    final name = VrmOverlaySettings.instance.live2DModelName;
+    if (name == 'lisette') return 'Lisette.model3.json';
+    return 'HotNUN.model3.json';
+  }
+
+  String get _currentModelDisplayName {
+    final name = VrmOverlaySettings.instance.live2DModelName;
+    if (name == 'lisette') return 'Lisette';
+    return 'Hot Nun';
+  }
 
   /// Height the normal-mode chrome (header + action row) occupies above the
   /// model area: 52px header + ~54px padded action row.
@@ -80,6 +102,7 @@ class _Live2DCompanionOverlayState extends State<Live2DCompanionOverlay>
   late final Live2DViewController _controller;
   late final AnimationController _pageSlide;
   late final Animation<Offset> _pageOffset;
+  late final AnimationController _breathController;
 
   VoidCallback? _lipSyncListener;
   VoidCallback? _companionStateListener;
@@ -89,6 +112,11 @@ class _Live2DCompanionOverlayState extends State<Live2DCompanionOverlay>
   int _lastExpressionIndex = -1;
   int _manualMoodCursor = 0;
   DateTime? _lastInteractionRewardAt;
+
+  bool _isListening = false;
+  bool _isProcessingAi = false;
+  String _userSpeech = '';
+  String _waifuReply = '';
 
   @override
   void initState() {
@@ -108,6 +136,16 @@ class _Live2DCompanionOverlayState extends State<Live2DCompanionOverlay>
     // Offstage is derived from (collapsed && dismissed); rebuild only when
     // the slide settles so the reverse slide-out stays visible.
     _pageSlide.addStatusListener(_onPageSlideStatus);
+    _breathController =
+        AnimationController(
+          vsync: this,
+          duration: const Duration(milliseconds: 3200),
+        )..addListener(() {
+          if (!_modelReady || !_expanded) return;
+          final breath =
+              0.5 * (1.0 - math.cos(_breathController.value * 2 * math.pi));
+          _controller.setParameter('ParamBreath', breath).catchError((_) {});
+        });
 
     _lastSpeaking = AvatarLipSyncService.instance.isSpeaking;
     _lipSyncListener = _onLipSyncChanged;
@@ -133,6 +171,7 @@ class _Live2DCompanionOverlayState extends State<Live2DCompanionOverlay>
     }
     _controller.dispose();
     _pageSlide.dispose();
+    _breathController.dispose();
     super.dispose();
   }
 
@@ -221,14 +260,13 @@ class _Live2DCompanionOverlayState extends State<Live2DCompanionOverlay>
       });
     }
     try {
-      await _controller.whenAttached.timeout(
-        const Duration(seconds: 15),
-      );
-      if (mounted) setState(() => _status = 'Loading Lisette model…');
+      await _controller.whenAttached.timeout(const Duration(seconds: 15));
+      if (mounted)
+        setState(() => _status = 'Loading $_currentModelDisplayName model…');
       final ok = await _controller
           .loadModel(
-            modelDir: _modelDir,
-            modelFileName: _modelFileName,
+            modelDir: _currentModelDir,
+            modelFileName: _currentModelFileName,
           )
           .timeout(const Duration(seconds: 30));
       if (!mounted) return;
@@ -256,18 +294,34 @@ class _Live2DCompanionOverlayState extends State<Live2DCompanionOverlay>
       } else {
         _handleLoadFailure(
           'Model failed to load',
-          'native returned false for $_modelFileName',
+          'native returned false for $_currentModelFileName',
         );
       }
     } on Live2DException catch (e) {
       AppLogger.error('Live2DOverlay', 'Model load failed: ${e.code}', e);
-      if (mounted) _handleLoadFailure('Model failed to load', '${e.code}: ${e.message}');
+      if (mounted)
+        _handleLoadFailure('Model failed to load', '${e.code}: ${e.message}');
     } catch (e, st) {
       AppLogger.error('Live2DOverlay', 'Model load failed', e, st);
       if (mounted) _handleLoadFailure('Model failed to load', e.toString());
     } finally {
       _loadInFlight = false;
     }
+  }
+
+  Future<void> _switchModel(String modelKey) async {
+    if (VrmOverlaySettings.instance.live2DModelName == modelKey) return;
+    VrmOverlaySettings.instance.live2DModelName = modelKey;
+    setState(() {
+      _modelReady = false;
+      _error = null;
+    });
+    try {
+      await _controller.unloadModel();
+    } catch (_) {
+      /* controller may already be detached during model switch */
+    }
+    await _ensureModelLoaded();
   }
 
   void _handleLoadFailure(String message, [String? details]) {
@@ -300,6 +354,13 @@ class _Live2DCompanionOverlayState extends State<Live2DCompanionOverlay>
   }
 
   void _setRenderingPaused(bool paused) {
+    if (!paused && _expanded) {
+      if (!_breathController.isAnimating) {
+        _breathController.repeat();
+      }
+    } else {
+      _breathController.stop();
+    }
     if (!_modelReady || !_controller.value.isAttached) return;
     unawaited(
       _controller.setRenderingPaused(paused).catchError((Object e) {
@@ -335,23 +396,75 @@ class _Live2DCompanionOverlayState extends State<Live2DCompanionOverlay>
     final wasSpeaking = _lastSpeaking;
     _lastSpeaking = speaking;
     if (!_modelReady || !mounted) return;
+
+    // Universal mouth parameter for all Live2D models (Hot Nun & Lisette)
     if (speaking) {
-      final level = live2DMouthLevel(lipSync.mouthOpen);
-      _applyExpression(live2DSpeechExpressionIndex(_mood, level));
+      _controller
+          .setParameter('ParamMouthOpenY', lipSync.mouthOpen)
+          .catchError((_) {});
     } else if (wasSpeaking) {
-      _applyExpression(kLive2DMoodExpressionIndex[_mood] ?? 0);
+      _controller.setParameter('ParamMouthOpenY', 0.0).catchError((_) {});
+    }
+
+    if (_currentModelFileName.startsWith('Lisette')) {
+      if (speaking) {
+        final level = live2DMouthLevel(lipSync.mouthOpen);
+        _applyExpression(live2DSpeechExpressionIndex(_mood, level));
+      } else if (wasSpeaking) {
+        _applyExpression(kLive2DMoodExpressionIndex[_mood] ?? 0);
+      }
     }
   }
 
   void _applyCurrentExpression() {
     if (!_modelReady) return;
-    final lipSync = AvatarLipSyncService.instance;
-    if (lipSync.isSpeaking) {
-      _applyExpression(
-        live2DSpeechExpressionIndex(_mood, live2DMouthLevel(lipSync.mouthOpen)),
-      );
+    if (_currentModelFileName.startsWith('Lisette')) {
+      final lipSync = AvatarLipSyncService.instance;
+      if (lipSync.isSpeaking) {
+        _applyExpression(
+          live2DSpeechExpressionIndex(
+            _mood,
+            live2DMouthLevel(lipSync.mouthOpen),
+          ),
+        );
+      } else {
+        _applyExpression(kLive2DMoodExpressionIndex[_mood] ?? 0);
+      }
     } else {
-      _applyExpression(kLive2DMoodExpressionIndex[_mood] ?? 0);
+      _applyHotNunMood(_mood);
+    }
+  }
+
+  void _applyHotNunMood(Live2DMood mood) {
+    switch (mood) {
+      case Live2DMood.happy:
+      case Live2DMood.excited:
+        _controller.setParameter('ParamEyeLSmile', 0.8).catchError((_) {});
+        _controller.setParameter('ParamEyeRSmile', 0.8).catchError((_) {});
+        _controller.setParameter('ParamCheek', 0.6).catchError((_) {});
+        break;
+      case Live2DMood.sad:
+        _controller.setParameter('ParamEyeLSmile', 0.0).catchError((_) {});
+        _controller.setParameter('ParamEyeRSmile', 0.0).catchError((_) {});
+        _controller.setParameter('ParamBrowLY', -0.6).catchError((_) {});
+        _controller.setParameter('ParamBrowRY', -0.6).catchError((_) {});
+        _controller.setParameter('ParamCheek', 0.0).catchError((_) {});
+        break;
+      case Live2DMood.angry:
+        _controller.setParameter('ParamBrowLForm', -0.8).catchError((_) {});
+        _controller.setParameter('ParamBrowRForm', -0.8).catchError((_) {});
+        _controller.setParameter('ParamCheek', 0.0).catchError((_) {});
+        break;
+      case Live2DMood.focused:
+      case Live2DMood.neutral:
+        _controller.setParameter('ParamEyeLSmile', 0.0).catchError((_) {});
+        _controller.setParameter('ParamEyeRSmile', 0.0).catchError((_) {});
+        _controller.setParameter('ParamBrowLY', 0.0).catchError((_) {});
+        _controller.setParameter('ParamBrowRY', 0.0).catchError((_) {});
+        _controller.setParameter('ParamBrowLForm', 0.0).catchError((_) {});
+        _controller.setParameter('ParamBrowRForm', 0.0).catchError((_) {});
+        _controller.setParameter('ParamCheek', 0.0).catchError((_) {});
+        break;
     }
   }
 
@@ -406,13 +519,18 @@ class _Live2DCompanionOverlayState extends State<Live2DCompanionOverlay>
     showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Lisette — credits'),
-        content: const Text(
-          'Lisette Live2D model\n\n'
-          'Character design © AstralShiftPro (Pocket Mirror)\n'
-          'Live2D rig © shiranui_bzw\n\n'
-          'Live2D Cubism framework © Live2D Inc., used under the '
-          'Live2D Open Software License.',
+        title: Text('$_currentModelDisplayName — credits'),
+        content: Text(
+          _currentModelFileName.startsWith('HotNUN')
+              ? 'Hot Nun Vtuber Model\n\n'
+                    'Design & Model © VEEHub Studio\n\n'
+                    'Live2D Cubism framework © Live2D Inc., used under the '
+                    'Live2D Open Software License.'
+              : 'Lisette Live2D model\n\n'
+                    'Character design © AstralShiftPro (Pocket Mirror)\n'
+                    'Live2D rig © shiranui_bzw\n\n'
+                    'Live2D Cubism framework © Live2D Inc., used under the '
+                    'Live2D Open Software License.',
         ),
         actions: [
           TextButton(
@@ -421,6 +539,215 @@ class _Live2DCompanionOverlayState extends State<Live2DCompanionOverlay>
           ),
         ],
       ),
+    );
+  }
+
+  Future<void> _toggleVoiceInteraction() async {
+    if (_isListening) {
+      await _stopVoiceInteraction();
+    } else {
+      await _startVoiceInteraction();
+    }
+  }
+
+  Future<void> _startVoiceInteraction() async {
+    try {
+      final stt = di.sl<SpeechService>();
+      setState(() {
+        _isListening = true;
+        _userSpeech = '';
+        _waifuReply = '';
+      });
+
+      stt.onError = (err) {
+        if (mounted) {
+          setState(() {
+            _isListening = false;
+            _isProcessingAi = false;
+          });
+        }
+      };
+
+      stt.onResult = (text, isFinal) {
+        if (!mounted) return;
+        if (isFinal && text.trim().isNotEmpty) {
+          _processUserVoiceMessage(text.trim());
+        } else if (isFinal) {
+          setState(() => _isListening = false);
+        }
+      };
+
+      final started = await stt.startListening();
+      if (!started && mounted) {
+        setState(() => _isListening = false);
+      }
+    } catch (e, st) {
+      AppLogger.error('Live2DOverlay', 'Failed to start voice', e, st);
+      if (mounted) setState(() => _isListening = false);
+    }
+  }
+
+  Future<void> _stopVoiceInteraction() async {
+    try {
+      final stt = di.sl<SpeechService>();
+      await stt.stopListening();
+    } catch (_) {
+      /* STT may already be stopped or unavailable */
+    }
+    if (mounted) setState(() => _isListening = false);
+  }
+
+  Future<void> _processUserVoiceMessage(String text) async {
+    setState(() {
+      _isListening = false;
+      _isProcessingAi = true;
+      _userSpeech = text;
+    });
+
+    try {
+      final reply = await ApiService().sendConversation([
+        {'role': 'user', 'content': text},
+      ], includeCompanionContext: true);
+
+      if (!mounted) return;
+      setState(() {
+        _isProcessingAi = false;
+        _waifuReply = reply;
+      });
+
+      final tts = di.sl<TtsService>();
+      tts.cuteVoiceMode = VrmOverlaySettings.instance.cuteVoice;
+      await tts.speak(reply);
+      await _awardInteractionPoints(3);
+    } catch (e, st) {
+      AppLogger.error('Live2DOverlay', 'Voice interaction AI error', e, st);
+      if (mounted) {
+        setState(() {
+          _isProcessingAi = false;
+          _waifuReply = "I'm right here with you! Let's talk more.";
+        });
+      }
+    }
+  }
+
+  void _showModelSwitchSheet() {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: const Color(0xFF1F1530),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (context) {
+        final currentModel = VrmOverlaySettings.instance.live2DModelName;
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Center(
+                  child: SizedBox(
+                    width: 36,
+                    height: 4,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: Colors.white24,
+                        borderRadius: BorderRadius.all(Radius.circular(2)),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                const Text(
+                  'Companion Avatar & Voice',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 14),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: currentModel == 'hot_nun'
+                          ? LauncherColors.accent.withValues(alpha: 0.25)
+                          : Colors.white10,
+                    ),
+                    child: const Icon(
+                      Icons.face_retouching_natural_rounded,
+                      color: LauncherColors.accent,
+                    ),
+                  ),
+                  title: const Text(
+                    'Hot Nun (VTuber Model)',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  subtitle: const Text(
+                    'Mature anime aesthetic • full hair & bust physics',
+                    style: TextStyle(color: Colors.white60, fontSize: 12),
+                  ),
+                  trailing: currentModel == 'hot_nun'
+                      ? const Icon(
+                          Icons.check_circle_rounded,
+                          color: LauncherColors.accent,
+                        )
+                      : null,
+                  onTap: () {
+                    Navigator.pop(context);
+                    _switchModel('hot_nun');
+                  },
+                ),
+                const Divider(color: Colors.white12),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: currentModel == 'lisette'
+                          ? LauncherColors.cyan.withValues(alpha: 0.25)
+                          : Colors.white10,
+                    ),
+                    child: const Icon(
+                      Icons.auto_awesome_rounded,
+                      color: LauncherColors.cyan,
+                    ),
+                  ),
+                  title: const Text(
+                    'Lisette (Pocket Mirror)',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  subtitle: const Text(
+                    'Maid avatar • 80+ expressions',
+                    style: TextStyle(color: Colors.white60, fontSize: 12),
+                  ),
+                  trailing: currentModel == 'lisette'
+                      ? const Icon(
+                          Icons.check_circle_rounded,
+                          color: LauncherColors.cyan,
+                        )
+                      : null,
+                  onTap: () {
+                    Navigator.pop(context);
+                    _switchModel('lisette');
+                  },
+                ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 
@@ -655,7 +982,168 @@ class _Live2DCompanionOverlayState extends State<Live2DCompanionOverlay>
             ),
             if (!isFullScreen) _buildNormalChrome(pad.top),
             if (isFullScreen) _buildFullScreenPill(pad.top),
+            // Floating voice bubble
+            if (_waifuReply.isNotEmpty ||
+                _isProcessingAi ||
+                _userSpeech.isNotEmpty)
+              Positioned(
+                top: pad.top + (isFullScreen ? 60 : _chromeHeight + 8),
+                left: 16,
+                right: 16,
+                child: _buildVoiceBubble(),
+              ),
+            // Floating mic bar
+            Positioned(
+              left: 20,
+              right: 20,
+              bottom: pad.bottom + 16,
+              child: _buildVoiceControlBar(),
+            ),
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildVoiceBubble() {
+    final hasReply = _waifuReply.isNotEmpty;
+    final isThinking = _isProcessingAi;
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 16),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      decoration: BoxDecoration(
+        color: const Color(0xFF1E1430).withValues(alpha: 0.92),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: LauncherColors.accent.withValues(alpha: 0.35),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.4),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                hasReply ? Icons.auto_awesome_rounded : Icons.person_rounded,
+                size: 14,
+                color: LauncherColors.accent,
+              ),
+              const SizedBox(width: 6),
+              Text(
+                hasReply
+                    ? _currentModelDisplayName
+                    : (isThinking
+                          ? '$_currentModelDisplayName is thinking...'
+                          : 'You:'),
+                style: const TextStyle(
+                  color: LauncherColors.accent,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: 0.5,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          if (isThinking)
+            const Row(
+              children: [
+                SizedBox(
+                  width: 12,
+                  height: 12,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: LauncherColors.accent,
+                  ),
+                ),
+                SizedBox(width: 8),
+                Text(
+                  'Formulating response...',
+                  style: TextStyle(
+                    color: Colors.white70,
+                    fontSize: 13,
+                    fontStyle: FontStyle.italic,
+                  ),
+                ),
+              ],
+            )
+          else
+            Text(
+              hasReply ? _waifuReply : _userSpeech,
+              maxLines: 4,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 13.5,
+                height: 1.35,
+                fontWeight: FontWeight.w400,
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildVoiceControlBar() {
+    return Center(
+      child: GestureDetector(
+        onTap: _toggleVoiceInteraction,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 300),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(30),
+            gradient: LinearGradient(
+              colors: _isListening
+                  ? [const Color(0xFFFF2D6F), const Color(0xFFFF6B9D)]
+                  : [
+                      LauncherColors.accent.withValues(alpha: 0.85),
+                      LauncherColors.secondary.withValues(alpha: 0.85),
+                    ],
+            ),
+            boxShadow: [
+              BoxShadow(
+                color:
+                    (_isListening
+                            ? const Color(0xFFFF2D6F)
+                            : LauncherColors.accent)
+                        .withValues(alpha: 0.45),
+                blurRadius: _isListening ? 20 : 12,
+                spreadRadius: _isListening ? 4 : 1,
+              ),
+            ],
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                _isListening ? Icons.mic_rounded : Icons.mic_none_rounded,
+                color: Colors.white,
+                size: 20,
+              ),
+              const SizedBox(width: 8),
+              Text(
+                _isListening
+                    ? 'Listening... Tap to stop'
+                    : (_isProcessingAi
+                          ? 'Thinking...'
+                          : 'Tap to talk to $_currentModelDisplayName'),
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -698,6 +1186,11 @@ class _Live2DCompanionOverlayState extends State<Live2DCompanionOverlay>
                       fontWeight: FontWeight.w600,
                     ),
                   ),
+                ),
+                IconButton(
+                  tooltip: 'Switch Model',
+                  onPressed: _showModelSwitchSheet,
+                  icon: const Icon(Icons.tune_rounded, color: Colors.white70),
                 ),
                 IconButton(
                   tooltip: 'Close',
@@ -792,6 +1285,12 @@ class _Live2DCompanionOverlayState extends State<Live2DCompanionOverlay>
                 label: 'Mood',
                 onTap: _cycleMood,
                 color: LauncherColors.secondary,
+              ),
+              _pillButton(
+                icon: Icons.tune_rounded,
+                label: 'Model',
+                onTap: _showModelSwitchSheet,
+                color: LauncherColors.accent,
               ),
               _pillButton(
                 icon: Icons.info_rounded,

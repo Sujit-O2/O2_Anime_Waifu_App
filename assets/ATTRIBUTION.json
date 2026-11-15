@@ -63,6 +63,15 @@
       "attribution": "Unlicensed fan Live2D model bundled by owner decision: always ship the credit dialog + this entry; commercial distribution requires contacting the original creators. Verified (decision) 2026-11-14."
     },
     {
+      "path": "assets/models/hot_nun/",
+      "credit": "HotNUN Live2D model",
+      "license": "No explicit license — private/personal use accepted with mandatory attribution (owner decision 2026-11-15)",
+      "verified": true,
+      "origin": "user-supplied model bundle (creator/source not recorded at import)",
+      "source": "third-party (fan model)",
+      "attribution": "User-supplied Live2D model bundle (HotNUN.moc3, textures, physics, display info). The original creator and license were not recorded when it was imported. Bundled by owner decision for private/personal use only; commercial distribution requires identifying the creator and clearing rights. Verified (decision) 2026-11-15."
+    },
+    {
       "path": "assets/fonts/",
       "credit": "Bundled font files distributed via Google Fonts (Orbitron, Inter, Outfit, JetBrains Mono, Fira Code, Source Code Pro, Quicksand, Rajdhani, Cinzel, Exo 2, Nunito, Josefin Sans, Playfair Display, Roboto Mono)",
       "license": "OFL-1.1",
@@ -82,13 +91,6 @@
       "license": "MIT",
       "verified": true,
       "origin": "github.com/pixiv/three-vrm"
-    },
-    {
-      "path": "assets/vrm/",
-      "credit": "In-house VRM avatar",
-      "license": "proprietary (in-house)",
-      "verified": true,
-      "origin": "in-house"
     },
     {
       "path": "assets/models/offline_slm/",

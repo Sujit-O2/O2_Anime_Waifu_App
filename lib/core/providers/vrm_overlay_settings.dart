@@ -3,9 +3,15 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+/// Companion avatar type: 3D VRM (mature Zero Two) vs 2D Live2D (Lisette)
+enum CompanionAvatarType { vrm3D, live2D }
+
 /// Settings for the VRM Companion Overlay
 class VrmOverlaySettings extends ChangeNotifier {
   static const String _twoDModePreferenceKey = 'vrm_companion_two_d_mode_v1';
+  static const String _avatarTypePreferenceKey = 'companion_avatar_type_v1';
+  static const String _cuteVoicePreferenceKey = 'companion_cute_voice_v1';
+  static const String _live2DModelPreferenceKey = 'companion_live2d_model_v1';
   static final VrmOverlaySettings _instance = VrmOverlaySettings._();
   factory VrmOverlaySettings() => _instance;
   VrmOverlaySettings._();
@@ -26,9 +32,12 @@ class VrmOverlaySettings extends ChangeNotifier {
   bool _autoLoadDefaultModel = true;
   // FEAT-3D-007 / 010: toon shading + 2D fallback preferences.
   bool _toonMode = false;
-  bool _twoDMode = false;
+  bool _twoDMode = true;
   bool _twoDModeChangedBeforeLoad = false;
   Future<void>? _twoDModeLoadFuture;
+  CompanionAvatarType _avatarType = CompanionAvatarType.live2D;
+  String _live2DModelName = 'hot_nun';
+  bool _cuteVoice = true;
   // FEAT-3D-005: last equipped accessory + outfit tint.
   String _accessory = 'none';
   String _outfitColor = '';
@@ -56,6 +65,10 @@ class VrmOverlaySettings extends ChangeNotifier {
   bool get enableAnimations => _animationsEnabled;
   bool get toonMode => _toonMode;
   bool get twoDMode => _twoDMode;
+  CompanionAvatarType get avatarType => _avatarType;
+  bool get is3DCompanion => _avatarType == CompanionAvatarType.vrm3D;
+  String get live2DModelName => _live2DModelName;
+  bool get cuteVoice => _cuteVoice;
   String get accessory => _accessory;
   String get outfitColor => _outfitColor;
 
@@ -162,12 +175,16 @@ class VrmOverlaySettings extends ChangeNotifier {
   }
 
   set twoDMode(bool value) {
-    if (_twoDMode != value) {
-      _twoDMode = value;
-      _twoDModeChangedBeforeLoad = true;
-      notifyListeners();
-      unawaited(_persistTwoDMode(value));
-    }
+    final newType = value
+        ? CompanionAvatarType.live2D
+        : CompanionAvatarType.vrm3D;
+    if (_twoDMode == value && _avatarType == newType) return;
+    _twoDMode = value;
+    _avatarType = newType;
+    _twoDModeChangedBeforeLoad = true;
+    notifyListeners();
+    unawaited(_persistTwoDMode(value));
+    unawaited(_persistAvatarType(newType));
   }
 
   Future<void> loadTwoDMode() =>
@@ -181,6 +198,9 @@ class VrmOverlaySettings extends ChangeNotifier {
           savedMode != null &&
           savedMode != _twoDMode) {
         _twoDMode = savedMode;
+        _avatarType = savedMode
+            ? CompanionAvatarType.live2D
+            : CompanionAvatarType.vrm3D;
         notifyListeners();
       }
     } catch (error) {
@@ -194,6 +214,87 @@ class VrmOverlaySettings extends ChangeNotifier {
       await preferences.setBool(_twoDModePreferenceKey, value);
     } catch (error) {
       debugPrint('Unable to save 2D companion mode: $error');
+    }
+  }
+
+  set avatarType(CompanionAvatarType value) {
+    final twoD = value == CompanionAvatarType.live2D;
+    if (_avatarType == value && _twoDMode == twoD) return;
+    _avatarType = value;
+    _twoDMode = twoD;
+    _twoDModeChangedBeforeLoad = true;
+    notifyListeners();
+    unawaited(_persistAvatarType(value));
+    unawaited(_persistTwoDMode(twoD));
+  }
+
+  Future<void> _persistAvatarType(CompanionAvatarType value) async {
+    try {
+      final preferences = await SharedPreferences.getInstance();
+      await preferences.setString(_avatarTypePreferenceKey, value.name);
+    } catch (error) {
+      debugPrint('Unable to save avatar type: $error');
+    }
+  }
+
+  set cuteVoice(bool value) {
+    if (_cuteVoice != value) {
+      _cuteVoice = value;
+      notifyListeners();
+      unawaited(_persistCuteVoice(value));
+    }
+  }
+
+  Future<void> _persistCuteVoice(bool value) async {
+    try {
+      final preferences = await SharedPreferences.getInstance();
+      await preferences.setBool(_cuteVoicePreferenceKey, value);
+    } catch (error) {
+      debugPrint('Unable to save cute voice: $error');
+    }
+  }
+
+  set live2DModelName(String value) {
+    if (_live2DModelName != value) {
+      _live2DModelName = value;
+      notifyListeners();
+      unawaited(_persistLive2DModel(value));
+    }
+  }
+
+  Future<void> _persistLive2DModel(String value) async {
+    try {
+      final preferences = await SharedPreferences.getInstance();
+      await preferences.setString(_live2DModelPreferenceKey, value);
+    } catch (error) {
+      debugPrint('Unable to save live2d model: $error');
+    }
+  }
+
+  Future<void> loadPersistedSettings() async {
+    await loadTwoDMode();
+    try {
+      final preferences = await SharedPreferences.getInstance();
+      final typeStr = preferences.getString(_avatarTypePreferenceKey);
+      if (typeStr != null) {
+        _avatarType = CompanionAvatarType.values.firstWhere(
+          (e) => e.name == typeStr,
+          orElse: () => CompanionAvatarType.live2D,
+        );
+        // Keep the legacy twoDMode flag in lockstep with the avatar type.
+        _twoDMode = _avatarType == CompanionAvatarType.live2D;
+      }
+      final cuteVal = preferences.getBool(_cuteVoicePreferenceKey);
+      if (cuteVal != null) {
+        _cuteVoice = cuteVal;
+      }
+      final modelStr = preferences.getString(_live2DModelPreferenceKey);
+      if (modelStr != null && modelStr.isNotEmpty) {
+        _live2DModelName = modelStr;
+      }
+      notifyListeners();
+    } catch (error) {
+      debugPrint('Unable to load companion settings: $error');
     }
   }
 
@@ -266,6 +367,9 @@ class VrmOverlaySettings extends ChangeNotifier {
     'autoLoadDefaultModel': _autoLoadDefaultModel,
     'toonMode': _toonMode,
     'twoDMode': _twoDMode,
+    'avatarType': _avatarType.name,
+    'live2DModelName': _live2DModelName,
+    'cuteVoice': _cuteVoice,
     'accessory': _accessory,
     'outfitColor': _outfitColor,
     'expandCount': _expandCount,
@@ -292,6 +396,18 @@ class VrmOverlaySettings extends ChangeNotifier {
         json['autoLoadDefaultModel'] as bool? ?? true;
     settings._toonMode = json['toonMode'] as bool? ?? false;
     settings._twoDMode = json['twoDMode'] as bool? ?? false;
+    final avatarStr = json['avatarType'] as String?;
+    if (avatarStr != null) {
+      settings._avatarType = CompanionAvatarType.values.firstWhere(
+        (e) => e.name == avatarStr,
+        orElse: () => CompanionAvatarType.live2D,
+      );
+    } else {
+      settings._avatarType = CompanionAvatarType.live2D;
+    }
+    settings._live2DModelName =
+        json['live2DModelName'] as String? ?? 'hot_nun';
+    settings._cuteVoice = json['cuteVoice'] as bool? ?? true;
     settings._accessory = json['accessory'] as String? ?? 'none';
     settings._outfitColor = json['outfitColor'] as String? ?? '';
     settings._expandCount = json['expandCount'] as int? ?? 0;
