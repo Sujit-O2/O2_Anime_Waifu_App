@@ -7,41 +7,6 @@
       "reason": "Model's own morph names (\"Id\": \"FaceBackupPart\", \"Name\": \"face backup\") shipped by the Lisette creators; the same names live in the binary .moc3, so editing only this debug export would desync it. Verified intentional 2026-11-14.",
       "verified": true,
       "verifiedOn": "2026-11-14"
-    },
-    {
-      "path": "web/three/GLTFLoader.js",
-      "token": "draft",
-      "reason": "Upstream three.js example comment linking a Khronos glTF PR (\"Draft: https://github.com/KhronosGroup/glTF/pull/1698\"). Vendor file, kept byte-identical to upstream. Verified 2026-11-14.",
-      "verified": true,
-      "verifiedOn": "2026-11-14"
-    },
-    {
-      "path": "web/three/GLTFLoader.js",
-      "token": "internal",
-      "reason": "Upstream three.js section-divider comment (\"INTERNALS\"). Vendor file, kept byte-identical to upstream. Verified 2026-11-14.",
-      "verified": true,
-      "verifiedOn": "2026-11-14"
-    },
-    {
-      "path": "web/three/OrbitControls.js",
-      "token": "todo",
-      "reason": "Upstream three.js example source comments (\"TODO touch\" gesture handling). Vendor file, kept byte-identical to upstream. Verified 2026-11-14.",
-      "verified": true,
-      "verifiedOn": "2026-11-14"
-    },
-    {
-      "path": "web/three/OrbitControls.js",
-      "token": "internal",
-      "reason": "Upstream three.js comment (\"// internals\"). Vendor file, kept byte-identical to upstream. Verified 2026-11-14.",
-      "verified": true,
-      "verifiedOn": "2026-11-14"
-    },
-    {
-      "path": "web/three/three.min.js",
-      "token": "debug",
-      "reason": "Bundled three.js WebGLRenderer API (renderer.debug.checkShaderErrors / onShaderError) \u2014 public library surface of the upstream MIT build; renaming would break every consumer. Verified 2026-11-14.",
-      "verified": true,
-      "verifiedOn": "2026-11-14"
     }
   ]
 }

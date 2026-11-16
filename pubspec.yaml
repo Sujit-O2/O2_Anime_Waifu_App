@@ -162,7 +162,6 @@ flutter:
     - assets/sounds/
     - assets/data/
     - assets/data/waifu_profiles.json
-    - assets/web/three/
     - assets/models/offline_slm/
     # Live2D companion model (Hot Nun) — mature VTuber model.
     - assets/models/hot_nun/
