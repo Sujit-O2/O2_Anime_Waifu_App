@@ -2,13 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:anime_waifu/core/di/service_locator.dart' as di;
 import 'package:anime_waifu/services/ai/voice_response_service.dart';
 import 'package:anime_waifu/services/ui/haptic_feedback_service.dart';
-import 'package:anime_waifu/services/ui/live2d_service.dart';
 import 'package:anime_waifu/services/ai/image_understanding_service.dart';
 import 'package:anime_waifu/services/memory_context/memory_consolidation_service.dart';
 import 'package:anime_waifu/services/ai_personalization/mood_service.dart';
 import 'package:anime_waifu/services/ui/mood_theme_service.dart';
 import 'package:anime_waifu/services/social/gift_system_service.dart';
-import 'package:anime_waifu/utils/app_logger.dart';
 
 class FeatureInitializer {
   static Future<void> initAll() async {
@@ -38,15 +36,6 @@ class FeatureInitializer {
   }
 
   static Future<void> _initUIServices() async {
-    // No Live2D model is bundled, so this reports false rather than claiming a
-    // model loaded. Set Live2DService.bundledModelPath once one ships.
-    final live2dReady = await Live2DService.instance.init();
-    if (!live2dReady) {
-      AppLogger.debug(
-        'FeatureInitializer',
-        'No Live2D model bundled — skipping Live2D init.',
-      );
-    }
     await HapticFeedbackService.instance.success();
   }
 

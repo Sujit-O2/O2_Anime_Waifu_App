@@ -54,24 +54,6 @@
       "verified": true
     },
     {
-      "path": "assets/models/lisette/",
-      "credit": "Lisette Live2D model \u2014 character design \u00a9 AstralShiftPro (Pocket Mirror); Live2D rig \u00a9 shiranui_bzw; Cubism framework \u00a9 Live2D Inc. (Live2D Open Software License).",
-      "license": "No explicit license \u2014 private/personal use accepted with mandatory attribution (owner decision 2026-11-14)",
-      "verified": true,
-      "origin": "user-supplied model bundle",
-      "source": "third-party (fan model)",
-      "attribution": "Unlicensed fan Live2D model bundled by owner decision: always ship the credit dialog + this entry; commercial distribution requires contacting the original creators. Verified (decision) 2026-11-14."
-    },
-    {
-      "path": "assets/models/hot_nun/",
-      "credit": "HotNUN Live2D model",
-      "license": "No explicit license \u2014 private/personal use accepted with mandatory attribution (owner decision 2026-11-15)",
-      "verified": true,
-      "origin": "user-supplied model bundle (creator/source not recorded at import)",
-      "source": "third-party (fan model)",
-      "attribution": "User-supplied Live2D model bundle (HotNUN.moc3, textures, physics, display info). The original creator and license were not recorded when it was imported. Bundled by owner decision for private/personal use only; commercial distribution requires identifying the creator and clearing rights. Verified (decision) 2026-11-15."
-    },
-    {
       "path": "assets/fonts/",
       "credit": "Bundled font files distributed via Google Fonts (Orbitron, Inter, Outfit, JetBrains Mono, Fira Code, Source Code Pro, Quicksand, Rajdhani, Cinzel, Exo 2, Nunito, Josefin Sans, Playfair Display, Roboto Mono)",
       "license": "OFL-1.1",
