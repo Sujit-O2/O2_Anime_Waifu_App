@@ -4,8 +4,8 @@
     {
       "id": "ATTRIBUTION.json",
       "kind": "data",
-      "bytes": 7091,
-      "sha256": "4588f3257e912a759aa9e3c50d58a2e6770e5124e4445f407269e1c61fedba8f"
+      "bytes": 6918,
+      "sha256": "cbb7f94223852144ad7e726c67eb9f359530c8c3977481f638f4915cbfca7b36"
     },
     {
       "id": "ATTRIBUTION.md",
@@ -2257,18 +2257,6 @@
       "kind": "data",
       "bytes": 603445,
       "sha256": "9274bbcec8d96168626c732b5d31c775aa8cfb7eaa0599bec0c175908a2c1ce2"
-    },
-    {
-      "id": "web/vrm/three-vrm.js",
-      "kind": "data",
-      "bytes": 2258393,
-      "sha256": "40dbcf8251059b259f8d7ce64b8fc30c60c8517ede8bd4326f284c03bc0bbf0e"
-    },
-    {
-      "id": "web/vrm/waifu_bundle.js",
-      "kind": "data",
-      "bytes": 852881,
-      "sha256": "6d6efee27611d90c5e246f1522895141db0d8617f1ceb2d4cd59d395b7306785"
     }
   ]
 }

@@ -1,17 +1,10 @@
 {
-  "comment": "Reviewed `sensitive-internal` exceptions for `dart run tool/asset_manifest.dart audit`. Every entry has been opened and confirmed as intentional release content — these are vendor libraries, prebuilt bundles, and model/material data where renaming the token would corrupt the file. Credential-grade tokens can never be allowlisted (the audit keeps those as hard errors). Add: {\"path\": \"<asset id>\", \"token\": \"<token>\", \"reason\": \"...\", \"verified\": true}.",
+  "comment": "Reviewed `sensitive-internal` exceptions for `dart run tool/asset_manifest.dart audit`. Every entry has been opened and confirmed as intentional release content \u2014 these are vendor libraries, prebuilt bundles, and model/material data where renaming the token would corrupt the file. Credential-grade tokens can never be allowlisted (the audit keeps those as hard errors). Add: {\"path\": \"<asset id>\", \"token\": \"<token>\", \"reason\": \"...\", \"verified\": true}.",
   "entries": [
     {
       "path": "models/lisette/Lisette.cdi3.json",
       "token": "backup",
       "reason": "Model's own morph names (\"Id\": \"FaceBackupPart\", \"Name\": \"face backup\") shipped by the Lisette creators; the same names live in the binary .moc3, so editing only this debug export would desync it. Verified intentional 2026-11-14.",
-      "verified": true,
-      "verifiedOn": "2026-11-14"
-    },
-    {
-      "path": "vrm/o2_waifu.vrm",
-      "token": "debug",
-      "reason": "MToon material property keys inside the VRM glTF JSON (\"_DebugMode\", \"MTOON_DEBUG_*\") — spec/upstream property names consumed by the MToon shader; renaming them would break material loading. Verified 2026-11-14.",
       "verified": true,
       "verifiedOn": "2026-11-14"
     },
@@ -46,49 +39,7 @@
     {
       "path": "web/three/three.min.js",
       "token": "debug",
-      "reason": "Bundled three.js WebGLRenderer API (renderer.debug.checkShaderErrors / onShaderError) — public library surface of the upstream MIT build; renaming would break every consumer. Verified 2026-11-14.",
-      "verified": true,
-      "verifiedOn": "2026-11-14"
-    },
-    {
-      "path": "web/vrm/three-vrm.js",
-      "token": "debug",
-      "reason": "Upstream @pixiv/three-vrm: MToonMaterial debug-mode API (debugMode getter/setter, MToonMaterialDebugMode) and #ifdef DEBUG_* shader pragmas — library API, not a leftover. Verified 2026-11-14.",
-      "verified": true,
-      "verifiedOn": "2026-11-14"
-    },
-    {
-      "path": "web/vrm/three-vrm.js",
-      "token": "todo",
-      "reason": "Upstream @pixiv/three-vrm source comments (\"TODO: Is this still required? Or shall I make a PR about it?\"). Vendor file, kept byte-identical to upstream. Verified 2026-11-14.",
-      "verified": true,
-      "verifiedOn": "2026-11-14"
-    },
-    {
-      "path": "web/vrm/three-vrm.js",
-      "token": "internal",
-      "reason": "Upstream three.js WebGL property (internalFormat) bundled inside three-vrm.js. Vendor file, kept byte-identical to upstream. Verified 2026-11-14.",
-      "verified": true,
-      "verifiedOn": "2026-11-14"
-    },
-    {
-      "path": "web/vrm/waifu_bundle.js",
-      "token": "debug",
-      "reason": "Prebuilt bundle that inlines three.js (renderer.debug.checkShaderErrors) and @pixiv/three-vrm (debugMode API, DEBUG_* shader pragmas). No source lives in this repo — it is the shipped VRM web runtime (being retired with the VRM stack); editing minified vendor output would risk breaking it. Verified 2026-11-14.",
-      "verified": true,
-      "verifiedOn": "2026-11-14"
-    },
-    {
-      "path": "web/vrm/waifu_bundle.js",
-      "token": "todo",
-      "reason": "Inlined upstream three-vrm comments (\"TODO: Is this still required?\") inside the prebuilt bundle. Prebuilt vendor output, see debug entry. Verified 2026-11-14.",
-      "verified": true,
-      "verifiedOn": "2026-11-14"
-    },
-    {
-      "path": "web/vrm/waifu_bundle.js",
-      "token": "internal",
-      "reason": "Inlined three.js WebGL property (internalFormat) plus the WebGL \"internal format\" error string inside the prebuilt bundle. Prebuilt vendor output, see debug entry. Verified 2026-11-14.",
+      "reason": "Bundled three.js WebGLRenderer API (renderer.debug.checkShaderErrors / onShaderError) \u2014 public library surface of the upstream MIT build; renaming would break every consumer. Verified 2026-11-14.",
       "verified": true,
       "verifiedOn": "2026-11-14"
     }

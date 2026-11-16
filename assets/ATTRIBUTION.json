@@ -1,18 +1,18 @@
 {
   "version": 1,
-  "comment": "ASSET-006 — attribution and usage terms for every bundled asset. Enforced by `dart run tool/asset_manifest.dart audit`: every asset must be covered by an entry, and unverified licenses surface as warnings.",
+  "comment": "ASSET-006 \u2014 attribution and usage terms for every bundled asset. Enforced by `dart run tool/asset_manifest.dart audit`: every asset must be covered by an entry, and unverified licenses surface as warnings.",
   "entries": [
     {
       "path": "assets/img/",
       "source": "third-party (fan art)",
-      "license": "Unlicensed fan art — private use accepted by owner (2026-11-14); commercial distribution requires rights clearance",
-      "attribution": "Anime character artwork (Zero Two, Mikasa, Rem, Celty) — fan art of copyrighted characters. Owner accepts retention for private use with this attribution; clear rights with the original holders before any commercial distribution. Verified (decision) 2026-11-14.",
+      "license": "Unlicensed fan art \u2014 private use accepted by owner (2026-11-14); commercial distribution requires rights clearance",
+      "attribution": "Anime character artwork (Zero Two, Mikasa, Rem, Celty) \u2014 fan art of copyrighted characters. Owner accepts retention for private use with this attribution; clear rights with the original holders before any commercial distribution. Verified (decision) 2026-11-14.",
       "verified": true
     },
     {
       "path": "assets/sounds/",
       "source": "in-house (origin unrecorded)",
-      "license": "In-house retention accepted by owner (origin not recorded at creation) — verified 2026-11-14",
+      "license": "In-house retention accepted by owner (origin not recorded at creation) \u2014 verified 2026-11-14",
       "attribution": "Game UI sound effects and background music (OGG Vorbis, 44.1 kHz). No external source was recorded when they were added; app owner accepts retention for this private app. Verified (decision) 2026-11-14.",
       "verified": true
     },
@@ -27,7 +27,7 @@
       "path": "assets/wakeword/melspectrogram.onnx",
       "source": "third-party",
       "license": "Apache-2.0",
-      "attribution": "Frozen mel-spectrogram frontend bundled with livekit-wakeword (LiveKit, Inc.). Model weights are Apache-2.0 per upstream NOTICE (github.com/livekit/livekit-wakeword — \"source code and the model weights (*.onnx …) are licensed under Apache License, Version 2.0\"). Verified 2026-11-14.",
+      "attribution": "Frozen mel-spectrogram frontend bundled with livekit-wakeword (LiveKit, Inc.). Model weights are Apache-2.0 per upstream NOTICE (github.com/livekit/livekit-wakeword \u2014 \"source code and the model weights (*.onnx \u2026) are licensed under Apache License, Version 2.0\"). Verified 2026-11-14.",
       "verified": true,
       "origin": "github.com/livekit/livekit-wakeword"
     },
@@ -55,8 +55,8 @@
     },
     {
       "path": "assets/models/lisette/",
-      "credit": "Lisette Live2D model — character design © AstralShiftPro (Pocket Mirror); Live2D rig © shiranui_bzw; Cubism framework © Live2D Inc. (Live2D Open Software License).",
-      "license": "No explicit license — private/personal use accepted with mandatory attribution (owner decision 2026-11-14)",
+      "credit": "Lisette Live2D model \u2014 character design \u00a9 AstralShiftPro (Pocket Mirror); Live2D rig \u00a9 shiranui_bzw; Cubism framework \u00a9 Live2D Inc. (Live2D Open Software License).",
+      "license": "No explicit license \u2014 private/personal use accepted with mandatory attribution (owner decision 2026-11-14)",
       "verified": true,
       "origin": "user-supplied model bundle",
       "source": "third-party (fan model)",
@@ -65,7 +65,7 @@
     {
       "path": "assets/models/hot_nun/",
       "credit": "HotNUN Live2D model",
-      "license": "No explicit license — private/personal use accepted with mandatory attribution (owner decision 2026-11-15)",
+      "license": "No explicit license \u2014 private/personal use accepted with mandatory attribution (owner decision 2026-11-15)",
       "verified": true,
       "origin": "user-supplied model bundle (creator/source not recorded at import)",
       "source": "third-party (fan model)",
@@ -80,17 +80,10 @@
     },
     {
       "path": "assets/web/three/",
-      "credit": "three.js — WebGL renderer",
+      "credit": "three.js \u2014 WebGL renderer",
       "license": "MIT",
       "verified": true,
       "origin": "github.com/mrdoob/three.js"
-    },
-    {
-      "path": "assets/web/vrm/",
-      "credit": "three.js + @pixiv/three-vrm; waifu_bundle.js built in-repo",
-      "license": "MIT",
-      "verified": true,
-      "origin": "github.com/pixiv/three-vrm"
     },
     {
       "path": "assets/models/offline_slm/",
@@ -99,7 +92,7 @@
       "verified": true,
       "origin": "in-repo generated (SmolLM-compatible tokenizer)",
       "source": "derived",
-      "attribution": "Offline SLM bundle: tokenizer follows the SmolLM layout (HuggingFaceTB SmolLM = Apache-2.0, tokenizer MIT — per the licensing section of assets/models/offline_slm/README.md); the bundled quantized model.onnx is generated in-repo by tool/generate_offline_slm_model.py (no upstream weights bundled). Verified 2026-11-14."
+      "attribution": "Offline SLM bundle: tokenizer follows the SmolLM layout (HuggingFaceTB SmolLM = Apache-2.0, tokenizer MIT \u2014 per the licensing section of assets/models/offline_slm/README.md); the bundled quantized model.onnx is generated in-repo by tool/generate_offline_slm_model.py (no upstream weights bundled). Verified 2026-11-14."
     },
     {
       "path": "assets/images/",
