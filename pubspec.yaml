@@ -164,14 +164,8 @@ flutter:
     - assets/data/waifu_profiles.json
     - assets/models/offline_slm/
     # Live2D companion model (Hot Nun) — mature VTuber model.
-    - assets/models/hot_nun/
-    - assets/models/hot_nun/HotNUN.16384/
     # Live2D companion model (Lisette) — full runtime: moc3/textures/motions/expressions.
     # Flutter's folder assets are NOT recursive — every subdirectory is listed.
-    - assets/models/lisette/
-    - assets/models/lisette/Animations/
-    - assets/models/lisette/Expressions/
-    - assets/models/lisette/Lisette.4096/
     # Bundled Google Fonts TTFs — required because allowRuntimeFetching=false.
     # Filenames must end with "<Family>-<WeightPart>.ttf" (e.g. Orbitron-ExtraBold.ttf)
     # so google_fonts can resolve them from the asset manifest.
