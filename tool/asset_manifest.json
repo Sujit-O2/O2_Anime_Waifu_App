@@ -4,8 +4,8 @@
     {
       "id": "ATTRIBUTION.json",
       "kind": "data",
-      "bytes": 6918,
-      "sha256": "cbb7f94223852144ad7e726c67eb9f359530c8c3977481f638f4915cbfca7b36"
+      "bytes": 6727,
+      "sha256": "c2e6de3ffef2abd1999ea543563e65b09906d9e5c71bbaf8aab15d8856a3d748"
     },
     {
       "id": "ATTRIBUTION.md",
@@ -2239,24 +2239,6 @@
       "kind": "model",
       "bytes": 3951701,
       "sha256": "c2f4705a3ac1646560442701438cc77313e87354626448705f2fdc69f53da5fb"
-    },
-    {
-      "id": "web/three/GLTFLoader.js",
-      "kind": "data",
-      "bytes": 96550,
-      "sha256": "5c15967ba830918a9caea6338712c994c354bccd4edc4569bde411c3ec06a3e6"
-    },
-    {
-      "id": "web/three/OrbitControls.js",
-      "kind": "data",
-      "bytes": 26375,
-      "sha256": "02bb4ade710f3e607329e37a21f098bc3ac70eb6e33daf8a65e79f4db785e7b2"
-    },
-    {
-      "id": "web/three/three.min.js",
-      "kind": "data",
-      "bytes": 603445,
-      "sha256": "9274bbcec8d96168626c732b5d31c775aa8cfb7eaa0599bec0c175908a2c1ce2"
     }
   ]
 }
