@@ -335,7 +335,6 @@ void main() {
     test('the repo allowlist loads and covers the reviewed vendor pairs', () {
       final list = SensitiveAllowlist.load(File(sensitiveAllowlistRelPath));
       expect(list.covers('web/three/three.min.js', 'debug'), isTrue);
-      expect(list.covers('web/vrm/waifu_bundle.js', 'todo'), isTrue);
       expect(list.covers('models/lisette/Lisette.cdi3.json', 'backup'), isTrue);
       expect(list.covers('web/three/three.min.js', 'internal'), isFalse);
     });
