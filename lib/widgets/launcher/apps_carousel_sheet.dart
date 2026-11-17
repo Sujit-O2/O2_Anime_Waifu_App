@@ -2,6 +2,7 @@ import 'package:anime_waifu/config/launcher_colors.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
 import 'package:anime_waifu/services/launcher/android_bridge.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
 
@@ -76,7 +77,7 @@ class _AppsCarouselSheetState extends State<_AppsCarouselSheet> {
   Widget build(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
     return Container(
-      height: size.height * 0.72,
+      height: size.height * 0.4,
       decoration: BoxDecoration(
         color: const Color(0xFF16121F),
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
@@ -221,13 +222,29 @@ class _AppCarouselItem extends StatelessWidget {
                       ],
                     ),
                     alignment: Alignment.center,
-                    child: Text(
-                      app.name.isEmpty ? '?' : app.name[0].toUpperCase(),
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 30,
-                        fontWeight: FontWeight.w800,
-                      ),
+                    child: FutureBuilder<Uint8List?>(
+                      future: AndroidBridge.instance.getAppIcon(app.packageName),
+                      builder: (context, snapshot) {
+                        final bytes = snapshot.data;
+                        if (bytes != null && bytes.isNotEmpty) {
+                          return ClipOval(
+                            child: Image.memory(
+                              bytes,
+                              width: 72,
+                              height: 72,
+                              fit: BoxFit.cover,
+                            ),
+                          );
+                        }
+                        return Text(
+                          app.name.isEmpty ? '?' : app.name[0].toUpperCase(),
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 30,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        );
+                      },
                     ),
                   ),
                   const SizedBox(height: 12),

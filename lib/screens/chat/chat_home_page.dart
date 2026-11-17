@@ -17,7 +17,6 @@ import 'package:anime_waifu/l10n/app_localizations.dart';
 import 'package:anime_waifu/core/providers/chat_provider.dart';
 import 'package:anime_waifu/core/providers/companion_profile_provider.dart';
 import 'package:anime_waifu/services/companion/autonomous_companion_engine.dart';
-import 'package:anime_waifu/widgets/companion/companion_banner.dart';
 import 'package:anime_waifu/services/avatar/avatar_lipsync_service.dart';
 import 'package:anime_waifu/services/profile/profile_context_builder.dart';
 import 'package:anime_waifu/core/providers/settings_provider.dart';
@@ -50,7 +49,6 @@ import 'package:anime_waifu/services/ai_personalization/simulated_life_loop.dart
 import 'package:anime_waifu/services/ai_personalization/smart_reply_service.dart';
 import 'package:anime_waifu/services/audio_voice/music_player_service.dart';
 import 'package:anime_waifu/services/audio_voice/music_service.dart';
-import 'package:anime_waifu/services/audio_voice/voice_note_service.dart';
 import 'package:anime_waifu/services/audio_voice/voice_command_normalizer.dart';
 import 'package:anime_waifu/services/audio_voice/speech_cleanup.dart';
 import 'package:anime_waifu/services/audio_voice/voice_emotion_service.dart';
@@ -4044,112 +4042,6 @@ class _ChatHomePageState extends State<ChatHomePage>
     if (mounted) setState(() => _selectedImage = null);
   }
 
-  // ── FEAT-VOX-006: voice note ────────────────────────────────────────────
-  /// Dialog that synthesises a voice note from either the last assistant
-  /// message (pre-filled) or typed text, then appends it as a [ChatMessage]
-  /// carrying `audioUrl`. The bubble's inline player plays the local file.
-  Future<void> _showVoiceNoteDialog() async {
-    final lastAssistant = _messages.lastWhere(
-      (m) => m.role == 'assistant' && m.content.trim().isNotEmpty,
-      orElse: () => ChatMessage(role: 'assistant', content: ''),
-    );
-    final ctrl = TextEditingController(text: lastAssistant.content);
-    bool synthesizing = false;
-    final result = await showDialog<(String, String)?>(
-      context: context,
-      barrierDismissible: !synthesizing,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setDialogState) => AlertDialog(
-          backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-          title: Text(
-            '🎤 Voice note',
-            style: GoogleFonts.outfit(
-              color: Theme.of(context).colorScheme.onSurface,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-          content: TextField(
-            controller: ctrl,
-            autofocus: true,
-            maxLines: 4,
-            style: GoogleFonts.outfit(
-              color: Theme.of(context).colorScheme.onSurface,
-            ),
-            decoration: InputDecoration(
-              hintText: 'Text to speak… (defaults to last reply)',
-              hintStyle: GoogleFonts.outfit(
-                color: Theme.of(
-                  context,
-                ).colorScheme.onSurface.withValues(alpha: 0.4),
-              ),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: synthesizing ? null : () => Navigator.pop(ctx, null),
-              child: Text(
-                'Cancel',
-                style: GoogleFonts.outfit(
-                  color: Theme.of(
-                    context,
-                  ).colorScheme.onSurface.withValues(alpha: 0.6),
-                ),
-              ),
-            ),
-            FilledButton(
-              onPressed: synthesizing
-                  ? null
-                  : () async {
-                      final text = ctrl.text.trim();
-                      if (text.isEmpty) return;
-                      final messenger = ScaffoldMessenger.of(context);
-                      setDialogState(() => synthesizing = true);
-                      final file = await VoiceNoteService(
-                        tts: _ttsService,
-                      ).synthesizeNote(text);
-                      if (file == null) {
-                        if (ctx.mounted) {
-                          setDialogState(() => synthesizing = false);
-                        }
-                        if (context.mounted) {
-                          messenger.showSnackBar(
-                            const SnackBar(
-                              content: Text(
-                                'Could not synthesise voice note. Check your connection / API key and try again.',
-                              ),
-                            ),
-                          );
-                        }
-                        return;
-                      }
-                      if (ctx.mounted) {
-                        Navigator.pop(ctx, (text, file.path));
-                      }
-                    },
-              child: synthesizing
-                  ? const SizedBox(
-                      width: 16,
-                      height: 16,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : const Text('Synthesise & send'),
-            ),
-          ],
-        ),
-      ),
-    );
-    ctrl.dispose();
-    if (result == null || !mounted) return;
-    final (text, path) = result;
-    _appendMessage(
-      ChatMessage(role: 'assistant', content: text, audioUrl: path),
-    );
-    _scrollToBottom();
-  }
-
   Future<void> _sendToApiAndReply({required bool readOutReply}) async {
     if (_isDisposed) return;
     if (_messages.isEmpty) {
@@ -5740,7 +5632,6 @@ class _ChatHomePageState extends State<ChatHomePage>
                             avatarArea: _buildAvatarArea(),
                             chatList: Column(
                               children: [
-                                const CompanionBanner(),
                                 // FEAT-AI-004: emotion chip for the latest voice turn.
                                 if (_lastVoiceEmotion != null)
                                   Padding(
@@ -6200,23 +6091,6 @@ class _ChatHomePageState extends State<ChatHomePage>
                     imageFile: img,
                     onRemove: _removeSelectedImage,
                   ),
-                // FEAT-VOX-006 — voice note entry point
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: TextButton.icon(
-                    onPressed: () => unawaited(_showVoiceNoteDialog()),
-                    icon: const Icon(Icons.mic_rounded, size: 16),
-                    label: const Text('Voice note'),
-                    style: TextButton.styleFrom(
-                      visualDensity: VisualDensity.compact,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 2,
-                      ),
-                      foregroundColor: primary,
-                    ),
-                  ),
-                ),
                 // BEAST input bar — perfect alignment, buttery morph
                 RepaintBoundary(
                   child: PremiumChatInputBar(
