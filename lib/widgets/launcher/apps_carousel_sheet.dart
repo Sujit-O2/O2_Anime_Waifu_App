@@ -76,14 +76,14 @@ class _AppsCarouselSheetState extends State<_AppsCarouselSheet> {
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
-    return Container(
-      height: size.height * 0.4,
-      decoration: BoxDecoration(
-        color: const Color(0xFF16121F),
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
-      ),
-      child: Column(
+    return Center(
+      child: ClipPath(
+        clipper: _SemicircleClipper(),
+        child: Container(
+          width: size.width * 0.8,
+          height: size.height * 0.4,
+          color: const Color(0xFF16121F),
+          child: Column(
         children: [
           const SizedBox(height: 10),
           Container(
@@ -124,7 +124,9 @@ class _AppsCarouselSheetState extends State<_AppsCarouselSheet> {
           Expanded(child: _buildBody()),
         ],
       ),
-    );
+    ),
+  ),
+);
   }
 
   Widget _buildBody() {
@@ -270,4 +272,22 @@ class _AppCarouselItem extends StatelessWidget {
       ),
     );
   }
+}
+
+class _SemicircleClipper extends CustomClipper<Path> {
+  @override
+  Path getClip(Size size) {
+    final path = Path();
+    path.moveTo(0, size.height);
+    path.arcToPoint(
+      Offset(size.width, size.height),
+      radius: Radius.circular(size.width / 2),
+      clockwise: false,
+    );
+    path.close();
+    return path;
+  }
+
+  @override
+  bool shouldReclip(covariant CustomClipper<Path> oldClipper) => false;
 }
