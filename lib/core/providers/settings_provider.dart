@@ -179,8 +179,6 @@ class SettingsProvider extends ChangeNotifier {
     'news_headlines': true,
     'screen_time': true,
     'analytics_dashboard': true,
-    'crypto_tracker': true,
-    'ai_insights': true,
     'smart_search': false,
     'expense_tracker': true,
   };
@@ -192,9 +190,6 @@ class SettingsProvider extends ChangeNotifier {
     'music_player': 'large',
     'recent_apps': 'large',
     'news_headlines': 'medium',
-    'crypto_tracker': 'medium',
-    'ai_insights': 'medium',
-    'expense_tracker': 'medium',
     'screen_time': 'large',
   };
 

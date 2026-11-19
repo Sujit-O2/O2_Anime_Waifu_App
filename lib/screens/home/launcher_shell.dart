@@ -1,11 +1,8 @@
 import 'dart:async';
-import 'dart:ui';
 import 'package:anime_waifu/screens/launcher/o2_launcher_home.dart';
 import 'package:anime_waifu/screens/launcher/app_drawer_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:anime_waifu/config/launcher_colors.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
 import 'package:anime_waifu/core/navigation/embedded_back_bridge.dart';
 import 'package:anime_waifu/widgets/launcher_home_action_scope.dart';
@@ -242,144 +239,10 @@ class _LauncherShellState extends State<LauncherShell> {
                   ),
                 ],
               ),
-              bottomNavigationBar: _showAppDrawer || _currentIndex == 1
-                  ? null
-                  : _BottomNavBar(
-                      currentIndex: _currentIndex,
-                      onTap: _switchTab,
-                    ),
+              bottomNavigationBar: null,
             ),
-
             // App drawer overlay with animated entrance
             if (_showAppDrawer) _AppDrawerOverlay(onClose: _closeAppsDrawer),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _BottomNavBar extends StatelessWidget {
-  final int currentIndex;
-  final ValueChanged<int> onTap;
-
-  const _BottomNavBar({required this.currentIndex, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
-        child: Container(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                Colors.white.withValues(alpha: 0.04),
-                Colors.white.withValues(alpha: 0.01),
-              ],
-            ),
-            border: Border(
-              top: BorderSide(
-                color: LauncherColors.secondary.withValues(alpha: 0.08),
-                width: 0.5,
-              ),
-            ),
-          ),
-          child: SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceAround,
-                children: [
-                  _NavItem(
-                    icon: Icons.home_rounded,
-                    label: 'Home',
-                    isSelected: currentIndex == 0,
-                    onTap: () => onTap(0),
-                    activeColor: LauncherColors.accent,
-                  ),
-                  _NavItem(
-                    icon: Icons.chat_bubble_rounded,
-                    label: 'Chat',
-                    isSelected: currentIndex == 1,
-                    onTap: () => onTap(1),
-                    activeColor: LauncherColors.secondary,
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _NavItem extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final bool isSelected;
-  final VoidCallback onTap;
-  final Color activeColor;
-
-  const _NavItem({
-    required this.icon,
-    required this.label,
-    required this.isSelected,
-    required this.onTap,
-    this.activeColor = LauncherColors.accent,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final color = isSelected
-        ? activeColor
-        : Colors.white.withValues(alpha: 0.35);
-    return GestureDetector(
-      onTap: () {
-        HapticGate.run(HapticFeedback.lightImpact);
-        onTap();
-      },
-      behavior: HitTestBehavior.opaque,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 250),
-        curve: Curves.easeOutCubic,
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-        decoration: isSelected
-            ? BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    activeColor.withValues(alpha: 0.12),
-                    activeColor.withValues(alpha: 0.04),
-                  ],
-                ),
-                borderRadius: BorderRadius.circular(16),
-                boxShadow: [
-                  BoxShadow(
-                    color: activeColor.withValues(alpha: 0.15),
-                    blurRadius: 12,
-                    spreadRadius: -4,
-                  ),
-                ],
-              )
-            : null,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, color: color, size: isSelected ? 23 : 21),
-            const SizedBox(height: 4),
-            Text(
-              label,
-              style: GoogleFonts.outfit(
-                fontSize: 10,
-                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w400,
-                color: color,
-                letterSpacing: isSelected ? 0.5 : 0,
-              ),
-            ),
           ],
         ),
       ),

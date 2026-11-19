@@ -68,7 +68,12 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   AppStateLifecycleCoordinator.instance.init();
   await PrivacyGuard.instance.init();
-  await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+  await SystemChrome.setPreferredOrientations([
+    DeviceOrientation.portraitUp,
+    DeviceOrientation.portraitDown,
+    DeviceOrientation.landscapeLeft,
+    DeviceOrientation.landscapeRight,
+  ]);
   await SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
   AppLog.instance.init();
   _scheduleStartupServices();

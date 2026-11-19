@@ -20,7 +20,6 @@ import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/utils/full_bleed_image_resolution.dart';
 import 'package:anime_waifu/widgets/launcher/launcher_card.dart';
 import 'package:anime_waifu/widgets/launcher/section_header.dart';
-import 'package:anime_waifu/widgets/launcher/now_card.dart';
 import 'package:anime_waifu/widgets/launcher/launcher_search_bar.dart';
 import 'package:anime_waifu/widgets/launcher/pomodoro_timer_widget.dart';
 import 'package:anime_waifu/widgets/launcher/magic_eight_ball.dart';
@@ -36,9 +35,6 @@ import 'package:anime_waifu/widgets/launcher/quick_contacts_widget.dart';
 import 'package:anime_waifu/widgets/launcher/screen_time_widget.dart';
 import 'package:anime_waifu/widgets/launcher/habit_tracker_widget.dart';
 import 'package:anime_waifu/widgets/launcher/analytics_dashboard_widget.dart';
-import 'package:anime_waifu/widgets/launcher/crypto_tracker_widget.dart';
-import 'package:anime_waifu/widgets/launcher/ai_insights_widget.dart';
-import 'package:anime_waifu/widgets/launcher/smart_search_widget.dart';
 import 'package:anime_waifu/widgets/launcher/wellness_dashboard_widget.dart';
 import 'package:anime_waifu/widgets/launcher/expense_tracker_widget.dart';
 import 'package:anime_waifu/widgets/launcher/apps_carousel_sheet.dart';
@@ -126,7 +122,6 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
   static const List<String> _defaultWidgetOrder = [
     'search',
     'orb',
-    'now_card',
     'date_weather',
     'widgets',
     'screen_time',
@@ -1142,8 +1137,6 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
             if (_orbMenuOpen) ..._buildOrbRadialMenu(),
           ],
         );
-      case 'now_card':
-        return const NowCard();
       case 'date_weather':
         return _buildDateAndWeatherRow();
       case 'widgets':
@@ -1592,7 +1585,6 @@ class _ConfettiPainter extends CustomPainter {
 const Map<String, String> _sectionLabels = {
   'search': 'Search Bar',
   'orb': 'AI Orb',
-  'now_card': 'Now Card',
   'date_weather': 'Date & Weather',
   'widgets': 'Widget Grid',
   'screen_time': 'Digital Wellbeing',
@@ -1603,7 +1595,6 @@ const Map<String, String> _sectionLabels = {
 const Map<String, IconData> _sectionIcons = {
   'search': Icons.search_rounded,
   'orb': Icons.auto_awesome_rounded,
-  'now_card': Icons.today_rounded,
   'date_weather': Icons.wb_sunny_rounded,
   'widgets': Icons.grid_view_rounded,
   'screen_time': Icons.insights_rounded,
@@ -1627,8 +1618,6 @@ final Map<String, String> _widgetLabels = {
   'news_headlines': 'News Headlines',
   'screen_time': 'Screen Time',
   'analytics_dashboard': 'Analytics Dashboard',
-  'crypto_tracker': 'Crypto Tracker',
-  'ai_insights': 'AI Insights',
   'expense_tracker': 'Expense Tracker',
   'smart_search': 'Smart Search',
 };
@@ -1649,8 +1638,6 @@ const Map<String, IconData> _widgetIcons = {
   'news_headlines': Icons.newspaper_rounded,
   'screen_time': Icons.insights_rounded,
   'analytics_dashboard': Icons.bar_chart_rounded,
-  'crypto_tracker': Icons.currency_bitcoin_rounded,
-  'ai_insights': Icons.psychology_rounded,
   'expense_tracker': Icons.account_balance_wallet_rounded,
   'smart_search': Icons.travel_explore_rounded,
 };
@@ -1680,8 +1667,6 @@ const List<String> _gridWidgetKeys = [
   'news_headlines',
   'screen_time',
   'analytics_dashboard',
-  'crypto_tracker',
-  'ai_insights',
   'expense_tracker',
   'smart_search',
 ];

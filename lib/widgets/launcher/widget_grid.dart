@@ -29,10 +29,7 @@ import 'package:anime_waifu/widgets/launcher/news_headlines_widget.dart';
 import 'package:anime_waifu/widgets/launcher/focus_mode_widget.dart';
 import 'package:anime_waifu/widgets/launcher/screen_time_widget.dart';
 import 'package:anime_waifu/widgets/launcher/analytics_dashboard_widget.dart';
-import 'package:anime_waifu/widgets/launcher/crypto_tracker_widget.dart';
-import 'package:anime_waifu/widgets/launcher/ai_insights_widget.dart';
 import 'package:anime_waifu/widgets/launcher/expense_tracker_widget.dart';
-import 'package:anime_waifu/widgets/launcher/system_monitor_widget.dart';
 import 'package:anime_waifu/widgets/launcher/notes_widget.dart';
 import 'package:anime_waifu/widgets/launcher/smart_search_widget.dart';
 import 'package:anime_waifu/config/launcher_colors.dart';
@@ -79,10 +76,7 @@ class WidgetGrid extends StatelessWidget {
       'focus_mode': () => const FocusModeWidget(),
       'screen_time': () => const ScreenTimeTrackerWidget(),
       'analytics_dashboard': () => const AnalyticsDashboardWidget(),
-      'crypto_tracker': () => const CryptoTrackerWidget(),
-      'ai_insights': () => const AIInsightsWidget(),
       'expense_tracker': () => const ExpenseTrackerWidget(),
-      'system_monitor': () => const SystemMonitorWidget(),
       'notes': () => const NotesWidget(),
       'smart_search': () => const SmartSearchWidget(),
     };
