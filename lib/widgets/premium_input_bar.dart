@@ -19,8 +19,6 @@ class PremiumChatInputBar extends StatefulWidget {
   final bool hasImage;
   final bool isListening;
   final bool isThinking;
-  final List<String> smartReplies;
-  final Function(String)? onSmartReply;
   final Color? accentColor;
 
   const PremiumChatInputBar({
@@ -35,8 +33,6 @@ class PremiumChatInputBar extends StatefulWidget {
     this.hasImage = false,
     this.isListening = false,
     this.isThinking = false,
-    this.smartReplies = const [],
-    this.onSmartReply,
     this.accentColor,
   });
 
@@ -125,8 +121,7 @@ class _PremiumChatInputBarState extends State<PremiumChatInputBar> {
   Widget build(BuildContext context) {
     final accent = widget.accentColor ?? Theme.of(context).colorScheme.primary;
     final isNarrow = MediaQuery.sizeOf(context).width < 360;
-    final showChips =
-        widget.smartReplies.isNotEmpty || widget.onSurpriseMe != null;
+    final showChips = widget.onSurpriseMe != null;
 
     return Padding(
       padding: EdgeInsets.fromLTRB(isNarrow ? 8 : 12, 4, isNarrow ? 8 : 12, 0),
@@ -355,7 +350,6 @@ class _PremiumChatInputBarState extends State<PremiumChatInputBar> {
   }
 
   Widget _buildChips(Color accent) {
-    final textTheme = Theme.of(context).textTheme;
     return SizedBox(
       height: 36,
       child: ListView(
@@ -396,37 +390,6 @@ class _PremiumChatInputBarState extends State<PremiumChatInputBar> {
                 ),
               ),
             ),
-          ...widget.smartReplies.map(
-            (r) => Padding(
-              padding: const EdgeInsets.only(right: 8),
-              child: GestureDetector(
-                onTap: () {
-                  HapticGate.run(HapticFeedback.selectionClick);
-                  widget.onSmartReply?.call(r);
-                },
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 8,
-                  ),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(18),
-                    color: accent.withValues(alpha: 0.15),
-                    border: Border.all(color: accent.withValues(alpha: 0.3)),
-                  ),
-                  child: Text(
-                    r,
-                    style: (textTheme.labelMedium ?? GoogleFonts.outfit())
-                        .copyWith(
-                          fontSize: 12.5,
-                          color: Colors.white,
-                          fontWeight: FontWeight.w600,
-                        ),
-                  ),
-                ),
-              ),
-            ),
-          ),
         ],
       ),
     );

@@ -301,7 +301,7 @@ class ChatUiHelpers {
             children: [
               Padding(
                 padding: EdgeInsets.only(
-                  bottom: MediaQuery.viewInsetsOf(context).bottom > 0 ? 0 : 0,
+                  bottom: MediaQuery.viewInsetsOf(context).bottom,
                 ),
                 child: Column(
                   children: [

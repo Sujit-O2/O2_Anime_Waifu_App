@@ -46,7 +46,6 @@ import 'package:anime_waifu/services/ai_personalization/proactive_ai_service.dar
 import 'package:anime_waifu/services/ai_personalization/real_world_presence_engine.dart';
 import 'package:anime_waifu/services/ai_personalization/self_reflection_service.dart';
 import 'package:anime_waifu/services/ai_personalization/simulated_life_loop.dart';
-import 'package:anime_waifu/services/ai_personalization/smart_reply_service.dart';
 import 'package:anime_waifu/services/audio_voice/music_player_service.dart';
 import 'package:anime_waifu/services/audio_voice/music_service.dart';
 import 'package:anime_waifu/services/audio_voice/voice_command_normalizer.dart';
@@ -1039,8 +1038,6 @@ class _ChatHomePageState extends State<ChatHomePage>
       await SignatureMomentsEngine.instance.recordFirstChatDate();
       // PresenceMessageGenerator reads credentials from SharedPreferences automatically
       await PresenceMessageGenerator.instance.initialize();
-      // Initialize Smart Reply Service for context-aware suggestions
-      await SmartReplyService.instance.initialize();
       if (kDebugMode)
         AppLogger.debug(
           'Phase2',
@@ -1948,72 +1945,6 @@ class _ChatHomePageState extends State<ChatHomePage>
       markFailed();
     }
     unawaited(_saveMemory());
-  }
-
-  // ── Quick Reply Suggestions ─────────────────────────────────────────────────
-
-  Future<void> _setQuickReplies(String aiReply) async {
-    try {
-      // Get last few messages for context
-      final contextMessages = _messages.reversed
-          .take(5)
-          .map((m) => m.content)
-          .toList()
-          .reversed
-          .toList();
-
-      // Generate smart replies using AI service
-      final suggestions = await SmartReplyService.instance.generateReplies(
-        lastMessage: aiReply,
-        conversationContext: contextMessages,
-        currentMood: PersonalityEngine.instance.mood.label,
-        timeOfDay: DateTime.now(),
-        maxSuggestions: 3,
-      );
-
-      // Extract text from suggestions
-      final chips = suggestions.map((s) => s.text).toList();
-
-      // Fallback to simple pattern matching if no suggestions
-      if (chips.isEmpty) {
-        final lower = aiReply.toLowerCase();
-        if (lower.contains('morning') || lower.contains('good morning')) {
-          chips.addAll([
-            'Good morning! 💕',
-            'Tell me something cute~',
-            'Play music 🎵',
-          ]);
-        } else if (lower.contains('music') || lower.contains('song')) {
-          chips.addAll([
-            'Play next song ⏭️',
-            'Stop music 🎵',
-            'What song is this?',
-          ]);
-        } else if (lower.contains('miss') || lower.contains('love')) {
-          chips.addAll([
-            'I love you too ❤️',
-            'Tell me more~',
-            'Show me something cute',
-          ]);
-        } else if (lower.contains('?')) {
-          chips.addAll(['Yes 💕', 'No 😅', 'Tell me more~']);
-        } else {
-          chips.addAll(['That\'s cute 😊', 'Tell me more~', 'I love you ❤️']);
-        }
-      }
-
-      if (mounted) _cp.quickReplies = chips;
-    } catch (e) {
-      if (kDebugMode) AppLogger.debug('SmartReply', 'Smart reply error: $e');
-      // Fallback to simple replies on error
-      if (mounted) {
-        _cp.quickReplies = [
-          'That\'s cute 😊',
-          'Tell me more~',
-          'I love you ❤️',
-        ];
-      }
-    }
   }
 
   // ── API Retry with Exponential Backoff ─────────────────────────────────────
@@ -4388,9 +4319,6 @@ class _ChatHomePageState extends State<ChatHomePage>
         }
 
         _appendMessage(ChatMessage(role: 'assistant', content: assistantText));
-        unawaited(
-          _setQuickReplies(assistantText),
-        ); // 🧠 Update quick reply chips
 
         // ── Relationship System: every successful AI reply earns affection ──
         // FEAT-AI-002: feed the last user message into the mood engine.
@@ -6049,7 +5977,7 @@ class _ChatHomePageState extends State<ChatHomePage>
     final keyboardHeight = MediaQuery.viewInsetsOf(context).bottom;
     final navPadding = MediaQuery.paddingOf(context).bottom;
     final bottomInset = keyboardHeight > 0
-        ? 8.0
+        ? keyboardHeight
         : (navPadding > 0 ? navPadding + 2.0 : 8.0);
 
     return GestureDetector(
@@ -6113,18 +6041,6 @@ class _ChatHomePageState extends State<ChatHomePage>
                     isListening: isListening,
                     isThinking: _isBusy || _isSubmittingText,
                     accentColor: primary,
-                    smartReplies: _cp.quickReplies,
-                    onSmartReply: (reply) async {
-                      HapticGate.run(HapticFeedback.lightImpact);
-                      _cp.quickReplies = [];
-                      _textController.text = reply;
-                      final ctx = _messages.reversed
-                          .take(3)
-                          .map((m) => m.content)
-                          .join(' ');
-                      await SmartReplyService.instance.recordUsage(reply, ctx);
-                      unawaited(_handleTextInput());
-                    },
                   ),
                 ),
               ],

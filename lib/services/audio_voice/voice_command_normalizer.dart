@@ -295,6 +295,8 @@ class VoiceCommandNormalizer {
       'calculator': 'Calculator',
       'clock': 'Clock',
       'play store': 'Play Store',
+      'cod': 'Call of Duty',
+      'call of duty': 'Call of Duty',
     };
 
     if (appRegistry.containsKey(appQuery)) {
