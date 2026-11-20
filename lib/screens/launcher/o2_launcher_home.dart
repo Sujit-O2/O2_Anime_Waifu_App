@@ -22,18 +22,12 @@ import 'package:anime_waifu/widgets/launcher/launcher_card.dart';
 import 'package:anime_waifu/widgets/launcher/section_header.dart';
 import 'package:anime_waifu/widgets/launcher/launcher_search_bar.dart';
 import 'package:anime_waifu/widgets/launcher/pomodoro_timer_widget.dart';
-import 'package:anime_waifu/widgets/launcher/magic_eight_ball.dart';
-import 'package:anime_waifu/widgets/launcher/daily_quote_widget.dart';
-import 'package:anime_waifu/widgets/launcher/battery_tips_widget.dart';
 import 'package:anime_waifu/widgets/launcher/aurora_background.dart';
 import 'package:anime_waifu/widgets/launcher/music_player_widget.dart';
-import 'package:anime_waifu/widgets/launcher/activity_rings_widget.dart';
 import 'package:anime_waifu/widgets/launcher/news_headlines_widget.dart';
 import 'package:anime_waifu/widgets/launcher/recent_apps_widget.dart';
 import 'package:anime_waifu/widgets/launcher/combined_date_weather_widget.dart';
-import 'package:anime_waifu/widgets/launcher/quick_contacts_widget.dart';
 import 'package:anime_waifu/widgets/launcher/screen_time_widget.dart';
-import 'package:anime_waifu/widgets/launcher/habit_tracker_widget.dart';
 import 'package:anime_waifu/widgets/launcher/analytics_dashboard_widget.dart';
 import 'package:anime_waifu/widgets/launcher/wellness_dashboard_widget.dart';
 import 'package:anime_waifu/widgets/launcher/expense_tracker_widget.dart';
@@ -406,8 +400,13 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
                     ),
                   ),
                 ),
-                _buildDock(),
               ],
+            ),
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: MediaQuery.paddingOf(context).bottom + 12,
+              child: _buildDock(),
             ),
             if (_showConfetti)
               Positioned.fill(
@@ -1431,21 +1430,44 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
   }
 
   Widget _buildDock() {
-    // Single footer button — opens the rotatable all-apps carousel sheet.
-    // The old 4-app quick dock was removed by request.
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 6, 16, 14),
-      child: Center(
+    // Shrink-wrapped to the 9-dot button only — no full-width footer strip.
+    return Center(
+      widthFactor: 1.0,
+      heightFactor: 1.0,
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: 12),
         child: Material(
-          color: Colors.white.withValues(alpha: 0.08),
-          borderRadius: BorderRadius.circular(18),
+          color: Colors.transparent,
           child: InkWell(
-            borderRadius: BorderRadius.circular(18),
+            customBorder: const CircleBorder(),
             onTap: () => showAppsCarouselSheet(context),
-            child: const SizedBox(
-              width: 56,
-              height: 56,
-              child: Icon(Icons.apps_rounded, size: 26, color: Colors.white70),
+            child: Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    LauncherColors.accent.withValues(alpha: 0.22),
+                    LauncherColors.secondary.withValues(alpha: 0.18),
+                  ],
+                ),
+                border: Border.all(
+                  color: Colors.white.withValues(alpha: 0.14),
+                  width: 0.8,
+                ),
+                boxShadow: LauncherColors.glassShadow(
+                  LauncherColors.secondary,
+                  opacity: 0.22,
+                ),
+              ),
+              child: Icon(
+                Icons.apps_rounded,
+                size: 22,
+                color: Colors.white.withValues(alpha: 0.80),
+              ),
             ),
           ),
         ),
@@ -1607,14 +1629,8 @@ final Map<String, String> _widgetLabels = {
   'tasks': 'Tasks',
   'wellness_dashboard': 'Wellness Dashboard',
   'music_player': 'Music Player',
-  'activity_rings': 'Activity Rings',
-  'battery_tips': 'Battery Tips',
   'pomodoro': 'Pomodoro',
-  'daily_quote': 'Daily Quote',
   'recent_apps': 'Recent Apps',
-  'magic_ball': 'Magic 8 Ball',
-  'quick_contacts': 'Quick Contacts',
-  'habit_tracker': 'Habit Tracker',
   'news_headlines': 'News Headlines',
   'screen_time': 'Screen Time',
   'analytics_dashboard': 'Analytics Dashboard',
@@ -1627,14 +1643,8 @@ const Map<String, IconData> _widgetIcons = {
   'tasks': Icons.checklist_rounded,
   'wellness_dashboard': Icons.spa_rounded,
   'music_player': Icons.music_note_rounded,
-  'activity_rings': Icons.donut_large_rounded,
-  'battery_tips': Icons.battery_charging_full_rounded,
   'pomodoro': Icons.timelapse_rounded,
-  'daily_quote': Icons.format_quote_rounded,
   'recent_apps': Icons.history_rounded,
-  'magic_ball': Icons.circle_rounded,
-  'quick_contacts': Icons.contacts_rounded,
-  'habit_tracker': Icons.repeat_rounded,
   'news_headlines': Icons.newspaper_rounded,
   'screen_time': Icons.insights_rounded,
   'analytics_dashboard': Icons.bar_chart_rounded,
@@ -1657,13 +1667,7 @@ const List<String> _gridWidgetKeys = [
   'music_player',
   'recent_apps',
   'wellness_dashboard',
-  'activity_rings',
-  'battery_tips',
   'pomodoro',
-  'daily_quote',
-  'magic_ball',
-  'quick_contacts',
-  'habit_tracker',
   'news_headlines',
   'screen_time',
   'analytics_dashboard',

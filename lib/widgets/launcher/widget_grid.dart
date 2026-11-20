@@ -13,18 +13,12 @@ import 'package:anime_waifu/widgets/launcher/tasks_widget.dart';
 import 'package:anime_waifu/widgets/launcher/ai_quick_actions_widget.dart';
 import 'package:anime_waifu/widgets/launcher/wellness_dashboard_widget.dart';
 import 'package:anime_waifu/widgets/launcher/music_player_widget.dart';
-import 'package:anime_waifu/widgets/launcher/activity_rings_widget.dart';
 import 'package:anime_waifu/widgets/launcher/world_clock_widget.dart';
-import 'package:anime_waifu/widgets/launcher/battery_tips_widget.dart';
 import 'package:anime_waifu/widgets/launcher/pomodoro_timer_widget.dart';
-import 'package:anime_waifu/widgets/launcher/daily_quote_widget.dart';
 import 'package:anime_waifu/widgets/launcher/recent_apps_widget.dart';
-import 'package:anime_waifu/widgets/launcher/magic_eight_ball.dart';
 import 'package:anime_waifu/widgets/launcher/system_stats_widget.dart';
 import 'package:anime_waifu/widgets/launcher/mini_calendar_widget.dart';
-import 'package:anime_waifu/widgets/launcher/quick_contacts_widget.dart';
 import 'package:anime_waifu/widgets/launcher/clock_face_widget.dart';
-import 'package:anime_waifu/widgets/launcher/habit_tracker_widget.dart';
 import 'package:anime_waifu/widgets/launcher/news_headlines_widget.dart';
 import 'package:anime_waifu/widgets/launcher/focus_mode_widget.dart';
 import 'package:anime_waifu/widgets/launcher/screen_time_widget.dart';
@@ -60,18 +54,12 @@ class WidgetGrid extends StatelessWidget {
       ),
       'wellness_dashboard': () => const WellnessDashboardWidget(),
       'music_player': () => const MusicPlayerWidget(),
-      'activity_rings': () => const ActivityRingsWidget(),
       'world_clock': () => const WorldClockWidget(),
-      'battery_tips': () => const BatteryTipsWidget(),
       'pomodoro': () => const PomodoroTimerWidget(),
-      'daily_quote': () => const DailyQuoteWidget(),
       'recent_apps': () => const RecentAppsWidget(),
-      'magic_ball': () => const MagicEightBall(),
       'system_stats': () => const SystemStatsWidget(),
       'mini_calendar': () => const MiniCalendarWidget(),
-      'quick_contacts': () => const QuickContactsWidget(),
       'clock_face': () => const ClockFaceWidget(),
-      'habit_tracker': () => const HabitTrackerWidget(),
       'news_headlines': () => const NewsHeadlinesWidget(),
       'focus_mode': () => const FocusModeWidget(),
       'screen_time': () => const ScreenTimeTrackerWidget(),

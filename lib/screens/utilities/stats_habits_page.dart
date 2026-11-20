@@ -1,6 +1,8 @@
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:async' show unawaited;
 import 'dart:convert';
+import 'dart:math' as math;
+import 'package:anime_waifu/config/launcher_colors.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -19,6 +21,7 @@ class _StatsAndHabitsPageState extends State<StatsAndHabitsPage>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
   Map<String, int> _topicCounts = {};
+  List<Map<String, dynamic>> _featureStats = <Map<String, dynamic>>[];
 
   // Habits
   List<Map<String, dynamic>> _habits = [];
@@ -34,6 +37,7 @@ class _StatsAndHabitsPageState extends State<StatsAndHabitsPage>
     _tabController = TabController(length: 2, vsync: this);
     _loadStats();
     _loadHabits();
+    _loadFeatureStats();
   }
 
   @override
@@ -104,6 +108,24 @@ class _StatsAndHabitsPageState extends State<StatsAndHabitsPage>
             ..sort((a, b) => b.value.compareTo(a.value)),
         );
       });
+    }
+  }
+
+  Future<void> _loadFeatureStats() async {
+    try {
+      final rows = await AppDB.instance.allFeatureStats();
+      if (!mounted) return;
+      setState(() {
+        _featureStats = rows
+            .where(
+              (row) =>
+                  ((row['usageCount'] as num?)?.toInt() ?? 0) > 0,
+            )
+            .take(6)
+            .toList();
+      });
+    } catch (e, st) {
+      AppLogger.error('stats_habits_page', 'feature stats failed', e, st);
     }
   }
 
@@ -244,84 +266,204 @@ class _StatsAndHabitsPageState extends State<StatsAndHabitsPage>
     ).then((_) => tc.dispose());
   }
 
-  Widget _buildStatsTab() {
-    return ListView(
-      padding: const EdgeInsets.all(20),
-      children: [
-        Text(
-          'Relationship status',
+  Widget _glassCard({required Widget child}) {
+    final primary = Theme.of(context).colorScheme.primary;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Colors.white.withValues(alpha: 0.06),
+            Colors.white.withValues(alpha: 0.025),
+          ],
+        ),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: primary.withValues(alpha: 0.16), width: 0.8),
+        boxShadow: [
+          BoxShadow(
+            color: primary.withValues(alpha: 0.10),
+            blurRadius: 20,
+            spreadRadius: -10,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: child,
+    );
+  }
+
+  Widget _sectionTitle(String title) => Padding(
+        padding: const EdgeInsets.only(left: 4),
+        child: Text(
+          title.toUpperCase(),
           style: GoogleFonts.outfit(
-            color: Colors.white.withValues(alpha: 0.54),
-            fontSize: 16,
+            color: Colors.white.withValues(alpha: 0.45),
+            fontSize: 11,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 1.2,
           ),
         ),
-        const SizedBox(height: 10),
-        Container(
-          padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(
-            color: Colors.white10,
-            borderRadius: BorderRadius.circular(16),
-          ),
+      );
+
+  Widget _buildStatsTab() {
+    final primary = Theme.of(context).colorScheme.primary;
+    final maxUses = _featureStats.fold<int>(
+      0,
+      (max, row) => math.max(max, (row['usageCount'] as num?)?.toInt() ?? 0),
+    );
+
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
+      children: [
+        _sectionTitle('Relationship with Zero Two'),
+        const SizedBox(height: 8),
+        _glassCard(
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Text(
                 '${AffectionService.instance.points} 💖',
                 style: GoogleFonts.outfit(
-                  fontSize: 32,
+                  fontSize: 34,
                   fontWeight: FontWeight.bold,
                   color: AffectionService.instance.levelColor,
                 ),
               ),
-              const SizedBox(height: 5),
+              const SizedBox(height: 4),
               Text(
                 AffectionService.instance.levelName,
                 style: GoogleFonts.outfit(fontSize: 18, color: Colors.white),
               ),
-              const SizedBox(height: 15),
-              LinearProgressIndicator(
-                value: AffectionService.instance.levelProgress,
-                backgroundColor: Colors.white12,
-                color: AffectionService.instance.levelColor,
-                minHeight: 8,
+              const SizedBox(height: 16),
+              ClipRRect(
                 borderRadius: BorderRadius.circular(4),
-              ),
-              const SizedBox(height: 15),
-              Text(
-                '🔥 Daily Streak: ${AffectionService.instance.streakDays} days',
-                style: GoogleFonts.outfit(
-                  color: Colors.orangeAccent,
-                  fontWeight: FontWeight.bold,
+                child: LinearProgressIndicator(
+                  value: AffectionService.instance.levelProgress,
+                  backgroundColor: Colors.white.withValues(alpha: 0.10),
+                  color: AffectionService.instance.levelColor,
+                  minHeight: 8,
                 ),
+              ),
+              const SizedBox(height: 14),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(Icons.local_fire_department_rounded,
+                      size: 16, color: LauncherColors.orange),
+                  const SizedBox(width: 6),
+                  Text(
+                    '${AffectionService.instance.streakDays} day streak',
+                    style: GoogleFonts.outfit(
+                      color: Colors.white.withValues(alpha: 0.82),
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
         ),
-        const SizedBox(height: 30),
         if (_topicCounts.isNotEmpty) ...[
-          Text(
-            'Favorite Topics',
-            style: GoogleFonts.outfit(
-              color: Colors.white.withValues(alpha: 0.54),
-              fontSize: 16,
+          const SizedBox(height: 22),
+          _sectionTitle('Interaction topics'),
+          const SizedBox(height: 8),
+          _glassCard(
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: _topicCounts.entries
+                  .map(
+                    (e) => Chip(
+                      label: Text('${e.key} · ${e.value}'),
+                      backgroundColor: primary.withValues(alpha: 0.12),
+                      side: BorderSide(color: primary.withValues(alpha: 0.22)),
+                      labelStyle: const TextStyle(color: Colors.white),
+                    ),
+                  )
+                  .toList(),
             ),
           ),
-          const SizedBox(height: 10),
-          Wrap(
-            spacing: 10,
-            runSpacing: 10,
-            children: _topicCounts.entries
-                .map(
-                  (e) => Chip(
-                    label: Text('${e.key} (${e.value})'),
-                    backgroundColor: Colors.white12,
-                    labelStyle: const TextStyle(color: Colors.white),
-                  ),
-                )
-                .toList(),
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton.icon(
+              onPressed: () =>
+                  Navigator.pushNamed(context, '/chat-analytics'),
+              icon: Icon(Icons.analytics_outlined, size: 15, color: primary),
+              label: Text(
+                'Full chat analytics',
+                style: TextStyle(color: primary, fontWeight: FontWeight.w600),
+              ),
+            ),
           ),
         ],
+        const SizedBox(height: 8),
+        _sectionTitle('Usage history'),
+        const SizedBox(height: 8),
+        _glassCard(
+          child: _featureStats.isEmpty
+              ? Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 10),
+                  child: Text(
+                    'No feature usage recorded yet.',
+                    textAlign: TextAlign.center,
+                    style: GoogleFonts.outfit(
+                      color: Colors.white.withValues(alpha: 0.45),
+                      fontSize: 13,
+                    ),
+                  ),
+                )
+              : Column(
+                  children: _featureStats.map((row) {
+                    final name = (row['featureId'] ?? 'feature').toString();
+                    final count = (row['usageCount'] as num?)?.toInt() ?? 0;
+                    final progress =
+                        maxUses == 0 ? 0.0 : count / maxUses;
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  name.replaceAll('_', ' '),
+                                  style: GoogleFonts.outfit(
+                                    color: Colors.white.withValues(alpha: 0.82),
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                              Text(
+                                '$count opens',
+                                style: GoogleFonts.outfit(
+                                  color: primary,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 6),
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(3),
+                            child: LinearProgressIndicator(
+                              value: progress.toDouble(),
+                              backgroundColor:
+                                  Colors.white.withValues(alpha: 0.08),
+                              color: primary,
+                              minHeight: 5,
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  }).toList(),
+                ),
+        ),
       ],
     );
   }
@@ -419,29 +561,76 @@ class _StatsAndHabitsPageState extends State<StatsAndHabitsPage>
 
   @override
   Widget build(BuildContext context) {
+    final primary = Theme.of(context).colorScheme.primary;
     return Scaffold(
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      backgroundColor: LauncherColors.surfaceDark,
       appBar: AppBar(
-        title: Text(
-          'Stats & Habits',
-          style: GoogleFonts.outfit(fontWeight: FontWeight.bold),
+        title: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.insights_rounded, color: primary, size: 18),
+            const SizedBox(width: 8),
+            Text(
+              'Activity & Habits',
+              style: GoogleFonts.outfit(
+                fontWeight: FontWeight.bold,
+                color: Colors.white,
+              ),
+            ),
+          ],
         ),
         backgroundColor: Colors.transparent,
         elevation: 0,
+        flexibleSpace: Container(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                LauncherColors.secondary.withValues(alpha: 0.18),
+                Colors.transparent,
+              ],
+            ),
+          ),
+        ),
         bottom: TabBar(
           controller: _tabController,
-          indicatorColor: Theme.of(context).primaryColor,
-          labelColor: Colors.white,
-          unselectedLabelColor: Colors.white.withValues(alpha: 0.54),
+          indicatorColor: primary,
+          labelColor: primary,
+          unselectedLabelColor: Colors.white.withValues(alpha: 0.45),
           tabs: const [
-            Tab(text: 'Stats', icon: Icon(Icons.bar_chart)),
-            Tab(text: 'Habits', icon: Icon(Icons.check_box)),
+            Tab(text: 'Activity', icon: Icon(Icons.insights_rounded)),
+            Tab(text: 'Habits', icon: Icon(Icons.check_box_rounded)),
           ],
         ),
       ),
-      body: TabBarView(
-        controller: _tabController,
-        children: [_buildStatsTab(), _buildHabitsTab()],
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              LauncherColors.surface,
+              LauncherColors.surfaceDark,
+            ],
+          ),
+        ),
+        child: TweenAnimationBuilder<double>(
+          tween: Tween<double>(begin: 0, end: 1),
+          duration: const Duration(milliseconds: 420),
+          curve: Curves.easeOutCubic,
+          builder: (context, value, child) => Opacity(
+            opacity: value,
+            child: Transform.translate(
+              offset: Offset(0, (1 - value) * 14),
+              child: child,
+            ),
+          ),
+          child: TabBarView(
+            controller: _tabController,
+            children: [_buildStatsTab(), _buildHabitsTab()],
+          ),
+        ),
       ),
     );
   }

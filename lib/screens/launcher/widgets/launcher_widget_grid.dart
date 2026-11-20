@@ -6,24 +6,15 @@ import 'package:provider/provider.dart';
 import 'package:anime_waifu/config/launcher_colors.dart';
 import 'package:anime_waifu/core/providers/settings_provider.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
-import 'package:anime_waifu/widgets/launcher/section_header.dart';
 import 'package:anime_waifu/widgets/launcher/zero_two_companion_widget.dart';
 import 'package:anime_waifu/widgets/launcher/tasks_widget.dart';
 import 'package:anime_waifu/widgets/launcher/wellness_dashboard_widget.dart';
 import 'package:anime_waifu/widgets/launcher/music_player_widget.dart';
-import 'package:anime_waifu/widgets/launcher/activity_rings_widget.dart';
-import 'package:anime_waifu/widgets/launcher/battery_tips_widget.dart';
 import 'package:anime_waifu/widgets/launcher/pomodoro_timer_widget.dart';
-import 'package:anime_waifu/widgets/launcher/daily_quote_widget.dart';
 import 'package:anime_waifu/widgets/launcher/recent_apps_widget.dart';
-import 'package:anime_waifu/widgets/launcher/magic_eight_ball.dart';
-import 'package:anime_waifu/widgets/launcher/quick_contacts_widget.dart';
-import 'package:anime_waifu/widgets/launcher/habit_tracker_widget.dart';
 import 'package:anime_waifu/widgets/launcher/news_headlines_widget.dart';
 import 'package:anime_waifu/widgets/launcher/screen_time_widget.dart';
 import 'package:anime_waifu/widgets/launcher/analytics_dashboard_widget.dart';
-import 'package:anime_waifu/widgets/launcher/crypto_tracker_widget.dart';
-import 'package:anime_waifu/widgets/launcher/ai_insights_widget.dart';
 import 'package:anime_waifu/widgets/launcher/expense_tracker_widget.dart';
 import 'package:anime_waifu/widgets/launcher/smart_search_widget.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
@@ -56,19 +47,11 @@ class LauncherWidgetGrid extends StatelessWidget {
       'tasks': () => const TasksWidget(),
       'wellness_dashboard': () => const WellnessDashboardWidget(),
       'music_player': () => const MusicPlayerWidget(),
-      'activity_rings': () => const ActivityRingsWidget(),
-      'battery_tips': () => const BatteryTipsWidget(),
       'pomodoro': () => const PomodoroTimerWidget(),
-      'daily_quote': () => const DailyQuoteWidget(),
       'recent_apps': () => const RecentAppsWidget(),
-      'magic_ball': () => const MagicEightBall(),
-      'quick_contacts': () => const QuickContactsWidget(),
-      'habit_tracker': () => const HabitTrackerWidget(),
       'news_headlines': () => const NewsHeadlinesWidget(),
       'screen_time': () => const ScreenTimeTrackerWidget(),
       'analytics_dashboard': () => const AnalyticsDashboardWidget(),
-      'crypto_tracker': () => const CryptoTrackerWidget(),
-      'ai_insights': () => const AIInsightsWidget(),
       'expense_tracker': () => const ExpenseTrackerWidget(),
       'smart_search': () => const SmartSearchWidget(),
     };
@@ -86,77 +69,6 @@ class LauncherWidgetGrid extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SectionHeader(
-            label: 'Widgets',
-            trailing: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 3,
-                  ),
-                  decoration: BoxDecoration(
-                    color: LauncherColors.secondary.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(
-                      color: LauncherColors.secondary.withValues(alpha: 0.14),
-                    ),
-                  ),
-                  child: Text(
-                    '${order.length}',
-                    style: GoogleFonts.orbitron(
-                      color: LauncherColors.secondary.withValues(alpha: 0.9),
-                      fontSize: 10,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                GestureDetector(
-                  onTap: onOpenCustomize,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 6,
-                    ),
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [
-                          LauncherColors.accent.withValues(alpha: 0.14),
-                          LauncherColors.secondary.withValues(alpha: 0.10),
-                        ],
-                      ),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.08),
-                        width: 0.8,
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(
-                          Icons.tune_rounded,
-                          color: LauncherColors.secondary,
-                          size: 12,
-                        ),
-                        const SizedBox(width: 4),
-                        Text(
-                          'Edit',
-                          style: GoogleFonts.outfit(
-                            color: Colors.white.withValues(alpha: 0.75),
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
           if (order.isEmpty)
             Container(
               width: double.infinity,
@@ -459,19 +371,11 @@ final Map<String, String> _widgetLabels = {
   'tasks': 'Tasks',
   'wellness_dashboard': 'Wellness Dashboard',
   'music_player': 'Music Player',
-  'activity_rings': 'Activity Rings',
-  'battery_tips': 'Battery Tips',
   'pomodoro': 'Pomodoro',
-  'daily_quote': 'Daily Quote',
   'recent_apps': 'Recent Apps',
-  'magic_ball': 'Magic 8 Ball',
-  'quick_contacts': 'Quick Contacts',
-  'habit_tracker': 'Habit Tracker',
   'news_headlines': 'News Headlines',
   'screen_time': 'Screen Time',
   'analytics_dashboard': 'Analytics Dashboard',
-  'crypto_tracker': 'Crypto Tracker',
-  'ai_insights': 'AI Insights',
   'expense_tracker': 'Expense Tracker',
   'smart_search': 'Smart Search',
 };
@@ -481,19 +385,11 @@ const Map<String, IconData> _widgetIcons = {
   'tasks': Icons.checklist_rounded,
   'wellness_dashboard': Icons.spa_rounded,
   'music_player': Icons.music_note_rounded,
-  'activity_rings': Icons.donut_large_rounded,
-  'battery_tips': Icons.battery_charging_full_rounded,
   'pomodoro': Icons.timelapse_rounded,
-  'daily_quote': Icons.format_quote_rounded,
   'recent_apps': Icons.history_rounded,
-  'magic_ball': Icons.circle_rounded,
-  'quick_contacts': Icons.contacts_rounded,
-  'habit_tracker': Icons.repeat_rounded,
   'news_headlines': Icons.newspaper_rounded,
   'screen_time': Icons.insights_rounded,
   'analytics_dashboard': Icons.bar_chart_rounded,
-  'crypto_tracker': Icons.currency_bitcoin_rounded,
-  'ai_insights': Icons.psychology_rounded,
   'expense_tracker': Icons.account_balance_wallet_rounded,
   'smart_search': Icons.travel_explore_rounded,
 };

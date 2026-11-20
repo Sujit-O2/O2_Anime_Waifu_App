@@ -1350,12 +1350,6 @@ class _MainDrawerState extends State<MainDrawer> {
                                       () => widget.onNavChanged(3),
                                     ),
                                     drawerTile(
-                                      'Themes',
-                                      Icons.palette_rounded,
-                                      tokens.glowColor,
-                                      () => widget.onNavChanged(4),
-                                    ),
-                                    drawerTile(
                                       'Geofence Settings',
                                       Icons.map_rounded,
                                       Colors.tealAccent,
@@ -1366,24 +1360,6 @@ class _MainDrawerState extends State<MainDrawer> {
                                       badge: 'GPS',
                                     ),
                                     drawerTile(
-                                      'My Profile',
-                                      Icons.person_rounded,
-                                      Colors.blueAccent,
-                                      () => Navigator.pushNamed(
-                                        context,
-                                        '/profile',
-                                      ),
-                                    ),
-                                    drawerTile(
-                                      'Achievements',
-                                      Icons.emoji_events_rounded,
-                                      Colors.amberAccent,
-                                      () => Navigator.pushNamed(
-                                        context,
-                                        '/achievements',
-                                      ),
-                                    ),
-                                    drawerTile(
                                       'App Icons',
                                       Icons.app_shortcut_rounded,
                                       Colors.deepPurpleAccent,
@@ -1392,19 +1368,6 @@ class _MainDrawerState extends State<MainDrawer> {
                                         '/app-icon-picker',
                                       ),
                                       badge: 'ART',
-                                    ),
-                                    drawerTile(
-                                      'Dev Config',
-                                      Icons.terminal_rounded,
-                                      Colors.greenAccent,
-                                      () => widget.onNavChanged(5),
-                                    ),
-                                    drawerTile(
-                                      'Debug Panel',
-                                      Icons.bug_report_rounded,
-                                      Colors.orangeAccent,
-                                      () => widget.onNavChanged(6),
-                                      badge: 'DEV',
                                     ),
                                     drawerTile(
                                       'About App',

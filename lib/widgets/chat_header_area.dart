@@ -74,9 +74,7 @@ class ChatHeaderArea extends StatelessWidget {
         ? 'INPUT DETECTED...'
         : isBusy
         ? 'PROCESSING...'
-        : wakeWordRunning
-        ? 'SYSTEM READY'
-        : (wakeWordEnabledByUser ? 'SYSTEM READY' : 'ONLINE');
+        : 'ONLINE';
     final avatarCore = Container(
       width: 68,
       height: 68,
@@ -280,17 +278,17 @@ class ChatHeaderArea extends StatelessWidget {
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       colors: [
-                        tokens.glowColor.withValues(alpha: 0.16),
-                        tokens.glowColor.withValues(alpha: 0.06),
+                        LauncherColors.red.withValues(alpha: 0.16),
+                        LauncherColors.red.withValues(alpha: 0.06),
                       ],
                     ),
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(
-                      color: tokens.glowColor.withValues(alpha: 0.32),
+                      color: LauncherColors.red.withValues(alpha: 0.32),
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: tokens.glowColor.withValues(
+                        color: LauncherColors.red.withValues(
                           alpha: 0.12,
                         ),
                         blurRadius: 8,
@@ -301,16 +299,16 @@ class ChatHeaderArea extends StatelessWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(
+                      const Icon(
                         Icons.favorite_rounded,
-                        color: tokens.glowColor,
+                        color: LauncherColors.red,
                         size: 9,
                       ),
                       const SizedBox(width: 3),
                       Text(
                         '${AffectionService.instance.points} pts',
                         style: GoogleFonts.outfit(
-                          color: tokens.glowColor,
+                          color: LauncherColors.red,
                           fontSize: 9,
                           fontWeight: FontWeight.w700,
                         ),

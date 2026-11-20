@@ -26,7 +26,6 @@ import 'package:anime_waifu/models/chat_message.dart';
 import 'package:anime_waifu/screens/utilities/daily_ritual_page.dart';
 // Screens now registered in AppRouter — only keep direct references
 import 'package:anime_waifu/screens/utilities/features_hub_page.dart';
-import 'package:anime_waifu/screens/utilities/stats_habits_page.dart';
 import 'package:anime_waifu/screens/utilities/main_themes.dart';
 // Additional screen imports for part files
 // Voice call screen removed per user request
@@ -406,6 +405,7 @@ class _ChatHomePageState extends State<ChatHomePage>
 
   bool get _advancedStrictWake => _sp.advancedStrictWake;
   bool get _hapticFeedbackEnabled => _sp.hapticFeedbackEnabled;
+  bool _statsNavPressed = false;
   bool get _wakePopupEnabled => _sp.wakePopupEnabled;
   bool get _autoScrollChat => _sp.autoScrollChat;
   double get _ttsSpeed => _sp.ttsSpeed;
@@ -5282,50 +5282,91 @@ class _ChatHomePageState extends State<ChatHomePage>
                                         ),
                                         const SizedBox(width: 6),
                                       ],
-                                      // Stats & Habits Button — 42px glass
-                                      GestureDetector(
-                                        onTap: () {
-                                          if (_hapticFeedbackEnabled) {
-                                            HapticGate.run(
-                                              HapticFeedback.selectionClick,
-                                            );
-                                          }
-                                          Navigator.push(
-                                            context,
-                                            MaterialPageRoute(
-                                              builder: (_) =>
-                                                  const StatsAndHabitsPage(),
-                                            ),
-                                          );
-                                        },
-                                        child: Container(
-                                          width: 42,
-                                          height: 42,
-                                          decoration: BoxDecoration(
-                                            gradient: LinearGradient(
-                                              colors: [
-                                                tokens.panelElevated.withValues(
-                                                  alpha: 0.9,
-                                                ),
-                                                tokens.panel.withValues(
-                                                  alpha: 0.85,
-                                                ),
-                                              ],
-                                            ),
-                                            borderRadius: BorderRadius.circular(
-                                              12,
-                                            ),
-                                            border: Border.all(
-                                              color: tokens.outline.withValues(
-                                                alpha: 0.22,
-                                              ),
-                                              width: 0.8,
-                                            ),
+                                      // Activity / Stats & Habits Button —
+                                      // 42px glass with neon-press feedback.
+                                      Semantics(
+                                        button: true,
+                                        label: 'Open activity and stats',
+                                        child: AnimatedScale(
+                                          scale: _statsNavPressed ? 0.88 : 1.0,
+                                          duration: const Duration(
+                                            milliseconds: 140,
                                           ),
-                                          child: Icon(
-                                            Icons.insights_rounded,
-                                            color: primary,
-                                            size: 20,
+                                          curve: Curves.easeOut,
+                                          child: GestureDetector(
+                                            onTapDown: (_) => setState(
+                                              () => _statsNavPressed = true,
+                                            ),
+                                            onTapUp: (_) async {
+                                              setState(
+                                                () => _statsNavPressed = false,
+                                              );
+                                              if (_hapticFeedbackEnabled) {
+                                                HapticGate.run(
+                                                  HapticFeedback.selectionClick,
+                                                );
+                                              }
+                                              await Navigator.pushNamed(
+                                                context,
+                                                '/stats-habits',
+                                              );
+                                            },
+                                            onTapCancel: () => setState(
+                                              () => _statsNavPressed = false,
+                                            ),
+                                            child: AnimatedContainer(
+                                              duration: const Duration(
+                                                milliseconds: 180,
+                                              ),
+                                              width: 42,
+                                              height: 42,
+                                              decoration: BoxDecoration(
+                                                gradient: LinearGradient(
+                                                  colors: [
+                                                    primary.withValues(
+                                                      alpha:
+                                                          _statsNavPressed
+                                                              ? 0.30
+                                                              : 0.16,
+                                                    ),
+                                                    tokens.panel.withValues(
+                                                      alpha: 0.85,
+                                                    ),
+                                                  ],
+                                                ),
+                                                borderRadius:
+                                                    BorderRadius.circular(12),
+                                                border: Border.all(
+                                                  color: primary.withValues(
+                                                    alpha:
+                                                        _statsNavPressed
+                                                            ? 0.55
+                                                            : 0.28,
+                                                  ),
+                                                  width: 0.8,
+                                                ),
+                                                boxShadow: [
+                                                  BoxShadow(
+                                                    color: primary.withValues(
+                                                      alpha:
+                                                          _statsNavPressed
+                                                              ? 0.34
+                                                              : 0.16,
+                                                    ),
+                                                    blurRadius:
+                                                        _statsNavPressed
+                                                            ? 18
+                                                            : 10,
+                                                    spreadRadius: -3,
+                                                  ),
+                                                ],
+                                              ),
+                                              child: Icon(
+                                                Icons.insights_rounded,
+                                                color: primary,
+                                                size: 20,
+                                              ),
+                                            ),
                                           ),
                                         ),
                                       ),
