@@ -7,6 +7,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/config/launcher_colors.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
+import 'package:anime_waifu/features/companion_actions/companion_quick_actions_launcher.dart';
 
 class PremiumChatInputBar extends StatefulWidget {
   final TextEditingController controller;
@@ -16,6 +17,9 @@ class PremiumChatInputBar extends StatefulWidget {
   final VoidCallback? onImagePick;
   final VoidCallback? onSurpriseMe;
   final VoidCallback? onAssistantOverlay;
+  final VoidCallback? onCompanionQuickActions;
+  final bool companionLauncherEnabled;
+  final bool isCompanionMenuOpen;
   final bool hasImage;
   final bool isListening;
   final bool isThinking;
@@ -30,6 +34,9 @@ class PremiumChatInputBar extends StatefulWidget {
     this.onImagePick,
     this.onSurpriseMe,
     this.onAssistantOverlay,
+    this.onCompanionQuickActions,
+    this.companionLauncherEnabled = false,
+    this.isCompanionMenuOpen = false,
     this.hasImage = false,
     this.isListening = false,
     this.isThinking = false,
@@ -43,6 +50,18 @@ class PremiumChatInputBar extends StatefulWidget {
 class _PremiumChatInputBarState extends State<PremiumChatInputBar> {
   bool _hasText = false;
   bool _isFocused = false;
+  DateTime? _lastAvatarTap;
+
+  void _onAvatarTap() {
+    final now = DateTime.now();
+    if (_lastAvatarTap != null &&
+        now.difference(_lastAvatarTap!) < const Duration(milliseconds: 220)) {
+      return;
+    }
+    _lastAvatarTap = now;
+    HapticGate.run(HapticFeedback.selectionClick);
+    widget.onCompanionQuickActions?.call();
+  }
 
   @override
   void initState() {
@@ -167,21 +186,59 @@ class _PremiumChatInputBarState extends State<PremiumChatInputBar> {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              GestureDetector(
-                onTap: widget.onAssistantOverlay,
-                child: Container(
-                  width: 42,
-                  height: 42,
-                  margin: const EdgeInsets.only(right: 8, bottom: 1),
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(color: accent.withValues(alpha: 0.7)),
-                  ),
-                  child: ClipOval(
-                    child: Image.asset(
-                      profile.avatar,
-                      cacheWidth: 96,
-                      fit: BoxFit.cover,
+              Semantics(
+                button: true,
+                label: widget.companionLauncherEnabled
+                    ? (widget.isCompanionMenuOpen
+                          ? 'Close Zero Two quick actions'
+                          : 'Open Zero Two quick actions')
+                    : 'Open assistant overlay',
+                child: TapRegion(
+                  groupId: companionQuickActionsTapRegionId,
+                  onTapOutside: (_) {},
+                  child: GestureDetector(
+                    onTap: widget.companionLauncherEnabled
+                        ? _onAvatarTap
+                        : widget.onAssistantOverlay,
+                    onLongPress: widget.companionLauncherEnabled
+                        ? widget.onAssistantOverlay
+                        : null,
+                    child: AnimatedScale(
+                      scale: widget.isCompanionMenuOpen ? 1.05 : 1,
+                      duration: const Duration(milliseconds: 180),
+                      curve: Curves.easeOutCubic,
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 180),
+                        curve: Curves.easeOutCubic,
+                        width: 42,
+                        height: 42,
+                        margin: const EdgeInsets.only(right: 8, bottom: 1),
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: widget.isCompanionMenuOpen
+                                ? accent
+                                : accent.withValues(alpha: 0.7),
+                            width: widget.isCompanionMenuOpen ? 1.6 : 1,
+                          ),
+                          boxShadow: widget.isCompanionMenuOpen
+                              ? [
+                                  BoxShadow(
+                                    color: accent.withValues(alpha: 0.55),
+                                    blurRadius: 16,
+                                    spreadRadius: 1,
+                                  ),
+                                ]
+                              : null,
+                        ),
+                        child: ClipOval(
+                          child: Image.asset(
+                            profile.avatar,
+                            cacheWidth: 96,
+                            fit: BoxFit.cover,
+                          ),
+                        ),
+                      ),
                     ),
                   ),
                 ),

@@ -11,6 +11,7 @@ import 'dart:ui';
 
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/core/constants.dart';
+import 'package:anime_waifu/core/router/app_router.dart';
 import 'package:anime_waifu/core/state/app_state_lifecycle_coordinator.dart';
 import 'package:anime_waifu/core/system_prompt_builder.dart';
 import 'package:anime_waifu/l10n/app_localizations.dart';
@@ -41,6 +42,9 @@ import 'package:anime_waifu/services/ai_personalization/personality_evolution_se
 import 'package:anime_waifu/services/ai_personalization/multi_agent_brain.dart';
 import 'package:anime_waifu/services/ai_personalization/personal_world_builder.dart';
 import 'package:anime_waifu/services/ai_personalization/personality_engine.dart';
+import 'package:anime_waifu/services/ai_personalization/mood_service.dart'
+    as mood_service;
+import 'package:anime_waifu/services/ui/mood_theme_service.dart' as mood_theme;
 import 'package:anime_waifu/services/ai_personalization/proactive_ai_service.dart';
 import 'package:anime_waifu/services/ai_personalization/real_world_presence_engine.dart';
 import 'package:anime_waifu/services/ai_personalization/self_reflection_service.dart';
@@ -131,6 +135,10 @@ import 'package:anime_waifu/core/services/haptic_gate.dart';
 import 'package:anime_waifu/core/navigation/embedded_back_bridge.dart';
 import 'package:anime_waifu/widgets/launcher_home_action_scope.dart';
 import 'package:anime_waifu/core/security/permission_request_queue.dart';
+import 'package:anime_waifu/features/companion_actions/companion_action.dart';
+import 'package:anime_waifu/features/companion_actions/companion_action_registry.dart';
+import 'package:anime_waifu/features/companion_actions/companion_quick_actions_launcher.dart';
+import 'package:anime_waifu/features/companion_actions/companion_quick_actions_settings.dart';
 
 class ChatHomePage extends StatefulWidget {
   /// When true, this page is a tab inside [LauncherShell] — the shell owns
@@ -243,6 +251,13 @@ class _ChatHomePageState extends State<ChatHomePage>
   String get _currentMoodLabel => _cp.currentMoodLabel;
   set _currentMoodLabel(String v) => _cp.currentMoodLabel = v;
   // getter removed — was unused
+
+  // ── Companion Quick Actions (existing avatar → shortcut launcher) ──────
+  bool _companionQuickActionsOpen = false;
+  final Set<String> _companionRegisteredActionIds = <String>{};
+
+  CompanionQuickActionsSettings get _companionActionSettings =>
+      context.read<CompanionQuickActionsSettings>();
 
   static const _surpriseActivities = [
     '🎮 Let\'s play Rock Paper Scissors!',
@@ -588,6 +603,8 @@ class _ChatHomePageState extends State<ChatHomePage>
       duration: const Duration(milliseconds: 600),
       vsync: this,
     );
+
+    _registerCompanionActions();
 
     _speechService.onResult = _handleSpeechResult;
     // FEAT-AI-004: show the detected voice emotion as a chip above the chat.
@@ -2307,6 +2324,10 @@ class _ChatHomePageState extends State<ChatHomePage>
   @override
   void dispose() {
     _isDisposed = true;
+    CompanionActionRegistry.instance.unregisterAll(
+      _companionRegisteredActionIds,
+    );
+    _companionRegisteredActionIds.clear();
     if (widget.embedInShell) {
       EmbeddedBackBridge.unregister(_handleEmbeddedBack);
     }
@@ -5135,6 +5156,10 @@ class _ChatHomePageState extends State<ChatHomePage>
           canPop: false,
           onPopInvokedWithResult: (bool didPop, _) {
             if (didPop) return;
+            if (_companionQuickActionsOpen) {
+              _closeCompanionQuickActions();
+              return;
+            }
             // Embedded in LauncherShell: only handle chat's internal pages.
             // Tab exit / app exit is owned by the shell via EmbeddedBackBridge.
             if (_navIndex != 0) {
@@ -5696,10 +5721,7 @@ class _ChatHomePageState extends State<ChatHomePage>
                       },
                     ),
                   ),
-                  if (!_liteModeEnabled &&
-                      _navIndex == 0 &&
-                      _messages.isEmpty &&
-                      !_isBusy)
+                  if (!_liteModeEnabled && _navIndex == 0)
                     Positioned.fill(child: ParticleOverlay(key: _particleKey)),
                   // ── Multi-Select Delete Action Bar ────────────────────────────
                   if (_isMultiSelectMode)
@@ -5837,6 +5859,314 @@ class _ChatHomePageState extends State<ChatHomePage>
         });
       },
     );
+  }
+
+  // ── Companion Quick Actions ────────────────────────────────────────────────
+
+  void _toggleCompanionQuickActions() {
+    if (!mounted || !_companionActionSettings.enabled) return;
+    setState(() => _companionQuickActionsOpen = !_companionQuickActionsOpen);
+  }
+
+  void _closeCompanionQuickActions() {
+    if (!mounted || !_companionQuickActionsOpen) return;
+    setState(() => _companionQuickActionsOpen = false);
+  }
+
+  Future<void> _executeCompanionAction(
+    String id,
+    CompanionActionInvocation invocation,
+  ) {
+    return CompanionActionRegistry.instance.execute(id, invocation);
+  }
+
+  CompanionAction _companionAction(
+    String id,
+    Future<void> Function(CompanionActionInvocation invocation) handler,
+  ) {
+    final definition = CompanionActionCatalog.find(id);
+    if (definition == null) {
+      throw StateError('Unknown companion action id: $id');
+    }
+    return CompanionAction(definition: definition, execute: handler);
+  }
+
+  void _registerCompanionActions() {
+    final actions = <CompanionAction>[
+      _companionAction(
+        CompanionActionIds.characterHappy,
+        (_) async => _companionApplyExpression(
+          CompanionMood.joy,
+          mood_service.WaifuMood.happy,
+          'excited',
+        ),
+      ),
+      _companionAction(
+        CompanionActionIds.characterAngry,
+        (_) async => _companionApplyExpression(
+          CompanionMood.tsundere,
+          mood_service.WaifuMood.cold,
+          'curious',
+        ),
+      ),
+      _companionAction(
+        CompanionActionIds.characterShy,
+        (_) async => _companionApplyExpression(
+          CompanionMood.affectionate,
+          mood_service.WaifuMood.clingy,
+          'shy',
+        ),
+      ),
+      _companionAction(
+        CompanionActionIds.characterSad,
+        (_) async => _companionApplyExpression(
+          CompanionMood.melancholy,
+          mood_service.WaifuMood.sad,
+          'sad',
+        ),
+      ),
+      _companionAction(
+        CompanionActionIds.characterSurprised,
+        (_) async => _companionApplyExpression(
+          CompanionMood.neutral,
+          mood_service.WaifuMood.playful,
+          'curious',
+        ),
+      ),
+      _companionAction(CompanionActionIds.characterCute, (_) async {
+        _companionApplyExpression(
+          CompanionMood.joy,
+          mood_service.WaifuMood.happy,
+          'love',
+        );
+      }),
+      _companionAction(
+        CompanionActionIds.characterRandomMood,
+        (_) async => _companionRandomMood(),
+      ),
+      _companionAction(
+        CompanionActionIds.characterRandomReaction,
+        (_) async => _companionRandomReaction(),
+      ),
+
+      _companionAction(
+        CompanionActionIds.gameTwentyQuestions,
+        (_) => _companionOpenGame(AppRouter.twentyQuestions),
+      ),
+      _companionAction(
+        CompanionActionIds.gameTruthOrDare,
+        (_) => _companionOpenGame(AppRouter.truthOrDare),
+      ),
+      _companionAction(CompanionActionIds.gameRockPaperScissors, (_) async {
+        _companionSendPrompt('🎮 Let\'s play Rock Paper Scissors!');
+      }),
+      _companionAction(CompanionActionIds.gameGuessCharacter, (_) async {
+        _companionSendPrompt(
+          '🎭 Let\'s play Guess the Character. Think of an anime character and I\'ll ask yes/no questions!',
+        );
+      }),
+      _companionAction(
+        CompanionActionIds.gameMemory,
+        (_) => _companionOpenGame(AppRouter.memoryMatch),
+      ),
+      _companionAction(
+        CompanionActionIds.gameQuiz,
+        (_) => _companionOpenGame(AppRouter.animeQuiz),
+      ),
+      _companionAction(CompanionActionIds.gameRiddles, (_) async {
+        _companionSendPrompt('🧩 Ask me a riddle, Zero Two!');
+      }),
+
+      _companionAction(CompanionActionIds.surpriseConversation, (_) async {
+        _companionSendPrompt(
+          _surpriseActivities[math.Random().nextInt(
+            _surpriseActivities.length,
+          )],
+        );
+      }),
+      _companionAction(CompanionActionIds.surpriseFunny, (_) async {
+        _companionSendPrompt('😂 Tell me something silly, Zero Two~');
+      }),
+      _companionAction(CompanionActionIds.surpriseRomantic, (_) async {
+        _companionSendPrompt('💋 Say something romantic to me~');
+      }),
+      _companionAction(CompanionActionIds.surpriseQuestion, (_) async {
+        _companionSendPrompt('❓ Ask me an unexpected question!');
+      }),
+      _companionAction(
+        CompanionActionIds.surpriseReaction,
+        (_) async => _companionRandomReaction(),
+      ),
+      _companionAction(
+        CompanionActionIds.surpriseEvent,
+        (_) async => _companionSpecialEvent(),
+      ),
+
+      _companionAction(CompanionActionIds.voiceConversation, (_) async {
+        await _toggleManualMic();
+      }),
+      _companionAction(
+        CompanionActionIds.voiceReaction,
+        (_) async => _companionVoiceReaction(),
+      ),
+      _companionAction(CompanionActionIds.voiceShortcuts, (invocation) async {
+        invocation.setCategoryFilter(CompanionActionCategory.voice);
+      }),
+      _companionAction(
+        CompanionActionIds.voiceSpeechAnimation,
+        (_) async => _companionSpeechAnimation(),
+      ),
+
+      _companionAction(CompanionActionIds.effectCharacterAnimation, (_) async {
+        _triggerParticles('excited');
+        _companionRandomMood();
+      }),
+      _companionAction(CompanionActionIds.effectFacialExpression, (_) async {
+        _companionRandomMood();
+      }),
+      _companionAction(CompanionActionIds.effectChatEffects, (_) async {
+        const effects = ['love', 'amused', 'excited', 'curious', 'flirty'];
+        _triggerParticles(effects[math.Random().nextInt(effects.length)]);
+      }),
+      _companionAction(CompanionActionIds.effectReactionAnimation, (_) async {
+        _triggerParticles('love');
+      }),
+      _companionAction(CompanionActionIds.moreAllActions, (invocation) async {
+        invocation.showAllActions();
+      }),
+      _companionAction(CompanionActionIds.moreCustomize, (_) async {
+        if (!mounted) return;
+        setState(() => _navIndex = 3);
+      }),
+    ];
+
+    CompanionActionRegistry.instance.registerAll(actions);
+    _companionRegisteredActionIds.addAll(actions.map((action) => action.id));
+  }
+
+  List<CompanionActionDefinition> _companionVisibleDefinitions(
+    CompanionQuickActionsSettings settings,
+  ) {
+    final available = CompanionActionRegistry.instance.registered
+        .where((action) => action.supported)
+        .map((action) => action.id)
+        .toList(growable: false);
+    return [
+      for (final id in settings.resolveVisibleIds(available))
+        CompanionActionCatalog.find(id)!,
+    ];
+  }
+
+  void _companionSendPrompt(String prompt) {
+    if (!mounted) return;
+    _textController.text = prompt;
+    unawaited(_handleTextInput());
+  }
+
+  Future<void> _companionOpenGame(String route) async {
+    if (!mounted) return;
+    await Navigator.pushNamed(context, route);
+  }
+
+  void _companionApplyExpression(
+    CompanionMood mood,
+    mood_service.WaifuMood serviceMood,
+    String particles,
+  ) {
+    if (!mounted) return;
+    MoodStateEngine.instance.currentMood.value = mood;
+    MoodStateEngine.instance.persist();
+    mood_service.MoodService.instance.currentMood.value = serviceMood;
+    mood_theme.MoodThemeService.instance.updateMood(serviceMood);
+    setState(() => _currentMoodLabel = mood.label);
+    _triggerParticles(particles);
+    if (_companionActionSettings.hapticsEnabled) {
+      HapticGate.run(HapticFeedback.lightImpact);
+    }
+  }
+
+  void _companionRandomMood() {
+    final options = <(CompanionMood, mood_service.WaifuMood, String)>[
+      (CompanionMood.joy, mood_service.WaifuMood.happy, 'excited'),
+      (CompanionMood.tsundere, mood_service.WaifuMood.jealous, 'curious'),
+      (CompanionMood.affectionate, mood_service.WaifuMood.clingy, 'shy'),
+      (CompanionMood.melancholy, mood_service.WaifuMood.sad, 'sad'),
+      (CompanionMood.sleepy, mood_service.WaifuMood.sleepy, 'curious'),
+    ];
+    final pick = options[math.Random().nextInt(options.length)];
+    _companionApplyExpression(pick.$1, pick.$2, pick.$3);
+  }
+
+  void _companionRandomReaction() {
+    final reactions = <VoidCallback>[
+      () => _companionApplyExpression(
+        CompanionMood.joy,
+        mood_service.WaifuMood.playful,
+        'amused',
+      ),
+      () => _companionApplyExpression(
+        CompanionMood.affectionate,
+        mood_service.WaifuMood.clingy,
+        'love',
+      ),
+      () => _triggerParticles('flirty'),
+      () => _companionSendPrompt('✨ Give me a random reaction, Zero Two!'),
+    ];
+    reactions[math.Random().nextInt(reactions.length)]();
+  }
+
+  void _companionVoiceReaction() {
+    if (!mounted) return;
+    final emotion =
+        EmotionType.values[math.Random().nextInt(EmotionType.values.length)];
+    final reaction = VoiceEmotion(
+      emotion: emotion,
+      confidence: 0.9,
+      pitch: 160,
+      tempo: 120,
+      volume: 0.5,
+      features: EmotionFeatures.neutral(),
+    );
+    setState(() => _lastVoiceEmotion = reaction);
+    _pendingVoiceEmotion = reaction;
+    _companionSendPrompt(
+      'React to me in your ${emotion.label.toLowerCase()} voice~',
+    );
+  }
+
+  Future<void> _companionSpeechAnimation() async {
+    if (!mounted) return;
+    String? reply;
+    for (final message in _messages.reversed) {
+      if (message.role == 'assistant') {
+        reply = message.content;
+        break;
+      }
+    }
+    if (reply == null || reply.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Ask Zero Two something first to replay her voice.'),
+        ),
+      );
+      return;
+    }
+    await _speakAssistantText(reply);
+  }
+
+  Future<void> _companionSpecialEvent() async {
+    String? moment;
+    try {
+      moment = await EmotionalMomentEngine.instance.checkForMoment();
+    } catch (_) {
+      moment = null;
+    }
+    if (moment != null && mounted) {
+      _appendMessage(ChatMessage(role: 'assistant', content: moment));
+      _triggerParticles('love');
+      return;
+    }
+    _companionSendPrompt('🎉 Surprise me with something special!');
   }
 
   // ── Liveliness helpers ─────────────────────────────────────────────────────
@@ -6014,6 +6344,7 @@ class _ChatHomePageState extends State<ChatHomePage>
   Widget _buildInputArea() {
     final theme = Theme.of(context);
     final primary = theme.colorScheme.primary;
+    final companionSettings = context.watch<CompanionQuickActionsSettings>();
     final isListening = _speechService.listening;
     final keyboardHeight = MediaQuery.viewInsetsOf(context).bottom;
     final navPadding = MediaQuery.paddingOf(context).bottom;
@@ -6060,6 +6391,16 @@ class _ChatHomePageState extends State<ChatHomePage>
                     imageFile: img,
                     onRemove: _removeSelectedImage,
                   ),
+                if (companionSettings.enabled)
+                  CompanionQuickActionsLauncher(
+                    isOpen: _companionQuickActionsOpen,
+                    actions: _companionVisibleDefinitions(companionSettings),
+                    registeredIds: _companionRegisteredActionIds,
+                    settings: companionSettings,
+                    accentColor: primary,
+                    onClose: _closeCompanionQuickActions,
+                    onExecute: _executeCompanionAction,
+                  ),
                 // BEAST input bar — perfect alignment, buttery morph
                 RepaintBoundary(
                   child: PremiumChatInputBar(
@@ -6078,6 +6419,12 @@ class _ChatHomePageState extends State<ChatHomePage>
                     onSurpriseMe: _fireSurpriseMe,
                     onAssistantOverlay: () =>
                         unawaited(_launchAssistantOverlay()),
+                    onCompanionQuickActions: companionSettings.enabled
+                        ? _toggleCompanionQuickActions
+                        : null,
+                    companionLauncherEnabled: companionSettings.enabled,
+                    isCompanionMenuOpen:
+                        companionSettings.enabled && _companionQuickActionsOpen,
                     hasImage: _selectedImage != null,
                     isListening: isListening,
                     isThinking: _isBusy || _isSubmittingText,
