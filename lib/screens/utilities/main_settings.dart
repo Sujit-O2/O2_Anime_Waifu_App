@@ -12,6 +12,7 @@ import 'package:anime_waifu/core/providers/chat_provider.dart';
 import 'package:anime_waifu/core/providers/settings_provider.dart';
 import 'package:anime_waifu/core/providers/theme_provider.dart';
 import 'package:anime_waifu/core/providers/voice_provider.dart';
+import 'package:anime_waifu/features/companion_actions/companion_quick_actions_settings_section.dart';
 import 'package:anime_waifu/screens/utilities/dashboard_page.dart';
 import 'package:anime_waifu/screens/utilities/advanced_settings_page.dart';
 import 'package:anime_waifu/screens/utilities/gacha_page.dart';
@@ -2094,6 +2095,11 @@ class _SettingsPageState extends State<SettingsPage> {
                           ],
                         ),
                       ),
+                      const SizedBox(height: 20),
+                    ]),
+                    const SizedBox(height: 16),
+                    _settingsSectionCard('COMPANION QUICK ACTIONS', [
+                      const CompanionQuickActionsSettingsSection(),
                       const SizedBox(height: 20),
                     ]),
                     const SizedBox(height: 16),
