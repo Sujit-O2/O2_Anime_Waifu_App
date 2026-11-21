@@ -1,0 +1,99 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
+import 'package:anime_waifu/services/ai/conversation_intent_classifier.dart';
+import 'package:anime_waifu/services/audio_voice/voice_command_normalizer.dart';
+import 'package:anime_waifu/services/launcher/android_bridge.dart';
+import 'package:anime_waifu/services/launcher/app_registry_service.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+void main() {
+  final registry = AppRegistryService.instance;
+  final classifier = ConversationIntentClassifier.instance;
+
+  setUpAll(() async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    await PrefsCache.ensureInitialized();
+  });
+
+  setUp(() {
+    registry.clearPendingClarification();
+    registry.setInstalledAppsForTesting(<InstalledApp>[
+      const InstalledApp(packageName: 'com.whatsapp', name: 'WhatsApp'),
+      const InstalledApp(packageName: 'com.vscodium', name: 'VSCodium'),
+      const InstalledApp(packageName: 'com.android.chrome', name: 'Chrome'),
+    ]);
+  });
+
+  test('conversational questions never produce device actions', () async {
+    const examples = <String>[
+      'Who is your daddy?',
+      'Who created you?',
+      'Are you angry with me?',
+      'Do you love me?',
+      'What are you doing?',
+      'Can you tell me something interesting?',
+    ];
+    for (final text in examples) {
+      final intent = await classifier.classify(text);
+      expect(intent.hasAction, isFalse, reason: text);
+      expect(intent.isConversation, isTrue, reason: text);
+      expect(intent.shouldBypassShortcuts, isTrue, reason: text);
+    }
+  });
+
+  test('explicit polite commands still launch apps', () async {
+    final intent = await classifier.classify('Can you open WhatsApp?');
+    expect(intent.category, IntentCategory.appLaunch);
+    expect(intent.appQuery, 'whatsapp');
+    expect(intent.action, contains('App: WhatsApp'));
+  });
+
+  test('typo and alias resolve to an installed app', () async {
+    final typo = await classifier.classify('opne vscode');
+    expect(typo.category, IntentCategory.appLaunch);
+    expect(typo.action, contains('App: VSCodium'));
+
+    final alias = await classifier.classify('open code');
+    expect(alias.action, contains('App: VSCodium'));
+  });
+
+  test('ambiguous app matches ask for clarification', () async {
+    registry.setInstalledAppsForTesting(<InstalledApp>[
+      const InstalledApp(packageName: 'com.example.hypercode', name: 'Hyper Code'),
+      const InstalledApp(packageName: 'com.example.megacode', name: 'Mega Code'),
+    ]);
+    final first = await classifier.classify('open code');
+    expect(first.hasAction, isFalse);
+    expect(first.clarification, contains('Which one should I open'));
+
+    final answer = await classifier.classify(
+      'Hyper Code',
+      lastAssistantMessage: first.clarification,
+    );
+    expect(answer.hasAction, isTrue);
+    expect(answer.action, contains('App: Hyper Code'));
+  });
+
+  test('failed clarification asks again instead of launching nonsense', () async {
+    registry.setInstalledAppsForTesting(<InstalledApp>[
+      const InstalledApp(packageName: 'com.example.hypercode', name: 'Hyper Code'),
+      const InstalledApp(packageName: 'com.example.megacode', name: 'Mega Code'),
+    ]);
+    final first = await classifier.classify('open code');
+    final second = await classifier.classify(
+      'banana',
+      lastAssistantMessage: first.clarification,
+    );
+    expect(second.hasAction, isFalse);
+    expect(second.clarification, contains('could not find'));
+  });
+
+  test('normalizer accepts question-shaped explicit commands', () {
+    expect(
+      VoiceCommandNormalizer.normalize('can you open whatsapp?'),
+      contains('App: WhatsApp'),
+    );
+    expect(VoiceCommandNormalizer.normalize('who is your daddy?'), isNull);
+  });
+}

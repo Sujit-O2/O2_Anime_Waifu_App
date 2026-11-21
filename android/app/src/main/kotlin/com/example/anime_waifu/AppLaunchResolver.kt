@@ -114,13 +114,13 @@ object AppLaunchResolver {
             }
 
             val q = normalizeAppToken(query)
+            val groupTokens = aliasGroupTokens(q)
             val knownPackages = resolveKnownPackagesByQuery(q)
             for (pkg in knownPackages) {
                 if (openByPackage(context, pkg)) {
                     return pkg
                 }
             }
-
             val launcherIntent = Intent(Intent.ACTION_MAIN).apply {
                 addCategory(Intent.CATEGORY_LAUNCHER)
             }
@@ -139,6 +139,7 @@ object AppLaunchResolver {
                     label == q || pkg == q -> 100
                     label.startsWith(q) || pkg.startsWith(q) -> 90
                     label.contains(q) || pkg.contains(q) -> 80
+                    groupTokens.any { label.contains(it) || pkg.contains(it) || it.contains(label) } -> 78
                     q.contains(label) && label.length >= 4 -> 60
                     hasStrongTokenOverlap(label, q) || hasStrongTokenOverlap(pkg, q) -> 55
                     else -> 0
@@ -165,6 +166,20 @@ object AppLaunchResolver {
             target.packageName
         } catch (_: Exception) {
             null
+        }
+    }
+
+    private fun aliasGroupTokens(query: String): Set<String> {
+        return when (query) {
+            "code", "vscode", "vsc", "visualstudiocode", "visualstudio",
+            "codeoss", "vscodeoss", "vscodium" -> setOf(
+                "code", "vscode", "vscodium", "visualstudiocode", "codeoss"
+            )
+            "whatsapp", "whatsap", "whatsaapp", "watsapp", "whatsup",
+            "wa", "whatsappmessenger" -> setOf("whatsapp")
+            "gmail", "gmain", "gmial", "googlemail", "mail" -> setOf("gmail")
+            "youtube", "youtub", "yt" -> setOf("youtube")
+            else -> emptySet()
         }
     }
 
@@ -243,6 +258,19 @@ object AppLaunchResolver {
             "playstoreapp",
             "googleplay",
             "googleplaystore" -> listOf("com.android.vending")
+            "code",
+            "vscode",
+            "vsc",
+            "visualstudiocode",
+            "visualstudio",
+            "codeoss",
+            "vscodeoss",
+            "vscodium" -> listOf(
+                "com.vscodium",
+                "com.vscodium.fdroid",
+                "com.android.code",
+                "com.microsoft.vscode",
+            )
             else -> emptyList()
         }
     }

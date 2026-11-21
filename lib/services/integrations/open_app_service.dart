@@ -9,6 +9,8 @@ import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'package:anime_waifu/services/launcher/android_bridge.dart';
+import 'package:anime_waifu/services/launcher/app_registry_service.dart';
 import 'package:anime_waifu/services/utilities_core/weather_service.dart';
 import 'package:anime_waifu/services/memory_context/memory_service.dart';
 import 'package:anime_waifu/services/ai_personalization/mood_service.dart';
@@ -85,13 +87,50 @@ class OpenAppService {
       );
     }
     try {
+      final resolution = await AppRegistryService.instance.resolve(appName);
+      if (resolution.status == AppResolutionStatus.ambiguous) {
+        AppRegistryService.instance.rememberAmbiguity(
+          appName,
+          resolution.candidates,
+        );
+        return OpenAppActionResult(
+          launched: false,
+          assistantMessage:
+              resolution.message ?? 'Which app did you mean? Say the name again.',
+        );
+      }
+      if (resolution.status == AppResolutionStatus.notFound &&
+          resolution.candidates.isNotEmpty) {
+        AppRegistryService.instance.rememberAmbiguity(
+          appName,
+          resolution.candidates,
+        );
+        return OpenAppActionResult(
+          launched: false,
+          assistantMessage:
+              resolution.message ?? 'Which app did you mean? Say the name again.',
+        );
+      }
+      final target = resolution.status == AppResolutionStatus.found
+          ? resolution.entry
+          : null;
+      if (target != null) {
+        final opened = await AndroidBridge.instance.openApp(target.packageName);
+        if (opened) {
+          return OpenAppActionResult(
+            launched: true,
+            assistantMessage: 'Opened ${target.label}.',
+          );
+        }
+      }
+      final nativeQuery = target?.label ?? appName;
       final res = await _nativeChannel.invokeMethod<String>('openAppByName', {
-        'query': appName,
+        'query': nativeQuery,
       });
       if (res != null && res.trim().isNotEmpty) {
         return OpenAppActionResult(
           launched: true,
-          assistantMessage: 'Opened ${_titleCase(appName)}.',
+          assistantMessage: 'Opened ${_titleCase(nativeQuery)}.',
         );
       }
     } catch (e) {
@@ -104,7 +143,7 @@ class OpenAppService {
     return OpenAppActionResult(
       launched: false,
       assistantMessage:
-          'Could not open ${_titleCase(appName)}. Is it installed?',
+          'I couldn\'t find "$appName" on your phone. Try another app name, Darling.',
     );
   }
 

@@ -62,6 +62,7 @@ class AgentManager {
   /// Classify intent using pattern matching + LLM fallback.
   UserIntent? _classifyIntent(String message) {
     final lower = message.toLowerCase();
+    if (_isConversationalQuery(lower)) return null;
 
     // ── Fast pattern matching (no LLM needed) ─────────────────────────
     // Device control
@@ -151,7 +152,7 @@ class AgentManager {
       'add task',
       'daily plan',
       'weekly plan',
-      'focus',
+      'focus on ',
     ])) {
       return UserIntent(
         agentType: 'planner',
@@ -187,18 +188,11 @@ class AgentManager {
     }
 
     // Search
-    if (_matchesAny(lower, [
-      'search',
-      'google',
-      'look up',
-      'find out',
-      'what is',
-      'who is',
-      'how to',
-      'news',
-      'latest',
-      'today\'s news',
-    ])) {
+    if (RegExp(
+      r'^(?:please\s+)?(?:(?:can|could|would|will)\s+you\s+)?'
+      r'(?:search|google|look\s+up|find\s+out|latest\s+news|news|today.s\s+news)\b',
+      caseSensitive: false,
+    ).hasMatch(lower)) {
       return UserIntent(
         agentType: 'search',
         action: 'search',
@@ -208,6 +202,45 @@ class AgentManager {
     }
 
     return null;
+  }
+
+  bool _isConversationalQuery(String lower) {
+    final explicitCommand = RegExp(
+      r'^(?:(?:hey|ok|okay|please)\s+)*'
+      r'(?:(?:can|could|would|will)\s+you\s+|i\s+(?:want|need)\s+you\s+to\s+)?'
+      r'(?:please\s+)?'
+      r'(?:open|launch|start|run|turn|switch|set|play|pause|stop|call|dial|navigate|remind|translate|send|search|google|check|mute|enable|disable|plan|add|create)\b',
+      caseSensitive: false,
+    ).hasMatch(lower);
+    if (explicitCommand) return false;
+    if (lower.contains('?')) return true;
+    const starters = <String>[
+      'who ',
+      'what ',
+      'where ',
+      'when ',
+      'why ',
+      'how ',
+      'is ',
+      'are ',
+      'do ',
+      'does ',
+      'did ',
+      'can ',
+      'could ',
+      'would ',
+      'will ',
+      'should ',
+      'tell me ',
+      'explain ',
+      'describe ',
+    ];
+    if (starters.any(lower.startsWith)) return true;
+    return lower.contains(' call me ') ||
+        lower.contains(' play with me') ||
+        lower.contains('roleplay') ||
+        lower.contains('your daddy') ||
+        lower.contains('your mommy');
   }
 
   bool _matchesAny(String input, List<String> patterns) {

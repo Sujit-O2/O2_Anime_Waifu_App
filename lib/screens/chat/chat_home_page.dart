@@ -30,6 +30,7 @@ import 'package:anime_waifu/screens/utilities/features_hub_page.dart';
 import 'package:anime_waifu/screens/utilities/main_themes.dart';
 // Additional screen imports for part files
 // Voice call screen removed per user request
+import 'package:anime_waifu/services/ai/conversation_intent_classifier.dart';
 import 'package:anime_waifu/services/ai_personalization/alter_ego_service.dart';
 import 'package:anime_waifu/services/ai_personalization/assistant_mode_service.dart';
 import 'package:anime_waifu/services/ai_personalization/attention_focus_system.dart';
@@ -51,7 +52,6 @@ import 'package:anime_waifu/services/ai_personalization/self_reflection_service.
 import 'package:anime_waifu/services/ai_personalization/simulated_life_loop.dart';
 import 'package:anime_waifu/services/audio_voice/music_player_service.dart';
 import 'package:anime_waifu/services/audio_voice/music_service.dart';
-import 'package:anime_waifu/services/audio_voice/voice_command_normalizer.dart';
 import 'package:anime_waifu/services/audio_voice/speech_cleanup.dart';
 import 'package:anime_waifu/services/audio_voice/voice_emotion_service.dart';
 import 'package:anime_waifu/services/database_storage/firestore_service.dart';
@@ -3388,20 +3388,7 @@ class _ChatHomePageState extends State<ChatHomePage>
       final voiceEmotion = _speechService.lastEmotion ?? _lastVoiceEmotion;
       if (voiceEmotion != null) _pendingVoiceEmotion = voiceEmotion;
 
-      // ── Voice Fast-Path: detect intent client-side (zero LLM cost) ──────────
-      final syntheticAction = VoiceCommandNormalizer.normalize(text);
-      if (syntheticAction != null) {
-        AppLogger.info('VoiceNorm', 'Fast-path detected: $syntheticAction');
-        _appendMessage(ChatMessage(role: 'user', content: text));
-        unawaited(_setBackgroundIdleNotification());
-        // Execute the action directly and speak the response
-        unawaited(_handleVoiceFastPath(syntheticAction, readOut: true));
-      } else {
-        // Normal LLM path
-        _appendMessage(ChatMessage(role: 'user', content: text));
-        unawaited(_setBackgroundIdleNotification());
-        unawaited(_sendToApiAndReply(readOutReply: true));
-      }
+      unawaited(_routeFinalVoiceTranscript(text));
     } else {
       _consecutiveWakeMisses++;
       _suspendWakeWord = false;
@@ -3432,6 +3419,48 @@ class _ChatHomePageState extends State<ChatHomePage>
     }
 
     _scrollToBottom();
+  }
+
+  Future<void> _routeFinalVoiceTranscript(String text) async {
+    if (!mounted) return;
+
+    final intent = await ConversationIntentClassifier.instance.classify(
+      text,
+      lastAssistantMessage: _lastAssistantMessageText(),
+    );
+    if (!mounted) return;
+
+    _appendMessage(ChatMessage(role: 'user', content: text));
+    unawaited(_setBackgroundIdleNotification());
+
+    if (intent.clarification != null) {
+      final reply = intent.clarification!;
+      _appendMessage(ChatMessage(role: 'assistant', content: reply));
+      unawaited(_ttsService.speak(reply));
+      _scrollToBottom();
+      await Future.delayed(const Duration(milliseconds: 400));
+      if (mounted) _suspendWakeWord = false;
+      return;
+    }
+
+    if (intent.hasAction) {
+      if (kDebugMode)
+        AppLogger.debug('VoiceNorm', 'Fast-path detected: ${intent.action}');
+      unawaited(_handleVoiceFastPath(intent.action!, readOut: true));
+      return;
+    }
+
+    unawaited(_sendToApiAndReply(readOutReply: true));
+  }
+
+  String? _lastAssistantMessageText() {
+    for (var i = _messages.length - 1; i >= 0; i--) {
+      final message = _messages[i];
+      if (message.role == 'assistant' && message.content.isNotEmpty) {
+        return message.content;
+      }
+    }
+    return null;
   }
 
   // ── Voice Fast-Path Executor ────────────────────────────────────────────────
@@ -3656,28 +3685,43 @@ class _ChatHomePageState extends State<ChatHomePage>
 
       // Logic delegated to LLM via system prompt "Action: SELFIE" rule.
 
-      // ── Typed Command Fast-Path (same coverage as voice) ─────────────────
-      // Only apply for text-only messages (no image), since image needs LLM multi-modal
-      if (image == null) {
-        final syntheticAction = VoiceCommandNormalizer.normalize(text);
-        if (syntheticAction != null) {
-          if (kDebugMode)
-            AppLogger.debug('TypedNorm', 'Fast-path: $syntheticAction');
-          // Temporarily clear _isBusy so _handleVoiceFastPath can proceed
-          // (it checks _isBusy at entry and returns immediately if true)
-          _isBusy = false;
-          await _handleVoiceFastPath(syntheticAction, readOut: false);
-          _resetInputLock();
-          return;
-        }
-      }
-
       // ── Phase 3: Slash command intercepts ────────────────────────────────────
       // Users can type commands directly in chat: /forget, /remember, /mode, /mood
       if (text.startsWith('/')) {
         final handled = await _handlePhase3SlashCommand(text.trim());
         if (handled) {
           _resetInputLock();
+          return;
+        }
+      }
+
+      if (image == null) {
+        final intent = await ConversationIntentClassifier.instance.classify(
+          text,
+          lastAssistantMessage: _lastAssistantMessageText(),
+        );
+        if (intent.clarification != null) {
+          _appendMessage(
+            ChatMessage(role: 'assistant', content: intent.clarification!),
+          );
+          _resetInputLock();
+          return;
+        }
+        if (intent.hasAction) {
+          if (kDebugMode)
+            AppLogger.debug('TypedNorm', 'Fast-path: ${intent.action}');
+          _isBusy = false;
+          await _handleVoiceFastPath(intent.action!, readOut: false);
+          _resetInputLock();
+          return;
+        }
+        if (intent.shouldBypassShortcuts) {
+          if (mounted) {
+            setState(() => _isBusy = false);
+          } else {
+            _isBusy = false;
+          }
+          await _sendToApiAndReply(readOutReply: false);
           return;
         }
       }
@@ -3722,19 +3766,23 @@ class _ChatHomePageState extends State<ChatHomePage>
         return;
       }
 
-      // Contacts Lookup: "Who is X" or "find X in contacts"
-      if (lowerText.contains('who is') ||
-          lowerText.contains('find contact') ||
+      // Contacts Lookup: explicit contact queries only
+      if (lowerText.contains('find contact') ||
           lowerText.contains('lookup contact') ||
           lowerText.contains('look up contact') ||
-          (lowerText.contains('number') && lowerText.contains('contact'))) {
-        final nameMatch = RegExp(r'who is ([a-zA-Z ]+)').firstMatch(lowerText);
+          lowerText.contains('contact number') ||
+          (lowerText.contains('number') && lowerText.contains('contact')) ||
+          RegExp(r'\bwho\s+is\s+.+\s+in\s+contacts\b').hasMatch(lowerText)) {
+        final nameMatch = RegExp(
+          r'(?:who\s+is|find\s+contact|lookup\s+contact|look\s+up\s+contact)\s+([a-zA-Z ]+)',
+          caseSensitive: false,
+        ).firstMatch(text);
         final rawQuery =
             nameMatch?.group(1) ??
             text
                 .replaceAll(
                   RegExp(
-                    r'(who is|find|look up|lookup|contact|number)',
+                    r'(who is|who\s+is|find|look up|lookup|contact|number|in contacts)',
                     caseSensitive: false,
                   ),
                   '',
@@ -5349,10 +5397,9 @@ class _ChatHomePageState extends State<ChatHomePage>
                                                 gradient: LinearGradient(
                                                   colors: [
                                                     primary.withValues(
-                                                      alpha:
-                                                          _statsNavPressed
-                                                              ? 0.30
-                                                              : 0.16,
+                                                      alpha: _statsNavPressed
+                                                          ? 0.30
+                                                          : 0.16,
                                                     ),
                                                     tokens.panel.withValues(
                                                       alpha: 0.85,
@@ -5363,25 +5410,22 @@ class _ChatHomePageState extends State<ChatHomePage>
                                                     BorderRadius.circular(12),
                                                 border: Border.all(
                                                   color: primary.withValues(
-                                                    alpha:
-                                                        _statsNavPressed
-                                                            ? 0.55
-                                                            : 0.28,
+                                                    alpha: _statsNavPressed
+                                                        ? 0.55
+                                                        : 0.28,
                                                   ),
                                                   width: 0.8,
                                                 ),
                                                 boxShadow: [
                                                   BoxShadow(
                                                     color: primary.withValues(
-                                                      alpha:
-                                                          _statsNavPressed
-                                                              ? 0.34
-                                                              : 0.16,
+                                                      alpha: _statsNavPressed
+                                                          ? 0.34
+                                                          : 0.16,
                                                     ),
-                                                    blurRadius:
-                                                        _statsNavPressed
-                                                            ? 18
-                                                            : 10,
+                                                    blurRadius: _statsNavPressed
+                                                        ? 18
+                                                        : 10,
                                                     spreadRadius: -3,
                                                   ),
                                                 ],

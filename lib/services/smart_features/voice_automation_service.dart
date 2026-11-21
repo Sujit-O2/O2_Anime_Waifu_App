@@ -253,13 +253,73 @@ class VoiceAutomationService {
     return List.unmodifiable(_commands);
   }
 
+  bool _isConversationalCommand(String text) {
+    final lower = text.toLowerCase().trim();
+    if (RegExp(
+      r'^(?:call|dial|ring)\s+(?:me|you|yourself|darling|baby|hero|user)\b',
+      caseSensitive: false,
+    ).hasMatch(lower)) {
+      return true;
+    }
+    final casual = <String>[
+      'play with me',
+      'play a game',
+      'roleplay',
+      'lets play',
+      'let us play',
+      'wanna play',
+      'sing a song',
+      'tell me a story',
+      'your daddy',
+      'your mommy',
+      'who created you',
+      'who made you',
+      'who built you',
+    ];
+    if (casual.any(lower.contains)) return true;
+    final explicit = RegExp(
+      r'^(?:(?:hey|ok|okay|please)\s+)*'
+      r'(?:(?:can|could|would|will)\s+you\s+|i\s+(?:want|need)\s+you\s+to\s+)?'
+      r'(?:please\s+)?'
+      r'(?:call|dial|ring|message|msg|text|send|open|launch|start|remind|reminder|'
+      r'play|listen|search|google|look\s+up|find|weather|temperature|mausam|'
+      r'set\s+alarm|alarm|wake\s+me|note|save\s+note|take\s+note|email|mail|gmail)\b',
+      caseSensitive: false,
+    ).hasMatch(lower);
+    if (explicit) return false;
+    if (lower.contains('?')) return true;
+    const starters = <String>[
+      'who ',
+      'what ',
+      'where ',
+      'when ',
+      'why ',
+      'how ',
+      'is ',
+      'are ',
+      'do ',
+      'does ',
+      'did ',
+      'can ',
+      'could ',
+      'would ',
+      'will ',
+      'should ',
+      'tell me ',
+      'explain ',
+    ];
+    return starters.any(lower.startsWith);
+  }
+
   Map<String, dynamic> _parseCommand(String text) {
-    if (text.isEmpty) {
+    if (text.isEmpty || _isConversationalCommand(text)) {
       return {'actionType': 'unknown', 'parameters': <String, dynamic>{}};
     }
 
     final callMatch = RegExp(
-      r'(?:call|dial|ring)\s+(.+?)(?:\s+please|\s+now|\s*$)',
+      r'^(?:(?:hey|ok|okay|please)\s+)?'
+      r'(?:(?:can|could|would|will)\s+you\s+)?'
+      r'(?:call|dial|ring)\s+(.+?)(?:\s+please|\s+now|\s*)$',
       caseSensitive: false,
     ).firstMatch(text);
     if (callMatch != null) {
@@ -270,7 +330,7 @@ class VoiceAutomationService {
     }
 
     final msgMatch = RegExp(
-      r'(?:message|msg|send message|text)\s+(?:to\s+)?(\w+)\s+(.*)',
+      r'^(?:message|msg|send message|text)\s+(?:to\s+)?(\w+)\s+(.*)',
       caseSensitive: false,
     ).firstMatch(text);
     if (msgMatch != null) {
@@ -284,7 +344,7 @@ class VoiceAutomationService {
     }
 
     final openMatch = RegExp(
-      r'(?:open|launch|start)\s+(.+?)(?:\s+please|\s+now|\s*$)',
+      r'^(?:open|launch|start)\s+(.+?)(?:\s+please|\s+now|\s*)$',
       caseSensitive: false,
     ).firstMatch(text);
     final openTarget = openMatch?.group(1);
@@ -297,7 +357,7 @@ class VoiceAutomationService {
     }
 
     final reminderMatch = RegExp(
-      r'(?:remind|reminder|set reminder)\s+(?:me\s+)?(?:to\s+)?(.+?)(?:\s+in\s+(\d+\s*\w+))?',
+      r'^(?:remind|reminder|set reminder)\s+(?:me\s+)?(?:to\s+)?(.+?)(?:\s+in\s+(\d+\s*\w+))?',
       caseSensitive: false,
     ).firstMatch(text);
     if (reminderMatch != null) {
@@ -311,7 +371,7 @@ class VoiceAutomationService {
     }
 
     final musicMatch = RegExp(
-      r'(?:play|listen to)\s+(?:some\s+|the\s+)?(?:music|song|songs)?\s*(.+?)(?:\s+on\s+(\w+))?$',
+      r'^(?:play|listen to)\s+(?:some\s+|the\s+)?(?:music|song|songs)?\s*(.+?)(?:\s+on\s+(\w+))?$',
       caseSensitive: false,
     ).firstMatch(text);
     if (musicMatch != null &&
@@ -326,7 +386,7 @@ class VoiceAutomationService {
     }
 
     final searchMatch = RegExp(
-      r'(?:search|google|look up|find)\s+(?:for\s+|on google\s+)?(.+)$',
+      r'^(?:search|google|look up|find)\s+(?:for\s+|on google\s+)?(.+)$',
       caseSensitive: false,
     ).firstMatch(text);
     if (searchMatch != null) {
@@ -337,7 +397,7 @@ class VoiceAutomationService {
     }
 
     final weatherMatch = RegExp(
-      r'(?:weather|temperature|mausam)(?:\s+in\s+(.+?))?(?:\s+today|\s+now)?$',
+      r'^(?:weather|temperature|mausam)(?:\s+in\s+(.+?))?(?:\s+today|\s+now)?$',
       caseSensitive: false,
     ).firstMatch(text);
     if (weatherMatch != null) {
@@ -350,7 +410,7 @@ class VoiceAutomationService {
     }
 
     final alarmMatch = RegExp(
-      r'(?:set alarm|alarm|wake me)\s+(?:at|for)?\s*(.+?)(?:\s+am|\s+pm|\s*$)',
+      r'^(?:set alarm|alarm|wake me)\s+(?:at|for)?\s*(.+?)(?:\s+am|\s+pm|\s*)$',
       caseSensitive: false,
     ).firstMatch(text);
     if (alarmMatch != null) {
@@ -368,7 +428,7 @@ class VoiceAutomationService {
     }
 
     final noteMatch = RegExp(
-      r'(?:note|save note|take note)\s+(?:down\s+)?(.+)$',
+      r'^(?:note|save note|take note)\s+(?:down\s+)?(.+)$',
       caseSensitive: false,
     ).firstMatch(text);
     if (noteMatch != null) {
@@ -379,7 +439,7 @@ class VoiceAutomationService {
     }
 
     final emailMatch = RegExp(
-      r'(?:email|mail|gmail)(?:\s+(?:to\s+)?(\w+))?(?:\s+(?:about|regarding|say)\s+(.+))?$',
+      r'^(?:email|mail|gmail)(?:\s+(?:to\s+)?(\w+))?(?:\s+(?:about|regarding|say)\s+(.+))?$',
       caseSensitive: false,
     ).firstMatch(text);
     if (emailMatch != null) {

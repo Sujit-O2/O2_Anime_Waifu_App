@@ -62,6 +62,10 @@ class VoiceCommandNormalizer {
   // ── Conversational & Safety Filter ─────────────────────────────────────────
 
   static bool _isConversationalQuery(String t) {
+    if (_hasExplicitCommandPrefix(t)) {
+      return false;
+    }
+
     // 1. Explicit question mark
     if (t.contains('?')) {
       return true;
@@ -156,6 +160,52 @@ class VoiceCommandNormalizer {
       }
     }
 
+    return false;
+  }
+
+  static bool _hasExplicitCommandPrefix(String t) {
+    final verbs = [
+      'open',
+      'launch',
+      'start',
+      'run',
+      'turn',
+      'switch',
+      'set',
+      'play',
+      'pause',
+      'stop',
+      'call',
+      'dial',
+      'navigate',
+      'directions',
+      'remind',
+      'translate',
+      'send',
+      'search',
+      'google',
+      'check',
+      'mute',
+      'enable',
+      'disable',
+    ];
+    final match = RegExp(
+      r'^(?:(?:hey|ok|okay|please)\s+)*'
+      r'(?:(?:can|could|would|will)\s+you\s+|i\s+(?:want|need)\s+you\s+to\s+)?'
+      r'(?:please\s+)?([a-z]+)',
+      caseSensitive: false,
+    ).firstMatch(t);
+    final verb = match?.group(1)?.toLowerCase();
+    if (verb == null) return false;
+    if (verbs.contains(verb)) return true;
+    if (verb == 'can' || verb == 'could' || verb == 'would' || verb == 'will') {
+      return RegExp(
+        r'^(?:(?:hey|ok|okay|please)\s+)*'
+        r'(?:can|could|would|will)\s+you\s+(?:please\s+)?'
+        r'(open|launch|start|run|turn|switch|set|play|pause|stop|call|dial|navigate|remind|translate|send|search|google|check|mute|enable|disable)\b',
+        caseSensitive: false,
+      ).hasMatch(t);
+    }
     return false;
   }
 
@@ -257,18 +307,25 @@ class VoiceCommandNormalizer {
   // ── 3. OPEN APP ────────────────────────────────────────────────────────────
 
   static String? _tryOpenApp(String t) {
-    // Explicit trigger prefix required
+    final cleanT = t.replaceAll(RegExp(r'[?.!]+$'), '').trim();
     final openMatch = RegExp(
-      r'^(?:open|launch|start)\s+(?:the\s+)?(?:app\s+)?([a-zA-Z0-9\s]+)$',
+      r'^(?:(?:hey|ok|okay)\s+)?(?:please\s+)?'
+      r'(?:(?:(?:can|could|would|will)\s+you)|(?:i\s+(?:want|need)\s+you\s+to))?\s*'
+      r'(?:please\s+)?(?:open\s+up|open|launch|start|run)\s+'
+      r'(?:the\s+)?(?:app\s+)?([a-zA-Z0-9][a-zA-Z0-9\s._-]*)$',
       caseSensitive: false,
-    ).firstMatch(t);
+    ).firstMatch(cleanT);
 
     if (openMatch == null) return null;
 
-    final appQuery = openMatch.group(1)?.trim().toLowerCase() ?? '';
+    final appQuery = openMatch
+            .group(1)
+            ?.trim()
+            .toLowerCase()
+            .replaceAll(RegExp(r'\s+'), ' ') ??
+        '';
     if (appQuery.isEmpty) return null;
 
-    // Strict registry of supported app names/aliases to prevent false positives
     final appRegistry = {
       'whatsapp': 'WhatsApp',
       'wa': 'WhatsApp',
@@ -295,15 +352,22 @@ class VoiceCommandNormalizer {
       'calculator': 'Calculator',
       'clock': 'Clock',
       'play store': 'Play Store',
+      'code': 'Code',
+      'vscode': 'Code',
+      'vs code': 'Code',
+      'vsc': 'Code',
+      'visual studio code': 'Code',
+      'vscodium': 'Code',
       'cod': 'Call of Duty',
       'call of duty': 'Call of Duty',
     };
 
-    if (appRegistry.containsKey(appQuery)) {
-      return 'Action: OPEN_APP\nApp: ${appRegistry[appQuery]}';
+    final key = _closestAppKey(appQuery, appRegistry.keys) ?? appQuery;
+    final resolved = appRegistry[key];
+    if (resolved != null) {
+      return 'Action: OPEN_APP\nApp: $resolved';
     }
-
-    return null;
+    return 'Action: OPEN_APP\nApp: $appQuery';
   }
 
   // ── 4. CALL NUMBER ─────────────────────────────────────────────────────────
@@ -660,6 +724,45 @@ class VoiceCommandNormalizer {
   }
 
   // ── Helper Utilities ───────────────────────────────────────────────────────
+
+  static String? _closestAppKey(String query, Iterable<String> keys) {
+    final q = query.replaceAll(RegExp(r'[^a-z0-9]'), '');
+    if (q.isEmpty) return null;
+    String? best;
+    var bestDistance = q.length <= 5 ? 2 : 3;
+    for (final key in keys) {
+      final k = key.replaceAll(RegExp(r'[^a-z0-9]'), '');
+      if ((q.length - k.length).abs() > bestDistance) continue;
+      final distance = _editDistance(q, k);
+      if (distance < bestDistance) {
+        bestDistance = distance;
+        best = key;
+      }
+    }
+    return best;
+  }
+
+  static int _editDistance(String a, String b) {
+    if (a == b) return 0;
+    if (a.isEmpty) return b.length;
+    if (b.isEmpty) return a.length;
+    var previous = List<int>.generate(b.length + 1, (i) => i);
+    for (var i = 1; i <= a.length; i++) {
+      final current = <int>[i];
+      for (var j = 1; j <= b.length; j++) {
+        final cost = a.codeUnitAt(i - 1) == b.codeUnitAt(j - 1) ? 0 : 1;
+        current.add(
+          <int>[
+            current[j - 1] + 1,
+            previous[j] + 1,
+            previous[j - 1] + cost,
+          ].reduce((x, y) => x < y ? x : y),
+        );
+      }
+      previous = current;
+    }
+    return previous[b.length];
+  }
 
   static String _stripNoise(String text) {
     final currentName = WaifuProfiles.current.name.toLowerCase();

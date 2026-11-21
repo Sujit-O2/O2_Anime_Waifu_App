@@ -34,6 +34,7 @@ class UserProfileService {
   static const String _setupOwnerKey = 'profile_setup_owner_uid';
 
   String _name = '';
+  String _username = '';
   String _gender = '';
   DateTime? _dob;
   String _location = '';
@@ -46,6 +47,7 @@ class UserProfileService {
 
   // Getters
   String get name => _name;
+  String get username => _username;
   String get gender => _gender;
   DateTime? get dob => _dob;
   int get age {
@@ -93,6 +95,7 @@ class UserProfileService {
           final data = doc.data();
           if (data == null) return;
           _name = data['name']?.toString() ?? _name;
+          _username = data['username']?.toString() ?? _username;
           _gender = data['gender']?.toString() ?? _gender;
           _location = data['location']?.toString() ?? _location;
           _email = data['email']?.toString() ?? _email;
@@ -133,6 +136,7 @@ class UserProfileService {
             .doc('info')
             .set({
               'name': _name,
+              'username': _username,
               'gender': _gender,
               'dob': _dob?.toIso8601String() ?? '',
               'location': _location,
@@ -149,8 +153,14 @@ class UserProfileService {
   }
 
   /// Update specific fields and save.
+  Future<void> flush() async {
+    _syncTimer?.cancel();
+    await _syncToFirestore();
+  }
+
   Future<void> update({
     String? name,
+    String? username,
     String? gender,
     DateTime? dob,
     String? location,
@@ -159,6 +169,7 @@ class UserProfileService {
     String? avatarUrl,
   }) async {
     if (name != null) _name = name;
+    if (username != null) _username = username;
     if (gender != null) _gender = gender;
     if (dob != null) _dob = dob;
     if (location != null) _location = location;
@@ -171,6 +182,7 @@ class UserProfileService {
   Future<void> _saveLocal() async {
     final prefs = PrefsCache.instance;
     await prefs.setString('user_profile_name', _name);
+    await prefs.setString('user_profile_username', _username);
     await prefs.setString('user_profile_gender', _gender);
     await prefs.setString('user_profile_dob', _dob?.toIso8601String() ?? '');
     await prefs.setString('user_profile_location', _location);
@@ -182,6 +194,7 @@ class UserProfileService {
   Future<void> _loadLocal() async {
     final prefs = PrefsCache.instance;
     _name = prefs.getString('user_profile_name') ?? '';
+    _username = prefs.getString('user_profile_username') ?? '';
     _gender = prefs.getString('user_profile_gender') ?? '';
     final dobStr = prefs.getString('user_profile_dob') ?? '';
     if (dobStr.isNotEmpty) _dob = DateTime.tryParse(dobStr);

@@ -6,6 +6,9 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/core/constants.dart';
+import 'package:anime_waifu/core/router/app_router.dart';
+import 'package:anime_waifu/core/settings/settings_search_catalog.dart';
+import 'package:anime_waifu/core/settings/settings_search_registry.dart';
 import 'package:anime_waifu/core/image_cache_manager.dart';
 import 'package:anime_waifu/utils/full_bleed_image_resolution.dart';
 import 'package:anime_waifu/core/providers/chat_provider.dart';
@@ -29,6 +32,7 @@ import 'package:anime_waifu/services/integrations/call_monitor_service.dart';
 import 'package:anime_waifu/services/launcher/android_bridge.dart';
 import 'package:anime_waifu/services/memory_context/memory_service.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
+import 'package:anime_waifu/services/user_profile/user_profile_service.dart';
 import 'package:anime_waifu/services/utilities_core/home_widget_service.dart';
 import 'package:anime_waifu/services/utilities_core/proactive_worker.dart'
     as proactive_worker;
@@ -41,6 +45,7 @@ import 'package:flutter/material.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:go_router/go_router.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:anime_waifu/screens/utilities/login_screen.dart';
@@ -84,6 +89,31 @@ class SettingsPage extends StatefulWidget {
 
 class _SettingsPageState extends State<SettingsPage> {
   final Set<String> _expandedSections = <String>{};
+  final TextEditingController _searchController = TextEditingController();
+  final FocusNode _searchFocusNode = FocusNode();
+  final ScrollController _settingsScrollController = ScrollController();
+  late final SettingsSearchRegistry _searchRegistry;
+  List<SettingsSearchResult> _searchResults = const <SettingsSearchResult>[];
+
+  final Map<String, GlobalKey> _sectionKeys = <String, GlobalKey>{
+    'ACCOUNT': LabeledGlobalKey('settings-section-account'),
+    'VOICE & ASSISTANT': LabeledGlobalKey('settings-section-voice'),
+    'ROUTINES & BEHAVIOR': LabeledGlobalKey('settings-section-routines'),
+    'RELATIONSHIP & PERSONA': LabeledGlobalKey('settings-section-persona'),
+    'WAIFU CUSTOMIZATION': LabeledGlobalKey('settings-section-waifu'),
+    'WEATHER': LabeledGlobalKey('settings-section-weather'),
+    'LAUNCHER WIDGETS': LabeledGlobalKey('settings-section-launcher'),
+    'DISPLAY SCHEDULE': LabeledGlobalKey('settings-section-schedule'),
+    'MEMORY & DATA': LabeledGlobalKey('settings-section-memory'),
+    'CHAT & DISPLAY': LabeledGlobalKey('settings-section-chat'),
+    'THEME & APPEARANCE': LabeledGlobalKey('settings-section-theme'),
+    'APPS & WIDGETS': LabeledGlobalKey('settings-section-apps'),
+    'CALL MONITOR': LabeledGlobalKey('settings-section-call'),
+    'ABOUT': LabeledGlobalKey('settings-section-about'),
+    'DEBUG & DIAGNOSTICS': LabeledGlobalKey('settings-section-debug'),
+    'PROFILE': LabeledGlobalKey('settings-section-profile'),
+  };
+
   SettingsProvider get _sp => context.read<SettingsProvider>();
   ChatProvider get _cp => context.read<ChatProvider>();
   VoiceProvider get _vp => context.read<VoiceProvider>();
@@ -132,6 +162,48 @@ class _SettingsPageState extends State<SettingsPage> {
 
   void updateState(void Function() fn) {
     if (mounted) setState(fn);
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _searchRegistry = SettingsSearchRegistry(buildSettingsSearchCatalog());
+    _searchController.addListener(_onSearchChanged);
+  }
+
+  void _onSearchChanged() {
+    if (!mounted) return;
+    setState(() {
+      _searchResults = _searchRegistry.search(_searchController.text);
+    });
+  }
+
+  void _clearSearch() {
+    if (_searchController.text.isEmpty) return;
+    _searchController.clear();
+    _searchFocusNode.unfocus();
+  }
+
+  Future<void> _openSearchResult(SettingsSearchResult result) async {
+    final entry = result.entry;
+    _clearSearch();
+    if (entry.route != null && entry.route!.isNotEmpty) {
+      if (!mounted) return;
+      await context.push(entry.route!);
+      return;
+    }
+    final anchor = entry.sectionAnchor;
+    if (anchor == null || !mounted) return;
+    setState(() => _expandedSections.add(anchor));
+    await WidgetsBinding.instance.endOfFrame;
+    final sectionContext = _sectionKeys[anchor]?.currentContext;
+    if (sectionContext == null || !mounted || !sectionContext.mounted) return;
+    await Scrollable.ensureVisible(
+      sectionContext,
+      duration: const Duration(milliseconds: 450),
+      curve: Curves.easeOutCubic,
+      alignment: 0.04,
+    );
   }
 
   String _formatCheckInDuration(int seconds) {
@@ -516,22 +588,25 @@ class _SettingsPageState extends State<SettingsPage> {
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
             child: RepaintBoundary(child: _buildSettingsHero()),
           ),
+          _buildSettingsSearch(tokens, primary),
           Expanded(
             child: RepaintBoundary(
               child: SingleChildScrollView(
+                controller: _settingsScrollController,
                 physics: const BouncingScrollPhysics(),
                 padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     _settingsSectionCard('ACCOUNT', [
+                      _buildProfileSummaryCard(tokens, primary),
+                      const SizedBox(height: 12),
                       _buildToolShortcut(
                         icon: Icons.person_rounded,
                         label: 'My Profile',
                         subtitle: 'View and edit your personal info',
                         color: tokens.glowColor,
-                        onTap: () =>
-                            Navigator.pushNamed(context, '/editable-profile'),
+                        onTap: () => context.push(AppRouter.editableProfile),
                       ),
                       const SizedBox(height: 16),
                     ]),
@@ -3319,6 +3394,7 @@ class _SettingsPageState extends State<SettingsPage> {
     final theme = Theme.of(context);
     final tokens = context.appTokens;
     return RepaintBoundary(
+      key: _sectionKeys[title],
       child: Padding(
         padding: const EdgeInsets.only(bottom: 14),
         child: Column(
@@ -3426,6 +3502,365 @@ class _SettingsPageState extends State<SettingsPage> {
               ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildProfileSummaryCard(AppDesignTokens tokens, Color primary) {
+    final theme = Theme.of(context);
+    final profile = UserProfileService.instance;
+    final user = FirebaseAuth.instance.currentUser;
+    final created = user?.metadata.creationTime;
+    final avatar = profile.avatarUrl;
+    final initial = profile.name.isNotEmpty
+        ? profile.name[0].toUpperCase()
+        : (user?.email?.isNotEmpty ?? false)
+        ? user!.email![0].toUpperCase()
+        : '?';
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [
+            primary.withValues(alpha: 0.13),
+            tokens.panel.withValues(alpha: 0.86),
+          ],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: primary.withValues(alpha: 0.20)),
+        boxShadow: [
+          BoxShadow(
+            color: primary.withValues(alpha: 0.09),
+            blurRadius: 18,
+            spreadRadius: -8,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 52,
+                height: 52,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: tokens.heroGradient,
+                  border: Border.all(
+                    color: primary.withValues(alpha: 0.55),
+                    width: 1.5,
+                  ),
+                ),
+                child: ClipOval(
+                  child:
+                      _settingsProfileAvatar(avatar) ??
+                      Center(
+                        child: Text(
+                          initial,
+                          style: GoogleFonts.outfit(
+                            color: Colors.white,
+                            fontSize: 21,
+                            fontWeight: FontWeight.w900,
+                          ),
+                        ),
+                      ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      profile.name.isNotEmpty
+                          ? profile.name
+                          : 'Set your display name',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: GoogleFonts.outfit(
+                        color: theme.colorScheme.onSurface,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      profile.username.isNotEmpty
+                          ? '@${profile.username}'
+                          : (profile.email.isNotEmpty
+                                ? profile.email
+                                : (user?.email ?? 'Add a username or email')),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: GoogleFonts.outfit(
+                        color: primary,
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              TextButton.icon(
+                onPressed: () => context.push(AppRouter.editableProfile),
+                icon: Icon(Icons.edit_rounded, size: 15, color: primary),
+                label: Text(
+                  'Edit' /* TODO(i18n): extract string */,
+                  style: GoogleFonts.outfit(
+                    color: primary,
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                style: TextButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 6,
+                  ),
+                  minimumSize: Size.zero,
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: _profileInfoChip(
+                  Icons.calendar_month_rounded,
+                  created != null
+                      ? 'Joined ${created.day}/${created.month}/${created.year}'
+                      : 'Account details',
+                  tokens,
+                  primary,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: InkWell(
+                  onTap: () => context.push(AppRouter.profile),
+                  borderRadius: BorderRadius.circular(12),
+                  child: _profileInfoChip(
+                    Icons.badge_rounded,
+                    'Public Profile',
+                    tokens,
+                    primary,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget? _settingsProfileAvatar(String avatar) {
+    if (avatar.isEmpty) return null;
+    final isRemote =
+        avatar.startsWith('http://') || avatar.startsWith('https://');
+    final provider = isRemote
+        ? NetworkImage(avatar) as ImageProvider
+        : FileImage(File(avatar));
+    return Image(
+      image: provider,
+      width: 52,
+      height: 52,
+      fit: BoxFit.cover,
+      errorBuilder: (_, _, _) =>
+          const Icon(Icons.person_rounded, size: 26, color: Colors.white70),
+    );
+  }
+
+  Widget _profileInfoChip(
+    IconData icon,
+    String label,
+    AppDesignTokens tokens,
+    Color primary,
+  ) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      decoration: BoxDecoration(
+        color: primary.withValues(alpha: 0.07),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: primary.withValues(alpha: 0.14)),
+      ),
+      child: Row(
+        children: [
+          Icon(icon, size: 14, color: primary),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: GoogleFonts.outfit(
+                color: tokens.textSoft,
+                fontSize: 10.5,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSettingsSearch(AppDesignTokens tokens, Color primary) {
+    final theme = Theme.of(context);
+    final hasQuery = _searchController.text.trim().isNotEmpty;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          TextField(
+            controller: _searchController,
+            focusNode: _searchFocusNode,
+            textInputAction: TextInputAction.search,
+            style: GoogleFonts.outfit(
+              color: theme.colorScheme.onSurface,
+              fontSize: 13,
+            ),
+            decoration: InputDecoration(
+              hintText: 'Search settings...' /* TODO(i18n): extract string */,
+              hintStyle: GoogleFonts.outfit(
+                color: tokens.textMuted,
+                fontSize: 13,
+              ),
+              prefixIcon: Icon(Icons.search_rounded, color: primary, size: 19),
+              suffixIcon: hasQuery
+                  ? IconButton(
+                      onPressed: _clearSearch,
+                      icon: const Icon(Icons.close_rounded, size: 18),
+                      color: tokens.textMuted,
+                      tooltip: 'Clear search',
+                    )
+                  : null,
+              filled: true,
+              fillColor: tokens.panel.withValues(alpha: 0.72),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 14,
+                vertical: 12,
+              ),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(16),
+                borderSide: BorderSide(color: tokens.outline),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(16),
+                borderSide: BorderSide(color: tokens.outline),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(16),
+                borderSide: BorderSide(color: primary, width: 1.4),
+              ),
+            ),
+          ),
+          if (hasQuery) ...[
+            const SizedBox(height: 8),
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxHeight: 286),
+              child: Container(
+                decoration: BoxDecoration(
+                  color: tokens.panel.withValues(alpha: 0.96),
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(color: primary.withValues(alpha: 0.18)),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.28),
+                      blurRadius: 22,
+                      spreadRadius: -10,
+                      offset: const Offset(0, 10),
+                    ),
+                  ],
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: _searchResults.isEmpty
+                    ? Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 22,
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(
+                              Icons.search_off_rounded,
+                              color: tokens.textMuted,
+                              size: 20,
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Text(
+                                'No settings match "${_searchController.text.trim()}"',
+                                style: GoogleFonts.outfit(
+                                  color: tokens.textSoft,
+                                  fontSize: 12.5,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      )
+                    : ListView.separated(
+                        padding: EdgeInsets.zero,
+                        shrinkWrap: true,
+                        physics: const BouncingScrollPhysics(),
+                        itemCount: _searchResults.length,
+                        separatorBuilder: (_, _) => Divider(
+                          height: 1,
+                          color: tokens.outline.withValues(alpha: 0.6),
+                        ),
+                        itemBuilder: (context, index) {
+                          final result = _searchResults[index];
+                          final entry = result.entry;
+                          return ListTile(
+                            leading: CircleAvatar(
+                              radius: 18,
+                              backgroundColor: primary.withValues(alpha: 0.12),
+                              child: Icon(entry.icon, color: primary, size: 18),
+                            ),
+                            title: Text(
+                              entry.title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: GoogleFonts.outfit(
+                                color: theme.colorScheme.onSurface,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            subtitle: Text(
+                              '${entry.subtitle} · ${entry.description}',
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: GoogleFonts.outfit(
+                                color: tokens.textMuted,
+                                fontSize: 11,
+                              ),
+                            ),
+                            trailing: Icon(
+                              entry.opensSection
+                                  ? Icons.arrow_downward_rounded
+                                  : Icons.arrow_forward_ios_rounded,
+                              color: primary.withValues(alpha: 0.8),
+                              size: 15,
+                            ),
+                            onTap: () => _openSearchResult(result),
+                          );
+                        },
+                      ),
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }
@@ -5825,6 +6260,16 @@ class _SettingsPageState extends State<SettingsPage> {
         );
       },
     );
+  }
+
+  @override
+  void dispose() {
+    _searchController
+      ..removeListener(_onSearchChanged)
+      ..dispose();
+    _searchFocusNode.dispose();
+    _settingsScrollController.dispose();
+    super.dispose();
   }
 }
 
