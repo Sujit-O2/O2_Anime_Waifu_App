@@ -294,8 +294,7 @@ class PrefsKeys {
   static const String companionMood = 'companion_mood_v1';
 
   /// Epoch-ms of the last mood transition.
-  static const String companionMoodUpdatedAtMs =
-      'companion_mood_updated_at_v1';
+  static const String companionMoodUpdatedAtMs = 'companion_mood_updated_at_v1';
 
   /// Interactions recorded today by the mood engine (resets on day change).
   static const String companionMoodInteractionsToday =
@@ -313,4 +312,24 @@ class PrefsKeys {
   // Lock Screen Companion Glance (FEAT-OS-004)
   /// Whether the lock-screen companion glance notification may be posted.
   static const String companionGlanceEnabled = 'companion_glance_enabled_v1';
+
+  // Companion Quick Actions (avatar launcher)
+  static const String companionQuickActionsEnabled =
+      'companion_quick_actions_enabled_v1';
+  static const String companionQuickActionEnabledIds =
+      'companion_quick_action_enabled_ids_v1';
+  static const String companionQuickActionOrder =
+      'companion_quick_action_order_v1';
+  static const String companionQuickActionPinned =
+      'companion_quick_action_pinned_v1';
+  static const String companionQuickActionLabels =
+      'companion_quick_action_labels_v1';
+  static const String companionQuickActionAnimations =
+      'companion_quick_action_animations_v1';
+  static const String companionQuickActionAnimationSpeed =
+      'companion_quick_action_animation_speed_v1';
+  static const String companionQuickActionHaptics =
+      'companion_quick_action_haptics_v1';
+  static const String companionQuickActionAutoClose =
+      'companion_quick_action_auto_close_v1';
 }

@@ -14,6 +14,7 @@ import 'companion_profile_provider.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/models/ai_companion_profile.dart';
 import 'package:anime_waifu/services/waifu_profile_applier.dart';
+import 'package:anime_waifu/features/companion_actions/companion_quick_actions_settings.dart';
 
 class AppProviders extends StatelessWidget {
   final Widget child;
@@ -29,6 +30,7 @@ class AppProviders extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => CompanionProfileProvider()),
         ChangeNotifierProvider(create: (_) => ChatProvider()),
         ChangeNotifierProvider(create: (_) => VoiceProvider()),
+        ChangeNotifierProvider(create: (_) => CompanionQuickActionsSettings()),
       ],
       child: _AppBootstrap(child: child),
     );
@@ -61,6 +63,8 @@ class _AppBootstrapState extends State<_AppBootstrap> {
     try {
       final themeProvider = context.read<ThemeProvider>();
       final settingsProvider = context.read<SettingsProvider>();
+      final companionQuickActions = context
+          .read<CompanionQuickActionsSettings>();
       final personaProvider = context.read<PersonaProvider>();
       final chatProvider = context.read<ChatProvider>();
       final companionProfiles = context.read<CompanionProfileProvider>();
@@ -68,6 +72,7 @@ class _AppBootstrapState extends State<_AppBootstrap> {
       await Future.wait([
         themeProvider.restore(),
         settingsProvider.loadAll(),
+        companionQuickActions.reload(),
         personaProvider.initialize(),
         chatProvider.loadPersistedState(),
         companionProfiles.initialize(),
@@ -102,7 +107,10 @@ class _AppBootstrapState extends State<_AppBootstrap> {
           await prefs.setBool(migratedKey, true);
         }
       } catch (e, st) {
-        AppLogger.warn('AppBootstrap', 'Waifu reskin migration skipped: $e\n$st');
+        AppLogger.warn(
+          'AppBootstrap',
+          'Waifu reskin migration skipped: $e\n$st',
+        );
       }
 
       final activeCompanion = companionProfiles.active;
