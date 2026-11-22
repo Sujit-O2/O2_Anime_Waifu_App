@@ -54,6 +54,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Official Proprietary License (`LICENSE`)**: Formal all-rights-reserved source code agreement prohibiting unauthorized distribution, decompilation, and AI training.
 - **Security & DMCA Policy (`SECURITY.md`)**: Responsible vulnerability disclosure and DMCA copyright infringement notice.
 
+### Settings, Profile & Voice Routing (2026-11-21)
+- **Live Settings Search**: Added registry-backed, case-insensitive search across real settings with partial matching, ranked results, clear/empty states, route navigation, and keyed section anchors for in-page jumps.
+- **My Profile Management**: Replaced the bare profile screen with a real account-management UI: gallery avatar picker with permission/error handling, username persistence, input validation, account creation info, edit/save/cancel flow, and drawer identity refresh.
+- **Profile Summary in Settings**: Added an account card showing the current name, username/email, join date, and public-profile shortcut alongside the existing My Profile tile.
+- **Voice & App Resolution**: Added conversation intent classification and app-registry resolution with alias scoring, ambiguity handling, and wiring through the voice fast-path and native launcher.
+- **Verification**: `flutter analyze` is clean and targeted settings/route tests pass; fixed app-registry and open-app compile errors found during full-project validation.
+
+### Companion Quick Actions — Avatar Launcher (2026-11-21)
+- **Existing Avatar as Launcher**: Tapping the Zero Two avatar already in the chat composer now toggles a compact quick-action panel directly above the input. The avatar image, size, and resting appearance are unchanged; long-press still opens the assistant overlay.
+- **Horizontal Animated Menu**: 31 supported shortcuts are grouped into Character, Games, Surprise, Voice, Effects, and More rows with horizontal scrolling, staggered fade/scale entrance, category filtering, an expandable “All” row, and tap-outside/Android-back dismissal.
+- **Reused Companion Systems**: Shortcuts drive existing features only — mood/expression engines and particle effects, in-chat AI prompts and mini-games, full-screen game routes, voice/tts lip-sync, emotional-moment events, and the existing assistant overlay. No duplicate voice or game engine was introduced.
+- **Modular Registry**: `lib/features/companion_actions/` defines a stable ID catalogue, metadata, and a central `CompanionActionRegistry`; chat registers handlers at runtime and the input bar only reads from the registry, so new shortcuts can be added without editing the composer.
+- **Customization & Persistence**: New **Settings → Companion Quick Actions** section controls which actions are enabled, pinned, reordered, and labeled, plus animation speed, haptics, and auto-close. Choices persist locally through `SettingsRepository`/`PrefsCache` and reload at app bootstrap.
+- **Pending Features Clearly Marked**: Pose and pose-transition shortcuts remain non-executable with `SOON` badges and explanatory snackbars instead of dead buttons.
+- **Verification**: `flutter analyze` is clean; new registry/settings/launcher tests in `test/features/companion_actions/` pass. Full `flutter test` passes 2,157 tests with one unrelated pre-existing asset-allowlist failure.
+
 ---
 
 ## [v8.0.0] — 2026-10-19

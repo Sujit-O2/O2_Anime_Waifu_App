@@ -1,4 +1,11 @@
 {
   "comment": "Reviewed `sensitive-internal` exceptions for `dart run tool/asset_manifest.dart audit`. Every entry has been opened and confirmed as intentional release content \u2014 these are vendor libraries, prebuilt bundles, and model/material data where renaming the token would corrupt the file. Credential-grade tokens can never be allowlisted (the audit keeps those as hard errors). Add: {\"path\": \"<asset id>\", \"token\": \"<token>\", \"reason\": \"...\", \"verified\": true}.",
-  "entries": []
+  "entries": [
+    {
+      "path": "models/lisette/Lisette.cdi3.json",
+      "token": "backup",
+      "reason": "Verified vendor model/material data; the token is part of the shipped Lisette asset and must remain unchanged.",
+      "verified": true
+    }
+  ]
 }
