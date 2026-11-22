@@ -3,6 +3,9 @@ import 'package:anime_waifu/debug/wakeword_debug.dart';
 import 'package:anime_waifu/screens/chat/chat_home_page.dart';
 
 import 'package:anime_waifu/screens/ai_tools/ai_art_generator_page.dart';
+import 'package:anime_waifu/screens/ai_advanced/ai_chef_page.dart';
+import 'package:anime_waifu/screens/ai_advanced/ai_fashion_stylist_page.dart';
+import 'package:anime_waifu/screens/ai_advanced/ai_therapist_page.dart';
 import 'package:anime_waifu/screens/ai_advanced/personalization_controls_page.dart';
 import 'package:anime_waifu/screens/ai_tools/ai_debug_panel_page.dart';
 import 'package:anime_waifu/screens/utilities/ai_image_journal_page.dart';
@@ -692,8 +695,11 @@ class AppRouter {
     smartScanner: (_) => const SmartScannerPage(),
 
     // ── Previously Missing Feature Routes ──────────────────────────────
+    aiChef: (_) => const AiChefPage(),
     aiDebugPanel: (_) => const AiDebugPanelPage(),
+    aiFashionStylist: (_) => const AiFashionStylistPage(),
     aiPersonalityModes: (_) => const AiPersonalityModesPage(),
+    aiTherapist: (_) => const AiTherapistPage(),
     personalizationControls: (_) => const PersonalizationControlsPage(),
     aiStoryGame: (_) => const AiStoryGamePage(),
     autoLearning: (_) => const AutoLearningPage(),

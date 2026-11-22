@@ -7,6 +7,7 @@ import 'dart:io';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/core/router/app_router.dart';
+import 'package:anime_waifu/widgets/premium_ui_kit.dart';
 import 'package:anime_waifu/core/settings/settings_search_catalog.dart';
 import 'package:anime_waifu/core/settings/settings_search_registry.dart';
 import 'package:anime_waifu/core/image_cache_manager.dart';
@@ -88,7 +89,7 @@ class SettingsPage extends StatefulWidget {
 }
 
 class _SettingsPageState extends State<SettingsPage> {
-  final Set<String> _expandedSections = <String>{};
+  final Set<String> _expandedSections = <String>{'ACCOUNT'};
   final TextEditingController _searchController = TextEditingController();
   final FocusNode _searchFocusNode = FocusNode();
   final ScrollController _settingsScrollController = ScrollController();
@@ -112,6 +113,7 @@ class _SettingsPageState extends State<SettingsPage> {
     'ABOUT': LabeledGlobalKey('settings-section-about'),
     'DEBUG & DIAGNOSTICS': LabeledGlobalKey('settings-section-debug'),
     'PROFILE': LabeledGlobalKey('settings-section-profile'),
+    'COMPANION QUICK ACTIONS': LabeledGlobalKey('settings-section-quick-actions'),
   };
 
   SettingsProvider get _sp => context.read<SettingsProvider>();
@@ -179,9 +181,17 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   void _clearSearch() {
-    if (_searchController.text.isEmpty) return;
     _searchController.clear();
     _searchFocusNode.unfocus();
+  }
+
+  void _openRoute(String route) {
+    final router = GoRouter.maybeOf(context);
+    if (router != null) {
+      router.push(route);
+      return;
+    }
+    Navigator.of(context).pushNamed(route);
   }
 
   Future<void> _openSearchResult(SettingsSearchResult result) async {
@@ -189,7 +199,7 @@ class _SettingsPageState extends State<SettingsPage> {
     _clearSearch();
     if (entry.route != null && entry.route!.isNotEmpty) {
       if (!mounted) return;
-      await context.push(entry.route!);
+      _openRoute(entry.route!);
       return;
     }
     final anchor = entry.sectionAnchor;
@@ -453,142 +463,65 @@ class _SettingsPageState extends State<SettingsPage> {
         children: [
           // Offset for beast AppBar (58) + gap — prevents overlap with Zero Two top bar
           SizedBox(height: topInset + 60),
-          // BEAST premium top header — glass pill, never compressed
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
-            child: RepaintBoundary(
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 12,
+          O2PageHeader(
+            title: 'Settings',
+            subtitle: 'Control your waifu experience',
+            leading: Container(
+              width: 36,
+              height: 36,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: primary.withValues(alpha: 0.14),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(
+                  color: primary.withValues(alpha: 0.24),
                 ),
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      tokens.panel.withValues(alpha: 0.94),
-                      tokens.panelElevated.withValues(alpha: 0.82),
-                    ],
+              ),
+              child: Icon(
+                Icons.settings_rounded,
+                color: primary,
+                size: 20,
+              ),
+            ),
+            trailing: Container(
+              padding: const EdgeInsets.symmetric(
+                horizontal: 9,
+                vertical: 5,
+              ),
+              decoration: BoxDecoration(
+                color: primary.withValues(alpha: 0.10),
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(
+                  color: primary.withValues(alpha: 0.18),
+                ),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.auto_awesome_rounded,
+                    color: primary,
+                    size: 12,
                   ),
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(
-                    color: primary.withValues(alpha: 0.14),
-                    width: 0.9,
+                  const SizedBox(width: 4),
+                  Text(
+                    'OS 2.0',
+                    style: GoogleFonts.outfit(
+                      color: primary,
+                      fontSize: 10,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 0.8,
+                    ),
                   ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: primary.withValues(alpha: 0.07),
-                      blurRadius: 18,
-                      spreadRadius: -8,
-                      offset: const Offset(0, 8),
-                    ),
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.16),
-                      blurRadius: 16,
-                      spreadRadius: -10,
-                      offset: const Offset(0, 6),
-                    ),
-                  ],
-                ),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 40,
-                      height: 40,
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [
-                            primary.withValues(alpha: 0.18),
-                            primary.withValues(alpha: 0.06),
-                          ],
-                        ),
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(
-                          color: primary.withValues(alpha: 0.22),
-                          width: 0.8,
-                        ),
-                      ),
-                      child: Icon(
-                        Icons.settings_rounded,
-                        color: primary,
-                        size: 20,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'SETTINGS' /* TODO(i18n): extract string */,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: GoogleFonts.outfit(
-                              color: colors.onSurface,
-                              fontSize: 15,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: 1.6,
-                            ),
-                          ),
-                          const SizedBox(height: 1),
-                          Text(
-                            'Control your waifu experience' /* TODO(i18n): extract string */,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: GoogleFonts.outfit(
-                              color: tokens.textMuted,
-                              fontSize: 11,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 9,
-                        vertical: 5,
-                      ),
-                      decoration: BoxDecoration(
-                        color: primary.withValues(alpha: 0.10),
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(
-                          color: primary.withValues(alpha: 0.18),
-                        ),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.auto_awesome_rounded,
-                            color: primary,
-                            size: 12,
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            'BEAST' /* TODO(i18n): extract string */,
-                            style: GoogleFonts.outfit(
-                              color: primary,
-                              fontSize: 10,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: 0.8,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
+                ],
               ),
             ),
           ),
+          _buildSettingsSearch(tokens, primary),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
             child: RepaintBoundary(child: _buildSettingsHero()),
           ),
-          _buildSettingsSearch(tokens, primary),
           Expanded(
             child: RepaintBoundary(
               child: SingleChildScrollView(
@@ -606,7 +539,7 @@ class _SettingsPageState extends State<SettingsPage> {
                         label: 'My Profile',
                         subtitle: 'View and edit your personal info',
                         color: tokens.glowColor,
-                        onTap: () => context.push(AppRouter.editableProfile),
+                        onTap: () => _openRoute(AppRouter.editableProfile),
                       ),
                       const SizedBox(height: 16),
                     ]),
@@ -2955,17 +2888,15 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   Widget _buildDashboardShortcut(BuildContext context) {
-    return Card(
+    return PremiumCard(
       margin: const EdgeInsets.symmetric(horizontal: 8),
-      child: ListTile(
-        leading: const Icon(Icons.dashboard_rounded, color: Colors.cyanAccent),
-        title: const Text(
-          'Dashboard' /* TODO(i18n): extract string */,
-          style: TextStyle(fontWeight: FontWeight.w600),
-        ),
-        subtitle: const Text(
-          'Call Monitor, Auto-Answer & live status in one place' /* TODO(i18n): extract string */,
-        ),
+      padding: EdgeInsets.zero,
+      child: PremiumListTile(
+        leadingIcon: Icons.dashboard_rounded,
+        iconColor: Colors.cyanAccent,
+        title: 'Dashboard' /* TODO(i18n): extract string */,
+        subtitle:
+            'Call Monitor, Auto-Answer & live status in one place' /* TODO(i18n): extract string */,
         trailing: const Icon(Icons.arrow_forward_ios, size: 16),
         onTap: () {
           Navigator.of(
@@ -3608,7 +3539,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 ),
               ),
               TextButton.icon(
-                onPressed: () => context.push(AppRouter.editableProfile),
+                onPressed: () => _openRoute(AppRouter.editableProfile),
                 icon: Icon(Icons.edit_rounded, size: 15, color: primary),
                 label: Text(
                   'Edit' /* TODO(i18n): extract string */,
@@ -3645,7 +3576,7 @@ class _SettingsPageState extends State<SettingsPage> {
               const SizedBox(width: 8),
               Expanded(
                 child: InkWell(
-                  onTap: () => context.push(AppRouter.profile),
+                  onTap: () => _openRoute(AppRouter.profile),
                   borderRadius: BorderRadius.circular(12),
                   child: _profileInfoChip(
                     Icons.badge_rounded,
@@ -3714,55 +3645,17 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   Widget _buildSettingsSearch(AppDesignTokens tokens, Color primary) {
-    final theme = Theme.of(context);
     final hasQuery = _searchController.text.trim().isNotEmpty;
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          TextField(
+          PremiumSearchField(
             controller: _searchController,
             focusNode: _searchFocusNode,
-            textInputAction: TextInputAction.search,
-            style: GoogleFonts.outfit(
-              color: theme.colorScheme.onSurface,
-              fontSize: 13,
-            ),
-            decoration: InputDecoration(
-              hintText: 'Search settings...' /* TODO(i18n): extract string */,
-              hintStyle: GoogleFonts.outfit(
-                color: tokens.textMuted,
-                fontSize: 13,
-              ),
-              prefixIcon: Icon(Icons.search_rounded, color: primary, size: 19),
-              suffixIcon: hasQuery
-                  ? IconButton(
-                      onPressed: _clearSearch,
-                      icon: const Icon(Icons.close_rounded, size: 18),
-                      color: tokens.textMuted,
-                      tooltip: 'Clear search',
-                    )
-                  : null,
-              filled: true,
-              fillColor: tokens.panel.withValues(alpha: 0.72),
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: 14,
-                vertical: 12,
-              ),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(16),
-                borderSide: BorderSide(color: tokens.outline),
-              ),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(16),
-                borderSide: BorderSide(color: tokens.outline),
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(16),
-                borderSide: BorderSide(color: primary, width: 1.4),
-              ),
-            ),
+            hintText: 'Search settings...',
+            onCleared: _clearSearch,
           ),
           if (hasQuery) ...[
             const SizedBox(height: 8),
@@ -3784,30 +3677,11 @@ class _SettingsPageState extends State<SettingsPage> {
                 ),
                 clipBehavior: Clip.antiAlias,
                 child: _searchResults.isEmpty
-                    ? Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 22,
-                        ),
-                        child: Row(
-                          children: [
-                            Icon(
-                              Icons.search_off_rounded,
-                              color: tokens.textMuted,
-                              size: 20,
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Text(
-                                'No settings match "${_searchController.text.trim()}"',
-                                style: GoogleFonts.outfit(
-                                  color: tokens.textSoft,
-                                  fontSize: 12.5,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
+                    ? PremiumEmptyState(
+                        icon: Icons.search_off_rounded,
+                        title: 'No settings found',
+                        subtitle:
+                            'No settings match "${_searchController.text.trim()}"',
                       )
                     : ListView.separated(
                         padding: EdgeInsets.zero,
@@ -3821,31 +3695,14 @@ class _SettingsPageState extends State<SettingsPage> {
                         itemBuilder: (context, index) {
                           final result = _searchResults[index];
                           final entry = result.entry;
-                          return ListTile(
+                          return PremiumListTile(
                             leading: CircleAvatar(
                               radius: 18,
                               backgroundColor: primary.withValues(alpha: 0.12),
                               child: Icon(entry.icon, color: primary, size: 18),
                             ),
-                            title: Text(
-                              entry.title,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: GoogleFonts.outfit(
-                                color: theme.colorScheme.onSurface,
-                                fontSize: 13,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                            subtitle: Text(
-                              '${entry.subtitle} · ${entry.description}',
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: GoogleFonts.outfit(
-                                color: tokens.textMuted,
-                                fontSize: 11,
-                              ),
-                            ),
+                            title: entry.title,
+                            subtitle: '${entry.subtitle} · ${entry.description}',
                             trailing: Icon(
                               entry.opensSection
                                   ? Icons.arrow_downward_rounded
@@ -5107,7 +4964,6 @@ class _SettingsPageState extends State<SettingsPage> {
     return [
       // Toggle
       Container(
-        padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 10),
         decoration: BoxDecoration(
           color: _sp.useCustomBackgrounds
               ? Colors.tealAccent.withValues(alpha: 0.06)
@@ -5119,39 +4975,16 @@ class _SettingsPageState extends State<SettingsPage> {
                 : Colors.white.withValues(alpha: 0.06),
           ),
         ),
-        child: Row(
-          children: [
-            Text(
-              'Use Custom' /* TODO(i18n): extract string */,
-              style: TextStyle(
-                color: _sp.useCustomBackgrounds
-                    ? Colors.white
-                    : Colors.white.withValues(alpha: 0.6),
-                fontSize: 12,
-                fontWeight: _sp.useCustomBackgrounds
-                    ? FontWeight.w600
-                    : FontWeight.w400,
-              ),
-            ),
-            const Spacer(),
-            SizedBox(
-              width: 48,
-              height: 28,
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Switch.adaptive(
-                  value: _sp.useCustomBackgrounds,
-                  onChanged: (v) {
-                    _sp.useCustomBackgrounds = v;
-                    _sp.saveCustomBackgroundAssets();
-                    updateState(() {});
-                  },
-                  activeColor: Colors.tealAccent,
-                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                ),
-              ),
-            ),
-          ],
+        child: PremiumSwitchTile(
+          title: 'Use Custom' /* TODO(i18n): extract string */,
+          value: _sp.useCustomBackgrounds,
+          onChanged: (v) {
+            _sp.useCustomBackgrounds = v;
+            _sp.saveCustomBackgroundAssets();
+            updateState(() {});
+          },
+          activeColor: Colors.tealAccent,
+          padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 10),
         ),
       ),
       const SizedBox(height: 6),
@@ -5413,77 +5246,43 @@ class _SettingsPageState extends State<SettingsPage> {
             final enabled = _sp.launcherWidgetsEnabled[key] ?? true;
             return Padding(
               padding: const EdgeInsets.only(bottom: 4),
-              child: InkWell(
-                onTap: () => _sp.toggleLauncherWidget(key),
-                borderRadius: BorderRadius.circular(10),
-                child: Container(
+              child: Container(
+                decoration: BoxDecoration(
+                  color: enabled
+                      ? Colors.amberAccent.withValues(alpha: 0.06)
+                      : Colors.transparent,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(
+                    color: enabled
+                        ? Colors.amberAccent.withValues(alpha: 0.12)
+                        : Colors.white.withValues(alpha: 0.06),
+                  ),
+                ),
+                child: PremiumSwitchTile(
+                  title: label,
+                  leading: Container(
+                    width: 28,
+                    height: 28,
+                    decoration: BoxDecoration(
+                      color: enabled
+                          ? Colors.amberAccent.withValues(alpha: 0.14)
+                          : Colors.white.withValues(alpha: 0.06),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Icon(
+                      icon,
+                      color: enabled
+                          ? Colors.amberAccent
+                          : Colors.white.withValues(alpha: 0.32),
+                      size: 16,
+                    ),
+                  ),
+                  value: enabled,
+                  onChanged: (_) => _sp.toggleLauncherWidget(key),
+                  activeColor: Colors.amberAccent,
                   padding: const EdgeInsets.symmetric(
                     vertical: 10,
                     horizontal: 10,
-                  ),
-                  decoration: BoxDecoration(
-                    color: enabled
-                        ? Colors.amberAccent.withValues(alpha: 0.06)
-                        : Colors.transparent,
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(
-                      color: enabled
-                          ? Colors.amberAccent.withValues(alpha: 0.12)
-                          : Colors.white.withValues(alpha: 0.06),
-                    ),
-                  ),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 28,
-                        height: 28,
-                        decoration: BoxDecoration(
-                          color: enabled
-                              ? Colors.amberAccent.withValues(alpha: 0.14)
-                              : Colors.white.withValues(alpha: 0.06),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Icon(
-                          icon,
-                          color: enabled
-                              ? Colors.amberAccent
-                              : Colors.white.withValues(alpha: 0.32),
-                          size: 16,
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-                          label,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: GoogleFonts.outfit(
-                            color: enabled
-                                ? Colors.white
-                                : Colors.white.withValues(alpha: 0.45),
-                            fontSize: 12.5,
-                            fontWeight: enabled
-                                ? FontWeight.w600
-                                : FontWeight.w400,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      SizedBox(
-                        width: 48,
-                        height: 28,
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Switch.adaptive(
-                            value: enabled,
-                            onChanged: (_) => _sp.toggleLauncherWidget(key),
-                            activeColor: Colors.amberAccent,
-                            materialTapTargetSize:
-                                MaterialTapTargetSize.shrinkWrap,
-                          ),
-                        ),
-                      ),
-                    ],
                   ),
                 ),
               ),
@@ -5501,86 +5300,42 @@ class _SettingsPageState extends State<SettingsPage> {
     required bool value,
     required ValueChanged<bool> onChanged,
   }) {
-    return InkWell(
-      onTap: () => onChanged(!value),
-      borderRadius: BorderRadius.circular(10),
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
-        decoration: BoxDecoration(
+    return Container(
+      decoration: BoxDecoration(
+        color: value
+            ? LauncherColors.cyan.withValues(alpha: 0.06)
+            : Colors.transparent,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(
           color: value
-              ? LauncherColors.cyan.withValues(alpha: 0.06)
-              : Colors.transparent,
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(
+              ? LauncherColors.cyan.withValues(alpha: 0.12)
+              : Colors.white.withValues(alpha: 0.06),
+        ),
+      ),
+      child: PremiumSwitchTile(
+        title: label,
+        subtitle: subtitle,
+        leading: Container(
+          width: 28,
+          height: 28,
+          decoration: BoxDecoration(
             color: value
-                ? LauncherColors.cyan.withValues(alpha: 0.12)
+                ? LauncherColors.cyan.withValues(alpha: 0.14)
                 : Colors.white.withValues(alpha: 0.06),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Icon(
+            icon,
+            color: value
+                ? LauncherColors.cyan
+                : Colors.white.withValues(alpha: 0.32),
+            size: 16,
           ),
         ),
-        child: Row(
-          children: [
-            Container(
-              width: 28,
-              height: 28,
-              decoration: BoxDecoration(
-                color: value
-                    ? LauncherColors.cyan.withValues(alpha: 0.14)
-                    : Colors.white.withValues(alpha: 0.06),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Icon(
-                icon,
-                color: value
-                    ? LauncherColors.cyan
-                    : Colors.white.withValues(alpha: 0.32),
-                size: 16,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: GoogleFonts.outfit(
-                      color: value
-                          ? Colors.white
-                          : Colors.white.withValues(alpha: 0.7),
-                      fontSize: 12.5,
-                      fontWeight: value ? FontWeight.w600 : FontWeight.w400,
-                    ),
-                  ),
-                  Text(
-                    subtitle,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: GoogleFonts.outfit(
-                      color: Colors.white.withValues(alpha: 0.38),
-                      fontSize: 10,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 12),
-            SizedBox(
-              width: 48,
-              height: 28,
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Switch.adaptive(
-                  value: value,
-                  onChanged: onChanged,
-                  activeColor: LauncherColors.cyan,
-                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                ),
-              ),
-            ),
-          ],
-        ),
+        value: value,
+        onChanged: onChanged,
+        activeColor: LauncherColors.cyan,
+        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
       ),
     );
   }
@@ -5879,73 +5634,19 @@ class _SettingsPageState extends State<SettingsPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Container(
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(
-                  color: _sp.darkModeScheduleEnabled
-                      ? LauncherColors.secondary.withValues(alpha: 0.14)
-                      : Colors.white.withValues(alpha: 0.06),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: const Icon(
-                  Icons.dark_mode_rounded,
-                  color: LauncherColors.secondary,
-                  size: 18,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Auto Dark Mode' /* TODO(i18n): extract string */,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.outfit(
-                        color: _sp.darkModeScheduleEnabled
-                            ? Colors.white
-                            : Colors.white.withValues(alpha: 0.7),
-                        fontSize: 12.5,
-                        fontWeight: _sp.darkModeScheduleEnabled
-                            ? FontWeight.w600
-                            : FontWeight.w400,
-                      ),
-                    ),
-                    Text(
-                      'Schedule dark theme at night' /* TODO(i18n): extract string */,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.outfit(
-                        color: Colors.white.withValues(alpha: 0.38),
-                        fontSize: 10.5,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 12),
-              SizedBox(
-                width: 48,
-                height: 28,
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Switch.adaptive(
-                    value: _sp.darkModeScheduleEnabled,
-                    onChanged: (v) {
-                      _sp.darkModeScheduleEnabled = v;
-                      _sp.saveDarkModeSchedule();
-                      updateState(() {});
-                    },
-                    activeColor: LauncherColors.secondary,
-                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  ),
-                ),
-              ),
-            ],
+          PremiumSwitchTile(
+            title: 'Auto Dark Mode' /* TODO(i18n): extract string */,
+            subtitle:
+                'Schedule dark theme at night' /* TODO(i18n): extract string */,
+            leadingIcon: Icons.dark_mode_rounded,
+            value: _sp.darkModeScheduleEnabled,
+            onChanged: (v) {
+              _sp.darkModeScheduleEnabled = v;
+              _sp.saveDarkModeSchedule();
+              updateState(() {});
+            },
+            activeColor: LauncherColors.secondary,
+            padding: EdgeInsets.zero,
           ),
           if (_sp.darkModeScheduleEnabled) ...[
             const SizedBox(height: 14),
@@ -6159,102 +5860,52 @@ class _SettingsPageState extends State<SettingsPage> {
   }) {
     return Builder(
       builder: (context) {
-        final theme = Theme.of(context);
         final tokens = context.appTokens;
         return Padding(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-          child: InkWell(
-            borderRadius: BorderRadius.circular(12),
-            onTap: () => onChanged(!value),
-            child: Container(
-              constraints: const BoxConstraints(minHeight: 60),
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 60),
+            decoration: BoxDecoration(
+              color: value
+                  ? activeColor.withValues(alpha: 0.08)
+                  : Colors.transparent,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: PremiumSwitchTile(
+              title: label,
+              subtitle: subtitle,
+              leading: AnimatedContainer(
+                duration: const Duration(milliseconds: 220),
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(11),
+                  gradient: value
+                      ? LinearGradient(
+                          colors: [
+                            activeColor.withValues(alpha: 0.28),
+                            activeColor.withValues(alpha: 0.10),
+                          ],
+                        )
+                      : LinearGradient(
+                          colors: [tokens.panelElevated, tokens.panelMuted],
+                        ),
+                  border: Border.all(
+                    color: value
+                        ? activeColor.withValues(alpha: 0.35)
+                        : tokens.outline,
+                  ),
+                ),
+                child: Icon(
+                  icon,
+                  color: value ? activeColor : tokens.textSoft,
+                  size: 18,
+                ),
+              ),
+              value: value,
+              onChanged: onChanged,
+              activeColor: activeColor,
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-              decoration: BoxDecoration(
-                color: value
-                    ? activeColor.withValues(alpha: 0.08)
-                    : Colors.transparent,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  AnimatedContainer(
-                    duration: const Duration(milliseconds: 220),
-                    width: 38,
-                    height: 38,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(11),
-                      gradient: value
-                          ? LinearGradient(
-                              colors: [
-                                activeColor.withValues(alpha: 0.28),
-                                activeColor.withValues(alpha: 0.10),
-                              ],
-                            )
-                          : LinearGradient(
-                              colors: [tokens.panelElevated, tokens.panelMuted],
-                            ),
-                      border: Border.all(
-                        color: value
-                            ? activeColor.withValues(alpha: 0.35)
-                            : tokens.outline,
-                      ),
-                    ),
-                    child: Icon(
-                      icon,
-                      color: value ? activeColor : tokens.textSoft,
-                      size: 18,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          label,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: GoogleFonts.outfit(
-                            color: theme.colorScheme.onSurface,
-                            fontSize: 13.2,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          subtitle,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: GoogleFonts.outfit(
-                            color: tokens.textMuted,
-                            fontSize: 11.5,
-                            height: 1.25,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  SizedBox(
-                    width: 48,
-                    height: 28,
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: IgnorePointer(
-                        child: Switch.adaptive(
-                          value: value,
-                          onChanged: null,
-                          activeColor: activeColor,
-                          materialTapTargetSize:
-                              MaterialTapTargetSize.shrinkWrap,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
             ),
           ),
         );

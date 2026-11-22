@@ -247,11 +247,17 @@ void main() {
       );
       await _settle(tester);
 
-      final badge = tester.semantics.find(
-        find.bySemanticsLabel(RegExp(r'^\d+ of \d+ features shown$')),
+      final badge = find.byWidgetPredicate(
+        (widget) =>
+            widget is Semantics &&
+            widget.properties.label != null &&
+            RegExp(r'^\d+ of \d+ features shown$').hasMatch(
+              widget.properties.label!,
+            ),
       );
+      expect(badge, findsOneWidget);
       expect(
-        badge.label,
+        tester.widget<Semantics>(badge).properties.label,
         contains(' of '),
         reason: 'the bare number badge must read as a sentence with context',
       );

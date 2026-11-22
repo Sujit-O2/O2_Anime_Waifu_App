@@ -18,6 +18,19 @@ void main() {
       }
     });
 
+    test('feature catalog AI routes have builders', () {
+      const catalogRoutes = <String>[
+        AppRouter.aiTherapist,
+        AppRouter.aiChef,
+        AppRouter.aiFashionStylist,
+        AppRouter.commands,
+      ];
+
+      for (final String route in catalogRoutes) {
+        expect(AppRouter.routes[route], isNotNull, reason: 'missing builder for $route');
+      }
+    });
+
     test('redirects are rename-safe and currently a no-op', () {
       expect(AppRouter.legacyRouteRedirects, isEmpty);
       expect(AppRouter.resolveRouteName(AppRouter.chat), AppRouter.chat);

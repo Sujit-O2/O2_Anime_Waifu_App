@@ -1,29 +1,24 @@
-import 'package:anime_waifu/core/cache/prefs_cache.dart';
-import 'package:anime_waifu/core/di/service_locator.dart';
 import 'dart:io';
 import 'dart:math' as math;
 import 'dart:ui' show ImageFilter;
 
-import 'package:anime_waifu/core/app_config.dart';
-import 'package:anime_waifu/screens/utilities/companion_selection_page.dart';
-import 'package:anime_waifu/screens/utilities/companion_profiles_page.dart';
-
-import 'package:anime_waifu/services/waifu_profile_applier.dart';
-
 import 'package:anime_waifu/config/app_themes.dart';
+import 'package:anime_waifu/core/app_config.dart';
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
+import 'package:anime_waifu/core/di/service_locator.dart';
 import 'package:anime_waifu/core/providers/settings_provider.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
+import 'package:anime_waifu/screens/utilities/companion_profiles_page.dart';
+import 'package:anime_waifu/screens/utilities/companion_selection_page.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
+import 'package:anime_waifu/services/waifu_profile_applier.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
-import 'package:anime_waifu/core/services/haptic_gate.dart';
 
-/// Main drawer extracted from `part of main.dart` (#306).
-///
-/// Standalone widget — receives navigation state via constructor params and
-/// reads shared state via Provider instead of `_ChatHomePageState` privates.
 class MainDrawer extends StatefulWidget {
   final int navIndex;
   final ValueChanged<int> onNavChanged;
@@ -41,8 +36,9 @@ class MainDrawer extends StatefulWidget {
 }
 
 class _MainDrawerState extends State<MainDrawer> {
-  SettingsProvider get _sp => context.read<SettingsProvider>();
+  bool _settingsExpanded = false;
 
+  SettingsProvider get _sp => context.read<SettingsProvider>();
   ThemeData get materialTheme => Theme.of(context);
   ColorScheme get colors => materialTheme.colorScheme;
   AppDesignTokens get tokens => context.appTokens;
@@ -53,15 +49,11 @@ class _MainDrawerState extends State<MainDrawer> {
   String? get _effectiveAppIconCustomPath =>
       context.read<SettingsProvider>().effectiveAppIconCustomPath;
 
-  bool get _liteModeEnabled => _sp.liteModeEnabled;
-
   Future<void> _setPersona(String persona) async {
     try {
       await WaifuProfileApplier.apply(context, persona);
     } catch (_) {
       await PrefsCache.instance.setString('selected_persona_v1', persona);
-      if (!mounted) return;
-      context.read<SettingsProvider>();
     }
     if (mounted) setState(() {});
   }
@@ -79,1320 +71,182 @@ class _MainDrawerState extends State<MainDrawer> {
     return AssetImage(assetPath);
   }
 
-  void updateState(void Function() fn) {
-    if (mounted) setState(fn);
+  void _navigateTo(int index) {
+    widget.onNavChanged(index);
+    Navigator.of(context).pop();
+  }
+
+  void _pushNamed(String route) {
+    final router = GoRouter.maybeOf(context);
+    final navigator = Navigator.of(context);
+    navigator.pop();
+    if (router != null) {
+      router.push(route);
+      return;
+    }
+    navigator.pushNamed(route);
+  }
+
+  Future<void> _openCompanionSelection() async {
+    final navigator = Navigator.of(context);
+    navigator.pop();
+    final newId = await navigator.push<String>(
+      MaterialPageRoute<String>(
+        builder: (_) => const CompanionSelectionPage(isStandalone: true),
+      ),
+    );
+    if (newId != null && mounted) {
+      await _setPersona(newId);
+    }
+  }
+
+  void _openCompanionProfiles() {
+    final navigator = Navigator.of(context);
+    navigator.pop();
+    navigator.push(
+      MaterialPageRoute<void>(builder: (_) => const CompanionProfilesPage()),
+    );
+  }
+
+  void _toggleLiteMode(bool enabled) {
+    HapticGate.run(HapticFeedback.lightImpact);
+    _sp.liteModeEnabled = !enabled;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          _sp.liteModeEnabled
+              ? 'Performance Mode: ON'
+              : 'Performance Mode: OFF',
+        ),
+        duration: const Duration(seconds: 1),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    return _buildDrawer();
-  }
-
-  Widget navItem(String label, IconData icon, int navIdx, {int? badgeCount}) {
-    final selected = widget.navIndex == navIdx;
-
-    return Semantics(
-      // A11Y: the whole row is one tappable label; the unread badge becomes a
-      // value instead of a stray child node.
-      button: true,
-      selected: selected,
-      label: label,
-      value: badgeCount != null && badgeCount > 0 ? '$badgeCount new' : null,
-      excludeSemantics: true,
-      child: GestureDetector(
-        behavior: HitTestBehavior.translucent,
-        onTap: () {
-          HapticGate.run(HapticFeedback.lightImpact);
-          HapticGate.run(HapticFeedback.lightImpact);
-          widget.onNavChanged(navIdx);
-          Navigator.pop(context);
-        },
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 150),
-            curve: Curves.easeOut,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(16),
-              gradient: selected
-                  ? LinearGradient(
-                      colors: [
-                        primary.withValues(alpha: 0.2),
-                        primary.withValues(alpha: 0.08),
-                      ],
-                      begin: Alignment.centerLeft,
-                      end: Alignment.centerRight,
-                    )
-                  : null,
-              border: selected
-                  ? Border.all(color: primary.withValues(alpha: 0.3), width: 1)
-                  : null,
-              boxShadow: selected
-                  ? [
-                      BoxShadow(
-                        color: primary.withValues(alpha: 0.15),
-                        blurRadius: 20,
-                        offset: const Offset(0, 4),
-                      ),
-                    ]
-                  : null,
-            ),
-            child: Material(
-              color: Colors.transparent,
-              child: InkWell(
-                borderRadius: BorderRadius.circular(16),
-                splashColor: primary.withValues(alpha: 0.1),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 14,
-                  ),
-                  child: Row(
-                    children: [
-                      AnimatedContainer(
-                        duration: const Duration(milliseconds: 250),
-                        width: 40,
-                        height: 40,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(12),
-                          gradient: selected
-                              ? LinearGradient(
-                                  colors: [
-                                    primary.withValues(alpha: 0.25),
-                                    primary.withValues(alpha: 0.1),
-                                  ],
-                                  begin: Alignment.topLeft,
-                                  end: Alignment.bottomRight,
-                                )
-                              : LinearGradient(
-                                  colors: [tokens.panelElevated, tokens.panel],
-                                ),
-                          boxShadow: selected
-                              ? [
-                                  BoxShadow(
-                                    color: primary.withValues(alpha: 0.2),
-                                    blurRadius: 12,
-                                  ),
-                                ]
-                              : null,
-                        ),
-                        child: Icon(
-                          icon,
-                          color: selected ? primary : tokens.textMuted,
-                          size: 20,
-                        ),
-                      ),
-                      const SizedBox(width: 14),
-                      Expanded(
-                        child: Text(
-                          label,
-                          style: GoogleFonts.outfit(
-                            color: selected
-                                ? colors.onSurface
-                                : tokens.textSoft,
-                            fontSize: 14.5,
-                            fontWeight: selected
-                                ? FontWeight.w700
-                                : FontWeight.w500,
-                            letterSpacing: 0.3,
-                          ),
-                        ),
-                      ),
-                      if (badgeCount != null && badgeCount > 0)
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 5,
-                          ),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(20),
-                            gradient: LinearGradient(
-                              colors: [
-                                primary.withValues(alpha: 0.3),
-                                primary.withValues(alpha: 0.15),
-                              ],
-                            ),
-                          ),
-                          child: Text(
-                            '$badgeCount' /* TODO(i18n): extract string */,
-                            style: GoogleFonts.outfit(
-                              fontSize: 11,
-                              color: colors.onSurface,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget drawerTile(
-    String label,
-    IconData icon,
-    Color color,
-    VoidCallback onTap, {
-    String? badge,
-  }) {
-    return Semantics(
-      // A11Y: row announces as one tappable sentence; the badge chip becomes
-      // the node value instead of an extra text node.
-      button: true,
-      label: label,
-      value: badge,
-      excludeSemantics: true,
-      child: GestureDetector(
-        behavior: HitTestBehavior.translucent,
-        onTap: () {
-          HapticGate.run(HapticFeedback.lightImpact);
-          Navigator.pop(context);
-          onTap();
-        },
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-          child: Material(
-            color: Colors.transparent,
-            borderRadius: BorderRadius.circular(12),
-            child: InkWell(
-              borderRadius: BorderRadius.circular(12),
-              splashColor: color.withValues(alpha: 0.2),
-              highlightColor: color.withValues(alpha: 0.1),
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 200),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 10,
-                ),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(12),
-                  gradient: LinearGradient(
-                    colors: [
-                      tokens.panelElevated.withValues(alpha: 0.8),
-                      tokens.panel.withValues(alpha: 0.6),
-                    ],
-                    begin: Alignment.centerLeft,
-                    end: Alignment.centerRight,
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: color.withValues(alpha: 0.08),
-                      blurRadius: 8,
-                      offset: const Offset(0, 2),
-                    ),
-                  ],
-                ),
-                child: Row(
-                  children: [
-                    // Premium glowing icon with pulse
-                    Container(
-                      width: 32,
-                      height: 32,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(10),
-                        gradient: LinearGradient(
-                          colors: [
-                            color.withValues(alpha: 0.4),
-                            color.withValues(alpha: 0.15),
-                          ],
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                        ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: color.withValues(alpha: 0.25),
-                            blurRadius: 12,
-                            spreadRadius: -1,
-                          ),
-                        ],
-                      ),
-                      child: Icon(icon, color: color, size: 16),
-                    ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Text(
-                        label,
-                        style: GoogleFonts.outfit(
-                          color: colors.onSurface.withValues(alpha: 0.95),
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 0.3,
-                        ),
-                      ),
-                    ),
-                    if (badge != null)
-                      Container(
-                        margin: const EdgeInsets.only(right: 8),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(10),
-                          gradient: LinearGradient(
-                            colors: [
-                              color.withValues(alpha: 0.2),
-                              color.withValues(alpha: 0.1),
-                            ],
-                          ),
-                        ),
-                        child: Text(
-                          badge,
-                          style: GoogleFonts.jetBrainsMono(
-                            color: color,
-                            fontSize: 9,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: 0.5,
-                          ),
-                        ),
-                      ),
-                    Icon(
-                      Icons.arrow_forward_ios_rounded,
-                      color: color.withValues(alpha: 0.5),
-                      size: 14,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget hubAccordion(
-    String title,
-    IconData icon,
-    Color color,
-    List<Widget> children, {
-    String? badge,
-  }) {
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(18),
-        gradient: LinearGradient(
-          colors: [
-            tokens.panel.withValues(alpha: 0.9),
-            tokens.panelElevated.withValues(alpha: 0.7),
-          ],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: color.withValues(alpha: 0.1),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-            spreadRadius: -2,
-          ),
-        ],
-      ),
-      child: Theme(
-        data: materialTheme.copyWith(
-          dividerColor: Colors.transparent,
-          splashColor: color.withValues(alpha: 0.15),
-          highlightColor: color.withValues(alpha: 0.08),
-        ),
-        child: ExpansionTile(
-          collapsedIconColor: tokens.textMuted,
-          iconColor: color,
-          childrenPadding: const EdgeInsets.only(bottom: 8),
-          tilePadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(18),
-          ),
-          collapsedShape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(18),
-          ),
-          leading: Padding(
-            padding: const EdgeInsets.all(4),
-            child: Container(
-              width: 24,
-              height: 24,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(6),
-                color: color.withValues(alpha: 0.1),
-              ),
-              child: Icon(icon, color: color, size: 14),
-            ),
-          ),
-          title: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    title,
-                    style: GoogleFonts.outfit(
-                      color: colors.onSurface,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-                if (badge != null)
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(10),
-                      gradient: LinearGradient(
-                        colors: [
-                          color.withValues(alpha: 0.3),
-                          color.withValues(alpha: 0.1),
-                        ],
-                      ),
-                      border: Border.all(
-                        color: color.withValues(alpha: 0.4),
-                        width: 1,
-                      ),
-                    ),
-                    child: Text(
-                      badge,
-                      style: GoogleFonts.outfit(
-                        fontSize: 9,
-                        color: Colors.white,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-          children: children
-              .map(
-                (child) => Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 4,
-                  ),
-                  child: DefaultTextStyle(
-                    style: GoogleFonts.outfit(
-                      fontSize: 12,
-                      color: tokens.textSoft,
-                    ),
-                    child: child,
-                  ),
-                ),
-              )
-              .toList(),
-        ),
-      ),
-    );
-  }
-
-  // ═══ STAT ITEM ═══
-  Widget _statItem(IconData icon, String value, String label, Color color) {
-    return Semantics(
-      // A11Y: the readout announces as one honest sentence per stat.
-      excludeSemantics: true,
-      label: switch (label) {
-        'Love' => '$value love points',
-        'Streak' => '$value day streak',
-        _ => 'Level $value',
-      },
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          ExcludeSemantics(
-            child: Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(12),
-                color: color.withValues(alpha: 0.15),
-              ),
-              child: Icon(icon, color: color, size: 20),
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            value,
-            style: GoogleFonts.outfit(
-              color: colors.onSurface,
-              fontSize: 15,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-          Text(
-            label,
-            style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 10),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget seeAllFeaturesButton() {
-    return Semantics(
-      button: true,
-      excludeSemantics: true,
-      label: 'See all features, explore everything the app offers',
-      child: GestureDetector(
-        onTap: () {
-          HapticGate.run(HapticFeedback.lightImpact);
-          Navigator.pop(context);
-          widget.onNavChanged(2);
-        },
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(vertical: 14),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(16),
-              gradient: LinearGradient(
-                colors: [
-                  primary.withValues(alpha: 0.18),
-                  colors.tertiary.withValues(alpha: 0.14),
-                ],
-              ),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(Icons.explore_rounded, color: primary, size: 18),
-                const SizedBox(width: 8),
-                Text(
-                  'See All Features' /* TODO(i18n): extract string */,
-                  style: GoogleFonts.outfit(
-                    color: colors.onSurface,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: 0.5,
-                  ),
-                ),
-                const SizedBox(width: 4),
-                Icon(
-                  Icons.arrow_forward_ios_rounded,
-                  color: tokens.textMuted,
-                  size: 14,
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildDrawer() {
     final screenWidth = MediaQuery.sizeOf(context).width;
-    final drawerWidth = (screenWidth * 0.82).clamp(0.0, 320.0);
+    final drawerWidth = (screenWidth * 0.84).clamp(0.0, 320.0).toDouble();
+
     return Drawer(
       width: drawerWidth,
       backgroundColor: Colors.transparent,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       child: ClipRRect(
-        borderRadius: const BorderRadius.horizontal(right: Radius.circular(26)),
+        borderRadius: const BorderRadius.horizontal(right: Radius.circular(24)),
         child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+          filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
           child: DecoratedBox(
             decoration: BoxDecoration(
               color: materialTheme.scaffoldBackgroundColor.withValues(
-                alpha: 0.76,
+                alpha: 0.82,
               ),
               border: Border(
-                right: BorderSide(color: primary.withValues(alpha: 0.16)),
+                right: BorderSide(
+                  color: tokens.outline.withValues(alpha: 0.75),
+                ),
               ),
             ),
             child: TickerMode(
               enabled: widget.drawerOpen,
-              child: Stack(
-                children: [
-                  // Simple gradient background (no GIF for performance)
-                  Positioned.fill(
-                    child: Container(
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [
-                            Colors.transparent,
-                            materialTheme.scaffoldBackgroundColor.withValues(
-                              alpha: 0.92,
-                            ),
-                          ],
+              child: SafeArea(
+                top: false,
+                bottom: true,
+                child: Stack(
+                  children: [
+                    Positioned.fill(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              tokens.panelMuted.withValues(alpha: 0.96),
+                              materialTheme.scaffoldBackgroundColor.withValues(
+                                alpha: 0.9,
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  // ── ULTRA-PREMIUM FULL-BLEED "SEXY" HEADER ───────────────────────
-                  /*
-           We remove SafeArea from wrapping the entire drawer so the banner
-           can dynamically extend all the way under the status bar, creating
-           a stunning, edge-to-edge "sexy" immersive gaming aesthetic.
-        */
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      SizedBox(
-                        height: 180, // Restored, slightly more compact
-                        child: RepaintBoundary(
-                          child: Stack(
-                            fit: StackFit.expand,
-                            children: [
-                              // Static cover image to keep drawer motion smooth
-                              ExcludeSemantics(
-                                child: Image.asset(
-                                  WaifuProfiles.current.sidebarTop,
-                                  cacheWidth: 300,
-                                  fit: BoxFit.cover,
-                                  filterQuality: FilterQuality.low,
-                                  errorBuilder: (_, _, _) =>
-                                      const SizedBox.shrink(),
-                                ),
-                              ),
-
-                              // Deep Vignette + Fade to Black (seamless merge)
-                              Container(
-                                decoration: BoxDecoration(
-                                  gradient: LinearGradient(
-                                    begin: Alignment.topCenter,
-                                    end: Alignment.bottomCenter,
-                                    colors: [
-                                      Colors.black.withValues(
-                                        alpha: 0.2,
-                                      ), // Top edge shading
-                                      Colors.transparent,
-                                      const Color(
-                                        0xFF0F1014,
-                                      ).withValues(alpha: 0.6),
-                                      const Color(
-                                        0xFF0F1014,
-                                      ), // Exactly matches drawer BG
-                                    ],
-                                    stops: const [0.0, 0.4, 0.8, 1.0],
-                                  ),
-                                ),
-                              ),
-
-                              // Top-right dynamic ambient quote
-                              // Avatar & Stats directly overlaid on the fade
-                              Positioned(
-                                left: 20,
-                                right: 20,
-                                bottom: 0,
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Row(
-                                      children: [
-                                        // Scaled down Avatar
-                                        // Decorative: the persona name is announced
-                                        // next to it, so skip the picture itself.
-                                        ExcludeSemantics(
-                                          child: Container(
-                                            width: 56,
-                                            height: 56,
-                                            decoration: BoxDecoration(
-                                              shape: BoxShape.circle,
-                                              border: Border.all(
-                                                color: primary.withValues(
-                                                  alpha: 0.8,
-                                                ),
-                                                width: 2,
-                                              ),
-                                              boxShadow: [
-                                                BoxShadow(
-                                                  color: primary.withValues(
-                                                    alpha: 0.6,
-                                                  ),
-                                                  blurRadius: 16,
-                                                  spreadRadius: -2,
-                                                ),
-                                                BoxShadow(
-                                                  color: Colors.black
-                                                      .withValues(alpha: 0.8),
-                                                  blurRadius: 8,
-                                                  offset: const Offset(0, 4),
-                                                ),
-                                              ],
-                                              image: DecorationImage(
-                                                image: _imageProviderFor(
-                                                  assetPath: _appIconImageAsset,
-                                                  customPath:
-                                                      _effectiveAppIconCustomPath,
-                                                ),
-                                                fit: BoxFit.cover,
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                        const SizedBox(width: 12),
-                                        Expanded(
-                                          child: Padding(
-                                            padding: const EdgeInsets.only(
-                                              bottom: 6,
-                                            ),
-                                            child: Column(
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.start,
-                                              children: [
-                                                ShaderMask(
-                                                  shaderCallback: (bounds) =>
-                                                      LinearGradient(
-                                                        colors: [
-                                                          Colors.white,
-                                                          tokens.glowColor
-                                                              .withValues(
-                                                                alpha: 0.7,
-                                                              ),
-                                                        ],
-                                                        begin:
-                                                            Alignment.topLeft,
-                                                        end: Alignment
-                                                            .bottomRight,
-                                                      ).createShader(bounds),
-                                                  child: Text(
-                                                    WaifuProfiles
-                                                        .current
-                                                        .aiLabel,
-                                                    style: GoogleFonts.outfit(
-                                                      color: Colors.white,
-                                                      fontSize: 22,
-                                                      fontWeight:
-                                                          FontWeight.w900,
-                                                      letterSpacing: 3,
-                                                    ),
-                                                  ),
-                                                ),
-                                                const SizedBox(height: 2),
-                                                Row(
-                                                  children: [
-                                                    Container(
-                                                      width: 6,
-                                                      height: 6,
-                                                      decoration:
-                                                          const BoxDecoration(
-                                                            shape:
-                                                                BoxShape.circle,
-                                                            color: Colors
-                                                                .greenAccent,
-                                                          ),
-                                                    ),
-                                                    const SizedBox(width: 6),
-                                                    Text(
-                                                      'SYSTEM ONLINE' /* TODO(i18n): extract string */,
-                                                      style:
-                                                          GoogleFonts.jetBrainsMono(
-                                                            color: Colors.white
-                                                                .withValues(
-                                                                  alpha: 0.7,
-                                                                ),
-                                                            fontSize: 9,
-                                                            letterSpacing: 1.5,
-                                                            fontWeight:
-                                                                FontWeight.w800,
-                                                          ),
-                                                    ),
-                                                  ],
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                    const SizedBox(height: 12),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _DrawerStaggerItem(
+                          index: 0,
+                          child: _buildProfileHeader(),
                         ),
-                      ),
-
-                      // ── SCROLLING NAV LIST ─────────────────────────────────────────────
-                      // ── PINNED XP BAR (Does NOT scroll) ───────────────────────
-                      AnimatedBuilder(
-                        animation: AffectionService.instance,
-                        builder: (context, child) {
-                          final srv = AffectionService.instance;
-                          final Color color = srv.levelColor;
-                          const barColor = Color(0xFFFF2D55);
-
-                          int maxPts = 50;
-                          if (srv.points >= 2500) {
-                            maxPts = 9999;
-                          } else if (srv.points >= 1500) {
-                            maxPts = 2500;
-                          } else if (srv.points >= 900) {
-                            maxPts = 1500;
-                          } else if (srv.points >= 500) {
-                            maxPts = 900;
-                          } else if (srv.points >= 200) {
-                            maxPts = 500;
-                          } else if (srv.points >= 50) {
-                            maxPts = 200;
-                          }
-
-                          return Semantics(
-                            // A11Y: the XP readout is summarised for screen readers:
-                            // level name, percent progress and points to next level.
-                            excludeSemantics: true,
-                            label:
-                                'Affection level ${srv.levelName}, '
-                                '${(srv.levelProgress * 100).toInt()} percent, '
-                                '${srv.points} of $maxPts XP to next level',
-                            child: AnimatedContainer(
-                              duration: const Duration(milliseconds: 600),
-                              curve: Curves.easeOutCubic,
-                              margin: const EdgeInsets.fromLTRB(16, 24, 16, 0),
-                              padding: const EdgeInsets.fromLTRB(
-                                16,
-                                12,
-                                16,
-                                14,
-                              ),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(16),
-                                gradient: LinearGradient(
-                                  colors: [
-                                    color.withValues(alpha: 0.12),
-                                    Colors.white.withValues(alpha: 0.03),
-                                  ],
-                                  begin: Alignment.topLeft,
-                                  end: Alignment.bottomRight,
+                        _buildRelationshipSection(),
+                        Expanded(
+                          child: SingleChildScrollView(
+                            physics: const BouncingScrollPhysics(),
+                            padding: const EdgeInsets.only(bottom: 6),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                _DrawerStaggerItem(
+                                  index: 1,
+                                  child: _buildBrandStrip(),
                                 ),
-                                border: Border.all(
-                                  color: color.withValues(alpha: 0.2),
-                                  width: 1.5,
+                                _sectionLabel('PRIMARY'),
+                                _DrawerStaggerItem(
+                                  index: 2,
+                                  child: _drawerTile(
+                                    label: 'Chat',
+                                    icon: Icons.chat_bubble_outline_rounded,
+                                    accent: primary,
+                                    selected: widget.navIndex == 0,
+                                    onTap: () => _navigateTo(0),
+                                  ),
                                 ),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: color.withValues(alpha: 0.15),
-                                    blurRadius: 24,
-                                    spreadRadius: -2,
+                                _sectionLabel('EXPLORE'),
+                                _DrawerStaggerItem(
+                                  index: 3,
+                                  child: _drawerTile(
+                                    label: 'See All Features',
+                                    icon: Icons.explore_outlined,
+                                    accent: Colors.cyanAccent,
+                                    selected: widget.navIndex == 2,
+                                    onTap: () => _navigateTo(2),
                                   ),
-                                ],
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Row(
-                                        children: [
-                                          Icon(
-                                            Icons.auto_awesome_rounded,
-                                            color: color,
-                                            size: 12,
-                                          ),
-                                          const SizedBox(width: 6),
-                                          Text(
-                                            srv.levelName.toUpperCase(),
-                                            style: GoogleFonts.outfit(
-                                              color: Colors.white.withValues(
-                                                alpha: 0.95,
-                                              ),
-                                              fontSize: 11,
-                                              fontWeight: FontWeight.w900,
-                                              letterSpacing: 1.8,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 8,
-                                          vertical: 2,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          color: color.withValues(alpha: 0.1),
-                                          borderRadius: BorderRadius.circular(
-                                            20,
-                                          ),
-                                          border: Border.all(
-                                            color: color.withValues(alpha: 0.2),
-                                            width: 0.5,
-                                          ),
-                                        ),
-                                        child: Text(
-                                          '${(srv.levelProgress * 100).toInt()}%' /* TODO(i18n): extract string */,
-                                          style: GoogleFonts.jetBrainsMono(
-                                            color: color,
-                                            fontSize: 10,
-                                            fontWeight: FontWeight.w800,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
+                                ),
+                                _sectionLabel('COMPANIONS'),
+                                _DrawerStaggerItem(
+                                  index: 4,
+                                  child: _drawerTile(
+                                    label: 'Switch Companion',
+                                    icon: Icons.theater_comedy_outlined,
+                                    accent: Colors.cyanAccent,
+                                    subtitle: WaifuProfiles.current.name,
+                                    onTap: _openCompanionSelection,
                                   ),
-                                  const SizedBox(height: 10),
-                                  Stack(
-                                    clipBehavior: Clip.none,
-                                    children: [
-                                      Container(
-                                        height: 6,
-                                        decoration: BoxDecoration(
-                                          borderRadius: BorderRadius.circular(
-                                            10,
-                                          ),
-                                          color: Colors.black.withValues(
-                                            alpha: 0.6,
-                                          ),
-                                          boxShadow: [
-                                            BoxShadow(
-                                              color: Colors.white.withValues(
-                                                alpha: 0.02,
-                                              ),
-                                              offset: const Offset(0, 1),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                      FractionallySizedBox(
-                                        widthFactor: srv.levelProgress,
-                                        child: Container(
-                                          height: 6,
-                                          decoration: BoxDecoration(
-                                            borderRadius: BorderRadius.circular(
-                                              10,
-                                            ),
-                                            gradient: LinearGradient(
-                                              colors: [
-                                                barColor.withValues(alpha: 0.6),
-                                                barColor,
-                                              ],
-                                              begin: Alignment.centerLeft,
-                                              end: Alignment.centerRight,
-                                            ),
-                                            boxShadow: [
-                                              BoxShadow(
-                                                color: barColor.withValues(
-                                                  alpha: 0.5,
-                                                ),
-                                                blurRadius: 12,
-                                                spreadRadius: 1,
-                                              ),
-                                              BoxShadow(
-                                                color: barColor.withValues(
-                                                  alpha: 0.3,
-                                                ),
-                                                blurRadius: 2,
-                                                spreadRadius: -1,
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                      ),
-                                    ],
+                                ),
+                                _DrawerStaggerItem(
+                                  index: 5,
+                                  child: _drawerTile(
+                                    label: 'Companion Profiles',
+                                    icon: Icons.manage_accounts_outlined,
+                                    accent: tokens.glowColor,
+                                    onTap: _openCompanionProfiles,
                                   ),
-                                  const SizedBox(height: 8),
-                                  Text(
-                                    '${srv.points} / $maxPts XP TO NEXT LEVEL' /* TODO(i18n): extract string */,
-                                    textAlign: TextAlign.center,
-                                    style: GoogleFonts.jetBrainsMono(
-                                      color: Colors.white.withValues(
-                                        alpha: 0.24,
-                                      ),
-                                      fontSize: 8,
-                                      fontWeight: FontWeight.bold,
-                                      letterSpacing: 1,
-                                    ),
-                                  ),
-                                ],
-                              ),
+                                ),
+                                _sectionLabel('PREFERENCES'),
+                                _DrawerStaggerItem(
+                                  index: 6,
+                                  child: _buildSettingsAccordion(),
+                                ),
+                                const SizedBox(height: 8),
+                              ],
                             ),
-                          );
-                        },
-                      ),
-                      const SizedBox(height: 10),
-
-                      Expanded(
-                        child: SingleChildScrollView(
-                          physics: const BouncingScrollPhysics(),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              const SizedBox(height: 8),
-
-                              // ═══ COOL HEADER ═══
-                              Container(
-                                margin: const EdgeInsets.symmetric(
-                                  horizontal: 12,
-                                  vertical: 8,
-                                ),
-                                padding: const EdgeInsets.all(16),
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(20),
-                                  gradient: LinearGradient(
-                                    colors: [
-                                      primary.withValues(alpha: 0.2),
-                                      primary.withValues(alpha: 0.05),
-                                    ],
-                                    begin: Alignment.topLeft,
-                                    end: Alignment.bottomRight,
-                                  ),
-                                  border: Border.all(
-                                    color: primary.withValues(alpha: 0.2),
-                                    width: 1,
-                                  ),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: primary.withValues(alpha: 0.15),
-                                      blurRadius: 20,
-                                      offset: const Offset(0, 4),
-                                    ),
-                                  ],
-                                ),
-                                child: Row(
-                                  children: [
-                                    Container(
-                                      width: 50,
-                                      height: 50,
-                                      decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(14),
-                                        gradient: LinearGradient(
-                                          colors: [
-                                            primary.withValues(alpha: 0.4),
-                                            primary.withValues(alpha: 0.15),
-                                          ],
-                                        ),
-                                        boxShadow: [
-                                          BoxShadow(
-                                            color: primary.withValues(
-                                              alpha: 0.3,
-                                            ),
-                                            blurRadius: 12,
-                                          ),
-                                        ],
-                                      ),
-                                      child: const Icon(
-                                        Icons.favorite_rounded,
-                                        color: Colors.white,
-                                        size: 26,
-                                      ),
-                                    ),
-                                    const SizedBox(width: 14),
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            'O2-WAIFU' /* TODO(i18n): extract string */,
-                                            style: GoogleFonts.outfit(
-                                              color: colors.onSurface,
-                                              fontSize: 18,
-                                              fontWeight: FontWeight.w900,
-                                              letterSpacing: 2,
-                                            ),
-                                          ),
-                                          const SizedBox(height: 2),
-                                          Text(
-                                            'Neural Companion' /* TODO(i18n): extract string */,
-                                            style: GoogleFonts.outfit(
-                                              color: tokens.textMuted,
-                                              fontSize: 12,
-                                              fontWeight: FontWeight.w500,
-                                              letterSpacing: 1,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                    Row(
-                                      children: [
-                                        Container(
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 10,
-                                            vertical: 6,
-                                          ),
-                                          decoration: BoxDecoration(
-                                            borderRadius: BorderRadius.circular(
-                                              20,
-                                            ),
-                                            color: primary.withValues(
-                                              alpha: 0.2,
-                                            ),
-                                          ),
-                                          child: Text(
-                                            sl<AppConfig>().appVersion,
-                                            style: GoogleFonts.jetBrainsMono(
-                                              color: primary,
-                                              fontSize: 10,
-                                              fontWeight: FontWeight.w700,
-                                            ),
-                                          ),
-                                        ),
-                                        const SizedBox(width: 8),
-                                        // A11Y: icon-only toggle states its role and
-                                        // current state for assistive technology.
-                                        Semantics(
-                                          button: true,
-                                          excludeSemantics: true,
-                                          label: _liteModeEnabled
-                                              ? 'Performance mode is on, tap to turn off'
-                                              : 'Performance mode is off, tap to turn on',
-                                          child: GestureDetector(
-                                            onTap: () {
-                                              HapticGate.run(
-                                                HapticFeedback.lightImpact,
-                                              );
-                                              _sp.liteModeEnabled =
-                                                  !_liteModeEnabled;
-                                              ScaffoldMessenger.of(
-                                                context,
-                                              ).showSnackBar(
-                                                SnackBar(
-                                                  content: Text(
-                                                    _sp.liteModeEnabled
-                                                        ? 'Performance Mode: ON'
-                                                        : 'Performance Mode: OFF',
-                                                  ),
-                                                  duration: const Duration(
-                                                    seconds: 1,
-                                                  ),
-                                                ),
-                                              );
-                                            },
-                                            child: AnimatedContainer(
-                                              duration: const Duration(
-                                                milliseconds: 300,
-                                              ),
-                                              padding:
-                                                  const EdgeInsets.symmetric(
-                                                    horizontal: 8,
-                                                    vertical: 6,
-                                                  ),
-                                              decoration: BoxDecoration(
-                                                borderRadius:
-                                                    BorderRadius.circular(20),
-                                                color: _liteModeEnabled
-                                                    ? Colors.amber.withValues(
-                                                        alpha: 0.15,
-                                                      )
-                                                    : tokens.panelElevated,
-                                                border: Border.all(
-                                                  color: _liteModeEnabled
-                                                      ? Colors.amber.withValues(
-                                                          alpha: 0.3,
-                                                        )
-                                                      : Colors.transparent,
-                                                ),
-                                              ),
-                                              child: Row(
-                                                mainAxisSize: MainAxisSize.min,
-                                                children: [
-                                                  Icon(
-                                                    _liteModeEnabled
-                                                        ? Icons.flash_on_rounded
-                                                        : Icons
-                                                              .flash_off_rounded,
-                                                    color: _liteModeEnabled
-                                                        ? Colors.amber
-                                                        : tokens.textMuted,
-                                                    size: 14,
-                                                  ),
-                                                  if (_liteModeEnabled) ...[
-                                                    const SizedBox(width: 4),
-                                                    Text(
-                                                      'LITE' /* TODO(i18n): extract string */,
-                                                      style:
-                                                          GoogleFonts.jetBrainsMono(
-                                                            color: Colors.amber,
-                                                            fontSize: 9,
-                                                            fontWeight:
-                                                                FontWeight.bold,
-                                                          ),
-                                                    ),
-                                                  ],
-                                                ],
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ],
-                                ),
-                              ),
-
-                              const SizedBox(height: 8),
-
-                              // ═══ USER STATS ═══
-                              Container(
-                                margin: const EdgeInsets.symmetric(
-                                  horizontal: 12,
-                                  vertical: 6,
-                                ),
-                                padding: const EdgeInsets.all(14),
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(16),
-                                  gradient: LinearGradient(
-                                    colors: [
-                                      tokens.panelElevated.withValues(
-                                        alpha: 0.8,
-                                      ),
-                                      tokens.panel.withValues(alpha: 0.6),
-                                    ],
-                                  ),
-                                ),
-                                child: Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceAround,
-                                  children: [
-                                    _statItem(
-                                      Icons.favorite_rounded,
-                                      '${AffectionService.instance.affection}',
-                                      'Love',
-                                      tokens.glowColor,
-                                    ),
-                                    _statItem(
-                                      Icons.local_fire_department_rounded,
-                                      '${AffectionService.instance.streakDays}',
-                                      'Streak',
-                                      Colors.orangeAccent,
-                                    ),
-                                    _statItem(
-                                      Icons.emoji_events_rounded,
-                                      '${AffectionService.instance.level}',
-                                      'Level',
-                                      Colors.amberAccent,
-                                    ),
-                                  ],
-                                ),
-                              ),
-
-                              const SizedBox(height: 12),
-
-                              _DrawerStaggerItem(
-                                index: 0,
-                                child: navItem(
-                                  'Chat',
-                                  Icons.chat_bubble_outline,
-                                  0,
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                              _DrawerStaggerItem(
-                                index: 1,
-                                child: seeAllFeaturesButton(),
-                              ),
-
-                              const SizedBox(height: 12),
-
-                              // ═══ SWITCH COMPANION ═══
-                              _DrawerStaggerItem(
-                                index: 2,
-                                child: drawerTile(
-                                  'Switch Companion',
-                                  Icons.theater_comedy_rounded,
-                                  Colors.cyanAccent,
-                                  () async {
-                                    final newId = await Navigator.push<String>(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder: (_) =>
-                                            const CompanionSelectionPage(
-                                              isStandalone: true,
-                                            ),
-                                      ),
-                                    );
-                                    if (newId != null && mounted) {
-                                      await _setPersona(newId);
-                                    }
-                                  },
-                                  badge: WaifuProfiles.current.name,
-                                ),
-                              ),
-
-                              const SizedBox(height: 4),
-                              _DrawerStaggerItem(
-                                index: 3,
-                                child: drawerTile(
-                                  'Companion Profiles',
-                                  Icons.manage_accounts_rounded,
-                                  Colors.pinkAccent,
-                                  () => Navigator.of(context).push(
-                                    MaterialPageRoute<void>(
-                                      builder: (_) =>
-                                          const CompanionProfilesPage(),
-                                    ),
-                                  ),
-                                ),
-                              ),
-
-                              const SizedBox(height: 4),
-                              Divider(
-                                color: Colors.white.withValues(alpha: 0.06),
-                                height: 1,
-                                indent: 20,
-                                endIndent: 20,
-                              ),
-                              const SizedBox(height: 12),
-
-                              // ── ⚙️ SETTINGS ─────────────────────────────────────────
-                              _DrawerStaggerItem(
-                                index: 15,
-                                child: hubAccordion(
-                                  'Settings',
-                                  Icons.settings_rounded,
-                                  Colors.blueGrey,
-                                  [
-                                    drawerTile(
-                                      'App Settings',
-                                      Icons.settings_rounded,
-                                      Colors.white.withValues(alpha: 0.7),
-                                      () => widget.onNavChanged(3),
-                                    ),
-                                    drawerTile(
-                                      'Geofence Settings',
-                                      Icons.map_rounded,
-                                      Colors.tealAccent,
-                                      () => Navigator.pushNamed(
-                                        context,
-                                        '/geofencing-settings',
-                                      ),
-                                      badge: 'GPS',
-                                    ),
-                                    drawerTile(
-                                      'App Icons',
-                                      Icons.app_shortcut_rounded,
-                                      Colors.deepPurpleAccent,
-                                      () => Navigator.pushNamed(
-                                        context,
-                                        '/app-icon-picker',
-                                      ),
-                                      badge: 'ART',
-                                    ),
-                                    drawerTile(
-                                      'About App',
-                                      Icons.info_outline_rounded,
-                                      Colors.grey,
-                                      () => widget.onNavChanged(7),
-                                    ),
-                                  ],
-                                  badge: 'Config',
-                                ),
-                              ),
-
-                              // ── SEE ALL FEATURES BUTTON ─────────────────────────────
-                              const SizedBox(height: 20),
-                            ],
                           ),
                         ),
-                      ),
-                      // ── STATIC BOTTOM STATUS STRIP (always visible) ──────────
-                      const _DrawerStatusFooter(),
-                      const SizedBox(height: 16),
-                    ],
-                  ),
-                  // Stack children end
-                ],
+                        const _DrawerStatusFooter(),
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -1400,15 +254,602 @@ class _MainDrawerState extends State<MainDrawer> {
       ),
     );
   }
+
+  Widget _buildProfileHeader() {
+    return SizedBox(
+      height: 144,
+      child: RepaintBoundary(
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            ExcludeSemantics(
+              child: Image.asset(
+                WaifuProfiles.current.sidebarTop,
+                cacheWidth: 280,
+                fit: BoxFit.cover,
+                filterQuality: FilterQuality.low,
+                errorBuilder: (_, _, _) => const SizedBox.shrink(),
+              ),
+            ),
+            DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Colors.black.withValues(alpha: 0.32),
+                    Colors.transparent,
+                    materialTheme.scaffoldBackgroundColor.withValues(
+                      alpha: 0.82,
+                    ),
+                    materialTheme.scaffoldBackgroundColor,
+                  ],
+                  stops: const [0.0, 0.32, 0.76, 1.0],
+                ),
+              ),
+            ),
+            Positioned(
+              left: 16,
+              right: 16,
+              bottom: 10,
+              child: Row(
+                children: [
+                  ExcludeSemantics(
+                    child: Container(
+                      width: 50,
+                      height: 50,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: primary.withValues(alpha: 0.65),
+                          width: 1.6,
+                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: primary.withValues(alpha: 0.18),
+                            blurRadius: 10,
+                            spreadRadius: -2,
+                          ),
+                        ],
+                        image: DecorationImage(
+                          image: _imageProviderFor(
+                            assetPath: _appIconImageAsset,
+                            customPath: _effectiveAppIconCustomPath,
+                          ),
+                          fit: BoxFit.cover,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          WaifuProfiles.current.aiLabel,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: GoogleFonts.outfit(
+                            color: colors.onSurface,
+                            fontSize: 19,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: 1.6,
+                          ),
+                        ),
+                        const SizedBox(height: 3),
+                        Row(
+                          children: [
+                            const _DrawerStatusDot(),
+                            const SizedBox(width: 6),
+                            Text(
+                              'ONLINE',
+                              style: GoogleFonts.jetBrainsMono(
+                                color: Colors.greenAccent.withValues(
+                                  alpha: 0.82,
+                                ),
+                                fontSize: 8.5,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 1.4,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildRelationshipSection() {
+    return AnimatedBuilder(
+      animation: AffectionService.instance,
+      builder: (context, _) {
+        final srv = AffectionService.instance;
+        final progress = srv.levelProgress.clamp(0.0, 1.0).toDouble();
+        final maxPoints = _xpCeiling(srv.points);
+
+        return Column(
+          children: [
+            Container(
+              margin: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+              padding: const EdgeInsets.fromLTRB(12, 8, 12, 9),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(tokens.radiusSmall),
+                color: tokens.panelMuted.withValues(alpha: 0.42),
+                border: Border.all(
+                  color: tokens.outline.withValues(alpha: 0.55),
+                ),
+              ),
+              child: Semantics(
+                excludeSemantics: true,
+                label:
+                    'Affection level ${srv.levelName}, '
+                    '${(progress * 100).toInt()} percent, '
+                    '${srv.points} of $maxPoints XP',
+                child: Column(
+                  children: [
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.auto_awesome_rounded,
+                          size: 12,
+                          color: srv.levelColor,
+                        ),
+                        const SizedBox(width: 5),
+                        Expanded(
+                          child: Text(
+                            srv.levelName.toUpperCase(),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: GoogleFonts.outfit(
+                              color: tokens.textSoft,
+                              fontSize: 9.5,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 1.1,
+                            ),
+                          ),
+                        ),
+                        Text(
+                          '${(progress * 100).toInt()}%',
+                          style: GoogleFonts.jetBrainsMono(
+                            color: srv.levelColor,
+                            fontSize: 9,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(999),
+                      child: LinearProgressIndicator(
+                        value: progress,
+                        minHeight: 4,
+                        backgroundColor: Colors.black.withValues(alpha: 0.62),
+                        valueColor: AlwaysStoppedAnimation<Color>(
+                          tokens.glowColor.withValues(alpha: 0.9),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 5),
+                    Text(
+                      '${srv.points} / $maxPoints XP TO NEXT',
+                      style: GoogleFonts.jetBrainsMono(
+                        color: tokens.textMuted.withValues(alpha: 0.75),
+                        fontSize: 7.5,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: 0.8,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            Container(
+              margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+              padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(tokens.radiusSmall),
+                color: tokens.panelElevated.withValues(alpha: 0.38),
+                border: Border.all(
+                  color: tokens.outline.withValues(alpha: 0.35),
+                ),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: _compactStat(
+                      icon: Icons.favorite_rounded,
+                      value: '${srv.affection}',
+                      label: 'LOVE',
+                      color: tokens.glowColor,
+                      semantics: '${srv.affection} love points',
+                    ),
+                  ),
+                  Container(
+                    width: 1,
+                    height: 26,
+                    color: tokens.outline.withValues(alpha: 0.6),
+                  ),
+                  Expanded(
+                    child: _compactStat(
+                      icon: Icons.local_fire_department_rounded,
+                      value: '${srv.streakDays}',
+                      label: 'STREAK',
+                      color: Colors.orangeAccent,
+                      semantics: '${srv.streakDays} day streak',
+                    ),
+                  ),
+                  Container(
+                    width: 1,
+                    height: 26,
+                    color: tokens.outline.withValues(alpha: 0.6),
+                  ),
+                  Expanded(
+                    child: _compactStat(
+                      icon: Icons.emoji_events_outlined,
+                      value: '${srv.level}',
+                      label: 'LEVEL',
+                      color: Colors.amberAccent,
+                      semantics: 'Level ${srv.level}',
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  int _xpCeiling(int points) {
+    if (points >= 2500) return 9999;
+    if (points >= 1500) return 2500;
+    if (points >= 900) return 1500;
+    if (points >= 500) return 900;
+    if (points >= 200) return 500;
+    if (points >= 50) return 200;
+    return 50;
+  }
+
+  Widget _compactStat({
+    required IconData icon,
+    required String value,
+    required String label,
+    required Color color,
+    required String semantics,
+  }) {
+    return Semantics(
+      excludeSemantics: true,
+      label: semantics,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 12, color: color),
+              const SizedBox(width: 4),
+              Text(
+                value,
+                style: GoogleFonts.outfit(
+                  color: colors.onSurface,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 2),
+          Text(
+            label,
+            style: GoogleFonts.jetBrainsMono(
+              color: tokens.textMuted,
+              fontSize: 7.5,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 1,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildBrandStrip() {
+    final liteModeEnabled = context.watch<SettingsProvider>().liteModeEnabled;
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
+      child: Row(
+        children: [
+          Icon(Icons.bolt_rounded, size: 12, color: primary),
+          const SizedBox(width: 6),
+          Text(
+            'O2-WAIFU',
+            style: GoogleFonts.outfit(
+              color: tokens.textSoft,
+              fontSize: 10,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 1.3,
+            ),
+          ),
+          const SizedBox(width: 6),
+          Text(
+            sl<AppConfig>().appVersion,
+            style: GoogleFonts.jetBrainsMono(
+              color: tokens.textMuted,
+              fontSize: 8,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const Spacer(),
+          Semantics(
+            button: true,
+            excludeSemantics: true,
+            label: liteModeEnabled
+                ? 'Performance mode is on, tap to turn off'
+                : 'Performance mode is off, tap to turn on',
+            child: GestureDetector(
+              onTap: () => _toggleLiteMode(liteModeEnabled),
+              child: AnimatedContainer(
+                duration: tokens.animFast,
+                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(999),
+                  color: liteModeEnabled
+                      ? Colors.amber.withValues(alpha: 0.12)
+                      : tokens.panelElevated.withValues(alpha: 0.6),
+                  border: Border.all(
+                    color: liteModeEnabled
+                        ? Colors.amber.withValues(alpha: 0.28)
+                        : tokens.outline.withValues(alpha: 0.4),
+                  ),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      liteModeEnabled
+                          ? Icons.flash_on_rounded
+                          : Icons.flash_off_rounded,
+                      size: 11,
+                      color: liteModeEnabled ? Colors.amber : tokens.textMuted,
+                    ),
+                    if (liteModeEnabled) ...[
+                      const SizedBox(width: 4),
+                      Text(
+                        'LITE',
+                        style: GoogleFonts.jetBrainsMono(
+                          color: Colors.amber,
+                          fontSize: 7.5,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _sectionLabel(String label) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 10, 16, 4),
+      child: Row(
+        children: [
+          Container(
+            width: 12,
+            height: 1,
+            color: primary.withValues(alpha: 0.5),
+          ),
+          const SizedBox(width: 6),
+          Text(
+            label,
+            style: GoogleFonts.jetBrainsMono(
+              color: tokens.textMuted.withValues(alpha: 0.85),
+              fontSize: 8,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 1.5,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _drawerTile({
+    required String label,
+    required IconData icon,
+    required Color accent,
+    required VoidCallback onTap,
+    String? subtitle,
+    bool selected = false,
+    double indent = 0,
+    Widget? trailing,
+  }) {
+    return Semantics(
+      button: true,
+      selected: selected,
+      excludeSemantics: true,
+      label: subtitle == null ? label : '$label, $subtitle',
+      child: GestureDetector(
+        behavior: HitTestBehavior.translucent,
+        onTap: () {
+          HapticGate.run(HapticFeedback.lightImpact);
+          onTap();
+        },
+        child: AnimatedContainer(
+          duration: tokens.animFast,
+          margin: EdgeInsets.fromLTRB(12 + indent, 2, 12, 2),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(tokens.radiusTile),
+            color: selected
+                ? primary.withValues(alpha: 0.1)
+                : tokens.panel.withValues(alpha: 0.34),
+            border: Border.all(
+              color: selected
+                  ? primary.withValues(alpha: 0.24)
+                  : tokens.outline.withValues(alpha: 0.18),
+            ),
+          ),
+          child: Material(
+            color: Colors.transparent,
+            borderRadius: BorderRadius.circular(tokens.radiusTile),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(tokens.radiusTile),
+              splashColor: accent.withValues(alpha: 0.12),
+              highlightColor: accent.withValues(alpha: 0.06),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 8,
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 28,
+                      height: 28,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(9),
+                        color: accent.withValues(alpha: selected ? 0.2 : 0.12),
+                      ),
+                      child: Icon(icon, size: 15, color: accent),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: GoogleFonts.outfit(
+                              color: selected
+                                  ? colors.onSurface
+                                  : tokens.textSoft,
+                              fontSize: 12.5,
+                              fontWeight: selected
+                                  ? FontWeight.w700
+                                  : FontWeight.w600,
+                              letterSpacing: 0.2,
+                            ),
+                          ),
+                          if (subtitle != null)
+                            Text(
+                              subtitle,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: GoogleFonts.outfit(
+                                color: tokens.textMuted,
+                                fontSize: 9.5,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                    ?trailing,
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSettingsAccordion() {
+    final chevron = AnimatedRotation(
+      turns: _settingsExpanded ? 0.5 : 0,
+      duration: tokens.animNormal,
+      curve: Curves.easeOutCubic,
+      child: Icon(
+        Icons.keyboard_arrow_down_rounded,
+        size: 16,
+        color: tokens.textMuted,
+      ),
+    );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _drawerTile(
+          label: 'Settings',
+          icon: Icons.settings_outlined,
+          accent: tokens.tertiary,
+          trailing: chevron,
+          onTap: () => setState(() => _settingsExpanded = !_settingsExpanded),
+        ),
+        ClipRect(
+          child: AnimatedSize(
+            duration: tokens.animNormal,
+            curve: Curves.easeOutCubic,
+            alignment: Alignment.topCenter,
+            child: _settingsExpanded
+                ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const SizedBox(height: 2),
+                      _drawerTile(
+                        label: 'App Settings',
+                        icon: Icons.tune_rounded,
+                        accent: tokens.textSoft,
+                        indent: 14,
+                        onTap: () => _navigateTo(3),
+                      ),
+                      _drawerTile(
+                        label: 'Geofence Settings',
+                        icon: Icons.map_outlined,
+                        accent: Colors.cyanAccent,
+                        indent: 14,
+                        onTap: () => _pushNamed('/geofencing-settings'),
+                      ),
+                      _drawerTile(
+                        label: 'App Icons',
+                        icon: Icons.app_shortcut_outlined,
+                        accent: Colors.deepPurpleAccent,
+                        indent: 14,
+                        onTap: () => _pushNamed('/app-icon-picker'),
+                      ),
+                      _drawerTile(
+                        label: 'About App',
+                        icon: Icons.info_outline_rounded,
+                        accent: Colors.grey,
+                        indent: 14,
+                        onTap: () => _navigateTo(7),
+                      ),
+                    ],
+                  )
+                : const SizedBox(width: double.infinity),
+          ),
+        ),
+      ],
+    );
+  }
 }
 
-// ── CUSTOM ANIMATION WIDGETS ─────────────────────────────────────────────────
-
-/// Staggered slide+fade entrance for drawer items.
 class _DrawerStaggerItem extends StatefulWidget {
   final int index;
   final Widget child;
+
   const _DrawerStaggerItem({required this.index, required this.child});
+
   @override
   State<_DrawerStaggerItem> createState() => _DrawerStaggerItemState();
 }
@@ -1423,29 +864,23 @@ class _DrawerStaggerItemState extends State<_DrawerStaggerItem>
   void initState() {
     super.initState();
     _controller = AnimationController(
-      duration: const Duration(milliseconds: 800),
+      duration: const Duration(milliseconds: 620),
       vsync: this,
     );
-
-    // Stagger the animation based on widget.index
-    final delay = widget.index * 0.08; // 80ms between each item
-    _controller.value = math.min(1.0, delay);
-
-    _slideAnimation = Tween<double>(begin: 0.1, end: 0.0).animate(
+    final delay = math.min(0.42, widget.index * 0.055);
+    _controller.value = delay;
+    _slideAnimation = Tween<double>(begin: 0.08, end: 0).animate(
       CurvedAnimation(
         parent: _controller,
         curve: Interval(delay, delay + 0.3, curve: Curves.easeOutCubic),
       ),
     );
-
-    _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
+    _fadeAnimation = Tween<double>(begin: 0, end: 1).animate(
       CurvedAnimation(
         parent: _controller,
-        curve: Interval(delay, delay + 0.4, curve: Curves.easeOut),
+        curve: Interval(delay, delay + 0.36, curve: Curves.easeOut),
       ),
     );
-
-    // Start the animation
     _controller.forward();
   }
 
@@ -1463,7 +898,7 @@ class _DrawerStaggerItemState extends State<_DrawerStaggerItem>
         return Opacity(
           opacity: _fadeAnimation.value,
           child: Transform.translate(
-            offset: Offset(0, _slideAnimation.value * 20),
+            offset: Offset(0, _slideAnimation.value * 14),
             child: child,
           ),
         );
@@ -1473,219 +908,90 @@ class _DrawerStaggerItemState extends State<_DrawerStaggerItem>
   }
 }
 
-/// Animated bottom footer shown at the bottom of the drawer.
-class _DrawerStatusFooter extends StatefulWidget {
-  const _DrawerStatusFooter();
-  @override
-  State<_DrawerStatusFooter> createState() => _DrawerStatusFooterState();
-}
-
-class _DrawerStatusFooterState extends State<_DrawerStatusFooter>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _glow;
-
-  @override
-  void initState() {
-    super.initState();
-    _glow = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 2000),
-    )..repeat(reverse: true);
-  }
-
-  @override
-  void dispose() {
-    _glow.dispose();
-    super.dispose();
-  }
+class _DrawerStatusDot extends StatelessWidget {
+  const _DrawerStatusDot();
 
   @override
   Widget build(BuildContext context) {
-    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
-    return RepaintBoundary(
-      child: AnimatedBuilder(
-        animation: _glow,
-        builder: (_, _) {
-          final t = _glow.value;
-          return Container(
-            margin: const EdgeInsets.symmetric(horizontal: 16),
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                color: tokens.glowColor.withValues(alpha: 0.2),
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(begin: 0.45, end: 1),
+      duration: const Duration(milliseconds: 900),
+      curve: Curves.easeOut,
+      builder: (context, value, child) {
+        return Container(
+          width: 6,
+          height: 6,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: Colors.greenAccent.withValues(alpha: value),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.greenAccent.withValues(alpha: 0.16 * value),
+                blurRadius: 5,
               ),
-              gradient: LinearGradient(
-                colors: [
-                  tokens.glowColor.withValues(alpha: 0.06 + 0.03 * t),
-                  tokens.tertiary.withValues(alpha: 0.04),
-                ],
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: tokens.glowColor.withValues(alpha: 0.08 + 0.06 * t),
-                  blurRadius: 20,
-                ),
-              ],
-            ),
-            child: Row(
-              children: [
-                // Pulsing status dot
-                Container(
-                  width: 8,
-                  height: 8,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: Colors.greenAccent,
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.greenAccent.withValues(
-                          alpha: 0.3 + 0.5 * t,
-                        ),
-                        blurRadius: 8,
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'CORE ONLINE' /* TODO(i18n): extract string */,
-                        style: GoogleFonts.jetBrainsMono(
-                          color: Colors.greenAccent.withValues(alpha: 0.8),
-                          fontSize: 9,
-                          fontWeight: FontWeight.bold,
-                          letterSpacing: 2,
-                        ),
-                      ),
-                      Text(
-                        '${WaifuProfiles.current.aiLabel}  002' /* TODO(i18n): extract string */,
-                        style: GoogleFonts.jetBrainsMono(
-                          color: Colors.white.withValues(alpha: 0.30),
-                          fontSize: 8,
-                          letterSpacing: 1.5,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Text(
-                  '❤️ MY DARLING' /* TODO(i18n): extract string */,
-                  style: GoogleFonts.outfit(
-                    color: tokens.glowColor.withValues(alpha: 0.6 + 0.3 * t),
-                    fontSize: 10,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 1,
-                  ),
-                ),
-              ],
-            ),
-          );
-        },
-      ),
-    );
-  }
-}
-
-class BreathingPulse extends StatefulWidget {
-  final Color color;
-  final double size;
-  const BreathingPulse({super.key, required this.color, this.size = 8.0});
-
-  @override
-  State<BreathingPulse> createState() => _BreathingPulseState();
-}
-
-class _BreathingPulseState extends State<BreathingPulse>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _ctrl;
-  late Animation<double> _anim;
-
-  @override
-  void initState() {
-    super.initState();
-    _ctrl = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1500),
-    )..repeat(reverse: true);
-    _anim = Tween<double>(
-      begin: 0.3,
-      end: 1.0,
-    ).animate(CurvedAnimation(parent: _ctrl, curve: Curves.easeInOutSine));
-  }
-
-  @override
-  void dispose() {
-    _ctrl.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return FadeTransition(
-      opacity: _anim,
-      child: Container(
-        width: widget.size,
-        height: widget.size,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: widget.color,
-          boxShadow: [BoxShadow(color: widget.color, blurRadius: widget.size)],
-        ),
-      ),
-    );
-  }
-}
-
-class _XPShimmerOverlay extends StatefulWidget {
-  const _XPShimmerOverlay();
-  @override
-  State<_XPShimmerOverlay> createState() => _XPShimmerOverlayState();
-}
-
-class _XPShimmerOverlayState extends State<_XPShimmerOverlay>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _ctrl;
-  @override
-  void initState() {
-    super.initState();
-    _ctrl = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1500),
-    )..repeat();
-  }
-
-  @override
-  void dispose() {
-    _ctrl.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _ctrl,
-      builder: (context, child) {
-        return FractionalTranslation(
-          translation: Offset(_ctrl.value * 2 - 1, 0),
-          child: Container(
-            width: 100,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  Colors.white.withValues(alpha: 0),
-                  Colors.white.withValues(alpha: 0.3),
-                  Colors.white.withValues(alpha: 0),
-                ],
-                stops: const [0.0, 0.5, 1.0],
-              ),
-            ),
+            ],
           ),
         );
       },
+    );
+  }
+}
+
+class _DrawerStatusFooter extends StatelessWidget {
+  const _DrawerStatusFooter();
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.appTokens;
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        border: Border(
+          top: BorderSide(color: tokens.outline.withValues(alpha: 0.35)),
+        ),
+      ),
+      child: Row(
+        children: [
+          const _DrawerStatusDot(),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'CORE ONLINE',
+                  style: GoogleFonts.jetBrainsMono(
+                    color: Colors.greenAccent.withValues(alpha: 0.78),
+                    fontSize: 8,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 1.4,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  'ZERO TWO 002',
+                  style: GoogleFonts.jetBrainsMono(
+                    color: tokens.textMuted.withValues(alpha: 0.7),
+                    fontSize: 7.5,
+                    letterSpacing: 1.2,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Text(
+            'MY DARLING',
+            style: GoogleFonts.outfit(
+              color: tokens.glowColor.withValues(alpha: 0.78),
+              fontSize: 9.5,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.8,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

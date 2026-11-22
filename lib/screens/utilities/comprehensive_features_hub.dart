@@ -608,12 +608,6 @@ class _ComprehensiveFeaturesHubState extends State<ComprehensiveFeaturesHub> {
     ),
     _Feature(
       'AR Ruler',
-      Icons.view_in_ar_rounded,
-      AppRouter.arRuler,
-      'Utilities',
-    ),
-    _Feature(
-      'AR Ruler',
       Icons.straighten_rounded,
       AppRouter.arRuler,
       'Utilities',
@@ -678,7 +672,12 @@ class _ComprehensiveFeaturesHubState extends State<ComprehensiveFeaturesHub> {
       AppRouter.cloudSync,
       'Utilities',
     ),
-    _Feature('Commands', Icons.terminal_rounded, '/commands', 'Utilities'),
+    _Feature(
+      'Commands',
+      Icons.terminal_rounded,
+      AppRouter.commands,
+      'Utilities',
+    ),
     _Feature(
       'Date Night Planner',
       Icons.event_rounded,
@@ -1262,73 +1261,31 @@ class _ComprehensiveFeaturesHubState extends State<ComprehensiveFeaturesHub> {
 
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        title: Text(
-          'All Features',
-          style: GoogleFonts.outfit(
-            fontWeight: FontWeight.w800,
-            letterSpacing: 1.2,
-          ),
-        ),
-        centerTitle: true,
-      ),
-      body: Column(
-        children: [
-          // ── Search Bar ──────────────────────────────────────────────────
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: PremiumTextField(
-              hintText: 'Search features...',
-              prefixIcon: Icons.search_rounded,
-              onChanged: (value) => setState(() => _searchQuery = value),
+      body: SafeArea(
+        child: Column(
+          children: [
+            const O2PageHeader(
+              title: 'All Features',
+              subtitle: 'Complete Zero Two capability catalog',
             ),
-          ),
+            // ── Search Bar ──────────────────────────────────────────────────
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+              child: PremiumSearchField(
+                hintText: 'Search features...',
+                onChanged: (value) => setState(() => _searchQuery = value),
+              ),
+            ),
 
           // ── Category Chips ──────────────────────────────────────────────
-          SizedBox(
-            height: 50,
-            child: ListView.builder(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              itemCount: _categories.length,
-              itemBuilder: (context, index) {
-                final category = _categories[index];
-                final isSelected = _selectedCategory == index;
-
-                return Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: FilterChip(
-                    selected: isSelected,
-                    label: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          category.icon,
-                          size: 16,
-                          color: isSelected ? Colors.white : tokens.textMuted,
-                        ),
-                        const SizedBox(width: 6),
-                        Text(
-                          category.name,
-                          style: GoogleFonts.outfit(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                            color: isSelected ? Colors.white : tokens.textMuted,
-                          ),
-                        ),
-                      ],
-                    ),
-                    backgroundColor: tokens.panelMuted,
-                    selectedColor: category.color == Colors.pink
-                        ? tokens.glowColor
-                        : category.color,
-                    onSelected: (_) =>
-                        setState(() => _selectedCategory = index),
-                  ),
-                );
-              },
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: PremiumSegmentedControl<int>(
+              items: List<int>.generate(_categories.length, (index) => index),
+              selectedItem: _selectedCategory,
+              onSelected: (index) => setState(() => _selectedCategory = index),
+              labelBuilder: (index) => _categories[index].name,
+              iconBuilder: (index) => _categories[index].icon,
             ),
           ),
 
@@ -1337,17 +1294,13 @@ class _ComprehensiveFeaturesHubState extends State<ComprehensiveFeaturesHub> {
           // ── Feature Count ───────────────────────────────────────────────
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: Text(
-                '${_filteredFeatures.length} features',
-                style: GoogleFonts.outfit(
-                  color: tokens.textMuted,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: PremiumBadge(
+                  text: '${_filteredFeatures.length} features',
+                  icon: Icons.apps_rounded,
                 ),
               ),
-            ),
           ),
 
           const SizedBox(height: 8),
@@ -1378,6 +1331,7 @@ class _ComprehensiveFeaturesHubState extends State<ComprehensiveFeaturesHub> {
           ),
         ],
       ),
+      ),
     );
   }
 
@@ -1387,7 +1341,7 @@ class _ComprehensiveFeaturesHubState extends State<ComprehensiveFeaturesHub> {
     ThemeData theme,
     AppDesignTokens tokens,
   ) {
-    return GlassCard(
+    return PremiumCard(
       margin: EdgeInsets.zero,
       padding: const EdgeInsets.all(14),
       onTap: () => Navigator.pushNamed(context, feature.route),

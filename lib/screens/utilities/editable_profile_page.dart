@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
+import 'package:anime_waifu/widgets/premium_dialogs.dart';
+import 'package:anime_waifu/widgets/premium_ui_kit.dart';
 import 'package:anime_waifu/services/user_profile/user_profile_service.dart';
 import 'package:anime_waifu/widgets/premium_drawer.dart';
 import 'package:anime_waifu/widgets/waifu_background.dart';
@@ -180,13 +182,11 @@ class _EditableProfilePageState extends State<EditableProfilePage> {
   }
 
   Future<void> _save() async {
-    if (_saving) return;
     if (!(_formKey.currentState?.validate() ?? false)) {
       _message('Please fix the highlighted fields.', error: true);
       return;
     }
 
-    setState(() => _saving = true);
     try {
       final newAvatarPath = _clearAvatar ? null : await _persistAvatar();
       await _profile.update(
@@ -213,8 +213,6 @@ class _EditableProfilePageState extends State<EditableProfilePage> {
       _message('Profile saved');
     } catch (e) {
       _message('Could not save profile: $e', error: true);
-    } finally {
-      if (mounted) setState(() => _saving = false);
     }
   }
 
@@ -256,43 +254,18 @@ class _EditableProfilePageState extends State<EditableProfilePage> {
         child: SafeArea(
           child: Column(
             children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(8, 8, 8, 4),
-                child: Row(
-                  children: [
-                    IconButton(
-                      onPressed: () => Navigator.pop(context),
-                      icon: Icon(
-                        Icons.arrow_back_ios_new_rounded,
-                        color: theme.colorScheme.onSurface,
-                        size: 20,
-                      ),
-                      tooltip: 'Back',
-                    ),
-                    Expanded(
-                      child: Text(
-                        'My Profile',
-                        style: GoogleFonts.outfit(
-                          color: theme.colorScheme.onSurface,
-                          fontSize: 20,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                    ),
-                    if (!_editing)
-                      TextButton.icon(
+              O2PageHeader(
+                title: 'My Profile',
+                subtitle: _editing ? 'Editing your identity' : 'Account & Personalization',
+                trailing: !_editing
+                    ? PremiumButton(
+                        text: 'Edit',
+                        icon: Icons.edit_rounded,
+                        isSecondary: true,
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                         onPressed: _startEditing,
-                        icon: Icon(Icons.edit_rounded, size: 18, color: accent),
-                        label: Text(
-                          'Edit',
-                          style: GoogleFonts.outfit(
-                            color: accent,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
+                      )
+                    : null,
               ),
               Expanded(
                 child: Form(
@@ -322,22 +295,25 @@ class _EditableProfilePageState extends State<EditableProfilePage> {
   Widget _buildHero(Color accent, AppDesignTokens tokens, User? user) {
     final theme = Theme.of(context);
     final avatar = _avatarUrl;
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
+    return PremiumCard(
+      padding: EdgeInsets.zero,
+      borderRadius: 24,
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(24),
+        decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [
-            accent.withValues(alpha: 0.16),
-            tokens.panelElevated.withValues(alpha: 0.85),
+            accent.withValues(alpha: 0.08),
+            tokens.panelElevated.withValues(alpha: 0.9),
           ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: accent.withValues(alpha: 0.24)),
+        border: Border.all(color: accent.withValues(alpha: 0.14)),
         boxShadow: [
-          BoxShadow(color: accent.withValues(alpha: 0.12), blurRadius: 24, spreadRadius: -10),
+          BoxShadow(color: accent.withValues(alpha: 0.06), blurRadius: 18, spreadRadius: -10),
         ],
       ),
       child: Column(
@@ -371,22 +347,27 @@ class _EditableProfilePageState extends State<EditableProfilePage> {
                 ),
               ),
               if (_editing)
-                GestureDetector(
-                  onTap: _picking ? null : _pickAvatar,
-                  child: Container(
-                    width: 32,
-                    height: 32,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: accent,
-                      border: Border.all(color: theme.scaffoldBackgroundColor, width: 2),
+                Semantics(
+                  button: true,
+                  label: 'Change profile photo',
+                  child: GestureDetector(
+                    onTap: _picking ? null : _pickAvatar,
+                    child: Container(
+                      width: 48,
+                      height: 48,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: accent,
+                        border: Border.all(color: theme.scaffoldBackgroundColor, width: 2),
+                      ),
+                      child: _picking
+                          ? const Padding(
+                              padding: EdgeInsets.all(14),
+                              child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                            )
+                          : const Icon(Icons.camera_alt_rounded, size: 20, color: Colors.white),
                     ),
-                    child: _picking
-                        ? const Padding(
-                            padding: EdgeInsets.all(9),
-                            child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
-                          )
-                        : const Icon(Icons.camera_alt_rounded, size: 17, color: Colors.white),
                   ),
                 ),
             ],
@@ -419,11 +400,13 @@ class _EditableProfilePageState extends State<EditableProfilePage> {
                 'Restore default avatar',
                 style: GoogleFonts.outfit(fontWeight: FontWeight.w700),
               ),
+              style: TextButton.styleFrom(minimumSize: const Size.fromHeight(48)),
             ),
           ],
         ],
       ),
-    );
+    ),
+  );
   }
 
   Widget? _avatarImage(String avatar) {
@@ -553,19 +536,27 @@ class _EditableProfilePageState extends State<EditableProfilePage> {
           icon: Icons.location_on_rounded,
         ),
         const SizedBox(height: 14),
-        GestureDetector(
-          onTap: _showGenderPicker,
-          child: _infoTile(Icons.transgender_rounded, 'Gender', _gender.isEmpty ? 'Tap to set' : _gender),
+        Semantics(
+          button: true,
+          label: 'Set gender',
+          child: GestureDetector(
+            onTap: _showGenderPicker,
+            child: _infoTile(Icons.transgender_rounded, 'Gender', _gender.isEmpty ? 'Tap to set' : _gender),
+          ),
         ),
         const SizedBox(height: 10),
-        GestureDetector(
-          onTap: _pickDob,
-          child: _infoTile(
-            Icons.cake_rounded,
-            'Birthday',
-            _dob != null
-                ? '${_dob!.day}/${_dob!.month}/${_dob!.year}'
-                : 'Tap to set',
+        Semantics(
+          button: true,
+          label: 'Set birthday',
+          child: GestureDetector(
+            onTap: _pickDob,
+            child: _infoTile(
+              Icons.cake_rounded,
+              'Birthday',
+              _dob != null
+                  ? '${_dob!.day}/${_dob!.month}/${_dob!.year}'
+                  : 'Tap to set',
+            ),
           ),
         ),
         const SizedBox(height: 10),
@@ -586,34 +577,26 @@ class _EditableProfilePageState extends State<EditableProfilePage> {
     return Row(
       children: [
         Expanded(
-          child: OutlinedButton.icon(
+          child: PremiumButton(
+            text: 'Cancel',
+            icon: Icons.close_rounded,
+            isSecondary: true,
             onPressed: _saving ? null : _cancelEditing,
-            icon: const Icon(Icons.close_rounded, size: 17),
-            label: Text('Cancel', style: GoogleFonts.outfit(fontWeight: FontWeight.w700)),
-            style: OutlinedButton.styleFrom(
-              padding: const EdgeInsets.symmetric(vertical: 14),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-            ),
           ),
         ),
         const SizedBox(width: 12),
         Expanded(
-          child: ElevatedButton.icon(
-            onPressed: _saving ? null : _save,
-            icon: _saving
-                ? const SizedBox(
-                    width: 16,
-                    height: 16,
-                    child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
-                  )
-                : const Icon(Icons.save_rounded, size: 17),
-            label: Text('Save', style: GoogleFonts.outfit(fontWeight: FontWeight.w700)),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: accent,
-              foregroundColor: Colors.white,
-              padding: const EdgeInsets.symmetric(vertical: 14),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-            ),
+          child: PremiumButton(
+            text: 'Save',
+            icon: Icons.save_rounded,
+            onAsyncPressed: () async {
+              setState(() => _saving = true);
+              try {
+                await _save();
+              } finally {
+                if (mounted) setState(() => _saving = false);
+              }
+            },
           ),
         ),
       ],
@@ -624,52 +607,51 @@ class _EditableProfilePageState extends State<EditableProfilePage> {
     final theme = Theme.of(context);
     final tokens = context.appTokens;
     final accent = theme.colorScheme.primary;
-    return Container(
+    return PremiumCard(
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: tokens.panel.withValues(alpha: 0.45),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: tokens.outline),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 38,
-            height: 38,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: accent.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(11),
+      borderRadius: 16,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 60),
+        child: Row(
+          children: [
+            Container(
+              width: 38,
+              height: 38,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: accent.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(11),
+              ),
+              child: Icon(icon, color: accent, size: 19),
             ),
-            child: Icon(icon, color: accent, size: 19),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  label,
-                  style: GoogleFonts.outfit(
-                    color: tokens.textMuted,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    label,
+                    style: GoogleFonts.outfit(
+                      color: tokens.textMuted,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  value,
-                  style: GoogleFonts.outfit(
-                    color: theme.colorScheme.onSurface,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500,
+                  const SizedBox(height: 2),
+                  Text(
+                    value,
+                    style: GoogleFonts.outfit(
+                      color: theme.colorScheme.onSurface,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -720,64 +702,30 @@ class _EditableProfilePageState extends State<EditableProfilePage> {
     final theme = Theme.of(context);
     final tokens = context.appTokens;
     final accent = theme.colorScheme.primary;
-    showModalBottomSheet(
+    PremiumBottomSheet.show<String>(
       context: context,
-      backgroundColor: tokens.panel,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      title: 'Select Gender',
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (final g in ['Male', 'Female', 'Other', 'Prefer not to say'])
+            PremiumListTile(
+              leadingIcon: g == 'Male'
+                  ? Icons.male_rounded
+                  : g == 'Female'
+                  ? Icons.female_rounded
+                  : Icons.transgender_rounded,
+              iconColor: _gender == g ? accent : tokens.textMuted,
+              title: g,
+              trailing: _gender == g ? Icon(Icons.check_circle, color: accent) : null,
+              onTap: () {
+                HapticGate.run(HapticFeedback.lightImpact);
+                setState(() => _gender = g);
+                Navigator.pop(context);
+              },
+            ),
+        ],
       ),
-      builder: (context) {
-        return SafeArea(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const SizedBox(height: 12),
-              Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: tokens.outlineStrong,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-              const SizedBox(height: 16),
-              Text(
-                'Select Gender',
-                style: GoogleFonts.outfit(
-                  color: theme.colorScheme.onSurface,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(height: 12),
-              for (final g in ['Male', 'Female', 'Other', 'Prefer not to say'])
-                ListTile(
-                  leading: Icon(
-                    g == 'Male'
-                        ? Icons.male_rounded
-                        : g == 'Female'
-                        ? Icons.female_rounded
-                        : Icons.transgender_rounded,
-                    color: _gender == g ? accent : tokens.textMuted,
-                  ),
-                  title: Text(
-                    g,
-                    style: GoogleFonts.outfit(
-                      color: _gender == g ? theme.colorScheme.onSurface : tokens.textSoft,
-                    ),
-                  ),
-                  trailing: _gender == g ? Icon(Icons.check_circle, color: accent) : null,
-                  onTap: () {
-                    HapticGate.run(HapticFeedback.lightImpact);
-                    setState(() => _gender = g);
-                    Navigator.pop(context);
-                  },
-                ),
-              const SizedBox(height: 16),
-            ],
-          ),
-        );
-      },
     );
   }
 }

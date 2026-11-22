@@ -2,9 +2,11 @@ import 'package:anime_waifu/core/cache/prefs_cache.dart';
 // ignore_for_file: unused_import
 import 'dart:math';
 
+import 'package:anime_waifu/core/router/app_router.dart';
 import 'package:anime_waifu/config/app_themes.dart';
+import 'package:anime_waifu/config/v2_upgrade_kit.dart' hide GlassCard;
 import 'package:anime_waifu/core/providers/chat_provider.dart';
-import 'package:anime_waifu/config/v2_upgrade_kit.dart';
+import 'package:anime_waifu/widgets/premium_ui_kit.dart';
 // ── Recommendations ──
 import 'package:anime_waifu/screens/ai_tools/ai_art_generator_page.dart';
 import 'package:anime_waifu/screens/ai_tools/ai_debug_panel_page.dart';
@@ -313,14 +315,14 @@ class _FeaturesHubPageState extends State<FeaturesHubPage>
     _scrollController = ScrollController();
     final rng = Random(42);
     _petals = List.generate(
-      18,
+      8,
       (_) => _Petal(
         x: rng.nextDouble(),
         y: rng.nextDouble(),
-        size: 3 + rng.nextDouble() * 5,
-        speed: 0.3 + rng.nextDouble() * 0.7,
+        size: 2.5 + rng.nextDouble() * 3.5,
+        speed: 0.2 + rng.nextDouble() * 0.4,
         phase: rng.nextDouble() * pi * 2,
-        alpha: 0.06 + rng.nextDouble() * 0.1,
+        alpha: 0.015 + rng.nextDouble() * 0.02,
         color: [
           const Color(0xFFFFB7D5),
           const Color(0xFFFFCCE3),
@@ -1448,11 +1450,14 @@ class _FeaturesHubPageState extends State<FeaturesHubPage>
         children: [
           // Sakura background — decorative petals, skipped by screen readers
           ExcludeSemantics(
-            child: AnimatedBuilder(
-              animation: _sakuraCtrl,
-              builder: (_, _) => CustomPaint(
-                painter: _SakuraPainter(_sakuraCtrl.value * 2 * pi, _petals),
-                child: const SizedBox.expand(),
+            child: TickerMode(
+              enabled: !MediaQuery.disableAnimationsOf(context),
+              child: AnimatedBuilder(
+                animation: _sakuraCtrl,
+                builder: (_, _) => CustomPaint(
+                  painter: _SakuraPainter(_sakuraCtrl.value * 2 * pi, _petals),
+                  child: const SizedBox.expand(),
+                ),
               ),
             ),
           ),
@@ -1491,258 +1496,72 @@ class _FeaturesHubPageState extends State<FeaturesHubPage>
               children: [
                 // Tight top offset — previously 60 caused large gap. Main hides global AppBar for hub.
                 SizedBox(height: MediaQuery.paddingOf(context).top + 12),
-                // Premium Header — compacted padding to reduce top gap
-                Container(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [
-                        Theme.of(
-                          context,
-                        ).colorScheme.primary.withValues(alpha: 0.1),
-                        Colors.transparent,
-                      ],
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
+                O2PageHeader(
+                  title: 'Features Hub',
+                  subtitle: 'Explore all Zero Two features',
+                  onBack: widget.onBack ?? () => Navigator.maybePop(context),
+                  trailing: InkWell(
+                    onTap: () => Navigator.pushNamed(
+                      context,
+                      AppRouter.comprehensiveFeaturesHub,
                     ),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Row(
+                    borderRadius: BorderRadius.circular(14),
+                    child: Container(
+                      constraints: const BoxConstraints(minHeight: 48),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 12,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Theme.of(context)
+                            .colorScheme
+                            .primary
+                            .withValues(alpha: 0.15),
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(
+                          color: Theme.of(context)
+                              .colorScheme
+                              .primary
+                              .withValues(alpha: 0.3),
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
                         children: [
-                          Semantics(
-                            label: 'Back',
-                            button: true,
-                            child: IconButton(
-                              icon: Icon(
-                                Icons.arrow_back_ios_new_rounded,
-                                color: Theme.of(
-                                  context,
-                                ).colorScheme.onSurface.withValues(alpha: 0.7),
-                                size: 20,
-                              ),
-                              tooltip: 'Back',
-                            onPressed: () {
-                              if (widget.onBack != null) {
-                                widget.onBack!();
-                              } else if (Navigator.canPop(context)) {
-                                Navigator.pop(context);
-                              }
-                            },
+                          Icon(
+                            Icons.apps_rounded,
+                            color: Theme.of(context).colorScheme.primary,
+                            size: 16,
                           ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'FEATURES HUB',
-                                  style: GoogleFonts.outfit(
-                                    color: Theme.of(
-                                      context,
-                                    ).colorScheme.onSurface,
-                                    fontWeight: FontWeight.w900,
-                                    fontSize: 24,
-                                    letterSpacing: 1.5,
-                                  ),
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  'Explore all Zero Two features',
-                                  style: GoogleFonts.outfit(
-                                    color: Theme.of(
-                                      context,
-                                    ).colorScheme.onSurface,
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 8,
-                            ),
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(16),
-                              gradient: LinearGradient(
-                                colors: [
-                                  Theme.of(
-                                    context,
-                                  ).colorScheme.primary.withValues(alpha: 0.8),
-                                  Theme.of(context).colorScheme.secondary
-                                      .withValues(alpha: 0.6),
-                                ],
-                              ),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Theme.of(
-                                    context,
-                                  ).colorScheme.primary.withValues(alpha: 0.3),
-                                  blurRadius: 12,
-                                  offset: const Offset(0, 4),
-                                ),
-                              ],
-                            ),
-                            child: Semantics(
-                              // A11Y: the bare number badge reads as a
-                              // sentence with context.
-                              excludeSemantics: true,
-                              label:
-                                  '$visibleItems of $totalItems features shown',
-                              child: Row(
-                                children: [
-                                  const Icon(
-                                    Icons.diamond_rounded,
-                                    color: Colors.white,
-                                    size: 16,
-                                  ),
-                                  const SizedBox(width: 6),
-                                  Text(
-                                    '$visibleItems',
-                                    style: GoogleFonts.outfit(
-                                      color: Colors.white,
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w800,
-                                    ),
-                                  ),
-                                ],
-                              ),
+                          const SizedBox(width: 6),
+                          Text(
+                            'All ($visibleItems)',
+                            style: GoogleFonts.outfit(
+                              color: Theme.of(context).colorScheme.primary,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
                             ),
                           ),
                         ],
                       ),
-
-                      const SizedBox(height: 10),
-
-                      // ═══ IMPROVED SEARCH BAR ═══
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 6,
-                        ),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(24),
-                          gradient: LinearGradient(
-                            colors: [
-                              Theme.of(
-                                context,
-                              ).colorScheme.primary.withValues(alpha: 0.12),
-                              Theme.of(
-                                context,
-                              ).colorScheme.secondary.withValues(alpha: 0.06),
-                            ],
-                          ),
-                          border: Border.all(
-                            color: Theme.of(
-                              context,
-                            ).colorScheme.primary.withValues(alpha: 0.3),
-                            width: 1.2,
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Theme.of(
-                                context,
-                              ).colorScheme.primary.withValues(alpha: 0.08),
-                              blurRadius: 20,
-                              offset: const Offset(0, 4),
-                            ),
-                          ],
-                        ),
-                        child: Row(
-                          children: [
-                            ExcludeSemantics(
-                              child: Container(
-                                padding: const EdgeInsets.all(12),
-                                decoration: BoxDecoration(
-                                  gradient: LinearGradient(
-                                    colors: [
-                                      Theme.of(context).colorScheme.primary
-                                          .withValues(alpha: 0.2),
-                                      Theme.of(context).colorScheme.primary
-                                          .withValues(alpha: 0.08),
-                                    ],
-                                  ),
-                                  borderRadius: BorderRadius.circular(20),
-                                ),
-                                child: Icon(
-                                  Icons.search_rounded,
-                                  color: Theme.of(context).colorScheme.primary,
-                                  size: 22,
-                                ),
-                              ),
-                            ),
-                            Expanded(
-                              child: TextField(
-                                textDirection: TextDirection.ltr,
-                                style: GoogleFonts.outfit(
-                                  color: Theme.of(
-                                    context,
-                                  ).colorScheme.onSurface,
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                                decoration: InputDecoration(
-                                  hintText: 'Search features...',
-                                  hintStyle: GoogleFonts.outfit(
-                                    color: Theme.of(context)
-                                        .colorScheme
-                                        .onSurface
-                                        .withValues(alpha: 0.4),
-                                    fontSize: 15,
-                                  ),
-                                  border: InputBorder.none,
-                                  isDense: true,
-                                  contentPadding: const EdgeInsets.symmetric(
-                                    horizontal: 12,
-                                    vertical: 16,
-                                  ),
-                                ),
-                                onChanged: (value) {
-                                  _query = value;
-                                  _saveHubPrefs();
-                                  setState(() {});
-                                },
-                                controller: _searchCtrl,
-                              ),
-                            ),
-                            if (_query.isNotEmpty)
-                              IconButton(
-                                icon: Icon(
-                                  Icons.close_rounded,
-                                  color: Theme.of(context).colorScheme.onSurface
-                                      .withValues(alpha: 0.6),
-                                  size: 20,
-                                ),
-                                tooltip: 'Clear search',
-                                onPressed: () {
-                                  _searchCtrl.clear();
-                                  _query = '';
-                                  _saveHubPrefs();
-                                  setState(() {});
-                                },
-                              )
-                            else
-                              ExcludeSemantics(
-                                child: Padding(
-                                  padding: const EdgeInsets.only(right: 12),
-                                  child: Icon(
-                                    Icons.tune_rounded,
-                                    color: Theme.of(context).colorScheme.onSurface
-                                        .withValues(alpha: 0.25),
-                                    size: 20,
-                                  ),
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
-                    ],
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 2, 16, 8),
+                  child: PremiumSearchField(
+                    controller: _searchCtrl,
+                    hintText: 'Search features...',
+                    onChanged: (value) {
+                      _query = value;
+                      _saveHubPrefs();
+                      setState(() {});
+                    },
+                    onCleared: () {
+                      _query = '';
+                      _saveHubPrefs();
+                      setState(() {});
+                    },
                   ),
                 ),
 
@@ -1805,7 +1624,7 @@ class _FeaturesHubPageState extends State<FeaturesHubPage>
     final theme = Theme.of(context);
     return AnimatedEntry(
       index: 0,
-      child: GlassCard(
+      child: PremiumCard(
         margin: const EdgeInsets.only(bottom: 8),
         padding: const EdgeInsets.all(12),
         child: Column(
@@ -1821,12 +1640,16 @@ class _FeaturesHubPageState extends State<FeaturesHubPage>
                   ),
                 ),
                 const SizedBox(width: 8),
-                Text(
-                  '$visibleItems of $totalItems features',
-                  style: GoogleFonts.outfit(
-                    color: theme.colorScheme.onSurface,
-                    fontWeight: FontWeight.w700,
-                    fontSize: 15,
+                Semantics(
+                  label: '$visibleItems of $totalItems features shown',
+                  container: true,
+                  child: Text(
+                    '$visibleItems of $totalItems features',
+                    style: GoogleFonts.outfit(
+                      color: theme.colorScheme.onSurface,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 15,
+                    ),
                   ),
                 ),
               ],
@@ -1850,49 +1673,54 @@ class _FeaturesHubPageState extends State<FeaturesHubPage>
       duration: const Duration(milliseconds: 400),
       curve: Curves.easeOutCubic,
       margin: const EdgeInsets.only(bottom: 10),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24),
-        gradient: LinearGradient(
-          colors: isOpen
-              ? [
-                  cat.color.withValues(alpha: 0.12),
-                  cat.color.withValues(alpha: 0.06),
-                ]
-              : [
-                  tokens.panel.withValues(alpha: 0.8),
-                  tokens.panel.withValues(alpha: 0.6),
-                ],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        border: Border.all(
-          color: isOpen ? cat.color.withValues(alpha: 0.4) : tokens.outline,
-          width: isOpen ? 2 : 1,
-        ),
-        boxShadow: isOpen
-            ? [
-                BoxShadow(
-                  color: cat.color.withValues(alpha: 0.25),
-                  blurRadius: 24,
-                  offset: const Offset(0, 8),
-                  spreadRadius: -2,
-                ),
-                BoxShadow(
-                  color: cat.color.withValues(alpha: 0.1),
-                  blurRadius: 8,
-                  offset: const Offset(0, 4),
-                  spreadRadius: -1,
-                ),
-              ]
-            : [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.05),
-                  blurRadius: 8,
-                  offset: const Offset(0, 4),
-                ),
-              ],
-      ),
-      child: Column(
+      child: PremiumCard(
+        padding: EdgeInsets.zero,
+        borderRadius: 24,
+        isSelected: isOpen,
+        child: Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(24),
+            gradient: LinearGradient(
+              colors: isOpen
+                  ? [
+                      cat.color.withValues(alpha: 0.12),
+                      cat.color.withValues(alpha: 0.06),
+                    ]
+                  : [
+                      tokens.panel.withValues(alpha: 0.8),
+                      tokens.panel.withValues(alpha: 0.6),
+                    ],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+            border: Border.all(
+              color: isOpen ? cat.color.withValues(alpha: 0.4) : tokens.outline,
+              width: isOpen ? 2 : 1,
+            ),
+            boxShadow: isOpen
+                ? [
+                    BoxShadow(
+                      color: cat.color.withValues(alpha: 0.25),
+                      blurRadius: 24,
+                      offset: const Offset(0, 8),
+                      spreadRadius: -2,
+                    ),
+                    BoxShadow(
+                      color: cat.color.withValues(alpha: 0.1),
+                      blurRadius: 8,
+                      offset: const Offset(0, 4),
+                      spreadRadius: -1,
+                    ),
+                  ]
+                : [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.05),
+                      blurRadius: 8,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
+          ),
+          child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           // Premium Header
@@ -2093,9 +1921,11 @@ class _FeaturesHubPageState extends State<FeaturesHubPage>
                   : const SizedBox.shrink(),
             ),
           ),
-        ],
+          ],
+        ),
       ),
-    );
+    ),
+  );
   }
 
   Widget _buildFeatureItem(_HubItem item, Color categoryColor) {
@@ -2105,8 +1935,11 @@ class _FeaturesHubPageState extends State<FeaturesHubPage>
       hint: 'Tap to open',
       // A11Y: announce the label exactly once — the child Text duplicates it.
       excludeSemantics: true,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(16),
+      child: PremiumCard(
+        padding: EdgeInsets.zero,
+        borderRadius: 16,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
         onTap: () {
           HapticGate.run(HapticFeedback.lightImpact);
           if (item.onTap != null) {
@@ -2169,6 +2002,7 @@ class _FeaturesHubPageState extends State<FeaturesHubPage>
           ),
         ),
       ),
-    );
+    ),
+  );
   }
 }
