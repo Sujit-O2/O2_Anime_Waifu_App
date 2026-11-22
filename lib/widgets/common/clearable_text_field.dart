@@ -4,6 +4,7 @@
 /// the text and notifies [onCleared] / [onChanged] with ''.
 library;
 
+import 'package:anime_waifu/core/theme/o2_design_system.dart';
 import 'package:flutter/material.dart';
 
 class ClearableTextField extends StatefulWidget {
@@ -74,7 +75,7 @@ class _ClearableTextFieldState extends State<ClearableTextField> {
                 button: true,
                 label: 'Clear search text',
                 child: IconButton(
-                  icon: const Icon(Icons.clear_rounded, size: 18),
+                  icon: const Icon(Icons.clear_rounded, size: O2Dimensions.iconMd),
                   onPressed: _clear,
                 ),
               ),

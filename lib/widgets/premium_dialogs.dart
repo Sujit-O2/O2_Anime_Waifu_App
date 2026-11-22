@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:anime_waifu/config/app_themes.dart';
+import 'package:anime_waifu/core/theme/o2_theme_facade.dart';
 import 'package:anime_waifu/l10n/app_localizations.dart';
 import 'package:anime_waifu/widgets/premium_ui_kit.dart';
 
@@ -151,7 +151,7 @@ class PremiumDialogs {
   /// #229: [message] defaults to the localized "Loading…" string instead of a
   /// hardcoded English literal.
   static void showLoading({required BuildContext context, String? message}) {
-    final tokens = context.appTokens;
+    final tokens = context.o2;
     final label = message ?? AppLocalizations.of(context).loading;
 
     showDialog(
@@ -191,46 +191,50 @@ class PremiumDialogs {
     String cancelText = 'Cancel',
     TextInputType? keyboardType,
     int maxLines = 1,
-  }) {
+  }) async {
     final controller = TextEditingController(text: initialValue);
 
-    return showDialog<String>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(
-          title,
-          style: GoogleFonts.outfit(fontWeight: FontWeight.w800, fontSize: 18),
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (message != null) ...[
-              Text(message, style: GoogleFonts.outfit(fontSize: 14)),
-              const SizedBox(height: 16),
+    try {
+      return await showDialog<String>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(
+            title,
+            style: GoogleFonts.outfit(fontWeight: FontWeight.w800, fontSize: 18),
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (message != null) ...[
+                Text(message, style: GoogleFonts.outfit(fontSize: 14)),
+                const SizedBox(height: 16),
+              ],
+              PremiumTextField(
+                controller: controller,
+                hintText: hintText,
+                keyboardType: keyboardType,
+                maxLines: maxLines,
+              ),
             ],
-            PremiumTextField(
-              controller: controller,
-              hintText: hintText,
-              keyboardType: keyboardType,
-              maxLines: maxLines,
+          ),
+          actions: [
+            PremiumButton(
+              text: cancelText,
+              isSecondary: true,
+              onPressed: () => Navigator.pop(context),
+            ),
+            const SizedBox(width: 8),
+            PremiumButton(
+              text: confirmText,
+              onPressed: () => Navigator.pop(context, controller.text),
             ),
           ],
         ),
-        actions: [
-          PremiumButton(
-            text: cancelText,
-            isSecondary: true,
-            onPressed: () => Navigator.pop(context),
-          ),
-          const SizedBox(width: 8),
-          PremiumButton(
-            text: confirmText,
-            onPressed: () => Navigator.pop(context, controller.text),
-          ),
-        ],
-      ),
-    );
+      );
+    } finally {
+      controller.dispose();
+    }
   }
 
   /// Show bottom sheet picker
@@ -297,7 +301,7 @@ class PremiumDialogs {
     bool showCancel = true,
   }) {
     final theme = Theme.of(context);
-    final tokens = context.appTokens;
+    final tokens = context.o2;
 
     return showModalBottomSheet<T>(
       context: context,
@@ -435,58 +439,61 @@ class PremiumBottomSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    return Container(
-      margin: const EdgeInsets.all(16),
-      constraints: BoxConstraints(
-        maxHeight: MediaQuery.sizeOf(context).height * 0.8,
-      ),
-      child: GlassCard(
-        margin: EdgeInsets.zero,
-        padding: EdgeInsets.zero,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          mainAxisAlignment: MainAxisAlignment.center,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(20),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      title,
-                      style: GoogleFonts.outfit(
-                        color: theme.colorScheme.onSurface,
-                        fontSize: 18,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ),
-                  IconButton(
-                    icon: const Icon(Icons.close_rounded),
-                    onPressed: () => Navigator.pop(context),
-                  ),
-                ],
-              ),
-            ),
-            const PremiumDivider(hasGradient: true),
-            Flexible(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(20),
-                child: child,
-              ),
-            ),
-            if (actions != null) ...[
-              const PremiumDivider(hasGradient: true),
+    return Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      child: Container(
+        margin: const EdgeInsets.all(16),
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.sizeOf(context).height * 0.8,
+        ),
+        child: GlassCard(
+          margin: EdgeInsets.zero,
+          padding: EdgeInsets.zero,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
+            children: [
               Padding(
                 padding: const EdgeInsets.all(20),
                 child: Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: actions!,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        title,
+                        style: GoogleFonts.outfit(
+                          color: theme.colorScheme.onSurface,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.close_rounded),
+                      onPressed: () => Navigator.pop(context),
+                    ),
+                  ],
                 ),
               ),
+              const PremiumDivider(hasGradient: true),
+              Flexible(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.all(20),
+                  child: child,
+                ),
+              ),
+              if (actions != null) ...[
+                const PremiumDivider(hasGradient: true),
+                Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: actions!,
+                  ),
+                ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );

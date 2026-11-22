@@ -5,10 +5,8 @@
 /// this instead of `Icon(..., size: 48)` placeholders.
 library;
 
-import 'package:anime_waifu/utils/app_ui_constants.dart';
-import 'package:anime_waifu/config/app_palette.dart';
+import 'package:anime_waifu/core/theme/o2_design_system.dart';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 class AppEmptyState extends StatelessWidget {
   final IconData icon;
@@ -23,7 +21,7 @@ class AppEmptyState extends StatelessWidget {
     required this.icon,
     required this.title,
     this.subtitle,
-    this.accent = AppPalette.cFF22D3EE,
+    this.accent = O2Colors.cyan,
     this.actionLabel,
     this.onAction,
   });
@@ -34,7 +32,7 @@ class AppEmptyState extends StatelessWidget {
       label: subtitle == null ? title : '$title. $subtitle',
       child: Center(
         child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.xl),
+          padding: const EdgeInsets.all(O2Spacing.xxl),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -61,35 +59,32 @@ class AppEmptyState extends StatelessWidget {
                           color: accent.withValues(alpha: 0.35),
                         ),
                       ),
-                      child: Icon(icon, color: accent, size: 40),
+                      child: Icon(icon, color: accent, size: O2Dimensions.iconXl),
                     ),
                   ),
                 ),
               ),
-              const SizedBox(height: AppSpacing.md),
+              const SizedBox(height: O2Spacing.md),
               Text(
                 title,
                 textAlign: TextAlign.center,
-                style: GoogleFonts.outfit(
-                  color: Colors.white.withValues(alpha: 0.85),
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700,
-                ),
+                style: O2Typography.section(color: O2Colors.textPrimary),
               ),
               if (subtitle case final sub?) ...[
-                const SizedBox(height: AppSpacing.xs),
+                const SizedBox(height: O2Spacing.xs),
                 Text(
                   sub,
                   textAlign: TextAlign.center,
-                  style: GoogleFonts.outfit(
-                    color: Colors.white.withValues(alpha: 0.5),
-                    fontSize: 12,
-                  ),
+                  style: O2Typography.caption(color: O2Colors.textSecondary),
                 ),
               ],
               if (actionLabel case final label? when onAction != null) ...[
-                const SizedBox(height: AppSpacing.md),
-                OutlinedButton(onPressed: onAction, child: Text(label)),
+                const SizedBox(height: O2Spacing.md),
+                OutlinedButton(
+                  style: O2Buttons.secondary(Theme.of(context).colorScheme),
+                  onPressed: onAction,
+                  child: Text(label),
+                ),
               ],
             ],
           ),

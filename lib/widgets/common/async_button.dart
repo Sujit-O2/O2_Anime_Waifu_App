@@ -5,10 +5,8 @@
 /// blocks input with a modal barrier during longer work.
 library;
 
-import 'package:anime_waifu/utils/app_ui_constants.dart';
-import 'package:anime_waifu/config/app_palette.dart';
+import 'package:anime_waifu/core/theme/o2_design_system.dart';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 class AsyncButton extends StatefulWidget {
   final Future<void> Function() onPressed;
@@ -34,6 +32,7 @@ class _AsyncButtonState extends State<AsyncButton> {
     setState(() => _busy = true);
     try {
       await widget.onPressed();
+    } catch (_) {
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -41,43 +40,50 @@ class _AsyncButtonState extends State<AsyncButton> {
 
   @override
   Widget build(BuildContext context) {
-    final c = widget.color ?? AppPalette.cFF22D3EE;
-    return GestureDetector(
-      onTap: _busy ? null : _tap,
-      child: Opacity(
-        opacity: _busy ? 0.6 : 1.0,
-        child: Container(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.sm,
-            vertical: 7,
-          ),
-          decoration: BoxDecoration(
-            gradient: LinearGradient(colors: [c, c.withValues(alpha: 0.75)]),
-            borderRadius: BorderRadius.circular(AppRadii.md),
-          ),
-          child: _busy
-              ? const SizedBox(
-                  width: 44,
-                  height: 16,
-                  child: Center(
-                    child: SizedBox(
-                      width: 14,
-                      height: 14,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: Colors.white,
-                      ),
+    final c = widget.color ?? Theme.of(context).colorScheme.primary;
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: _busy ? null : _tap,
+        borderRadius: O2Radii.buttonRadius,
+        child: AnimatedOpacity(
+          duration: O2Motion.fast,
+          opacity: _busy ? 0.7 : 1.0,
+          child: Container(
+            constraints: const BoxConstraints(
+              minHeight: O2Dimensions.buttonHeightMd,
+            ),
+            padding: const EdgeInsets.symmetric(
+              horizontal: O2Spacing.md,
+              vertical: O2Spacing.xs,
+            ),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(colors: [c, c.withValues(alpha: 0.85)]),
+              borderRadius: O2Radii.buttonRadius,
+              boxShadow: O2Elevation.subtle(c),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                if (_busy) ...[
+                  const SizedBox(
+                    width: O2Dimensions.iconSm,
+                    height: O2Dimensions.iconSm,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: O2Colors.textPrimary,
                     ),
                   ),
-                )
-              : Text(
+                  const SizedBox(width: O2Spacing.xs),
+                ],
+                Text(
                   widget.label,
-                  style: GoogleFonts.outfit(
-                    color: Colors.white,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                  ),
+                  style: O2Typography.bodyMedium(color: O2Colors.textPrimary),
                 ),
+              ],
+            ),
+          ),
         ),
       ),
     );
@@ -101,15 +107,12 @@ class LoadingOverlay extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const CircularProgressIndicator(color: AppPalette.cFF22D3EE),
+                const CircularProgressIndicator(color: O2Colors.cyan),
                 if (message case final msg?) ...[
-                  const SizedBox(height: 12),
+                  const SizedBox(height: O2Spacing.sm),
                   Text(
                     msg,
-                    style: GoogleFonts.outfit(
-                      color: Colors.white70,
-                      fontSize: 13,
-                    ),
+                    style: O2Typography.body(color: O2Colors.textSecondary),
                   ),
                 ],
               ],

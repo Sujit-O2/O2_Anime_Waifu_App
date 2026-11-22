@@ -15,6 +15,7 @@ import 'package:flutter/rendering.dart' show RenderBox;
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:anime_waifu/widgets/premium_ui_kit.dart' as kit;
 import 'package:anime_waifu/widgets/waifu_background.dart';
 
 export '../widgets/waifu_background.dart';
@@ -785,70 +786,10 @@ class PremiumLoadingState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final tokens = context.appTokens;
-    return Center(
-      child: GlassCard(
-        margin: const EdgeInsets.all(24),
-        padding: const EdgeInsets.all(22),
-        glow: true,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          mainAxisAlignment: MainAxisAlignment.center,
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            Stack(
-              alignment: Alignment.center,
-              children: <Widget>[
-                SizedBox(
-                  width: 68,
-                  height: 68,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 3,
-                    valueColor: AlwaysStoppedAnimation<Color>(
-                      theme.colorScheme.primary,
-                    ),
-                  ),
-                ),
-                Container(
-                  width: 46,
-                  height: 46,
-                  decoration: BoxDecoration(
-                    gradient: tokens.heroGradient,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    icon,
-                    color: theme.colorScheme.onPrimary,
-                    size: 22,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 18),
-            Text(
-              label,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: theme.colorScheme.onSurface,
-                fontSize: 16,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            if (subtitle case final sub?) ...<Widget>[
-              const SizedBox(height: 8),
-              ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 320),
-                child: Text(
-                  sub,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: tokens.textMuted, height: 1.45),
-                ),
-              ),
-            ],
-          ],
-        ),
-      ),
+    return kit.PremiumLoadingState(
+      label: label,
+      subtitle: subtitle,
+      icon: icon,
     );
   }
 }
@@ -871,59 +812,12 @@ class PremiumErrorState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final tokens = context.appTokens;
-    return Center(
-      child: GlassCard(
-        margin: const EdgeInsets.all(24),
-        padding: const EdgeInsets.all(22),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          mainAxisAlignment: MainAxisAlignment.center,
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            Container(
-              width: 68,
-              height: 68,
-              decoration: BoxDecoration(
-                color: theme.colorScheme.error.withValues(alpha: 0.14),
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: theme.colorScheme.error.withValues(alpha: 0.22),
-                ),
-              ),
-              child: Icon(icon, color: theme.colorScheme.error, size: 28),
-            ),
-            const SizedBox(height: 18),
-            Text(
-              title,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: theme.colorScheme.onSurface,
-                fontSize: 17,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-            const SizedBox(height: 8),
-            ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 340),
-              child: Text(
-                subtitle,
-                textAlign: TextAlign.center,
-                style: TextStyle(color: tokens.textMuted, height: 1.45),
-              ),
-            ),
-            if (buttonText case final text? when onRetry != null) ...<Widget>[
-              const SizedBox(height: 18),
-              FilledButton.icon(
-                onPressed: onRetry,
-                icon: const Icon(Icons.refresh_rounded),
-                label: Text(text),
-              ),
-            ],
-          ],
-        ),
-      ),
+    return kit.PremiumErrorState(
+      title: title,
+      message: subtitle,
+      retryText: buttonText ?? 'Try Again',
+      onRetry: onRetry,
+      icon: icon,
     );
   }
 }
