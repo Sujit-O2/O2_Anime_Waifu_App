@@ -51,6 +51,11 @@ abstract final class CompanionActionIds {
   static const gameQuiz = 'game_quiz';
   static const gameRiddles = 'game_riddles';
 
+  static const galleryAction = 'gallery_action';
+  static const cameraAction = 'camera_action';
+  static const webSearchAction = 'web_search_action';
+  static const appLauncherAction = 'app_launcher_action';
+
   static const surpriseConversation = 'surprise_conversation';
   static const surpriseFunny = 'surprise_funny';
   static const surpriseRomantic = 'surprise_romantic';
@@ -243,6 +248,34 @@ abstract final class CompanionActionCatalog {
       icon: Icons.lightbulb_outline_rounded,
       category: CompanionActionCategory.games,
       description: 'Ask Zero Two for a riddle in chat',
+    ),
+    CompanionActionDefinition(
+      id: CompanionActionIds.galleryAction,
+      label: 'Gallery',
+      icon: Icons.photo_library_rounded,
+      category: CompanionActionCategory.more,
+      description: 'Open the image gallery',
+    ),
+    CompanionActionDefinition(
+      id: CompanionActionIds.cameraAction,
+      label: 'Camera',
+      icon: Icons.camera_alt_rounded,
+      category: CompanionActionCategory.more,
+      description: 'Take a photo or video',
+    ),
+    CompanionActionDefinition(
+      id: CompanionActionIds.webSearchAction,
+      label: 'Web Search',
+      icon: Icons.public_rounded,
+      category: CompanionActionCategory.more,
+      description: 'Search the web',
+    ),
+    CompanionActionDefinition(
+      id: CompanionActionIds.appLauncherAction,
+      label: 'App Launcher',
+      icon: Icons.apps_rounded,
+      category: CompanionActionCategory.more,
+      description: 'Open installed apps',
     ),
 
     CompanionActionDefinition(

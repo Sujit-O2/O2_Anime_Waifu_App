@@ -31,6 +31,7 @@ class ChatMessageList extends StatelessWidget {
   final ValueChanged<String>? onSearchChanged;
   final VoidCallback? onSearchClosed;
   final VoidCallback? onSwipeCountIncremented;
+  final VoidCallback? onClearConversation;
 
   const ChatMessageList({
     super.key,
@@ -52,12 +53,17 @@ class ChatMessageList extends StatelessWidget {
     this.onSearchChanged,
     this.onSearchClosed,
     this.onSwipeCountIncremented,
+    this.onClearConversation,
   });
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final tokens = context.appTokens;
+    final screenWidth = MediaQuery.sizeOf(context).width;
+    final compactLayout = screenWidth < 380;
+    final reduceMotion =
+        MediaQuery.disableAnimationsOf(context) || compactLayout;
     final List<ChatMessage> displayMessages;
     if (chatSearchQuery.isEmpty) {
       displayMessages = messages;
@@ -71,7 +77,12 @@ class ChatMessageList extends StatelessWidget {
     // Flexible here made two Flex parent-data widgets claim the same render
     // object ("Incorrect use of ParentDataWidget").
     return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 4, 12, 6),
+      padding: EdgeInsets.fromLTRB(
+        compactLayout ? 8 : 12,
+        4,
+        compactLayout ? 8 : 12,
+        6,
+      ),
       child: Column(
         children: [
           if (isChatSearchActive)
@@ -125,16 +136,56 @@ class ChatMessageList extends StatelessWidget {
                         color: tokens.textSoft,
                         size: 18,
                       ),
-                      suffixIcon: IconButton(
-                        icon: Icon(
-                          Icons.close,
-                          color: tokens.textSoft,
-                          size: 18,
-                        ),
-                        onPressed: () {
-                          HapticGate.run(HapticFeedback.selectionClick);
-                          onSearchClosed?.call();
-                        },
+                      suffixIcon: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (onClearConversation != null)
+                            Semantics(
+                              label: 'Clear conversation',
+                              button: true,
+                              child: IconButton(
+                                tooltip: 'Clear conversation',
+                                constraints: const BoxConstraints.tightFor(
+                                  width: 36,
+                                  height: 36,
+                                ),
+                                padding: EdgeInsets.zero,
+                                visualDensity: VisualDensity.compact,
+                                icon: Icon(
+                                  Icons.delete_sweep_rounded,
+                                  color: tokens.textSoft,
+                                  size: 18,
+                                ),
+                                onPressed: () {
+                                  HapticGate.run(HapticFeedback.selectionClick);
+                                  onClearConversation?.call();
+                                },
+                              ),
+                            ),
+                          Semantics(
+                            label: 'Close search',
+                            button: true,
+                            child: IconButton(
+                              tooltip: 'Close search',
+                              constraints: const BoxConstraints.tightFor(
+                                width: 36,
+                                height: 36,
+                              ),
+                              padding: EdgeInsets.zero,
+                              visualDensity: VisualDensity.compact,
+                              icon: Icon(
+                                Icons.close,
+                                color: tokens.textSoft,
+                                size: 18,
+                              ),
+                              onPressed: () {
+                                HapticGate.run(HapticFeedback.selectionClick);
+                                onSearchClosed?.call();
+                              },
+                            ),
+                          ),
+                          const SizedBox(width: 4),
+                        ],
                       ),
                       border: InputBorder.none,
                       focusedBorder: InputBorder.none,
@@ -193,7 +244,7 @@ class ChatMessageList extends StatelessWidget {
                               ? null
                               : scrollController,
                           physics: const BouncingScrollPhysics(),
-                          cacheExtent: 500,
+                          cacheExtent: compactLayout ? 300 : 500,
                           addAutomaticKeepAlives: false,
                           addRepaintBoundaries: true,
                           padding: const EdgeInsets.symmetric(
@@ -241,7 +292,7 @@ class ChatMessageList extends StatelessWidget {
 
                             final isRecent =
                                 msgIndex >= visibleMessages.length - 3;
-                            if (!isRecent) return bubble;
+                            if (!isRecent || reduceMotion) return bubble;
 
                             return TweenAnimationBuilder<double>(
                               tween: Tween(begin: 0.0, end: 1.0),

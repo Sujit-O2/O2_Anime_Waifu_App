@@ -226,14 +226,17 @@ class ChatUiHelpers {
     required BuildContext context,
     required bool visible,
     required VoidCallback onPressed,
+    double composerHeight = 72,
   }) {
     final theme = Theme.of(context);
     final navPadding = MediaQuery.paddingOf(context).bottom;
+    final keyboardInset = MediaQuery.viewInsetsOf(context).bottom;
+    final bottom = keyboardInset > 0
+        ? keyboardInset + composerHeight + 12
+        : composerHeight + navPadding + 16;
     return Positioned(
       right: 16,
-      bottom: MediaQuery.viewInsetsOf(context).bottom > 0
-          ? 80
-          : (120 + navPadding),
+      bottom: bottom,
       child: AnimatedSlide(
         offset: visible ? Offset.zero : const Offset(0, 2),
         duration: const Duration(milliseconds: 200),
@@ -289,6 +292,7 @@ class ChatUiHelpers {
     required Widget inputArea,
     required bool showScrollToBottom,
     required VoidCallback onScrollToBottom,
+    double composerHeight = 72,
   }) {
     return SlideTransition(
       position: const AlwaysStoppedAnimation(Offset.zero),
@@ -299,24 +303,26 @@ class ChatUiHelpers {
           bottom: false,
           child: Stack(
             children: [
-              Padding(
-                padding: EdgeInsets.only(
-                  bottom: MediaQuery.viewInsetsOf(context).bottom,
-                ),
-                child: Column(
-                  children: [
-                    SizedBox(height: MediaQuery.paddingOf(context).top + 30),
-                    avatarArea,
-                    Expanded(child: chatList),
-                    inputArea,
-                  ],
-                ),
+              Column(
+                children: [
+                  SizedBox(height: MediaQuery.paddingOf(context).top + 30),
+                  avatarArea,
+                  Expanded(child: chatList),
+                  AnimatedPadding(
+                    duration: const Duration(milliseconds: 180),
+                    curve: Curves.easeOut,
+                    padding: EdgeInsets.only(
+                      bottom: MediaQuery.viewInsetsOf(context).bottom,
+                    ),
+                    child: inputArea,
+                  ),
+                ],
               ),
-              // Scroll-to-bottom button — delegates to shared helper.
               buildScrollToBottomButton(
                 context: context,
                 visible: showScrollToBottom,
                 onPressed: onScrollToBottom,
+                composerHeight: composerHeight,
               ),
             ],
           ),
@@ -388,6 +394,7 @@ class ChatUiHelpers {
     required Widget debugPage,
     required Widget aboutPage,
     required Widget comingSoonPage,
+    double composerHeight = 72,
   }) {
     Widget child;
     switch (navIndex) {
@@ -399,6 +406,7 @@ class ChatUiHelpers {
           inputArea: inputArea,
           showScrollToBottom: showScrollToBottom,
           onScrollToBottom: onScrollToBottom,
+          composerHeight: composerHeight,
         );
         break;
       case 1:
@@ -431,14 +439,9 @@ class ChatUiHelpers {
 
     return AnimatedSwitcher(
       duration: const Duration(milliseconds: 150),
-      transitionBuilder: (child, animation) => FadeTransition(
-        opacity: animation,
-        child: child,
-      ),
-      child: KeyedSubtree(
-        key: ValueKey<int>(navIndex),
-        child: child,
-      ),
+      transitionBuilder: (child, animation) =>
+          FadeTransition(opacity: animation, child: child),
+      child: KeyedSubtree(key: ValueKey<int>(navIndex), child: child),
     );
   }
 }

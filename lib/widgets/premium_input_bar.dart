@@ -1,13 +1,17 @@
 import 'dart:async';
-import 'package:anime_waifu/config/app_palette.dart';
 import 'dart:ui';
+
+import 'package:anime_waifu/config/app_palette.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
+import 'package:anime_waifu/features/companion_actions/companion_action.dart';
+import 'package:anime_waifu/features/companion_actions/companion_action_registry.dart';
+import 'package:anime_waifu/features/companion_actions/companion_quick_actions_launcher.dart';
+import 'package:anime_waifu/features/companion_actions/companion_quick_actions_settings.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:anime_waifu/config/launcher_colors.dart';
-import 'package:anime_waifu/models/waifu_profile.dart';
-import 'package:anime_waifu/core/services/haptic_gate.dart';
-import 'package:anime_waifu/features/companion_actions/companion_quick_actions_launcher.dart';
+import 'package:provider/provider.dart';
 
 class PremiumChatInputBar extends StatefulWidget {
   final TextEditingController controller;
@@ -15,7 +19,6 @@ class PremiumChatInputBar extends StatefulWidget {
   final VoidCallback onSend;
   final VoidCallback onMicTap;
   final VoidCallback? onImagePick;
-  final VoidCallback? onSurpriseMe;
   final VoidCallback? onAssistantOverlay;
   final VoidCallback? onCompanionQuickActions;
   final bool companionLauncherEnabled;
@@ -32,7 +35,6 @@ class PremiumChatInputBar extends StatefulWidget {
     required this.onSend,
     required this.onMicTap,
     this.onImagePick,
-    this.onSurpriseMe,
     this.onAssistantOverlay,
     this.onCompanionQuickActions,
     this.companionLauncherEnabled = false,
@@ -50,7 +52,17 @@ class PremiumChatInputBar extends StatefulWidget {
 class _PremiumChatInputBarState extends State<PremiumChatInputBar> {
   bool _hasText = false;
   bool _isFocused = false;
+  bool _panelOpen = false;
   DateTime? _lastAvatarTap;
+  CompanionQuickActionsSettings? _providedQuickActionsSettings;
+  CompanionQuickActionsSettings? _ownedQuickActionsSettings;
+
+  bool get _ownsQuickActionsPanel =>
+      widget.companionLauncherEnabled && widget.onCompanionQuickActions == null;
+
+  CompanionQuickActionsSettings get _quickActionsSettings =>
+      _providedQuickActionsSettings ??
+      (_ownedQuickActionsSettings ??= CompanionQuickActionsSettings());
 
   void _onAvatarTap() {
     final now = DateTime.now();
@@ -60,6 +72,10 @@ class _PremiumChatInputBarState extends State<PremiumChatInputBar> {
     }
     _lastAvatarTap = now;
     HapticGate.run(HapticFeedback.selectionClick);
+    if (_ownsQuickActionsPanel) {
+      if (!_quickActionsSettings.enabled) return;
+      setState(() => _panelOpen = !_panelOpen);
+    }
     widget.onCompanionQuickActions?.call();
   }
 
@@ -69,6 +85,18 @@ class _PremiumChatInputBarState extends State<PremiumChatInputBar> {
     _hasText = widget.controller.text.trim().isNotEmpty;
     widget.controller.addListener(_onText);
     widget.focusNode?.addListener(_onFocus);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_providedQuickActionsSettings != null) return;
+    try {
+      _providedQuickActionsSettings =
+          Provider.of<CompanionQuickActionsSettings>(context);
+    } on ProviderNotFoundException {
+      _providedQuickActionsSettings = null;
+    }
   }
 
   /// The owning page may dispose the controller before this widget unmounts
@@ -109,6 +137,9 @@ class _PremiumChatInputBarState extends State<PremiumChatInputBar> {
       }
       widget.focusNode?.addListener(_onFocus);
     }
+    if (!_ownsQuickActionsPanel && _panelOpen) {
+      _panelOpen = false;
+    }
   }
 
   @override
@@ -118,6 +149,7 @@ class _PremiumChatInputBarState extends State<PremiumChatInputBar> {
       _safeRemoveListener(widget.focusNode!, _onFocus);
     }
     _sendDebounce?.cancel();
+    _ownedQuickActionsSettings?.dispose();
     super.dispose();
   }
 
@@ -140,24 +172,57 @@ class _PremiumChatInputBarState extends State<PremiumChatInputBar> {
   Widget build(BuildContext context) {
     final accent = widget.accentColor ?? Theme.of(context).colorScheme.primary;
     final isNarrow = MediaQuery.sizeOf(context).width < 360;
-    final showChips = widget.onSurpriseMe != null;
 
     return Padding(
       padding: EdgeInsets.fromLTRB(isNarrow ? 8 : 12, 4, isNarrow ? 8 : 12, 0),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (showChips) _buildChips(accent),
-          if (showChips) const SizedBox(height: 8),
-          _buildInputContainer(accent),
+          if (_ownsQuickActionsPanel) _buildOwnedQuickActionsPanel(accent),
+          AnimatedSize(
+            duration: const Duration(milliseconds: 220),
+            curve: Curves.easeOutCubic,
+            alignment: Alignment.bottomCenter,
+            child: _buildInputContainer(accent),
+          ),
         ],
       ),
+    );
+  }
+
+  Widget _buildOwnedQuickActionsPanel(Color accent) {
+    final settings = _quickActionsSettings;
+    final registry = CompanionActionRegistry.instance;
+    final registered = registry.registered;
+    final registeredIds = registered.map((action) => action.id).toSet();
+    final availableIds = registered
+        .where((action) => action.supported)
+        .map((action) => action.id)
+        .toList(growable: false);
+    final actions = [
+      for (final id in settings.resolveVisibleIds(availableIds))
+        ?CompanionActionCatalog.find(id),
+    ];
+    return CompanionQuickActionsLauncher(
+      isOpen: _panelOpen,
+      actions: actions,
+      registeredIds: registeredIds,
+      settings: settings,
+      accentColor: accent,
+      onClose: () {
+        if (!mounted) return;
+        setState(() => _panelOpen = false);
+      },
+      onExecute: registry.execute,
     );
   }
 
   Widget _buildInputContainer(Color accent) {
     final profile = WaifuProfiles.current;
     final showSend = _hasText && !widget.isListening;
+    final quickActionsOpen = _ownsQuickActionsPanel
+        ? _panelOpen
+        : widget.isCompanionMenuOpen;
     return ClipRRect(
       borderRadius: BorderRadius.circular(24),
       child: BackdropFilter(
@@ -189,7 +254,7 @@ class _PremiumChatInputBarState extends State<PremiumChatInputBar> {
               Semantics(
                 button: true,
                 label: widget.companionLauncherEnabled
-                    ? (widget.isCompanionMenuOpen
+                    ? (quickActionsOpen
                           ? 'Close Zero Two quick actions'
                           : 'Open Zero Two quick actions')
                     : 'Open assistant overlay',
@@ -204,24 +269,24 @@ class _PremiumChatInputBarState extends State<PremiumChatInputBar> {
                         ? widget.onAssistantOverlay
                         : null,
                     child: AnimatedScale(
-                      scale: widget.isCompanionMenuOpen ? 1.05 : 1,
+                      scale: quickActionsOpen ? 1.05 : 1,
                       duration: const Duration(milliseconds: 180),
                       curve: Curves.easeOutCubic,
                       child: AnimatedContainer(
                         duration: const Duration(milliseconds: 180),
                         curve: Curves.easeOutCubic,
-                        width: 42,
-                        height: 42,
+                        width: 48,
+                        height: 48,
                         margin: const EdgeInsets.only(right: 8, bottom: 1),
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
                           border: Border.all(
-                            color: widget.isCompanionMenuOpen
+                            color: quickActionsOpen
                                 ? accent
                                 : accent.withValues(alpha: 0.7),
-                            width: widget.isCompanionMenuOpen ? 1.6 : 1,
+                            width: quickActionsOpen ? 1.6 : 1,
                           ),
-                          boxShadow: widget.isCompanionMenuOpen
+                          boxShadow: quickActionsOpen
                               ? [
                                   BoxShadow(
                                     color: accent.withValues(alpha: 0.55),
@@ -401,52 +466,6 @@ class _PremiumChatInputBarState extends State<PremiumChatInputBar> {
               fontSize: 15,
             ),
           ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildChips(Color accent) {
-    return SizedBox(
-      height: 36,
-      child: ListView(
-        scrollDirection: Axis.horizontal,
-        physics: const BouncingScrollPhysics(),
-        children: [
-          if (widget.onSurpriseMe != null)
-            Padding(
-              padding: const EdgeInsets.only(right: 8),
-              child: GestureDetector(
-                onTap: widget.onSurpriseMe,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 8,
-                  ),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(18),
-                    gradient: const LinearGradient(
-                      colors: [LauncherColors.secondary, LauncherColors.accent],
-                    ),
-                  ),
-                  child: const Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(Icons.bolt_rounded, color: Colors.white, size: 14),
-                      SizedBox(width: 4),
-                      Text(
-                        'Surprise Me',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
         ],
       ),
     );

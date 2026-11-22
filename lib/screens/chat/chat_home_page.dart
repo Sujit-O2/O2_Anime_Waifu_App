@@ -111,6 +111,8 @@ import 'package:provider/provider.dart';
 import 'package:receive_sharing_intent/receive_sharing_intent.dart';
 
 import 'package:anime_waifu/services/launcher/launcher_selection_helper.dart';
+import 'package:anime_waifu/widgets/launcher/apps_carousel_sheet.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:anime_waifu/services/user_profile/user_profile_service.dart';
 
 import 'package:anime_waifu/widgets/liveliness_widgets.dart';
@@ -381,6 +383,7 @@ class _ChatHomePageState extends State<ChatHomePage>
   bool _isDisposed = false;
   bool _ttsSpeaking = false;
   bool _showScrollToBottom = false;
+  bool _cancelGenerationRequested = false;
   Timer? _scrollDebounceTimer;
   bool get _wakeWordEnabledByUser => _vp.wakeWordEnabledByUser;
   set _wakeWordEnabledByUser(bool v) => _vp.wakeWordEnabledByUser = v;
@@ -696,15 +699,16 @@ class _ChatHomePageState extends State<ChatHomePage>
         }
       }
     };
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _checkApiKey();
-    });
     _loadNotifHistory();
-    unawaited(_loadOutfitPreference());
-    unawaited(_loadCustomImagePaths());
-    unawaited(_loadCustomFavorites());
-    unawaited(_loadNewSettings());
     unawaited(_loadPersonaAndSmartSettings());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _checkApiKey();
+      unawaited(_loadOutfitPreference());
+      unawaited(_loadCustomImagePaths());
+      unawaited(_loadCustomFavorites());
+      unawaited(_loadNewSettings());
+    });
     _scheduleStartupTasks();
     _scrollController.addListener(() {
       if (!mounted) return;
@@ -4059,6 +4063,7 @@ class _ChatHomePageState extends State<ChatHomePage>
     var pendingDispatchReadOut = false;
     var shouldEnsureWakeAfter = false;
 
+    _cancelGenerationRequested = false;
     setState(() => _isBusy = true);
     _busyTimer?.cancel();
     _busyTimer = Timer(const Duration(seconds: 90), () {
@@ -4185,6 +4190,8 @@ class _ChatHomePageState extends State<ChatHomePage>
         payload,
         modelOverride: visionModel,
       ).timeout(const Duration(seconds: 60), onTimeout: () => '');
+
+      if (_cancelGenerationRequested) return;
 
       if (reply.isNotEmpty) {
         // L15: the user's message made it — promote the optimistic bubble to its
@@ -4425,6 +4432,7 @@ class _ChatHomePageState extends State<ChatHomePage>
         _failOptimisticMessage('empty reply / timeout');
       }
     } catch (e) {
+      if (_cancelGenerationRequested) return;
       if (kDebugMode) AppLogger.debug('API', 'Error: $e');
       // L15: surface the failure on the user's own bubble too, with retry.
       _failOptimisticMessage(e.toString());
@@ -5027,8 +5035,20 @@ class _ChatHomePageState extends State<ChatHomePage>
     }
   }
 
-  void _scrollToBottom() {
-    if (_isDisposed || !_autoScrollChat) return;
+  void _requestGenerationStop() {
+    if (_isDisposed || !_isBusy) return;
+    _cancelGenerationRequested = true;
+    _pendingReplyDispatch = false;
+    _pendingReplyNeedsVoice = false;
+    _busyTimer?.cancel();
+    if (mounted) setState(() => _isBusy = false);
+    unawaited(_ttsService.stop());
+    unawaited(_speechService.cancel());
+    _showInAppNotificationPopup('Stopped generating reply');
+  }
+
+  void _scrollToBottom({bool force = false}) {
+    if (_isDisposed || (!_autoScrollChat && !force)) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_scrollController.hasClients && !_isDisposed && _autoScrollChat) {
         _scrollController.animateTo(
@@ -5649,6 +5669,25 @@ class _ChatHomePageState extends State<ChatHomePage>
               child: Stack(
                 children: [
                   finalDecorativeBackground(themeMode),
+                  if (_navIndex == 0 && !_liteModeEnabled)
+                    Positioned.fill(
+                      child: IgnorePointer(
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [
+                                primary.withValues(alpha: 0.06),
+                                Colors.transparent,
+                                Colors.black.withValues(alpha: 0.12),
+                              ],
+                              stops: const [0.0, 0.55, 1.0],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
                   if (_navIndex == 0)
                     Positioned.fill(
                       child: IgnorePointer(
@@ -5692,7 +5731,8 @@ class _ChatHomePageState extends State<ChatHomePage>
                             ),
                             inputArea: _buildInputArea(),
                             showScrollToBottom: _showScrollToBottom,
-                            onScrollToBottom: _scrollToBottom,
+                            onScrollToBottom: () =>
+                                _scrollToBottom(force: true),
                             notificationsPage: const NotificationsPage(),
                             featuresHubPage: FeaturesHubPage(
                               onBack: () => setState(() => _navIndex = 0),
@@ -5830,6 +5870,16 @@ class _ChatHomePageState extends State<ChatHomePage>
       chatImageAsset: _chatImageAsset,
       effectiveChatCustomPath: _effectiveChatCustomPath,
       onLogoTap: _onLogoTap,
+      onMicTap: () => unawaited(_toggleManualMic()),
+      onAssistantModeChanged: (v) async {
+        if (v != _assistantModeEnabled) await _toggleAssistantMode();
+      },
+      onStopGeneration: _requestGenerationStop,
+      onClearChat: _clearConversation,
+      onExportChat: _exportConversation,
+      onCycleAmbience: _cycleAmbience,
+      onAutoScrollChanged: _setAutoScroll,
+      autoScrollEnabled: _sp.autoScrollChat,
       assistantModeEnabled: _assistantModeEnabled,
       isChatSearchActive: _isChatSearchActive,
       onChatSearchActiveChanged: (v) => setState(() => _isChatSearchActive = v),
@@ -5859,7 +5909,18 @@ class _ChatHomePageState extends State<ChatHomePage>
       currentMoodLabel: _currentMoodLabel,
       currentVoiceText: _currentVoiceText,
       bubbleBuilder: _buildBubble,
-      typingIndicator: EnhancedTypingIndicator(moodLabel: _currentMoodLabel),
+      typingIndicator: EnhancedTypingIndicator(
+        moodLabel: _currentMoodLabel,
+        onStop: _requestGenerationStop,
+        avatarProvider: _imageProviderFor(
+          assetPath: _chatImageAsset,
+          customPath: _effectiveChatCustomPath,
+        ),
+        isStreaming: _isBusy,
+        caption: _isBusy && _currentVoiceText.trim().isNotEmpty
+            ? _currentVoiceText
+            : null,
+      ),
       musicBar: const _MiniMusicPlayerBar(),
       mounted: mounted,
       onRefresh: () async {
@@ -5902,6 +5963,7 @@ class _ChatHomePageState extends State<ChatHomePage>
           _chatSearchController.clear();
         });
       },
+      onClearConversation: _clearConversation,
     );
   }
 
@@ -6020,14 +6082,27 @@ class _ChatHomePageState extends State<ChatHomePage>
       _companionAction(CompanionActionIds.gameRiddles, (_) async {
         _companionSendPrompt('🧩 Ask me a riddle, Zero Two!');
       }),
+      _companionAction(
+        CompanionActionIds.galleryAction,
+        (_) async => _companionGallery(),
+      ),
+      _companionAction(
+        CompanionActionIds.cameraAction,
+        (_) async => _companionCamera(),
+      ),
+      _companionAction(
+        CompanionActionIds.webSearchAction,
+        (_) async => _companionWebSearch(),
+      ),
+      _companionAction(
+        CompanionActionIds.appLauncherAction,
+        (_) async => _companionAppLauncher(),
+      ),
 
-      _companionAction(CompanionActionIds.surpriseConversation, (_) async {
-        _companionSendPrompt(
-          _surpriseActivities[math.Random().nextInt(
-            _surpriseActivities.length,
-          )],
-        );
-      }),
+      _companionAction(
+        CompanionActionIds.surpriseConversation,
+        (_) async => _fireSurpriseMe(),
+      ),
       _companionAction(CompanionActionIds.surpriseFunny, (_) async {
         _companionSendPrompt('😂 Tell me something silly, Zero Two~');
       }),
@@ -6110,6 +6185,50 @@ class _ChatHomePageState extends State<ChatHomePage>
   Future<void> _companionOpenGame(String route) async {
     if (!mounted) return;
     await Navigator.pushNamed(context, route);
+  }
+
+  Future<void> _companionGallery() async {
+    await _pickImage();
+  }
+
+  Future<void> _pickImageFromCamera() async {
+    try {
+      final picked = await _imagePicker.pickImage(
+        source: ImageSource.camera,
+        imageQuality: 80,
+        maxWidth: 1024,
+        maxHeight: 1024,
+      );
+      if (picked != null && mounted) {
+        setState(() => _selectedImage = File(picked.path));
+      }
+    } catch (e) {
+      if (kDebugMode) {
+        AppLogger.debug('General', 'Camera pick error: $e');
+      }
+    }
+  }
+
+  Future<void> _companionCamera() async {
+    await _pickImageFromCamera();
+  }
+
+  Future<void> _companionWebSearch() async {
+    if (!mounted) return;
+    final query = Uri.encodeQueryComponent('anime recommendations Zero Two');
+    final uri = Uri.parse('https://www.google.com/search?q=$query');
+    try {
+      if (await canLaunchUrl(uri)) {
+        await launchUrl(uri, mode: LaunchMode.externalApplication);
+      }
+    } catch (e, st) {
+      AppLogger.error('CompanionActions', 'webSearch failed', e, st);
+    }
+  }
+
+  Future<void> _companionAppLauncher() async {
+    if (!mounted) return;
+    await showAppsCarouselSheet(context);
   }
 
   void _companionApplyExpression(
@@ -6245,6 +6364,252 @@ class _ChatHomePageState extends State<ChatHomePage>
     _particleKey.currentState?.trigger(emotionName);
   }
 
+  Future<void> _copyChatMessage(ChatMessage msg) async {
+    final text = msg.content.trim();
+    if (text.isEmpty) return;
+    await Clipboard.setData(ClipboardData(text: text));
+    O2Haptics.light();
+    _showInAppNotificationPopup('Copied to clipboard');
+  }
+
+  Future<void> _editChatMessage(ChatMessage msg) async {
+    final controller = TextEditingController(text: msg.content);
+    final result = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) {
+        final dialogTokens = dialogContext.appTokens;
+        return AlertDialog(
+          backgroundColor: dialogTokens.panelElevated,
+          surfaceTintColor: dialogTokens.panelElevated,
+          title: Text(
+            'Edit message',
+            style: GoogleFonts.outfit(
+              color: dialogTokens.onSurface,
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          content: TextField(
+            controller: controller,
+            autofocus: true,
+            maxLines: 5,
+            minLines: 2,
+            style: GoogleFonts.outfit(
+              color: dialogTokens.onSurface,
+              fontSize: 14,
+            ),
+            decoration: InputDecoration(
+              filled: true,
+              fillColor: dialogTokens.panelMuted.withValues(alpha: 0.6),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+                borderSide: BorderSide.none,
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(dialogContext, controller.text),
+              child: const Text('Save'),
+            ),
+          ],
+        );
+      },
+    );
+    controller.dispose();
+
+    final updated = result?.trim() ?? '';
+    if (updated.isEmpty || updated == msg.content || !mounted) return;
+    setState(() {
+      final idx = _messages.indexWhere((m) => m.id == msg.id);
+      if (idx != -1) _messages[idx] = _messages[idx].copyWith(content: updated);
+      final pIdx = _pastMessages.indexWhere((m) => m.id == msg.id);
+      if (pIdx != -1)
+        _pastMessages[pIdx] = _pastMessages[pIdx].copyWith(content: updated);
+    });
+    unawaited(_saveMemory());
+    _showInAppNotificationPopup('Message edited');
+  }
+
+  Future<void> _deleteChatMessage(ChatMessage msg) async {
+    if (_isBusy) {
+      _showInAppNotificationPopup('Wait for the reply to finish first');
+      return;
+    }
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        final dialogTokens = dialogContext.appTokens;
+        return AlertDialog(
+          backgroundColor: dialogTokens.panelElevated,
+          surfaceTintColor: dialogTokens.panelElevated,
+          title: Text(
+            'Delete message?',
+            style: GoogleFonts.outfit(
+              color: dialogTokens.onSurface,
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          content: Text(
+            'This message will be removed from this conversation.',
+            style: GoogleFonts.outfit(
+              color: dialogTokens.textSoft,
+              fontSize: 13,
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              style: FilledButton.styleFrom(backgroundColor: Colors.redAccent),
+              onPressed: () => Navigator.pop(dialogContext, true),
+              child: const Text('Delete'),
+            ),
+          ],
+        );
+      },
+    );
+    if (confirm != true || !mounted) return;
+    _cp.deleteMessages({msg.id});
+    setState(() {
+      _selectedMessageIds.remove(msg.id);
+      if (_selectedMessageIds.isEmpty) _isMultiSelectMode = false;
+    });
+    await FirestoreService().saveChatHistory([
+      ..._pastMessages,
+      ..._messages,
+    ], personaId: _chatHistoryId);
+    _showInAppNotificationPopup('Message deleted');
+  }
+
+  Future<void> _shareChatMessage(ChatMessage msg) async {
+    final result = await ChatFeatureHelpers.exportChatToFile(messages: [msg]);
+    if (mounted) _showInAppNotificationPopup(result);
+  }
+
+  Future<void> _regenerateResponse(ChatMessage msg) async {
+    if (_isBusy) {
+      _showInAppNotificationPopup('Already generating a reply');
+      return;
+    }
+    final idx = _messages.indexWhere((m) => m.id == msg.id);
+    if (idx <= 0) return;
+    final priorUserIdx = _messages.lastIndexWhere(
+      (m) => m.role == 'user',
+      idx - 1,
+    );
+    if (priorUserIdx == -1) {
+      _showInAppNotificationPopup('No prompt to regenerate from');
+      return;
+    }
+    if (_messages.skip(idx + 1).any((m) => m.role == 'assistant')) {
+      _showInAppNotificationPopup('Only the latest reply can be regenerated');
+      return;
+    }
+    setState(() => _messages.removeAt(idx));
+    await FirestoreService().saveChatHistory([
+      ..._pastMessages,
+      ..._messages,
+    ], personaId: _chatHistoryId);
+    await _sendToApiAndReply(readOutReply: false);
+  }
+
+  Future<void> _clearConversation() async {
+    if (_isBusy) {
+      _showInAppNotificationPopup('Wait for the reply to finish first');
+      return;
+    }
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        final dialogTokens = dialogContext.appTokens;
+        return AlertDialog(
+          backgroundColor: dialogTokens.panelElevated,
+          surfaceTintColor: dialogTokens.panelElevated,
+          title: Text(
+            'Clear conversation?',
+            style: GoogleFonts.outfit(
+              color: dialogTokens.onSurface,
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          content: Text(
+            'All messages in this chat will be removed. This cannot be undone.',
+            style: GoogleFonts.outfit(
+              color: dialogTokens.textSoft,
+              fontSize: 13,
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              style: FilledButton.styleFrom(backgroundColor: Colors.redAccent),
+              onPressed: () => Navigator.pop(dialogContext, true),
+              child: const Text('Clear'),
+            ),
+          ],
+        );
+      },
+    );
+    if (confirm != true || !mounted) return;
+    _cancelGenerationRequested = true;
+    _cp.clearMessages();
+    setState(() {
+      _isMultiSelectMode = false;
+      _selectedMessageIds.clear();
+      _showScrollToBottom = false;
+      _isChatSearchActive = false;
+      _chatSearchQuery = '';
+      _chatSearchController.clear();
+    });
+    await FirestoreService().saveChatHistory([], personaId: _chatHistoryId);
+    _showInAppNotificationPopup('Conversation cleared');
+  }
+
+  Future<void> _exportConversation() async {
+    final result = await ChatFeatureHelpers.exportChatToFile(
+      messages: [..._pastMessages, ..._messages],
+    );
+    if (mounted) _showInAppNotificationPopup(result);
+  }
+
+  Future<void> _cycleAmbience() async {
+    final current = _wallpaperBrightness;
+    final next = current > 0.75
+        ? 0.35
+        : current > 0.4
+        ? 0.7
+        : 0.9;
+    await _sp.setWallpaperBrightness(next);
+    _showInAppNotificationPopup(
+      next < 0.5
+          ? 'Ambience dimmed'
+          : next < 0.8
+          ? 'Ambience balanced'
+          : 'Ambience brightened',
+    );
+  }
+
+  Future<void> _setAutoScroll(bool enabled) async {
+    if (_sp.autoScrollChat == enabled) return;
+    await _sp.toggleAutoScrollChat();
+    if (enabled) _scrollToBottom(force: true);
+    _showInAppNotificationPopup(
+      enabled ? 'Auto-scroll enabled' : 'Auto-scroll disabled',
+    );
+  }
+
   Widget _buildBubble(
     BuildContext context,
     ChatMessage msg, {
@@ -6296,6 +6661,11 @@ class _ChatHomePageState extends State<ChatHomePage>
       onDownloadImage: _downloadImageFromUrl,
       // L15: retry affordance for a user message whose send failed.
       onRetryFailedMessage: _retryFailedSend,
+      onCopyMessage: _copyChatMessage,
+      onEditMessage: _editChatMessage,
+      onDeleteMessage: _deleteChatMessage,
+      onShareMessage: _shareChatMessage,
+      onRegenerateResponse: _regenerateResponse,
       chatImageAsset: _chatImageAsset,
       effectiveChatCustomPath: _effectiveChatCustomPath,
       imageProviderFor: _imageProviderFor,
@@ -6460,7 +6830,6 @@ class _ChatHomePageState extends State<ChatHomePage>
 
                     onMicTap: () => unawaited(_toggleManualMic()),
                     onImagePick: () => unawaited(_pickImage()),
-                    onSurpriseMe: _fireSurpriseMe,
                     onAssistantOverlay: () =>
                         unawaited(_launchAssistantOverlay()),
                     onCompanionQuickActions: companionSettings.enabled

@@ -360,80 +360,36 @@ class _MoodGradientBackgroundState extends State<MoodGradientBackground>
   List<Color> _colorsForMood(String label, AppDesignTokens tokens) {
     final l = label.toLowerCase();
     if (l.contains('happy')) {
-      return [
-        AppPalette.cFF1A0A1E,
-        AppPalette.cFF2D0A24,
-        AppPalette.cFF1A0A1E,
-      ];
+      return [AppPalette.cFF1A0A1E, AppPalette.cFF2D0A24, AppPalette.cFF1A0A1E];
     }
     if (l.contains('playful')) {
-      return [
-        AppPalette.cFF1A0D00,
-        AppPalette.cFF2A1500,
-        AppPalette.cFF0D0A00,
-      ];
+      return [AppPalette.cFF1A0D00, AppPalette.cFF2A1500, AppPalette.cFF0D0A00];
     }
     if (l.contains('clingy')) {
-      return [
-        AppPalette.cFF1E0015,
-        AppPalette.cFF3A0030,
-        AppPalette.cFF1A0015,
-      ];
+      return [AppPalette.cFF1E0015, AppPalette.cFF3A0030, AppPalette.cFF1A0015];
     }
     if (l.contains('jealous')) {
-      return [
-        AppPalette.cFF1A0800,
-        AppPalette.cFF2A1000,
-        AppPalette.cFF150600,
-      ];
+      return [AppPalette.cFF1A0800, AppPalette.cFF2A1000, AppPalette.cFF150600];
     }
     if (l.contains('cold')) {
-      return [
-        AppPalette.cFF001629,
-        AppPalette.cFF00203D,
-        AppPalette.cFF001020,
-      ];
+      return [AppPalette.cFF001629, AppPalette.cFF00203D, AppPalette.cFF001020];
     }
     if (l.contains('guarded')) {
-      return [
-        AppPalette.cFF120020,
-        AppPalette.cFF1E0035,
-        AppPalette.cFF0E0018,
-      ];
+      return [AppPalette.cFF120020, AppPalette.cFF1E0035, AppPalette.cFF0E0018];
     }
     if (l.contains('sad')) {
-      return [
-        AppPalette.cFF080E1A,
-        AppPalette.cFF0F1628,
-        AppPalette.cFF060A14,
-      ];
+      return [AppPalette.cFF080E1A, AppPalette.cFF0F1628, AppPalette.cFF060A14];
     }
     if (l.contains('sleepy')) {
-      return [
-        AppPalette.cFF050810,
-        AppPalette.cFF0A0E1B,
-        AppPalette.cFF040609,
-      ];
+      return [AppPalette.cFF050810, AppPalette.cFF0A0E1B, AppPalette.cFF040609];
     }
     if (l.contains('flirty') || l.contains('romantic')) {
-      return [
-        AppPalette.cFF1A0515,
-        AppPalette.cFF2D0820,
-        AppPalette.cFF1A0515,
-      ];
+      return [AppPalette.cFF1A0515, AppPalette.cFF2D0820, AppPalette.cFF1A0515];
     }
     if (l.contains('excited') || l.contains('energetic')) {
-      return [
-        AppPalette.cFF1A0A2E,
-        AppPalette.cFF2D0F3E,
-        tokens.panelMuted,
-      ];
+      return [AppPalette.cFF1A0A2E, AppPalette.cFF2D0F3E, tokens.panelMuted];
     }
-    return [
-      AppPalette.cFF0D0D19,
-      AppPalette.cFF16161E,
-      AppPalette.cFF0D0D19,
-    ];
+    return [AppPalette.cFF0D0D19, AppPalette.cFF16161E, AppPalette.cFF0D0D19];
   }
 
   @override
@@ -558,19 +514,19 @@ class ParticleOverlayState extends State<ParticleOverlay>
 
   void trigger(String emotion) {
     final emojis = _emojisFor(emotion);
-    final numParticles = 10 + _rand.nextInt(6); // Slightly fewer for perf
+    final numParticles = 5 + _rand.nextInt(4);
     setState(() {
       for (int i = 0; i < numParticles; i++) {
         _particles.add(
           _Particle(
-            x: 0.1 + _rand.nextDouble() * 0.8,
-            y: 1.1,
-            vx: (_rand.nextDouble() - 0.5) * 0.006,
-            vy: -(0.004 + _rand.nextDouble() * 0.005),
-            size: 16 + _rand.nextDouble() * 20,
-            opacity: 0.75 + _rand.nextDouble() * 0.25,
+            x: 0.15 + _rand.nextDouble() * 0.7,
+            y: 1.05,
+            vx: (_rand.nextDouble() - 0.5) * 0.003,
+            vy: -(0.0018 + _rand.nextDouble() * 0.0025),
+            size: 10 + _rand.nextDouble() * 7,
+            opacity: 0.2 + _rand.nextDouble() * 0.2,
             rotation: _rand.nextDouble() * 6.28,
-            rotationSpeed: (_rand.nextDouble() - 0.5) * 0.08,
+            rotationSpeed: (_rand.nextDouble() - 0.5) * 0.02,
             emoji: emojis[_rand.nextInt(emojis.length)],
           ),
         );
@@ -620,11 +576,11 @@ class ParticleOverlayState extends State<ParticleOverlay>
       for (final p in _particles) {
         p.x += p.vx;
         p.y += p.vy;
-        p.opacity -= 0.003;
+        p.opacity -= 0.004;
         p.rotation += p.rotationSpeed;
-        p.vy -= 0.00006; // gentle upward acceleration
+        p.vy -= 0.00002; // gentle upward acceleration
         // Smooth sinusoidal sway instead of random noise
-        p.vx += math.sin(p.y * 12) * 0.00008;
+        p.vx += math.sin(p.y * 12) * 0.00002;
       }
       _particles.removeWhere((p) => p.opacity <= 0 || p.y < -0.1);
     });
@@ -687,7 +643,19 @@ class ParticleOverlayState extends State<ParticleOverlay>
 /// ─────────────────────────────────────────────────────────────────────────────
 class EnhancedTypingIndicator extends StatefulWidget {
   final String moodLabel;
-  const EnhancedTypingIndicator({super.key, required this.moodLabel});
+  final VoidCallback? onStop;
+  final ImageProvider? avatarProvider;
+  final bool isStreaming;
+  final String? caption;
+
+  const EnhancedTypingIndicator({
+    super.key,
+    required this.moodLabel,
+    this.onStop,
+    this.avatarProvider,
+    this.isStreaming = false,
+    this.caption,
+  });
 
   @override
   State<EnhancedTypingIndicator> createState() =>
@@ -695,11 +663,11 @@ class EnhancedTypingIndicator extends StatefulWidget {
 }
 
 class _EnhancedTypingIndicatorState extends State<EnhancedTypingIndicator>
-    with TickerProviderStateMixin {
-  late final AnimationController _syncCtrl;
+    with SingleTickerProviderStateMixin {
+  static const _maxCaptionChars = 48;
+
+  late final AnimationController _dotCtrl;
   late final List<Animation<double>> _dotAnims;
-  late AnimationController _blushCtrl;
-  late Animation<double> _blushAnim;
 
   static int _speedMs(String mood) {
     final l = mood.toLowerCase();
@@ -736,138 +704,207 @@ class _EnhancedTypingIndicatorState extends State<EnhancedTypingIndicator>
   @override
   void initState() {
     super.initState();
-    final speed = _speedMs(widget.moodLabel);
-    // L20: Single staggered controller
-    _syncCtrl = AnimationController(
+    _dotCtrl = AnimationController(
       vsync: this,
-      duration: Duration(milliseconds: speed * 3),
-    )..repeat();
-
+      duration: Duration(milliseconds: _speedMs(widget.moodLabel) * 3),
+    );
     _dotAnims = List.generate(3, (i) {
-      final start = (i * 0.2);
-      final end = start + 0.6;
-      return TweenSequence<double>([
-        TweenSequenceItem(
-          tween: Tween(
-            begin: 0.0,
-            end: -8.0,
-          ).chain(CurveTween(curve: Curves.easeOut)),
-          weight: 50,
-        ),
-        TweenSequenceItem(
-          tween: Tween(
-            begin: -8.0,
-            end: 0.0,
-          ).chain(CurveTween(curve: Curves.easeIn)),
-          weight: 50,
-        ),
-      ]).animate(
+      final start = i * 0.2;
+      final end = (start + 0.6).clamp(0.0, 1.0);
+      return Tween<double>(begin: 0.35, end: 1.0).animate(
         CurvedAnimation(
-          parent: _syncCtrl,
-          curve: Interval(start, end.clamp(0.0, 1.0)),
+          parent: _dotCtrl,
+          curve: Interval(start, end, curve: Curves.easeInOutSine),
         ),
       );
     });
+  }
 
-    _blushCtrl = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1200),
-    )..repeat(reverse: true);
-    _blushAnim = Tween<double>(
-      begin: 0.3,
-      end: 0.7,
-    ).animate(CurvedAnimation(parent: _blushCtrl, curve: Curves.easeInOutSine));
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final reduceMotion =
+        MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+    final tickersEnabled = TickerMode.of(context);
+    if (reduceMotion || !tickersEnabled) {
+      _dotCtrl.stop();
+    } else if (!_dotCtrl.isAnimating) {
+      _dotCtrl.repeat();
+    }
+  }
+
+  @override
+  void didUpdateWidget(EnhancedTypingIndicator old) {
+    super.didUpdateWidget(old);
+    if (old.moodLabel != widget.moodLabel) {
+      _dotCtrl.duration = Duration(
+        milliseconds: _speedMs(widget.moodLabel) * 3,
+      );
+    }
   }
 
   @override
   void dispose() {
-    _syncCtrl.dispose();
-    _blushCtrl.dispose();
+    _dotCtrl.dispose();
     super.dispose();
+  }
+
+  String get _captionText {
+    final raw = widget.caption;
+    if (raw != null && raw.trim().isNotEmpty) {
+      final text = raw.trim().replaceAll(RegExp(r'\s+'), ' ');
+      if (text.length > _maxCaptionChars) {
+        return '${text.substring(0, _maxCaptionChars)}…';
+      }
+      return text;
+    }
+    if (widget.isStreaming) return 'writing response...';
+    return _moodText(widget.moodLabel);
+  }
+
+  Widget _buildAvatar(Color dotColor, bool reduceMotion) {
+    final provider = widget.avatarProvider;
+    if (provider == null) {
+      return Container(
+        width: 8,
+        height: 8,
+        decoration: BoxDecoration(
+          color: dotColor.withValues(alpha: 0.55),
+          shape: BoxShape.circle,
+        ),
+      );
+    }
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(begin: 0.82, end: 1),
+      duration: reduceMotion
+          ? Duration.zero
+          : const Duration(milliseconds: 180),
+      curve: Curves.easeOut,
+      builder: (context, scale, child) =>
+          Transform.scale(scale: scale, child: child),
+      child: Container(
+        width: 26,
+        height: 26,
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          border: Border.all(color: dotColor.withValues(alpha: 0.35), width: 1),
+        ),
+        child: Image(
+          image: provider,
+          width: 26,
+          height: 26,
+          fit: BoxFit.cover,
+          filterQuality: FilterQuality.low,
+          errorBuilder: (_, _, _) => Icon(
+            Icons.favorite,
+            size: 14,
+            color: dotColor.withValues(alpha: 0.6),
+          ),
+        ),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.appTokens;
     final dotColor = _dotColor(widget.moodLabel, tokens);
-    final text = _moodText(widget.moodLabel);
+    final reduceMotion =
+        MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+    final captionText = _captionText;
     return RepaintBoundary(
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              Colors.white.withValues(alpha: 0.09),
-              dotColor.withValues(alpha: 0.06),
-            ],
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 300),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.06),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: dotColor.withValues(alpha: 0.28)),
           ),
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(
-            color: dotColor.withValues(alpha: 0.35),
-            width: 1.2,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: dotColor.withValues(alpha: 0.18),
-              blurRadius: 12,
-              offset: const Offset(0, 4),
-              spreadRadius: 0,
-            ),
-          ],
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // Animated blush circle with glow
-            AnimatedBuilder(
-              animation: _blushAnim,
-              builder: (_, _) => Container(
-                width: 10,
-                height: 10,
-                decoration: BoxDecoration(
-                  color: dotColor.withValues(alpha: _blushAnim.value),
-                  shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(
-                      color: dotColor.withValues(alpha: _blushAnim.value * 0.6),
-                      blurRadius: 8,
-                      spreadRadius: 1,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(width: 8),
-            ...List.generate(
-              3,
-              (i) => AnimatedBuilder(
-                animation: _dotAnims[i],
-                builder: (_, _) => Transform.translate(
-                  offset: Offset(0, _dotAnims[i].value),
-                  child: Container(
-                    width: 7,
-                    height: 7,
-                    margin: const EdgeInsets.symmetric(horizontal: 3),
-                    decoration: BoxDecoration(
-                      color: dotColor.withValues(alpha: 0.85),
-                      shape: BoxShape.circle,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _buildAvatar(dotColor, reduceMotion),
+              const SizedBox(width: 8),
+              ...List.generate(
+                3,
+                (i) => AnimatedBuilder(
+                  animation: _dotAnims[i],
+                  builder: (_, _) => Opacity(
+                    opacity: reduceMotion ? 0.7 : _dotAnims[i].value,
+                    child: Container(
+                      width: 6,
+                      height: 6,
+                      margin: const EdgeInsets.symmetric(horizontal: 2),
+                      decoration: BoxDecoration(
+                        color: dotColor,
+                        shape: BoxShape.circle,
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
-            const SizedBox(width: 8),
-            Text(
-              text,
-              style: GoogleFonts.outfit(
-                color: Colors.white38,
-                fontSize: 11,
-                fontStyle: FontStyle.italic,
+              Flexible(
+                child: Padding(
+                  padding: const EdgeInsets.only(left: 8),
+                  child: Text(
+                    captionText,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.outfit(
+                      color: Colors.white54,
+                      fontSize: 11,
+                      fontStyle: FontStyle.italic,
+                    ),
+                  ),
+                ),
               ),
-            ),
-          ],
+              if (widget.onStop != null) ...[
+                const SizedBox(width: 10),
+                Semantics(
+                  button: true,
+                  label: 'Stop generating reply',
+                  child: GestureDetector(
+                    onTap: () {
+                      HapticGate.run(HapticFeedback.selectionClick);
+                      widget.onStop!.call();
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: dotColor.withValues(alpha: 0.14),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: dotColor.withValues(alpha: 0.35),
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.stop_rounded, size: 10, color: dotColor),
+                          const SizedBox(width: 4),
+                          Text(
+                            'STOP',
+                            style: GoogleFonts.outfit(
+                              color: dotColor,
+                              fontSize: 9,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 0.6,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
         ),
       ),
     );
@@ -1052,91 +1089,7 @@ class _MessageReactionBarState extends State<MessageReactionBar>
 }
 
 /// ─────────────────────────────────────────────────────────────────────────────
-/// SurpriseMeButton
-///
-/// A glowing button that triggers a random activity.
 /// ─────────────────────────────────────────────────────────────────────────────
-class SurpriseMeButton extends StatefulWidget {
-  final VoidCallback onPressed;
-  const SurpriseMeButton({super.key, required this.onPressed});
-  @override
-  State<SurpriseMeButton> createState() => _SurpriseMeButtonState();
-}
-
-class _SurpriseMeButtonState extends State<SurpriseMeButton>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _ctrl;
-  late Animation<double> _glowAnim;
-
-  @override
-  void initState() {
-    super.initState();
-    _ctrl = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1500),
-    )..repeat(reverse: true);
-    _glowAnim = Tween<double>(
-      begin: 0.4,
-      end: 1.0,
-    ).animate(CurvedAnimation(parent: _ctrl, curve: Curves.easeInOutSine));
-  }
-
-  @override
-  void dispose() {
-    _ctrl.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.appTokens;
-    return GestureDetector(
-      onTap: () {
-        HapticGate.run(HapticFeedback.mediumImpact);
-        widget.onPressed();
-      },
-      child: AnimatedBuilder(
-        animation: _glowAnim,
-        builder: (_, _) => Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: [tokens.tertiary, tokens.glowColor],
-            ),
-            borderRadius: BorderRadius.circular(20),
-            boxShadow: [
-              BoxShadow(
-                color: tokens.tertiary.withValues(alpha: _glowAnim.value * 0.5),
-                blurRadius: 14,
-                spreadRadius: 2,
-              ),
-            ],
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              AnimatedRotation(
-                turns: _glowAnim.value * 0.1,
-                duration: const Duration(milliseconds: 100),
-                child: const Text('🎲', style: TextStyle(fontSize: 15)),
-              ),
-              const SizedBox(width: 6),
-              Text(
-                'Surprise me!',
-                style: GoogleFonts.outfit(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w700,
-                  fontSize: 12,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 /// ─────────────────────────────────────────────────────────────────────────────
 /// EmotionStickerBar
 ///

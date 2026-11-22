@@ -376,7 +376,7 @@ class ParticleConfig {
 
 const Map<ParticlePreset, ParticleConfig> _configs = {
   ParticlePreset.sakura: ParticleConfig(
-    defaultCount: 18,
+    defaultCount: 8,
     defaultColor: AppPalette.cFFFFB7C5,
     baseVy: 0.6,
     baseVx: 0.15,
@@ -393,7 +393,7 @@ const Map<ParticlePreset, ParticleConfig> _configs = {
     startsAtTop: true,
   ),
   ParticlePreset.fireflies: ParticleConfig(
-    defaultCount: 20,
+    defaultCount: 9,
     defaultColor: AppPalette.cFFFFE082,
     baseVy: 0,
     baseVx: 0,
@@ -410,7 +410,7 @@ const Map<ParticlePreset, ParticleConfig> _configs = {
     startsAtTop: false,
   ),
   ParticlePreset.snow: ParticleConfig(
-    defaultCount: 25,
+    defaultCount: 11,
     defaultColor: AppPalette.cFFE8EAF6,
     baseVy: 0.8,
     baseVx: 0.1,
@@ -512,7 +512,7 @@ const Map<ParticlePreset, ParticleConfig> _configs = {
     startsAtTop: false,
   ),
   ParticlePreset.petals: ParticleConfig(
-    defaultCount: 20,
+    defaultCount: 9,
     defaultColor: AppPalette.cFFE91E63,
     baseVy: 0.7,
     baseVx: 0.2,
