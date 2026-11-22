@@ -5264,7 +5264,9 @@ class _ChatHomePageState extends State<ChatHomePage>
             appBar: _navIndex == 2
                 ? null
                 : PreferredSize(
-                    preferredSize: const Size.fromHeight(64),
+                    preferredSize: Size.fromHeight(
+                      MediaQuery.paddingOf(context).top + 58,
+                    ),
                     child: SafeArea(
                       bottom: false,
                       child: Padding(

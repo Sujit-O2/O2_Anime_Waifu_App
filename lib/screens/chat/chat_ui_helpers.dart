@@ -305,7 +305,7 @@ class ChatUiHelpers {
             children: [
               Column(
                 children: [
-                  SizedBox(height: MediaQuery.paddingOf(context).top + 30),
+                  SizedBox(height: MediaQuery.paddingOf(context).top + 58),
                   avatarArea,
                   Expanded(child: chatList),
                   AnimatedPadding(

@@ -636,7 +636,7 @@ class ChatHeaderArea extends StatelessWidget {
             padding: EdgeInsets.only(
               left: 10 + viewPadding.left,
               right: 10 + viewPadding.right,
-              top: 4 + viewPadding.top,
+              top: 4,
               bottom: 2,
             ),
             child: GlassCard(
