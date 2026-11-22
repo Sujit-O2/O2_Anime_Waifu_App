@@ -1,63 +1,28 @@
-/// AL45 — Standardized shadow configurations.
+/// AL45 — Compatibility facade for legacy [AppShadows] callers.
 ///
-/// All elevation/glow shadows come from [AppShadows] so depth stays
-/// consistent across themes. Shadows are theme-aware inputs (callers pass
+/// All elevation/glow shadows now come from `O2Elevation` so depth stays
+/// consistent across themes. Shadows remain theme-aware inputs (callers pass
 /// the base color, usually `scheme.shadow` or a persona accent) rather than
 /// hardcoded black opacities (AL35).
 library;
 
 import 'package:flutter/material.dart';
+import 'package:anime_waifu/core/theme/o2_design_system.dart';
 
-/// Reusable shadow presets (AL45).
+/// Reusable shadow presets (AL45) delegating to [O2Elevation].
 abstract final class AppShadows {
-  /// Soft card lift: 8dp blur, 12% base alpha.
-  static List<BoxShadow> card(Color base) => <BoxShadow>[
-    BoxShadow(
-      color: base.withValues(alpha: 0.12),
-      blurRadius: 8,
-      offset: const Offset(0, 2),
-    ),
-  ];
+  static List<BoxShadow> card(Color base, {double blur = 18}) =>
+      O2Elevation.card(base);
 
-  /// Dialog / sheet elevation: layered 16dp + 4dp shadows.
-  static List<BoxShadow> dialog(Color base) => <BoxShadow>[
-    BoxShadow(
-      color: base.withValues(alpha: 0.16),
-      blurRadius: 16,
-      offset: const Offset(0, 4),
-    ),
-    BoxShadow(
-      color: base.withValues(alpha: 0.08),
-      blurRadius: 4,
-      offset: const Offset(0, 1),
-    ),
-  ];
+  static List<BoxShadow> elevated(Color base, {double blur = 30}) =>
+      O2Elevation.elevated(base);
 
-  /// Persona glow ring for avatars / orbs.
+  static List<BoxShadow> dialog(Color base) => O2Elevation.overlay(base);
+
   static List<BoxShadow> glow(Color accent, {double alpha = 0.45}) =>
-      <BoxShadow>[
-        BoxShadow(
-          color: accent.withValues(alpha: alpha),
-          blurRadius: 18,
-          spreadRadius: 2,
-        ),
-      ];
+      O2Elevation.activeGlow(accent, alpha: alpha);
 
-  /// Subtle top highlight for frosted-glass surfaces.
-  static List<BoxShadow> glass(Color base) => <BoxShadow>[
-    BoxShadow(
-      color: base.withValues(alpha: 0.10),
-      blurRadius: 24,
-      offset: const Offset(0, 8),
-    ),
-  ];
+  static List<BoxShadow> glass(Color base) => O2Elevation.glass(base);
 
-  /// Pressed/inset look (small, tight shadow).
-  static List<BoxShadow> pressed(Color base) => <BoxShadow>[
-    BoxShadow(
-      color: base.withValues(alpha: 0.18),
-      blurRadius: 4,
-      offset: const Offset(0, 1),
-    ),
-  ];
+  static List<BoxShadow> pressed(Color base) => O2Elevation.subtle(base);
 }

@@ -44,6 +44,37 @@ abstract final class AppContrast {
     return (brightest + 0.05) / (darkest + 0.05);
   }
 
+  /// Composites a translucent [foreground] over an opaque [background].
+  static Color composite(Color foreground, Color background) {
+    final double fgAlpha = foreground.a.clamp(0.0, 1.0);
+    final double bgAlpha = background.a.clamp(0.0, 1.0);
+    final double outAlpha = fgAlpha + bgAlpha * (1.0 - fgAlpha);
+    if (outAlpha == 0.0) return const Color(0x00000000);
+
+    double channel(double fg, double bg) =>
+        ((fg * fgAlpha) + (bg * bgAlpha * (1.0 - fgAlpha))) / outAlpha;
+    int outChannel(double fg, double bg) =>
+        (channel(fg, bg) * 255.0).round().clamp(0, 255).toInt();
+
+    return Color.fromRGBO(
+      outChannel(foreground.r, background.r),
+      outChannel(foreground.g, background.g),
+      outChannel(foreground.b, background.b),
+      outAlpha,
+    );
+  }
+
+  /// Contrast ratio after alpha-compositing [foreground] over [background].
+  static double effectiveRatio(Color foreground, Color background) =>
+      ratio(composite(foreground, background), background);
+
+  /// AA check that accounts for alpha-composited text colors.
+  static bool meetsEffectiveAA(
+    Color foreground,
+    Color background, {
+    double minRatio = aaText,
+  }) => effectiveRatio(foreground, background) >= minRatio;
+
   /// True when [foreground] on [background] meets [minRatio].
   static bool meetsAA(
     Color foreground,
@@ -96,7 +127,7 @@ abstract final class AppContrast {
     };
     final failures = <String, double>{};
     pairs.forEach((key, pair) {
-      final r = ratio(pair.$1, pair.$2);
+      final r = effectiveRatio(pair.$1, pair.$2);
       if (r < aaText) failures[key] = r;
     });
     return failures;

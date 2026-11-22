@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:anime_waifu/config/app_palette.dart';
+import 'package:anime_waifu/core/theme/o2_design_system.dart';
 // N8: the iOS builder lives in the Cupertino library and is not re-exported by
 // material.dart.
 import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
+
+export 'package:anime_waifu/core/theme/app_shadows.dart';
 
 @immutable
 class AppDesignTokens extends ThemeExtension<AppDesignTokens> {
@@ -271,26 +274,6 @@ class _ThemeSeed {
   final Color secondary;
   final Color background;
   final Color accent;
-}
-
-abstract final class AppShadows {
-  static List<BoxShadow> card(Color shadowColor, {double blur = 18}) => [
-    BoxShadow(
-      color: shadowColor,
-      blurRadius: blur,
-      spreadRadius: -10,
-      offset: const Offset(0, 8),
-    ),
-  ];
-
-  static List<BoxShadow> elevated(Color shadowColor, {double blur = 30}) => [
-    BoxShadow(
-      color: shadowColor,
-      blurRadius: blur,
-      spreadRadius: -12,
-      offset: const Offset(0, 14),
-    ),
-  ];
 }
 
 // ============================================================
@@ -787,83 +770,23 @@ class AppThemes {
         ? Colors.black.withValues(alpha: 0.34)
         : AppPalette.cFF0F172A.withValues(alpha: 0.10);
     final glowColor = effectivePrimary.withValues(alpha: isDark ? 0.16 : 0.10);
-    // AD7: Use pre-built static base instead of calling GoogleFonts.outfitTextTheme
-    // on every theme build — only the color copyWith below is needed each time.
     final textTheme = (isDark ? _baseDarkTextTheme : _baseLightTextTheme)
         .copyWith(
-          displayLarge: TextStyle(
-            fontWeight: FontWeight.w800,
-            color: onSurface,
-            decoration: TextDecoration.none,
-          ),
-          displayMedium: TextStyle(
-            fontWeight: FontWeight.w800,
-            color: onSurface,
-            decoration: TextDecoration.none,
-          ),
-          headlineLarge: TextStyle(
-            fontWeight: FontWeight.w800,
-            color: onSurface,
-            decoration: TextDecoration.none,
-          ),
-          headlineMedium: TextStyle(
-            fontWeight: FontWeight.w700,
-            color: onSurface,
-            decoration: TextDecoration.none,
-          ),
-          headlineSmall: TextStyle(
-            fontWeight: FontWeight.w700,
-            color: onSurface,
-            decoration: TextDecoration.none,
-          ),
-          titleLarge: TextStyle(
-            fontWeight: FontWeight.w700,
-            color: onSurface,
-            decoration: TextDecoration.none,
-          ),
-          titleMedium: TextStyle(
-            fontWeight: FontWeight.w700,
-            color: onSurface,
-            decoration: TextDecoration.none,
-          ),
-          titleSmall: TextStyle(
-            fontWeight: FontWeight.w700,
-            color: onSurface,
-            decoration: TextDecoration.none,
-          ),
-          bodyLarge: TextStyle(
-            color: onSurface,
-            height: 1.45,
-            decoration: TextDecoration.none,
-          ),
-          bodyMedium: TextStyle(
-            color: onSurfaceMuted,
-            height: 1.45,
-            decoration: TextDecoration.none,
-          ),
-          bodySmall: TextStyle(
-            color: onSurfaceSoft,
-            height: 1.35,
-            decoration: TextDecoration.none,
-          ),
-          labelLarge: TextStyle(
-            fontWeight: FontWeight.w700,
-            letterSpacing: 0.2,
-            color: onSurface,
-            decoration: TextDecoration.none,
-          ),
-          labelMedium: TextStyle(
-            fontWeight: FontWeight.w700,
-            letterSpacing: 0.25,
-            color: onSurface,
-            decoration: TextDecoration.none,
-          ),
-          labelSmall: TextStyle(
-            fontWeight: FontWeight.w700,
-            letterSpacing: 0.4,
-            color: onSurfaceMuted,
-            decoration: TextDecoration.none,
-          ),
+          displayLarge: O2Typography.display(color: onSurface),
+          displayMedium: O2Typography.headline(color: onSurface),
+          displaySmall: O2Typography.title(color: onSurface),
+          headlineLarge: O2Typography.title(color: onSurface),
+          headlineMedium: O2Typography.section(color: onSurface),
+          headlineSmall: O2Typography.section(color: onSurface),
+          titleLarge: O2Typography.section(color: onSurface),
+          titleMedium: O2Typography.bodyMedium(color: onSurface),
+          titleSmall: O2Typography.bodyMedium(color: onSurface),
+          bodyLarge: O2Typography.body(color: onSurface),
+          bodyMedium: O2Typography.body(color: onSurfaceMuted),
+          bodySmall: O2Typography.caption(color: onSurfaceSoft),
+          labelLarge: O2Typography.bodyMedium(color: onSurface),
+          labelMedium: O2Typography.bodyMedium(color: onSurface),
+          labelSmall: O2Typography.overline(color: onSurfaceMuted),
         );
     final colorScheme =
         ColorScheme.fromSeed(
@@ -982,7 +905,11 @@ class AppThemes {
         margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       ),
       dividerColor: outline,
-      dividerTheme: DividerThemeData(color: outline, thickness: 1, space: 1),
+      dividerTheme: DividerThemeData(
+        color: O2CardRules.horizontal(colorScheme).color,
+        thickness: 1,
+        space: 1,
+      ),
       snackBarTheme: SnackBarThemeData(
         backgroundColor: colorScheme.surfaceContainerHighest,
         behavior: SnackBarBehavior.floating,
@@ -1101,44 +1028,13 @@ class AppThemes {
         pressElevation: 2,
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
-        style: ElevatedButton.styleFrom(
-          backgroundColor: effectivePrimary,
-          foregroundColor: Colors.white,
-          elevation: 0,
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
-          textStyle: textTheme.labelLarge?.copyWith(
-            fontWeight: FontWeight.w700,
-            letterSpacing: 0.5,
-          ),
-        ),
+        style: O2Buttons.primary(colorScheme),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
-        style: OutlinedButton.styleFrom(
-          foregroundColor: onSurface,
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-          side: BorderSide(color: outlineStrong),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
-          textStyle: textTheme.labelLarge?.copyWith(
-            fontWeight: FontWeight.w700,
-          ),
-        ),
+        style: O2Buttons.secondary(colorScheme),
       ),
       textButtonTheme: TextButtonThemeData(
-        style: TextButton.styleFrom(
-          foregroundColor: effectivePrimary,
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
-          ),
-          textStyle: textTheme.labelMedium?.copyWith(
-            fontWeight: FontWeight.w700,
-          ),
-        ),
+        style: O2Buttons.text(colorScheme),
       ),
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.resolveWith((states) {
