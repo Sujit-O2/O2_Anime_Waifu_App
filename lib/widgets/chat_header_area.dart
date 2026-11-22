@@ -89,16 +89,19 @@ class ChatHeaderArea extends StatelessWidget {
     required Color accent,
     required VoidCallback? onTap,
     bool showLabel = false,
+    bool compact = false,
   }) {
     final tokens = context.appTokens;
     final button = AnimatedContainer(
       duration: tokens.animFast,
       curve: Curves.easeOutCubic,
-      constraints: const BoxConstraints(
-        minHeight: O2Dimensions.minTouchTarget,
-        minWidth: O2Dimensions.minTouchTarget,
+      constraints: BoxConstraints(
+        minHeight: compact ? 15 : O2Dimensions.minTouchTarget,
+        minWidth: compact ? 32 : O2Dimensions.minTouchTarget,
       ),
-      padding: EdgeInsets.symmetric(horizontal: showLabel ? 8 : 6, vertical: 6),
+      padding: compact
+          ? EdgeInsets.zero
+          : EdgeInsets.symmetric(horizontal: showLabel ? 8 : 6, vertical: 6),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(10),
         color: active
@@ -113,7 +116,11 @@ class ChatHeaderArea extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(icon, size: 16, color: active ? accent : tokens.textMuted),
+          Icon(
+            icon,
+            size: compact ? 11 : 16,
+            color: active ? accent : tokens.textMuted,
+          ),
           if (showLabel) ...[
             const SizedBox(width: 4),
             Text(
@@ -169,7 +176,7 @@ class ChatHeaderArea extends StatelessWidget {
           final primary = theme.colorScheme.primary;
           final viewPadding = MediaQuery.paddingOf(context);
           final wide = constraints.maxWidth >= 600;
-          const avatarSize = 48.0;
+          final avatarSize = wide ? 48.0 : 32.0;
 
           final statusText = isSpeaking
               ? 'DECODING SPEECH...'
@@ -177,7 +184,9 @@ class ChatHeaderArea extends StatelessWidget {
               ? 'INPUT DETECTED...'
               : isBusy
               ? 'PROCESSING...'
-              : 'ONLINE';
+              : wakeWordRunning
+              ? 'WAKE RUNNING'
+              : 'WAKE OFF';
 
           final avatarCore = Container(
             width: avatarSize,
@@ -383,6 +392,7 @@ class ChatHeaderArea extends StatelessWidget {
               accent: accent,
               onTap: onTap,
               showLabel: wide,
+              compact: !wide,
             );
           }
 
@@ -461,12 +471,9 @@ class ChatHeaderArea extends StatelessWidget {
               ],
             ],
           );
-          final controlsNarrow = Wrap(
-            spacing: 6,
-            runSpacing: 6,
-            alignment: WrapAlignment.center,
-            children: controls,
-          );
+          final narrowControls = isBusy && controls.length > 4
+              ? [controls[0], controls[1], controls[3], controls[4]]
+              : controls.take(4).toList();
 
           final statsChip = Semantics(
             label: 'Affection: ${AffectionService.instance.points} points',
@@ -511,10 +518,12 @@ class ChatHeaderArea extends StatelessWidget {
             surfaceTintColor: tokens.panelElevated,
             icon: Icon(
               Icons.more_vert_rounded,
-              size: 20,
+              size: wide ? 20 : 11,
               color: tokens.textMuted,
             ),
-            padding: const EdgeInsets.all(14),
+            padding: wide
+                ? const EdgeInsets.all(14)
+                : const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
             constraints: const BoxConstraints(minWidth: 190),
             onSelected: (value) {
               switch (value) {
@@ -632,6 +641,106 @@ class ChatHeaderArea extends StatelessWidget {
             ],
           );
 
+          if (!wide) {
+            return SizedBox(
+              width: double.infinity,
+              height: 55,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: tokens.panel.withValues(alpha: 0.95),
+                  border: Border(
+                    bottom: BorderSide(
+                      color: primary.withValues(alpha: 0.14),
+                      width: 0.8,
+                    ),
+                  ),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      avatarWidget,
+                      const SizedBox(width: 3),
+                      Expanded(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              WaifuProfiles.current.name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: GoogleFonts.outfit(
+                                color: Colors.white,
+                                fontSize: 10,
+                                fontWeight: FontWeight.w800,
+                                height: 1.05,
+                              ),
+                            ),
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                statusDot,
+                                const SizedBox(width: 3),
+                                Flexible(
+                                  child: Text(
+                                    statusText,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: GoogleFonts.outfit(
+                                      color: tokens.textSoft,
+                                      fontSize: 7,
+                                      fontWeight: FontWeight.w700,
+                                      height: 1.05,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 3),
+                                Semantics(
+                                  label:
+                                      'Affection: ${AffectionService.instance.points} points',
+                                  child: ExcludeSemantics(
+                                    child: Text(
+                                      '${AffectionService.instance.points} pts',
+                                      style: GoogleFonts.outfit(
+                                        color: LauncherColors.red,
+                                        fontSize: 7,
+                                        fontWeight: FontWeight.w800,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 3),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 5,
+                          vertical: 10,
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            for (var i = 0; i < narrowControls.length; i++) ...[
+                              if (i > 0) const SizedBox(width: 3),
+                              narrowControls[i],
+                            ],
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      conversationMenu,
+                    ],
+                  ),
+                ),
+              ),
+            );
+          }
+
           return Padding(
             padding: EdgeInsets.only(
               left: 10 + viewPadding.left,
@@ -660,7 +769,6 @@ class ChatHeaderArea extends StatelessWidget {
                       conversationMenu,
                     ],
                   ),
-                  if (!wide) ...[const SizedBox(height: 8), controlsNarrow],
                 ],
               ),
             ),
