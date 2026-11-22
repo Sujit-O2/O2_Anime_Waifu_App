@@ -192,16 +192,11 @@ class _AppTile extends StatelessWidget {
                       fit: BoxFit.cover,
                     ),
                   ),
-                  _ => Text(
-                        (app.appName ?? '').isNotEmpty
-                            ? (app.appName ?? '')[0].toUpperCase()
-                            : '?',
-                        style: GoogleFonts.outfit(
-                          color: Colors.white.withValues(alpha: 0.7),
-                          fontSize: 20,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
+                  _ => const Icon(
+                    Icons.apps_rounded,
+                    size: 26,
+                    color: Colors.white54,
+                  ),
                 },
               ),
               const SizedBox(height: 8),

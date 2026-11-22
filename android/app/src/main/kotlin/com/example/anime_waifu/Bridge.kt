@@ -40,6 +40,16 @@ import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import android.view.KeyEvent
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.Rect
+import android.graphics.RectF
+import android.graphics.drawable.AdaptiveIconDrawable
+import android.graphics.drawable.BitmapDrawable
+import android.graphics.drawable.Drawable
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.util.*
 import org.json.JSONObject
@@ -284,24 +294,26 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
         // Default to true: a launcher should list every app the user can open,
         // including system apps like Play Store / Settings / Camera.
         val includeSystem = call.argument<Boolean>("includeSystem") ?: true
+        val includeIcons = call.argument<Boolean>("includeIcons") ?: false
         try {
             val pm = context.packageManager
             val packages = pm.getInstalledApplications(PackageManager.GET_META_DATA)
             val apps = mutableListOf<Map<String, Any>>()
             for (app in packages) {
                 val isSystem = (app.flags and android.content.pm.ApplicationInfo.FLAG_SYSTEM) != 0
-                // Primary filter: only apps that can actually be launched. This
-                // keeps Play Store etc. (launchable system apps) and drops
-                // background services/providers that clutter the list.
                 val hasLaunchIntent = pm.getLaunchIntentForPackage(app.packageName) != null
                 if (!hasLaunchIntent) continue
                 if (!includeSystem && isSystem) continue
-                apps.add(mapOf(
+                val appMap = mutableMapOf<String, Any>(
                     "name" to pm.getApplicationLabel(app).toString(),
                     "packageName" to app.packageName,
                     "version" to try { pm.getPackageInfo(app.packageName, 0).versionName ?: "" } catch (_: Exception) { "" },
                     "isSystemApp" to isSystem
-                ))
+                )
+                if (includeIcons) {
+                    drawableToPngBytes(app.loadIcon(pm))?.let { appMap["iconBytes"] = it }
+                }
+                apps.add(appMap)
             }
             apps.sortBy { (it["name"] as String).lowercase() }
             result.success(apps)
@@ -1076,7 +1088,103 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
     }
 
     private fun getAppIcon(call: MethodCall, result: MethodChannel.Result) {
-        result.success("")
+        val pkg = call.argument<String>("packageName") ?: ""
+        if (pkg.isEmpty()) {
+            result.success(null)
+            return
+        }
+        try {
+            val pm = context.packageManager
+            val intent = pm.getLaunchIntentForPackage(pkg)
+            val drawable: Drawable? = try {
+                if (intent != null) {
+                    val resolveInfo = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                        pm.resolveActivity(intent, PackageManager.ResolveInfoFlags.of(0))
+                    } else {
+                        @Suppress("DEPRECATION")
+                        pm.resolveActivity(intent, 0)
+                    }
+                    resolveInfo?.loadIcon(pm)
+                } else null
+            } catch (_: Exception) { null } ?: try {
+                val appInfo = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    pm.getApplicationInfo(pkg, PackageManager.ApplicationInfoFlags.of(0))
+                } else {
+                    @Suppress("DEPRECATION")
+                    pm.getApplicationInfo(pkg, 0)
+                }
+                appInfo.loadIcon(pm)
+            } catch (_: Exception) {
+                try {
+                    pm.getApplicationIcon(pkg)
+                } catch (_: Exception) {
+                    null
+                }
+            }
+
+            if (drawable == null) {
+                result.success(null)
+                return
+            }
+
+            result.success(drawableToPngBytes(drawable))
+        } catch (e: Exception) {
+            result.success(null)
+        }
+    }
+
+    private fun drawableToPngBytes(drawable: Drawable?, sizePx: Int = 192): ByteArray? {
+        if (drawable == null) return null
+        return try {
+            val bitmap = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
+            val canvas = Canvas(bitmap)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && drawable is AdaptiveIconDrawable) {
+                val viewport = 108
+                val scale = sizePx.toFloat() / viewport.toFloat()
+                canvas.save()
+                canvas.scale(scale, scale)
+                drawable.background?.setBounds(0, 0, viewport, viewport)
+                drawable.foreground?.setBounds(0, 0, viewport, viewport)
+                val maskPath = Path()
+                maskPath.addRoundRect(
+                    RectF(0f, 0f, viewport.toFloat(), viewport.toFloat()),
+                    viewport * 0.27f,
+                    viewport * 0.27f,
+                    Path.Direction.CW
+                )
+                canvas.clipPath(maskPath)
+                drawable.background?.draw(canvas)
+                drawable.foreground?.draw(canvas)
+                canvas.restore()
+            } else {
+                val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+                if (drawable is BitmapDrawable) {
+                    val source = drawable.bitmap
+                    val scale = minOf(
+                        sizePx.toFloat() / source.width.toFloat(),
+                        sizePx.toFloat() / source.height.toFloat()
+                    )
+                    val width = (source.width * scale).toInt().coerceAtLeast(1)
+                    val height = (source.height * scale).toInt().coerceAtLeast(1)
+                    val left = (sizePx - width) / 2
+                    val top = (sizePx - height) / 2
+                    canvas.drawBitmap(
+                        source,
+                        Rect(0, 0, source.width, source.height),
+                        Rect(left, top, left + width, top + height),
+                        paint
+                    )
+                } else {
+                    drawable.setBounds(0, 0, sizePx, sizePx)
+                    drawable.draw(canvas)
+                }
+            }
+            val out = ByteArrayOutputStream()
+            bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
+            out.toByteArray()
+        } catch (_: Exception) {
+            null
+        }
     }
 
     private fun getStepCount(result: MethodChannel.Result) {

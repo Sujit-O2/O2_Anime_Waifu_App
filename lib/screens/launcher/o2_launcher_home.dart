@@ -2073,7 +2073,7 @@ class _LauncherCustomizeSheetState extends State<_LauncherCustomizeSheet> {
                   ? (_widgetLabels[key] ?? key)
                   : (_sectionLabels[key] ?? key),
               style: GoogleFonts.outfit(
-                color: Colors.white.withValues(alpha: 0.35),
+                color: Colors.white.withValues(alpha: 0.7),
                 fontSize: 13,
                 fontWeight: FontWeight.w500,
               ),
@@ -2084,7 +2084,7 @@ class _LauncherCustomizeSheetState extends State<_LauncherCustomizeSheet> {
           Text(
             isWidget ? _sizeName(_sizes[key] ?? 'small') : '',
             style: GoogleFonts.outfit(
-              color: Colors.white.withValues(alpha: 0.25),
+              color: Colors.white.withValues(alpha: 0.7),
               fontSize: 10,
             ),
           ),
@@ -2299,7 +2299,7 @@ class _LauncherCustomizeSheetState extends State<_LauncherCustomizeSheet> {
                                 Text(
                                   desc,
                                   style: GoogleFonts.outfit(
-                                    color: Colors.white.withValues(alpha: 0.38),
+                    color: Colors.white.withValues(alpha: 0.7),
                                     fontSize: 11,
                                   ),
                                 ),

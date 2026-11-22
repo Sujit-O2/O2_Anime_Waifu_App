@@ -2,6 +2,22 @@ import 'dart:async';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/services.dart';
 
+Uint8List? _decodeUint8List(Object? value) {
+  if (value is Uint8List) return value;
+  if (value is List) {
+    final bytes = <int>[];
+    for (final item in value) {
+      if (item is int) {
+        bytes.add(item & 0xFF);
+      } else {
+        return null;
+      }
+    }
+    return Uint8List.fromList(bytes);
+  }
+  return null;
+}
+
 /// Android Bridge — Flutter ↔ Kotlin MethodChannel communication.
 ///
 /// Provides a unified API for controlling native Android features
@@ -85,11 +101,12 @@ class AndroidBridge {
   /// Defaults to including launchable system apps (Play Store, Settings, etc.).
   Future<List<InstalledApp>> getInstalledApps({
     bool includeSystem = true,
+    bool includeIcons = false,
   }) async {
     try {
       final result = await _channel.invokeMethod<List<dynamic>>(
         'getInstalledApps',
-        {'includeSystem': includeSystem},
+        {'includeSystem': includeSystem, 'includeIcons': includeIcons},
       );
       if (result == null) return [];
       return result
@@ -753,10 +770,10 @@ class AndroidBridge {
   /// Get an app's launcher icon as PNG bytes, or null if unavailable.
   Future<Uint8List?> getAppIcon(String packageName) async {
     try {
-      final result = await _channel.invokeMethod<Uint8List>('getAppIcon', {
+      final result = await _channel.invokeMethod<dynamic>('getAppIcon', {
         'packageName': packageName,
       });
-      return result;
+      return _decodeUint8List(result);
     } catch (e) {
       return null;
     }
@@ -868,12 +885,14 @@ class InstalledApp {
   final String name;
   final String version;
   final bool isSystemApp;
+  final Uint8List? iconBytes;
 
   const InstalledApp({
     required this.packageName,
     required this.name,
     this.version = '',
     this.isSystemApp = false,
+    this.iconBytes,
   });
 
   factory InstalledApp.fromMap(Map<String, dynamic> m) => InstalledApp(
@@ -881,6 +900,15 @@ class InstalledApp {
     name: m['name'] ?? '',
     version: m['version'] ?? '',
     isSystemApp: m['isSystemApp'] ?? false,
+    iconBytes: _decodeUint8List(m['iconBytes']),
+  );
+
+  InstalledApp copyWith({Uint8List? iconBytes}) => InstalledApp(
+    packageName: packageName,
+    name: name,
+    version: version,
+    isSystemApp: isSystemApp,
+    iconBytes: iconBytes ?? this.iconBytes,
   );
 }
 
