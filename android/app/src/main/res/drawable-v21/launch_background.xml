@@ -1,30 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- API21+ launch background (this file is the one actually used: minSdk 24).
-     Previously this was `<item android:drawable="?android:colorBackground"/>`
-     (stale Flutter template), which painted a WHITE window background in
-     light uiMode — a white flash on cold start and a white band behind the
-     transparent status bar. Mirrors drawable/launch_background.xml. -->
+<!-- API21+ launch background (minSdk 24). Kept in sync with drawable/ and
+     drawable-land/ so the cold-start window never flashes light or flat pink. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Background gradient -->
     <item>
         <shape android:shape="rectangle">
             <gradient
-                android:startColor="#1A1018"
-                android:endColor="#40141D"
+                android:startColor="#09070D"
+                android:centerColor="#160A16"
+                android:endColor="#2A0B20"
                 android:angle="270"
-                android:type="linear"/>
+                android:type="linear" />
         </shape>
     </item>
-    <!-- Centered launcher icon -->
-    <item
-        android:gravity="center"
-        android:width="120dp"
-        android:height="120dp">
+    <item android:gravity="center">
         <shape android:shape="oval">
-            <solid android:color="#30FF0057"/>
+            <size android:width="96dp" android:height="96dp" />
+            <solid android:color="#12FF5F8D" />
+            <stroke
+                android:width="1dp"
+                android:color="#3DFF5F8D" />
         </shape>
     </item>
     <item
         android:gravity="center"
-        android:drawable="@mipmap/ic_launcher"/>
+        android:drawable="@mipmap/ic_launcher" />
 </layer-list>
