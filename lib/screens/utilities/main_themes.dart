@@ -73,8 +73,8 @@ class _ThemesPageState extends State<ThemesPage> {
         physics: const BouncingScrollPhysics(),
         cacheExtent: 250,
         slivers: [
-          SliverToBoxAdapter(
-            child: SizedBox(height: MediaQuery.paddingOf(context).top + 60),
+          const SliverToBoxAdapter(
+            child: SizedBox(height: 8),
           ),
           // ── Header ────────────────────────────────────────────────────
           SliverToBoxAdapter(

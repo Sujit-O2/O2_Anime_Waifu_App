@@ -77,7 +77,8 @@ class ProactiveEngineService with WidgetsBindingObserver {
   /// `NotifChannels.proactive` channel: visible in the tray with the signature
   /// sound, but no heads-up, no vibration, no `Importance.max` interruption.
   /// `max` is reserved for alarms/calls (`NotifChannels.reminder`).
-  static const Importance osNotificationImportance = Importance.defaultImportance;
+  static const Importance osNotificationImportance =
+      Importance.defaultImportance;
   static const Priority osNotificationPriority = Priority.defaultPriority;
   static const Duration osNotificationCooldown = Duration(minutes: 30);
 
@@ -552,7 +553,7 @@ class ProactiveEngineService with WidgetsBindingObserver {
         AppLogger.debug(
           'Auto',
           '[ProactiveEngine] OS notification suppressed ($trigger): '
-          '${decision.reason.name}',
+              '${decision.reason.name}',
         );
       }
       return false;
@@ -670,12 +671,12 @@ class ProactiveEngineService with WidgetsBindingObserver {
             summaryText: msg,
           )
         : largeIconBytes != null
-            ? BigPictureStyleInformation(
-                ByteArrayAndroidBitmap(largeIconBytes),
-                contentTitle: '${w.name} 💕',
-                summaryText: msg,
-              )
-            : null;
+        ? BigPictureStyleInformation(
+            ByteArrayAndroidBitmap(largeIconBytes),
+            contentTitle: '${w.name} 💕',
+            summaryText: msg,
+          )
+        : null;
 
     return AndroidNotificationDetails(
       _channelId,
@@ -736,10 +737,10 @@ class ProactiveEngineService with WidgetsBindingObserver {
 
   String _randomCheckInMessage(DateTime now) {
     final hour = now.hour;
-    final isMorning = hour >= 6 && hour < 12;
+    final isMorning = hour >= 5 && hour < 12;
     final isAfternoon = hour >= 12 && hour < 18;
     final isEvening = hour >= 18 && hour < 22;
-    final isNight = hour >= 22 || hour < 6;
+    final isNight = hour >= 22 || hour < 5;
     final petName = WaifuProfiles.currentPetName;
 
     if (isMorning) {

@@ -183,11 +183,15 @@ class _LifeOsDashboardState extends State<LifeOsDashboard>
     final hour = DateTime.now().hour;
 
     // Greeting
-    final greet = hour < 12
+    final greet = hour < 5
+        ? 'Good night'
+        : hour < 12
         ? 'Good morning'
         : hour < 17
         ? 'Good afternoon'
-        : 'Good evening';
+        : hour < 21
+        ? 'Good evening'
+        : 'Good night';
     final name = prefs.getString('user_name') ?? 'Darling';
 
     // Mood from personality engine

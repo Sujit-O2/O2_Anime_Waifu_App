@@ -104,6 +104,7 @@ class _DailyRitualPageState extends State<DailyRitualPage>
 
   String get _greeting {
     final hour = DateTime.now().hour;
+    if (hour < 5) return 'Sweet dreams 🌙';
     if (hour < 12) return 'Good morning ☀️';
     if (hour < 17) return 'Good afternoon 🌤️';
     if (hour < 21) return 'Good evening 🌅';
@@ -1005,8 +1006,14 @@ class _DailyRitualPageState extends State<DailyRitualPage>
                       if (theme == null) return;
                       dialogSetState(() {
                         selectedTheme = theme;
-                        final starter = DailyJourneyTemplates.steps[theme] ?? const <String>[];
-                        for (var i = 0; i < starter.length && i < stepControllers.length; i++) {
+                        final starter =
+                            DailyJourneyTemplates.steps[theme] ??
+                            const <String>[];
+                        for (
+                          var i = 0;
+                          i < starter.length && i < stepControllers.length;
+                          i++
+                        ) {
                           stepControllers[i].text = starter[i];
                         }
                       });

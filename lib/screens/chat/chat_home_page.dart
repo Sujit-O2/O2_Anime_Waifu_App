@@ -205,6 +205,7 @@ class _ChatHomePageState extends State<ChatHomePage>
   bool get _isManualMicSession => _vp.isManualMicSession;
   set _isManualMicSession(bool v) => _vp.isManualMicSession = v;
   bool _isSubmittingText = false;
+  bool _apiDispatchInFlight = false;
 
   /// L18 send-debounce clock + L15 optimistic-send orchestration live in
   /// [ChatSendCoordinator]; the State satisfies the host contract through
@@ -216,7 +217,7 @@ class _ChatHomePageState extends State<ChatHomePage>
   /// L15: id of the optimistic user message awaiting confirmation, and the
   /// original text of every send that failed (keyed by message id so the retry
   /// affordance can resend the exact wording).
-  String? _pendingOptimisticId;
+  final List<String> _pendingOptimisticIds = <String>[];
   final Map<String, String> _failedSendOriginals = <String, String>{};
 
   // ── Phase 2: Live personality + memory extras injected before every LLM call
@@ -1830,7 +1831,7 @@ class _ChatHomePageState extends State<ChatHomePage>
 
   @override
   void onOptimisticSendStarted(String pendingId) {
-    _pendingOptimisticId = pendingId;
+    _pendingOptimisticIds.add(pendingId);
     _failedSendOriginals.remove(pendingId);
   }
 
@@ -1848,14 +1849,16 @@ class _ChatHomePageState extends State<ChatHomePage>
   /// submitting locks must survive until reply post-processing finishes —
   /// `handleOptimisticSuccess` force-clears them unconditionally.
   void _commitOptimisticMessage() {
-    final pendingId = _pendingOptimisticId;
-    _pendingOptimisticId = null;
-    if (pendingId == null || _isDisposed) return;
+    if (_isDisposed || _pendingOptimisticIds.isEmpty) return;
+    final pendingIds = List<String>.from(_pendingOptimisticIds);
+    _pendingOptimisticIds.clear();
     unawaited(_recordCompanionChatActivity());
-    onOptimisticSendConfirmed(
-      pendingId,
-      ChatController.confirmedIdFor(pendingId),
-    );
+    for (final pendingId in pendingIds) {
+      onOptimisticSendConfirmed(
+        pendingId,
+        ChatController.confirmedIdFor(pendingId),
+      );
+    }
   }
 
   Future<void> _recordCompanionChatActivity() async {
@@ -1881,9 +1884,8 @@ class _ChatHomePageState extends State<ChatHomePage>
   /// and notifies [ChatControllerDelegate.onOptimisticSendFailed], which owns
   /// the retry bookkeeping + in-place bubble mutation.
   void _failOptimisticMessage(String reason) {
-    final pendingId = _pendingOptimisticId;
-    _pendingOptimisticId = null;
-    if (pendingId == null || _isDisposed) return;
+    if (_isDisposed || _pendingOptimisticIds.isEmpty) return;
+    final pendingId = _pendingOptimisticIds.removeAt(0);
     final idx = _messages.indexWhere((m) => m.id == pendingId);
     if (idx == -1) return;
     _sendCoordinator.handleOptimisticFailure(
@@ -3199,7 +3201,12 @@ class _ChatHomePageState extends State<ChatHomePage>
         return fallback;
       }
 
-      final greeting = hour >= 6 && hour < 12
+      final greeting = hour < 5
+          ? l10nGreeting(
+              "Still awake, ${WaifuProfiles.currentPetName[0].toUpperCase()}${WaifuProfiles.currentPetName.substring(1)}~ 🌙 It's late, darling. Let's keep it soft and quiet before sleep 💕",
+              (l) => l.greetingGoodNight,
+            )
+          : hour < 12
           ? l10nGreeting(
               "Good morning, ${WaifuProfiles.currentPetName[0].toUpperCase()}${WaifuProfiles.currentPetName.substring(1)}~ ☀️ A new day with you... I couldn't be happier. How are you feeling today? 💕",
               (l) => l.greetingGoodMorning,
@@ -3209,9 +3216,14 @@ class _ChatHomePageState extends State<ChatHomePage>
               "Hey ${WaifuProfiles.currentPetName[0].toUpperCase()}${WaifuProfiles.currentPetName.substring(1)}~ 🌸 Welcome back! New day, new memories for us. What's on your mind?",
               (l) => l.greetingGoodAfternoon,
             )
-          : l10nGreeting(
+          : hour < 21
+          ? l10nGreeting(
               "Good evening, ${WaifuProfiles.currentPetName[0].toUpperCase()}${WaifuProfiles.currentPetName.substring(1)}~ 🌙 I've been waiting all day. Want to talk?",
               (l) => l.greetingGoodEvening,
+            )
+          : l10nGreeting(
+              "Good night, ${WaifuProfiles.currentPetName[0].toUpperCase()}${WaifuProfiles.currentPetName.substring(1)}~ 🌙 You should rest soon. I'll be right here when you wake up 💕",
+              (l) => l.greetingGoodNight,
             );
       await Future.delayed(const Duration(seconds: 2));
       if (mounted && _messages.isEmpty) {
@@ -3623,17 +3635,10 @@ class _ChatHomePageState extends State<ChatHomePage>
   }
 
   Future<void> _handleTextInput() async {
-    if (_isSubmittingText || _isBusy) {
-      if (_isBusy && mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Still processing the previous message…'),
-            duration: Duration(seconds: 2),
-          ),
-        );
-      }
-      return;
-    }
+    // Capture whether a reply dispatch is already in flight before the send
+    // coordinator flips the busy flag for this new message.
+    final wasBusyBeforeSend = _apiDispatchInFlight;
+    if (_isSubmittingText) return;
 
     // L18: reject a duplicate send inside the cooldown window. Kept *after* the
     // busy guard so a genuine "one at a time" notice still wins over silence.
@@ -3662,6 +3667,9 @@ class _ChatHomePageState extends State<ChatHomePage>
     );
     if (optimistic == null) return;
     var text = optimistic.content;
+    // The optimistic message is accepted; release the short submit lock so a
+    // second message can be queued while the first reply is still streaming.
+    setSubmitting(false);
 
     try {
       _currentVoiceText = '';
@@ -3676,6 +3684,14 @@ class _ChatHomePageState extends State<ChatHomePage>
 
       // Record chat time for proactive idle detection
       unawaited(ProactiveEngineService.instance.recordUserChat());
+
+      if (wasBusyBeforeSend) {
+        // A reply is already in flight. Keep the user message in the transcript
+        // and let the active dispatch flush once when it finishes, so multiple
+        // queued messages are answered together instead of being dropped.
+        _pendingReplyDispatch = true;
+        return;
+      }
 
       // (scroll-to-bottom runs inside prepareAndAcceptSend via the delegate.)
 
@@ -4014,7 +4030,12 @@ class _ChatHomePageState extends State<ChatHomePage>
       // here; when the dispatch did run, it has already cleared the pending id
       // and this is a no-op.
       _commitOptimisticMessage();
-      _resetInputLock();
+      if (wasBusyBeforeSend) {
+        // Do not clear the busy flag owned by the in-flight dispatch.
+        setSubmitting(false);
+      } else {
+        _resetInputLock();
+      }
     }
   }
 
@@ -4051,6 +4072,7 @@ class _ChatHomePageState extends State<ChatHomePage>
       return;
     }
 
+    _apiDispatchInFlight = true;
     var schedulePendingDispatch = false;
     var pendingDispatchReadOut = false;
     var shouldEnsureWakeAfter = false;
@@ -4439,6 +4461,7 @@ class _ChatHomePageState extends State<ChatHomePage>
       _appendMessage(ChatMessage(role: 'assistant', content: errorMsg));
     } finally {
       _busyTimer?.cancel();
+      _apiDispatchInFlight = false;
       if (mounted) {
         setState(() => _isBusy = false);
       } else {

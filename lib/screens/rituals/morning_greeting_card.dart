@@ -84,6 +84,9 @@ class _MorningGreetingCardState extends State<MorningGreetingCard>
 
   String get _greeting {
     final int h = DateTime.now().hour;
+    if (h < 5) {
+      return 'Good Night';
+    }
     if (h < 12) {
       return 'Good Morning';
     }
@@ -98,6 +101,9 @@ class _MorningGreetingCardState extends State<MorningGreetingCard>
 
   String get _timeOfDayText {
     final int h = DateTime.now().hour;
+    if (h < 5) {
+      return 'Night';
+    }
     if (h < 12) {
       return 'Morning';
     }
@@ -419,4 +425,3 @@ class _BriefingRow extends StatelessWidget {
     );
   }
 }
-

@@ -16,8 +16,16 @@ class DailyBriefingService {
 
   Future<Map<String, String>> _fetchWeather() async {
     try {
-      const apiKey = (bool.hasEnvironment('OPENWEATHER_API_KEY') ? String.fromEnvironment('OPENWEATHER_API_KEY') : null) ?? '';
-      const city = (bool.hasEnvironment('DEFAULT_CITY') ? String.fromEnvironment('DEFAULT_CITY') : null) ?? 'Bhubaneswar';
+      const apiKey =
+          (bool.hasEnvironment('OPENWEATHER_API_KEY')
+              ? String.fromEnvironment('OPENWEATHER_API_KEY')
+              : null) ??
+          '';
+      const city =
+          (bool.hasEnvironment('DEFAULT_CITY')
+              ? String.fromEnvironment('DEFAULT_CITY')
+              : null) ??
+          'Bhubaneswar';
 
       if (apiKey.isNotEmpty) {
         final uri = Uri.parse(
@@ -35,7 +43,8 @@ class DailyBriefingService {
                 ? Map<String, dynamic>.from(data['main'] as Map)
                 : const <String, dynamic>{};
             final rawWeather = data['weather'];
-            final weather = rawWeather is List &&
+            final weather =
+                rawWeather is List &&
                     rawWeather.isNotEmpty &&
                     rawWeather.first is Map
                 ? Map<String, dynamic>.from(rawWeather.first as Map)
@@ -71,25 +80,29 @@ class DailyBriefingService {
         if (decoded is Map) {
           final data = Map<String, dynamic>.from(decoded);
           final rawCurrent = data['current_condition'];
-          final current = rawCurrent is List &&
+          final current =
+              rawCurrent is List &&
                   rawCurrent.isNotEmpty &&
                   rawCurrent.first is Map
               ? Map<String, dynamic>.from(rawCurrent.first as Map)
               : const <String, dynamic>{};
           final rawNearest = data['nearest_area'];
-          final nearestArea = rawNearest is List &&
+          final nearestArea =
+              rawNearest is List &&
                   rawNearest.isNotEmpty &&
                   rawNearest.first is Map
               ? Map<String, dynamic>.from(rawNearest.first as Map)
               : const <String, dynamic>{};
           final areaNameList = nearestArea['areaName'];
-          final areaName = areaNameList is List &&
+          final areaName =
+              areaNameList is List &&
                   areaNameList.isNotEmpty &&
                   areaNameList.first is Map
               ? (areaNameList.first as Map)['value']?.toString() ?? city
               : city;
           final weatherDescList = current['weatherDesc'];
-          final weatherDesc = weatherDescList is List &&
+          final weatherDesc =
+              weatherDescList is List &&
                   weatherDescList.isNotEmpty &&
                   weatherDescList.first is Map
               ? (weatherDescList.first as Map)['value']?.toString() ?? 'unknown'
@@ -139,11 +152,13 @@ class DailyBriefingService {
           .whereType<Map<dynamic, dynamic>>()
           .map((e) => Map<String, dynamic>.from(e))
           .where((r) {
-        final triggerStr = r['triggerAt']?.toString() ?? '';
-        final triggerAt = DateTime.tryParse(triggerStr);
-        if (triggerAt == null) return false;
-        return triggerAt.isAfter(todayStart) && triggerAt.isBefore(todayEnd);
-      }).toList();
+            final triggerStr = r['triggerAt']?.toString() ?? '';
+            final triggerAt = DateTime.tryParse(triggerStr);
+            if (triggerAt == null) return false;
+            return triggerAt.isAfter(todayStart) &&
+                triggerAt.isBefore(todayEnd);
+          })
+          .toList();
     } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[DailyBriefing] Reminders error: $e');
@@ -259,7 +274,12 @@ Respond with ONLY the tip, nothing else.''';
     final events = <Map<String, String>>[];
 
     final hour = now.hour;
-    if (hour < 12) {
+    if (hour < 5) {
+      events.add({
+        'time': 'Night',
+        'event': 'Rest now, tomorrow is a fresh start~ 🌙',
+      });
+    } else if (hour < 12) {
       events.add({
         'time': 'Morning',
         'event': 'Start your day with energy~ ☀️',
