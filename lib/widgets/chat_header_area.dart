@@ -28,6 +28,7 @@ class ChatHeaderArea extends StatelessWidget {
   final String chatImageAsset;
   final String? effectiveChatCustomPath;
   final VoidCallback onLogoTap;
+  final VoidCallback? onLogoLongPress;
   final VoidCallback? onMicTap;
   final ValueChanged<bool>? onAssistantModeChanged;
   final VoidCallback? onStopGeneration;
@@ -60,6 +61,7 @@ class ChatHeaderArea extends StatelessWidget {
     required this.chatImageAsset,
     required this.effectiveChatCustomPath,
     required this.onLogoTap,
+    this.onLogoLongPress,
     required this.assistantModeEnabled,
     required this.isChatSearchActive,
     required this.onChatSearchActiveChanged,
@@ -248,13 +250,14 @@ class ChatHeaderArea extends StatelessWidget {
               : avatarCore;
           final avatarWidget = Semantics(
             button: true,
-            label: 'Open companion profile',
+            label: 'Open navigation menu',
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: () {
                 HapticGate.run(HapticFeedback.selectionClick);
                 onLogoTap();
               },
+              onLongPress: onLogoLongPress,
               child: ExcludeSemantics(
                 child: AnimatedBuilder(
                   animation: AvatarLipSyncService.instance,
@@ -641,6 +644,35 @@ class ChatHeaderArea extends StatelessWidget {
             ],
           );
 
+          final menuButton = Semantics(
+            button: true,
+            label: 'Open navigation menu',
+            child: Material(
+              type: MaterialType.transparency,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(10),
+                onTap: onLogoTap,
+                child: Container(
+                  width: wide ? 34 : 30,
+                  height: wide ? 34 : 30,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(10),
+                    color: tokens.panelMuted.withValues(alpha: 0.46),
+                    border: Border.all(
+                      color: tokens.outline.withValues(alpha: 0.3),
+                      width: 0.8,
+                    ),
+                  ),
+                  child: Icon(
+                    Icons.menu_rounded,
+                    size: wide ? 17 : 15,
+                    color: primary,
+                  ),
+                ),
+              ),
+            ),
+          );
+
           if (!wide) {
             return SizedBox(
               width: double.infinity,
@@ -657,11 +689,13 @@ class ChatHeaderArea extends StatelessWidget {
                 ),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 4),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      avatarWidget,
-                      const SizedBox(width: 3),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            menuButton,
+            const SizedBox(width: 3),
+            avatarWidget,
+            const SizedBox(width: 3),
                       Expanded(
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
@@ -756,11 +790,13 @@ class ChatHeaderArea extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      avatarWidget,
-                      const SizedBox(width: 10),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        menuButton,
+                        const SizedBox(width: 8),
+                        avatarWidget,
+                        const SizedBox(width: 10),
                       Expanded(child: identity),
                       if (wide) const SizedBox(width: 10),
                       if (wide) controlsWide,

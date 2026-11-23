@@ -201,9 +201,19 @@ class _MainDrawerState extends State<MainDrawer> {
                                     onTap: () => _navigateTo(0),
                                   ),
                                 ),
-                                _sectionLabel('EXPLORE'),
                                 _DrawerStaggerItem(
                                   index: 3,
+                                  child: _drawerTile(
+                                    label: 'Notifications',
+                                    icon: Icons.notifications_none_rounded,
+                                    accent: Colors.amber,
+                                    selected: widget.navIndex == 1,
+                                    onTap: () => _navigateTo(1),
+                                  ),
+                                ),
+                                _sectionLabel('EXPLORE'),
+                                _DrawerStaggerItem(
+                                  index: 4,
                                   child: _drawerTile(
                                     label: 'See All Features',
                                     icon: Icons.explore_outlined,
@@ -214,7 +224,7 @@ class _MainDrawerState extends State<MainDrawer> {
                                 ),
                                 _sectionLabel('COMPANIONS'),
                                 _DrawerStaggerItem(
-                                  index: 4,
+                                  index: 5,
                                   child: _drawerTile(
                                     label: 'Switch Companion',
                                     icon: Icons.theater_comedy_outlined,
@@ -224,7 +234,7 @@ class _MainDrawerState extends State<MainDrawer> {
                                   ),
                                 ),
                                 _DrawerStaggerItem(
-                                  index: 5,
+                                  index: 6,
                                   child: _drawerTile(
                                     label: 'Companion Profiles',
                                     icon: Icons.manage_accounts_outlined,
@@ -234,7 +244,7 @@ class _MainDrawerState extends State<MainDrawer> {
                                 ),
                                 _sectionLabel('PREFERENCES'),
                                 _DrawerStaggerItem(
-                                  index: 6,
+                                  index: 7,
                                   child: _buildSettingsAccordion(),
                                 ),
                                 const SizedBox(height: 8),

@@ -287,7 +287,6 @@ class ChatUiHelpers {
   /// `MediaQuery.paddingOf` / `viewInsetsOf` (same as original).
   static Widget buildChatTabBody({
     required BuildContext context,
-    required Widget avatarArea,
     required Widget chatList,
     required Widget inputArea,
     required bool showScrollToBottom,
@@ -305,8 +304,6 @@ class ChatUiHelpers {
             children: [
               Column(
                 children: [
-                  SizedBox(height: MediaQuery.paddingOf(context).top + 58),
-                  avatarArea,
                   Expanded(child: chatList),
                   AnimatedPadding(
                     duration: const Duration(milliseconds: 180),
@@ -381,7 +378,6 @@ class ChatUiHelpers {
   static Widget buildNavBody({
     required BuildContext context,
     required int navIndex,
-    required Widget avatarArea,
     required Widget chatList,
     required Widget inputArea,
     required bool showScrollToBottom,
@@ -401,7 +397,6 @@ class ChatUiHelpers {
       case 0:
         child = buildChatTabBody(
           context: context,
-          avatarArea: avatarArea,
           chatList: chatList,
           inputArea: inputArea,
           showScrollToBottom: showScrollToBottom,

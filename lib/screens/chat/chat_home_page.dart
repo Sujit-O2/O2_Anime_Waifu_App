@@ -7,7 +7,6 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
 import 'dart:typed_data';
-import 'dart:ui';
 
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/core/constants.dart';
@@ -135,7 +134,6 @@ import 'package:anime_waifu/screens/utilities/main_settings.dart';
 import 'package:anime_waifu/screens/utilities/videos_page.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
 import 'package:anime_waifu/core/navigation/embedded_back_bridge.dart';
-import 'package:anime_waifu/widgets/launcher_home_action_scope.dart';
 import 'package:anime_waifu/core/security/permission_request_queue.dart';
 import 'package:anime_waifu/features/companion_actions/companion_action.dart';
 import 'package:anime_waifu/features/companion_actions/companion_action_registry.dart';
@@ -351,8 +349,6 @@ class _ChatHomePageState extends State<ChatHomePage>
   }
 
   Timer? _wakeEffectTimer;
-  Timer? _titleTapResetTimer;
-  Timer? _logoTapResetTimer;
   Timer? _backgroundTransitionTimer;
   int _navIndex =
       0; // 0=Chat 1=Notification 2=Videos 3=Setting 4=Themes 5=DevConfig 6=Debug 7=About
@@ -368,8 +364,6 @@ class _ChatHomePageState extends State<ChatHomePage>
   Timer? _inputStuckWatchdog;
   Timer? _togglingMicTimeout;
   Future<void>? _ensureWakeWordActiveTask;
-  int _titleTapCount = 0;
-  int _logoTapCount = 0;
   AppLifecycleState _appLifecycleState = AppLifecycleState.resumed;
   DateTime? _lastWakeDetectedAt;
   static const Duration _wakeDetectCooldown = Duration(seconds: 4);
@@ -397,7 +391,6 @@ class _ChatHomePageState extends State<ChatHomePage>
   bool get _proactiveRandomEnabled => _cp.proactiveRandomEnabled;
   set _proactiveRandomEnabled(bool v) => _cp.proactiveRandomEnabled = v;
   final bool _backgroundWakeEnabled = true;
-  bool get _hasUnreadNotifs => _cp.hasUnreadNotifs;
   set _hasUnreadNotifs(bool v) => _cp.hasUnreadNotifs = v;
 
   // ── Settings now delegated to SettingsProvider ─────────────────────────
@@ -421,9 +414,10 @@ class _ChatHomePageState extends State<ChatHomePage>
   AppDesignTokens get tokens => context.appTokens;
   Color get primary => colors.primary;
 
+  final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
+
   bool get _advancedStrictWake => _sp.advancedStrictWake;
   bool get _hapticFeedbackEnabled => _sp.hapticFeedbackEnabled;
-  bool _statsNavPressed = false;
   bool get _wakePopupEnabled => _sp.wakePopupEnabled;
   bool get _autoScrollChat => _sp.autoScrollChat;
   double get _ttsSpeed => _sp.ttsSpeed;
@@ -2344,8 +2338,6 @@ class _ChatHomePageState extends State<ChatHomePage>
     _proactiveMessageTimer?.cancel();
     _wakeEffectTimer?.cancel();
     _wakeWatchdogTimer?.cancel();
-    _titleTapResetTimer?.cancel();
-    _logoTapResetTimer?.cancel();
     _wakeInitRetryTimer?.cancel();
     _widgetRefreshTimer?.cancel();
     _busyTimer?.cancel();
@@ -4997,44 +4989,6 @@ class _ChatHomePageState extends State<ChatHomePage>
     }
   }
 
-  void _onTitleTap() {
-    _titleTapCount += 1;
-    _titleTapResetTimer?.cancel();
-    _titleTapResetTimer = Timer(const Duration(milliseconds: 1800), () {
-      _titleTapCount = 0;
-    });
-
-    if (_titleTapCount >= 3) {
-      _titleTapCount = 0;
-      _titleTapResetTimer?.cancel();
-      _openDevConfigSheet();
-    }
-  }
-
-  void _onLogoTap() {
-    _logoTapCount += 1;
-    _logoTapResetTimer?.cancel();
-    _logoTapResetTimer = Timer(const Duration(milliseconds: 2200), () {
-      _logoTapCount = 0;
-    });
-
-    if (_logoTapCount == 1) {
-      if (mounted) {
-        Navigator.of(context).pushNamed('/editable-profile');
-      }
-    }
-
-    if (_logoTapCount >= 5) {
-      _logoTapCount = 0;
-      _logoTapResetTimer?.cancel();
-      if (mounted) {
-        Navigator.of(
-          context,
-        ).pushNamed('/wake-debug', arguments: _wakeWordService);
-      }
-    }
-  }
-
   void _requestGenerationStop() {
     if (_isDisposed || !_isBusy) return;
     _cancelGenerationRequested = true;
@@ -5216,8 +5170,6 @@ class _ChatHomePageState extends State<ChatHomePage>
       builder: (context, themeMode, _) {
         final theme = Theme.of(context);
         final primary = theme.colorScheme.primary;
-        final tokens = context.appTokens;
-        final colors = theme.colorScheme;
         final wallpaperDimOpacity =
             ((1.0 - _wallpaperBrightness).clamp(0.0, 1.0) * 0.45).toDouble();
         return PopScope(
@@ -5244,6 +5196,7 @@ class _ChatHomePageState extends State<ChatHomePage>
             }
           },
           child: Scaffold(
+            key: _scaffoldKey,
             backgroundColor: theme.scaffoldBackgroundColor,
             extendBody: true,
             extendBodyBehindAppBar: _navIndex == 2 ? false : true,
@@ -5261,415 +5214,14 @@ class _ChatHomePageState extends State<ChatHomePage>
                     onTap: (i) => setState(() => _navIndex = i),
                     accentColor: theme.colorScheme.primary,
                   ),
-            appBar: _navIndex == 2
-                ? null
-                : PreferredSize(
-                    preferredSize: Size.fromHeight(
-                      MediaQuery.paddingOf(context).top + 58,
-                    ),
-                    child: SafeArea(
-                      bottom: false,
-                      child: Padding(
-                        padding: EdgeInsets.fromLTRB(
-                          MediaQuery.sizeOf(context).width < 380 ? 12 : 16,
-                          6,
-                          MediaQuery.sizeOf(context).width < 380 ? 12 : 16,
-                          0,
-                        ),
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(18),
-                          child: BackdropFilter(
-                            filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-                            child: Container(
-                              height: 52,
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                              ),
-                              decoration: BoxDecoration(
-                                gradient: LinearGradient(
-                                  begin: Alignment.topLeft,
-                                  end: Alignment.bottomRight,
-                                  colors: [
-                                    tokens.panel.withValues(alpha: 0.92),
-                                    tokens.panelElevated.withValues(
-                                      alpha: 0.78,
-                                    ),
-                                  ],
-                                ),
-                                borderRadius: BorderRadius.circular(18),
-                                border: Border.all(
-                                  color: primary.withValues(alpha: 0.16),
-                                  width: 0.9,
-                                ),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: primary.withValues(alpha: 0.08),
-                                    blurRadius: 20,
-                                    spreadRadius: -8,
-                                    offset: const Offset(0, 8),
-                                  ),
-                                  BoxShadow(
-                                    color: Colors.black.withValues(alpha: 0.18),
-                                    blurRadius: 16,
-                                    spreadRadius: -10,
-                                    offset: const Offset(0, 6),
-                                  ),
-                                ],
-                              ),
-                              child: Stack(
-                                alignment: Alignment.center,
-                                children: [
-                                  // Actions Row (Left menu + Right streak & bell)
-                                  Row(
-                                    children: [
-                                      // Menu — frosted 42px
-                                      Builder(
-                                        builder: (ctx) => GestureDetector(
-                                          onTap: () {
-                                            if (_hapticFeedbackEnabled) {
-                                              HapticGate.run(
-                                                HapticFeedback.selectionClick,
-                                              );
-                                            }
-                                            Scaffold.of(ctx).openDrawer();
-                                          },
-                                          child: Container(
-                                            width: 42,
-                                            height: 42,
-                                            decoration: BoxDecoration(
-                                              gradient: LinearGradient(
-                                                colors: [
-                                                  primary.withValues(
-                                                    alpha: 0.14,
-                                                  ),
-                                                  primary.withValues(
-                                                    alpha: 0.06,
-                                                  ),
-                                                ],
-                                              ),
-                                              borderRadius:
-                                                  BorderRadius.circular(12),
-                                              border: Border.all(
-                                                color: primary.withValues(
-                                                  alpha: 0.18,
-                                                ),
-                                                width: 0.8,
-                                              ),
-                                            ),
-                                            child: Icon(
-                                              Icons.menu_rounded,
-                                              color: primary,
-                                              size: 20,
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                      const Spacer(),
-                                      // Streak — hide text label on very narrow, keep pill
-                                      if (AffectionService
-                                              .instance
-                                              .streakDays >=
-                                          2) ...[
-                                        AnimatedStreakBadge(
-                                          streak: AffectionService
-                                              .instance
-                                              .streakDays,
-                                        ),
-                                        const SizedBox(width: 6),
-                                      ],
-                                      // Activity / Stats & Habits Button —
-                                      // 42px glass with neon-press feedback.
-                                      Semantics(
-                                        button: true,
-                                        label: 'Open activity and stats',
-                                        child: AnimatedScale(
-                                          scale: _statsNavPressed ? 0.88 : 1.0,
-                                          duration: const Duration(
-                                            milliseconds: 140,
-                                          ),
-                                          curve: Curves.easeOut,
-                                          child: GestureDetector(
-                                            onTapDown: (_) => setState(
-                                              () => _statsNavPressed = true,
-                                            ),
-                                            onTapUp: (_) async {
-                                              setState(
-                                                () => _statsNavPressed = false,
-                                              );
-                                              if (_hapticFeedbackEnabled) {
-                                                HapticGate.run(
-                                                  HapticFeedback.selectionClick,
-                                                );
-                                              }
-                                              await Navigator.pushNamed(
-                                                context,
-                                                '/stats-habits',
-                                              );
-                                            },
-                                            onTapCancel: () => setState(
-                                              () => _statsNavPressed = false,
-                                            ),
-                                            child: AnimatedContainer(
-                                              duration: const Duration(
-                                                milliseconds: 180,
-                                              ),
-                                              width: 42,
-                                              height: 42,
-                                              decoration: BoxDecoration(
-                                                gradient: LinearGradient(
-                                                  colors: [
-                                                    primary.withValues(
-                                                      alpha: _statsNavPressed
-                                                          ? 0.30
-                                                          : 0.16,
-                                                    ),
-                                                    tokens.panel.withValues(
-                                                      alpha: 0.85,
-                                                    ),
-                                                  ],
-                                                ),
-                                                borderRadius:
-                                                    BorderRadius.circular(12),
-                                                border: Border.all(
-                                                  color: primary.withValues(
-                                                    alpha: _statsNavPressed
-                                                        ? 0.55
-                                                        : 0.28,
-                                                  ),
-                                                  width: 0.8,
-                                                ),
-                                                boxShadow: [
-                                                  BoxShadow(
-                                                    color: primary.withValues(
-                                                      alpha: _statsNavPressed
-                                                          ? 0.34
-                                                          : 0.16,
-                                                    ),
-                                                    blurRadius: _statsNavPressed
-                                                        ? 18
-                                                        : 10,
-                                                    spreadRadius: -3,
-                                                  ),
-                                                ],
-                                              ),
-                                              child: Icon(
-                                                Icons.insights_rounded,
-                                                color: primary,
-                                                size: 20,
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                      const SizedBox(width: 6),
-                                      // Notif bell — 42px glass, never clipped
-                                      GestureDetector(
-                                        onTap: () {
-                                          if (_hapticFeedbackEnabled) {
-                                            HapticGate.run(
-                                              HapticFeedback.selectionClick,
-                                            );
-                                          }
-                                          setState(() {
-                                            _navIndex = 1;
-                                            _hasUnreadNotifs = false;
-                                          });
-                                        },
-                                        child: Container(
-                                          width: 42,
-                                          height: 42,
-                                          decoration: BoxDecoration(
-                                            gradient: LinearGradient(
-                                              colors: _hasUnreadNotifs
-                                                  ? [
-                                                      primary.withValues(
-                                                        alpha: 0.18,
-                                                      ),
-                                                      primary.withValues(
-                                                        alpha: 0.08,
-                                                      ),
-                                                    ]
-                                                  : [
-                                                      tokens.panelElevated
-                                                          .withValues(
-                                                            alpha: 0.9,
-                                                          ),
-                                                      tokens.panel.withValues(
-                                                        alpha: 0.85,
-                                                      ),
-                                                    ],
-                                            ),
-                                            borderRadius: BorderRadius.circular(
-                                              12,
-                                            ),
-                                            border: Border.all(
-                                              color: _hasUnreadNotifs
-                                                  ? primary.withValues(
-                                                      alpha: 0.32,
-                                                    )
-                                                  : tokens.outline.withValues(
-                                                      alpha: 0.22,
-                                                    ),
-                                              width: 0.8,
-                                            ),
-                                            boxShadow: _hasUnreadNotifs
-                                                ? [
-                                                    BoxShadow(
-                                                      color: primary.withValues(
-                                                        alpha: 0.22,
-                                                      ),
-                                                      blurRadius: 14,
-                                                      spreadRadius: -4,
-                                                    ),
-                                                  ]
-                                                : null,
-                                          ),
-                                          child: Stack(
-                                            alignment: Alignment.center,
-                                            children: [
-                                              Icon(
-                                                _hasUnreadNotifs
-                                                    ? Icons
-                                                          .notifications_active_rounded
-                                                    : Icons
-                                                          .notifications_outlined,
-                                                color: _hasUnreadNotifs
-                                                    ? primary
-                                                    : colors.onSurface
-                                                          .withValues(
-                                                            alpha: 0.85,
-                                                          ),
-                                                size: 20,
-                                              ),
-                                              if (_navIndex != 1 &&
-                                                  _hasUnreadNotifs)
-                                                Positioned(
-                                                  top: 8,
-                                                  right: 8,
-                                                  child: Container(
-                                                    width: 9,
-                                                    height: 9,
-                                                    decoration: BoxDecoration(
-                                                      color: Colors.redAccent,
-                                                      shape: BoxShape.circle,
-                                                      border: Border.all(
-                                                        color: tokens
-                                                            .panelElevated,
-                                                        width: 1.4,
-                                                      ),
-                                                      boxShadow: [
-                                                        BoxShadow(
-                                                          color: Colors
-                                                              .redAccent
-                                                              .withValues(
-                                                                alpha: 0.5,
-                                                              ),
-                                                          blurRadius: 6,
-                                                        ),
-                                                      ],
-                                                    ),
-                                                  ),
-                                                ),
-                                            ],
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-
-                                  // Persona title — truly centered in the nav bar
-                                  Center(
-                                    child: GestureDetector(
-                                      onTap: () {
-                                        if (_hapticFeedbackEnabled) {
-                                          HapticGate.run(
-                                            HapticFeedback.selectionClick,
-                                          );
-                                        }
-                                        final homeAction =
-                                            LauncherHomeActionScope.maybeOf(
-                                              context,
-                                            );
-                                        if (homeAction != null) {
-                                          homeAction.onHome();
-                                        } else {
-                                          _onTitleTap();
-                                        }
-                                      },
-                                      onLongPress: _openDevConfigSheet,
-                                      child: Container(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 14,
-                                          vertical: 7,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          gradient: LinearGradient(
-                                            colors: [
-                                              primary.withValues(alpha: 0.13),
-                                              primary.withValues(alpha: 0.04),
-                                            ],
-                                          ),
-                                          borderRadius: BorderRadius.circular(
-                                            20,
-                                          ),
-                                          border: Border.all(
-                                            color: primary.withValues(
-                                              alpha: 0.18,
-                                            ),
-                                            width: 0.8,
-                                          ),
-                                        ),
-                                        child: Row(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            Container(
-                                              padding: const EdgeInsets.all(4),
-                                              decoration: BoxDecoration(
-                                                color: primary.withValues(
-                                                  alpha: 0.16,
-                                                ),
-                                                shape: BoxShape.circle,
-                                              ),
-                                              child: Icon(
-                                                Icons.favorite_rounded,
-                                                size: 11,
-                                                color: primary,
-                                              ),
-                                            ),
-                                            const SizedBox(width: 7),
-                                            Flexible(
-                                              child: Text(
-                                                WaifuProfiles.current.aiLabel,
-                                                maxLines: 1,
-                                                overflow: TextOverflow.ellipsis,
-                                                style: GoogleFonts.outfit(
-                                                  fontWeight: FontWeight.w800,
-                                                  letterSpacing: 1.4,
-                                                  color: colors.onSurface,
-                                                  fontSize: 13.5,
-                                                ),
-                                              ),
-                                            ),
-                                            const SizedBox(width: 7),
-                                            // 19px balancing spacer matching the 19px leading heart circle
-                                            const SizedBox(width: 19),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-            body: Container(
-              color: LauncherColors.surfaceDark, // Fallback dark background
-              child: Stack(
-                children: [
+            body: Column(
+              children: [
+                SafeArea(bottom: false, child: _buildAvatarArea()),
+                Expanded(
+                  child: Container(
+                    color: LauncherColors.surfaceDark,
+                    child: Stack(
+                      children: [
                   finalDecorativeBackground(themeMode),
                   if (_navIndex == 0 && !_liteModeEnabled)
                     Positioned.fill(
@@ -5708,7 +5260,6 @@ class _ChatHomePageState extends State<ChatHomePage>
                           return ChatUiHelpers.buildNavBody(
                             context: context,
                             navIndex: _navIndex,
-                            avatarArea: _buildAvatarArea(),
                             chatList: Column(
                               children: [
                                 // FEAT-AI-004: emotion chip for the latest voice turn.
@@ -5822,12 +5373,16 @@ class _ChatHomePageState extends State<ChatHomePage>
                       },
                       onDelete: _deleteSelectedMessages,
                     ),
-                ],
-              ),
-            ),
-          ),
-        );
-      },
+                 ],
+               ),
+             ),
+           ),
+           ],
+         ),
+       ),
+         );
+       },
+
     );
   }
 
@@ -5860,6 +5415,13 @@ class _ChatHomePageState extends State<ChatHomePage>
     );
   }
 
+  void _openNavDrawer() {
+    if (_hapticFeedbackEnabled) {
+      HapticGate.run(HapticFeedback.selectionClick);
+    }
+    _scaffoldKey.currentState?.openDrawer();
+  }
+
   Widget _buildAvatarArea() {
     return ChatHeaderArea(
       isSpeaking: _isSpeaking,
@@ -5871,7 +5433,8 @@ class _ChatHomePageState extends State<ChatHomePage>
       imageProviderFor: _imageProviderFor,
       chatImageAsset: _chatImageAsset,
       effectiveChatCustomPath: _effectiveChatCustomPath,
-      onLogoTap: _onLogoTap,
+      onLogoTap: _openNavDrawer,
+      onLogoLongPress: _openDevConfigSheet,
       onMicTap: () => unawaited(_toggleManualMic()),
       onAssistantModeChanged: (v) async {
         if (v != _assistantModeEnabled) await _toggleAssistantMode();

@@ -32,6 +32,17 @@ void main() {
     expect(find.text('content'), findsOneWidget);
   });
 
+  testWidgets('scrim still covers the keyboard-exposed strip when top inset '
+      'stays zero', (tester) async {
+    await tester.pumpWidget(
+      wrap(EdgeInsets.zero, viewInsets: const EdgeInsets.only(bottom: 300)),
+    );
+
+    final band = find.byKey(StatusBarScrim.scrimKey);
+    expect(band, findsOneWidget);
+    expect(tester.getSize(band).height, 10);
+  });
+
   testWidgets(
     'scrim covers the full revealed band while the keyboard is open and '
     'never eats taps',

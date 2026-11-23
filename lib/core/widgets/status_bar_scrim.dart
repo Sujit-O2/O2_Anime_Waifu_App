@@ -20,9 +20,8 @@ class StatusBarScrim extends StatelessWidget {
 
   final Widget child;
 
-  /// Near-black at 80%: reads as a status-bar scrim over light pages and is
-  /// nearly invisible over the app's dark pages/images.
-  static const Color color = Color(0xCC0B0B12);
+  /// Opaque near-black so a light page can never bleed through the band.
+  static const Color color = Color(0xFF0B0B12);
 
   /// Test hook — the painted band only exists while bars are revealed.
   static const ValueKey<String> scrimKey = ValueKey('status-bar-scrim');
@@ -31,7 +30,8 @@ class StatusBarScrim extends StatelessWidget {
   Widget build(BuildContext context) {
     final top = MediaQuery.paddingOf(context).top;
     final keyboardRevealed = MediaQuery.viewInsetsOf(context).bottom > 0;
-    if (top <= 0 || !keyboardRevealed) return child;
+    if (!keyboardRevealed) return child;
+    final scrimHeight = top > 0 ? top : 10.0;
     return Stack(
       fit: StackFit.passthrough,
       children: [
@@ -40,7 +40,7 @@ class StatusBarScrim extends StatelessWidget {
           start: 0,
           end: 0,
           top: 0,
-          height: top,
+          height: scrimHeight,
           child: const IgnorePointer(
             child: ExcludeSemantics(
               child: ColoredBox(key: scrimKey, color: color),
