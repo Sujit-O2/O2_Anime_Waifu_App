@@ -353,7 +353,7 @@ class _FeaturesHubPageState extends State<FeaturesHubPage>
       title: 'Games & Fun',
       emoji: '🎮',
       description: 'Play mini-games, earn XP, and have fun',
-      color: tokens.glowColor,
+      color: Colors.blueAccent,
       items: [
         _HubItem(
           label: 'Anime Wordle',
@@ -448,7 +448,7 @@ class _FeaturesHubPageState extends State<FeaturesHubPage>
       title: 'Daily Rituals',
       emoji: '💕',
       description: 'Daily actions, letters, and check-ins',
-      color: tokens.glowColor,
+      color: Colors.deepOrangeAccent,
       items: [
         _HubItem(
           label: 'ZT Diary',

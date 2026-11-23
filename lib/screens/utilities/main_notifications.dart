@@ -159,7 +159,7 @@ class _NotificationsPageState extends State<NotificationsPage>
           top: false,
           child: Column(
             children: [
-              SizedBox(height: MediaQuery.paddingOf(context).top + 58),
+              const SizedBox(height: 8),
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 8, 16, 12),
                 child: Row(

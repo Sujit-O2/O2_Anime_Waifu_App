@@ -5197,6 +5197,7 @@ class _ChatHomePageState extends State<ChatHomePage>
           },
           child: Scaffold(
             key: _scaffoldKey,
+            resizeToAvoidBottomInset: false,
             backgroundColor: theme.scaffoldBackgroundColor,
             extendBody: true,
             extendBodyBehindAppBar: _navIndex == 2 ? false : true,
@@ -5222,167 +5223,175 @@ class _ChatHomePageState extends State<ChatHomePage>
                     color: LauncherColors.surfaceDark,
                     child: Stack(
                       children: [
-                  finalDecorativeBackground(themeMode),
-                  if (_navIndex == 0 && !_liteModeEnabled)
-                    Positioned.fill(
-                      child: IgnorePointer(
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                              colors: [
-                                primary.withValues(alpha: 0.06),
-                                Colors.transparent,
-                                Colors.black.withValues(alpha: 0.12),
-                              ],
-                              stops: const [0.0, 0.55, 1.0],
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  if (_navIndex == 0)
-                    Positioned.fill(
-                      child: IgnorePointer(
-                        child: AnimatedOpacity(
-                          opacity: wallpaperDimOpacity,
-                          duration: const Duration(milliseconds: 180),
-                          curve: Curves.easeOut,
-                          child: const ColoredBox(color: Colors.black),
-                        ),
-                      ),
-                    ),
-                  Positioned.fill(
-                    child: Builder(
-                      builder: (context) {
-                        try {
-                          return ChatUiHelpers.buildNavBody(
-                            context: context,
-                            navIndex: _navIndex,
-                            chatList: Column(
-                              children: [
-                                // FEAT-AI-004: emotion chip for the latest voice turn.
-                                if (_lastVoiceEmotion != null)
-                                  Padding(
-                                    padding: const EdgeInsets.only(top: 6),
-                                    child: Chip(
-                                      avatar: Text(
-                                        _lastVoiceEmotion!.emotion.emoji,
-                                        style: const TextStyle(fontSize: 13),
-                                      ),
-                                      label: Text(
-                                        VoiceEmotionService.chipLabelFor(
-                                          _lastVoiceEmotion!,
-                                        ),
-                                        style: const TextStyle(fontSize: 12),
-                                      ),
-                                    ),
+                        finalDecorativeBackground(themeMode),
+                        if (_navIndex == 0 && !_liteModeEnabled)
+                          Positioned.fill(
+                            child: IgnorePointer(
+                              child: DecoratedBox(
+                                decoration: BoxDecoration(
+                                  gradient: LinearGradient(
+                                    begin: Alignment.topCenter,
+                                    end: Alignment.bottomCenter,
+                                    colors: [
+                                      primary.withValues(alpha: 0.06),
+                                      Colors.transparent,
+                                      Colors.black.withValues(alpha: 0.12),
+                                    ],
+                                    stops: const [0.0, 0.55, 1.0],
                                   ),
-                                Expanded(child: _buildChatList()),
-                              ],
-                            ),
-                            inputArea: _buildInputArea(),
-                            showScrollToBottom: _showScrollToBottom,
-                            onScrollToBottom: () =>
-                                _scrollToBottom(force: true),
-                            notificationsPage: const NotificationsPage(),
-                            featuresHubPage: FeaturesHubPage(
-                              onBack: () => setState(() => _navIndex = 0),
-                              onOpenCloudinary: () =>
-                                  setState(() => _navIndex = 12),
-                            ),
-                            settingsPage: SettingsPage(
-                              onNavigate: (i) => setState(() => _navIndex = i),
-                              onToggleWakeWord: _toggleWakeWordEnabled,
-                              onToggleAssistantMode: _toggleAssistantMode,
-                              onToggleProactiveMode: _toggleProactiveMode,
-                              onToggleIdleTimer: _toggleIdleTimer,
-                              onToggleLiteMode: _toggleLiteMode,
-                              onToggleAppLock: _toggleAppLock,
-                              onGrantFullAccess:
-                                  _grantFullAccessForBackgroundWake,
-                              onSetPersona: _setPersona,
-                              onSetVoiceModel: _setVoiceModel,
-                            ),
-                            themesPage: const ThemesPage(),
-                            devConfigPage: const DevConfigPage(),
-                            debugPage: const DebugPanel(),
-                            aboutPage: const AboutPage(),
-                            comingSoonPage: const VideosPage(),
-                          );
-                        } catch (e, st) {
-                          AppLogger.info(
-                            'General',
-                            'NavBody render error: $e\n$st',
-                          );
-                          return Center(
-                            child: Padding(
-                              padding: const EdgeInsets.all(24),
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  const Icon(
-                                    Icons.error_outline,
-                                    color: Colors.pinkAccent,
-                                    size: 48,
-                                  ),
-                                  const SizedBox(height: 16),
-                                  const Text(
-                                    'Render Error',
-                                    style: TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 18,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 8),
-                                  Text(
-                                    e.toString(),
-                                    textAlign: TextAlign.center,
-                                    style: const TextStyle(
-                                      color: Colors.white70,
-                                      fontSize: 12,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 16),
-                                  ElevatedButton(
-                                    onPressed: () => setState(() {}),
-                                    child: const Text('Retry'),
-                                  ),
-                                ],
+                                ),
                               ),
                             ),
-                          );
-                        }
-                      },
+                          ),
+                        if (_navIndex == 0)
+                          Positioned.fill(
+                            child: IgnorePointer(
+                              child: AnimatedOpacity(
+                                opacity: wallpaperDimOpacity,
+                                duration: const Duration(milliseconds: 180),
+                                curve: Curves.easeOut,
+                                child: const ColoredBox(color: Colors.black),
+                              ),
+                            ),
+                          ),
+                        Positioned.fill(
+                          child: Builder(
+                            builder: (context) {
+                              try {
+                                return ChatUiHelpers.buildNavBody(
+                                  context: context,
+                                  navIndex: _navIndex,
+                                  chatList: Column(
+                                    children: [
+                                      // FEAT-AI-004: emotion chip for the latest voice turn.
+                                      if (_lastVoiceEmotion != null)
+                                        Padding(
+                                          padding: const EdgeInsets.only(
+                                            top: 6,
+                                          ),
+                                          child: Chip(
+                                            avatar: Text(
+                                              _lastVoiceEmotion!.emotion.emoji,
+                                              style: const TextStyle(
+                                                fontSize: 13,
+                                              ),
+                                            ),
+                                            label: Text(
+                                              VoiceEmotionService.chipLabelFor(
+                                                _lastVoiceEmotion!,
+                                              ),
+                                              style: const TextStyle(
+                                                fontSize: 12,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      Expanded(child: _buildChatList()),
+                                    ],
+                                  ),
+                                  inputArea: _buildInputArea(),
+                                  showScrollToBottom: _showScrollToBottom,
+                                  onScrollToBottom: () =>
+                                      _scrollToBottom(force: true),
+                                  notificationsPage: const NotificationsPage(),
+                                  featuresHubPage: FeaturesHubPage(
+                                    onBack: () => setState(() => _navIndex = 0),
+                                    onOpenCloudinary: () =>
+                                        setState(() => _navIndex = 12),
+                                  ),
+                                  settingsPage: SettingsPage(
+                                    onNavigate: (i) =>
+                                        setState(() => _navIndex = i),
+                                    onToggleWakeWord: _toggleWakeWordEnabled,
+                                    onToggleAssistantMode: _toggleAssistantMode,
+                                    onToggleProactiveMode: _toggleProactiveMode,
+                                    onToggleIdleTimer: _toggleIdleTimer,
+                                    onToggleLiteMode: _toggleLiteMode,
+                                    onToggleAppLock: _toggleAppLock,
+                                    onGrantFullAccess:
+                                        _grantFullAccessForBackgroundWake,
+                                    onSetPersona: _setPersona,
+                                    onSetVoiceModel: _setVoiceModel,
+                                  ),
+                                  themesPage: const ThemesPage(),
+                                  devConfigPage: const DevConfigPage(),
+                                  debugPage: const DebugPanel(),
+                                  aboutPage: const AboutPage(),
+                                  comingSoonPage: const VideosPage(),
+                                );
+                              } catch (e, st) {
+                                AppLogger.info(
+                                  'General',
+                                  'NavBody render error: $e\n$st',
+                                );
+                                return Center(
+                                  child: Padding(
+                                    padding: const EdgeInsets.all(24),
+                                    child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        const Icon(
+                                          Icons.error_outline,
+                                          color: Colors.pinkAccent,
+                                          size: 48,
+                                        ),
+                                        const SizedBox(height: 16),
+                                        const Text(
+                                          'Render Error',
+                                          style: TextStyle(
+                                            color: Colors.white,
+                                            fontSize: 18,
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 8),
+                                        Text(
+                                          e.toString(),
+                                          textAlign: TextAlign.center,
+                                          style: const TextStyle(
+                                            color: Colors.white70,
+                                            fontSize: 12,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 16),
+                                        ElevatedButton(
+                                          onPressed: () => setState(() {}),
+                                          child: const Text('Retry'),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                );
+                              }
+                            },
+                          ),
+                        ),
+                        if (!_liteModeEnabled && _navIndex == 0)
+                          Positioned.fill(
+                            child: ParticleOverlay(key: _particleKey),
+                          ),
+                        // ── Multi-Select Delete Action Bar ────────────────────────────
+                        if (_isMultiSelectMode)
+                          ChatUiHelpers.buildDeleteActionBar(
+                            context: context,
+                            selectedCount: _selectedMessageIds.length,
+                            onCancel: () {
+                              setState(() {
+                                _isMultiSelectMode = false;
+                                _selectedMessageIds.clear();
+                              });
+                            },
+                            onDelete: _deleteSelectedMessages,
+                          ),
+                      ],
                     ),
                   ),
-                  if (!_liteModeEnabled && _navIndex == 0)
-                    Positioned.fill(child: ParticleOverlay(key: _particleKey)),
-                  // ── Multi-Select Delete Action Bar ────────────────────────────
-                  if (_isMultiSelectMode)
-                    ChatUiHelpers.buildDeleteActionBar(
-                      context: context,
-                      selectedCount: _selectedMessageIds.length,
-                      onCancel: () {
-                        setState(() {
-                          _isMultiSelectMode = false;
-                          _selectedMessageIds.clear();
-                        });
-                      },
-                      onDelete: _deleteSelectedMessages,
-                    ),
-                 ],
-               ),
-             ),
-           ),
-           ],
-         ),
-       ),
-         );
-       },
-
+                ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 
@@ -5435,6 +5444,8 @@ class _ChatHomePageState extends State<ChatHomePage>
       effectiveChatCustomPath: _effectiveChatCustomPath,
       onLogoTap: _openNavDrawer,
       onLogoLongPress: _openDevConfigSheet,
+      onNameTap: () =>
+          unawaited(Navigator.pushNamed(context, AppRouter.launcherHome)),
       onMicTap: () => unawaited(_toggleManualMic()),
       onAssistantModeChanged: (v) async {
         if (v != _assistantModeEnabled) await _toggleAssistantMode();

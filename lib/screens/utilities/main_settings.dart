@@ -455,14 +455,12 @@ class _SettingsPageState extends State<SettingsPage> {
     final colors = theme.colorScheme;
     final tokens = context.appTokens;
     final primary = colors.primary;
-    final topInset = MediaQuery.paddingOf(context).top;
     return SafeArea(
       top: false,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Offset for beast AppBar (58) + gap — prevents overlap with Zero Two top bar
-          SizedBox(height: topInset + 60),
+          const SizedBox(height: 8),
           O2PageHeader(
             title: 'Settings',
             subtitle: 'Control your waifu experience',

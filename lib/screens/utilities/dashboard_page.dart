@@ -657,7 +657,10 @@ class _AutoAnswerCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 8),
-            _Stat('Auto-answered', answered),
+            SizedBox(
+              width: double.infinity,
+              child: _Stat('Auto-answered', answered),
+            ),
           ],
         ),
       ),
@@ -737,7 +740,10 @@ class _AiReceptionistCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 10),
-            Row(
+            Wrap(
+              spacing: 4,
+              runSpacing: 8,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 _Stat('Calls', calls),
                 _Stat('AI handled', handled),
@@ -762,7 +768,8 @@ class _Stat extends StatelessWidget {
   final int value;
   const _Stat(this.label, this.value);
   @override
-  Widget build(BuildContext context) => Expanded(
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(minWidth: 76),
     child: Container(
       margin: const EdgeInsets.symmetric(horizontal: 4),
       padding: const EdgeInsets.all(10),
@@ -779,7 +786,13 @@ class _Stat extends StatelessWidget {
             style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 2),
-          Text(label, style: const TextStyle(fontSize: 11, color: Colors.grey)),
+          Text(
+            label,
+            textAlign: TextAlign.center,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontSize: 11, color: Colors.grey),
+          ),
         ],
       ),
     ),

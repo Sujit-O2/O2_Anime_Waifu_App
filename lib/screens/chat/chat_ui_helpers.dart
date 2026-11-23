@@ -119,7 +119,9 @@ class ChatUiHelpers {
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(20),
-        color: theme.colorScheme.onSurface.withValues(alpha: 0.85),
+        color: theme.colorScheme.surfaceContainerHighest.withValues(
+          alpha: 0.96,
+        ),
         border: Border.all(
           color: theme.colorScheme.error.withValues(alpha: 0.5),
           width: 1.2,
@@ -305,14 +307,7 @@ class ChatUiHelpers {
               Column(
                 children: [
                   Expanded(child: chatList),
-                  AnimatedPadding(
-                    duration: const Duration(milliseconds: 180),
-                    curve: Curves.easeOut,
-                    padding: EdgeInsets.only(
-                      bottom: MediaQuery.viewInsetsOf(context).bottom,
-                    ),
-                    child: inputArea,
-                  ),
+                  inputArea,
                 ],
               ),
               buildScrollToBottomButton(

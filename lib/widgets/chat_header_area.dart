@@ -29,6 +29,7 @@ class ChatHeaderArea extends StatelessWidget {
   final String? effectiveChatCustomPath;
   final VoidCallback onLogoTap;
   final VoidCallback? onLogoLongPress;
+  final VoidCallback? onNameTap;
   final VoidCallback? onMicTap;
   final ValueChanged<bool>? onAssistantModeChanged;
   final VoidCallback? onStopGeneration;
@@ -62,6 +63,7 @@ class ChatHeaderArea extends StatelessWidget {
     required this.effectiveChatCustomPath,
     required this.onLogoTap,
     this.onLogoLongPress,
+    this.onNameTap,
     required this.assistantModeEnabled,
     required this.isChatSearchActive,
     required this.onChatSearchActiveChanged,
@@ -111,7 +113,10 @@ class ChatHeaderArea extends StatelessWidget {
             : tokens.panelMuted.withValues(alpha: 0.46),
         border: active
             ? Border.all(color: accent.withValues(alpha: 0.4), width: 1.0)
-            : Border.all(color: tokens.outline.withValues(alpha: 0.3), width: 0.8),
+            : Border.all(
+                color: tokens.outline.withValues(alpha: 0.3),
+                width: 0.8,
+              ),
       ),
       alignment: Alignment.center,
       child: Row(
@@ -323,57 +328,64 @@ class ChatHeaderArea extends StatelessWidget {
           );
 
           final identity = Semantics(
+            button: onNameTap != null,
             label:
                 '${WaifuProfiles.current.name}, $statusText'
-                '${wakeEffectVisible ? ', wake word detected' : ''}',
-            child: ExcludeSemantics(
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Flexible(
-                    flex: 3,
-                    child: ShaderMask(
-                      shaderCallback: (bounds) => LinearGradient(
-                        colors: [primary, AppPalette.cFF00D1FF],
-                      ).createShader(bounds),
-                      child: Text(
-                        WaifuProfiles.current.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: GoogleFonts.outfit(
-                          color: Colors.white,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: 0.25,
-                          height: 1.1,
+                '${wakeEffectVisible ? ', wake word detected' : ''}'
+                '${onNameTap != null ? ', open O2 launcher home' : ''}',
+            onTap: onNameTap,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: onNameTap,
+              child: ExcludeSemantics(
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Flexible(
+                      flex: 3,
+                      child: ShaderMask(
+                        shaderCallback: (bounds) => LinearGradient(
+                          colors: [primary, AppPalette.cFF00D1FF],
+                        ).createShader(bounds),
+                        child: Text(
+                          WaifuProfiles.current.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: GoogleFonts.outfit(
+                            color: Colors.white,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: 0.25,
+                            height: 1.1,
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  const SizedBox(width: 5),
-                  statusDot,
-                  const SizedBox(width: 5),
-                  Flexible(
-                    flex: 2,
-                    child: Text(
-                      statusText,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.outfit(
-                        color: tokens.textSoft,
-                        fontSize: 9,
-                        height: 1.1,
-                        letterSpacing: 0.6,
-                        fontWeight: FontWeight.w700,
+                    const SizedBox(width: 5),
+                    statusDot,
+                    const SizedBox(width: 5),
+                    Flexible(
+                      flex: 2,
+                      child: Text(
+                        statusText,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: GoogleFonts.outfit(
+                          color: tokens.textSoft,
+                          fontSize: 9,
+                          height: 1.1,
+                          letterSpacing: 0.6,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
-                  ),
-                  if (wakeEffectVisible) ...[
-                    const SizedBox(width: 4),
-                    Icon(Icons.flash_on_rounded, color: primary, size: 11),
+                    if (wakeEffectVisible) ...[
+                      const SizedBox(width: 4),
+                      Icon(Icons.flash_on_rounded, color: primary, size: 11),
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
           );
@@ -676,7 +688,7 @@ class ChatHeaderArea extends StatelessWidget {
           if (!wide) {
             return SizedBox(
               width: double.infinity,
-              height: 55,
+              height: 66,
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   color: tokens.panel.withValues(alpha: 0.95),
@@ -689,27 +701,38 @@ class ChatHeaderArea extends StatelessWidget {
                 ),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 4),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            menuButton,
-            const SizedBox(width: 3),
-            avatarWidget,
-            const SizedBox(width: 3),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      menuButton,
+                      const SizedBox(width: 3),
+                      avatarWidget,
+                      const SizedBox(width: 3),
                       Expanded(
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
-                              WaifuProfiles.current.name,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: GoogleFonts.outfit(
-                                color: Colors.white,
-                                fontSize: 10,
-                                fontWeight: FontWeight.w800,
-                                height: 1.05,
+                            Semantics(
+                              button: onNameTap != null,
+                              label: 'Open O2 launcher home',
+                              onTap: onNameTap,
+                              child: GestureDetector(
+                                behavior: HitTestBehavior.opaque,
+                                onTap: onNameTap,
+                                child: ExcludeSemantics(
+                                  child: Text(
+                                    WaifuProfiles.current.name,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: GoogleFonts.outfit(
+                                      color: Colors.white,
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.w800,
+                                      height: 1.05,
+                                    ),
+                                  ),
+                                ),
                               ),
                             ),
                             Row(
@@ -782,14 +805,19 @@ class ChatHeaderArea extends StatelessWidget {
               top: 4,
               bottom: 2,
             ),
-            child: GlassCard(
-              margin: EdgeInsets.zero,
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-              glow: isListening || isSpeaking,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
+            child: SizedBox(
+              height: 66,
+              child: GlassCard(
+                margin: EdgeInsets.zero,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6,
+                ),
+                glow: isListening || isSpeaking,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
@@ -797,15 +825,16 @@ class ChatHeaderArea extends StatelessWidget {
                         const SizedBox(width: 8),
                         avatarWidget,
                         const SizedBox(width: 10),
-                      Expanded(child: identity),
-                      if (wide) const SizedBox(width: 10),
-                      if (wide) controlsWide,
-                      const SizedBox(width: 6),
-                      statsChip,
-                      conversationMenu,
-                    ],
-                  ),
-                ],
+                        Expanded(child: identity),
+                        if (wide) const SizedBox(width: 10),
+                        if (wide) controlsWide,
+                        const SizedBox(width: 6),
+                        statsChip,
+                        conversationMenu,
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
           );
