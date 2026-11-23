@@ -93,16 +93,17 @@ class ApiService {
   final _defaultUrl = ApiConfig.groqChatUrl;
   // Dynamic timeout handled by _getDynamicTimeout
 
-  Duration _getDynamicTimeout(String modelName) {
-    final base = _baseTimeoutFor(modelName);
+  Duration _getDynamicTimeout(String modelName, {Duration? minimumTimeout}) {
+    final base = minimumTimeout ?? _baseTimeoutFor(modelName);
     // AB83: adaptive timeouts — scale the per-model base by the rolling
     // average of real request latencies (tighten when fast, widen when slow,
     // clamped to [6 s, 2× base]) instead of trusting fixed 6–8 s guesses.
     if (_responseLatencyMs.isEmpty) return base;
     final avg =
         _responseLatencyMs.reduce((a, b) => a + b) / _responseLatencyMs.length;
+    final minMs = minimumTimeout == null ? 6000 : base.inMilliseconds;
     final scaled = (base.inMilliseconds * (avg / 4000)).round().clamp(
-      6000,
+      minMs,
       base.inMilliseconds * 2,
     );
     return Duration(milliseconds: scaled);
@@ -188,11 +189,13 @@ class ApiService {
     List<Map<String, dynamic>> messages, {
     String? modelOverride,
     bool includeCompanionContext = true,
+    Duration? requestTimeout,
   }) => AppLog.withCorrelationId<String>(
     () => _sendConversation(
       messages,
       modelOverride: modelOverride,
       includeCompanionContext: includeCompanionContext,
+      requestTimeout: requestTimeout,
     ),
   );
 
@@ -200,6 +203,7 @@ class ApiService {
     List<Map<String, dynamic>> messages, {
     String? modelOverride,
     required bool includeCompanionContext,
+    Duration? requestTimeout,
   }) async {
     var offlineMood = 'Normal';
     if (includeCompanionContext && messages.isNotEmpty) {
@@ -378,7 +382,10 @@ class ApiService {
       }
       try {
         final reqSw = Stopwatch()..start();
-        final timeout = _getDynamicTimeout(payload['model'].toString());
+        final timeout = _getDynamicTimeout(
+          payload['model'].toString(),
+          minimumTimeout: requestTimeout,
+        );
         final res = await AppLogger.measure<http.Response>(
           category: 'network',
           operation: 'ai_provider.request',

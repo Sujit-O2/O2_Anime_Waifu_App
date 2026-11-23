@@ -206,6 +206,7 @@ class _ChatHomePageState extends State<ChatHomePage>
   set _isManualMicSession(bool v) => _vp.isManualMicSession = v;
   bool _isSubmittingText = false;
   bool _apiDispatchInFlight = false;
+  int _apiGeneration = 0;
 
   /// L18 send-debounce clock + L15 optimistic-send orchestration live in
   /// [ChatSendCoordinator]; the State satisfies the host contract through
@@ -736,7 +737,10 @@ class _ChatHomePageState extends State<ChatHomePage>
           AppLogger.debug('Watchdog', 'Clearing stuck _isSubmittingText');
         _isSubmittingText = false;
       }
-      if (_isBusy && !_isManualMicSession && !_speechService.listening) {
+      if (_isBusy &&
+          !_apiDispatchInFlight &&
+          !_isManualMicSession &&
+          !_speechService.listening) {
         if (kDebugMode)
           AppLogger.debug(
             'Watchdog',
@@ -1969,12 +1973,14 @@ class _ChatHomePageState extends State<ChatHomePage>
     List<Map<String, dynamic>> payload, {
     int maxAttempts = 3,
     String? modelOverride,
+    Duration? requestTimeout,
   }) async {
     for (int attempt = 1; attempt <= maxAttempts; attempt++) {
       try {
         final reply = await _apiService.sendConversation(
           payload,
           modelOverride: modelOverride,
+          requestTimeout: requestTimeout,
         );
         if (reply.isNotEmpty) return reply;
       } catch (e) {
@@ -2030,72 +2036,88 @@ class _ChatHomePageState extends State<ChatHomePage>
                 ),
               ),
               const SizedBox(height: 12),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: reactions.map((emoji) {
-                  final isSelected = msg.reaction == emoji;
-                  return GestureDetector(
-                    onTap: () async {
-                      Navigator.pop(context);
-                      final isHeart = emoji == '❤️';
-                      final isNew = msg.reaction != emoji;
-                      setState(() {
-                        final idx = _messages.indexWhere((m) => m.id == msg.id);
-                        if (idx != -1) {
-                          _messages[idx] = _messages[idx].copyWith(
-                            reaction: isSelected ? null : emoji,
-                          );
-                        } else {
-                          // Fallback for pastMessages
-                          final pIdx = _cp.pastMessages.indexWhere(
-                            (m) => m.id == msg.id,
-                          );
-                          if (pIdx != -1) {
-                            _cp.pastMessages[pIdx] = _cp.pastMessages[pIdx]
-                                .copyWith(reaction: isSelected ? null : emoji);
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: reactions.map((emoji) {
+                    final isSelected = msg.reaction == emoji;
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 6),
+                      child: GestureDetector(
+                        onTap: () async {
+                          Navigator.pop(context);
+                          final isHeart = emoji == '❤️';
+                          final isNew = msg.reaction != emoji;
+                          setState(() {
+                            final idx = _messages.indexWhere(
+                              (m) => m.id == msg.id,
+                            );
+                            if (idx != -1) {
+                              _messages[idx] = _messages[idx].copyWith(
+                                reaction: isSelected ? null : emoji,
+                              );
+                            } else {
+                              // Fallback for pastMessages
+                              final pIdx = _cp.pastMessages.indexWhere(
+                                (m) => m.id == msg.id,
+                              );
+                              if (pIdx != -1) {
+                                _cp.pastMessages[pIdx] = _cp.pastMessages[pIdx]
+                                    .copyWith(
+                                      reaction: isSelected ? null : emoji,
+                                    );
+                              }
+                            }
+                          });
+                          if (isHeart && isNew && msg.role == 'assistant') {
+                            await AffectionService.instance.addPoints(5);
+                            if (mounted) setState(() {});
+                            _showInAppNotificationPopup('+5 affection ❤️');
                           }
-                        }
-                      });
-                      if (isHeart && isNew && msg.role == 'assistant') {
-                        await AffectionService.instance.addPoints(5);
-                        if (mounted) setState(() {});
-                        _showInAppNotificationPopup('+5 affection ❤️');
-                      }
-                      HapticGate.run(HapticFeedback.lightImpact);
-                      unawaited(_saveMemory());
-                    },
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 180),
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        gradient: isSelected
-                            ? tokens.heroGradient
-                            : LinearGradient(
-                                colors: <Color>[
-                                  tokens.panelElevated,
-                                  tokens.panelMuted,
-                                ],
-                              ),
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: isSelected
-                              ? colors.primary.withValues(alpha: 0.42)
-                              : tokens.outline,
+                          HapticGate.run(HapticFeedback.lightImpact);
+                          unawaited(_saveMemory());
+                        },
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 180),
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            gradient: isSelected
+                                ? tokens.heroGradient
+                                : LinearGradient(
+                                    colors: <Color>[
+                                      tokens.panelElevated,
+                                      tokens.panelMuted,
+                                    ],
+                                  ),
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: isSelected
+                                  ? colors.primary.withValues(alpha: 0.42)
+                                  : tokens.outline,
+                            ),
+                            boxShadow: isSelected
+                                ? <BoxShadow>[
+                                    BoxShadow(
+                                      color: colors.primary.withValues(
+                                        alpha: 0.22,
+                                      ),
+                                      blurRadius: 18,
+                                      spreadRadius: -2,
+                                    ),
+                                  ]
+                                : null,
+                          ),
+                          child: Text(
+                            emoji,
+                            style: const TextStyle(fontSize: 26),
+                          ),
                         ),
-                        boxShadow: isSelected
-                            ? <BoxShadow>[
-                                BoxShadow(
-                                  color: colors.primary.withValues(alpha: 0.22),
-                                  blurRadius: 18,
-                                  spreadRadius: -2,
-                                ),
-                              ]
-                            : null,
                       ),
-                      child: Text(emoji, style: const TextStyle(fontSize: 26)),
-                    ),
-                  );
-                }).toList(),
+                    );
+                  }).toList(),
+                ),
               ),
               const SizedBox(height: 8),
             ],
@@ -3635,8 +3657,6 @@ class _ChatHomePageState extends State<ChatHomePage>
   }
 
   Future<void> _handleTextInput() async {
-    // Capture whether a reply dispatch is already in flight before the send
-    // coordinator flips the busy flag for this new message.
     final wasBusyBeforeSend = _apiDispatchInFlight;
     if (_isSubmittingText) return;
 
@@ -3667,8 +3687,6 @@ class _ChatHomePageState extends State<ChatHomePage>
     );
     if (optimistic == null) return;
     var text = optimistic.content;
-    // The optimistic message is accepted; release the short submit lock so a
-    // second message can be queued while the first reply is still streaming.
     setSubmitting(false);
 
     try {
@@ -3686,9 +3704,6 @@ class _ChatHomePageState extends State<ChatHomePage>
       unawaited(ProactiveEngineService.instance.recordUserChat());
 
       if (wasBusyBeforeSend) {
-        // A reply is already in flight. Keep the user message in the transcript
-        // and let the active dispatch flush once when it finishes, so multiple
-        // queued messages are answered together instead of being dropped.
         _pendingReplyDispatch = true;
         return;
       }
@@ -4031,7 +4046,6 @@ class _ChatHomePageState extends State<ChatHomePage>
       // and this is a no-op.
       _commitOptimisticMessage();
       if (wasBusyBeforeSend) {
-        // Do not clear the busy flag owned by the in-flight dispatch.
         setSubmitting(false);
       } else {
         _resetInputLock();
@@ -4059,6 +4073,19 @@ class _ChatHomePageState extends State<ChatHomePage>
     if (mounted) setState(() => _selectedImage = null);
   }
 
+  bool _hasImageInLastMessage() {
+    if (_messages.isEmpty) return false;
+    final last = _messages.last;
+    return last.role == 'user' &&
+        last.imagePath != null &&
+        last.imagePath!.isNotEmpty;
+  }
+
+  bool _isCurrentApiGeneration(int generation) =>
+      !_isDisposed &&
+      generation == _apiGeneration &&
+      !_cancelGenerationRequested;
+
   Future<void> _sendToApiAndReply({required bool readOutReply}) async {
     if (_isDisposed) return;
     if (_messages.isEmpty) {
@@ -4073,14 +4100,16 @@ class _ChatHomePageState extends State<ChatHomePage>
     }
 
     _apiDispatchInFlight = true;
+    final generation = ++_apiGeneration;
     var schedulePendingDispatch = false;
     var pendingDispatchReadOut = false;
     var shouldEnsureWakeAfter = false;
 
+    final isVisionTurn = _hasImageInLastMessage();
     _cancelGenerationRequested = false;
     setState(() => _isBusy = true);
     _busyTimer?.cancel();
-    _busyTimer = Timer(const Duration(seconds: 90), () {
+    _busyTimer = Timer(Duration(seconds: isVisionTurn ? 240 : 90), () {
       if (_isBusy) {
         if (kDebugMode)
           AppLogger.debug(
@@ -4088,6 +4117,7 @@ class _ChatHomePageState extends State<ChatHomePage>
             'Busy watchdog fired — resetting _isBusy and cancelling pending request',
           );
         // Cancel pending dispatch and reset busy flag (fix #15)
+        _cancelGenerationRequested = true;
         _pendingReplyDispatch = false;
         _pendingReplyNeedsVoice = false;
         if (mounted) {
@@ -4200,12 +4230,18 @@ class _ChatHomePageState extends State<ChatHomePage>
 
       final visionModel = hasImageInLastMsg ? _defaultModel : null;
 
-      final reply = await _sendWithRetry(
-        payload,
-        modelOverride: visionModel,
-      ).timeout(const Duration(seconds: 60), onTimeout: () => '');
+      final reply =
+          await _sendWithRetry(
+            payload,
+            maxAttempts: isVisionTurn ? 1 : 3,
+            modelOverride: visionModel,
+            requestTimeout: isVisionTurn ? const Duration(seconds: 60) : null,
+          ).timeout(
+            Duration(seconds: isVisionTurn ? 180 : 60),
+            onTimeout: () => '',
+          );
 
-      if (_cancelGenerationRequested) return;
+      if (!_isCurrentApiGeneration(generation)) return;
 
       if (reply.isNotEmpty) {
         // L15: the user's message made it — promote the optimistic bubble to its
@@ -4387,6 +4423,7 @@ class _ChatHomePageState extends State<ChatHomePage>
                     assistantText =
                         'Here you go, ${WaifuProfiles.currentPetName[0].toUpperCase()}${WaifuProfiles.currentPetName.substring(1)}~ 💕';
                   }
+                  if (!_isCurrentApiGeneration(generation)) return;
                   _appendMessage(
                     ChatMessage(
                       role: 'assistant',
@@ -4408,6 +4445,7 @@ class _ChatHomePageState extends State<ChatHomePage>
               'Ahh, my camera is acting up right now, ${WaifuProfiles.currentPetName[0].toUpperCase()}${WaifuProfiles.currentPetName.substring(1)}~ 📸💔 Try again!';
         }
 
+        if (!_isCurrentApiGeneration(generation)) return;
         _appendMessage(ChatMessage(role: 'assistant', content: assistantText));
 
         // ── Relationship System: every successful AI reply earns affection ──
@@ -4441,12 +4479,10 @@ class _ChatHomePageState extends State<ChatHomePage>
           ).timeout(const Duration(seconds: 15), onTimeout: () {});
         }
       } else {
-        // L15: empty reply means the 60s wrapper timed out — nothing was
-        // delivered, so the optimistic bubble becomes retryable.
         _failOptimisticMessage('empty reply / timeout');
       }
     } catch (e) {
-      if (_cancelGenerationRequested) return;
+      if (!_isCurrentApiGeneration(generation)) return;
       if (kDebugMode) AppLogger.debug('API', 'Error: $e');
       // L15: surface the failure on the user's own bubble too, with retry.
       _failOptimisticMessage(e.toString());
@@ -4460,26 +4496,28 @@ class _ChatHomePageState extends State<ChatHomePage>
           : "I'm unable to process this right now, ${WaifuProfiles.currentPetName[0].toUpperCase()}${WaifuProfiles.currentPetName.substring(1)}. There seems to be a connection issue. Could you try again?";
       _appendMessage(ChatMessage(role: 'assistant', content: errorMsg));
     } finally {
-      _busyTimer?.cancel();
-      _apiDispatchInFlight = false;
-      if (mounted) {
-        setState(() => _isBusy = false);
-      } else {
-        _isBusy = false;
+      if (generation == _apiGeneration) {
+        _busyTimer?.cancel();
+        _apiDispatchInFlight = false;
+        if (mounted) {
+          setState(() => _isBusy = false);
+        } else {
+          _isBusy = false;
+        }
+        _suspendWakeWord = false;
+        _scrollToBottom();
+        _startIdleTimer(); // Restart idle timer after AI replies
+
+        final shouldDispatchPending = _pendingReplyDispatch;
+        final pendingReadOut = _pendingReplyNeedsVoice;
+        _pendingReplyDispatch = false;
+        _pendingReplyNeedsVoice = false;
+
+        schedulePendingDispatch = shouldDispatchPending && !_isDisposed;
+        pendingDispatchReadOut = pendingReadOut;
+        shouldEnsureWakeAfter =
+            !schedulePendingDispatch && (!readOutReply || !_isSpeaking);
       }
-      _suspendWakeWord = false;
-      _scrollToBottom();
-      _startIdleTimer(); // Restart idle timer after AI replies
-
-      final shouldDispatchPending = _pendingReplyDispatch;
-      final pendingReadOut = _pendingReplyNeedsVoice;
-      _pendingReplyDispatch = false;
-      _pendingReplyNeedsVoice = false;
-
-      schedulePendingDispatch = shouldDispatchPending && !_isDisposed;
-      pendingDispatchReadOut = pendingReadOut;
-      shouldEnsureWakeAfter =
-          !schedulePendingDispatch && (!readOutReply || !_isSpeaking);
     }
 
     if (schedulePendingDispatch) {

@@ -12,7 +12,6 @@ import 'settings_provider.dart';
 import 'persona_provider.dart';
 import 'companion_profile_provider.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
-import 'package:anime_waifu/models/ai_companion_profile.dart';
 import 'package:anime_waifu/services/waifu_profile_applier.dart';
 import 'package:anime_waifu/features/companion_actions/companion_quick_actions_settings.dart';
 
@@ -117,12 +116,14 @@ class _AppBootstrapState extends State<_AppBootstrap> {
       if (activeCompanion != null) {
         try {
           if (!mounted) return;
-          await WaifuProfileApplier.apply(context, activeCompanion.personaId);
-          await themeProvider.setAccentColor(activeCompanion.theme.color);
+          await WaifuProfileApplier.syncIdentity(
+            context,
+            activeCompanion.personaId,
+          );
         } catch (e, st) {
           AppLogger.warn(
             'AppBootstrap',
-            'Companion profile reskin skipped: $e\n$st',
+            'Companion profile identity sync skipped: $e\n$st',
           );
         }
       }

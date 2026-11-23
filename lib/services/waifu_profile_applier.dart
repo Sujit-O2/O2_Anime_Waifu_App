@@ -10,9 +10,11 @@ import 'package:provider/provider.dart';
 
 import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/core/providers/chat_provider.dart';
+import 'package:anime_waifu/core/providers/companion_profile_provider.dart';
 import 'package:anime_waifu/core/providers/persona_provider.dart';
 import 'package:anime_waifu/core/providers/settings_provider.dart';
 import 'package:anime_waifu/core/providers/theme_provider.dart';
+import 'package:anime_waifu/models/ai_companion_profile.dart';
 import 'package:anime_waifu/models/companion_identity.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/services/launcher_icon_service.dart';
@@ -34,15 +36,8 @@ import 'package:anime_waifu/services/launcher_icon_service.dart';
 class WaifuProfileApplier {
   const WaifuProfileApplier._();
 
-  static Future<WaifuProfile> apply(
-    BuildContext context,
-    String rawId, {
-    bool clearManualAccent = true,
-  }) async {
+  static Future<void> syncIdentity(BuildContext context, String rawId) async {
     final profile = WaifuProfiles.getById(rawId);
-
-    // 1. Persist canonical id FIRST so synchronous readers
-    //    (WaifuProfiles.current) flip immediately.
     try {
       await PrefsCache.instance.setString(
         PrefsKeys.selectedPersona,
@@ -51,6 +46,72 @@ class WaifuProfileApplier {
     } catch (e, st) {
       AppLogger.warn('WaifuProfileApplier', 'Caught: $e', e, st);
     }
+    try {
+      await context.read<PersonaProvider>().setPersona(profile.personaKey);
+    } catch (e, st) {
+      AppLogger.warn('WaifuProfileApplier', 'Caught: $e', e, st);
+    }
+    try {
+      context.read<ChatProvider>().selectedPersona = profile.personaKey;
+    } catch (e, st) {
+      AppLogger.warn('WaifuProfileApplier', 'Caught: $e', e, st);
+    }
+  }
+
+  static Future<void> _syncCompanionProfile(
+    BuildContext context,
+    String personaId,
+    String name, {
+    String? personaKey,
+  }) async {
+    try {
+      final profiles = context.read<CompanionProfileProvider>();
+      final key = personaKey ?? personaId;
+      AICompanionProfile? match;
+      for (final profile in profiles.profiles) {
+        if (profile.id == personaId ||
+            profile.personaId == personaId ||
+            profile.personaId == key) {
+          match = profile;
+          break;
+        }
+      }
+      final CompanionTheme theme = switch (personaId) {
+        'rem' => CompanionTheme.arcticBlue,
+        'celty' => CompanionTheme.toxicGreen,
+        'mikasa' => CompanionTheme.infernoRed,
+        _ => CompanionTheme.zeroTwoPink,
+      };
+      final active =
+          match ??
+          await profiles.create(
+            name: name,
+            personaId: personaId,
+            gender: CompanionGender.female,
+            personality: CompanionPersonality.deredere,
+            behavior: CompanionBehavior.friendly,
+            theme: theme,
+            affection: 65,
+            playfulness: 55,
+            jealousy: 20,
+            trust: 50,
+            dependency: 30,
+          );
+      if (match != null) await profiles.select(match);
+      context.read<ChatProvider>().setActiveCompanionProfile(active.id);
+    } catch (e, st) {
+      AppLogger.warn('WaifuProfileApplier', 'Caught: $e', e, st);
+    }
+  }
+
+  static Future<WaifuProfile> apply(
+    BuildContext context,
+    String rawId, {
+    bool clearManualAccent = true,
+  }) async {
+    final profile = WaifuProfiles.getById(rawId);
+
+    await syncIdentity(context, rawId);
 
     // 2. Theme — full app recolor. Must be in activeThemeModes or
     //    ThemeProvider.restore() would reject it on next launch.
@@ -95,25 +156,12 @@ class WaifuProfileApplier {
       }
     }
 
-    // 5. Persona + chat identity (prompt + history bucket).
-    try {
-      await context.read<PersonaProvider>().setPersona(profile.personaKey);
-    } catch (e, st) {
-      AppLogger.warn('WaifuProfileApplier', 'Caught: $e', e, st);
-    }
-    try {
-      context.read<ChatProvider>().selectedPersona = profile.personaKey;
-      try {
-        await PrefsCache.instance.setString(
-          PrefsKeys.selectedPersona,
-          profile.id,
-        );
-      } catch (e, st) {
-        AppLogger.warn('WaifuProfileApplier', 'Caught: $e', e, st);
-      }
-    } catch (e, st) {
-      AppLogger.warn('WaifuProfileApplier', 'Caught: $e', e, st);
-    }
+    await _syncCompanionProfile(
+      context,
+      profile.id,
+      profile.name,
+      personaKey: profile.personaKey,
+    );
 
     return profile;
   }
@@ -165,6 +213,13 @@ class WaifuProfileApplier {
     } catch (e, st) {
       AppLogger.warn('WaifuProfileApplier', 'Caught: $e', e, st);
     }
+
+    await _syncCompanionProfile(
+      context,
+      identity.id,
+      identity.name,
+      personaKey: identity.id,
+    );
 
     return visual;
   }
