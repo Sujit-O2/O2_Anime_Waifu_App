@@ -5278,7 +5278,7 @@ class _ChatHomePageState extends State<ChatHomePage>
                   ),
             body: Column(
               children: [
-                SafeArea(bottom: false, child: _buildAvatarArea()),
+                if (_navIndex == 0) _buildAvatarArea(),
                 Expanded(
                   child: Container(
                     color: LauncherColors.surfaceDark,
@@ -5506,7 +5506,7 @@ class _ChatHomePageState extends State<ChatHomePage>
       onLogoTap: _openNavDrawer,
       onLogoLongPress: _openDevConfigSheet,
       onNameTap: () =>
-          unawaited(Navigator.pushNamed(context, AppRouter.launcherHome)),
+          unawaited(AppRouter.push<void>(context, AppRouter.launcherHome)),
       onMicTap: () => unawaited(_toggleManualMic()),
       onAssistantModeChanged: (v) async {
         if (v != _assistantModeEnabled) await _toggleAssistantMode();

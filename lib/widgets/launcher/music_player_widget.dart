@@ -292,7 +292,7 @@ class _MusicPlayerWidgetState extends State<MusicPlayerWidget>
 
   void _openFullMusicPlayer() {
     HapticGate.run(HapticFeedback.lightImpact);
-    Navigator.of(context).pushNamed(AppRouter.musicPlayer);
+    unawaited(AppRouter.push<void>(context, AppRouter.musicPlayer));
   }
 
   @override

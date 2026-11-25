@@ -261,6 +261,7 @@ import 'package:anime_waifu/screens/admin/achievement_manager_page.dart';
 import 'package:anime_waifu/screens/admin/ab_testing_page.dart';
 
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:anime_waifu/services/security/dev_mode_guard.dart';
 
@@ -277,6 +278,15 @@ import 'package:anime_waifu/services/security/dev_mode_guard.dart';
 // TODO: Organize into sub-sections with barrel files
 class AppRouter {
   AppRouter._();
+
+  static Future<T?> push<T extends Object?>(
+    BuildContext context,
+    String routeName,
+  ) {
+    final router = GoRouter.maybeOf(context);
+    if (router != null) return router.push<T>(routeName);
+    return Navigator.of(context).pushNamed<T>(routeName);
+  }
 
   // ── Route Names ─────────────────────────────────────────────────────────
   // ── O2 Launcher Routes ──────────────────────────────────────────────────
