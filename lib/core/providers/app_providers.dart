@@ -116,14 +116,15 @@ class _AppBootstrapState extends State<_AppBootstrap> {
       if (activeCompanion != null) {
         try {
           if (!mounted) return;
-          await WaifuProfileApplier.syncIdentity(
+          await WaifuProfileApplier.apply(
             context,
             activeCompanion.personaId,
+            clearManualAccent: false,
           );
         } catch (e, st) {
           AppLogger.warn(
             'AppBootstrap',
-            'Companion profile identity sync skipped: $e\n$st',
+            'Companion profile apply skipped: $e\n$st',
           );
         }
       }

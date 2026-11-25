@@ -1,3 +1,4 @@
+import 'package:anime_waifu/services/waifu_profile_applier.dart';
 import 'package:anime_waifu/core/api_config.dart';
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:async';
@@ -270,8 +271,12 @@ class _DebugPanelState extends State<DebugPanel> {
   }
 
   Future<void> _setPersona(String persona) async {
-    _cp.selectedPersona = persona;
-    await PrefsCache.instance.setString('selected_persona_v1', persona);
+    try {
+      await WaifuProfileApplier.apply(context, persona);
+    } catch (_) {
+      _cp.selectedPersona = persona;
+      await PrefsCache.instance.setString('selected_persona_v1', persona);
+    }
     if (mounted) setState(() {});
   }
 

@@ -6,6 +6,7 @@ import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/core/app_config.dart';
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'package:anime_waifu/core/di/service_locator.dart';
+import 'package:anime_waifu/core/providers/persona_provider.dart';
 import 'package:anime_waifu/core/providers/settings_provider.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
@@ -125,6 +126,8 @@ class _MainDrawerState extends State<MainDrawer> {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<PersonaProvider?>();
+    context.watch<SettingsProvider?>();
     final screenWidth = MediaQuery.sizeOf(context).width;
     final drawerWidth = (screenWidth * 0.84).clamp(0.0, 320.0).toDouble();
 

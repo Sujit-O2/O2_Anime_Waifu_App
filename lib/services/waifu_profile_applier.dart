@@ -1,4 +1,7 @@
+import 'dart:io';
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
+import 'package:anime_waifu/core/notifiers/theme_notifiers.dart'
+    show themeNotifier;
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
@@ -58,7 +61,7 @@ class WaifuProfileApplier {
     }
   }
 
-  static Future<void> _syncCompanionProfile(
+  static Future<AICompanionProfile?> _syncCompanionProfile(
     BuildContext context,
     String personaId,
     String name, {
@@ -97,10 +100,12 @@ class WaifuProfileApplier {
             trust: 50,
             dependency: 30,
           );
-      if (match != null) await profiles.select(match);
+      await profiles.select(active);
       context.read<ChatProvider>().setActiveCompanionProfile(active.id);
+      return active;
     } catch (e, st) {
       AppLogger.warn('WaifuProfileApplier', 'Caught: $e', e, st);
+      return null;
     }
   }
 
@@ -113,17 +118,17 @@ class WaifuProfileApplier {
 
     await syncIdentity(context, rawId);
 
-    // 2. Theme — full app recolor. Must be in activeThemeModes or
-    //    ThemeProvider.restore() would reject it on next launch.
     try {
       await context.read<ThemeProvider>().setMode(profile.themeMode);
     } catch (e, st) {
       AppLogger.warn('WaifuProfileApplier', 'Caught: $e', e, st);
     }
+    try {
+      themeNotifier.value = profile.themeMode;
+    } catch (e, st) {
+      AppLogger.warn('WaifuProfileApplier', 'Caught: $e', e, st);
+    }
 
-    // 3. Accent — drop any manual override so the waifu theme's own
-    //    primary/accent is used. User can still override afterwards
-    //    via Theme Accent page.
     if (clearManualAccent) {
       try {
         await context.read<ThemeProvider>().setAccentColor(null);
@@ -132,22 +137,21 @@ class WaifuProfileApplier {
       }
     }
 
-    // 4. Outfit / chat image — all pics come from this waifu's folder.
     try {
       await context.read<SettingsProvider>().setOutfit(profile.outfit);
     } catch (e, st) {
       AppLogger.warn('WaifuProfileApplier', 'Caught: $e', e, st);
     }
 
-    // 4b. App icon — clear any custom override so the waifu's built-in icon shows.
     try {
       await context.read<SettingsProvider>().clearCustomAppIcon();
     } catch (e, st) {
       AppLogger.warn('WaifuProfileApplier', 'Caught: $e', e, st);
     }
 
-    // 4c. Native launcher icon + app name — Android only.
-    if (!kIsWeb) {
+    if (!kIsWeb &&
+        defaultTargetPlatform == TargetPlatform.android &&
+        !Platform.environment.containsKey('FLUTTER_TEST')) {
       try {
         await LauncherIconService.switchIcon(profile.id);
         await LauncherIconService.setAppName(profile.name);
@@ -156,12 +160,20 @@ class WaifuProfileApplier {
       }
     }
 
-    await _syncCompanionProfile(
+    final activeCompanion = await _syncCompanionProfile(
       context,
       profile.id,
       profile.name,
       personaKey: profile.personaKey,
     );
+
+    try {
+      await context.read<ChatProvider>().reloadChatHistory(
+        historyId: activeCompanion?.id ?? profile.id,
+      );
+    } catch (e, st) {
+      AppLogger.warn('WaifuProfileApplier', 'Caught: $e', e, st);
+    }
 
     return profile;
   }
@@ -214,12 +226,20 @@ class WaifuProfileApplier {
       AppLogger.warn('WaifuProfileApplier', 'Caught: $e', e, st);
     }
 
-    await _syncCompanionProfile(
+    final activeCompanion = await _syncCompanionProfile(
       context,
       identity.id,
       identity.name,
       personaKey: identity.id,
     );
+
+    try {
+      await context.read<ChatProvider>().reloadChatHistory(
+        historyId: activeCompanion?.id ?? identity.id,
+      );
+    } catch (e, st) {
+      AppLogger.warn('WaifuProfileApplier', 'Caught: $e', e, st);
+    }
 
     return visual;
   }

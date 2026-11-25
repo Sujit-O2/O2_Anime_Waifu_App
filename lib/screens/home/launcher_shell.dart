@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'package:anime_waifu/core/providers/persona_provider.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/screens/launcher/o2_launcher_home.dart';
 import 'package:anime_waifu/screens/launcher/app_drawer_page.dart';
 import 'package:flutter/material.dart';
@@ -6,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
 import 'package:anime_waifu/core/navigation/embedded_back_bridge.dart';
 import 'package:anime_waifu/widgets/launcher_home_action_scope.dart';
+import 'package:provider/provider.dart';
 
 /// LauncherShell wraps the O2 Launcher home, existing chat, and settings
 /// into a bottom-tab navigation shell with animated transitions.
@@ -166,10 +169,11 @@ class _LauncherShellState extends State<LauncherShell> {
   void _openAppsDrawer() => setState(() => _showAppDrawer = true);
   void _closeAppsDrawer() => setState(() => _showAppDrawer = false);
 
-  Widget _buildTab(int index) {
+  Widget _buildTab(int index, String waifuId, String personaKey) {
     switch (index) {
       case 0:
         return O2LauncherHome(
+          key: ValueKey('launcher_home_${waifuId}_$personaKey'),
           isListening: widget.isListening,
           onOpenChat: _openChat,
           onOpenAppsDrawer: _openAppsDrawer,
@@ -177,7 +181,10 @@ class _LauncherShellState extends State<LauncherShell> {
           onCommand: (cmd) => widget.onCommand?.call(cmd),
         );
       case 1:
-        return widget.chatWidget;
+        return KeyedSubtree(
+          key: ValueKey('chat_tab_${waifuId}_$personaKey'),
+          child: widget.chatWidget,
+        );
       default:
         return const SizedBox.shrink();
     }
@@ -211,6 +218,10 @@ class _LauncherShellState extends State<LauncherShell> {
 
   @override
   Widget build(BuildContext context) {
+    final personaKey =
+        context.watch<PersonaProvider?>()?.selectedPersona ?? 'Default';
+    final waifuId = WaifuProfiles.normalize(personaKey);
+
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
@@ -234,7 +245,10 @@ class _LauncherShellState extends State<LauncherShell> {
                     },
                     child: IndexedStack(
                       index: _currentIndex,
-                      children: [_buildTab(0), _buildTab(1)],
+                      children: [
+                        _buildTab(0, waifuId, personaKey),
+                        _buildTab(1, waifuId, personaKey),
+                      ],
                     ),
                   ),
                 ],

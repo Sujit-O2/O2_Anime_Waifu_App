@@ -1,3 +1,4 @@
+import 'package:anime_waifu/core/router/app_router.dart';
 import 'package:anime_waifu/core/providers/companion_profile_provider.dart';
 import 'package:anime_waifu/core/providers/chat_provider.dart';
 import 'package:anime_waifu/core/providers/theme_provider.dart';
@@ -165,8 +166,16 @@ class _ProfileWizardScreenState extends State<ProfileWizardScreen> {
       await WaifuProfileApplier.apply(context, profile.personaId);
       await themeProvider.setAccentColor(profile.theme.color);
       O2Haptics.success();
-      if (mounted)
-        Navigator.of(context).pushNamedAndRemoveUntil('/chat', (_) => false);
+      if (mounted) {
+        if (Navigator.of(context).canPop()) {
+          Navigator.of(context).pop();
+        } else {
+          Navigator.of(context).pushNamedAndRemoveUntil(
+            AppRouter.launcherHome,
+            (_) => false,
+          );
+        }
+      }
     } catch (error) {
       if (mounted) {
         O2Haptics.error();

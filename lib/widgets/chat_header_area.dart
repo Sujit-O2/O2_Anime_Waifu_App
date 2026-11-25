@@ -1,6 +1,5 @@
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/config/app_palette.dart';
-import 'package:anime_waifu/core/theme/o2_design_system.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:anime_waifu/widgets/reactive_pulse.dart';
@@ -87,27 +86,23 @@ class ChatHeaderArea extends StatelessWidget {
   Widget _controlButton({
     required BuildContext context,
     required IconData icon,
-    required String label,
     required String semanticLabel,
     required bool active,
     required Color accent,
     required VoidCallback? onTap,
-    bool showLabel = false,
     bool compact = false,
   }) {
     final tokens = context.appTokens;
     final button = AnimatedContainer(
       duration: tokens.animFast,
       curve: Curves.easeOutCubic,
-      constraints: BoxConstraints(
-        minHeight: compact ? 15 : O2Dimensions.minTouchTarget,
-        minWidth: compact ? 32 : O2Dimensions.minTouchTarget,
+      constraints: BoxConstraints.tightFor(
+        width: compact ? 30 : 36,
+        height: compact ? 30 : 36,
       ),
-      padding: compact
-          ? EdgeInsets.zero
-          : EdgeInsets.symmetric(horizontal: showLabel ? 8 : 6, vertical: 6),
+      padding: EdgeInsets.zero,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(10),
+        shape: BoxShape.circle,
         color: active
             ? accent.withValues(alpha: 0.16)
             : tokens.panelMuted.withValues(alpha: 0.46),
@@ -119,30 +114,10 @@ class ChatHeaderArea extends StatelessWidget {
               ),
       ),
       alignment: Alignment.center,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            icon,
-            size: compact ? 11 : 16,
-            color: active ? accent : tokens.textMuted,
-          ),
-          if (showLabel) ...[
-            const SizedBox(width: 4),
-            Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: GoogleFonts.outfit(
-                color: active ? accent : tokens.textSoft,
-                fontSize: 10,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 0.3,
-              ),
-            ),
-          ],
-        ],
+      child: Icon(
+        icon,
+        size: compact ? 15 : 18,
+        color: active ? accent : tokens.textMuted,
       ),
     );
     return Tooltip(
@@ -155,7 +130,7 @@ class ChatHeaderArea extends StatelessWidget {
         child: Material(
           type: MaterialType.transparency,
           child: InkWell(
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(999),
             onTap: onTap,
             child: ExcludeSemantics(child: button),
           ),
@@ -183,7 +158,7 @@ class ChatHeaderArea extends StatelessWidget {
           final primary = theme.colorScheme.primary;
           final viewPadding = MediaQuery.paddingOf(context);
           final wide = constraints.maxWidth >= 600;
-          final avatarSize = wide ? 48.0 : 32.0;
+          final avatarSize = wide ? 52.0 : 36.0;
 
           final statusText = isSpeaking
               ? 'DECODING SPEECH...'
@@ -354,7 +329,7 @@ class ChatHeaderArea extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: GoogleFonts.outfit(
                             color: Colors.white,
-                            fontSize: 14,
+                            fontSize: 15,
                             fontWeight: FontWeight.w800,
                             letterSpacing: 0.25,
                             height: 1.1,
@@ -373,7 +348,7 @@ class ChatHeaderArea extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: GoogleFonts.outfit(
                           color: tokens.textSoft,
-                          fontSize: 9,
+                          fontSize: 10,
                           height: 1.1,
                           letterSpacing: 0.6,
                           fontWeight: FontWeight.w700,
@@ -392,7 +367,6 @@ class ChatHeaderArea extends StatelessWidget {
 
           Widget control({
             required IconData icon,
-            required String label,
             required String semanticLabel,
             required bool active,
             required Color accent,
@@ -401,12 +375,10 @@ class ChatHeaderArea extends StatelessWidget {
             return _controlButton(
               context: context,
               icon: icon,
-              label: label,
               semanticLabel: semanticLabel,
               active: active,
               accent: accent,
               onTap: onTap,
-              showLabel: wide,
               compact: !wide,
             );
           }
@@ -414,7 +386,6 @@ class ChatHeaderArea extends StatelessWidget {
           final controls = <Widget>[
             control(
               icon: Icons.bolt_rounded,
-              label: wakeWordRunning ? 'WAKE ON' : 'WAKE OFF',
               semanticLabel: wakeWordRunning
                   ? 'Wake word on. Tap to refresh'
                   : 'Wake word off. Tap to enable',
@@ -427,7 +398,6 @@ class ChatHeaderArea extends StatelessWidget {
             ),
             control(
               icon: isListening ? Icons.mic_rounded : Icons.mic_none_rounded,
-              label: isListening ? 'MIC LIVE' : 'MIC',
               semanticLabel: isListening
                   ? 'Microphone live. Tap to stop listening'
                   : 'Microphone off. Tap to start listening',
@@ -439,7 +409,6 @@ class ChatHeaderArea extends StatelessWidget {
               icon: assistantModeEnabled
                   ? Icons.auto_awesome_rounded
                   : Icons.auto_awesome_outlined,
-              label: assistantModeEnabled ? 'BG ON' : 'BG OFF',
               semanticLabel: assistantModeEnabled
                   ? 'Background assistant on. Tap to turn off'
                   : 'Background assistant off. Tap to turn on',
@@ -449,26 +418,9 @@ class ChatHeaderArea extends StatelessWidget {
                   ? null
                   : () => onAssistantModeChanged!(!assistantModeEnabled),
             ),
-            control(
-              icon: isChatSearchActive
-                  ? Icons.search_off_rounded
-                  : Icons.search_rounded,
-              label: 'SEARCH',
-              semanticLabel: isChatSearchActive
-                  ? 'Close chat search and clear query'
-                  : 'Open chat search',
-              active: isChatSearchActive,
-              accent: Colors.orangeAccent,
-              onTap: () {
-                final next = !isChatSearchActive;
-                onChatSearchActiveChanged(next);
-                if (!next) onChatSearchClear();
-              },
-            ),
             if (isBusy && onStopGeneration != null)
               control(
                 icon: Icons.stop_rounded,
-                label: 'STOP',
                 semanticLabel: 'Stop generating reply',
                 active: true,
                 accent: Colors.redAccent,
@@ -476,19 +428,27 @@ class ChatHeaderArea extends StatelessWidget {
               ),
           ];
 
-          final controlsWide = Row(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              for (var i = 0; i < controls.length; i++) ...[
-                if (i > 0) const SizedBox(width: 6),
-                controls[i],
-              ],
-            ],
-          );
-          final narrowControls = isBusy && controls.length > 4
-              ? [controls[0], controls[1], controls[3], controls[4]]
-              : controls.take(4).toList();
+          Widget controlStrip({required bool compact}) {
+            return ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: compact ? 128 : 260),
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                reverse: true,
+                padding: EdgeInsets.symmetric(horizontal: compact ? 2 : 4),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (var i = 0; i < controls.length; i++) ...[
+                      if (i > 0) SizedBox(width: compact ? 3 : 6),
+                      controls[i],
+                    ],
+                  ],
+                ),
+              ),
+            );
+          }
+
+          final controlsWide = controlStrip(compact: false);
 
           final statsChip = Semantics(
             label: 'Affection: ${AffectionService.instance.points} points',
@@ -662,13 +622,13 @@ class ChatHeaderArea extends StatelessWidget {
             child: Material(
               type: MaterialType.transparency,
               child: InkWell(
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(999),
                 onTap: onLogoTap,
                 child: Container(
-                  width: wide ? 34 : 30,
-                  height: wide ? 34 : 30,
+                  width: wide ? 36 : 32,
+                  height: wide ? 36 : 32,
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(10),
+                    shape: BoxShape.circle,
                     color: tokens.panelMuted.withValues(alpha: 0.46),
                     border: Border.all(
                       color: tokens.outline.withValues(alpha: 0.3),
@@ -677,7 +637,7 @@ class ChatHeaderArea extends StatelessWidget {
                   ),
                   child: Icon(
                     Icons.menu_rounded,
-                    size: wide ? 17 : 15,
+                    size: wide ? 18 : 16,
                     color: primary,
                   ),
                 ),
@@ -688,7 +648,7 @@ class ChatHeaderArea extends StatelessWidget {
           if (!wide) {
             return SizedBox(
               width: double.infinity,
-              height: 66,
+              height: 70,
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   color: tokens.panel.withValues(alpha: 0.95),
@@ -700,7 +660,7 @@ class ChatHeaderArea extends StatelessWidget {
                   ),
                 ),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  padding: const EdgeInsets.fromLTRB(8, 0, 4, 0),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
@@ -727,7 +687,7 @@ class ChatHeaderArea extends StatelessWidget {
                                     overflow: TextOverflow.ellipsis,
                                     style: GoogleFonts.outfit(
                                       color: Colors.white,
-                                      fontSize: 10,
+                                      fontSize: 12,
                                       fontWeight: FontWeight.w800,
                                       height: 1.05,
                                     ),
@@ -747,7 +707,7 @@ class ChatHeaderArea extends StatelessWidget {
                                     overflow: TextOverflow.ellipsis,
                                     style: GoogleFonts.outfit(
                                       color: tokens.textSoft,
-                                      fontSize: 7,
+                                      fontSize: 9,
                                       fontWeight: FontWeight.w700,
                                       height: 1.05,
                                     ),
@@ -762,7 +722,7 @@ class ChatHeaderArea extends StatelessWidget {
                                       '${AffectionService.instance.points} pts',
                                       style: GoogleFonts.outfit(
                                         color: LauncherColors.red,
-                                        fontSize: 7,
+                                        fontSize: 9,
                                         fontWeight: FontWeight.w800,
                                       ),
                                     ),
@@ -775,19 +735,8 @@ class ChatHeaderArea extends StatelessWidget {
                       ),
                       const SizedBox(width: 3),
                       Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 5,
-                          vertical: 10,
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            for (var i = 0; i < narrowControls.length; i++) ...[
-                              if (i > 0) const SizedBox(width: 3),
-                              narrowControls[i],
-                            ],
-                          ],
-                        ),
+                        padding: const EdgeInsets.symmetric(vertical: 10),
+                        child: controlStrip(compact: true),
                       ),
                       const SizedBox(width: 4),
                       conversationMenu,
@@ -800,13 +749,13 @@ class ChatHeaderArea extends StatelessWidget {
 
           return Padding(
             padding: EdgeInsets.only(
-              left: 10 + viewPadding.left,
+              left: 14 + viewPadding.left,
               right: 10 + viewPadding.right,
               top: 0,
               bottom: 2,
             ),
             child: SizedBox(
-              height: 66,
+              height: 70,
               child: GlassCard(
                 margin: EdgeInsets.zero,
                 padding: const EdgeInsets.symmetric(

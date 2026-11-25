@@ -1,3 +1,4 @@
+import 'package:anime_waifu/core/router/app_router.dart';
 import 'package:anime_waifu/core/providers/companion_profile_provider.dart';
 import 'package:anime_waifu/core/providers/chat_provider.dart';
 import 'package:anime_waifu/core/providers/theme_provider.dart';
@@ -130,7 +131,14 @@ class CompanionProfilesPage extends StatelessWidget {
       // Profile activation remains available even if an optional reskin fails.
     }
     if (context.mounted) {
-      Navigator.of(context).pushNamedAndRemoveUntil('/chat', (route) => false);
+      if (Navigator.of(context).canPop()) {
+        Navigator.of(context).pop();
+      } else {
+        Navigator.of(context).pushNamedAndRemoveUntil(
+          AppRouter.launcherHome,
+          (route) => false,
+        );
+      }
     }
   }
 

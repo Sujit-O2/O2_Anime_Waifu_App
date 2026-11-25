@@ -16,6 +16,7 @@ import 'package:anime_waifu/core/system_prompt_builder.dart';
 import 'package:anime_waifu/l10n/app_localizations.dart';
 import 'package:anime_waifu/core/providers/chat_provider.dart';
 import 'package:anime_waifu/core/providers/companion_profile_provider.dart';
+import 'package:anime_waifu/core/providers/persona_provider.dart';
 import 'package:anime_waifu/services/companion/autonomous_companion_engine.dart';
 import 'package:anime_waifu/services/avatar/avatar_lipsync_service.dart';
 import 'package:anime_waifu/services/profile/profile_context_builder.dart';
@@ -518,10 +519,31 @@ class _ChatHomePageState extends State<ChatHomePage>
   late final String _lifecycleScopeId;
   Timer? _shareIntentStreamTimer;
   Timer? _shareIntentInitialTimer;
+  String? _lastLoadedChatHistoryId;
+  String? _lastLoadedPersona;
+  VoidCallback? _chatProviderListener;
+
+  void _onChatProviderChanged() {
+    if (!mounted || _isDisposed) return;
+    final currentHistoryId = _cp.chatHistoryId;
+    final currentPersona = _cp.selectedPersona;
+    if (currentHistoryId != _lastLoadedChatHistoryId ||
+        currentPersona != _lastLoadedPersona) {
+      _lastLoadedChatHistoryId = currentHistoryId;
+      _lastLoadedPersona = currentPersona;
+      _selectedPersona = currentPersona;
+      unawaited(_loadMemory());
+      setState(() {});
+    }
+  }
 
   @override
   void initState() {
     super.initState();
+    _lastLoadedChatHistoryId = _cp.chatHistoryId;
+    _lastLoadedPersona = _cp.selectedPersona;
+    _chatProviderListener = _onChatProviderChanged;
+    _cp.addListener(_chatProviderListener!);
     unawaited(AutonomousCompanionEngine.instance.initialize());
     _lifecycleScopeId = 'chat_home_${identityHashCode(this)}';
     AppStateLifecycleCoordinator.instance.registerScreenScope(
@@ -2346,6 +2368,10 @@ class _ChatHomePageState extends State<ChatHomePage>
   @override
   void dispose() {
     _isDisposed = true;
+    if (_chatProviderListener != null) {
+      _cp.removeListener(_chatProviderListener!);
+      _chatProviderListener = null;
+    }
     CompanionActionRegistry.instance.unregisterAll(
       _companionRegisteredActionIds,
     );
@@ -5226,6 +5252,8 @@ class _ChatHomePageState extends State<ChatHomePage>
 
   @override
   Widget build(BuildContext context) {
+    context.watch<PersonaProvider?>();
+    context.watch<SettingsProvider?>();
     return ValueListenableBuilder<AppThemeMode>(
       valueListenable: themeNotifier,
       builder: (context, themeMode, _) {

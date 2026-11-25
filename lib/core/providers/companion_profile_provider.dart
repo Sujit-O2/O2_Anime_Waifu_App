@@ -86,14 +86,13 @@ class CompanionProfileProvider extends ChangeNotifier {
             personaId: profile.id,
           );
         }
-        final cloudMessages = await FirestoreService().loadChatHistory(
-          personaId: legacyPersonaId,
-        );
+        final cloudMessages = await FirestoreService()
+            .loadChatHistory(personaId: legacyPersonaId)
+            .timeout(const Duration(milliseconds: 1500));
         if (cloudMessages.isNotEmpty) {
-          await FirestoreService().saveChatHistory(
-            cloudMessages,
-            personaId: profile.id,
-          );
+          await FirestoreService()
+              .saveChatHistory(cloudMessages, personaId: profile.id)
+              .timeout(const Duration(milliseconds: 1500));
         }
       } catch (e) {
         // The new profile still works if migrating old chat history is offline.
