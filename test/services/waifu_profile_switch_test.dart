@@ -13,23 +13,57 @@ import 'package:anime_waifu/screens/home/launcher_shell.dart';
 import 'package:anime_waifu/services/security_privacy/privacy_mode_service.dart';
 import 'package:anime_waifu/services/waifu_profile_applier.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+import 'package:sqflite/sqflite.dart';
+import '../utils/method_channel_mocks.dart';
+
+void _setUpSqfliteMock() {
+  databaseFactoryOrNull ??= databaseFactorySqflitePlugin;
+  TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+      .setMockMethodCallHandler(const MethodChannel('com.tekartik.sqflite'), (
+        call,
+      ) async {
+        switch (call.method) {
+          case 'getDatabasesPath':
+            return '/tmp/waifu_switch_test_dbs';
+          case 'openDatabase':
+            return 1;
+          case 'query':
+            return <Map<String, Object?>>[];
+          case 'rawInsert':
+          case 'insert':
+            return 1;
+          case 'update':
+            return 1;
+          case 'delete':
+            return 1;
+          case 'execute':
+            return null;
+          default:
+            return null;
+        }
+      });
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  sqfliteFfiInit();
-  databaseFactory = databaseFactoryFfi;
 
   setUp(() async {
+    _setUpSqfliteMock();
+    MethodChannelMocks.setUp();
     FlutterSecureStorage.setMockInitialValues({});
-    PrivacyModeService.instance.setEnabled(true);
-    SharedPreferences.setMockInitialValues({});
+    PrivacyModeService.instance.crashlyticsOverride = (_) async {};
+    SharedPreferences.setMockInitialValues({
+      PrefsKeys.zeroTelemetryMode: true,
+    });
     await PrefsCache.ensureInitialized();
   });
+
+  tearDown(MethodChannelMocks.tearDown);
 
   testWidgets('WaifuProfileApplier.apply switches from Zero Two to Mikasa completely', (
     tester,
