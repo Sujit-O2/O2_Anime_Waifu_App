@@ -15,6 +15,7 @@ import 'package:anime_waifu/core/router/app_info_cache.dart';
 import 'package:anime_waifu/services/app_log.dart';
 import 'package:anime_waifu/services/security_privacy/privacy_mode_service.dart';
 import 'package:anime_waifu/services/integrations/ai_receptionist_service.dart';
+import 'package:anime_waifu/services/launcher/launcher_search_service.dart';
 // Voice call screen removed per user request
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/utils/unawaited_handler.dart' as async_utils;
@@ -127,6 +128,7 @@ Future<void> main() async {
   // for AppConfig) so UI that needs the version never pays for the platform
   // channel round-trip itself.
   warmAppInfo();
+  unawaited(LauncherSearchService.instance.preloadApps());
 
   // ⚡ PERFORMANCE: Run app immediately — don't block on heavy services.
   // B1: kept inside `runZonedGuarded`; the zone handler shares the

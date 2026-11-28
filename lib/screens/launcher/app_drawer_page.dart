@@ -24,7 +24,7 @@ class AppDrawerPage extends StatefulWidget {
 class _AppDrawerPageState extends State<AppDrawerPage> {
   List<AppInfo> _allApps = [];
   List<AppInfo> _filteredApps = [];
-  bool _isLoading = true;
+  bool _isLoading = false;
   String? _error;
   String _searchQuery = '';
   final TextEditingController _searchController = TextEditingController();
@@ -234,20 +234,20 @@ class _AppDrawerPageState extends State<AppDrawerPage> {
         });
       }
     } else if (mounted) {
-      setState(() {
-        _isLoading = true;
-        _error = null;
-      });
+      setState(() => _error = null);
     }
 
     try {
-      final apps = _sortedApps(
-        await FlutterDeviceApps.listApps(
+      await LauncherSearchService.instance.preloadApps();
+      var loaded = LauncherSearchService.instance.cachedApps;
+      if (loaded.isEmpty) {
+        loaded = await FlutterDeviceApps.listApps(
           includeSystem: true,
           onlyLaunchable: true,
           includeIcons: false,
-        ),
-      );
+        );
+      }
+      final apps = _sortedApps(loaded);
       _cacheCategories(apps);
       if (mounted) {
         setState(() {

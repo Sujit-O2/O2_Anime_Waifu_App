@@ -123,7 +123,7 @@ class _LauncherShellState extends State<LauncherShell> {
       statusBarColor: const Color(0xFF0B0B12),
       statusBarIconBrightness: Brightness.light,
       statusBarBrightness: Brightness.dark,
-      systemNavigationBarColor: Colors.transparent,
+      systemNavigationBarColor: const Color(0xFF0B0B12),
       systemNavigationBarIconBrightness: icons,
       systemNavigationBarDividerColor: Colors.transparent,
       systemStatusBarContrastEnforced: false,

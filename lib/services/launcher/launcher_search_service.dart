@@ -1,7 +1,9 @@
 import 'dart:async';
+import 'dart:convert';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_device_apps/flutter_device_apps.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/services/launcher/android_bridge.dart';
 
 /// LauncherSearchService — Unified search across apps, contacts, settings.
@@ -12,8 +14,12 @@ class LauncherSearchService {
   LauncherSearchService._();
   static final LauncherSearchService instance = LauncherSearchService._();
 
+  static const _appCacheKey = 'launcher_app_cache_v1';
+
   List<AppInfo> _cachedApps = [];
   bool _appsLoaded = false;
+  bool _freshAppsLoaded = false;
+  Future<void>? _preloadFuture;
 
   List<AppInfo> get cachedApps => List<AppInfo>.from(_cachedApps);
 
@@ -21,23 +27,80 @@ class LauncherSearchService {
 
   // ── Cache Apps ──────────────────────────────────────────────────────
 
-  Future<void> preloadApps() async {
-    if (_appsLoaded) return;
+  Future<void> preloadApps() {
+    if (_freshAppsLoaded) return Future.value();
+    return _preloadFuture ??= _preloadApps();
+  }
+
+  Future<void> _preloadApps() async {
     try {
-      _cachedApps = await FlutterDeviceApps.listApps(
+      if (_cachedApps.isEmpty) await _restoreCachedApps();
+      final apps = await FlutterDeviceApps.listApps(
         includeSystem: true,
         onlyLaunchable: true,
         includeIcons: false,
       );
-      _appsLoaded = true;
+      if (apps.isNotEmpty) {
+        _cachedApps = apps;
+        await _persistApps(apps);
+      }
+      _appsLoaded = _cachedApps.isNotEmpty;
+      _freshAppsLoaded = true;
     } catch (e, st) {
       AppLogger.warn('LauncherSearch', 'Caught: $e', e, st);
+      _appsLoaded = _cachedApps.isNotEmpty;
+    } finally {
+      _preloadFuture = null;
+    }
+  }
+
+  Future<void> _restoreCachedApps() async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString(_appCacheKey);
+    if (raw == null || raw.isEmpty) return;
+    final decoded = jsonDecode(raw);
+    if (decoded is! List) return;
+    final restored = decoded
+        .whereType<Map<dynamic, dynamic>>()
+        .map(
+          (entry) => AppInfo(
+            packageName: entry['packageName']?.toString(),
+            appName: entry['appName']?.toString(),
+          ),
+        )
+        .where((app) => (app.packageName ?? '').isNotEmpty)
+        .toList();
+    if (restored.isNotEmpty) {
+      _cachedApps = restored;
+      _appsLoaded = true;
+    }
+  }
+
+  Future<void> _persistApps(List<AppInfo> apps) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final encoded = jsonEncode(
+        apps
+            .where((app) => (app.packageName ?? '').isNotEmpty)
+            .map(
+              (app) => {
+                'packageName': app.packageName ?? '',
+                'appName': app.appName ?? '',
+              },
+            )
+            .toList(),
+      );
+      await prefs.setString(_appCacheKey, encoded);
+    } catch (e, st) {
+      AppLogger.warn('LauncherSearch', 'App cache persist failed: $e', e, st);
     }
   }
 
   void invalidateCache() {
     _cachedApps = [];
     _appsLoaded = false;
+    _freshAppsLoaded = false;
+    _preloadFuture = null;
   }
 
   // ── Search ──────────────────────────────────────────────────────────

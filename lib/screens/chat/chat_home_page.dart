@@ -111,7 +111,6 @@ import 'package:provider/provider.dart';
 import 'package:receive_sharing_intent/receive_sharing_intent.dart';
 
 import 'package:anime_waifu/services/launcher/launcher_selection_helper.dart';
-import 'package:anime_waifu/widgets/launcher/apps_carousel_sheet.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:anime_waifu/services/user_profile/user_profile_service.dart';
 
@@ -5893,7 +5892,7 @@ class _ChatHomePageState extends State<ChatHomePage>
 
   Future<void> _companionAppLauncher() async {
     if (!mounted) return;
-    await showAppsCarouselSheet(context);
+    await AppRouter.push<void>(context, AppRouter.appDrawer);
   }
 
   void _companionApplyExpression(
