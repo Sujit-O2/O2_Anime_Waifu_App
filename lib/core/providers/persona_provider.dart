@@ -24,7 +24,9 @@ class PersonaProvider extends ChangeNotifier {
   static const String _waifuPromptOverridePrefKey = 'waifu_prompt_override_v1';
   static const String _personaBlendPrefKey = 'persona_blend_v1';
 
-  String _selectedPersona = 'Default';
+  String _selectedPersona = PrefsCache.isInitialized
+      ? (PrefsCache.instance.getString(_personaPrefKey) ?? 'Default')
+      : 'Default';
   bool _sleepModeEnabled = false;
   String _customRules = '';
   String _waifuPromptOverride = '';

@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'package:anime_waifu/core/notifiers/theme_notifiers.dart'
     show themeNotifier;
@@ -149,9 +148,7 @@ class WaifuProfileApplier {
       AppLogger.warn('WaifuProfileApplier', 'Caught: $e', e, st);
     }
 
-    if (!kIsWeb &&
-        defaultTargetPlatform == TargetPlatform.android &&
-        !Platform.environment.containsKey('FLUTTER_TEST')) {
+    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
       try {
         await LauncherIconService.switchIcon(profile.id);
         await LauncherIconService.setAppName(profile.name);

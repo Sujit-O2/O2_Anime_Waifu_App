@@ -71,6 +71,18 @@ class MainActivity : AudioServiceFragmentActivity() {
         // These were implemented but never registered, so every Dart call
         // threw MissingPluginException.
         registerPresenceChannels(flutterEngine)
+
+        // Sync active launcher icon with saved waifu profile on startup
+        try {
+            val currentWaifu = NativeWaifuProfiles.current(this).id
+            val savedIcon = getSharedPreferences("launcher_icon", Context.MODE_PRIVATE)
+                .getString("active_waifu", currentWaifu) ?: currentWaifu
+            val target = if (savedIcon != "zero_two" && savedIcon.isNotEmpty()) savedIcon else currentWaifu
+            val active = getActiveLauncherIcon()
+            if (active != target) {
+                switchLauncherIcon(target)
+            }
+        } catch (_: Exception) {}
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {

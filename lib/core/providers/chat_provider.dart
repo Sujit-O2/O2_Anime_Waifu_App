@@ -16,6 +16,7 @@ import '../../models/chat_message.dart';
 /// _ChatHomePageState methods read/write through this provider instead of
 /// maintaining their own duplicate variables.
 /// ─────────────────────────────────────────────────────────────────────────────
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'package:anime_waifu/core/repositories/chat_storage_repository.dart';
 import 'package:anime_waifu/core/repositories/persona_repository.dart';
 
@@ -143,7 +144,9 @@ class ChatProvider extends ChangeNotifier {
   }
 
   // ── Persona ────────────────────────────────────────────────────────────────
-  String _selectedPersona = 'Default';
+  String _selectedPersona = PrefsCache.isInitialized
+      ? (PrefsCache.instance.getString('selected_persona_v1') ?? 'Default')
+      : 'Default';
   String get selectedPersona => _selectedPersona;
   set selectedPersona(String v) {
     if (_selectedPersona == v) return;

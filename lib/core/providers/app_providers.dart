@@ -112,21 +112,27 @@ class _AppBootstrapState extends State<_AppBootstrap> {
         );
       }
 
+      // Restore the active waifu profile (theme, outfit, icon, companion profile, chat history)
+      final currentWaifuId = WaifuProfiles.current.id;
       final activeCompanion = companionProfiles.active;
-      if (activeCompanion != null) {
-        try {
-          if (!mounted) return;
-          await WaifuProfileApplier.apply(
-            context,
-            activeCompanion.personaId,
-            clearManualAccent: false,
-          );
-        } catch (e, st) {
-          AppLogger.warn(
-            'AppBootstrap',
-            'Companion profile apply skipped: $e\n$st',
-          );
-        }
+      // If the active companion is a custom persona (e.g. non-waifu), preserve it.
+      // Otherwise, the saved waifu identity is the single source of truth.
+      final effectiveId = (activeCompanion != null &&
+              !WaifuProfiles.all.any((p) => p.id == activeCompanion.personaId))
+          ? activeCompanion.personaId
+          : currentWaifuId;
+      try {
+        if (!mounted) return;
+        await WaifuProfileApplier.apply(
+          context,
+          effectiveId,
+          clearManualAccent: false,
+        );
+      } catch (e, st) {
+        AppLogger.warn(
+          'AppBootstrap',
+          'Waifu profile apply skipped: $e\n$st',
+        );
       }
     } on TimeoutException catch (e, st) {
       AppLogger.error('AppBootstrap', 'Provider init timed out', e, st);

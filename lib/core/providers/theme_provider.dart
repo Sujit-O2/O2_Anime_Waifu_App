@@ -1,4 +1,6 @@
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
+import 'package:anime_waifu/core/notifiers/theme_notifiers.dart'
+    show themeNotifier;
 import 'package:anime_waifu/core/prefs_keys.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -44,7 +46,7 @@ class ThemeProvider extends ChangeNotifier {
     AppThemeMode.midnightEclipse,
   };
 
-  AppThemeMode _mode = defaultThemeMode;
+  AppThemeMode _mode = themeNotifier.value;
   ThemeVisualMode _visualMode = ThemeVisualMode.dark;
   Color? _accentColor;
   String? _customBackgroundUrl;

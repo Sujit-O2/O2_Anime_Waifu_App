@@ -186,6 +186,11 @@ class MethodChannelMocks {
       switch (call.method) {
         case 'openAppByName':
           return 'com.test.mock';
+        case 'switchLauncherIcon':
+        case 'setLauncherAppName':
+          return true;
+        case 'getActiveLauncherIcon':
+          return 'zero_two';
         default:
           return null;
       }

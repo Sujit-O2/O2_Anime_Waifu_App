@@ -2,6 +2,7 @@ import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'package:anime_waifu/core/notifiers/theme_notifiers.dart';
 import 'package:anime_waifu/core/prefs_keys.dart';
+import 'package:anime_waifu/core/providers/app_providers.dart';
 import 'package:anime_waifu/core/providers/chat_provider.dart';
 import 'package:anime_waifu/core/providers/companion_profile_provider.dart';
 import 'package:anime_waifu/core/providers/persona_provider.dart';
@@ -57,6 +58,7 @@ void main() {
     MethodChannelMocks.setUp();
     FlutterSecureStorage.setMockInitialValues({});
     PrivacyModeService.instance.crashlyticsOverride = (_) async {};
+    PrefsCache.reset();
     SharedPreferences.setMockInitialValues({
       PrefsKeys.zeroTelemetryMode: true,
     });
@@ -199,4 +201,52 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets(
+    'Cold start app bootstrap restores Mikasa and does not revert to Zero Two',
+    (tester) async {
+      // Pre-seed SharedPreferences as if Mikasa was selected before app was killed
+      PrefsCache.reset();
+      SharedPreferences.setMockInitialValues({
+        PrefsKeys.selectedPersona: 'mikasa',
+        PrefsKeys.appThemeIndex: AppThemeMode.values.indexOf(AppThemeMode.infernoCore),
+        PrefsKeys.outfitV1: 'assets/img/mikasa/bg.webp',
+        PrefsKeys.zeroTelemetryMode: true,
+      });
+      await PrefsCache.ensureInitialized();
+      themeNotifier.value = AppThemeMode.infernoCore;
+
+      await tester.pumpWidget(
+        const AppProviders(
+          child: MaterialApp(
+            home: Scaffold(body: Text('Loaded')),
+          ),
+        ),
+      );
+
+      // Run post-frame callback
+      await tester.pump();
+      // Allow AppBootstrap to finish
+      await tester.pump(const Duration(milliseconds: 500));
+
+      expect(find.text('Loaded'), findsOneWidget);
+
+      final element = tester.element(find.text('Loaded'));
+      final themeProvider = element.read<ThemeProvider>();
+      final settingsProvider = element.read<SettingsProvider>();
+      final personaProvider = element.read<PersonaProvider>();
+      final chatProvider = element.read<ChatProvider>();
+      final companionProfiles = element.read<CompanionProfileProvider>();
+
+      // Must remain Mikasa — NOT revert to zero_two
+      expect(WaifuProfiles.current.id, 'mikasa');
+      expect(themeProvider.mode, AppThemeMode.infernoCore);
+      expect(themeNotifier.value, AppThemeMode.infernoCore);
+      expect(settingsProvider.selectedOutfit, 'assets/img/mikasa/bg.webp');
+      expect(personaProvider.selectedPersona, 'Mikasa');
+      expect(chatProvider.selectedPersona, 'Mikasa');
+      expect(companionProfiles.active, isNotNull);
+      expect(companionProfiles.active!.personaId, 'mikasa');
+    },
+  );
 }
