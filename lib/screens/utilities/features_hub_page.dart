@@ -1491,8 +1491,8 @@ class _FeaturesHubPageState extends State<FeaturesHubPage>
           SafeArea(
             top: false,
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisAlignment: MainAxisAlignment.start,
               children: [
                 // Tight top offset — previously 60 caused large gap. Main hides global AppBar for hub.
                 SizedBox(height: MediaQuery.paddingOf(context).top + 12),
@@ -1501,7 +1501,7 @@ class _FeaturesHubPageState extends State<FeaturesHubPage>
                   subtitle: 'Explore all Zero Two features',
                   onBack: widget.onBack ?? () => Navigator.maybePop(context),
                   trailing: InkWell(
-                    onTap: () => Navigator.pushNamed(
+                    onTap: () => AppRouter.push<void>(
                       context,
                       AppRouter.comprehensiveFeaturesHub,
                     ),

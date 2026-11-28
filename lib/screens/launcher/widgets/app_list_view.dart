@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_device_apps/flutter_device_apps.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/config/launcher_colors.dart';
+import 'package:anime_waifu/widgets/launcher/app_icon.dart';
 
 /// Dedicated app list widget extracted from [AppDrawerPage] for scroll
 /// performance.
@@ -192,10 +193,11 @@ class _AppTile extends StatelessWidget {
                       fit: BoxFit.cover,
                     ),
                   ),
-                  _ => const Icon(
-                    Icons.apps_rounded,
-                    size: 26,
-                    color: Colors.white54,
+                  _ => AppIcon(
+                    packageName: app.packageName ?? '',
+                    name: app.appName ?? '',
+                    size: 48,
+                    borderRadius: 12,
                   ),
                 },
               ),

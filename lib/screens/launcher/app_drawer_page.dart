@@ -6,6 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/config/launcher_colors.dart';
 import 'package:anime_waifu/screens/launcher/widgets/app_list_view.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
+import 'package:anime_waifu/services/launcher/launcher_search_service.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
@@ -202,42 +203,65 @@ class _AppDrawerPageState extends State<AppDrawerPage> {
     }
   }
 
+  List<AppInfo> _sortedApps(Iterable<AppInfo> apps) {
+    final sorted = apps.toList();
+    sorted.sort(
+      (a, b) => (a.appName ?? '').toLowerCase().compareTo(
+        (b.appName ?? '').toLowerCase(),
+      ),
+    );
+    return sorted;
+  }
+
+  void _cacheCategories(Iterable<AppInfo> apps) {
+    for (final app in apps) {
+      final pkg = app.packageName ?? '';
+      if (pkg.isNotEmpty) _appCategory[pkg] = inferCategory(app);
+    }
+  }
+
   Future<void> _loadApps() async {
-    if (mounted) {
+    final cached = LauncherSearchService.instance.cachedApps;
+    if (cached.isNotEmpty) {
+      final cachedApps = _sortedApps(cached);
+      _cacheCategories(cachedApps);
+      if (mounted) {
+        setState(() {
+          _allApps = cachedApps;
+          _filteredApps = cachedApps;
+          _isLoading = false;
+          _error = null;
+        });
+      }
+    } else if (mounted) {
       setState(() {
         _isLoading = true;
         _error = null;
       });
     }
+
     try {
-      final apps = await FlutterDeviceApps.listApps(
-        // Include system apps too — Play Store, Settings, Camera, Clock etc.
-        // are FLAG_SYSTEM but DO have launch intents, so they belong in the
-        // drawer. onlyLaunchable still filters out services/providers.
-        includeSystem: true,
-        onlyLaunchable: true,
-        includeIcons: true,
-      );
-      apps.sort(
-        (a, b) => (a.appName ?? '').toLowerCase().compareTo(
-          (b.appName ?? '').toLowerCase(),
+      final apps = _sortedApps(
+        await FlutterDeviceApps.listApps(
+          includeSystem: true,
+          onlyLaunchable: true,
+          includeIcons: false,
         ),
       );
-      for (final app in apps) {
-        final pkg = app.packageName ?? '';
-        if (pkg.isNotEmpty) _appCategory[pkg] = inferCategory(app);
-      }
-      // FEAT-OS-003: build FTS5 index (non-blocking for listing).
-      await _initFts();
-      await _rebuildFtsIndex(apps);
+      _cacheCategories(apps);
       if (mounted) {
         setState(() {
           _allApps = apps;
-          _filteredApps = apps;
+          if (_searchQuery.isEmpty && _selectedCategory == 'All') {
+            _filteredApps = apps;
+          }
           _isLoading = false;
           _error = null;
         });
+        await _applyFilters();
       }
+      await _initFts();
+      await _rebuildFtsIndex(apps);
     } catch (e, st) {
       AppLogger.error('AppDrawerPage._loadApps', '', e, st);
       if (mounted) {

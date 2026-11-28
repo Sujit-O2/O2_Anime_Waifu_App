@@ -15,6 +15,7 @@ import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/l10n/app_localizations.dart';
 import 'package:anime_waifu/services/launcher/android_bridge.dart';
 import 'package:anime_waifu/services/launcher/launcher_memory_service.dart';
+import 'package:anime_waifu/services/launcher/launcher_search_service.dart';
 import 'package:anime_waifu/config/launcher_colors.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/utils/full_bleed_image_resolution.dart';
@@ -31,7 +32,6 @@ import 'package:anime_waifu/widgets/launcher/screen_time_widget.dart';
 import 'package:anime_waifu/widgets/launcher/analytics_dashboard_widget.dart';
 import 'package:anime_waifu/widgets/launcher/wellness_dashboard_widget.dart';
 import 'package:anime_waifu/widgets/launcher/expense_tracker_widget.dart';
-import 'package:anime_waifu/widgets/launcher/apps_carousel_sheet.dart';
 import 'package:anime_waifu/widgets/launcher/zero_two_companion_widget.dart';
 import 'package:anime_waifu/widgets/launcher/tasks_widget.dart';
 import 'package:anime_waifu/core/providers/settings_provider.dart';
@@ -137,6 +137,7 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
     _scrollController.addListener(_onScrollUpdate);
     _initAnimations();
     _loadData();
+    unawaited(LauncherSearchService.instance.preloadApps());
     _startClock();
     _initMemoryService();
     _loadWidgetOrder();
@@ -1440,7 +1441,7 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
           color: Colors.transparent,
           child: InkWell(
             customBorder: const CircleBorder(),
-            onTap: () => showAppsCarouselSheet(context),
+            onTap: _openAppDrawer,
             child: Container(
               width: 44,
               height: 44,

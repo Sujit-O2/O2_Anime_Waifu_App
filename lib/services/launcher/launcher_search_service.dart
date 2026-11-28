@@ -15,6 +15,10 @@ class LauncherSearchService {
   List<AppInfo> _cachedApps = [];
   bool _appsLoaded = false;
 
+  List<AppInfo> get cachedApps => List<AppInfo>.from(_cachedApps);
+
+  bool get hasCachedApps => _appsLoaded && _cachedApps.isNotEmpty;
+
   // ── Cache Apps ──────────────────────────────────────────────────────
 
   Future<void> preloadApps() async {
