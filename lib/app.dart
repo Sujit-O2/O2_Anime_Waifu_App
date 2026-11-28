@@ -3,6 +3,7 @@
 // license found in the LICENSE file at the root of this repository.
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:anime_waifu/core/router/app_router_go.dart';
 import 'package:provider/provider.dart';
 import 'package:anime_waifu/l10n/app_localizations.dart';
@@ -90,7 +91,32 @@ class VoiceAiApp extends StatefulWidget {
   State<VoiceAiApp> createState() => _VoiceAiAppState();
 }
 
-class _VoiceAiAppState extends State<VoiceAiApp> {
+class _VoiceAiAppState extends State<VoiceAiApp>
+    with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _applyImmersiveMode();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _applyImmersiveMode();
+    }
+  }
+
+  void _applyImmersiveMode() {
+    SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+  }
+
   @override
   Widget build(BuildContext context) {
     final themeProv = context.watch<ThemeProvider>();

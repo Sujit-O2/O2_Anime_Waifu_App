@@ -144,7 +144,7 @@ class _AnimatedSplashScreenState extends State<AnimatedSplashScreen>
   void _go() {
     if (_navigated || !mounted) return;
     _navigated = true;
-    SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+    SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
     unawaited(
       Navigator.pushReplacement(
         context,
@@ -177,7 +177,7 @@ class _AnimatedSplashScreenState extends State<AnimatedSplashScreen>
     _signal.removeListener(_onGateResolved);
     _logoCtrl.dispose();
     _particleCtrl.dispose();
-    SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+    SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
     super.dispose();
   }
 

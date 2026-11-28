@@ -56,7 +56,7 @@ class _MangaReaderPageState extends State<MangaReaderPage> {
 
   @override
   void dispose() {
-    SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+    SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
     _barsTimer?.cancel();
     _pageController.dispose();
     _listController

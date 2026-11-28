@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 /// Dark scrim painted over the status-bar band ONLY while the keyboard is
 /// revealed (bar height in `MediaQuery.padding.top` > 0 AND
@@ -15,7 +16,7 @@ import 'package:flutter/material.dart';
 /// Gating on the keyboard too keeps the clock/battery area unpainted in
 /// normal use — some devices report `padding.top > 0` permanently, which made
 /// the band cover the status-bar icons all the time.
-class StatusBarScrim extends StatelessWidget {
+class StatusBarScrim extends StatefulWidget {
   const StatusBarScrim({super.key, required this.child});
 
   final Widget child;
@@ -27,15 +28,30 @@ class StatusBarScrim extends StatelessWidget {
   static const ValueKey<String> scrimKey = ValueKey('status-bar-scrim');
 
   @override
+  State<StatusBarScrim> createState() => _StatusBarScrimState();
+}
+
+class _StatusBarScrimState extends State<StatusBarScrim> {
+  bool? _keyboardVisible;
+
+  @override
   Widget build(BuildContext context) {
     final top = MediaQuery.paddingOf(context).top;
     final keyboardRevealed = MediaQuery.viewInsetsOf(context).bottom > 0;
-    if (!keyboardRevealed) return child;
-    final scrimHeight = top > 0 ? top : 10.0;
+    if (_keyboardVisible != keyboardRevealed) {
+      _keyboardVisible = keyboardRevealed;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+        }
+      });
+    }
+    if (!keyboardRevealed) return widget.child;
+    final scrimHeight = top > 0 ? top + 2.0 : 24.0;
     return Stack(
       fit: StackFit.passthrough,
       children: [
-        child,
+        widget.child,
         PositionedDirectional(
           start: 0,
           end: 0,
@@ -43,7 +59,10 @@ class StatusBarScrim extends StatelessWidget {
           height: scrimHeight,
           child: const IgnorePointer(
             child: ExcludeSemantics(
-              child: ColoredBox(key: scrimKey, color: color),
+              child: ColoredBox(
+                key: StatusBarScrim.scrimKey,
+                color: StatusBarScrim.color,
+              ),
             ),
           ),
         ),

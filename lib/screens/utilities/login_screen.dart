@@ -41,7 +41,7 @@ class _LoginScreenState extends State<LoginScreen>
     super.initState();
     SystemChrome.setSystemUIOverlayStyle(
       const SystemUiOverlayStyle(
-        statusBarColor: Colors.transparent,
+        statusBarColor: Color(0xFF0B0B12),
         statusBarIconBrightness: Brightness.light,
       ),
     );

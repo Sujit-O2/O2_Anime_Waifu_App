@@ -40,7 +40,7 @@ void main() {
 
     final band = find.byKey(StatusBarScrim.scrimKey);
     expect(band, findsOneWidget);
-    expect(tester.getSize(band).height, 10);
+    expect(tester.getSize(band).height, 24);
   });
 
   testWidgets(
@@ -54,7 +54,7 @@ void main() {
       final band = find.byKey(StatusBarScrim.scrimKey);
       expect(band, findsOneWidget);
       expect(tester.widget<ColoredBox>(band).color, StatusBarScrim.color);
-      expect(tester.getSize(band).height, 28);
+      expect(tester.getSize(band).height, 30);
       expect(tester.getSize(band).width, 800);
 
       // Taps at the tip pass through to the page underneath.

@@ -103,10 +103,8 @@ class _LauncherShellState extends State<LauncherShell> {
   /// page is a genuine page-level transition; tab switching inside the shell is
   /// handled purely with [AnnotatedRegion] so no global overlay state is
   /// mutated while the user just moves between tabs.
-  void _setImmersivePage(bool immersive) {
-    SystemChrome.setEnabledSystemUIMode(
-      immersive ? SystemUiMode.immersiveSticky : SystemUiMode.edgeToEdge,
-    );
+  void _setImmersivePage() {
+    SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
   }
 
   /// N12: per-tab overlay style derived from the active theme instead of a
@@ -122,7 +120,7 @@ class _LauncherShellState extends State<LauncherShell> {
         ? Brightness.light
         : Brightness.dark;
     return SystemUiOverlayStyle(
-      statusBarColor: Colors.transparent,
+      statusBarColor: const Color(0xFF0B0B12),
       statusBarIconBrightness: Brightness.light,
       statusBarBrightness: Brightness.dark,
       systemNavigationBarColor: Colors.transparent,
@@ -154,14 +152,14 @@ class _LauncherShellState extends State<LauncherShell> {
   void initState() {
     super.initState();
     // Page-level immersive entry for the launcher.
-    _setImmersivePage(true);
+    _setImmersivePage();
   }
 
   @override
   void dispose() {
     _exitGate.dispose();
-    // Leave immersive mode on the way out so other pages get their bars back.
-    _setImmersivePage(false);
+    // Keep the system bars hidden across the whole app.
+    _setImmersivePage();
     super.dispose();
   }
 
