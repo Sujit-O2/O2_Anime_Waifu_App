@@ -857,6 +857,7 @@ class NotificationReminderCoordinator {
       buildFromTemplate(
     AppNotificationEvent event, {
     Map<String, String> variables = const {},
+    DateTime? now,
   }) {
     final template = _templates[event];
     if (template == null) {
@@ -873,8 +874,12 @@ class NotificationReminderCoordinator {
       renderedBody = renderedBody.replaceAll('{${entry.key}}', entry.value);
     }
 
+    final hour = (now ?? DateTime.now()).hour;
+    final isMorning = hour >= 5 && hour <= 11;
     return (
-      title: template.defaultTitle,
+      title: event == AppNotificationEvent.morningWakeUpAlarm && !isMorning
+          ? 'Wake-up reminder'
+          : template.defaultTitle,
       body: renderedBody,
       category: template.category,
       priority: template.priority,

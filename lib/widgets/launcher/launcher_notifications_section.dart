@@ -140,25 +140,43 @@ class LauncherNotificationsSection extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            '${notif.appName} • ${notif.title}',
+                            notif.title.isNotEmpty ? notif.title : notif.appName,
                             style: GoogleFonts.outfit(
-                              color: Colors.white.withValues(alpha: 0.85),
-                              fontSize: 12,
+                              color: Colors.white.withValues(alpha: 0.92),
+                              fontSize: 13,
                               fontWeight: FontWeight.w600,
                             ),
-                            maxLines: 1,
+                            maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                           ),
-                          const SizedBox(height: 2),
-                          Text(
-                            notif.body,
-                            style: GoogleFonts.outfit(
-                              color: Colors.white.withValues(alpha: 0.35),
-                              fontSize: 11,
+                          if (notif.body.trim().isNotEmpty) ...[
+                            const SizedBox(height: 4),
+                            Text(
+                              notif.body,
+                              style: GoogleFonts.outfit(
+                                color: Colors.white.withValues(alpha: 0.62),
+                                fontSize: 11,
+                              ),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
                             ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
+                          ],
+                          if (notif.appName.isNotEmpty &&
+                              notif.title.isNotEmpty) ...[
+                            const SizedBox(height: 3),
+                            Text(
+                              notif.appName,
+                              style: GoogleFonts.outfit(
+                                color: LauncherColors.accentSoft.withValues(
+                                  alpha: 0.85,
+                                ),
+                                fontSize: 10,
+                                fontWeight: FontWeight.w500,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
                         ],
                       ),
                     ),

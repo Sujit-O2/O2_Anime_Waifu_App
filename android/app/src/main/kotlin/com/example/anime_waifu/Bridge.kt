@@ -556,13 +556,13 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
 
     private fun getRecentNotifications(call: MethodCall, result: MethodChannel.Result) {
         try {
-            val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-            val notifications = nm.activeNotifications.map { n ->
-                mapOf("packageName" to n.packageName, "id" to n.id, "tag" to (n.tag ?: ""))
-            }
+            val limit = call.argument<Int>("limit") ?: 20
+            val notifications = WaifuNotificationListenerService
+                .getRecentNotifications(context)
+                .take(limit)
             result.success(notifications)
         } catch (_: Exception) {
-            result.success(emptyList<Map<String, Any>>())
+            result.success(emptyList<Map<String, String>>())
         }
     }
 

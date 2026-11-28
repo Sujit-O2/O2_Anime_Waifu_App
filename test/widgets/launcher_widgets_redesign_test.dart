@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/core/providers/settings_provider.dart';
 import 'package:anime_waifu/core/router/app_router.dart';
+import 'package:anime_waifu/services/launcher/android_bridge.dart';
+import 'package:anime_waifu/widgets/launcher/launcher_notifications_section.dart';
 import 'package:anime_waifu/widgets/launcher/music_player_widget.dart';
 import 'package:anime_waifu/widgets/launcher/recent_apps_widget.dart';
 import 'package:anime_waifu/widgets/launcher/combined_date_weather_widget.dart';
@@ -170,6 +172,66 @@ void main() {
       expect(find.text('DATE & WEATHER'), findsOneWidget);
       expect(find.byIcon(Icons.calendar_today_rounded), findsOneWidget);
       expect(find.byIcon(Icons.refresh_rounded), findsOneWidget);
+    });
+  });
+
+  group('Launcher recent notifications', () {
+    test('NotificationInfo reads native title and body keys', () {
+      final info = NotificationInfo.fromMap({
+        'appName': 'WhatsApp',
+        'title': 'Asha',
+        'body': 'See you tonight 💕',
+        'timestamp': 1760000000000,
+      });
+
+      expect(info.appName, 'WhatsApp');
+      expect(info.title, 'Asha');
+      expect(info.body, 'See you tonight 💕');
+      expect(info.timestamp.millisecondsSinceEpoch, 1760000000000);
+    });
+
+    test('NotificationInfo still reads legacy app and text keys', () {
+      final info = NotificationInfo.fromMap({
+        'app': 'com.whatsapp',
+        'text': 'Legacy body text',
+        'time': '1760000000000',
+      });
+
+      expect(info.appName, 'com.whatsapp');
+      expect(info.title, isEmpty);
+      expect(info.body, 'Legacy body text');
+      expect(info.timestamp.millisecondsSinceEpoch, 1760000000000);
+    });
+
+    testWidgets('recent card shows notification title and body text', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: LauncherNotificationsSection(
+                notifications: const [
+                  LauncherNotification(
+                    appName: 'WhatsApp',
+                    title: 'Asha',
+                    body: 'See you tonight 💕',
+                  ),
+                ],
+                dismissedIndices: const <int>{},
+                onDismiss: (_) {},
+                onUndo: (_) {},
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      expect(find.text('RECENT'), findsOneWidget);
+      expect(find.text('Asha'), findsOneWidget);
+      expect(find.text('See you tonight 💕'), findsOneWidget);
+      expect(find.text('WhatsApp'), findsOneWidget);
     });
   });
 }

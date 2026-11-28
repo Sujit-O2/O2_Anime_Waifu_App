@@ -32,6 +32,23 @@ void main() {
     });
   });
 
+  group('MorningBriefingService.isMorningWindow', () {
+    test('accepts 5 AM through 11 AM and blocks night hours', () {
+      for (final hour in [5, 8, 11]) {
+        expect(
+          MorningBriefingService.isMorningWindow(DateTime(2026, 11, 10, hour)),
+          isTrue,
+        );
+      }
+      for (final hour in [0, 4, 12, 23]) {
+        expect(
+          MorningBriefingService.isMorningWindow(DateTime(2026, 11, 10, hour)),
+          isFalse,
+        );
+      }
+    });
+  });
+
   group('MorningBriefingService.buildBriefing', () {
     test('assembles spokenText from greeting, weather, umbrella, agenda, encouragement',
         () async {
@@ -99,6 +116,29 @@ void main() {
       final briefing = await service.buildBriefing();
       expect(briefing.agendaLines, ['Today task']);
       expect(briefing.spokenText, contains('1 reminder'));
+    });
+
+    test('midnight is night, never morning', () async {
+      final service = MorningBriefingService(
+        weatherFetcher: () async => null,
+        reminderFetcher: () async => [],
+        userNameFetcher: () async => 'Asha',
+        clock: () => DateTime(2026, 11, 10, 0, 15),
+      );
+      final briefing = await service.buildBriefing();
+      expect(briefing.greeting, 'Good Night, Asha');
+      expect(briefing.spokenText, isNot(contains('Good Morning')));
+    });
+
+    test('5 AM is the start of morning greeting', () async {
+      final service = MorningBriefingService(
+        weatherFetcher: () async => null,
+        reminderFetcher: () async => [],
+        userNameFetcher: () async => 'Asha',
+        clock: () => DateTime(2026, 11, 10, 5, 0),
+      );
+      final briefing = await service.buildBriefing();
+      expect(briefing.greeting, 'Good Morning, Asha');
     });
   });
 }

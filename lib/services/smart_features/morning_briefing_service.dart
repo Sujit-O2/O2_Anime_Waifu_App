@@ -94,6 +94,9 @@ class MorningBriefingService {
         : 'No umbrella needed today.';
   }
 
+  static bool isMorningWindow(DateTime now) =>
+      now.hour >= 5 && now.hour <= 11;
+
   /// Shows the morning briefing once per day from the foreground.
   ///
   /// The background (workmanager) isolate cannot show notifications — the
@@ -102,7 +105,7 @@ class MorningBriefingService {
   static Future<void> maybeShowMorningBriefingIfDue() async {
     try {
       final now = DateTime.now();
-      if (now.hour < 7 || now.hour > 11) return;
+      if (!isMorningWindow(now)) return;
 
       final dayKey =
           '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
@@ -117,7 +120,9 @@ class MorningBriefingService {
       ].where((line) => line.trim().isNotEmpty).join('\n');
 
       await NotificationService().showLocal(
-        title: '${briefing.greeting} ☀️',
+        title: isMorningWindow(now)
+            ? '${briefing.greeting} ☀️'
+            : briefing.greeting,
         body: body,
       );
       await PrefsCache.setBool(sentKey, true);
@@ -134,7 +139,9 @@ class MorningBriefingService {
 
     // Greeting varies by part of day.
     final String timeGreeting;
-    if (now.hour < 12) {
+    if (now.hour < 5) {
+      timeGreeting = 'Good Night';
+    } else if (now.hour < 12) {
       timeGreeting = 'Good Morning';
     } else if (now.hour < 17) {
       timeGreeting = 'Good Afternoon';

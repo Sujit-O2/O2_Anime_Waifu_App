@@ -42,6 +42,9 @@ void callbackDispatcher() {
 
     if (task == 'morningBriefing') {
       try {
+        if (!MorningBriefingService.isMorningWindow(DateTime.now())) {
+          return true;
+        }
         final briefing = await MorningBriefingService().buildBriefing();
         const AndroidInitializationSettings mbInitSettings =
             AndroidInitializationSettings('@drawable/ic_stat_waifu');
@@ -87,7 +90,7 @@ void callbackDispatcher() {
         );
         await mbPlugin.show(
           id: DateTime.now().millisecondsSinceEpoch.remainder(100000),
-          title: 'Good morning! ☀️',
+          title: '${briefing.greeting} ☀️',
           body: briefing.greeting,
           notificationDetails: const NotificationDetails(android: mbAndroidDetails),
         );

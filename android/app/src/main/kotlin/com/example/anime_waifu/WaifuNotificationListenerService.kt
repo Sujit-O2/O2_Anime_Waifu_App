@@ -1,5 +1,7 @@
 package com.example.anime_waifu
 
+import android.app.Notification
+import android.os.Bundle
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import android.content.Context
@@ -13,8 +15,8 @@ class WaifuNotificationListenerService : NotificationListenerService() {
     override fun onNotificationPosted(sbn: StatusBarNotification) {
         val packageName = sbn.packageName
         val extras = sbn.notification.extras
-        val title = extras.getString("android.title") ?: ""
-        val text = extras.getCharSequence("android.text")?.toString() ?: ""
+        val title = notificationTitle(extras)
+        val text = notificationText(extras)
 
         // Filter for financial apps
         if (isFinancialApp(packageName)) {
@@ -23,7 +25,7 @@ class WaifuNotificationListenerService : NotificationListenerService() {
         }
 
         // Also keep track for the "read notifications" assistant command
-        saveRecentNotification(packageName, text)
+        saveRecentNotification(packageName, title, text)
     }
 
     private fun isFinancialApp(pkg: String): Boolean {
@@ -38,6 +40,38 @@ class WaifuNotificationListenerService : NotificationListenerService() {
             "in.amazon.mShop.android.shopping" // Amazon Pay
         )
         return financialPkgs.any { pkg.contains(it) }
+    }
+
+    private fun textOf(value: CharSequence?): String =
+        value?.toString()?.trim().orEmpty()
+
+    private fun notificationTitle(extras: Bundle): String {
+        listOf(
+            extras.getCharSequence(Notification.EXTRA_TITLE),
+            extras.getCharSequence(Notification.EXTRA_TITLE_BIG),
+        ).forEach { value ->
+            val text = textOf(value)
+            if (text.isNotEmpty()) return text
+        }
+        return ""
+    }
+
+    private fun notificationText(extras: Bundle): String {
+        listOf(
+            extras.getCharSequence(Notification.EXTRA_TEXT),
+            extras.getCharSequence(Notification.EXTRA_BIG_TEXT),
+            extras.getCharSequence(Notification.EXTRA_SUB_TEXT),
+            extras.getCharSequence(Notification.EXTRA_INFO_TEXT),
+        ).forEach { value ->
+            val text = textOf(value)
+            if (text.isNotEmpty()) return text
+        }
+        val lines = extras.getCharSequenceArray(Notification.EXTRA_TEXT_LINES)
+        if (lines != null) {
+            val joined = lines.map(::textOf).filter { it.isNotEmpty() }.joinToString(" ")
+            if (joined.isNotEmpty()) return joined
+        }
+        return ""
     }
 
     private fun saveTransactionNotif(pkg: String, title: String, text: String) {
@@ -66,7 +100,7 @@ class WaifuNotificationListenerService : NotificationListenerService() {
         }
     }
 
-    private fun saveRecentNotification(pkg: String, text: String) {
+    private fun saveRecentNotification(pkg: String, title: String, text: String) {
         // Shared logic for the assistant to "read my notifications"
         val prefs = getSharedPreferences("recent_notifications", Context.MODE_PRIVATE)
         val raw = prefs.getString("list", "[]") ?: "[]"
@@ -74,6 +108,7 @@ class WaifuNotificationListenerService : NotificationListenerService() {
             val array = JSONArray(raw)
             val obj = JSONObject().apply {
                 put("app", pkg)
+                put("title", title)
                 put("text", text)
                 put("time", System.currentTimeMillis())
             }
@@ -98,13 +133,28 @@ class WaifuNotificationListenerService : NotificationListenerService() {
                 val array = JSONArray(raw)
                 for (i in 0 until array.length()) {
                     val obj = array.getJSONObject(i)
+                    val pkg = obj.optString("app", "")
+                    val text = obj.optString("text", "").ifEmpty {
+                        obj.optString("body", "")
+                    }
+                    val storedTitle = obj.optString("title", "")
                     list.add(mapOf(
-                        "app" to obj.getString("app"),
-                        "text" to obj.getString("text")
+                        "appName" to appLabel(context, pkg),
+                        "title" to storedTitle.ifEmpty { text },
+                        "body" to text,
+                        "timestamp" to obj.optLong("time", 0).toString()
                     ))
                 }
             } catch (e: Exception) { Log.e("WaifuNotif", "Error reading recent notifications: ${e.message}") }
             return list.reversed()
+        }
+
+        private fun appLabel(context: Context, pkg: String): String = try {
+            val pm = context.packageManager
+            val appInfo = pm.getApplicationInfo(pkg, 0)
+            pm.getApplicationLabel(appInfo).toString()
+        } catch (_: Exception) {
+            pkg
         }
 
         @JvmStatic

@@ -764,6 +764,20 @@ void main() {
       expect(built.priority, NotificationPriority.high);
     });
 
+    test('night wake-up notifications do not say good morning', () {
+      final atMidnight = notifCoordinator.buildFromTemplate(
+        AppNotificationEvent.morningWakeUpAlarm,
+        now: DateTime(2026, 11, 28, 0, 5),
+      );
+      final atMorning = notifCoordinator.buildFromTemplate(
+        AppNotificationEvent.morningWakeUpAlarm,
+        now: DateTime(2026, 11, 28, 7, 5),
+      );
+
+      expect(atMidnight.title, 'Wake-up reminder');
+      expect(atMorning.title, 'Good morning!');
+    });
+
     test('NOTIF-018: Interaction analytics for scheduled, delivered, and missed events', () {
       notifCoordinator.scheduleReminder(
         id: 'analytics_test',

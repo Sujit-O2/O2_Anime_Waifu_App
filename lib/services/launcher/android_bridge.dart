@@ -974,12 +974,23 @@ class NotificationInfo {
     required this.timestamp,
   });
 
-  factory NotificationInfo.fromMap(Map<String, dynamic> m) => NotificationInfo(
-    appName: m['appName'] ?? '',
-    title: m['title'] ?? '',
-    body: m['body'] ?? '',
-    timestamp: DateTime.fromMillisecondsSinceEpoch(m['timestamp'] ?? 0),
-  );
+  factory NotificationInfo.fromMap(Map<String, dynamic> m) {
+    String text(String key) => (m[key] ?? '').toString();
+    final rawTimestamp = m['timestamp'] ?? m['time'] ?? 0;
+    final timestampMs = rawTimestamp is int
+        ? rawTimestamp
+        : int.tryParse(rawTimestamp.toString()) ?? 0;
+    return NotificationInfo(
+      appName: text('appName').isNotEmpty
+          ? text('appName')
+          : text('app').isNotEmpty
+          ? text('app')
+          : text('packageName'),
+      title: text('title'),
+      body: text('body').isNotEmpty ? text('body') : text('text'),
+      timestamp: DateTime.fromMillisecondsSinceEpoch(timestampMs),
+    );
+  }
 }
 
 class ConnectivityInfo {
