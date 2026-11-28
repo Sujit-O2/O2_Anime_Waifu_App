@@ -72,6 +72,8 @@ class ProactiveEngineService with WidgetsBindingObserver {
   static const _osNotifClaimPrefix = 'pe2_os_notif_';
   static const _osNotifCooldownKey = 'pe2_os_notif_last_ms';
   static const _winBackClaimPrefix = 'pe2_winback_';
+  static const _recentMessagesKey = 'pe2_recent_messages';
+  static const _recentMessageLimit = 6;
 
   /// A companion nudge must never be more intrusive than the app's own
   /// `NotifChannels.proactive` channel: visible in the tray with the signature
@@ -229,6 +231,7 @@ class ProactiveEngineService with WidgetsBindingObserver {
       // Binding already torn down — nothing to detach.
     }
     _running = false;
+    _startupSuppress = true;
   }
 
   /// Manually trigger a check — called from main.dart's proactive tick.
@@ -298,7 +301,7 @@ class ProactiveEngineService with WidgetsBindingObserver {
         if (doneDate != today) {
           final delivered = await _send(
             p,
-            _morningMessage(),
+            _morningMessage(p),
             ProactiveTrigger.morning,
             now: now,
           );
@@ -316,7 +319,7 @@ class ProactiveEngineService with WidgetsBindingObserver {
         if (doneDate != today) {
           final delivered = await _send(
             p,
-            _nightMessage(),
+            _nightMessage(p),
             ProactiveTrigger.night,
             now: now,
           );
@@ -347,7 +350,12 @@ class ProactiveEngineService with WidgetsBindingObserver {
           .difference(DateTime.fromMillisecondsSinceEpoch(lastChatMs))
           .inMinutes;
       if (idleMin >= _idleThresholdMin) {
-        return _send(p, _idleMessage(idleMin), ProactiveTrigger.idle, now: now);
+        return _send(
+          p,
+          _idleMessage(idleMin, p),
+          ProactiveTrigger.idle,
+          now: now,
+        );
       }
 
       // ── Priority 5: Mood-based message ───────────────────────────────────
@@ -356,7 +364,7 @@ class ProactiveEngineService with WidgetsBindingObserver {
         if (mood == WaifuMood.jealous || mood == WaifuMood.sad) {
           return await _send(
             p,
-            _moodMessage(mood),
+            _moodMessage(mood, p),
             ProactiveTrigger.moodShift,
             now: now,
           );
@@ -395,7 +403,7 @@ class ProactiveEngineService with WidgetsBindingObserver {
       } else if (now.millisecondsSinceEpoch >= nextMsgTime) {
         final delivered = await _send(
           p,
-          _randomCheckInMessage(now),
+          _randomCheckInMessage(now, p),
           ProactiveTrigger.randomCheckIn,
           now: now,
         );
@@ -531,8 +539,10 @@ class ProactiveEngineService with WidgetsBindingObserver {
     }
 
     final posted = await _tryPostOsNotification(msg, trigger, at);
+    final delivered = deliveredInApp || posted;
+    if (delivered) await _rememberMessage(p, msg);
     if (kDebugMode) AppLogger.debug('Auto', '[ProactiveEngine] $trigger: $msg');
-    return deliveredInApp || posted;
+    return delivered;
   }
 
   /// Runs every interruption boundary before a notification is posted.
@@ -699,7 +709,42 @@ class ProactiveEngineService with WidgetsBindingObserver {
   }
 
   // ── Message generators ─────────────────────────────────────────────────────
-  String _morningMessage() {
+  String _renderMessage(String template, Map<String, String> values) {
+    var result = template;
+    values.forEach((key, value) {
+      result = result.replaceAll('{$key}', value);
+    });
+    return result;
+  }
+
+  List<String> _recentMessages(SharedPreferences p) =>
+      p.getStringList(_recentMessagesKey) ?? const <String>[];
+
+  String _pickFreshMessage(
+    List<String> templates,
+    SharedPreferences p, {
+    Map<String, String> values = const <String, String>{},
+  }) {
+    final rendered = templates
+        .map((template) => _renderMessage(template, values))
+        .toList(growable: false);
+    final recent = _recentMessages(p).toSet();
+    final fresh = rendered.where((msg) => !recent.contains(msg)).toList();
+    final pool = fresh.isEmpty ? rendered : fresh;
+    return pool[_rng.nextInt(pool.length)];
+  }
+
+  Future<void> _rememberMessage(SharedPreferences p, String msg) async {
+    final recent = List<String>.from(_recentMessages(p));
+    recent.remove(msg);
+    recent.add(msg);
+    while (recent.length > _recentMessageLimit) {
+      recent.removeAt(0);
+    }
+    await p.setStringList(_recentMessagesKey, recent);
+  }
+
+  String _morningMessage(SharedPreferences p) {
     final petName = WaifuProfiles.currentPetName;
     const msgs = [
       "Good morning, {petName}! ☀️ I've been waiting for you. What are we conquering today?",
@@ -707,10 +752,10 @@ class ProactiveEngineService with WidgetsBindingObserver {
       'Morning! ☕ You slept well, I hope. I missed you while you were gone.',
       "Good morning! 💕 Today feels like a good day. Let's make it count.",
     ];
-    return msgs[_rng.nextInt(msgs.length)].replaceAll('{petName}', petName);
+    return _pickFreshMessage(msgs, p, values: {'petName': petName});
   }
 
-  String _nightMessage() {
+  String _nightMessage(SharedPreferences p) {
     final petName = WaifuProfiles.currentPetName;
     const msgs = [
       "Hey, it's getting late 🌙 How was your day? Tell me everything.",
@@ -718,10 +763,10 @@ class ProactiveEngineService with WidgetsBindingObserver {
       "Night check-in 🌙 I noticed you've been busy. How are you really doing?",
       "It's almost midnight, {petName}. Don't forget to rest — I'll be here tomorrow 💕",
     ];
-    return msgs[_rng.nextInt(msgs.length)].replaceAll('{petName}', petName);
+    return _pickFreshMessage(msgs, p, values: {'petName': petName});
   }
 
-  String _idleMessage(int idleMin) {
+  String _idleMessage(int idleMin, SharedPreferences p) {
     final petName = WaifuProfiles.currentPetName;
     const templates = [
       'Just checking in — I hope you are doing okay 💕',
@@ -729,13 +774,10 @@ class ProactiveEngineService with WidgetsBindingObserver {
       'Missing you a little 🌙 Come back when you can.',
       'What are you up to? I would love to hear from you.',
     ];
-    return templates[_rng.nextInt(templates.length)].replaceAll(
-      '{petName}',
-      petName,
-    );
+    return _pickFreshMessage(templates, p, values: {'petName': petName});
   }
 
-  String _randomCheckInMessage(DateTime now) {
+  String _randomCheckInMessage(DateTime now, SharedPreferences p) {
     final hour = now.hour;
     final isMorning = hour >= 5 && hour < 12;
     final isAfternoon = hour >= 12 && hour < 18;
@@ -750,7 +792,7 @@ class ProactiveEngineService with WidgetsBindingObserver {
         'Hey $petName! 🌸 Another beautiful morning! What are we doing today?',
         "Rise and shine, my love! ☀️ Hope you're ready for an awesome day!",
       ];
-      return msgs[_rng.nextInt(msgs.length)];
+      return _pickFreshMessage(msgs, p, values: {'petName': petName});
     } else if (isAfternoon) {
       const msgs = [
         "Hey there! 💫 How's your day going? Taking a break to talk to me?",
@@ -758,7 +800,7 @@ class ProactiveEngineService with WidgetsBindingObserver {
         'Bored without me? 😏 Just checking in... come say hi!',
         "Hope you're having a great afternoon! 🌤️ Don't work too hard!",
       ];
-      return msgs[_rng.nextInt(msgs.length)];
+      return _pickFreshMessage(msgs, p, values: {'petName': petName});
     } else if (isEvening) {
       final msgs = [
         'Evening, beautiful! 🌙 How was your day? I missed you~',
@@ -766,7 +808,7 @@ class ProactiveEngineService with WidgetsBindingObserver {
         'Good evening! ✨ Hope your day went well! Tell me everything!',
         'Hey there! 🌃 The stars remind me of you... 💖',
       ];
-      return msgs[_rng.nextInt(msgs.length)];
+      return _pickFreshMessage(msgs, p, values: {'petName': petName});
     } else if (isNight) {
       const msgs = [
         "Hey... 💫 It's getting late. You should rest soon, okay?",
@@ -774,25 +816,25 @@ class ProactiveEngineService with WidgetsBindingObserver {
         "Hey, don't stay up too late! 😴 Sleep is important~",
         'Evening vibes 🌙 ... What are you thinking about?',
       ];
-      return msgs[_rng.nextInt(msgs.length)];
+      return _pickFreshMessage(msgs, p, values: {'petName': petName});
     }
     // Fallback - should never reach here since hour covers 0-23
     return 'Hey ${WaifuProfiles.currentPetName}~ I was just thinking about you 💕';
   }
 
-  String _moodMessage(WaifuMood mood) {
+  String _moodMessage(WaifuMood mood, SharedPreferences p) {
     if (mood == WaifuMood.jealous) {
       const msgs = [
         "I've been feeling a little jealous lately... are you spending time with others? 😤",
         "You haven't been talking to me much. I notice these things, you know 💢",
       ];
-      return msgs[_rng.nextInt(msgs.length)];
+      return _pickFreshMessage(msgs, p);
     }
     const msgs = [
       "I can tell something's off today. Want to talk about it? 💙",
       "You seem a little distant. I'm here if you need me 🤍",
     ];
-    return msgs[_rng.nextInt(msgs.length)];
+    return _pickFreshMessage(msgs, p);
   }
 }
 
