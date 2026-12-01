@@ -37,6 +37,7 @@ class _StatusBarScrimState extends State<StatusBarScrim> {
   @override
   Widget build(BuildContext context) {
     final top = MediaQuery.paddingOf(context).top;
+    final viewPaddingTop = MediaQuery.viewPaddingOf(context).top;
     final keyboardRevealed = MediaQuery.viewInsetsOf(context).bottom > 0;
     if (_keyboardVisible != keyboardRevealed) {
       _keyboardVisible = keyboardRevealed;
@@ -47,7 +48,11 @@ class _StatusBarScrimState extends State<StatusBarScrim> {
       });
     }
     if (!keyboardRevealed) return widget.child;
-    final scrimHeight = top > 0 ? top + 2.0 : 24.0;
+    final scrimHeight = top > 0
+        ? top + 2.0
+        : viewPaddingTop > 0
+            ? viewPaddingTop + 2.0
+            : 24.0;
     return Stack(
       fit: StackFit.passthrough,
       children: [

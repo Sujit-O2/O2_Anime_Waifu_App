@@ -3,9 +3,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  Widget wrap(EdgeInsets padding, {EdgeInsets viewInsets = EdgeInsets.zero}) =>
-      MediaQuery(
-        data: MediaQueryData(padding: padding, viewInsets: viewInsets),
+  Widget wrap(
+    EdgeInsets padding, {
+    EdgeInsets viewInsets = EdgeInsets.zero,
+    EdgeInsets viewPadding = EdgeInsets.zero,
+  }) => MediaQuery(
+        data: MediaQueryData(
+          padding: padding,
+          viewInsets: viewInsets,
+          viewPadding: viewPadding,
+        ),
         child: const Directionality(
           textDirection: TextDirection.ltr,
           child: StatusBarScrim(child: Text('content')),
@@ -41,6 +48,21 @@ void main() {
     final band = find.byKey(StatusBarScrim.scrimKey);
     expect(band, findsOneWidget);
     expect(tester.getSize(band).height, 24);
+  });
+
+  testWidgets('scrim uses the real top view padding when the bar is exposed '
+      'without a layout inset', (tester) async {
+    await tester.pumpWidget(
+      wrap(
+        EdgeInsets.zero,
+        viewInsets: const EdgeInsets.only(bottom: 300),
+        viewPadding: const EdgeInsets.only(top: 48),
+      ),
+    );
+
+    final band = find.byKey(StatusBarScrim.scrimKey);
+    expect(band, findsOneWidget);
+    expect(tester.getSize(band).height, 50);
   });
 
   testWidgets(
