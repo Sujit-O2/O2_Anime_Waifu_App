@@ -36,7 +36,7 @@ step "Checking Flutter"
 if ! command -v flutter &>/dev/null; then
     error "Flutter not found in PATH. Install Flutter and try again."
 fi
-flutter --version | head -1
+flutter --version 2>/dev/null | awk 'NR == 1'
 success "Flutter found"
 
 # ── Clean old build artifacts ─────────────────────────────────────────────────
