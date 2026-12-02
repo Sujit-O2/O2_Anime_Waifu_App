@@ -626,7 +626,6 @@ class _NotificationsPageState extends State<NotificationsPage>
       prefix: _resolveCloudinaryPrefix(),
       usingExplicitIds: _resolveCloudinaryVideoIds().isNotEmpty,
       cloudinaryApiKey: _resolveCloudinaryApiKey(),
-      cloudinaryApiSecret: _resolveCloudinaryApiSecret(),
       cloudinaryFolder: _resolveCloudinaryVideoFolder(),
     );
   }
@@ -657,17 +656,6 @@ class _NotificationsPageState extends State<NotificationsPage>
     final fromEnv =
         ((const bool.hasEnvironment('CLOUDINARY_API_KEY')
                     ? const String.fromEnvironment('CLOUDINARY_API_KEY')
-                    : null) ??
-                '')
-            .trim();
-    if (fromEnv.isNotEmpty) return fromEnv;
-    return '';
-  }
-
-  String _resolveCloudinaryApiSecret() {
-    final fromEnv =
-        ((const bool.hasEnvironment('CLOUDINARY_API_SECRET')
-                    ? const String.fromEnvironment('CLOUDINARY_API_SECRET')
                     : null) ??
                 '')
             .trim();
@@ -863,7 +851,6 @@ class _ZeroTwoEpisodesPlayer extends StatefulWidget {
   final String prefix;
   final bool usingExplicitIds;
   final String cloudinaryApiKey;
-  final String cloudinaryApiSecret;
   final String cloudinaryFolder;
 
   const _ZeroTwoEpisodesPlayer({
@@ -872,7 +859,6 @@ class _ZeroTwoEpisodesPlayer extends StatefulWidget {
     required this.prefix,
     required this.usingExplicitIds,
     required this.cloudinaryApiKey,
-    required this.cloudinaryApiSecret,
     required this.cloudinaryFolder,
   });
 
@@ -1073,24 +1059,6 @@ class _ZeroTwoEpisodesPlayerState extends State<_ZeroTwoEpisodesPlayer>
     var sourceLabel = _sourceLabel;
     String? sourceError;
 
-    final canUseAdminApi =
-        widget.cloudinaryApiKey.isNotEmpty &&
-        widget.cloudinaryApiSecret.isNotEmpty;
-    if (canUseAdminApi) {
-      try {
-        final fromAdmin = await _loadEpisodesFromCloudinaryAdmin();
-        if (fromAdmin.isNotEmpty) {
-          resolved = fromAdmin;
-          sourceLabel = 'Cloudinary Admin (${widget.cloudinaryFolder})';
-        } else {
-          sourceError =
-              'Cloudinary folder is empty: ${widget.cloudinaryFolder}';
-        }
-      } catch (e) {
-        sourceError = 'Cloudinary API error: $e';
-      }
-    }
-
     if (!mounted) return;
     setState(() {
       _episodes = resolved;
@@ -1103,144 +1071,6 @@ class _ZeroTwoEpisodesPlayerState extends State<_ZeroTwoEpisodesPlayer>
     if (_episodes.isNotEmpty) {
       await _loadEpisode(0);
     }
-  }
-
-  Future<List<_EpisodeVideoItem>> _loadEpisodesFromCloudinaryAdmin() async {
-    final auth = base64Encode(
-      utf8.encode('${widget.cloudinaryApiKey}:${widget.cloudinaryApiSecret}'),
-    );
-    final headers = <String, String>{
-      'Authorization': 'Basic $auth',
-      'Content-Type': 'application/json',
-    };
-    final resources = <Map<String, dynamic>>[];
-    final normalizedFolder = widget.cloudinaryFolder
-        .replaceAll('\\', '/')
-        .replaceAll(RegExp(r'^/+|/+$'), '');
-
-    // ── Strategy 1: Search API (folder: expression) ─────────────────────
-    // Cloudinary's "asset_folder" (the UI folder like "o2") is NOT the same
-    // as a public_id prefix. The Search API's folder: expression correctly
-    // matches the asset_folder, which is what we need.
-    String? nextCursor;
-    do {
-      final bodyMap = <String, dynamic>{
-        'expression': normalizedFolder.isNotEmpty
-            ? 'folder:$normalizedFolder AND resource_type:video'
-            : 'resource_type:video',
-        'max_results': 100,
-        'sort_by': [
-          {'public_id': 'asc'},
-        ],
-        if (nextCursor != null && nextCursor.isNotEmpty)
-          'next_cursor': nextCursor,
-      };
-      final uri = Uri.https(
-        'api.cloudinary.com',
-        '/v1_1/${widget.cloudName}/resources/search',
-      );
-      final response = await secureHttpClient
-          .post(uri, headers: headers, body: jsonEncode(bodyMap))
-          .timeout(const Duration(seconds: 15));
-      if (response.statusCode < 200 || response.statusCode >= 300) {
-        throw Exception(
-          'Cloudinary Search HTTP ${response.statusCode}: ${response.body}',
-        );
-      }
-      final decoded = jsonDecode(response.body);
-      if (decoded is! Map<String, dynamic>) break;
-
-      final page = decoded['resources'];
-      if (page is List) {
-        for (final item in page) {
-          if (item is Map<String, dynamic>) {
-            resources.add(item);
-          }
-        }
-      }
-      nextCursor = (decoded['next_cursor'] as String?)?.trim();
-    } while (nextCursor != null &&
-        nextCursor.isNotEmpty &&
-        resources.length < 500);
-
-    // ── Strategy 2: Fallback to Admin API without prefix ────────────────
-    if (resources.isEmpty) {
-      final fallbackHeaders = <String, String>{'Authorization': 'Basic $auth'};
-      String? fbCursor;
-      do {
-        final queryParams = <String, String>{
-          'max_results': '100',
-          'resource_type': 'video',
-          if (fbCursor != null && fbCursor.isNotEmpty) 'next_cursor': fbCursor,
-        };
-        final uri = Uri.https(
-          'api.cloudinary.com',
-          '/v1_1/${widget.cloudName}/resources/video/upload',
-          queryParams,
-        );
-        final response = await secureHttpClient
-            .get(uri, headers: fallbackHeaders)
-            .timeout(const Duration(seconds: 15));
-        if (response.statusCode < 200 || response.statusCode >= 300) break;
-        final decoded = jsonDecode(response.body);
-        if (decoded is! Map<String, dynamic>) break;
-        final page = decoded['resources'];
-        if (page is List) {
-          for (final item in page) {
-            if (item is Map<String, dynamic>) resources.add(item);
-          }
-        }
-        fbCursor = (decoded['next_cursor'] as String?)?.trim();
-      } while (fbCursor != null &&
-          fbCursor.isNotEmpty &&
-          resources.length < 500);
-    }
-
-    final episodes = <_EpisodeVideoItem>[];
-    for (final resource in resources) {
-      final publicId = (resource['public_id'] ?? '').toString().trim();
-      if (publicId.isEmpty) continue;
-
-      final resourceType = (resource['resource_type'] ?? '').toString();
-      if (resourceType.isNotEmpty && resourceType != 'video') continue;
-
-      final secureUrl = (resource['secure_url'] ?? '').toString().trim();
-      final title = _buildDisplayTitle(
-        publicId: publicId,
-        fallbackIndex: episodes.length + 1,
-      );
-      final urls = <String>[];
-      // secure_url from Cloudinary response is the most reliable — use it first
-      if (secureUrl.isNotEmpty) {
-        urls.add(secureUrl);
-      }
-      urls.addAll(
-        _buildCloudinaryCandidateUrls(
-          cloudName: widget.cloudName,
-          publicId: publicId,
-        ),
-      );
-      episodes.add(
-        _EpisodeVideoItem(title: title, publicId: publicId, urls: urls),
-      );
-    }
-
-    episodes.sort((a, b) {
-      final aSeason = _extractSeasonNumber(a.publicId) ?? 1;
-      final bSeason = _extractSeasonNumber(b.publicId) ?? 1;
-      if (aSeason != bSeason) return aSeason.compareTo(bSeason);
-
-      final aNum = _extractEpisodeNumber(a.publicId) ?? 9999;
-      final bNum = _extractEpisodeNumber(b.publicId) ?? 9999;
-      if (aNum != bNum) return aNum.compareTo(bNum);
-
-      final aPart = _extractPartNumber(a.publicId) ?? 0;
-      final bPart = _extractPartNumber(b.publicId) ?? 0;
-      if (aPart != bPart) return aPart.compareTo(bPart);
-
-      return a.publicId.compareTo(b.publicId);
-    });
-    return episodes;
   }
 
   int? _extractEpisodeNumber(String publicId) {
