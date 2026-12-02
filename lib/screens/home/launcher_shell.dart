@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
 import 'package:anime_waifu/core/navigation/embedded_back_bridge.dart';
+import 'package:anime_waifu/core/widgets/status_bar_scrim.dart';
 import 'package:anime_waifu/widgets/launcher_home_action_scope.dart';
 import 'package:provider/provider.dart';
 
@@ -104,31 +105,7 @@ class _LauncherShellState extends State<LauncherShell> {
   /// handled purely with [AnnotatedRegion] so no global overlay state is
   /// mutated while the user just moves between tabs.
   void _setImmersivePage() {
-    SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
-  }
-
-  /// N12: per-tab overlay style derived from the active theme instead of a
-  /// global `SystemChrome.setSystemUIOverlayStyle` call.
-  ///
-  /// Status-bar icons are always light because StatusBarScrim paints a
-  /// dark band behind them whenever the bar is revealed (keyboard opening
-  /// under immersiveSticky). The navigation bar keeps its theme mapping —
-  /// it floats over page content, not over the scrim.
-  static SystemUiOverlayStyle _overlayStyleFor(BuildContext context) {
-    final Brightness brightness = Theme.of(context).brightness;
-    final Brightness icons = brightness == Brightness.dark
-        ? Brightness.light
-        : Brightness.dark;
-    return SystemUiOverlayStyle(
-      statusBarColor: const Color(0xFF0B0B12),
-      statusBarIconBrightness: Brightness.light,
-      statusBarBrightness: Brightness.dark,
-      systemNavigationBarColor: const Color(0xFF0B0B12),
-      systemNavigationBarIconBrightness: icons,
-      systemNavigationBarDividerColor: Colors.transparent,
-      systemStatusBarContrastEnforced: false,
-      systemNavigationBarContrastEnforced: false,
-    );
+    unawaited(StatusBarScrim.applyImmersiveMode());
   }
 
   void _showExitHint() {
@@ -227,13 +204,13 @@ class _LauncherShellState extends State<LauncherShell> {
         _handleBack();
       },
       child: AnnotatedRegion<SystemUiOverlayStyle>(
-        value: _overlayStyleFor(context),
+        value: StatusBarScrim.overlayStyle,
         child: Stack(
           children: [
             // Main content — Offstage keeps hidden tabs mounted (for wake word)
             // but does NOT lay them out, preventing layout cascade errors.
             Scaffold(
-              backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+              backgroundColor: StatusBarScrim.color,
               body: Stack(
                 children: [
                   LauncherHomeActionScope(

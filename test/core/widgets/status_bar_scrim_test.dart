@@ -25,6 +25,7 @@ void main() {
     await tester.pumpWidget(wrap(EdgeInsets.zero));
 
     expect(find.byKey(StatusBarScrim.scrimKey), findsNothing);
+    expect(find.byKey(StatusBarScrim.bottomScrimKey), findsNothing);
     expect(find.text('content'), findsOneWidget);
   });
 
@@ -33,9 +34,12 @@ void main() {
   ) async {
     // Some devices report padding.top > 0 permanently — the band must not
     // sit over the clock/battery area in normal use.
-    await tester.pumpWidget(wrap(const EdgeInsets.only(top: 28)));
+    await tester.pumpWidget(
+      wrap(const EdgeInsets.only(top: 28, bottom: 24)),
+    );
 
     expect(find.byKey(StatusBarScrim.scrimKey), findsNothing);
+    expect(find.byKey(StatusBarScrim.bottomScrimKey), findsNothing);
     expect(find.text('content'), findsOneWidget);
   });
 
@@ -48,6 +52,11 @@ void main() {
     final band = find.byKey(StatusBarScrim.scrimKey);
     expect(band, findsOneWidget);
     expect(tester.getSize(band).height, 24);
+
+    final bottomBand = find.byKey(StatusBarScrim.bottomScrimKey);
+    expect(bottomBand, findsOneWidget);
+    expect(tester.getSize(bottomBand).height, 48);
+    expect(tester.widget<ColoredBox>(bottomBand).color, StatusBarScrim.color);
   });
 
   testWidgets('scrim uses the real top view padding when the bar is exposed '
@@ -56,13 +65,56 @@ void main() {
       wrap(
         EdgeInsets.zero,
         viewInsets: const EdgeInsets.only(bottom: 300),
-        viewPadding: const EdgeInsets.only(top: 48),
+        viewPadding: const EdgeInsets.only(top: 48, bottom: 42),
       ),
     );
 
     final band = find.byKey(StatusBarScrim.scrimKey);
     expect(band, findsOneWidget);
     expect(tester.getSize(band).height, 50);
+
+    final bottomBand = find.byKey(StatusBarScrim.bottomScrimKey);
+    expect(bottomBand, findsOneWidget);
+    expect(tester.getSize(bottomBand).height, 44);
+  });
+
+  testWidgets('top scrim retains last observed bar height when insets drop '
+      'to zero while keyboard stays open', (tester) async {
+    await tester.pumpWidget(
+      wrap(
+        EdgeInsets.zero,
+        viewInsets: const EdgeInsets.only(bottom: 300),
+        viewPadding: const EdgeInsets.only(top: 40, bottom: 36),
+      ),
+    );
+    expect(tester.getSize(find.byKey(StatusBarScrim.scrimKey)).height, 42);
+
+    await tester.pumpWidget(
+      wrap(
+        EdgeInsets.zero,
+        viewInsets: const EdgeInsets.only(bottom: 300),
+        viewPadding: EdgeInsets.zero,
+      ),
+    );
+    expect(tester.getSize(find.byKey(StatusBarScrim.scrimKey)).height, 42);
+    expect(
+      tester.getSize(find.byKey(StatusBarScrim.bottomScrimKey)).height,
+      38,
+    );
+  });
+
+  testWidgets('bottom scrim clamps to keyboard inset height', (tester) async {
+    await tester.pumpWidget(
+      wrap(
+        EdgeInsets.zero,
+        viewInsets: const EdgeInsets.only(bottom: 20),
+        viewPadding: const EdgeInsets.only(bottom: 48),
+      ),
+    );
+
+    final bottomBand = find.byKey(StatusBarScrim.bottomScrimKey);
+    expect(bottomBand, findsOneWidget);
+    expect(tester.getSize(bottomBand).height, 20);
   });
 
   testWidgets(
@@ -70,7 +122,10 @@ void main() {
     'never eats taps',
     (tester) async {
       await tester.pumpWidget(
-        wrap(const EdgeInsets.only(top: 28), viewInsets: const EdgeInsets.only(bottom: 300)),
+        wrap(
+          const EdgeInsets.only(top: 28),
+          viewInsets: const EdgeInsets.only(bottom: 300),
+        ),
       );
 
       final band = find.byKey(StatusBarScrim.scrimKey);
@@ -78,6 +133,13 @@ void main() {
       expect(tester.widget<ColoredBox>(band).color, StatusBarScrim.color);
       expect(tester.getSize(band).height, 30);
       expect(tester.getSize(band).width, 800);
+
+      final bottomBand = find.byKey(StatusBarScrim.bottomScrimKey);
+      expect(bottomBand, findsOneWidget);
+      expect(
+        find.ancestor(of: bottomBand, matching: find.byType(IgnorePointer)),
+        findsOneWidget,
+      );
 
       // Taps at the tip pass through to the page underneath.
       expect(
@@ -87,4 +149,25 @@ void main() {
       await tester.tap(find.text('content'), warnIfMissed: false);
     },
   );
+
+  test('overlayStyle forces dark bars, light icons, and no system contrast', () {
+    expect(StatusBarScrim.overlayStyle.statusBarColor, StatusBarScrim.color);
+    expect(
+      StatusBarScrim.overlayStyle.systemNavigationBarColor,
+      StatusBarScrim.color,
+    );
+    expect(
+      StatusBarScrim.overlayStyle.statusBarIconBrightness,
+      Brightness.light,
+    );
+    expect(
+      StatusBarScrim.overlayStyle.systemNavigationBarIconBrightness,
+      Brightness.light,
+    );
+    expect(StatusBarScrim.overlayStyle.systemStatusBarContrastEnforced, isFalse);
+    expect(
+      StatusBarScrim.overlayStyle.systemNavigationBarContrastEnforced,
+      isFalse,
+    );
+  });
 }

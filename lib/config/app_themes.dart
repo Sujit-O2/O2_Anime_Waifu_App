@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:anime_waifu/config/app_palette.dart';
 import 'package:anime_waifu/core/theme/o2_design_system.dart';
+import 'package:anime_waifu/core/widgets/status_bar_scrim.dart';
 // N8: the iOS builder lives in the Cupertino library and is not re-exported by
 // material.dart.
 import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
@@ -887,6 +888,7 @@ class AppThemes {
         scrolledUnderElevation: 0,
         centerTitle: false,
         foregroundColor: onSurface,
+        systemOverlayStyle: StatusBarScrim.overlayStyle,
         toolbarHeight: 60,
         titleTextStyle: textTheme.titleLarge?.copyWith(
           fontWeight: FontWeight.w800,

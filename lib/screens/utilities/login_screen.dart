@@ -10,6 +10,7 @@ import 'package:anime_waifu/config/launcher_colors.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/utils/full_bleed_image_resolution.dart';
 import 'package:anime_waifu/config/app_themes.dart';
+import 'package:anime_waifu/core/widgets/status_bar_scrim.dart';
 
 class LoginScreen extends StatefulWidget {
   final VoidCallback? onDone;
@@ -39,12 +40,7 @@ class _LoginScreenState extends State<LoginScreen>
   @override
   void initState() {
     super.initState();
-    SystemChrome.setSystemUIOverlayStyle(
-      const SystemUiOverlayStyle(
-        statusBarColor: Color(0xFF0B0B12),
-        statusBarIconBrightness: Brightness.light,
-      ),
-    );
+    SystemChrome.setSystemUIOverlayStyle(StatusBarScrim.overlayStyle);
 
     _enterCtrl = AnimationController(
       vsync: this,

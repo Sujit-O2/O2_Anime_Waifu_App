@@ -28,6 +28,7 @@ import 'package:anime_waifu/core/analytics/crashlytics_keys.dart';
 import 'package:anime_waifu/core/async/safe_async.dart';
 import 'package:anime_waifu/core/error_handler.dart';
 import 'package:anime_waifu/core/widgets/app_state_factory.dart';
+import 'package:anime_waifu/core/widgets/status_bar_scrim.dart';
 import 'package:anime_waifu/core/state/app_state_lifecycle_coordinator.dart';
 import 'package:flutter/services.dart';
 import 'package:anime_waifu/core/notifiers/theme_notifiers.dart'
@@ -75,7 +76,7 @@ Future<void> main() async {
     DeviceOrientation.landscapeLeft,
     DeviceOrientation.landscapeRight,
   ]);
-  await SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+  await StatusBarScrim.applyImmersiveMode();
   AppLog.instance.init();
   _scheduleStartupServices();
   if (kDebugMode) {

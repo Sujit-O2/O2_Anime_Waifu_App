@@ -11,6 +11,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.BitmapFactory
+import android.graphics.Color
 import android.hardware.camera2.CameraCharacteristics
 import android.hardware.camera2.CameraManager
 import android.media.AudioManager
@@ -22,14 +23,20 @@ import android.net.NetworkCapabilities
 import android.net.Uri
 import android.os.BatteryManager
 import android.os.Build
+import android.os.Bundle
 import android.os.PowerManager
 import android.provider.AlarmClock
 import android.provider.Settings
 import android.view.KeyEvent
+import android.view.View
 import android.view.WindowManager
 import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -45,6 +52,90 @@ class MainActivity : AudioServiceFragmentActivity() {
     private val wakeVibrateChannelId = "assistant_wake_event_channel_vibrate_v1"
     private val assistantNotificationId = 2002
     private val wakeEventNotificationId = 2003
+
+    companion object {
+        private const val DARK_SYSTEM_BAR_COLOR = 0xFF0B0B12.toInt()
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        applyImmersiveDarkSystemBars()
+        findViewById<View>(android.R.id.content)?.let { content ->
+            ViewCompat.setOnApplyWindowInsetsListener(content) { view, insets ->
+                enforceDarkSystemBarAppearance()
+                ViewCompat.onApplyWindowInsets(view, insets)
+            }
+        }
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) {
+            applyImmersiveDarkSystemBars()
+        }
+    }
+
+    private fun enforceDarkSystemBarAppearance() {
+        val win = window ?: return
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            if (win.isStatusBarContrastEnforced) {
+                win.isStatusBarContrastEnforced = false
+            }
+            if (win.isNavigationBarContrastEnforced) {
+                win.isNavigationBarContrastEnforced = false
+            }
+        }
+        if (Build.VERSION.SDK_INT < 35) {
+            @Suppress("DEPRECATION")
+            run {
+                if (win.statusBarColor != DARK_SYSTEM_BAR_COLOR) {
+                    win.statusBarColor = DARK_SYSTEM_BAR_COLOR
+                }
+                if (win.navigationBarColor != DARK_SYSTEM_BAR_COLOR) {
+                    win.navigationBarColor = DARK_SYSTEM_BAR_COLOR
+                }
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                @Suppress("DEPRECATION")
+                if (win.navigationBarDividerColor != Color.TRANSPARENT) {
+                    win.navigationBarDividerColor = Color.TRANSPARENT
+                }
+            }
+        }
+        val controller = WindowInsetsControllerCompat(win, win.decorView)
+        if (controller.isAppearanceLightStatusBars) {
+            controller.isAppearanceLightStatusBars = false
+        }
+        if (controller.isAppearanceLightNavigationBars) {
+            controller.isAppearanceLightNavigationBars = false
+        }
+    }
+
+    private fun applyImmersiveDarkSystemBars() {
+        val win = window ?: return
+        WindowCompat.setDecorFitsSystemWindows(win, false)
+
+        val targetCutoutMode = when {
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.R ->
+                WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.P ->
+                WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+            else -> null
+        }
+        if (targetCutoutMode != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            val attrs = win.attributes
+            if (attrs.layoutInDisplayCutoutMode != targetCutoutMode) {
+                attrs.layoutInDisplayCutoutMode = targetCutoutMode
+                win.attributes = attrs
+            }
+        }
+
+        enforceDarkSystemBarAppearance()
+        val controller = WindowInsetsControllerCompat(win, win.decorView)
+        controller.systemBarsBehavior =
+            WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        controller.hide(WindowInsetsCompat.Type.systemBars())
+    }
 
     private fun getCurrentWaifuName(): String {
         return NativeWaifuProfiles.current(this).name
@@ -94,6 +185,7 @@ class MainActivity : AudioServiceFragmentActivity() {
 
     override fun onResume() {
         super.onResume()
+        applyImmersiveDarkSystemBars()
         if (paymentHandoffPending) {
             paymentHandoffPending = false
             AssistantOverlayController.endPaymentProtection(

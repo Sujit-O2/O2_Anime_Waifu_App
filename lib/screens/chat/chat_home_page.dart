@@ -5286,7 +5286,7 @@ class _ChatHomePageState extends State<ChatHomePage>
           child: Scaffold(
             key: _scaffoldKey,
             resizeToAvoidBottomInset: false,
-            backgroundColor: theme.scaffoldBackgroundColor,
+            backgroundColor: LauncherColors.surfaceDark,
             extendBody: true,
             extendBodyBehindAppBar: _navIndex == 2 ? false : true,
             drawerEnableOpenDragGesture: true,

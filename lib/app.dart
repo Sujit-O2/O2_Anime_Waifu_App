@@ -2,6 +2,8 @@
 // Use of this source code is strictly governed by the proprietary
 // license found in the LICENSE file at the root of this repository.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:anime_waifu/core/router/app_router_go.dart';
@@ -114,7 +116,7 @@ class _VoiceAiAppState extends State<VoiceAiApp>
   }
 
   void _applyImmersiveMode() {
-    SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+    unawaited(StatusBarScrim.applyImmersiveMode());
   }
 
   @override
@@ -134,15 +136,18 @@ class _VoiceAiAppState extends State<VoiceAiApp>
         debugShowCheckedModeBanner: false,
         showPerformanceOverlay: false,
         showSemanticsDebugger: false,
-        builder: (context, child) => DefaultTextStyle(
-          style: (DefaultTextStyle.of(context).style).copyWith(
-            decoration: TextDecoration.none,
-            decorationColor: Colors.transparent,
-          ),
-          child: AppLockScope(
-            child: GlobalSafeArea(
-              top: false,
-              child: StatusBarScrim(child: child ?? const SizedBox.shrink()),
+        builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+          value: StatusBarScrim.overlayStyle,
+          child: DefaultTextStyle(
+            style: (DefaultTextStyle.of(context).style).copyWith(
+              decoration: TextDecoration.none,
+              decorationColor: Colors.transparent,
+            ),
+            child: AppLockScope(
+              child: GlobalSafeArea(
+                top: false,
+                child: StatusBarScrim(child: child ?? const SizedBox.shrink()),
+              ),
             ),
           ),
         ),
