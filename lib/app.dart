@@ -116,7 +116,12 @@ class _VoiceAiAppState extends State<VoiceAiApp>
   }
 
   void _applyImmersiveMode() {
-    unawaited(StatusBarScrim.applyImmersiveMode());
+    final keyboardOpen = (View.maybeOf(context)?.viewInsets.bottom ?? 0) > 0;
+    unawaited(
+      keyboardOpen
+          ? StatusBarScrim.applyKeyboardOpenMode()
+          : StatusBarScrim.applyImmersiveMode(),
+    );
   }
 
   @override

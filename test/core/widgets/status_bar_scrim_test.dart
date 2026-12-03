@@ -1,5 +1,6 @@
 import 'package:anime_waifu/core/widgets/status_bar_scrim.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -168,6 +169,53 @@ void main() {
     expect(
       StatusBarScrim.overlayStyle.systemNavigationBarContrastEnforced,
       isFalse,
+    );
+  });
+
+  testWidgets('switches to top-only overlay while keyboard is open and '
+      'restores immersiveSticky on close', (tester) async {
+    final List<MethodCall> calls = <MethodCall>[];
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(SystemChannels.platform, (call) async {
+          calls.add(call);
+          return null;
+        });
+    addTearDown(() {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(SystemChannels.platform, null);
+    });
+
+    await tester.pumpWidget(wrap(EdgeInsets.zero));
+    await tester.pump();
+
+    calls.clear();
+    await tester.pumpWidget(
+      wrap(EdgeInsets.zero, viewInsets: const EdgeInsets.only(bottom: 300)),
+    );
+    await tester.pump();
+
+    expect(
+      calls.where((c) => c.method == 'SystemChrome.setEnabledSystemUIOverlays'),
+      isNotEmpty,
+    );
+    expect(
+      calls
+          .where((c) => c.method == 'SystemChrome.setEnabledSystemUIOverlays')
+          .last
+          .arguments,
+      <String>['SystemUiOverlay.top'],
+    );
+
+    calls.clear();
+    await tester.pumpWidget(wrap(EdgeInsets.zero));
+    await tester.pump();
+
+    expect(
+      calls
+          .where((c) => c.method == 'SystemChrome.setEnabledSystemUIMode')
+          .last
+          .arguments,
+      'SystemUiMode.immersiveSticky',
     );
   });
 }

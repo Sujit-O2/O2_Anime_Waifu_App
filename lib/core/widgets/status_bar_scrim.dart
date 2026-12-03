@@ -45,6 +45,17 @@ class StatusBarScrim extends StatefulWidget {
     await SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
   }
 
+  /// Shows the top status bar over the dark scrim while the keyboard is open
+  /// (keeping the bottom navigation bar hidden) so SystemUI does not paint an
+  /// un-themed light bar over the top status-bar/cutout region.
+  static Future<void> applyKeyboardOpenMode() async {
+    SystemChrome.setSystemUIOverlayStyle(overlayStyle);
+    await SystemChrome.setEnabledSystemUIMode(
+      SystemUiMode.manual,
+      overlays: <SystemUiOverlay>[SystemUiOverlay.top],
+    );
+  }
+
   /// Test hook — the painted top band only exists while bars are revealed.
   static const ValueKey<String> scrimKey = ValueKey('status-bar-scrim');
 
@@ -105,7 +116,11 @@ class _StatusBarScrimState extends State<StatusBarScrim> {
       _keyboardVisible = keyboardRevealed;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) {
-          unawaited(StatusBarScrim.applyImmersiveMode());
+          unawaited(
+            keyboardRevealed
+                ? StatusBarScrim.applyKeyboardOpenMode()
+                : StatusBarScrim.applyImmersiveMode(),
+          );
         }
       });
     }

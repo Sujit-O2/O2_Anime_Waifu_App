@@ -53,6 +53,8 @@ class MainActivity : AudioServiceFragmentActivity() {
     private val assistantNotificationId = 2002
     private val wakeEventNotificationId = 2003
 
+    private var lastImeVisible: Boolean? = null
+
     companion object {
         private const val DARK_SYSTEM_BAR_COLOR = 0xFF0B0B12.toInt()
     }
@@ -63,6 +65,11 @@ class MainActivity : AudioServiceFragmentActivity() {
         findViewById<View>(android.R.id.content)?.let { content ->
             ViewCompat.setOnApplyWindowInsetsListener(content) { view, insets ->
                 enforceDarkSystemBarAppearance()
+                val imeVisible = insets.isVisible(WindowInsetsCompat.Type.ime())
+                if (lastImeVisible != imeVisible) {
+                    lastImeVisible = imeVisible
+                    view.post { syncSystemBarsForIme(imeVisible) }
+                }
                 ViewCompat.onApplyWindowInsets(view, insets)
             }
         }
@@ -111,6 +118,23 @@ class MainActivity : AudioServiceFragmentActivity() {
         }
     }
 
+    private fun syncSystemBarsForIme(imeVisible: Boolean) {
+        val win = window ?: return
+        WindowCompat.setDecorFitsSystemWindows(win, false)
+        enforceDarkSystemBarAppearance()
+        val controller = WindowInsetsControllerCompat(win, win.decorView)
+        controller.systemBarsBehavior =
+            WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        if (imeVisible) {
+            // Keep the status bar cleanly visible in dark edge-to-edge mode while
+            // typing so SystemUI does not show a blank light strip above the app.
+            controller.show(WindowInsetsCompat.Type.statusBars())
+            controller.hide(WindowInsetsCompat.Type.navigationBars())
+        } else {
+            controller.hide(WindowInsetsCompat.Type.systemBars())
+        }
+    }
+
     private fun applyImmersiveDarkSystemBars() {
         val win = window ?: return
         WindowCompat.setDecorFitsSystemWindows(win, false)
@@ -130,11 +154,10 @@ class MainActivity : AudioServiceFragmentActivity() {
             }
         }
 
-        enforceDarkSystemBarAppearance()
-        val controller = WindowInsetsControllerCompat(win, win.decorView)
-        controller.systemBarsBehavior =
-            WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-        controller.hide(WindowInsetsCompat.Type.systemBars())
+        val imeVisible = ViewCompat.getRootWindowInsets(win.decorView)
+            ?.isVisible(WindowInsetsCompat.Type.ime()) == true
+        lastImeVisible = imeVisible
+        syncSystemBarsForIme(imeVisible)
     }
 
     private fun getCurrentWaifuName(): String {
