@@ -218,7 +218,7 @@ class _DevConfigPageState extends State<DevConfigPage> {
                   ),
                   _devInfoCard(
                     'Test Email',
-                    'Send to sujitswain077@gmail.com',
+                    'Send to ${EmailService.instance.configuredSenderEmail.isNotEmpty ? EmailService.instance.configuredSenderEmail : '— set SENDER_EMAIL first'}',
                     true,
                     () async {
                       final result = await EmailService.instance.sendTestMail();

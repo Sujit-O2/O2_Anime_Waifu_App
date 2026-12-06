@@ -13,7 +13,7 @@ import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
 
 /// Which email provider was used for a given send.
-enum EmailProvider { brevo }
+enum EmailProvider { resend, brevo }
 
 /// Queued email awaiting (re)delivery — persisted so a killed process does
 /// not lose unsent mail.
@@ -67,10 +67,15 @@ class EmailSendResult {
       'EmailSendResult(provider=$provider, success=$success, message=$message, statusCode=$statusCode)';
 }
 
-/// Brevo-only email service.
+/// Email service: Resend first, Brevo fallback.
 ///
-/// Configure via [configure] overrides (for Dev Config UI) or via `.env` keys
-/// (`BREVO_API_KEY`, `SENDER_EMAIL`, `SENDER_NAME`).
+/// Both providers are plain HTTPS APIs — only an API key is needed, no
+/// IP whitelist (works from any/mobile IP). Configure via [configure]
+/// overrides (for Dev Config UI) or dart-defines (`RESEND_API_KEY`,
+/// `BREVO_API_KEY`, `SENDER_EMAIL` — see dart_defines.json). The From
+/// display name and template follow the active companion profile
+/// (see [_senderName] / [templatesForProfile]). A verified sending
+/// domain (SPF/DKIM DNS) is still required by both providers.
 class EmailService {
   EmailService._({http.Client? client})
     : _client = client ?? CertificatePinningClient();
@@ -89,6 +94,7 @@ class EmailService {
 
   // ── Override fields ──────────────────────────────────────────────────────
   String _brevoApiKeyOverride = '';
+  String _resendApiKeyOverride = '';
   String _senderEmailOverride = '';
   String _senderNameOverride = '';
 
@@ -96,27 +102,56 @@ class EmailService {
   String get _brevoApiKey {
     if (_brevoApiKeyOverride.trim().isNotEmpty)
       return _brevoApiKeyOverride.trim();
-    return (const bool.hasEnvironment('BREVO_API_KEY') ? const String.fromEnvironment('BREVO_API_KEY') : null) ?? '';
+    return (const bool.hasEnvironment('BREVO_API_KEY')
+            ? const String.fromEnvironment('BREVO_API_KEY')
+            : null) ??
+        '';
+  }
+
+  String get _resendApiKey {
+    if (_resendApiKeyOverride.trim().isNotEmpty)
+      return _resendApiKeyOverride.trim();
+    return (const bool.hasEnvironment('RESEND_API_KEY')
+            ? const String.fromEnvironment('RESEND_API_KEY')
+            : null) ??
+        '';
   }
 
   String get _senderEmail {
     if (_senderEmailOverride.trim().isNotEmpty)
       return _senderEmailOverride.trim();
-    return (const bool.hasEnvironment('SENDER_EMAIL') ? const String.fromEnvironment('SENDER_EMAIL') : null) ?? '';
+    return (const bool.hasEnvironment('SENDER_EMAIL')
+            ? const String.fromEnvironment('SENDER_EMAIL')
+            : null) ??
+        '';
   }
 
+  // Mail goes out AS the active companion: Zero Two profile → from
+  // "Zero Two", Rem → "Rem", Celty → "Celty Sturluson", Mikasa → "Mikasa
+  // Ackerman". Only an explicit configure() override (Dev Config) wins;
+  // there is deliberately no static SENDER_NAME define fallback, which
+  // would freeze every profile to one name.
   String get _senderName {
     if (_senderNameOverride.isNotEmpty) return _senderNameOverride;
-    return (const bool.hasEnvironment('SENDER_NAME') ? const String.fromEnvironment('SENDER_NAME') : null) ?? WaifuProfiles.current.name;
+    return WaifuProfiles.current.name;
   }
+
+  /// Effective From display name (see [_senderName]).
+  String get configuredSenderName => _senderName;
 
   // ── Configured checks ───────────────────────────────────────────────────
   bool get isBrevoConfigured =>
       _brevoApiKey.isNotEmpty && _brevoApiKey.startsWith('xkeysib-');
 
+  bool get isResendConfigured =>
+      _resendApiKey.isNotEmpty && _resendApiKey.startsWith('re_');
+
+  bool get isAnyProviderConfigured => isResendConfigured || isBrevoConfigured;
+
   /// Human-readable provider status for the Dev Config UI.
   String get providerStatus {
     final parts = <String>[
+      'Resend: ${isResendConfigured ? "✅ Ready" : "❌ Not configured"}',
       'Brevo: ${isBrevoConfigured ? "✅ Ready" : "❌ Not configured"}',
       'Sender: ${_senderEmail.isNotEmpty ? _senderEmail : "⚠️ Not set"}',
     ];
@@ -126,21 +161,25 @@ class EmailService {
   // ── Public API ──────────────────────────────────────────────────────────
   void configure({
     String? brevoApiKeyOverride,
+    String? resendApiKeyOverride,
     String? senderEmailOverride,
     String? senderNameOverride,
   }) {
     if (brevoApiKeyOverride != null) _brevoApiKeyOverride = brevoApiKeyOverride;
+    if (resendApiKeyOverride != null)
+      _resendApiKeyOverride = resendApiKeyOverride;
     if (senderEmailOverride != null) _senderEmailOverride = senderEmailOverride;
     if (senderNameOverride != null) _senderNameOverride = senderNameOverride;
   }
 
   void resetOverrides() {
     _brevoApiKeyOverride = '';
+    _resendApiKeyOverride = '';
     _senderEmailOverride = '';
     _senderNameOverride = '';
   }
 
-  /// Send an email using Brevo.
+  /// Send an email via Resend (preferred) with Brevo fallback.
   Future<EmailSendResult> sendMail({
     required String to,
     required String subject,
@@ -151,8 +190,7 @@ class EmailService {
     if (!skipRateLimit) {
       final now = DateTime.now();
       final lastSent = _lastMailSentAt;
-      if (lastSent != null &&
-          now.difference(lastSent) < _rateLimitCooldown) {
+      if (lastSent != null && now.difference(lastSent) < _rateLimitCooldown) {
         final remaining = _rateLimitCooldown - now.difference(lastSent);
         return EmailSendResult(
           success: false,
@@ -185,23 +223,21 @@ class EmailService {
 
     final htmlContent = await _loadTemplate(body);
 
-    // ── Send via Brevo ──────────────────────────────────────────────────
-    if (isBrevoConfigured) {
-      final brevoResult = await _sendViaBrevo(
+    // ── Send via Resend, falling back to Brevo ──────────────────────────
+    if (isAnyProviderConfigured) {
+      final result = await _sendViaProviders(
         to: normalizedTo,
         subject: subject,
         html: htmlContent,
       );
-      if (brevoResult.success) {
+      if (result.success) {
         _lastMailSentAt = DateTime.now();
         // New send succeeded — silently flush any queued mail first.
         unawaited(flushOutbox());
-        return brevoResult;
+        return result;
       }
       // Network / timeout failures are queued for silent retry later.
-      if (brevoResult.statusCode == null ||
-          brevoResult.message.contains('timed out') ||
-          brevoResult.message.contains('network')) {
+      if (_isNetworkFailure(result)) {
         _enqueueOutbox(
           _EmailOutboxItem(
             to: normalizedTo,
@@ -210,14 +246,14 @@ class EmailService {
             queuedAt: DateTime.now(),
           ),
         );
-        return const EmailSendResult(
+        return EmailSendResult(
           success: false,
           message:
               '📥 No connection — email queued and will retry automatically.',
-          provider: EmailProvider.brevo,
+          provider: result.provider,
         );
       }
-      return brevoResult;
+      return result;
     }
 
     // ── No provider configured — queue so it can be sent once configured.
@@ -233,14 +269,72 @@ class EmailService {
       success: false,
       message:
           '📥 No email provider configured — email queued. '
-          'Add BREVO_API_KEY to your .env file or Dev Config.',
+          'Add RESEND_API_KEY (preferred) or BREVO_API_KEY to '
+          'dart_defines.json or Dev Config.',
     );
   }
 
-  /// Convenience: send a test mail to the configured sender (or default).
+  static bool _isNetworkFailure(EmailSendResult result) =>
+      result.statusCode == null ||
+      result.message.toLowerCase().contains('timed out') ||
+      result.message.toLowerCase().contains('network');
+
+  /// Try Resend first, then Brevo. Returns the first success, otherwise
+  /// the last failure (callers decide queue-vs-report from it).
+  Future<EmailSendResult> _sendViaProviders({
+    required String to,
+    required String subject,
+    required String html,
+  }) async {
+    EmailSendResult? lastFailure;
+    if (isResendConfigured) {
+      // Inline (CID) images: Gmail & co. block external image URLs from
+      // new senders by default, so the bundled template image travels
+      // inside the mail instead of being fetched from i.ibb.co.
+      final prepared = await _prepareInlineImage(html);
+      final resendResult = await _sendViaResend(
+        to: to,
+        subject: subject,
+        html: prepared.html,
+        attachments: prepared.attachments,
+      );
+      if (resendResult.success) return resendResult;
+      lastFailure = resendResult;
+      if (kDebugMode) {
+        AppLogger.warn(
+          'Email',
+          'Resend failed (${resendResult.message}) — trying Brevo fallback',
+        );
+      }
+    }
+    if (isBrevoConfigured) {
+      final brevoResult = await _sendViaBrevo(
+        to: to,
+        subject: subject,
+        html: html,
+      );
+      if (brevoResult.success) return brevoResult;
+      lastFailure = brevoResult;
+    }
+    // Unreachable when called under isAnyProviderConfigured, but keeps the
+    // signature total for flushOutbox races (config cleared mid-flight).
+    return lastFailure ??
+        const EmailSendResult(
+          success: false,
+          message: '❌ No email provider configured.',
+        );
+  }
+
+  /// The configured sender address (override → `SENDER_EMAIL` define),
+  /// or empty when unset. Never hardcoded.
+  String get configuredSenderEmail => _senderEmail;
+
+  /// Convenience: send a test mail to [recipient], defaulting to the
+  /// configured sender ([configuredSenderEmail]). When no sender is
+  /// configured, [sendMail] validation rejects the empty destination.
   Future<EmailSendResult> sendTestMail({String? recipient}) async {
     return sendMail(
-      to: recipient ?? 'sujitswain077@gmail.com',
+      to: recipient ?? _senderEmail,
       subject: '💌 ${WaifuProfiles.current.name} — Email Test ✨',
       body:
           'Heya ${WaifuProfiles.currentPetName} 💘 This is a test email. '
@@ -294,12 +388,12 @@ class EmailService {
   /// queue.
   Future<int> flushOutbox() async {
     final items = _loadOutbox();
-    if (items.isEmpty || !isBrevoConfigured) return items.length;
+    if (items.isEmpty || !isAnyProviderConfigured) return items.length;
     final remaining = <_EmailOutboxItem>[];
     var sent = 0;
     for (final item in items) {
       final htmlContent = await _loadTemplate(item.body);
-      final result = await _sendViaBrevo(
+      final result = await _sendViaProviders(
         to: item.to,
         subject: item.subject,
         html: htmlContent,
@@ -318,6 +412,201 @@ class EmailService {
       );
     }
     return remaining.length;
+  }
+
+  // ── Inline (CID) template image ─────────────────────────────────────────
+  // Templates reference a photo by external i.ibb.co URL. Gmail blocks
+  // external images by default for new/unknown senders ("Display images"
+  // prompt), so for Resend we swap the URL for a CID reference and attach
+  // the ACTIVE companion's existing avatar (assets/img/<profile>/avatar.webp,
+  // reused directly — no duplicate copies bundled just for email) inline —
+  // clients then render it directly, and the photo changes with the
+  // selected profile instead of one reused image for all modes. Brevo keeps the external URL (its
+  // API has no CID attachment support) and degrades gracefully if the
+  // asset is absent.
+  static const String _templateImageUrl =
+      'https://i.ibb.co/5xnnZ59t/6226495638011489047-121.jpg';
+  static const String _templateImageCid = 'waifuimg';
+
+  // Reused directly from the already-bundled profile avatars — creating
+  // per-profile copies under assets/template/ would just duplicate bytes
+  // in the APK for the same pictures.
+  static const _imageAssetByProfile = <String, String>{
+    'zero_two': 'assets/img/zero_two/avatar.webp',
+    'rem': 'assets/img/rem/avatar.webp',
+    'celty': 'assets/img/celty/avatar.webp',
+    'mikasa': 'assets/img/mikasa/avatar.webp',
+  };
+
+  /// Bundled email photo for a companion id (legacy names normalize via
+  /// [WaifuProfiles.normalize]; unknown ids fall back to Zero Two's photo).
+  static String imageAssetForProfile(String? profileId) =>
+      _imageAssetByProfile[WaifuProfiles.normalize(profileId)] ??
+      _imageAssetByProfile['zero_two']!;
+
+  Future<({String html, List<Map<String, String>>? attachments})>
+  _prepareInlineImage(String html) async {
+    if (!html.contains(_templateImageUrl)) {
+      return (html: html, attachments: null);
+    }
+    try {
+      final profileId = WaifuProfiles.normalize(WaifuProfiles.currentId());
+      final asset = imageAssetForProfile(profileId);
+      final bytes = await rootBundle.load(asset);
+      return (
+        html: html.replaceAll(_templateImageUrl, 'cid:$_templateImageCid'),
+        attachments: [
+          {
+            'filename': 'img_$profileId.webp',
+            'content': base64Encode(
+              bytes.buffer.asUint8List(
+                bytes.offsetInBytes,
+                bytes.lengthInBytes,
+              ),
+            ),
+            'content_id': _templateImageCid,
+          },
+        ],
+      );
+    } catch (e) {
+      if (kDebugMode) {
+        AppLogger.warn(
+          'Email',
+          'Inline image asset load failed, keeping external URL: $e',
+        );
+      }
+      return (html: html, attachments: null);
+    }
+  }
+
+  // ── Resend provider ─────────────────────────────────────────────────────
+  Future<EmailSendResult> _sendViaResend({
+    required String to,
+    required String subject,
+    required String html,
+    List<Map<String, String>>? attachments,
+  }) async {
+    final apiKey = _resendApiKey;
+    final senderEmail = _senderEmail;
+
+    if (senderEmail.isEmpty) {
+      return const EmailSendResult(
+        success: false,
+        message:
+            '❌ SENDER_EMAIL not configured. Add it to dart_defines.json or Dev Config.',
+        provider: EmailProvider.resend,
+      );
+    }
+
+    try {
+      http.Response? _res;
+      for (int attempt = 1; attempt <= 3; attempt++) {
+        try {
+          _res = await _client
+              .post(
+                Uri.parse('https://api.resend.com/emails'),
+                headers: {
+                  'Authorization': 'Bearer $apiKey',
+                  'Content-Type': 'application/json; charset=utf-8',
+                  'Accept': 'application/json',
+                },
+                body: jsonEncode({
+                  'from': '$_senderName <$senderEmail>',
+                  'to': [to],
+                  'subject': subject,
+                  'html': html,
+                  if (attachments != null && attachments.isNotEmpty)
+                    'attachments': attachments,
+                }),
+              )
+              .timeout(_requestTimeout);
+          break;
+        } on TimeoutException {
+          if (attempt == 3) rethrow;
+          await Future.delayed(Duration(seconds: 1 << (attempt - 1)));
+        } on SocketException {
+          if (attempt == 3) rethrow;
+          await Future.delayed(Duration(seconds: 1 << (attempt - 1)));
+        }
+      }
+      final res = _res;
+      if (res == null) {
+        return const EmailSendResult(
+          success: false,
+          message: '❌ No response received from Resend.',
+          provider: EmailProvider.resend,
+        );
+      }
+
+      // Resend answers 200 with {"id": "..."} on success.
+      if (res.statusCode == 200 || res.statusCode == 201) {
+        if (kDebugMode) AppLogger.info('Email', '✅ Resend: mail sent to $to');
+        return EmailSendResult(
+          success: true,
+          message: '✅ Email sent via Resend.',
+          statusCode: res.statusCode,
+          provider: EmailProvider.resend,
+        );
+      }
+
+      String errMsg = 'HTTP ${res.statusCode}';
+      try {
+        final errBody = jsonDecode(res.body) as Map<String, dynamic>;
+        errMsg =
+            (errBody['message'] ??
+                    (errBody['error'] as Map?)?['message'] ??
+                    errMsg)
+                .toString();
+      } catch (e) {
+        if (kDebugMode)
+          AppLogger.warn('Email', 'Failed to parse Resend error body');
+      }
+
+      if (res.statusCode == 401 || res.statusCode == 403) {
+        return EmailSendResult(
+          success: false,
+          message: '❌ Resend auth failed: $errMsg\nCheck your RESEND_API_KEY.',
+          statusCode: res.statusCode,
+          provider: EmailProvider.resend,
+        );
+      }
+      if (res.statusCode == 429) {
+        return const EmailSendResult(
+          success: false,
+          message: '⚠️ Resend rate limit exceeded.',
+          statusCode: 429,
+          provider: EmailProvider.resend,
+        );
+      }
+      if (res.statusCode == 400 || res.statusCode == 422) {
+        return EmailSendResult(
+          success: false,
+          message: '❌ Resend bad request: $errMsg',
+          statusCode: res.statusCode,
+          provider: EmailProvider.resend,
+        );
+      }
+
+      return EmailSendResult(
+        success: false,
+        message: '❌ Resend error: $errMsg',
+        statusCode: res.statusCode,
+        provider: EmailProvider.resend,
+      );
+    } on TimeoutException {
+      return const EmailSendResult(
+        success: false,
+        message: '❌ Resend request timed out.',
+        provider: EmailProvider.resend,
+      );
+    } catch (e) {
+      if (kDebugMode) AppLogger.error('Email', 'Resend exception', e);
+      return EmailSendResult(
+        success: false,
+        message: '❌ Resend error: $e',
+        provider: EmailProvider.resend,
+      );
+    }
   }
 
   // ── Brevo provider ──────────────────────────────────────────────────────
@@ -444,7 +733,7 @@ class EmailService {
   }
 
   // ── Template loader ─────────────────────────────────────────────────────
-  /// Available email templates — randomly picked on each send.
+  /// All bundled email templates.
   static const _templateFiles = [
     'assets/template/email1.html',
     'assets/template/email2.html',
@@ -454,12 +743,29 @@ class EmailService {
     'assets/template/email6.html',
   ];
 
+  /// Templates per companion, matched to each profile's accent/vibe:
+  /// pink-red (Zero Two), elegant serif (Rem), cyber neon (Celty),
+  /// bold military (Mikasa). Mail is sent in the ACTIVE companion's
+  /// templates only — never another profile's.
+  static const _templatesByProfile = <String, List<String>>{
+    'zero_two': ['assets/template/email1.html', 'assets/template/email3.html'],
+    'rem': ['assets/template/email5.html', 'assets/template/email2.html'],
+    'celty': ['assets/template/email6.html'],
+    'mikasa': ['assets/template/email4.html'],
+  };
+
+  /// Template pool for a companion id (legacy names normalize via
+  /// [WaifuProfiles.normalize]; unknown ids fall back to Zero Two's pool).
+  static List<String> templatesForProfile(String? profileId) =>
+      _templatesByProfile[WaifuProfiles.normalize(profileId)] ?? _templateFiles;
+
   static final _random = Random();
 
   Future<String> _loadTemplate(String body) async {
     try {
-      final templatePath =
-          _templateFiles[_random.nextInt(_templateFiles.length)];
+      // Persona mode: pick randomly within the ACTIVE companion's pool.
+      final pool = templatesForProfile(WaifuProfiles.currentId());
+      final templatePath = pool[_random.nextInt(pool.length)];
       if (kDebugMode) AppLogger.info('Email', 'Using template: $templatePath');
       final htmlTemplate = await rootBundle.loadString(templatePath);
       return htmlTemplate

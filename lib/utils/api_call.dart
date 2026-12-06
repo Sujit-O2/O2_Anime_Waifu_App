@@ -171,6 +171,7 @@ class ApiService {
     String? modelOverride,
     String? urlOverride,
     String? brevoApiKeyOverride,
+    String? resendApiKeyOverride,
   }) {
     if (apiKeyOverride != null) {
       _apiKeyOverride = apiKeyOverride;
@@ -182,7 +183,10 @@ class ApiService {
       _urlOverride = urlOverride;
     }
     // Keep EmailService in sync
-    EmailService.instance.configure(brevoApiKeyOverride: brevoApiKeyOverride);
+    EmailService.instance.configure(
+      brevoApiKeyOverride: brevoApiKeyOverride,
+      resendApiKeyOverride: resendApiKeyOverride,
+    );
   }
 
   Future<String> sendConversation(
