@@ -1,4 +1,5 @@
 import 'package:anime_waifu/config/app_themes.dart';
+import 'package:anime_waifu/services/anime_media/media_source_catalog.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -500,8 +501,22 @@ class FeaturesPage extends StatelessWidget {
   }
 
   List<_AboutFeatureSection> _aboutFeatureSections() {
-    return const [
-      _AboutFeatureSection('Chat and Conversation', [
+    return [
+      const _AboutFeatureSection('Companion & Persona Management', [
+        'Pick from Zero Two, Rem, Celty, Mikasa and any custom companion you build',
+        'Multiple companion profiles, each with isolated memory and chat history',
+        'Persona modes: tsundere, kuudere, yandere, genki, onee, chuuni and comfy',
+        'One-tap full re-skin: theme, avatar, backgrounds, outfit and voice',
+      ]),
+      _AboutFeatureSection(
+        'Anime Sources (${MediaSourceCatalog.animeSources.length})',
+        MediaSourceCatalog.animeSources,
+      ),
+      _AboutFeatureSection(
+        'Manga Sources (${MediaSourceCatalog.mangaSources.length})',
+        MediaSourceCatalog.mangaSources,
+      ),
+      const _AboutFeatureSection('Chat and Conversation', [
         'Persistent chat history with bounded memory window',
         'Typed input and voice-driven interaction',
         'Assistant replies appended to history and memory store',
@@ -509,7 +524,7 @@ class FeaturesPage extends StatelessWidget {
         'Animated list insertion for user and assistant turns',
         'Conversation payload trimming for predictable model context size',
       ]),
-      _AboutFeatureSection('Wake, STT and TTS', [
+      const _AboutFeatureSection('Wake, STT and TTS', [
         'Porcupine wake-word pipeline with runtime recovery',
         'Speech-to-text capture from wake trigger and manual mic',
         'Text-to-speech response playback',
@@ -518,7 +533,7 @@ class FeaturesPage extends StatelessWidget {
         'Wake watchdog timer to recover stopped wake listeners',
         'Speech status and error callbacks wired to runtime state',
       ]),
-      _AboutFeatureSection('Background and Check-ins', [
+      const _AboutFeatureSection('Background and Check-ins', [
         'Android foreground assistant service for proactive behavior',
         'Manual check-in interval and random check-in mode',
         'Background wake detection notification path',
@@ -527,7 +542,7 @@ class FeaturesPage extends StatelessWidget {
         'Foreground/background awareness to shift assistant behavior',
         'Shared preference persistence for check-in configuration',
       ]),
-      _AboutFeatureSection('Video and Media', [
+      const _AboutFeatureSection('Video and Media', [
         'Cloudinary episode loading via Admin API credentials',
         'Folder-based source filtering for episode discovery',
         'Transformed MP4 URL preference for stable playback',
@@ -536,14 +551,14 @@ class FeaturesPage extends StatelessWidget {
         'Tap-to-toggle controls with 2-second auto-hide in landscape',
         'Playback resume position restored when exiting fullscreen',
       ]),
-      _AboutFeatureSection('App Automation and Launch', [
+      const _AboutFeatureSection('App Automation and Launch', [
         'Strict assistant action format for app launch commands',
         'Method-channel Android launch resolution',
         'Package, alias, and intent-based app opening strategies',
         'Case-insensitive app name handling',
         'Play Store fallback when direct launch path is unavailable',
       ]),
-      _AboutFeatureSection('UI and Personalization', [
+      const _AboutFeatureSection('UI and Personalization', [
         'Multi-panel navigation: Chat, Themes, Dev Config, Notifications, Videos, Settings, Debug, About',
         'Fixed top image banners on control panels',
         'Image pack switching (code assets) and system image pick',
@@ -552,7 +567,7 @@ class FeaturesPage extends StatelessWidget {
         'Theme mode persistence across app restarts',
         'Opening overlay animation with branded style',
       ]),
-      _AboutFeatureSection('Developer and Debug Tools', [
+      const _AboutFeatureSection('Developer and Debug Tools', [
         'Dev overrides for API key, model, endpoint, and prompt',
         'Debug status cards for wake, STT, TTS, API, and notifications',
         'Quick debug actions for wake and proactive test flows',
@@ -560,7 +575,7 @@ class FeaturesPage extends StatelessWidget {
         'Wake-word debug route exposed through app navigation',
         'Verbose startup diagnostics in debug logging paths',
       ]),
-      _AboutFeatureSection('Controls and Data', [
+      const _AboutFeatureSection('Controls and Data', [
         'Wake word toggle and 002 mode toggle',
         'Idle timer toggle with duration slider',
         'Check-in random/manual mode control with interval slider',
@@ -568,7 +583,7 @@ class FeaturesPage extends StatelessWidget {
         'Default behavior: idle enabled, random check-in mode enabled',
         'Notification and memory buffers capped for stable runtime usage',
       ]),
-      _AboutFeatureSection('Utilities and Minigames', [
+      const _AboutFeatureSection('Utilities and Minigames', [
         'Gacha system for random Zero Two quotes',
         'Mood Tracker with persistent emotion history',
         'Secret Notes secured with local PIN code and XOR masking',
@@ -577,14 +592,14 @@ class FeaturesPage extends StatelessWidget {
         'Chat export to local .txt file using the native share sheet',
         'Instant translation through MyMemory API integration',
       ]),
-      _AboutFeatureSection('Reliability and Safety', [
+      const _AboutFeatureSection('Reliability and Safety', [
         'Mic and notification permission gating before sensitive actions',
         'Wake-word stop fallback when user disables wake mode',
         'Mount guards and async safety checks before setState calls',
         'Controller attach/detach lifecycle management for media playback',
         'Portrait orientation restoration after leaving landscape player',
       ]),
-      _AboutFeatureSection('Relationship & Affection System', [
+      const _AboutFeatureSection('Relationship & Affection System', [
         'Affection points system tracking relationship with the AI companion',
         'Earned through chatting, completing quests, and daily routines',
         'Decay mechanic — 2+ days of inactivity reduces affection points',
@@ -593,7 +608,7 @@ class FeaturesPage extends StatelessWidget {
         'Affection progress bar visible in the drawer and Settings page',
         'Singleton AffectionService for global state access and widget sync',
       ]),
-      _AboutFeatureSection('Home Screen Widgets (20)', [
+      const _AboutFeatureSection('Home Screen Widgets (20)', [
         '20 distinct Android AppWidget providers installed via home_widget plugin',
         'Affection (Small + Large) — shows relationship tier and progress bar',
         'Daily Quote and Zero Two Quote widgets for home screen inspiration',
@@ -605,7 +620,7 @@ class FeaturesPage extends StatelessWidget {
         'Waifu Greeting & Clock and Device Stats (Wi-Fi) widgets',
         'All widgets sync data from Flutter SharedPreferences in real-time',
       ]),
-      _AboutFeatureSection('Routines & Dynamic Alarms', [
+      const _AboutFeatureSection('Routines & Dynamic Alarms', [
         'Morning Routine — weather + daily briefing + affection greeting on wake',
         'Night Routine — wind-down message, quote, and reflection on sleep',
         'Dynamic Alarm integration — alarm trigger launches AI morning greeting',

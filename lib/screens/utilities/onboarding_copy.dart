@@ -85,7 +85,9 @@ class OnboardingCopy {
   /// Every key the English catalog defines, so a migration test can diff the
   /// catalog against what the widgets actually ask for.
   static List<String> get keys =>
-      (catalogs[fallbackLanguage]?.keys ?? const <String>[]).toList(growable: false);
+      (catalogs[fallbackLanguage]?.keys ?? const <String>[]).toList(
+        growable: false,
+      );
 }
 
 /// A resolved [OnboardingCopy] catalog for one language.
@@ -119,7 +121,7 @@ _catalogs = <String, Map<String, String>>{
     'tour.p1.title': 'Multi-Persona Companions',
     'tour.p1.sub':
         'Choose your companion. Each has her own personality, memory, and world.',
-    'tour.p1.f0': 'Zero Two, Rem, Celty, Mikasa & more',
+    'tour.p1.f0': 'Zero Two, Rem, Celty, Mikasa & custom companions',
     'tour.p1.f1': 'Isolated memories — she only knows your chats',
     'tour.p1.f2': 'Full UI transformation per companion',
     'tour.p2.title': 'Always-On Voice',
@@ -267,7 +269,7 @@ _catalogs = <String, Map<String, String>>{
     'tour.p1.title': 'कई पात्र, एक साथी',
     'tour.p1.sub':
         'अपनी साथी चुनें। हर एक का अपना स्वभाव, अपनी स्मृति और अपनी दुनिया है।',
-    'tour.p1.f0': 'Zero Two, Rem, Celty, Mikasa और भी',
+    'tour.p1.f0': 'Zero Two, Rem, Celty, Mikasa और कस्टम कम्पेनियन',
     'tour.p1.f1': 'अलग स्मृति — वह सिर्फ़ आपकी बातचीत जानती है',
     'tour.p1.f2': 'हर साथी के साथ पूरा बदलता हुआ इंटरफ़ेस',
     'tour.p2.title': 'हमेशा सुनने के लिए तैयार',
@@ -405,7 +407,7 @@ _catalogs = <String, Map<String, String>>{
     'tour.p0.f2': '声で声で会話 — 話すと、向こうも答えてくれます',
     'tour.p1.title': '複数ペルソナから選ぶ',
     'tour.p1.sub': 'コンパニオンを選んでください。それぞれに性格も記憶も世界もあります。',
-    'tour.p1.f0': 'Zero Two、Rem、Celty、Mikasa ほか',
+    'tour.p1.f0': 'Zero Two、Rem、Celty、Mikasa、カスタムコンパニオン',
     'tour.p1.f1': '記憶は完全に分離 — あなたの会話だけを知っています',
     'tour.p1.f2': 'コンパニオンごとにUIがまるごと変化',
     'tour.p2.title': 'いつでも声で呼び出せる',
@@ -537,7 +539,7 @@ _catalogs = <String, Map<String, String>>{
     'tour.p0.f2': 'صوت بصوت — تحدّث وهي تردّ عليك',
     'tour.p1.title': 'شخصيات متعددة',
     'tour.p1.sub': 'اختر رفيقك. لكل شخصية شخصيتهاها وذاكرتها وعالمها الخاص.',
-    'tour.p1.f0': 'Zero Two وRem وCelty وMikasa والمزيد',
+    'tour.p1.f0': 'Zero Two وRem وCelty وMikasa والرفاق المخصصون',
     'tour.p1.f1': 'ذاكرة معزولة — لا تعرف إلا محادثاتك',
     'tour.p1.f2': 'تغيير كامل للواجهة مع كل شخصية',
     'tour.p2.title': 'صوت يعمل دائمًا',

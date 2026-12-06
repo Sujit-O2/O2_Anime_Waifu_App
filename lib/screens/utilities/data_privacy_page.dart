@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:anime_waifu/core/profile/profile_export_handler.dart';
+import 'package:anime_waifu/services/anime_media/media_source_catalog.dart';
 
 /// FEAT-SEC-005 — GDPR Data Privacy: one-tap export + guarded purge.
 class DataPrivacyPage extends StatefulWidget {
@@ -91,6 +92,38 @@ class _DataPrivacyPageState extends State<DataPrivacyPage> {
             'Your data stays on this device. Export a full copy anytime, '
             'or permanently erase everything in one tap.',
           ),
+          const SizedBox(height: 20),
+          const Divider(),
+          const SizedBox(height: 8),
+          Text(
+            'Third-party services you can use',
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          const SizedBox(height: 6),
+          const Text(
+            'Anime and manga browsing talks directly to the providers below. '
+            'Only the searches and titles you request leave your device; your '
+            'profile, chats and memories are never sent to them.',
+          ),
+          const SizedBox(height: 12),
+          _ProviderList(
+            label: 'Anime',
+            providers: MediaSourceCatalog.animeSources,
+          ),
+          const SizedBox(height: 10),
+          _ProviderList(
+            label: 'Manga',
+            providers: MediaSourceCatalog.mangaSources,
+          ),
+          const SizedBox(height: 8),
+          const Text(
+            'Adult providers are hidden until you enable Adult Mode in '
+            'Settings. Streaming mirrors in the Web Streamers Hub are '
+            'third-party websites opened inside the app.',
+            style: TextStyle(fontSize: 12),
+          ),
+          const SizedBox(height: 20),
+          const Divider(),
           const SizedBox(height: 16),
           FilledButton.icon(
             onPressed: _busy ? null : _export,
@@ -116,10 +149,14 @@ class _DataPrivacyPageState extends State<DataPrivacyPage> {
           const SizedBox(height: 12),
           OutlinedButton.icon(
             onPressed: _busy ? null : _confirmPurge,
-            icon: const Icon(Icons.delete_forever_rounded,
-                color: Colors.redAccent),
-            label: const Text('Delete all my data',
-                style: TextStyle(color: Colors.redAccent)),
+            icon: const Icon(
+              Icons.delete_forever_rounded,
+              color: Colors.redAccent,
+            ),
+            label: const Text(
+              'Delete all my data',
+              style: TextStyle(color: Colors.redAccent),
+            ),
           ),
           if (_busy) ...[
             const SizedBox(height: 24),
@@ -127,6 +164,43 @@ class _DataPrivacyPageState extends State<DataPrivacyPage> {
           ],
         ],
       ),
+    );
+  }
+}
+
+class _ProviderList extends StatelessWidget {
+  const _ProviderList({required this.label, required this.providers});
+
+  final String label;
+  final List<String> providers;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          width: 58,
+          child: Text(
+            label,
+            style: const TextStyle(fontWeight: FontWeight.w600),
+          ),
+        ),
+        Expanded(
+          child: Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: [
+              for (final provider in providers)
+                Chip(
+                  label: Text(provider),
+                  visualDensity: VisualDensity.compact,
+                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

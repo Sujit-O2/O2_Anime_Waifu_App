@@ -7,9 +7,13 @@ import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 
 import 'package:anime_waifu/config/app_themes.dart';
+import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/core/async/safe_async.dart';
+import 'package:anime_waifu/screens/utilities/companion_builder_page.dart';
 import 'package:anime_waifu/screens/utilities/companion_profiles_page.dart';
+import 'package:anime_waifu/services/waifu_profile_applier.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 
 class MultiplePersonasPage extends StatefulWidget {
   const MultiplePersonasPage({super.key});
@@ -31,17 +35,6 @@ class _Persona {
 }
 
 class _MultiplePersonasPageState extends State<MultiplePersonasPage> {
-  static const _validPersonaIds = [
-    'zerotwo',
-    'tsundere',
-    'kuudere',
-    'yandere',
-    'genki',
-    'onee',
-    'chuuni',
-    'comfy',
-  ];
-
   static const Map<String, String> _personaEmoji = {
     'zero_two': '💕',
     'rem': '💙',
@@ -76,7 +69,7 @@ class _MultiplePersonasPageState extends State<MultiplePersonasPage> {
         );
       }).toList();
 
-  String _activeId = 'zerotwo';
+  String _activeId = WaifuProfiles.defaultId;
   String _preview = '';
   bool _loading = false;
 
@@ -89,11 +82,13 @@ class _MultiplePersonasPageState extends State<MultiplePersonasPage> {
 
   Future<void> _loadActive() async {
     final prefs = PrefsCache.instance;
-    final saved = prefs.getString('active_persona');
-    if (saved != null && _validPersonaIds.contains(saved)) {
-      if (!mounted) return;
-      setState(() => _activeId = saved);
-    }
+    final saved =
+        prefs.getString(PrefsKeys.selectedPersona) ??
+        prefs.getString('active_persona');
+    if (saved == null) return;
+    final normalized = WaifuProfiles.normalize(saved);
+    if (!mounted) return;
+    setState(() => _activeId = normalized);
   }
 
   Future<void> _activatePersona(_Persona p) async {
@@ -106,6 +101,20 @@ class _MultiplePersonasPageState extends State<MultiplePersonasPage> {
     await prefs.setString('active_persona', p.id);
     await prefs.setString('persona_name', p.name);
     await prefs.setString('persona_desc', p.description);
+    // Persist the pick and re-skin the whole app (theme, avatar, chat header,
+    // isolated history). Falls back to the headless path when this page is
+    // shown without the provider tree (e.g. previews/tests).
+    if (!mounted) return;
+    try {
+      await WaifuProfileApplier.apply(context, p.id);
+    } catch (e, st) {
+      AppLogger.warn('MultiplePersonas', 'apply failed: $e', e, st);
+      try {
+        await WaifuProfileApplier.applyHeadless(p.id);
+      } catch (e, st) {
+        AppLogger.warn('MultiplePersonas', 'headless apply failed: $e', e, st);
+      }
+    }
     try {
       final reply = await ApiService().sendConversation([
         {
@@ -160,6 +169,25 @@ class _MultiplePersonasPageState extends State<MultiplePersonasPage> {
         ),
         centerTitle: true,
         actions: [
+          IconButton(
+            tooltip: 'Build a custom companion',
+            icon: const Icon(Icons.add_circle_outline),
+            onPressed: () async {
+              final navigator = Navigator.of(context);
+              final id = await navigator.push<String>(
+                MaterialPageRoute<String>(
+                  builder: (_) => const CompanionBuilderPage(),
+                ),
+              );
+              if (id != null && mounted) {
+                await navigator.push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const CompanionProfilesPage(),
+                  ),
+                );
+              }
+            },
+          ),
           IconButton(
             tooltip: 'Manage companion profiles',
             icon: const Icon(Icons.manage_accounts_outlined),

@@ -8,6 +8,9 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:anime_waifu/services/games_gamification/achievements_service.dart';
 import 'package:anime_waifu/services/database_storage/firestore_service.dart';
+import 'package:anime_waifu/screens/utilities/companion_profiles_page.dart';
+import 'package:anime_waifu/screens/utilities/companion_selection_page.dart';
+import 'package:anime_waifu/screens/utilities/multiple_personas_page.dart';
 
 import 'package:anime_waifu/config/app_themes.dart';
 
@@ -302,6 +305,68 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       ),
                     ],
                   ),
+                  const SizedBox(height: 16),
+
+                  // Companions — pick or manage multiple waifus
+                  _card(
+                    children: [
+                      Row(
+                        children: [
+                          Icon(Icons.groups_rounded, color: accent, size: 18),
+                          const SizedBox(width: 8),
+                          Text(
+                            'My Companions',
+                            style: GoogleFonts.outfit(
+                              color: Colors.white,
+                              fontSize: 15,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        'Switch between waifus or build new ones. Each keeps its own memory.',
+                        style: GoogleFonts.outfit(
+                          color: Colors.white.withValues(alpha: 0.54),
+                          fontSize: 12,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      _companionTile(
+                        icon: Icons.favorite_rounded,
+                        title: 'Switch waifu',
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute<void>(
+                            builder: (_) => const CompanionSelectionPage(
+                              isStandalone: true,
+                            ),
+                          ),
+                        ),
+                      ),
+                      _companionTile(
+                        icon: Icons.diversity_3_rounded,
+                        title: 'Manage companion profiles',
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute<void>(
+                            builder: (_) => const CompanionProfilesPage(),
+                          ),
+                        ),
+                      ),
+                      _companionTile(
+                        icon: Icons.theater_comedy_rounded,
+                        title: 'Persona modes',
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute<void>(
+                            builder: (_) => const MultiplePersonasPage(),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                   const SizedBox(height: 24),
 
                   // Sign Out button
@@ -465,6 +530,42 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _companionTile({
+    required IconData icon,
+    required String title,
+    required VoidCallback onTap,
+  }) {
+    final accent = Theme.of(context).colorScheme.primary;
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(10),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 2),
+        child: Row(
+          children: [
+            Icon(icon, color: accent, size: 18),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                title,
+                style: GoogleFonts.outfit(
+                  color: Colors.white,
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+            Icon(
+              Icons.chevron_right_rounded,
+              color: Colors.white.withValues(alpha: 0.4),
+              size: 20,
+            ),
+          ],
+        ),
       ),
     );
   }

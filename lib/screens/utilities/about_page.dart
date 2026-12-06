@@ -11,8 +11,11 @@ import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/screens/admin/firebase_cleanup_panel.dart';
 import 'package:anime_waifu/screens/utilities/app_logs_page.dart';
 import 'package:anime_waifu/screens/utilities/commands_page.dart';
+import 'package:anime_waifu/screens/utilities/companion_profiles_page.dart';
 import 'package:anime_waifu/screens/utilities/companion_selection_page.dart';
 import 'package:anime_waifu/screens/utilities/features_page.dart';
+import 'package:anime_waifu/screens/utilities/multiple_personas_page.dart';
+import 'package:anime_waifu/services/anime_media/media_source_catalog.dart';
 import 'package:anime_waifu/screens/utilities/stats_habits_page.dart';
 import 'package:anime_waifu/services/ai_personalization/personality_engine.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
@@ -253,6 +256,18 @@ class _AboutPageState extends State<AboutPage> with WidgetsBindingObserver {
                                     _AboutAnimatedItem(
                                       index: 7,
                                       child: _buildProjectInfoCard(),
+                                    ),
+                                    const SizedBox(height: 28),
+                                    _AboutAnimatedItem(
+                                      index: 8,
+                                      child: _buildSectionTitle(
+                                        'SUPPORTED ANIME & MANGA SOURCES',
+                                      ),
+                                    ),
+                                    const SizedBox(height: 12),
+                                    _AboutAnimatedItem(
+                                      index: 8,
+                                      child: _buildSupportedSourcesCard(),
                                     ),
                                     const SizedBox(height: 28),
                                     _AboutAnimatedItem(
@@ -1044,13 +1059,105 @@ class _AboutPageState extends State<AboutPage> with WidgetsBindingObserver {
               ),
             ],
           ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: InkWell(
+                  onTap: () {
+                    HapticGate.run(HapticFeedback.selectionClick);
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const CompanionProfilesPage(),
+                      ),
+                    );
+                  },
+                  borderRadius: BorderRadius.circular(12),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(vertical: 10),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.08),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.15),
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Icon(
+                          Icons.groups_rounded,
+                          color: Colors.pinkAccent,
+                          size: 16,
+                        ),
+                        const SizedBox(width: 6),
+                        Text(
+                          'My Companions',
+                          style: GoogleFonts.outfit(
+                            color: Colors.white,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: InkWell(
+                  onTap: () {
+                    HapticGate.run(HapticFeedback.selectionClick);
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const MultiplePersonasPage(),
+                      ),
+                    );
+                  },
+                  borderRadius: BorderRadius.circular(12),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(vertical: 10),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.08),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.15),
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Icon(
+                          Icons.theater_comedy_rounded,
+                          color: Colors.purpleAccent,
+                          size: 16,
+                        ),
+                        const SizedBox(width: 6),
+                        Text(
+                          'Persona Modes',
+                          style: GoogleFonts.outfit(
+                            color: Colors.white,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
           const SizedBox(height: 16),
 
           // Detailed Feature Highlights
           _v2FeatureRow(
             Icons.people_alt_rounded,
             'Multi-Persona Architecture',
-            'Instantly switch between Zero Two, Rem, Celty, Mikasa & custom companions with unique voices, styles & themes.',
+            'Pick from Zero Two, Rem, Celty, Mikasa or build unlimited custom companions — each with its own memories, voice, style and theme.',
             Colors.pinkAccent,
           ),
           const SizedBox(height: 14),
@@ -1087,6 +1194,84 @@ class _AboutPageState extends State<AboutPage> with WidgetsBindingObserver {
             'Interactive Onboarding & Wizard',
             'Guided 6-page interactive experience with wake-word setup, relationship overview, and feature discovery.',
             Colors.greenAccent,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSupportedSourcesCard() {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
+    final anime = MediaSourceCatalog.animeSources;
+    final manga = MediaSourceCatalog.mangaSources;
+
+    Widget sourceWrap(List<String> sources, Color accent) => Wrap(
+      spacing: 6,
+      runSpacing: 6,
+      children: [
+        for (final source in sources)
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+            decoration: BoxDecoration(
+              color: accent.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: accent.withValues(alpha: 0.35)),
+            ),
+            child: Text(
+              source,
+              style: GoogleFonts.outfit(
+                color: Colors.white,
+                fontSize: 11.5,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+      ],
+    );
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            tokens.glowColor.withValues(alpha: 0.08),
+            Colors.tealAccent.withValues(alpha: 0.05),
+          ],
+        ),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: tokens.glowColor.withValues(alpha: 0.25)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _v2FeatureRow(
+            Icons.live_tv_rounded,
+            'Anime Sources (${anime.length})',
+            'Browse, search and stream through every provider wired into the app.',
+            Colors.lightBlueAccent,
+          ),
+          const SizedBox(height: 10),
+          sourceWrap(anime, Colors.lightBlueAccent),
+          const SizedBox(height: 18),
+          _v2FeatureRow(
+            Icons.menu_book_rounded,
+            'Manga Sources (${manga.length})',
+            'Read manga, manhwa and webtoons across the curated catalogs.',
+            Colors.amberAccent,
+          ),
+          const SizedBox(height: 10),
+          sourceWrap(manga, Colors.amberAccent),
+          const SizedBox(height: 14),
+          Text(
+            'Adult sources stay hidden until Adult Mode is enabled in Settings. '
+            'The Web Streamers Hub adds third-party mirrors opened in-app.',
+            style: GoogleFonts.outfit(
+              color: Colors.white.withValues(alpha: 0.55),
+              fontSize: 11.5,
+            ),
           ),
         ],
       ),
