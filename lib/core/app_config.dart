@@ -123,8 +123,7 @@ class AppConfig {
     return fallback.replaceAll('"', '').trim();
   }
 
-  String get primaryAiApiKey =>
-      _read('API_KEY', fallback: ApiConfig.fallbackApiKey);
+  String get primaryAiApiKey => _read('API_KEY');
   String get groqApiKey => _read('GROQ_API_KEY', fallback: primaryAiApiKey);
   String get openAiApiKey => _read('OPENAI_API_KEY');
   String get openWeatherApiKey => _read('OPENWEATHER_API_KEY');

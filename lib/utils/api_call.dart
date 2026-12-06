@@ -151,7 +151,7 @@ class ApiService {
             : null) ??
         '';
     if (env.trim().isNotEmpty) return env.trim();
-    return ApiConfig.fallbackApiKey;
+    return '';
   }
 
   String get _effectiveModel {
@@ -279,14 +279,6 @@ class ApiService {
         .map((e) => e.trim())
         .where((e) => e.isNotEmpty)
         .toList();
-
-    if (keys.isEmpty) {
-      keys = ApiConfig.fallbackApiKey
-          .split(',')
-          .map((e) => e.trim())
-          .where((e) => e.isNotEmpty)
-          .toList();
-    }
 
     if (messages.isEmpty) {
       throw Exception('No messages provided for conversation');

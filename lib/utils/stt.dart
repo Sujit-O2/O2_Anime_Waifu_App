@@ -172,13 +172,6 @@ class SpeechService {
           .split(',')
           .map((k) => k.trim()),
     ].where((k) => k.isNotEmpty).toList();
-    if (combined.isEmpty) {
-      return ApiConfig.fallbackApiKey
-          .split(',')
-          .map((k) => k.trim())
-          .where((k) => k.isNotEmpty)
-          .toList();
-    }
     return combined;
   }
 

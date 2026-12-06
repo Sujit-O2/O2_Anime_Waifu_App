@@ -71,7 +71,7 @@ class TtsService with WidgetsBindingObserver {
     if (_apiKeyOverride.trim().isNotEmpty) return _apiKeyOverride.trim();
     const envKey = String.fromEnvironment('API_KEY', defaultValue: '');
     if (envKey.isNotEmpty) return envKey;
-    return ApiConfig.fallbackApiKey;
+    return '';
   }
 
   String get _effectiveVoice {

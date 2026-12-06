@@ -300,7 +300,7 @@ class _ChatHomePageState extends State<ChatHomePage>
     }
     const envKey = String.fromEnvironment('API_KEY', defaultValue: '');
     if (envKey.isNotEmpty) return envKey;
-    return ApiConfig.fallbackApiKey;
+    return '';
   }
 
   String get _effectiveTtsModel {
@@ -2784,7 +2784,7 @@ class _ChatHomePageState extends State<ChatHomePage>
       ...(_devApiKeyOverride.trim().split(',').map((k) => k.trim())),
       ...const String.fromEnvironment(
         'API_KEY',
-        defaultValue: ApiConfig.fallbackApiKey,
+        defaultValue: '',
       ).split(',').map((k) => k.trim()),
     ].where((k) => k.isNotEmpty).toList();
 
@@ -3095,10 +3095,7 @@ class _ChatHomePageState extends State<ChatHomePage>
   void _checkApiKey() {
     String key = _devApiKeyOverride.trim().isNotEmpty
         ? _devApiKeyOverride
-        : const String.fromEnvironment(
-            'API_KEY',
-            defaultValue: ApiConfig.fallbackApiKey,
-          );
+        : const String.fromEnvironment('API_KEY', defaultValue: '');
     final nextStatus = key.isNotEmpty ? 'Systems Online' : 'API Key Error';
     if (_apiKeyStatus == nextStatus) return;
     // Write directly to ChatProvider — it handles notifyListeners.

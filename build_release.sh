@@ -83,22 +83,21 @@ success "Packages ready"
 # =============================================================================
 # AJ7 — --dart-define Secret Migration (replaces .env file in APK)
 # =============================================================================
-# The flutter_dotenv approach bundles .env inside the APK binary — secrets
-# are trivially extractable with `apktool`. Migrate to --dart-define:
-#
-#   flutter build apk --release \
-#     --dart-define=GROQ_API_KEY=$GROQ_API_KEY \
-#     --dart-define=BREVO_API_KEY=$BREVO_API_KEY \
-#     --dart-define=OPENWEATHER_API_KEY=$OPENWEATHER_API_KEY \
-#     --dart-define=CLOUDINARY_URL=$CLOUDINARY_URL
-#
-# In CI (GitHub Actions), store secrets in repository Settings → Secrets and
-# inject them as env vars, then pass via --dart-define in the workflow step.
-# In Dart code, read with: const String.fromEnvironment('GROQ_API_KEY').
-#
+# Keys are injected at build time from dart_defines.json (gitignored — copy
+# dart_defines.example.json and fill in real values, or generate it from .env).
+# No API keys are hardcoded in Dart code.
+# NOTE: dart-define values are still embedded in the binary (extractable with
+# `strings`), so for a PUBLIC Play release move keys behind a backend proxy.
 # Full migration guide: docs/dart_define_migration.md
-# Security audit:       docs/SECURITY_DART_DEFINE_MIGRATION.md
 # =============================================================================
+DART_DEFINE_ARGS=()
+if [[ -f dart_defines.json ]]; then
+    DART_DEFINE_ARGS+=(--dart-define-from-file=dart_defines.json)
+    info "Using dart_defines.json for --dart-define secrets"
+else
+    warn "dart_defines.json not found — building WITHOUT keys (app runs offline / key must be set in Dev Config)"
+    warn "Create it from dart_defines.example.json (never commit the real file)"
+fi
 
 # ── Build release APK (arm64-v8a only, R8 minified, obfuscated) ──────────────
 step "Building Release APK (arm64-v8a · R8 minify · obfuscate · split-debug-info)"
@@ -111,7 +110,8 @@ flutter build apk \
     --target-platform android-arm64 \
     --obfuscate \
     --split-debug-info=./debug_info \
-    --android-skip-build-dependency-validation
+    --android-skip-build-dependency-validation \
+    "${DART_DEFINE_ARGS[@]}"
 
 # ── Find and report output ────────────────────────────────────────────────────
 step "Build Complete"

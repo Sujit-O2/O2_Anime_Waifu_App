@@ -1,4 +1,3 @@
-import 'package:anime_waifu/core/api_config.dart';
 import 'package:anime_waifu/core/prefs_keys.dart';
 import 'package:anime_waifu/core/platform/platform_info.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
@@ -303,7 +302,7 @@ class SettingsProvider extends ChangeNotifier {
     return (const bool.hasEnvironment('API_KEY')
             ? const String.fromEnvironment('API_KEY')
             : null) ??
-        ApiConfig.fallbackApiKey;
+        '';
   }
 
   String get effectiveTtsModel {
@@ -1309,15 +1308,11 @@ class SettingsProvider extends ChangeNotifier {
     // This prevents flickering of chat bubbles, backgrounds, and avatars
     final chatPath = customChatImagePath;
     if (chatPath != null && File(chatPath).existsSync()) {
-      PaintingBinding.instance.imageCache.evict(
-        FileImage(File(chatPath)),
-      );
+      PaintingBinding.instance.imageCache.evict(FileImage(File(chatPath)));
     }
     final iconPath = customAppIconPath;
     if (iconPath != null && File(iconPath).existsSync()) {
-      PaintingBinding.instance.imageCache.evict(
-        FileImage(File(iconPath)),
-      );
+      PaintingBinding.instance.imageCache.evict(FileImage(File(iconPath)));
     }
   }
 

@@ -28,8 +28,10 @@ void main() {
       );
     });
 
-    test('hasApiKey returns true when env key is set', () {
-      expect(apiService.hasApiKey, true);
+    test('hasApiKey returns false when no key is configured', () {
+      // No dart-define API_KEY in tests and no hardcoded fallback anymore:
+      // an unconfigured app must report no key (offline fallback path).
+      expect(apiService.hasApiKey, false);
     });
 
     test('hasApiKey returns true when override is set', () {
