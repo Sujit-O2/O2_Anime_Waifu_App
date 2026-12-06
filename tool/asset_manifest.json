@@ -1469,38 +1469,38 @@
     {
       "id": "template/email1.html",
       "kind": "data",
-      "bytes": 20758,
-      "sha256": "2a2af7633001e2d605d2f73ac43877b9ad1eeed3cf6ecd06ac96aca157898b83"
+      "bytes": 22033,
+      "sha256": "e7f69479d2a3e31bc4c64a593c90bec7e1d38432ceeaca3c9c78440608b7bf79"
     },
     {
       "id": "template/email2.html",
       "kind": "data",
-      "bytes": 18422,
-      "sha256": "33e65b7a3bcaed7707edfe7f0912c29ad53963c322ba4dade9d08f5e8a54a239"
+      "bytes": 22010,
+      "sha256": "7f0a8c2415c2b1dd2e713fabc7ab9434c59189e335f9e449abc43beeec9033c1"
     },
     {
       "id": "template/email3.html",
       "kind": "data",
-      "bytes": 22049,
-      "sha256": "b1fbc780187e3a9c6472906112df54d51eea8320ae0d88ff5b2b79779bd3abc6"
+      "bytes": 22009,
+      "sha256": "62dd856a8d153dec227e74e476de9ac5a3ac21cf9998103e97f4e0563ca81c12"
     },
     {
       "id": "template/email4.html",
       "kind": "data",
-      "bytes": 18579,
-      "sha256": "c2d20af3d6809e06934f55a3f431a2f10b406ae8004d711e9719969705f8cb21"
+      "bytes": 22040,
+      "sha256": "fb9d16aa19c1439fea10b3652ee1525f78579b8c8fcfc4150c38424431d384b1"
     },
     {
       "id": "template/email5.html",
       "kind": "data",
-      "bytes": 12246,
-      "sha256": "f4f74a056325b64d59d1d3e88b2426fff2f4d4fdf9b50cbab85d615e60be3deb"
+      "bytes": 22017,
+      "sha256": "43734e26fe5d43498d8136a77b8ffa7ae0993d199360a2270be3a0bcb55cdcb4"
     },
     {
       "id": "template/email6.html",
       "kind": "data",
-      "bytes": 18782,
-      "sha256": "e7715c48c9cfe9f2378900862432a979aa4805cd3388c7f3b852e60a51960bcf"
+      "bytes": 21920,
+      "sha256": "a31b5ab9009d5481c0780429b576440e468fe881dcd5b67bba1dc2a36299bebb"
     },
     {
       "id": "themes/default_theme.json",

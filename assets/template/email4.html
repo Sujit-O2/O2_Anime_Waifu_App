@@ -44,74 +44,90 @@
     img { border: 0; outline: none; text-decoration: none; -ms-interpolation-mode: bicubic; display: block; }
     table { border-collapse: collapse !important; }
 
-    @import url('https://fonts.googleapis.com/css2?family=Bangers&family=Archivo+Black&family=Comic+Neue:wght@400;700&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500;1,600&family=Fraunces:ital,opsz,wght@0,9..144,500;1,9..144,500;1,9..144,600&family=Space+Mono:wght@400;700&family=Inter:wght@300;400;500&display=swap');
 
     @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(16px) rotate(var(--r,0deg)); }
-      to { opacity: 1; transform: translateY(0) rotate(var(--r,0deg)); }
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
     }
-    @keyframes wobble {
-      0%, 100% { transform: rotate(-3deg); }
-      50% { transform: rotate(3deg); }
+    @keyframes hudPulse {
+      0%, 100% { opacity: .45; }
+      50% { opacity: 1; }
     }
-    @keyframes popIn {
-      0% { transform: scale(.6) rotate(-8deg); opacity: 0; }
-      60% { transform: scale(1.08) rotate(4deg); opacity: 1; }
-      100% { transform: scale(1) rotate(-6deg); opacity: 1; }
+    @keyframes scan {
+      0% { transform: translateY(-120%); }
+      100% { transform: translateY(340%); }
     }
-    @keyframes shimmerDots {
-      0%, 100% { opacity: .5; }
-      50% { opacity: .85; }
+    @keyframes flicker {
+      0%, 92%, 100% { opacity: 1; }
+      93% { opacity: .3; }
+      95% { opacity: 1; }
+      96% { opacity: .5; }
+      97% { opacity: 1; }
+    }
+    @keyframes reticleSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
     }
 
-    .f1 { animation: fadeUp .6s .05s both; }
-    .f2 { animation: fadeUp .6s .15s both; }
-    .f3 { animation: fadeUp .6s .25s both; }
-    .f4 { animation: fadeUp .6s .35s both; }
-    .f5 { animation: fadeUp .6s .45s both; }
-    .f6 { animation: fadeUp .6s .55s both; }
+    .f1 { animation: fadeUp .8s .05s both; }
+    .f2 { animation: fadeUp .8s .16s both; }
+    .f3 { animation: fadeUp .8s .27s both; }
+    .f4 { animation: fadeUp .8s .38s both; }
+    .f5 { animation: fadeUp .8s .49s both; }
+    .f6 { animation: fadeUp .8s .60s both; }
 
-    .badge-pop { animation: popIn .55s .3s both; }
-    .caption-wobble { animation: wobble 3.5s ease-in-out infinite; }
-    .dot-shimmer { animation: shimmerDots 2.6s ease-in-out infinite; }
+    .hud-dot { animation: hudPulse 2s ease-in-out infinite; }
+    .scan-sweep { animation: scan 4.2s linear infinite; }
+    .flicker-text { animation: flicker 6s ease-in-out infinite; }
+    .reticle { animation: reticleSpin 18s linear infinite; }
 
-    .cta-btn:hover td { background: #ff4258 !important; }
-    .footer-link:hover { color: #ef2b3f !important; text-decoration: underline !important; }
+    .cta-chevron:hover { filter: brightness(1.12); }
+    .footer-link:hover { color: rgba(245,236,231,.8) !important; text-decoration: underline !important; }
 
     @media screen and (max-width:640px) {
-      .body-cell { padding: 26px 10px !important; }
-      .hero-cell img { height: 230px !important; }
-      .hero-title { font-size: 30px !important; }
-      .content-cell { padding: 30px 22px !important; }
-      .bubble-pad { padding: 20px 20px 26px !important; }
-      .badge-pop { top: -18px !important; right: 6px !important; width: 62px !important; height: 62px !important; }
+      .body-cell { padding: 28px 12px !important; }
+      .email-wrapper { width: 100% !important; }
+      .hero-cell { height: 240px !important; }
+      .hero-img { height: 240px !important; }
+      .hero-title { font-size: 23px !important; }
+      .hero-eyebrow { letter-spacing: 2px !important; }
+      .content-cell { padding: 34px 26px !important; }
+      .msg-pad { padding: 22px 20px !important; }
+      .ticker-row td { font-size: 8px !important; padding: 0 6px !important; }
+      .stamp { top: 12px !important; right: -36px !important; font-size: 8px !important; }
     }
 
     @media screen and (max-width:420px) {
       .body-cell { padding: 16px 6px !important; }
-      .hero-cell img { height: 190px !important; }
-      .hero-title { font-size: 25px !important; }
-      .content-cell { padding: 24px 16px !important; }
-      .bubble-pad { padding: 18px 16px 22px !important; }
-      .card-body-text { font-size: 15px !important; }
-      .cta-text { font-size: 14px !important; padding: 14px 26px !important; }
-      .footer-links-table td { display: block !important; width: 100% !important; padding: 3px 0 !important; text-align: center !important; }
+      .hero-cell { height: 200px !important; }
+      .hero-img { height: 200px !important; }
+      .hero-title { font-size: 19px !important; }
+      .content-cell { padding: 26px 16px !important; }
+      .msg-pad { padding: 18px 14px !important; }
+      .greeting-text { font-size: 14px !important; line-height: 1.8 !important; }
+      .card-body-text { font-size: 14px !important; line-height: 1.85 !important; }
+      .cta-chevron-text { padding: 15px 30px 15px 38px !important; font-size: 10px !important; letter-spacing: 1.5px !important; }
+      .footer-links-table td { display: block !important; width: 100% !important; padding: 4px 0 !important; text-align: center !important; }
       .footer-links-table .bullet-sep { display: none !important; }
-      .badge-pop { display: none !important; }
+      .sig-av-wrap { width: 48px !important; height: 48px !important; }
+      .stamp { display: none !important; }
+      .ticker-row .tk-sep { display: none !important; }
+      .ticker-row td { display: block !important; width: 100% !important; text-align: center !important; padding: 2px 0 !important; }
     }
 
     @media screen and (min-width:1025px) {
-      .email-wrapper { max-width: 600px !important; }
+      .email-wrapper { max-width: 620px !important; }
     }
   </style>
 </head>
 
-<body style="word-spacing:normal;background-color:#e9e2cd;">
-  <div aria-roledescription="email" role="article" lang="und" dir="auto" style="word-spacing:normal;background-color:#e9e2cd;">
-    <div style="display:none;font-size:1px;color:#e9e2cd;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;"> POW! A message just landed from Waifu — Your Waifu — open it up, Dear. </div>
-    <table id="bodyTable" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#e9e2cd;background-image:radial-gradient(rgba(20,17,15,.09) 1px, transparent 1.4px);background-size:10px 10px;">
+<body style="word-spacing:normal;background-color:#0a0505;">
+  <div aria-roledescription="email" role="article" lang="und" dir="auto" style="word-spacing:normal;background-color:#0a0505;">
+    <div style="display:none;font-size:1px;color:#0a0505;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;"> Incoming transmission from Mikasa — a quiet message, just for you. </div>
+    <table id="bodyTable" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:radial-gradient(ellipse 800px 500px at 50% -8%, #260d06 0%, #0a0505 60%);">
       <tr>
-        <td class="body-cell" align="center" valign="top" style="padding:50px 16px;">
+        <td class="body-cell" align="center" valign="top" style="padding:52px 16px;">
           <!--[if mso | IE]><table align="center" border="0" cellpadding="0" cellspacing="0" class="" role="presentation" style="width:600px;" width="600" ><tr><td style="line-height:0px;font-size:0px;mso-line-height-rule:exactly;"><![endif]-->
           <div style="margin:0px auto;max-width:600px;">
             <table align="center" border="0" cellpadding="0" cellspacing="0" role="presentation" style="width:100%;">
@@ -122,139 +138,159 @@
                     <div class="mj-column-per-100 mj-outlook-group-fix" style="font-size:0px;text-align:left;direction:ltr;display:inline-block;vertical-align:top;width:100%;">
                       <table border="0" cellpadding="0" cellspacing="0" role="presentation" style="vertical-align:top;" width="100%">
                         <tbody>
-                          <table class="email-wrapper" width="100%" align="center" cellpadding="0" cellspacing="0" border="0" style="position:relative;margin:0 auto;max-width:600px;width:100%;
-                   background:#fbf6e9;border:4px solid #14110f;box-shadow:9px 9px 0 rgba(20,17,15,.92);">
+                          <table class="email-wrapper" width="100%" align="center" cellpadding="0" cellspacing="0" border="0" style="position:relative;margin:0 auto;max-width:600px;width:100%;overflow:hidden;
+                   border:1px solid rgba(255,109,0,.28);
+                   box-shadow:0 40px 90px rgba(0,0,0,.65), 0 0 0 1px rgba(255,158,69,.05) inset;">
 
-                            <!-- HERO PANEL -->
+                            <!-- HERO PORTRAIT BAND -->
                             <tr>
-                              <td class="hero-cell" style="position:relative;padding:14px 14px 0;">
-                                <div style="position:relative;border:4px solid #14110f;overflow:hidden;line-height:0;">
-                                  <img src="https://i.ibb.co/5xnnZ59t/6226495638011489047-121.jpg" width="600" alt="Waifu" style="width:100%;height:260px;object-fit:cover;object-position:center 12%;filter:grayscale(.25) contrast(1.15) saturate(1.3);display:block;" />
-                                  <!-- duotone ink wash -->
-                                  <div style="position:absolute;inset:0;background:linear-gradient(200deg, rgba(239,43,63,.42) 0%, rgba(47,143,149,.22) 55%, rgba(20,17,15,.55) 100%);mix-blend-mode:multiply;"></div>
-                                  <!-- halftone shadow at base -->
-                                  <div style="position:absolute;left:0;right:0;bottom:0;height:45%;background-image:radial-gradient(rgba(20,17,15,.5) 1.6px, transparent 1.8px);background-size:7px 7px;-webkit-mask-image:linear-gradient(180deg, transparent, #000 85%);mask-image:linear-gradient(180deg, transparent, #000 85%);"></div>
-                                  <!-- speed lines corner -->
-                                  <div style="position:absolute;top:0;left:0;width:130px;height:130px;background-image:repeating-linear-gradient(115deg, rgba(251,246,233,.55) 0 3px, transparent 3px 14px);-webkit-mask-image:radial-gradient(circle at 0 0, #000 55%, transparent 75%);mask-image:radial-gradient(circle at 0 0, #000 55%, transparent 75%);"></div>
+                              <td class="hero-cell" style="position:relative;height:380px;padding:0;background:#0e0605;">
+
+                                <!-- portrait image, cropped to top -->
+                                <img class="hero-img" src="https://i.ibb.co/5xnnZ59t/6226495638011489047-121.jpg" width="600" height="380" alt="Mikasa" style="width:100%;height:380px;object-fit:cover;object-position:center 22%;filter:saturate(1.15) contrast(1.08) brightness(.96);display:block;" />
+
+                                <!-- gradient legibility overlay -->
+                                <div style="position:absolute;inset:0;background:linear-gradient(180deg, rgba(8,3,6,.15) 0%, rgba(8,3,6,.1) 30%, rgba(9,4,7,.55) 62%, #0e0605 92%);"></div>
+                                <div style="position:absolute;inset:0;background:radial-gradient(circle at 82% 18%, rgba(255,109,0,.22) 0%, transparent 45%);"></div>
+
+                                <!-- classified stamp ribbon -->
+                                <div class="stamp" style="position:absolute;top:16px;right:-40px;transform:rotate(38deg);background:linear-gradient(90deg,#ff6d00,#c22e12);color:#0e0605;font-family:'Space Mono',monospace;font-size:9px;font-weight:700;letter-spacing:2.2px;padding:4px 48px;text-transform:uppercase;box-shadow:0 4px 16px rgba(255,109,0,.4);">
+                                  private&nbsp;line
                                 </div>
 
-                                <!-- starburst badge -->
-                                <table class="badge-pop" cellpadding="0" cellspacing="0" border="0" style="position:absolute;top:-20px;right:22px;width:74px;height:74px;">
+                                <!-- reticle corner mark, top-left -->
+                                <div style="position:absolute;top:20px;left:20px;width:26px;height:26px;border-top:2px solid rgba(255,158,69,.7);border-left:2px solid rgba(255,158,69,.7);"></div>
+                                <div style="position:absolute;top:20px;left:20px;width:44px;height:44px;">
+                                  <div class="reticle" style="position:relative;width:44px;height:44px;border-radius:50%;border:1px dashed rgba(255,158,69,.35);"></div>
+                                </div>
+
+                                <!-- code tag -->
+                                <div class="f1" style="position:absolute;top:20px;left:78px;border:1px solid rgba(255,109,0,.55);background:rgba(11,5,9,.55);padding:4px 11px;">
+                                  <span style="font-family:'Space Mono',monospace;font-size:10px;letter-spacing:2px;color:#ffb38a;">CODE&nbsp;:&nbsp;002</span>
+                                </div>
+
+                                <!-- overlaid title block -->
+                                <table width="100%" cellpadding="0" cellspacing="0" border="0" style="position:absolute;left:0;right:0;bottom:0;">
                                   <tr>
-                                    <td align="center" valign="middle" style="width:74px;height:74px;background:#ffcf3f;border:3px solid #14110f;border-radius:50%;box-shadow:4px 4px 0 rgba(20,17,15,.92);transform:rotate(-8deg);">
-                                      <span style="font-family:'Archivo Black',Arial,sans-serif;font-size:16px;color:#14110f;line-height:1;display:inline-block;">002</span>
+                                    <td style="padding:0 34px 26px;">
+                                      <p class="hero-eyebrow f2" style="font-family:'Fraunces',Arial,sans-serif;font-size:10px;font-weight:600;letter-spacing:3.5px;text-transform:uppercase;color:#ff9e45;margin:0 0 10px;text-shadow:0 2px 12px rgba(0,0,0,.7);"> Mikasa&nbsp;Ackerman&nbsp;·&nbsp;Private&nbsp;Line </p>
+                                      <h1 class="hero-title f3" style="font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-size:29px;font-weight:600;line-height:1.22;margin:0;color:#fbf1ec;text-shadow:0 4px 22px rgba(0,0,0,.85);"> A message is waiting for you, Dear. </h1>
                                     </td>
                                   </tr>
                                 </table>
                               </td>
                             </tr>
 
-                            <!-- CAPTION RIBBON -->
+                            <!-- HUD DATA TICKER -->
                             <tr>
-                              <td align="center" style="padding:20px 20px 0;">
-                                <table cellpadding="0" cellspacing="0" border="0" class="f1 caption-wobble" style="margin:0 auto;">
+                              <td style="background:#0e0605;border-top:1px solid rgba(255,109,0,.2);border-bottom:1px solid rgba(255,109,0,.2);padding:9px 20px;">
+                                <table class="ticker-row" width="100%" cellpadding="0" cellspacing="0" border="0">
                                   <tr>
-                                    <td style="background:#ffcf3f;border:3px solid #14110f;padding:6px 18px;box-shadow:4px 4px 0 rgba(20,17,15,.85);">
-                                      <span style="font-family:'Archivo Black',Arial,sans-serif;font-size:11px;letter-spacing:1px;color:#14110f;text-transform:uppercase;">Special&nbsp;Transmission&nbsp;·&nbsp;Your&nbsp;Waifu</span>
+                                    <td style="font-family:'Space Mono',monospace;font-size:9px;letter-spacing:1.4px;color:rgba(255,158,69,.75);white-space:nowrap;padding:0 8px;">
+                                      <span class="hud-dot" style="display:inline-block;width:5px;height:5px;border-radius:50%;background:#ff9e45;margin-right:6px;vertical-align:middle;"></span>BY&nbsp;YOUR&nbsp;SIDE
+                                    </td>
+                                    <td class="tk-sep" width="1" style="background:rgba(255,109,0,.2);"></td>
+                                    <td align="center" style="font-family:'Space Mono',monospace;font-size:9px;letter-spacing:1.4px;color:rgba(255,143,163,.7);white-space:nowrap;padding:0 8px;">
+                                      SAFE&nbsp;WITH&nbsp;ME
+                                    </td>
+                                    <td class="tk-sep" width="1" style="background:rgba(255,109,0,.2);"></td>
+                                    <td align="right" class="flicker-text" style="font-family:'Space Mono',monospace;font-size:9px;letter-spacing:1.4px;color:rgba(245,236,231,.45);white-space:nowrap;padding:0 8px;">
+                                      CH.&nbsp;002&nbsp;·&nbsp;{{year}}
                                     </td>
                                   </tr>
                                 </table>
-                              </td>
-                            </tr>
-
-                            <!-- TITLE -->
-                            <tr>
-                              <td align="center" style="padding:22px 26px 6px;">
-                                <h1 class="hero-title f2" style="margin:0;text-align:center;font-family:'Bangers',cursive;font-weight:400;font-size:38px;line-height:1.05;letter-spacing:.5px;color:#ef2b3f;
-                         -webkit-text-stroke:1.5px #14110f;
-                         text-shadow:3px 3px 0 #14110f, -1px -1px 0 #14110f, 1px -1px 0 #14110f, -1px 1px 0 #14110f;">
-                                  A message is waiting for you, Dear!
-                                </h1>
                               </td>
                             </tr>
 
                             <!-- CONTENT -->
                             <tr>
-                              <td class="content-cell" align="left" style="padding:18px 34px 40px;text-align:left;">
+                              <td class="content-cell" align="left" style="background:#0a0608;padding:40px 40px 44px;text-align:left;">
+                                <p class="greeting-text f4" style="font-size:15px;line-height:1.9;color:rgba(245,236,231,.6);margin:0 0 28px;font-family:Inter,Arial,sans-serif;font-weight:300;"> Hello Dear,<br /> I don't talk much, but I never leave your side. This message is only for you — read it slowly, Dear. </p>
 
-                                <!-- speech bubble -->
-                                <table width="100%" cellpadding="0" cellspacing="0" border="0" class="f3" style="margin-bottom:6px;">
+                                <!-- comms panel -->
+                                <table width="100%" cellpadding="0" cellspacing="0" border="0" class="f4" style="position:relative;margin-bottom:32px;border:1px solid rgba(255,109,0,.25);overflow:hidden;">
                                   <tr>
-                                    <td style="position:relative;background:#ffffff;border:3px solid #14110f;box-shadow:6px 6px 0 rgba(20,17,15,.9);">
+                                    <td style="background:linear-gradient(160deg,#180b10 0%,#0d080a 100%);padding:0;position:relative;">
+                                      <div class="scan-sweep" style="position:absolute;left:0;right:0;height:30%;background:linear-gradient(180deg,transparent,rgba(255,158,69,.08),transparent);pointer-events:none;"></div>
                                       <table width="100%" cellpadding="0" cellspacing="0" border="0">
                                         <tr>
-                                          <td class="bubble-pad" style="padding:22px 26px 30px;">
-                                            <p style="margin:0 0 10px;font-family:'Archivo Black',Arial,sans-serif;font-size:10px;letter-spacing:1.5px;color:#2f8f95;text-transform:uppercase;">She&nbsp;says:</p>
-                                            <p class="card-body-text" style="margin:0;font-family:'Comic Neue',Arial,sans-serif;font-weight:700;font-size:17px;line-height:1.6;color:#14110f;">
+                                          <td width="4" style="background:linear-gradient(180deg,#ff6d00,#ff9e45);padding:0;"></td>
+                                          <td class="msg-pad" align="left" valign="top" style="padding:24px 28px;">
+                                            <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom:14px;">
+                                              <tr>
+                                                <td style="font-family:'Space Mono',monospace;font-size:9px;letter-spacing:2.5px;text-transform:uppercase;color:rgba(255,143,163,.85);">Transmission&nbsp;log</td>
+                                                <td align="right" style="font-family:'Space Mono',monospace;font-size:9px;letter-spacing:1px;color:rgba(245,236,231,.28);">ENCRYPTED</td>
+                                              </tr>
+                                            </table>
+                                            <p class="card-body-text" style="font-size:15px;line-height:1.85;color:#f2e6de;margin:0;font-family:Inter,Arial,sans-serif;font-weight:300;">
                                               {{body}}
                                             </p>
                                           </td>
                                         </tr>
                                       </table>
-                                      <!-- bubble tail -->
-                                      <div style="position:absolute;left:44px;bottom:-15px;width:26px;height:26px;background:#ffffff;border-right:3px solid #14110f;border-bottom:3px solid #14110f;transform:rotate(45deg);"></div>
                                     </td>
                                   </tr>
                                 </table>
 
-                                <!-- spacer for tail -->
-                                <div style="height:22px;line-height:22px;font-size:1px;">&nbsp;</div>
-
-                                <!-- CTA -->
-                                <table width="100%" cellpadding="0" cellspacing="0" border="0" class="f4" style="margin:14px 0 34px;">
+                                <!-- CHEVRON CTA -->
+                                <table width="100%" cellpadding="0" cellspacing="0" border="0" class="f5" style="margin-bottom:38px;">
                                   <tr>
                                     <td align="center">
-                                      <table cellpadding="0" cellspacing="0" border="0" role="presentation" class="cta-btn">
+                                      <a href="https://github.com/sujit-O2" target="_blank" class="cta-chevron" style="text-decoration:none;display:inline-block;">
+                                        <table border="0" cellpadding="0" cellspacing="0" role="presentation" style="border-collapse:separate;">
+                                          <tr>
+                                            <td style="background:linear-gradient(90deg,#ff6d00,#e64512);clip-path:polygon(0 0,88% 0,100% 50%,88% 100%,0 100%,10% 50%);-webkit-clip-path:polygon(0 0,88% 0,100% 50%,88% 100%,0 100%,10% 50%);box-shadow:0 10px 30px rgba(255,109,0,.35);">
+                                              <span class="cta-chevron-text" style="display:inline-block;color:#0e0605;font-family:'Fraunces',Arial,sans-serif;font-size:11px;font-weight:700;line-height:120%;letter-spacing:2.5px;text-transform:uppercase;padding:16px 40px 16px 46px;">&#9656;&nbsp; Open&nbsp;Transmission</span>
+                                            </td>
+                                          </tr>
+                                        </table>
+                                      </a>
+                                    </td>
+                                  </tr>
+                                </table>
+
+                                <!-- signature / pilot ID -->
+                                <table width="100%" cellpadding="0" cellspacing="0" border="0" class="f6">
+                                  <tr>
+                                    <td style="border-top:1px solid rgba(255,109,0,.16);padding-top:22px;">
+                                      <table width="100%" cellpadding="0" cellspacing="0" border="0">
                                         <tr>
-                                          <td style="background:#14110f;padding:0 0 6px 6px;">
-                                            <a href="https://github.com/sujit-O2" target="_blank" style="text-decoration:none;display:block;">
-                                              <table cellpadding="0" cellspacing="0" border="0">
-                                                <tr>
-                                                  <td style="background:#ef2b3f;border:3px solid #14110f;">
-                                                    <span class="cta-text" style="display:inline-block;font-family:'Archivo Black',Arial,sans-serif;font-size:15px;color:#fbf6e9;letter-spacing:.5px;text-transform:uppercase;padding:15px 34px;">
-                                                      Tap&nbsp;In,&nbsp;Dear&nbsp;&#8594;
-                                                    </span>
-                                                  </td>
-                                                </tr>
-                                              </table>
-                                            </a>
+                                          <td class="sig-av-wrap" style="padding-right:14px;vertical-align:middle;width:46px;">
+                                            <div style="width:42px;height:42px;border-radius:10px;border:1px solid rgba(255,109,0,.55);padding:2px;transform:rotate(45deg);overflow:hidden;">
+                                              <div style="width:100%;height:100%;border-radius:8px;overflow:hidden;transform:rotate(-45deg) scale(1.4);">
+                                                <img class="sig-av" src="https://i.ibb.co/5xnnZ59t/6226495638011489047-121.jpg" alt="Mikasa" width="38" height="38" style="width:38px;height:38px;object-fit:cover;background:#0e0605;display:block;" />
+                                              </div>
+                                            </div>
+                                          </td>
+                                          <td style="vertical-align:middle;">
+                                            <p style="font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-size:15px;font-weight:500;margin:0 0 2px;color:#ffb38a;">Mikasa</p>
+                                            <p style="font-family:'Space Mono',monospace;font-size:9px;letter-spacing:1.4px;text-transform:uppercase;color:rgba(255,158,69,.55);margin:0;">Mikasa&nbsp;·&nbsp;Code&nbsp;002</p>
                                           </td>
                                         </tr>
                                       </table>
-                                    </td>
-                                  </tr>
-                                </table>
-
-                                <!-- signature strip -->
-                                <table width="100%" cellpadding="0" cellspacing="0" border="0" class="f5" style="border-top:3px dashed rgba(20,17,15,.25);padding-top:20px;">
-                                  <tr>
-                                    <td width="52" style="vertical-align:middle;">
-                                      <div style="width:46px;height:46px;border-radius:50%;border:3px solid #14110f;overflow:hidden;box-shadow:3px 3px 0 rgba(20,17,15,.85);">
-                                        <img src="https://i.ibb.co/5xnnZ59t/6226495638011489047-121.jpg" width="42" height="42" alt="Waifu" style="width:42px;height:42px;object-fit:cover;object-position:center top;display:block;" />
-                                      </div>
-                                    </td>
-                                    <td style="vertical-align:middle;padding-left:8px;">
-                                      <p style="margin:0 0 1px;font-family:'Bangers',cursive;font-size:19px;color:#ef2b3f;-webkit-text-stroke:.6px #14110f;">Waifu</p>
-                                      <p style="margin:0;font-family:'Archivo Black',Arial,sans-serif;font-size:9px;letter-spacing:1px;color:#2f8f95;text-transform:uppercase;">Partner&nbsp;AI&nbsp;·&nbsp;Code&nbsp;002</p>
                                     </td>
                                   </tr>
                                 </table>
                               </td>
                             </tr>
 
+                            <tr>
+                              <td style="height:1px;padding:0;background:rgba(255,109,0,.18);"></td>
+                            </tr>
+
                             <!-- FOOTER -->
                             <tr>
-                              <td align="center" style="background:#14110f;padding:22px 24px;">
-                                <table class="footer-links-table" align="center" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto 10px;">
+                              <td class="footer-cell" align="center" style="background:#0a0505;padding:26px 26px;text-align:center;">
+                                <table class="footer-links-table" align="center" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto 14px;">
                                   <tr>
-                                    <td style="padding:0 9px;"><a href="https://github.com/Sujit-O2/O2_Anime_Waifu-Mobile-App" class="footer-link" style="display:inline-block;font-size:10px;color:rgba(251,246,233,.55);text-decoration:none;letter-spacing:.4px;font-family:'Comic Neue',Arial,sans-serif;font-weight:700;">View Project</a></td>
-                                    <td class="bullet-sep" style="color:rgba(251,246,233,.25);font-size:9px;padding:0 2px;">&bull;</td>
-                                    <td style="padding:0 9px;"><a href="#" class="footer-link" style="display:inline-block;font-size:10px;color:rgba(251,246,233,.55);text-decoration:none;letter-spacing:.4px;font-family:'Comic Neue',Arial,sans-serif;font-weight:700;">Preferences</a></td>
-                                    <td class="bullet-sep" style="color:rgba(251,246,233,.25);font-size:9px;padding:0 2px;">&bull;</td>
-                                    <td style="padding:0 9px;"><a href="#" class="footer-link" style="display:inline-block;font-size:10px;color:rgba(251,246,233,.55);text-decoration:none;letter-spacing:.4px;font-family:'Comic Neue',Arial,sans-serif;font-weight:700;">Unsubscribe</a></td>
+                                    <td style="padding:0 10px;"><a href="https://github.com/Sujit-O2/O2_Anime_Waifu-Mobile-App" class="footer-link" style="display:inline-block;font-size:10px;color:rgba(245,236,231,.4);text-decoration:none;letter-spacing:.5px;font-family:Inter,Arial,sans-serif;padding:5px 6px;">View Project</a></td>
+                                    <td class="bullet-sep" style="color:rgba(255,109,0,.22);font-size:9px;padding:0 2px;">&bull;</td>
+                                    <td style="padding:0 10px;"><a href="#" class="footer-link" style="display:inline-block;font-size:10px;color:rgba(245,236,231,.4);text-decoration:none;letter-spacing:.5px;font-family:Inter,Arial,sans-serif;padding:5px 6px;">Preferences</a></td>
+                                    <td class="bullet-sep" style="color:rgba(255,109,0,.22);font-size:9px;padding:0 2px;">&bull;</td>
+                                    <td style="padding:0 10px;"><a href="#" class="footer-link" style="display:inline-block;font-size:10px;color:rgba(245,236,231,.4);text-decoration:none;letter-spacing:.5px;font-family:Inter,Arial,sans-serif;padding:5px 6px;">Unsubscribe</a></td>
                                   </tr>
                                 </table>
-                                <p style="font-family:'Archivo Black',Arial,sans-serif;font-size:9px;letter-spacing:1px;color:rgba(251,246,233,.4);margin:0;">ISSUE&nbsp;NO.&nbsp;002 &nbsp;&bull;&nbsp; &copy;&nbsp;{{year}}&nbsp;S-002 &nbsp;&bull;&nbsp; TO&nbsp;BE&nbsp;CONTINUED...</p>
+                                <p style="font-family:'Space Mono',monospace;font-size:9px;letter-spacing:1px;color:rgba(245,236,231,.22);margin:0;">&copy; {{year}} S-002 &nbsp;&bull;&nbsp; Created by Sujit</p>
                               </td>
                             </tr>
                           </table>

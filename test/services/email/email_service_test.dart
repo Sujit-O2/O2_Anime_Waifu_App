@@ -694,8 +694,12 @@ void main() {
           jsonDecode(mockClient.capturedRequests.single.body)
               as Map<String, dynamic>;
       expect(payload['from'], 'Mikasa Ackerman <sender@example.com>');
-      // email4 is Mikasa's only template (Bangers display font).
-      expect(payload['html'], contains('Bangers'));
+      // email4 is Mikasa's only template (elegant Fraunces serif, scarlet
+      // orange accent — redesigned from the old Bangers military look).
+      expect(payload['html'], contains('Fraunces'));
+      expect(payload['html'], contains('#ff6d00'));
+      // All templates share unit code 002.
+      expect(payload['html'], contains('CODE&nbsp;:&nbsp;002'));
       // And her photo, not the reused Zero Two one.
       final attachments = payload['attachments'] as List<dynamic>;
       expect(
@@ -727,7 +731,7 @@ void main() {
       expect(payload['from'], 'Celty Sturluson <sender@example.com>');
       // email6 is Celty's only template (Anton display font).
       expect(payload['html'], contains('Anton'));
-      expect(payload['html'], contains('code 002'));
+      expect(payload['html'], contains('Code&nbsp;002'));
       final attachments = payload['attachments'] as List<dynamic>;
       expect(
         (attachments.single as Map<String, dynamic>)['filename'],
