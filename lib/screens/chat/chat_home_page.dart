@@ -2818,12 +2818,27 @@ class _ChatHomePageState extends State<ChatHomePage>
         // ignore: avoid_print
         if (kDebugMode) AppLogger.debug('WakeGuard', 'STT Transcript: "$text"');
 
-        if (cleanText.contains('zerotwo') ||
-            cleanText.contains('02') ||
-            cleanText.contains('zero2') ||
-            cleanText.contains('0two') ||
-            (cleanText.contains('zero') && cleanText.contains('two')) ||
-            cleanText.contains(WaifuProfiles.currentPetName.toLowerCase())) {
+        // Accept the ACTIVE companion's name (all_companions.onnx wakes per
+        // profile): id ('zero_two'->'zerotwo' | 'rem' | 'celty' | 'mikasa'),
+        // full/first name, decoded Zero Two variants, or her pet name.
+        final profile = WaifuProfiles.current;
+        final accepted = <String>{
+          profile.id.replaceAll('_', ''),
+          profile.name.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]'), ''),
+          if (profile.id != 'zero_two')
+            profile.name.split(' ').first.toLowerCase(),
+          if (profile.petName.isNotEmpty)
+            profile.petName.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]'), ''),
+          if (profile.id == 'zero_two') ...['02', 'zero2', '0two'],
+        };
+        final zeroTwoTokens =
+            profile.id == 'zero_two' &&
+            cleanText.contains('zero') &&
+            cleanText.contains('two');
+        if (zeroTwoTokens ||
+            accepted.any(
+              (token) => token.isNotEmpty && cleanText.contains(token),
+            )) {
           return true; // Confirmed!
         }
         AppLogger.info('WakeGuard', 'False trigger REJECTED: "$cleanText"');

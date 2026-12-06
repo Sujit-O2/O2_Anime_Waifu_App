@@ -1,7 +1,7 @@
 // Unit tests for WakeWordService pipeline helpers.
 // The old Dart-side mel/delta/SG APIs (buildMelTensorForTest, savgolCoeffsForTest,
 // savgolDeltaForTest) were removed when switching to the LiveKit 3-stage ONNX
-// pipeline (melspectrogram.onnx -> embedding_model.onnx -> zerotwo.onnx).
+// pipeline (melspectrogram.onnx -> embedding_model.onnx -> all_companions.onnx).
 // This file now tests the remaining pure-Dart utilities:
 //   • WakeWordService.flattenForTest  — ONNX nested-list flattener
 //   • WakeWordService.testProcessProbability — confirmation engine facade
@@ -18,16 +18,24 @@ void main() {
     });
 
     test('nested list [[a, b], [c, d]]', () {
-      final result =
-          WakeWordService.flattenForTest([[1.0, 2.0], [3.0, 4.0]]);
+      final result = WakeWordService.flattenForTest([
+        [1.0, 2.0],
+        [3.0, 4.0],
+      ]);
       expect(result.length, 4);
       expect(result[0], closeTo(1.0, 1e-9));
       expect(result[3], closeTo(4.0, 1e-9));
     });
 
     test('deeply nested list', () {
-      final result =
-          WakeWordService.flattenForTest([[[0.5]], [[0.25]]]);
+      final result = WakeWordService.flattenForTest([
+        [
+          [0.5],
+        ],
+        [
+          [0.25],
+        ],
+      ]);
       expect(result.length, 2);
       expect(result[0], closeTo(0.5, 1e-9));
       expect(result[1], closeTo(0.25, 1e-9));
@@ -39,8 +47,13 @@ void main() {
     });
 
     test('mixed depth list', () {
-      final result =
-          WakeWordService.flattenForTest([1, [2, 3], [[4]]]);
+      final result = WakeWordService.flattenForTest([
+        1,
+        [2, 3],
+        [
+          [4],
+        ],
+      ]);
       expect(result.length, 4);
       expect(result[0], closeTo(1.0, 1e-9));
       expect(result[1], closeTo(2.0, 1e-9));
@@ -63,18 +76,20 @@ void main() {
       await WakeWordService().dispose();
     });
 
-    test('fires after N consecutive crossings (default thr=0.86, consec=3)',
-        () {
-      final svc = WakeWordService();
-      // Default threshold = 0.86, consecutiveNeeded = 3.
-      // 1st crossing: 1/3 -> false
-      expect(svc.testProcessProbability(0.88), isFalse);
-      // 2nd crossing: 2/3 -> false
-      expect(svc.testProcessProbability(0.88), isFalse);
-      // 3rd crossing: 3/3 -> fires
-      expect(svc.testProcessProbability(0.88), isTrue);
-      expect(svc.testFireCount, 1);
-    });
+    test(
+      'fires after N consecutive crossings (default thr=0.86, consec=3)',
+      () {
+        final svc = WakeWordService();
+        // Default threshold = 0.86, consecutiveNeeded = 3.
+        // 1st crossing: 1/3 -> false
+        expect(svc.testProcessProbability(0.88), isFalse);
+        // 2nd crossing: 2/3 -> false
+        expect(svc.testProcessProbability(0.88), isFalse);
+        // 3rd crossing: 3/3 -> fires
+        expect(svc.testProcessProbability(0.88), isTrue);
+        expect(svc.testFireCount, 1);
+      },
+    );
 
     test('fast-pass fires immediately on very confident score (>= 0.96)', () {
       final svc = WakeWordService();
@@ -91,7 +106,7 @@ void main() {
       // Need fresh 3 consecutive again
       svc.testProcessProbability(0.88); // 1/3
       svc.testProcessProbability(0.88); // 2/3
-      expect(svc.testProcessProbability(0.88), isTrue);  // 3/3
+      expect(svc.testProcessProbability(0.88), isTrue); // 3/3
       expect(svc.testFireCount, 1);
     });
 
@@ -101,8 +116,54 @@ void main() {
       // strict: thr=0.90, consec=3
       expect(svc.testProcessProbability(0.92), isFalse); // 1/3
       expect(svc.testProcessProbability(0.92), isFalse); // 2/3
-      expect(svc.testProcessProbability(0.92), isTrue);  // 3/3 -> fire
+      expect(svc.testProcessProbability(0.92), isTrue); // 3/3 -> fire
       expect(svc.testFireCount, 1);
+    });
+  });
+
+  group('all_companions profile mapping', () {
+    // Class order must match all_companions.onnx `class_names` metadata and
+    // WaifuProfiles.all: [zero_two, rem, celty, mikasa].
+    test('loadedKeywords lists every companion in model order', () {
+      expect(WakeWordService().loadedKeywords, [
+        'zero_two',
+        'rem',
+        'celty',
+        'mikasa',
+      ]);
+    });
+
+    test('keywordIndexForProfileId maps ids and legacy names', () {
+      expect(WakeWordService.keywordIndexForProfileId('zero_two'), 0);
+      expect(WakeWordService.keywordIndexForProfileId('rem'), 1);
+      expect(WakeWordService.keywordIndexForProfileId('celty'), 2);
+      expect(WakeWordService.keywordIndexForProfileId('mikasa'), 3);
+      // Legacy persona strings normalize onto the same classes.
+      expect(WakeWordService.keywordIndexForProfileId('Default'), 0);
+      expect(WakeWordService.keywordIndexForProfileId('Rem'), 1);
+      expect(WakeWordService.keywordIndexForProfileId('Celty'), 2);
+      expect(WakeWordService.keywordIndexForProfileId('Mikasa'), 3);
+      // Unknown / empty falls back to zero_two.
+      expect(WakeWordService.keywordIndexForProfileId('custom_uuid'), 0);
+      expect(WakeWordService.keywordIndexForProfileId(null), 0);
+      expect(WakeWordService.keywordIndexForProfileId(''), 0);
+    });
+
+    test('setActiveProfileId pins the active class until cleared', () {
+      final svc = WakeWordService();
+      svc.setActiveProfileId('rem');
+      expect(svc.activeKeywordIndex, 1);
+      expect(svc.activeKeywordLabel, 'rem');
+      svc.setActiveProfileId('mikasa');
+      expect(svc.activeKeywordIndex, 3);
+      expect(svc.activeKeywordLabel, 'mikasa');
+      svc.setActiveProfileId(null);
+      // Cleared: tracks WaifuProfiles.current again (zero_two default here,
+      // no persisted persona in this unit test).
+      expect(
+        svc.loadedKeywords[svc.activeKeywordIndex],
+        svc.activeKeywordLabel,
+      );
     });
   });
 }

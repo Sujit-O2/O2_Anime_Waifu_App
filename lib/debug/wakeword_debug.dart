@@ -167,7 +167,7 @@ class _WakewordDebugPageState extends State<WakewordDebugPage> {
             ),
             const SizedBox(height: 6),
             Text(
-              'Toggle "Debug logs" and speak "Zerotwo" to watch [WakeWord] '
+              'Toggle "Debug logs" and speak the active companion\'s name to watch [WakeWord] '
               'Prob= logs in `flutter logs | grep WakeWord`.\n\n'
               'Use "Test trigger" to fire the wake callback directly — this '
               'proves the wake -> STT -> assistant tunnel without the ONNX '

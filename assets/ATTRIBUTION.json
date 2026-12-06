@@ -17,10 +17,10 @@
       "verified": true
     },
     {
-      "path": "assets/wakeword/zerotwo.onnx",
+      "path": "assets/wakeword/all_companions.onnx",
       "source": "in-house",
       "license": "proprietary (trained in-house)",
-      "attribution": "Wake-word classifier trained via the livekit-wakeword pipeline; see assets/wakeword/MODEL_CARD.md for training data, procedure, and performance.",
+      "attribution": "Multi-companion wake-word classifier (zero_two/rem/celty/mikasa) trained via the livekit-wakeword pipeline; see assets/wakeword/MODEL_CARD.md for interface and class order.",
       "verified": true
     },
     {

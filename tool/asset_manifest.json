@@ -4,14 +4,14 @@
     {
       "id": "ATTRIBUTION.json",
       "kind": "data",
-      "bytes": 5283,
-      "sha256": "dc8bb2087c94aeaa7d7bf29cda09f941c065e64e5236a12fcc35154015a2db35"
+      "bytes": 5318,
+      "sha256": "54429b7e588803aaadab068c349a35e55c35d284f72edfed6a7c780e435c36d8"
     },
     {
       "id": "ATTRIBUTION.md",
       "kind": "data",
-      "bytes": 1605,
-      "sha256": "4b18bcbea2716e76e97a616ee588802d51dc8f22bfb2a500cf57d55f0704de59"
+      "bytes": 1639,
+      "sha256": "4240ab639729104ff00560e24772ae5cdf0266e9b6159b8f8af8103ca90e53f1"
     },
     {
       "id": "audio/default_greeting.ogg",
@@ -1511,8 +1511,14 @@
     {
       "id": "wakeword/MODEL_CARD.md",
       "kind": "data",
-      "bytes": 5890,
-      "sha256": "39ec44fc3fe9698d0c125a612a6c60abcf64fdd42356efe4b27d9bf6691f1b82"
+      "bytes": 2037,
+      "sha256": "2b0696b534f029fb08db9a47289c62533317e06ea7169efcd8b9c84d645cace7"
+    },
+    {
+      "id": "wakeword/all_companions.onnx",
+      "kind": "model",
+      "bytes": 958936,
+      "sha256": "555f73e7390cc02cb50f832cf9cd12f503568497ede24fada2cf93da014a38c5"
     },
     {
       "id": "wakeword/embedding_model.onnx",
@@ -1525,12 +1531,6 @@
       "kind": "model",
       "bytes": 1087958,
       "sha256": "ba2b0e0f8b7b875369a2c89cb13360ff53bac436f2895cced9f479fa65eb176f"
-    },
-    {
-      "id": "wakeword/zerotwo.onnx",
-      "kind": "model",
-      "bytes": 3951701,
-      "sha256": "c2f4705a3ac1646560442701438cc77313e87354626448705f2fdc69f53da5fb"
     }
   ]
 }

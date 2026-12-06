@@ -6,13 +6,14 @@ import 'package:flutter/foundation.dart' show kDebugMode, visibleForTesting;
 import 'package:flutter/services.dart';
 import 'package:flutter_onnxruntime/flutter_onnxruntime.dart';
 
+import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/services/wake/wake_confirmation_engine.dart';
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'package:anime_waifu/core/prefs_keys.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 
 // ══════════════════════════════════════════════════════════════════════════════
-// WakeWordService — zerotwo.onnx  (LiveKit 3-stage pipeline)
+// WakeWordService — all_companions.onnx  (LiveKit 3-stage pipeline)
 //
 // Model spec (from ONNX inspection):
 //   Stage 1 — melspectrogram.onnx
@@ -24,9 +25,14 @@ import 'package:anime_waifu/utils/app_logger.dart';
 //     INPUT  : 'input_1'   float32, shape [batch, 76, 32, 1]
 //     OUTPUT : 'conv2d_19' float32, shape [batch, 1, 1, 96]
 //
-//   Stage 3 — zerotwo.onnx  (the trained classifier)
+//   Stage 3 — all_companions.onnx  (multi-companion classifier, replaces the
+//             old single-class zerotwo.onnx)
 //     INPUT  : 'embeddings' float32, shape [batch, 16, 96]
-//     OUTPUT : 'score'      float32, shape [batch, 1]   (probability 0-1, NO softmax)
+//     OUTPUT : 'score'      float32, shape [batch, 4]   (per-class probability
+//              0-1; class order = ONNX metadata `class_names` / [_labels]:
+//              [zero_two, rem, celty, mikasa])
+//     Only the ACTIVE profile's class score feeds the confirmation engine,
+//     so saying another companion's name does not wake the selected one.
 //
 // Audio timing @ 16 kHz:
 //   • 1 mel frame  = 10 ms  (hop = 160 samples)
@@ -35,7 +41,7 @@ import 'package:anime_waifu/utils/app_logger.dart';
 //   • Each incoming chunk triggers one new embedding -> classifier runs when ring full
 //
 // Detection thresholds:
-//   • Default  : 0.80  (high-confidence — real "Zero Two" scores ~0.99)
+//   • Default  : 0.80  (high-confidence — real wake utterances score ~0.99)
 //   • Strict mode  : 0.88  (near-zero false positives)
 //   • Fast-pass    : 0.92  (single very-confident frame fires immediately)
 //   • Confirmation : 2 consecutive frames >= threshold  (2 x 80 ms = 160 ms)
@@ -244,7 +250,7 @@ class WakeWordService {
   // ── Model assets ─────────────────────────────────────────────────────────
   static const String _melAsset = 'assets/wakeword/melspectrogram.onnx';
   static const String _embedAsset = 'assets/wakeword/embedding_model.onnx';
-  static const String _clsAsset = 'assets/wakeword/zerotwo.onnx';
+  static const String _clsAsset = 'assets/wakeword/all_companions.onnx';
 
   // ── ONNX sessions ─────────────────────────────────────────────────────────
   final OnnxRuntime _ort = OnnxRuntime();
@@ -274,7 +280,7 @@ class WakeWordService {
   final StreamController<String> _detectionController =
       StreamController<String>.broadcast();
 
-  /// Emits the detected keyword label (e.g. 'zerotwo') on each wake event.
+  /// Emits the detected keyword label (e.g. 'rem') on each wake event.
   Stream<String> get onDetected => _detectionController.stream;
 
   // ── State ─────────────────────────────────────────────────────────────────
@@ -486,7 +492,7 @@ class WakeWordService {
   int _recentAudioCount = 0;
 
   // ── Detection thresholds + confirmation engine ────────────────────────────
-  // Real "Zero Two" utterances score ~0.99.
+  // Real wake utterances score ~0.99 on their companion's class head.
   // 0.86 = high-confidence default — filters environmental noise and false wakes.
   // Raise to 0.90 via setStrictMode(true) for strict zero-false-positive filtering.
   double _detectionThreshold = 0.86;
@@ -503,16 +509,57 @@ class WakeWordService {
   );
 
   // ── Compat API ────────────────────────────────────────────────────────────
-  static const List<String> _labels = ['zerotwo'];
+  /// Wake-word class order of `all_companions.onnx` (output index -> label).
+  ///
+  /// MUST match the model's `class_names` ONNX metadata and
+  /// `WaifuProfiles.all` order: [zero_two, rem, celty, mikasa]. Reordering
+  /// this list silently breaks every profile's wake word.
+  static const List<String> _labels = ['zero_two', 'rem', 'celty', 'mikasa'];
   List<String> get loadedKeywords => _labels;
   bool get isRunning => _running;
   bool get isStrictMode => _isStrictMode;
   void configure({String? accessKeyOverride}) {}
   void testTriggerByIndex(int i) {
-    final label = (i >= 0 && i < _labels.length) ? _labels[i] : 'zerotwo';
+    final label = (i >= 0 && i < _labels.length) ? _labels[i] : 'zero_two';
     if (!_detectionController.isClosed) _detectionController.add(label);
     _onDetected?.call(i);
   }
+
+  // ── Active profile (all_companions class selection) ───────────────────────
+  String? _activeProfileIdOverride;
+  int _lastActiveKeywordIndex = -1;
+
+  /// Maps any persona/profile id (legacy names included) to its
+  /// `all_companions.onnx` output index; unknown ids fall back to zero_two.
+  static int keywordIndexForProfileId(String? profileId) {
+    final idx = _labels.indexOf(WaifuProfiles.normalize(profileId));
+    return idx >= 0 ? idx : 0;
+  }
+
+  /// Explicitly pins the wake-word class (profile switch / tests). A null or
+  /// empty id clears the pin and tracking resumes from
+  /// [WaifuProfiles.currentId] on every inference.
+  void setActiveProfileId(String? profileId) {
+    _activeProfileIdOverride = (profileId == null || profileId.trim().isEmpty)
+        ? null
+        : profileId.trim();
+    _lastActiveKeywordIndex = -1;
+    _engine.reset();
+  }
+
+  /// Output index of the currently selected companion's wake word.
+  int get activeKeywordIndex {
+    try {
+      return keywordIndexForProfileId(
+        _activeProfileIdOverride ?? WaifuProfiles.currentId(),
+      );
+    } on Object catch (_) {
+      return 0;
+    }
+  }
+
+  /// Label of the currently selected companion's wake word.
+  String get activeKeywordLabel => _labels[activeKeywordIndex];
 
   Float32List getRecentAudio() {
     final result = Float32List(_recentAudioCount);
@@ -538,7 +585,7 @@ class WakeWordService {
       _cooldown = const Duration(seconds: 6);
       _energyFloor = 0.016;
     } else {
-      _detectionThreshold = 0.86; // default — real "Zero Two" scores ~0.99
+      _detectionThreshold = 0.86; // default — real wake utterances score ~0.99
       _fastPassThreshold = 0.96;
       _consecutiveNeeded = 3;
       _cooldown = const Duration(seconds: 5);
@@ -585,7 +632,10 @@ class WakeWordService {
       _embedSession = await _ort.createSessionFromAsset(_embedAsset);
       _log('embedding_model.onnx loaded OK');
       _clsSession = await _ort.createSessionFromAsset(_clsAsset);
-      _log('zerotwo.onnx loaded OK  (threshold=$_detectionThreshold)');
+      _log(
+        'all_companions.onnx loaded OK  (threshold=$_detectionThreshold '
+        'keywords=$_labels active=$activeKeywordLabel)',
+      );
       _initialized = true;
     } on PlatformException catch (e, st) {
       _initialized = false;
@@ -777,7 +827,7 @@ class WakeWordService {
     _disposables.addSubscription(sub);
     _running = true;
     _log(
-      'STARTED - listening for "Zero Two" '
+      'STARTED - listening for "$activeKeywordLabel" (active profile) '
       '(thr=$_detectionThreshold consec=$_consecutiveNeeded)',
     );
   }
@@ -990,17 +1040,30 @@ class WakeWordService {
       // Stage 3: 16 embeddings -> score  (only once ring is full)
       if (_embeddingCount < _embeddingWindowSize) return;
 
-      final score = await _runClassifierStage();
-      if (score == null) return;
+      final scores = await _runClassifierStage();
+      if (scores == null) return;
+
+      // Active-profile-only: feed the confirmation engine just the selected
+      // companion's class score. Other companions' scores are logged for
+      // diagnosis but never fire a wake for the current profile.
+      final activeIndex = activeKeywordIndex;
+      if (activeIndex != _lastActiveKeywordIndex) {
+        // Profile switched mid-streak: prior frames scored a different
+        // class head, so they must not count toward this confirmation.
+        _lastActiveKeywordIndex = activeIndex;
+        _engine.reset();
+      }
+      final score = scores[activeIndex];
 
       if (enableDebugLogging) {
         _logV(
-          'score=${score.toStringAsFixed(4)} '
+          'scores=${scores.map((s) => s.toStringAsFixed(3)).join(',')} '
+          'active=${_labels[activeIndex]} score=${score.toStringAsFixed(4)} '
           'thr=$_detectionThreshold eng=${_engine.lastReason}',
         );
       }
 
-      _processConfirmation(score);
+      _processConfirmation(score, activeIndex);
     } catch (e, st) {
       _log('Process error: $e\n$st');
       AppLogger.error('WakeWord', 'Process error', e, st);
@@ -1124,10 +1187,12 @@ class WakeWordService {
     return out;
   }
 
-  /// Stage 3 - zerotwo.onnx
+  /// Stage 3 - all_companions.onnx
   /// Input  : [1, 16, 96] -> embedding window
-  /// Output : [1, 1]      -> wake score (0-1, direct probability)
-  Future<double?> _runClassifierStage() async {
+  /// Output : [1, 4]      -> per-companion wake scores (0-1, direct
+  /// probabilities; order per [_labels]). Short outputs are zero-padded so
+  /// the active index is always readable.
+  Future<List<double>?> _runClassifierStage() async {
     final window = _buildEmbeddingWindow();
     OrtValue? input;
     try {
@@ -1150,7 +1215,10 @@ class WakeWordService {
         }
       }
       if (flat.isEmpty) return null;
-      return flat[0].toDouble().clamp(0.0, 1.0);
+      return List<double>.generate(
+        _labels.length,
+        (i) => i < flat.length ? flat[i].toDouble().clamp(0.0, 1.0) : 0.0,
+      );
     } on PlatformException catch (e, st) {
       _log('Classifier stage PlatformException: $e');
       AppLogger.error('WakeWord', 'Classifier stage PlatformException', e, st);
@@ -1168,24 +1236,28 @@ class WakeWordService {
     }
   }
 
-  void _processConfirmation(double score) {
+  void _processConfirmation(double score, int keywordIndex) {
     if (_engine.process(score)) {
       _log(
         'Wake word DETECTED '
-        '(score=${score.toStringAsFixed(4)} reason=${_engine.lastReason})',
+        '(keyword=${_labels[keywordIndex]} '
+        'score=${score.toStringAsFixed(4)} reason=${_engine.lastReason})',
       );
-      _fire();
+      _fire(keywordIndex);
     }
   }
 
-  void _fire() {
+  void _fire(int keywordIndex) {
     final callback = _onDetected;
     if (!_running || callback == null) return;
     _log('Wake word DETECTED - firing callback');
-    final label = _labels.isNotEmpty ? _labels[0] : 'zerotwo';
+    final idx = (keywordIndex >= 0 && keywordIndex < _labels.length)
+        ? keywordIndex
+        : 0;
+    final label = _labels[idx];
     if (!_detectionController.isClosed) _detectionController.add(label);
     try {
-      callback(0);
+      callback(idx);
     } catch (e, st) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[WakeWord] onDetected callback failed: $e');

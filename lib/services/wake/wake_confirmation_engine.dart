@@ -1,7 +1,9 @@
-// Pure-Dart detection state machine for the `zerotwo.onnx` wake-word model (LiveKit 3-stage pipeline).
+// Pure-Dart detection state machine for the `all_companions.onnx` wake-word
+// model (LiveKit 3-stage pipeline). The service feeds it the ACTIVE
+// companion's per-class score only.
 //
 // Training spec (recommended settings):
-//   - Detection threshold: 0.47  (direct wake probability from zerotwo.onnx)
+//   - Detection threshold: 0.47  (direct wake probability for the active class)
 //   - Confirmation: 3 consecutive detections above threshold
 //   - Audio window: 1.0 s sliding, 0.5 s step
 //

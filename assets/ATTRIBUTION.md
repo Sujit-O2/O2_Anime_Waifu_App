@@ -8,7 +8,7 @@ asset has no entry and warns when a license is unverified.
 | --- | --- | --- | --- |
 | `assets/img/*` (Zero Two, Mikasa, Rem, Celty) | Third-party | Unknown | Fan art of copyrighted characters — verify usage rights before commercial distribution |
 | `assets/sounds/*` | In-house | Unknown | UI SFX + BGM (OGG Vorbis 44.1 kHz mono) — confirm generation/licensing provenance |
-| `assets/wakeword/zerotwo.onnx` | In-house | Proprietary | Trained via livekit-wakeword pipeline — see [MODEL_CARD.md](wakeword/MODEL_CARD.md) |
+| `assets/wakeword/all_companions.onnx` | In-house | Proprietary | Multi-companion classifier trained via livekit-wakeword pipeline — see [MODEL_CARD.md](wakeword/MODEL_CARD.md) |
 | `assets/wakeword/melspectrogram.onnx` | Third-party | Unknown | Frozen frontend bundled with livekit-wakeword — confirm package license |
 | `assets/wakeword/embedding_model.onnx` | Third-party | Unknown | Frozen frontend bundled with livekit-wakeword — confirm package license |
 | `assets/template/*.html` | In-house | Proprietary | Email templates |
