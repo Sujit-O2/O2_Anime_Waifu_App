@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:anime_waifu/core/constants.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:injectable/injectable.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
@@ -115,11 +118,20 @@ class AppConfig {
   };
 
   /// Dual-read: checks --dart-define first (AJ7), then fallback (local dev).
-  /// NOTE: flutter_dotenv is NOT a dependency (AO1: .env must not be bundled
-  /// in APK) — so there is no dotenv lookup here by design.
   String _read(String key, {String fallback = ''}) {
     final defined = _dartDefines[key];
-    if (defined != null && defined.isNotEmpty) return defined.trim();
+    if (defined != null && defined.trim().isNotEmpty) return defined.trim();
+
+    final osValue = Platform.environment[key];
+    if (osValue != null && osValue.trim().isNotEmpty) return osValue.trim();
+
+    if (dotenv.isInitialized) {
+      final fileValue = dotenv.env[key];
+      if (fileValue != null && fileValue.trim().isNotEmpty) {
+        return fileValue.trim();
+      }
+    }
+
     return fallback.replaceAll('"', '').trim();
   }
 

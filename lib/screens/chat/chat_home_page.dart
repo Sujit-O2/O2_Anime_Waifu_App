@@ -3093,10 +3093,9 @@ class _ChatHomePageState extends State<ChatHomePage>
   }
 
   void _checkApiKey() {
-    String key = _devApiKeyOverride.trim().isNotEmpty
-        ? _devApiKeyOverride
-        : const String.fromEnvironment('API_KEY', defaultValue: '');
-    final nextStatus = key.isNotEmpty ? 'Systems Online' : 'API Key Error';
+    final nextStatus = _apiService.hasApiKey
+        ? 'Systems Online'
+        : 'API Key Error';
     if (_apiKeyStatus == nextStatus) return;
     // Write directly to ChatProvider — it handles notifyListeners.
     // Avoid setState here because initState → addPostFrameCallback

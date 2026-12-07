@@ -6,17 +6,14 @@ void main() {
   group('ApiService', () {
     late ApiService apiService;
 
-    setUpAll(() async {
-      // Initialize dotenv with test values
-      try {
-        await dotenv.load(fileName: '.env');
-      } catch (_) {
-        dotenv.testLoad(fileInput: 'GROQ_API_KEY=test_groq_key_12345\n');
-      }
+    setUpAll(() {
+      dotenv.testLoad(fileInput: '');
     });
 
     setUp(() {
       apiService = ApiService();
+      dotenv.clean();
+      dotenv.testLoad(fileInput: '');
     });
 
     tearDown(() {
@@ -34,6 +31,16 @@ void main() {
       expect(apiService.hasApiKey, false);
     });
 
+    test('hasApiKey reads API_KEY from env', () {
+      dotenv.testLoad(fileInput: 'API_KEY=test-key-123');
+      expect(apiService.hasApiKey, true);
+    });
+
+    test('hasApiKey reads GROQ_API_KEY from env', () {
+      dotenv.testLoad(fileInput: 'GROQ_API_KEY=test-groq-key-123');
+      expect(apiService.hasApiKey, true);
+    });
+
     test('hasApiKey returns true when override is set', () {
       apiService.configure(apiKeyOverride: 'override-key');
       expect(apiService.hasApiKey, true);
@@ -45,17 +52,11 @@ void main() {
     });
 
     test('sendConversation throws when no messages provided', () async {
-      expect(
-        () => apiService.sendConversation([]),
-        throwsA(isA<Exception>()),
-      );
+      expect(() => apiService.sendConversation([]), throwsA(isA<Exception>()));
     });
 
     test('sendConversation throws when messages is null or empty', () async {
-      expect(
-        () => apiService.sendConversation([]),
-        throwsA(isA<Exception>()),
-      );
+      expect(() => apiService.sendConversation([]), throwsA(isA<Exception>()));
     });
   });
 }

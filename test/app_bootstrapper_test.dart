@@ -3,8 +3,7 @@ import 'package:anime_waifu/core/app_bootstrapper.dart';
 
 void main() {
   group('AppBootstrapper Tests (Epic C17)', () {
-    testWidgets('loadEnvSafely completes without errors', (WidgetTester tester) async {
-      // Basic regression test pattern for AppBootstrapper
+    test('loadEnvSafely completes without errors', () async {
       await expectLater(AppBootstrapper.loadEnvSafely(), completes);
     });
 

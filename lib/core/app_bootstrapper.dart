@@ -5,8 +5,10 @@ import 'package:anime_waifu/services/utilities_core/proactive_worker.dart'
     show callbackDispatcher;
 import 'package:anime_waifu/services/companion/autonomous_companion_engine.dart';
 import 'dart:async';
+import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:anime_waifu/core/observability/crashlytics_reporter.dart';
 import 'package:workmanager/workmanager.dart';
 
@@ -240,12 +242,25 @@ class AppBootstrapper {
   }
 
   static Future<void> loadEnvSafely() async {
-    // Relying on String.fromEnvironment instead of flutter_dotenv.
-    if (kDebugMode)
-      AppLogger.debug(
-        'Env',
-        'Environment variables should be provided via --dart-define',
-      );
+    try {
+      if (dotenv.isInitialized) return;
+
+      final envFile = File('.env');
+      if (!await envFile.exists()) {
+        if (kDebugMode) AppLogger.debug('Env', 'No .env file found');
+        return;
+      }
+
+      final envString = await envFile.readAsString();
+      if (envString.trim().isEmpty) return;
+
+      dotenv.testLoad(fileInput: envString);
+      if (kDebugMode) AppLogger.debug('Env', 'Loaded .env');
+    } catch (e) {
+      if (kDebugMode) {
+        AppLogger.warn('Env', 'Could not load .env: ${e.runtimeType}');
+      }
+    }
   }
 
   static Future<void> restoreThemePreferences() async {

@@ -1,3 +1,4 @@
+import 'package:anime_waifu/core/app_config.dart';
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'package:injectable/injectable.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
@@ -145,13 +146,15 @@ class ApiService {
 
   String get _effectiveApiKey {
     if (_apiKeyOverride.trim().isNotEmpty) return _apiKeyOverride.trim();
+
     const env =
         (bool.hasEnvironment('API_KEY')
             ? String.fromEnvironment('API_KEY')
             : null) ??
         '';
     if (env.trim().isNotEmpty) return env.trim();
-    return '';
+
+    return AppConfig().groqApiKey.trim();
   }
 
   String get _effectiveModel {
