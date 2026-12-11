@@ -137,7 +137,8 @@ class SettingsProvider extends ChangeNotifier {
   bool notificationsAllowed = false;
 
   // ── STT Provider ─────────────────────────────────────────────────────
-  String sttProvider = 'groq'; // 'groq' | 'gladia'
+  String sttProvider =
+      'android'; // Android Speech Recognizer via speech_to_text
 
   // ── Outfit / Custom images ──────────────────────────────────────────────
   String selectedOutfit = WaifuProfiles.current.outfit;
@@ -260,7 +261,7 @@ class SettingsProvider extends ChangeNotifier {
   String get responseLengthInstruction {
     switch (responseLengthMode) {
       case 'Short':
-        return ' Keep response under 10 words.';
+        return ' STRICT LIMIT: reply in ONE short sentence under 12 words. No lists, no summaries, no explanations unless explicitly asked.';
       case 'Detailed':
         return ' Provide a detailed response, up to 100 words.';
       default:
@@ -401,7 +402,7 @@ class SettingsProvider extends ChangeNotifier {
     dailyRitualAutoShow = prefs.getBool(_dailyRitualAutoShowPrefKey) ?? true;
     dualVoiceEnabled = prefs.getBool(_dualVoiceEnabledPrefKey) ?? false;
     dualVoiceSecondary = prefs.getString(_dualVoiceSecondaryPrefKey) ?? 'alloy';
-    sttProvider = prefs.getString(_sttProviderPrefKey) ?? 'groq';
+    sttProvider = 'android';
     trueBackgroundProactiveEnabled =
         prefs.getBool(_trueBackgroundProactiveEnabledPrefKey) ?? false;
     proactiveIntervalSeconds =
@@ -1127,7 +1128,8 @@ class SettingsProvider extends ChangeNotifier {
   }
 
   Future<void> setSttProvider(String provider) async {
-    if (provider != 'groq' && provider != 'gladia') return;
+    // Only the Android system recognizer is supported now.
+    if (provider != 'android') return;
     if (sttProvider == provider) return;
     sttProvider = provider;
     notifyListeners();

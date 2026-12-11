@@ -19,6 +19,7 @@ import 'package:anime_waifu/core/providers/theme_provider.dart';
 import 'package:anime_waifu/core/providers/voice_provider.dart';
 import 'package:anime_waifu/features/companion_actions/companion_quick_actions_settings_section.dart';
 import 'package:anime_waifu/screens/utilities/dashboard_page.dart';
+import 'package:anime_waifu/screens/utilities/edge_voice_picker_page.dart';
 import 'package:anime_waifu/screens/utilities/advanced_settings_page.dart';
 import 'package:anime_waifu/screens/utilities/gacha_page.dart';
 import 'package:anime_waifu/screens/utilities/quests_page.dart';
@@ -90,7 +91,10 @@ class SettingsPage extends StatefulWidget {
 }
 
 class _SettingsPageState extends State<SettingsPage> {
-  final Set<String> _expandedSections = <String>{'ACCOUNT'};
+  final Set<String> _expandedSections = <String>{
+    'ACCOUNT',
+    'VOICE & ASSISTANT',
+  };
   final TextEditingController _searchController = TextEditingController();
   final FocusNode _searchFocusNode = FocusNode();
   final ScrollController _settingsScrollController = ScrollController();
@@ -114,7 +118,9 @@ class _SettingsPageState extends State<SettingsPage> {
     'ABOUT': LabeledGlobalKey('settings-section-about'),
     'DEBUG & DIAGNOSTICS': LabeledGlobalKey('settings-section-debug'),
     'PROFILE': LabeledGlobalKey('settings-section-profile'),
-    'COMPANION QUICK ACTIONS': LabeledGlobalKey('settings-section-quick-actions'),
+    'COMPANION QUICK ACTIONS': LabeledGlobalKey(
+      'settings-section-quick-actions',
+    ),
   };
 
   SettingsProvider get _sp => context.read<SettingsProvider>();
@@ -155,7 +161,6 @@ class _SettingsPageState extends State<SettingsPage> {
   bool get _soundOnWake => _sp.soundOnWake;
   bool get _showChatHint => _sp.showChatHint;
   double get _wallpaperBrightness => _sp.wallpaperBrightness;
-  String get _sttProvider => _sp.sttProvider;
   bool get _wakePopupEnabled => _sp.wakePopupEnabled;
   bool get _wakeWordEnabledByUser => _vp.wakeWordEnabledByUser;
   String get _customRules => _cp.customRules;
@@ -305,6 +310,7 @@ class _SettingsPageState extends State<SettingsPage> {
       _sp.setWallpaperBrightness(v, persist: persist);
 
   Future<void> _setVoiceModel(String v) async {
+    _ttsService.configure(voiceOverride: v);
     if (widget.onSetVoiceModel != null) {
       await widget.onSetVoiceModel!(v);
       return;
@@ -314,10 +320,43 @@ class _SettingsPageState extends State<SettingsPage> {
     if (mounted) setState(() {});
   }
 
-  Future<void> _setSttProvider(String v) async {
-    _sp.sttProvider = v;
-    await PrefsCache.instance.setString('stt_provider_v1', v);
-    if (mounted) setState(() {});
+  Future<void> _openEdgeVoicePicker() async {
+    final selected = await Navigator.of(context).push<String>(
+      MaterialPageRoute(
+        builder: (_) => EdgeVoicePickerPage(
+          currentVoice: _voiceModel,
+          // Save immediately on Select so the picker can stay open for
+          // previewing more voices without losing the choice.
+          onVoiceSelected: (voice) => unawaited(_setVoiceModel(voice)),
+        ),
+      ),
+    );
+    if (!mounted || selected == null || selected.isEmpty) return;
+    await _setVoiceModel(selected);
+  }
+
+  /// Plays the self-introduction line with the currently selected voice.
+  /// Tap again while speaking to stop it.
+  Future<void> _testCurrentVoice() async {
+    if (_isSpeaking) {
+      await _ttsService.stop();
+      return;
+    }
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('Testing $_voiceModel voice...'),
+        duration: const Duration(seconds: 2),
+      ),
+    );
+    _ttsService.configure(voiceOverride: _voiceModel);
+    final spokenName = _voiceModel
+        .replaceAll('Neural', '')
+        .replaceAll('-', ' ')
+        .trim();
+    await _ttsService.speak(
+      'Hi! I am $spokenName, made by Sujit Swain. '
+      'Nice to meet you! Please select me and use me as your voice.',
+    );
   }
 
   Future<void> _setSleepMode(bool v) async {
@@ -419,41 +458,6 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   // —— Page: Settings ————————————————————————————————————————————————————————————————
-  Widget _buildVoiceOption(BuildContext context, String id, String label) {
-    final colors = Theme.of(context).colorScheme;
-    final tokens = context.appTokens;
-    final bool sel = _voiceModel == id;
-    return GestureDetector(
-      onTap: () => unawaited(_setVoiceModel(id)),
-      child: Container(
-        constraints: const BoxConstraints(minHeight: 40),
-        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
-        decoration: BoxDecoration(
-          gradient: sel
-              ? tokens.glassGradient
-              : LinearGradient(colors: [tokens.panelElevated, tokens.panel]),
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(
-            color: sel
-                ? colors.primary.withValues(alpha: 0.45)
-                : tokens.outline,
-          ),
-        ),
-        alignment: Alignment.center,
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Text(
-            label,
-            style: GoogleFonts.outfit(
-              color: sel ? colors.primary : tokens.textSoft,
-              fontSize: 12,
-              fontWeight: sel ? FontWeight.bold : FontWeight.normal,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
 
   Widget _buildSettingsPage() {
     final theme = Theme.of(context);
@@ -476,36 +480,21 @@ class _SettingsPageState extends State<SettingsPage> {
               decoration: BoxDecoration(
                 color: primary.withValues(alpha: 0.14),
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(
-                  color: primary.withValues(alpha: 0.24),
-                ),
+                border: Border.all(color: primary.withValues(alpha: 0.24)),
               ),
-              child: Icon(
-                Icons.settings_rounded,
-                color: primary,
-                size: 20,
-              ),
+              child: Icon(Icons.settings_rounded, color: primary, size: 20),
             ),
             trailing: Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 9,
-                vertical: 5,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
               decoration: BoxDecoration(
                 color: primary.withValues(alpha: 0.10),
                 borderRadius: BorderRadius.circular(20),
-                border: Border.all(
-                  color: primary.withValues(alpha: 0.18),
-                ),
+                border: Border.all(color: primary.withValues(alpha: 0.18)),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(
-                    Icons.auto_awesome_rounded,
-                    color: primary,
-                    size: 12,
-                  ),
+                  Icon(Icons.auto_awesome_rounded, color: primary, size: 12),
                   const SizedBox(width: 4),
                   Text(
                     'OS 2.0',
@@ -616,6 +605,20 @@ class _SettingsPageState extends State<SettingsPage> {
                     ),
                     const SizedBox(height: 8),
                     _settingsSectionCard('VOICE & ASSISTANT', [
+                      _buildToolShortcut(
+                        icon: Icons.record_voice_over_rounded,
+                        label: 'Audio Voice Selector',
+                        subtitle: 'Browse all Edge voices, preview and select',
+                        color: Colors.cyanAccent,
+                        onTap: () => unawaited(_openEdgeVoicePicker()),
+                      ),
+                      _buildToolShortcut(
+                        icon: Icons.play_circle_rounded,
+                        label: 'Preview Current Voice',
+                        subtitle: 'Tap to hear $_voiceModel',
+                        color: Colors.greenAccent,
+                        onTap: () => unawaited(_testCurrentVoice()),
+                      ),
                       _settingsTile(
                         icon: Icons.hearing,
                         label: 'Wake Word',
@@ -998,65 +1001,21 @@ class _SettingsPageState extends State<SettingsPage> {
                                 const SizedBox(width: 8),
                                 Flexible(
                                   child: Text(
-                                    _sttProvider == 'gladia'
-                                        ? 'Gladia Streaming'
-                                        : 'Groq Whisper',
+                                    'Android Speech Recognizer',
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     textAlign: TextAlign.end,
                                     style: GoogleFonts.outfit(
-                                      color: _sttProvider == 'gladia'
-                                          ? Colors.tealAccent
-                                          : Colors.cyanAccent,
+                                      color: Colors.cyanAccent,
                                       fontSize: 11,
                                     ),
                                   ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 8),
-                            Wrap(
-                              spacing: 8,
-                              children: [
-                                ChoiceChip(
-                                  label: Text(
-                                    'Groq Whisper' /* TODO(i18n): extract string */,
-                                    style: GoogleFonts.outfit(
-                                      color: _sttProvider == 'groq'
-                                          ? Colors.white
-                                          : Colors.white.withValues(alpha: 0.7),
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                  ),
-                                  selected: _sttProvider == 'groq',
-                                  onSelected: (sel) {
-                                    if (sel) _setSttProvider('groq');
-                                  },
-                                ),
-                                ChoiceChip(
-                                  label: Text(
-                                    'Gladia Streaming' /* TODO(i18n): extract string */,
-                                    style: GoogleFonts.outfit(
-                                      color: _sttProvider == 'gladia'
-                                          ? Colors.white
-                                          : Colors.white.withValues(alpha: 0.7),
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                  ),
-                                  selected: _sttProvider == 'gladia',
-                                  onSelected: (sel) {
-                                    if (sel) _setSttProvider('gladia');
-                                  },
                                 ),
                               ],
                             ),
                             const SizedBox(height: 6),
                             Text(
-                              _sttProvider == 'gladia'
-                                  ? 'Real-time streaming \u2022 Live text as you speak'
-                                  : 'Record \u2192 Transcribe \u2022 Sends audio after recording',
+                              'Live partial results \u2022 free system recognizer \u2022 no API key',
                               style: GoogleFonts.outfit(
                                 color: Colors.white.withValues(alpha: 0.38),
                                 fontSize: 10.5,
@@ -1194,69 +1153,22 @@ class _SettingsPageState extends State<SettingsPage> {
                             ),
                             const SizedBox(height: 6),
                             Text(
-                              '🎙 English' /* TODO(i18n): extract string */,
+                              'Microsoft Edge neural voices \u2022 free \u2022 no API key',
                               style: GoogleFonts.outfit(
                                 color: Colors.white.withValues(alpha: 0.38),
-                                fontSize: 10,
-                                letterSpacing: 1,
+                                fontSize: 10.5,
                               ),
-                            ),
-                            const SizedBox(height: 6),
-                            GridView.count(
-                              shrinkWrap: true,
-                              physics: const NeverScrollableScrollPhysics(),
-                              crossAxisCount: 3,
-                              mainAxisSpacing: 8,
-                              crossAxisSpacing: 8,
-                              childAspectRatio: 2.25,
-                              children: [
-                                for (final v in [
-                                  'autumn',
-                                  'diana',
-                                  'hannah',
-                                  'austin',
-                                  'daniel',
-                                  'troy',
-                                ])
-                                  _buildVoiceOption(
-                                    context,
-                                    v,
-                                    v[0].toUpperCase() + v.substring(1),
-                                  ),
-                              ],
                             ),
                             const SizedBox(height: 10),
-                            Text(
-                              '🌙 Arabic' /* TODO(i18n): extract string */,
-                              style: GoogleFonts.outfit(
-                                color: Colors.white.withValues(alpha: 0.38),
-                                fontSize: 10,
-                                letterSpacing: 1,
+                            SizedBox(
+                              width: double.infinity,
+                              child: OutlinedButton.icon(
+                                onPressed: _openEdgeVoicePicker,
+                                icon: const Icon(
+                                  Icons.record_voice_over_rounded,
+                                ),
+                                label: const Text('Browse all Edge voices'),
                               ),
-                            ),
-                            const SizedBox(height: 8),
-                            GridView.count(
-                              shrinkWrap: true,
-                              physics: const NeverScrollableScrollPhysics(),
-                              crossAxisCount: 3,
-                              mainAxisSpacing: 8,
-                              crossAxisSpacing: 8,
-                              childAspectRatio: 2.25,
-                              children: [
-                                for (final v in [
-                                  'aisha',
-                                  'lulwa',
-                                  'noura',
-                                  'abdullah',
-                                  'fahad',
-                                  'sultan',
-                                ])
-                                  _buildVoiceOption(
-                                    context,
-                                    v,
-                                    v[0].toUpperCase() + v.substring(1),
-                                  ),
-                              ],
                             ),
                           ],
                         ),
@@ -2226,24 +2138,7 @@ class _SettingsPageState extends State<SettingsPage> {
                         label: 'Test Current Voice',
                         subtitle: 'Tap to hear a sample of $_voiceModel',
                         color: Colors.cyanAccent,
-                        onTap: () async {
-                          if (_isSpeaking) {
-                            await _ttsService.stop();
-                            // State refresh will happen via speech listeners
-                          } else {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  'Testing $_voiceModel voice...' /* TODO(i18n): extract string */,
-                                ),
-                                duration: const Duration(seconds: 2),
-                              ),
-                            );
-                            await _ttsService.speak(
-                              'Hello Darling, I am ready!',
-                            );
-                          }
-                        },
+                        onTap: () => unawaited(_testCurrentVoice()),
                       ),
                       _buildToolShortcut(
                         icon: Icons.auto_fix_high_rounded,
@@ -2555,7 +2450,7 @@ class _SettingsPageState extends State<SettingsPage> {
                       _buildAboutRow(
                         icon: Icons.record_voice_over_rounded,
                         label: 'TTS',
-                        value: 'Google TTS (Custom voices)',
+                        value: 'Microsoft Edge Neural (free)',
                         color: Colors.greenAccent,
                       ),
                       _buildAboutRow(
@@ -3303,8 +3198,9 @@ class _SettingsPageState extends State<SettingsPage> {
                           style: GoogleFonts.outfit(
                             color: Colors.white.withValues(alpha: 0.54),
                             fontSize: 11,
+                            height: 1.4,
                           ),
-                          maxLines: 1,
+                          maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                         ),
                       ],
@@ -3372,8 +3268,8 @@ class _SettingsPageState extends State<SettingsPage> {
                         overflow: TextOverflow.ellipsis,
                         style: GoogleFonts.outfit(
                           color: tokens.textSoft.withValues(alpha: 0.95),
-                          fontSize: 10.5,
-                          letterSpacing: 1.3,
+                          fontSize: 12,
+                          letterSpacing: 0.8,
                           fontWeight: FontWeight.w800,
                         ),
                       ),
@@ -3413,7 +3309,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     ),
                   ],
                 ),
-                padding: const EdgeInsets.symmetric(vertical: 5),
+                padding: const EdgeInsets.symmetric(vertical: 8),
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(16),
                   child: Column(
@@ -3705,7 +3601,8 @@ class _SettingsPageState extends State<SettingsPage> {
                               child: Icon(entry.icon, color: primary, size: 18),
                             ),
                             title: entry.title,
-                            subtitle: '${entry.subtitle} · ${entry.description}',
+                            subtitle:
+                                '${entry.subtitle} · ${entry.description}',
                             trailing: Icon(
                               entry.opensSection
                                   ? Icons.arrow_downward_rounded
@@ -3886,35 +3783,41 @@ class _SettingsPageState extends State<SettingsPage> {
     required Color accent,
   }) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(
         color: Colors.black.withValues(alpha: 0.28),
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: accent.withValues(alpha: 0.18)),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Icon(icon, color: accent, size: 15),
-          const SizedBox(height: 8),
-          Text(
-            value,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: GoogleFonts.outfit(
-              color: Colors.white,
-              fontSize: 12,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            label,
-            style: GoogleFonts.outfit(
-              color: Colors.white.withValues(alpha: 0.7),
-              fontSize: 10,
-              fontWeight: FontWeight.w600,
+          const SizedBox(width: 7),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  value,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.outfit(
+                    color: Colors.white,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                Text(
+                  label,
+                  style: GoogleFonts.outfit(
+                    color: Colors.white.withValues(alpha: 0.7),
+                    fontSize: 10,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
             ),
           ),
         ],
@@ -5865,7 +5768,7 @@ class _SettingsPageState extends State<SettingsPage> {
       builder: (context) {
         final tokens = context.appTokens;
         return Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
           child: Container(
             constraints: const BoxConstraints(minHeight: 60),
             decoration: BoxDecoration(
