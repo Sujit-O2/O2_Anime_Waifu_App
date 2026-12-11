@@ -114,6 +114,13 @@ class AppConfig {
     'SENDER_EMAIL': String.fromEnvironment('SENDER_EMAIL'),
     'MODEL': String.fromEnvironment('MODEL'),
     'API_URL': String.fromEnvironment('API_URL'),
+    'AI_PROVIDER': String.fromEnvironment('AI_PROVIDER'),
+    'KILO_MODEL': String.fromEnvironment('KILO_MODEL'),
+    'KILO_API_URL': String.fromEnvironment('KILO_API_URL'),
+    'OPENROUTER_API_KEY': String.fromEnvironment('OPENROUTER_API_KEY'),
+    'OPENROUTER_MODEL': String.fromEnvironment('OPENROUTER_MODEL'),
+    'TTS_PROVIDER': String.fromEnvironment('TTS_PROVIDER'),
+    'EDGE_TTS_VOICE': String.fromEnvironment('EDGE_TTS_VOICE'),
   };
 
   /// Dual-read: checks --dart-define first (AJ7), then fallback (local dev).
@@ -142,6 +149,33 @@ class AppConfig {
 
   String get aiModel => _read('MODEL', fallback: defaultAiModel);
   String get aiApiUrl => _read('API_URL', fallback: ApiConfig.groqChatUrl);
+
+  /// Provider priority. Set `AI_PROVIDER=kilo` to use the anonymous Kilo
+  /// Gateway first; Groq remains the default for existing setups.
+  String get aiProvider => _read('AI_PROVIDER', fallback: 'groq').toLowerCase();
+  bool get preferKiloGateway => aiProvider == 'kilo';
+
+  String get kiloModel =>
+      _read('KILO_MODEL', fallback: 'nvidia/nemotron-3.5-lightning:free');
+  String get kiloBaseUrl => _read(
+    'KILO_API_URL',
+    fallback: 'https://ai-gateway.kilo.ai/api/v1/chat/completions',
+  );
+
+  /// OpenRouter (Dolphin Venice edition by default). Needs a free API key;
+  /// empty when unconfigured, in which case the provider is skipped.
+  String get openRouterApiKey => _read('OPENROUTER_API_KEY', fallback: '');
+  String get openRouterModel => _read(
+    'OPENROUTER_MODEL',
+    fallback: 'cognitivecomputations/dolphin-mistral-24b-venice-edition',
+  );
+  bool get preferOpenRouter => aiProvider == 'openrouter';
+
+  /// Cloud TTS backend: `edge` (free, no key), `groq`, or `local`.
+  String get ttsProvider =>
+      _read('TTS_PROVIDER', fallback: 'edge').toLowerCase();
+  bool get preferEdgeTts => ttsProvider == 'edge';
+  String get edgeTtsVoice => _read('EDGE_TTS_VOICE', fallback: '');
 
   List<String> get aiApiKeys {
     final raw = primaryAiApiKey;

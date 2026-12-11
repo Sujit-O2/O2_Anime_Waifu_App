@@ -2,6 +2,7 @@ import 'package:anime_waifu/core/app_config.dart';
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'package:injectable/injectable.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
+
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -10,6 +11,8 @@ import 'dart:math';
 import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/services/app_log.dart';
 import 'package:anime_waifu/services/ai/response_gate.dart';
+import 'package:anime_waifu/services/ai/kilo_gateway_service.dart';
+import 'package:anime_waifu/services/ai/openrouter_service.dart';
 import 'package:anime_waifu/services/ai/offline_slm_service.dart';
 import 'package:anime_waifu/services/ai_personalization/offline_ai_service.dart';
 import 'package:anime_waifu/services/database_storage/long_term_memory_db.dart';
@@ -167,7 +170,10 @@ class ApiService {
     return _defaultUrl;
   }
 
-  bool get hasApiKey => _effectiveApiKey.isNotEmpty;
+  bool get hasApiKey =>
+      _effectiveApiKey.isNotEmpty ||
+      AppConfig().preferKiloGateway ||
+      OpenRouterService.instance.isConfigured;
 
   void configure({
     String? apiKeyOverride,
@@ -197,14 +203,63 @@ class ApiService {
     String? modelOverride,
     bool includeCompanionContext = true,
     Duration? requestTimeout,
-  }) => AppLog.withCorrelationId<String>(
-    () => _sendConversation(
-      messages,
-      modelOverride: modelOverride,
-      includeCompanionContext: includeCompanionContext,
-      requestTimeout: requestTimeout,
-    ),
-  );
+  }) async {
+    final reply = await AppLog.withCorrelationId<String>(
+      () => _sendConversation(
+        messages,
+        modelOverride: modelOverride,
+        includeCompanionContext: includeCompanionContext,
+        requestTimeout: requestTimeout,
+      ),
+    );
+    return _enforceReplyLength(_sanitizeAssistantReply(reply));
+  }
+
+  static final RegExp _actionAsterisks = RegExp(r'\*[^*]*\*', dotAll: true);
+  static final RegExp _actionParentheses = RegExp(r'\([^()]*\)');
+
+  /// Hard enforcement of the no-actions rule: free models (notably Kilo)
+  /// ignore the prompt directive and emit `*actions*` / `(actions)`.
+  /// Strip those spans deterministically instead of relying on obedience.
+  static String _sanitizeAssistantReply(String reply) {
+    var text = reply.trim();
+    if (text.isEmpty) return text;
+    text = text.replaceAll(_actionAsterisks, ' ');
+    text = text.replaceAll(_actionParentheses, ' ');
+    text = text.replaceAll('*', '');
+    text = text.replaceAll(RegExp(r'[ \t]{2,}'), ' ');
+    text = text.replaceAll(RegExp(r'\s+([,.!?])'), r'$1');
+    text = text.replaceAll(RegExp(r'\n{3,}'), '\n\n');
+    return text.trim();
+  }
+
+  /// Hard enforcement of Short response-length mode: keep at most two
+  /// sentences (~180 chars) regardless of how long the model rambled.
+  static String _enforceReplyLength(String reply) {
+    String mode;
+    try {
+      mode =
+          PrefsCache.instance.getString('response_length_mode_v1') ?? 'Normal';
+    } catch (_) {
+      return reply;
+    }
+    if (mode != 'Short' || reply.isEmpty) return reply;
+    final sentences = RegExp(r'[^.!?]+[.!?]*')
+        .allMatches(reply)
+        .map((m) => m.group(0)!.trim())
+        .where((s) => s.isNotEmpty)
+        .toList();
+    var out = sentences.take(2).join(' ');
+    if (out.length > 180) {
+      out = out.substring(0, 180);
+      final lastSpace = out.lastIndexOf(' ');
+      if (lastSpace > 100) out = out.substring(0, lastSpace);
+      if (!out.endsWith('.') && !out.endsWith('!') && !out.endsWith('?')) {
+        out += '...';
+      }
+    }
+    return out.trim();
+  }
 
   Future<String> _sendConversation(
     List<Map<String, dynamic>> messages, {
@@ -290,6 +345,52 @@ class ApiService {
     if (messages.isEmpty) {
       throw Exception('No messages provided for conversation');
     }
+
+    final config = AppConfig();
+
+    Future<String?> viaOpenRouter() async {
+      if (!OpenRouterService.instance.isConfigured) return null;
+      final reply = await OpenRouterService.instance.complete(messages);
+      if (reply == null || reply.isEmpty) return null;
+      final userMsg = messages.last['content']?.toString() ?? '';
+      if (userMsg.isNotEmpty) {
+        unawaited(_updateBrainArchitecture(userMsg));
+        unawaited(LongTermMemoryDb.extractAndSave(userMsg, reply));
+      }
+      if (cacheKey.isNotEmpty) {
+        _responseCache[cacheKey] = _CachedResponse(reply, DateTime.now());
+      }
+      return reply;
+    }
+
+    // AI_PROVIDER=openrouter puts Dolphin (Venice edition) first; otherwise
+    // Kilo stays primary for speed and OpenRouter is the fallback below.
+    if (config.preferOpenRouter) {
+      final orReply = await viaOpenRouter();
+      if (orReply != null) return orReply;
+    }
+
+    if (config.preferKiloGateway || keys.isEmpty) {
+      final kiloReply = await KiloGatewayService.instance.complete(messages);
+      if (kiloReply != null && kiloReply.isNotEmpty) {
+        final userMsg = messages.last['content']?.toString() ?? '';
+        if (userMsg.isNotEmpty) {
+          unawaited(_updateBrainArchitecture(userMsg));
+          unawaited(LongTermMemoryDb.extractAndSave(userMsg, kiloReply));
+        }
+        if (cacheKey.isNotEmpty) {
+          _responseCache[cacheKey] = _CachedResponse(kiloReply, DateTime.now());
+        }
+        return kiloReply;
+      }
+      AppLogger.warn(
+        'API',
+        'Kilo Gateway unavailable — continuing with configured provider',
+      );
+    }
+
+    final openRouterReply = await viaOpenRouter();
+    if (openRouterReply != null) return openRouterReply;
 
     if (keys.isEmpty) {
       final lastUserMsg = messages.last['content']?.toString() ?? '';

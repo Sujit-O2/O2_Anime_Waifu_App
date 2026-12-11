@@ -91,12 +91,21 @@ success "Packages ready"
 # Full migration guide: docs/dart_define_migration.md
 # =============================================================================
 DART_DEFINE_ARGS=()
-if [[ -f dart_defines.json ]]; then
-    DART_DEFINE_ARGS+=(--dart-define-from-file=dart_defines.json)
-    info "Using dart_defines.json for --dart-define secrets"
+DART_DEFINES_FILE="${DART_DEFINES_FILE:-}"
+if [[ -z "$DART_DEFINES_FILE" ]]; then
+    if [[ -f .env ]]; then
+        DART_DEFINES_FILE=".env"
+    elif [[ -f dart_defines.json ]]; then
+        DART_DEFINES_FILE="dart_defines.json"
+    fi
+fi
+
+if [[ -n "$DART_DEFINES_FILE" && -f "$DART_DEFINES_FILE" ]]; then
+    DART_DEFINE_ARGS+=(--dart-define-from-file="$DART_DEFINES_FILE")
+    info "Using $DART_DEFINES_FILE for --dart-define secrets"
 else
-    warn "dart_defines.json not found — building WITHOUT keys (app runs offline / key must be set in Dev Config)"
-    warn "Create it from dart_defines.example.json (never commit the real file)"
+    warn "No dart_defines.json or .env found — building WITHOUT keys (app runs offline / key must be set in Dev Config)"
+    warn "Create dart_defines.json from dart_defines.example.json, or create .env, then rebuild"
 fi
 
 # ── Build release APK (arm64-v8a only, R8 minified, obfuscated) ──────────────

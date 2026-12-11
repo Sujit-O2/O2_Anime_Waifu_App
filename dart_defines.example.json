@@ -26,5 +26,9 @@
   "SALTEDGE_APP_ID": "YOUR_KEY_HERE",
   "SALTEDGE_SECRET": "YOUR_KEY_HERE",
   "SENDER_EMAIL": "YOUR_KEY_HERE",
-  "VISION_MODEL": "YOUR_KEY_HERE"
+  "VISION_MODEL": "YOUR_KEY_HERE",
+  "AI_PROVIDER": "kilo",
+  "KILO_MODEL": "nvidia/nemotron-3.5-lightning:free",
+  "OPENROUTER_API_KEY": "YOUR_KEY_HERE",
+  "OPENROUTER_MODEL": "cognitivecomputations/dolphin-mistral-24b-venice-edition"
 }
