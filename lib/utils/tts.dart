@@ -1,8 +1,8 @@
-import 'package:anime_waifu/core/constants.dart';
+// StreamAudioSource is marked experimental in just_audio 0.10.x but is the
+// supported way to play generated audio as it arrives.
+// ignore_for_file: experimental_member_use
 import 'package:injectable/injectable.dart';
-import 'package:anime_waifu/core/api_config.dart';
 import 'dart:async';
-import 'dart:convert';
 import 'dart:io';
 // ignore: file_names
 import 'dart:typed_data';
@@ -14,9 +14,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show PlatformException;
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:anime_waifu/services/audio_voice/edge_tts_voice_catalog.dart';
 import 'package:anime_waifu/services/audio_voice/tts_audio_cache.dart';
 import 'package:anime_waifu/services/audio_voice/wav_amplitude_analyzer.dart';
-import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
+import 'package:anime_waifu/core/app_config.dart';
+import 'package:flutter_edge_tts/flutter_edge_tts.dart';
 
 @lazySingleton
 class TtsService with WidgetsBindingObserver {
@@ -45,9 +47,12 @@ class TtsService with WidgetsBindingObserver {
   ValueChanged<double>? onSpeechProgress;
   ValueChanged<List<double>>? onSpeechAmplitudeEnvelope;
 
-  String _apiKeyOverride = '';
   String _voiceOverride = '';
-  String _modelOverride = '';
+
+  /// Last line handed to [speak] and when its playback completed.
+  /// Lets callers recognise the microphone hearing our own output (echo).
+  String lastSpokenText = '';
+  DateTime? lastSpeechEndedAt;
   int _sessionCounter = 0;
   int _activeSessionId = 0;
   int _playerSessionId = 0;
@@ -56,8 +61,8 @@ class TtsService with WidgetsBindingObserver {
   bool _fallbackVoiceConfigured = false;
   String _fallbackVoiceSignature = '';
 
-  static const Duration _ttsRequestTimeout = Duration(seconds: 10);
-  static const Duration _groqFallbackThreshold = Duration(seconds: 5);
+  static const Duration _edgeRequestTimeout = Duration(seconds: 20);
+  static const Duration _edgeSpeakTimeout = Duration(seconds: 6);
 
   /// L16 — resolved lazily on first speak (needs path_provider) and reused for
   /// the session. `null` means "no cache available" — every code path then
@@ -67,35 +72,30 @@ class TtsService with WidgetsBindingObserver {
   Future<TtsAudioCache?> _audioCache() =>
       _cacheFuture ??= TtsAudioCache.openDefault();
 
-  String get _effectiveApiKey {
-    if (_apiKeyOverride.trim().isNotEmpty) return _apiKeyOverride.trim();
-    const envKey = String.fromEnvironment('API_KEY', defaultValue: '');
-    if (envKey.isNotEmpty) return envKey;
-    return '';
-  }
-
   String get _effectiveVoice {
-    if (_voiceOverride.trim().isNotEmpty) {
-      final voice = _voiceOverride.trim().toLowerCase();
-      // Handle generic keywords
-      if (voice == 'english') return 'autumn';
-      if (voice == 'arabic') return 'aisha';
-      return _voiceOverride.trim();
-    }
-    return 'autumn';
+    final requested = _voiceOverride.trim().isNotEmpty
+        ? _voiceOverride.trim()
+        : AppConfig().edgeTtsVoice.trim().isNotEmpty
+        ? AppConfig().edgeTtsVoice.trim()
+        : 'english';
+    return EdgeTtsVoiceCatalog.resolve(requested);
   }
 
-  // All voices supported by Orpheus on Groq
-  static const _englishVoices = {
-    'autumn',
-    'diana',
-    'hannah',
-    'austin',
-    'daniel',
-    'troy',
-    'english',
-  };
-  static const _arabicVoices = {
+  FlutterEdgeTts? _edgeTtsClient;
+  String _edgeTtsClientVoice = '';
+
+  Future<FlutterEdgeTts> _edgeClient() async {
+    final voice = _effectiveVoice;
+    final existing = _edgeTtsClient;
+    if (existing != null && _edgeTtsClientVoice == voice) return existing;
+    await existing?.close();
+    final client = FlutterEdgeTts(voice: voice);
+    _edgeTtsClient = client;
+    _edgeTtsClientVoice = voice;
+    return client;
+  }
+
+  static const _arabicPresetVoices = {
     'aisha',
     'lulwa',
     'noura',
@@ -105,13 +105,7 @@ class TtsService with WidgetsBindingObserver {
     'arabic',
   };
 
-  String get _effectiveModel {
-    if (_modelOverride.trim().isNotEmpty) return _modelOverride.trim();
-    final voice = _effectiveVoice.toLowerCase();
-    if (_englishVoices.contains(voice)) return 'canopylabs/orpheus-v1-english';
-    if (_arabicVoices.contains(voice)) return 'canopylabs/orpheus-arabic-saudi';
-    return 'canopylabs/orpheus-v1-english'; // safe default
-  }
+  String get _effectiveModel => 'edge';
 
   /// Pre-initializes everything the first [speak] call would otherwise pay for
   /// on the critical path: the on-disk cache and the platform TTS engine
@@ -123,6 +117,16 @@ class TtsService with WidgetsBindingObserver {
       // Opening the cache here turns the first speak() from a disk-open + read
       // into a plain read.
       unawaited(_audioCache());
+      // Preload the Edge voice list in the background so the picker opens
+      // instantly with no loading wait.
+      unawaited(() async {
+        try {
+          await EdgeTtsVoiceCatalog.loadVoices();
+        } catch (e, st) {
+          AppLogger.debug('TTS', 'Edge voice preload failed: $e', e, st);
+        }
+      }());
+      unawaited(_edgeClient());
       await _configureFallbackVoice();
       await _flutterTts.setSpeechRate(0.46);
       await _flutterTts.setPitch(1.03);
@@ -134,28 +138,8 @@ class TtsService with WidgetsBindingObserver {
 
   bool _warmUpStarted = false;
 
-  void configure({
-    String? apiKeyOverride,
-    String? modelOverride,
-    String? voiceOverride,
-  }) {
-    // Reset or set API key override
-    // Treat null OR empty string the same: reset to use .env key
-    if (apiKeyOverride == null || apiKeyOverride.trim().isEmpty) {
-      _apiKeyOverride = ''; // Reset to use .env key
-    } else {
-      _apiKeyOverride = apiKeyOverride.trim();
-    }
-
-    // Reset or set model override
-    if (modelOverride == null || modelOverride.trim().isEmpty) {
-      _modelOverride = ''; // Reset to default
-    } else {
-      _modelOverride = modelOverride.trim();
-    }
-
-    // Always set voice override (required parameter)
-    if (voiceOverride != null && voiceOverride.trim().isNotEmpty) {
+  void configure({String? voiceOverride}) {
+    if (voiceOverride != null) {
       _voiceOverride = voiceOverride.trim();
     }
   }
@@ -212,134 +196,164 @@ class TtsService with WidgetsBindingObserver {
     _activeSessionId = 0;
     _playerSessionId = 0;
     _fallbackSessionId = 0;
+    lastSpeechEndedAt = DateTime.now();
     onComplete?.call();
   }
 
   void _startCompletionGuard(int sessionId, String text) {
     _completionGuard?.cancel();
-    final estimatedSeconds = (text.length / 14).ceil();
-    final boundedSeconds = estimatedSeconds < 6
-        ? 6
-        : (estimatedSeconds > 28 ? 28 : estimatedSeconds);
+    final estimatedSeconds = (text.length / 12).ceil();
+    // Generous upper bound: firing completion early on a long reply makes
+    // auto-listen open the mic mid-speech and loop on its own voice.
+    final boundedSeconds = estimatedSeconds < 8
+        ? 8
+        : (estimatedSeconds > 120 ? 120 : estimatedSeconds);
     _completionGuard = Timer(
       Duration(seconds: boundedSeconds),
       () => _notifyComplete(sessionId),
     );
   }
 
-  /// Calls Groq TTS API and returns audio bytes
-  Future<Uint8List?> _fetchAudioFromApi(String text) async {
-    final keySource = _effectiveApiKey;
-    final keys = keySource
-        .split(',')
-        .map((e) => e.trim())
-        .where((e) => e.isNotEmpty)
-        .toList();
-
-    if (keys.isEmpty) {
-      if (kDebugMode) {
-        AppLogger.warn(
-          'TTS',
-          'No API key configured. Set API_KEY in .env or dev settings.',
-        );
-      }
+  /// Synthesises [text] with the selected Microsoft Edge neural voice.
+  ///
+  /// Returns the MP3 bytes directly from the Edge websocket — no local WAV
+  /// decode step — so first playback starts as soon as the audio arrives.
+  /// just_audio sniffs the container, and the amplitude envelope falls back
+  /// to a text-synthesised one for MP3 payloads.
+  Future<Uint8List?> _fetchEdgeAudio(String text) async {
+    final voice = _effectiveVoice;
+    try {
+      final client = await _edgeClient();
+      final rate = _speedMultiplier.toStringAsFixed(2);
+      final result = await client.synthesize(
+        text,
+        prosody: EdgeTtsProsody(rate: rate, pitch: '+0Hz', volume: '100'),
+      );
+      final bytes = result.audioBytes;
+      if (bytes.isEmpty) return null;
+      AppLogger.debug(
+        'TTS',
+        'Edge TTS generated ${bytes.length} bytes ($voice)',
+      );
+      return bytes;
+    } on TimeoutException catch (e, st) {
+      AppLogger.warn('TTS', 'Edge TTS timed out ($voice)');
+      AppLogger.debug('TTS', 'Edge timeout', e, st);
+      return null;
+    } catch (e, st) {
+      AppLogger.warn('TTS', 'Edge TTS failed ($voice): $e');
+      AppLogger.debug('TTS', 'Edge failure', e, st);
       return null;
     }
+  }
 
-    AppLogger.debug('TTS', 'Found ${keys.length} API key(s)');
-
-    // Shuffle for random rotation
-    final shuffledKeys = List<String>.of(keys)..shuffle();
-
-    final url = Uri.parse(ApiConfig.groqSpeechUrl);
-    final bodyData = {
-      'model': _effectiveModel,
-      'voice': _effectiveVoice,
-      'input': text,
-      'response_format': 'wav',
-    };
-
-    AppLogger.debug(
-      'TTS',
-      'Calling Groq API with model: $_effectiveModel, voice: $_effectiveVoice',
+  Future<Uint8List?> _synthesizeCloudAudio(
+    String text, {
+    required Duration timeout,
+  }) async {
+    return _fetchEdgeAudio(text).timeout(
+      timeout,
+      onTimeout: () {
+        AppLogger.warn('TTS', 'Edge TTS exceeded ${timeout.inSeconds}s');
+        return null;
+      },
     );
+  }
 
-    for (int i = 0; i < shuffledKeys.length; i++) {
-      final key = shuffledKeys[i];
-      try {
-        final response = await secureHttpClient
-            .post(
-              url,
-              headers: {
-                'Content-Type': 'application/json',
-                'Authorization': 'Bearer $key',
-              },
-              body: jsonEncode(bodyData),
-            )
-            .timeout(_ttsRequestTimeout);
+  List<double> _envelopeFor(Uint8List bytes, String text) {
+    final analyzed = WavAmplitudeAnalyzer.analyze(bytes);
+    if (analyzed.isNotEmpty) return analyzed;
+    return WavAmplitudeAnalyzer.synthesizeSpeechEnvelope(text);
+  }
 
-        if (response.statusCode == 200) {
-          AppLogger.debug(
-            'TTS',
-            'API success with key ${i + 1}/${shuffledKeys.length}',
-          );
-          return response.bodyBytes;
-        } else {
-          final bodyPreview = response.body.length > 300
-              ? response.body.substring(0, 300)
-              : response.body;
-          AppLogger.warn(
-            'TTS',
-            'API Error (Key ${i + 1}/${shuffledKeys.length}): ${response.statusCode} - $bodyPreview',
-          );
-        }
-      } on TimeoutException catch (e, st) {
-        AppLogger.warn(
-          'TTS',
-          'API request timeout (Key ${i + 1}/${shuffledKeys.length})',
-        );
-        AppLogger.error('TTS', 'API timeout', e, st);
-      } on SocketException catch (e, st) {
-        AppLogger.error(
-          'TTS',
-          'API SocketException (Key ${i + 1}/${shuffledKeys.length})',
-          e,
-          st,
-        );
-      } on HttpException catch (e, st) {
-        AppLogger.error(
-          'TTS',
-          'API HttpException (Key ${i + 1}/${shuffledKeys.length})',
-          e,
-          st,
-        );
-      } on FormatException catch (e, st) {
-        AppLogger.error(
-          'TTS',
-          'API FormatException (Key ${i + 1}/${shuffledKeys.length})',
-          e,
-          st,
-        );
-      } catch (e, st) {
-        AppLogger.error(
-          'TTS',
-          'API Exception (Key ${i + 1}/${shuffledKeys.length})',
-          e,
-          st,
-        );
+  /// Plays Edge audio **as it streams in** instead of waiting for the whole
+  /// synthesis. Playback starts on the first chunk (typically a few hundred
+  /// ms) while the rest keeps generating. Returns `false` when no audio
+  /// arrives in time so the caller can fall back to device TTS.
+  Future<bool> _trySpeakWithEdgeStream(
+    String text,
+    int sessionId, {
+    TtsAudioCache? cache,
+    String? cacheKey,
+  }) async {
+    final voice = _effectiveVoice;
+    final stopwatch = Stopwatch()..start();
+    _EdgeStreamAudioSource? source;
+    try {
+      final client = await _edgeClient();
+      final rate = _speedMultiplier.toStringAsFixed(2);
+      final byteStream = client
+          .synthesizeStream(
+            text,
+            prosody: EdgeTtsProsody(rate: rate, pitch: '+0Hz', volume: '100'),
+          )
+          .where((event) => event is EdgeTtsAudioChunkEvent)
+          .map((event) => (event as EdgeTtsAudioChunkEvent).chunk);
+      source = _EdgeStreamAudioSource(byteStream);
+      source.start();
+      onSpeechAmplitudeEnvelope?.call(
+        WavAmplitudeAnalyzer.synthesizeSpeechEnvelope(text),
+      );
+      _playerSessionId = sessionId;
+      _fallbackSessionId = 0;
+      await _player.stop();
+      await Future.delayed(const Duration(milliseconds: 60));
+      if (_speedMultiplier != 1.0) {
+        await _player.setSpeed(_speedMultiplier);
       }
+      await _player.setAudioSource(source);
+      await _player.play();
+      AppLogger.debug(
+        'TTS',
+        'Edge stream play requested in ${stopwatch.elapsedMilliseconds}ms ($voice)',
+      );
+      final gotData = await source.firstChunk.timeout(
+        _edgeSpeakTimeout,
+        onTimeout: () => false,
+      );
+      if (!gotData) {
+        await _player.stop();
+        await source.disposeSource();
+        return false;
+      }
+      AppLogger.debug(
+        'TTS',
+        'Edge stream first audio in ${stopwatch.elapsedMilliseconds}ms ($voice)',
+      );
+      if (cache != null && cacheKey != null) {
+        unawaited(_cacheStreamedAudio(source, cache, cacheKey));
+      }
+      return true;
+    } catch (e, st) {
+      AppLogger.warn('TTS', 'Edge streaming failed ($voice): $e');
+      AppLogger.debug('TTS', 'Edge streaming failure', e, st);
+      await source?.disposeSource();
+      return false;
     }
+  }
 
-    AppLogger.error('TTS', 'All ${shuffledKeys.length} API key(s) failed.');
-    return null;
+  Future<void> _cacheStreamedAudio(
+    _EdgeStreamAudioSource source,
+    TtsAudioCache cache,
+    String key,
+  ) async {
+    try {
+      await source.finished;
+      final bytes = source.allBytes;
+      if (bytes.isNotEmpty) await cache.store(key, bytes);
+    } catch (e, st) {
+      AppLogger.debug('TTS', 'Stream cache store failed: $e', e, st);
+    } finally {
+      await source.disposeSource();
+    }
   }
 
   /// Synthesise [text] to a WAV file and return it without playing it.
   ///
-  /// Shares the exact pipeline `speak()` uses — TTS cache lookup, Groq fetch,
-  /// then cache store / temp-file stage — so a voice note and a spoken reply
-  /// for the same line are byte-identical. Returns `null` when synthesis is
-  /// impossible (no API key, network failure, empty text; the caller decides
+  /// Shares the exact pipeline `speak()` uses — TTS cache lookup, Edge
+  /// synthesis, then cache store / temp-file stage — so a voice note and a
+  /// spoken reply for the same line are byte-identical. Returns `null` when
+  /// synthesis is impossible (network failure, empty text; the caller decides
   /// whether to fall back to device TTS). The returned file may live in the
   /// TTS cache or the system temp dir; callers that need a durable copy must
   /// copy it themselves (see `VoiceNoteService`).
@@ -362,16 +376,9 @@ class TtsService with WidgetsBindingObserver {
         final hit = await cache.read(cacheKey);
         if (hit != null) return hit;
       }
-      final audioBytes = await _fetchAudioFromApi(cleanText).timeout(
-        _groqFallbackThreshold,
-        onTimeout: () {
-          AppLogger.warn(
-            'TTS',
-            'Groq TTS exceeded ${_groqFallbackThreshold.inSeconds}s, '
-                'synthesizeToFile aborting',
-          );
-          return null;
-        },
+      final audioBytes = await _synthesizeCloudAudio(
+        cleanText,
+        timeout: _edgeRequestTimeout,
       );
       if (audioBytes == null || audioBytes.isEmpty) return null;
       File? staged;
@@ -403,6 +410,7 @@ class TtsService with WidgetsBindingObserver {
 
     final sessionId = ++_sessionCounter;
     _activeSessionId = sessionId;
+    lastSpokenText = cleanText;
     _startCompletionGuard(sessionId, cleanText);
     onSpeechText?.call(cleanText);
     onStart?.call();
@@ -433,29 +441,34 @@ class TtsService with WidgetsBindingObserver {
         }
       }
 
-      // G6: prefer local TTS if Groq is slow — do not make the user wait.
-      final audioBytes = await _fetchAudioFromApi(cleanText).timeout(
-        _groqFallbackThreshold,
-        onTimeout: () {
-          AppLogger.warn(
-            'TTS',
-            'Groq TTS exceeded ${_groqFallbackThreshold.inSeconds}s, falling back to device TTS',
-          );
-          return null;
-        },
+      // Stream Edge audio so playback starts on the first chunk instead of
+      // waiting for the full synthesis. Falls through to the buffered path
+      // (then device TTS) if streaming never produces audio.
+      if (await _trySpeakWithEdgeStream(
+        cleanText,
+        sessionId,
+        cache: cache,
+        cacheKey: cacheKey,
+      )) {
+        return;
+      }
+
+      final audioBytes = await _synthesizeCloudAudio(
+        cleanText,
+        timeout: _edgeSpeakTimeout,
       );
 
       if (audioBytes == null || audioBytes.isEmpty) {
         AppLogger.warn(
           'TTS',
-          'No audio from Groq TTS, falling back to device TTS',
+          'No audio from cloud TTS, falling back to device TTS',
         );
         await _speakWithFallbackTts(cleanText, sessionId);
         return;
       }
 
-      onSpeechAmplitudeEnvelope?.call(WavAmplitudeAnalyzer.analyze(audioBytes));
-      AppLogger.debug('TTS', 'Got ${audioBytes.length} bytes from Groq API');
+      onSpeechAmplitudeEnvelope?.call(_envelopeFor(audioBytes, cleanText));
+      AppLogger.debug('TTS', 'Got ${audioBytes.length} bytes from TTS engine');
 
       // L16: persist the freshly synthesised WAV so the next identical line is
       // served from disk. If the write fails we simply keep the temp file.
@@ -500,9 +513,7 @@ class TtsService with WidgetsBindingObserver {
   /// chat page.
   Future<void> _playCachedWav(File file, String text, int sessionId) async {
     try {
-      final amplitudeEnvelope = WavAmplitudeAnalyzer.analyze(
-        await file.readAsBytes(),
-      );
+      final amplitudeEnvelope = _envelopeFor(await file.readAsBytes(), text);
       onSpeechAmplitudeEnvelope?.call(amplitudeEnvelope);
       _playerSessionId = sessionId;
       _fallbackSessionId = 0;
@@ -622,6 +633,13 @@ class TtsService with WidgetsBindingObserver {
     } catch (e, st) {
       AppLogger.error('TTS', 'flutterTts stop error', e, st);
     }
+    try {
+      await _edgeTtsClient?.close();
+    } catch (e, st) {
+      AppLogger.debug('TTS', 'Edge client close failed: $e', e, st);
+    }
+    _edgeTtsClient = null;
+    _edgeTtsClientVoice = '';
   }
 
   Future<void> _configureFallbackVoice() async {
@@ -694,8 +712,8 @@ class TtsService with WidgetsBindingObserver {
       // the hardcoded aisha/en-us default. Arabic voices win for Arabic
       // requests; everything else falls back to en-*.
       final _isArabicRequest =
-          _arabicVoices.contains(request) ||
-          _effectiveVoice.toLowerCase() == 'aisha' ||
+          _arabicPresetVoices.contains(request) ||
+          _effectiveVoice.toLowerCase().startsWith('ar-') ||
           _effectiveVoice.toLowerCase().contains('arab');
       if (_isArabicRequest) {
         if (locale.startsWith('ar-sa')) score += 60;
@@ -759,5 +777,120 @@ class TtsService with WidgetsBindingObserver {
     } catch (e, st) {
       AppLogger.error('Error', '', e, st);
     }
+  }
+}
+
+/// Bridges the Edge synthesis stream to just_audio's `StreamAudioSource`.
+///
+/// Chunks are buffered as they arrive; [request] replays the buffer from the
+/// requested offset and then waits for more, so the player can start on the
+/// first chunk. Every chunk is also accumulated into [allBytes] for caching.
+class _EdgeStreamAudioSource extends StreamAudioSource {
+  _EdgeStreamAudioSource(this._byteStream);
+
+  final Stream<Uint8List> _byteStream;
+  final List<int> _buffer = <int>[];
+  final BytesBuilder _allBytes = BytesBuilder(copy: false);
+  final List<Completer<void>> _waiters = <Completer<void>>[];
+  final Completer<bool> _firstChunk = Completer<bool>();
+  final Completer<void> _finished = Completer<void>();
+
+  StreamSubscription<Uint8List>? _subscription;
+  bool _isFinished = false;
+  Object? _error;
+
+  /// Completes `true` when the first audio chunk arrives, `false` on
+  /// error/empty completion.
+  Future<bool> get firstChunk => _firstChunk.future;
+
+  /// Completes when the underlying synthesis stream ends or errors.
+  Future<void> get finished => _finished.future;
+
+  Uint8List get allBytes => _allBytes.takeBytes();
+
+  void start() {
+    _subscription = _byteStream.listen(
+      (chunk) {
+        _buffer.addAll(chunk);
+        _allBytes.add(chunk);
+        if (!_firstChunk.isCompleted) _firstChunk.complete(true);
+        _wake();
+      },
+      onError: (Object error) {
+        _error = error;
+        _finish();
+      },
+      onDone: _finish,
+    );
+  }
+
+  void _finish() {
+    if (_isFinished) return;
+    _isFinished = true;
+    if (!_firstChunk.isCompleted) _firstChunk.complete(false);
+    if (!_finished.isCompleted) _finished.complete();
+    _wake();
+  }
+
+  void _wake() {
+    for (final waiter in _waiters) {
+      if (!waiter.isCompleted) waiter.complete();
+    }
+    _waiters.clear();
+  }
+
+  Future<void> _waitForMore() {
+    final completer = Completer<void>();
+    _waiters.add(completer);
+    return completer.future;
+  }
+
+  Future<void> disposeSource() async {
+    await _subscription?.cancel();
+    _subscription = null;
+    _finish();
+  }
+
+  @override
+  Future<StreamAudioResponse> request([int? start, int? end]) async {
+    final from = start ?? 0;
+    late StreamController<List<int>> controller;
+    var emitted = from;
+
+    Future<void> pump() async {
+      while (!controller.isClosed) {
+        if (emitted < _buffer.length) {
+          var sliceEnd = _buffer.length;
+          if (end != null && end < sliceEnd) sliceEnd = end;
+          if (sliceEnd > emitted) {
+            controller.add(_buffer.sublist(emitted, sliceEnd));
+            emitted = sliceEnd;
+          }
+        }
+        if (end != null && emitted >= end) {
+          await controller.close();
+          return;
+        }
+        if (_isFinished) {
+          if (_error != null) {
+            controller.addError(_error!);
+          } else {
+            await controller.close();
+          }
+          return;
+        }
+        await _waitForMore();
+      }
+    }
+
+    controller = StreamController<List<int>>(onListen: () => unawaited(pump()));
+    return StreamAudioResponse(
+      rangeRequestsSupported: false,
+      sourceLength: null,
+      contentLength: null,
+      offset: from,
+      stream: controller.stream,
+      contentType: 'audio/mpeg',
+    );
   }
 }
