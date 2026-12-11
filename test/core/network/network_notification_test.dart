@@ -469,7 +469,9 @@ void main() {
     });
 
     test('NOTIF-002: Process missed or delayed notifications under background restrictions', () {
-      final pastTime = DateTime.now().subtract(const Duration(hours: 1));
+      // Use a fixed daytime to keep this test independent of quiet hours.
+      final now = DateTime(2026, 10, 18, 14, 0);
+      final pastTime = now.subtract(const Duration(hours: 1));
       notifCoordinator.scheduleReminder(
         id: 'rem_past',
         title: 'Drink water',
@@ -477,7 +479,7 @@ void main() {
         scheduledTime: pastTime,
       );
 
-      final futureTime = DateTime.now().add(const Duration(hours: 2));
+      final futureTime = now.add(const Duration(hours: 2));
       notifCoordinator.scheduleReminder(
         id: 'rem_future',
         title: 'Evening chat',
@@ -486,7 +488,7 @@ void main() {
         priority: NotificationPriority.urgent,
       );
 
-      final missedList = notifCoordinator.processMissedReminders(DateTime.now());
+      final missedList = notifCoordinator.processMissedReminders(now);
       expect(missedList.length, 1);
       expect(missedList.first.id, 'rem_past');
       expect(missedList.first.status, ReminderStatus.missed);
@@ -640,7 +642,7 @@ void main() {
         id: 'rem_cycle',
         title: 'Morning stretch',
         body: 'Do 5 minutes of stretching',
-        scheduledTime: DateTime.now().add(const Duration(hours: 1)),
+        scheduledTime: DateTime(2026, 10, 18, 15, 0),
         requiresExactAlarm: true,
       );
 

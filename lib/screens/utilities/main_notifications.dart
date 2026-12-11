@@ -7,8 +7,6 @@ import 'dart:convert';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/core/providers/chat_provider.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
-
-import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
@@ -216,25 +214,25 @@ class _NotificationsPageState extends State<NotificationsPage>
                           size: 21,
                         ),
                         tooltip: 'Play ${WaifuProfiles.current.name} videos',
-                      onPressed: () => Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (_) => Scaffold(
-                            backgroundColor: Colors.black,
-                            appBar: AppBar(
+                        onPressed: () => Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => Scaffold(
                               backgroundColor: Colors.black,
-                              title: Text(
-                                '${WaifuProfiles.current.name} Episodes' /* TODO(i18n): extract string */,
-                                style: const TextStyle(color: Colors.white),
+                              appBar: AppBar(
+                                backgroundColor: Colors.black,
+                                title: Text(
+                                  '${WaifuProfiles.current.name} Episodes' /* TODO(i18n): extract string */,
+                                  style: const TextStyle(color: Colors.white),
+                                ),
+                                iconTheme: const IconThemeData(
+                                  color: Colors.white,
+                                ),
                               ),
-                              iconTheme: const IconThemeData(
-                                color: Colors.white,
-                              ),
+                              body: _buildComingSoonPage(),
                             ),
-                            body: _buildComingSoonPage(),
                           ),
                         ),
                       ),
-                    ),
                     ),
                     if (_notifHistory.isNotEmpty)
                       Semantics(
@@ -247,14 +245,16 @@ class _NotificationsPageState extends State<NotificationsPage>
                             color: Colors.white70,
                             size: 20,
                           ),
-                        style: IconButton.styleFrom(
-                          backgroundColor: Colors.white.withValues(alpha: 0.08),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
+                          style: IconButton.styleFrom(
+                            backgroundColor: Colors.white.withValues(
+                              alpha: 0.08,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
                           ),
+                          onPressed: () => unawaited(_clearNotifHistory()),
                         ),
-                        onPressed: () => unawaited(_clearNotifHistory()),
-                      ),
                       ),
                   ],
                 ),
@@ -950,51 +950,6 @@ class _ZeroTwoEpisodesPlayerState extends State<_ZeroTwoEpisodesPlayer>
         duration - const Duration(milliseconds: 300);
   }
 
-  int? _extractSeasonNumber(String publicId) {
-    final match = RegExp(
-      r'[_-]S(\d{1,2})[_-]',
-      caseSensitive: false,
-    ).firstMatch(publicId);
-    return match == null ? null : int.tryParse(match.group(1) ?? '');
-  }
-
-  int? _extractPartNumber(String publicId) {
-    final patterns = <RegExp>[
-      RegExp(
-        r'[_\-\s]part[_\-\s]?(\d{1,2})(?:[_\-\s]|$)',
-        caseSensitive: false,
-      ),
-      RegExp(r'[_\-\s]pt[_\-\s]?(\d{1,2})(?:[_\-\s]|$)', caseSensitive: false),
-      RegExp(r'[_\-\s]p(\d{1,2})(?:[_\-\s]|$)', caseSensitive: false),
-    ];
-    for (final pattern in patterns) {
-      final match = pattern.firstMatch(publicId);
-      if (match != null) {
-        final value = int.tryParse(match.group(1) ?? '');
-        if (value != null && value > 0) return value;
-      }
-    }
-    return null;
-  }
-
-  String _buildDisplayTitle({
-    required String publicId,
-    required int fallbackIndex,
-  }) {
-    final season = _extractSeasonNumber(publicId);
-    final episode = _extractEpisodeNumber(publicId);
-    final part = _extractPartNumber(publicId);
-
-    final base = (episode != null)
-        ? 'Episode ${episode.toString().padLeft(2, '0')}'
-        : 'Episode ${fallbackIndex.toString().padLeft(2, '0')}';
-    final seasonPrefix = (season != null && season > 0)
-        ? 'S${season.toString().padLeft(2, '0')} '
-        : '';
-    final partSuffix = (part != null) ? ' - Part $part' : '';
-    return '$seasonPrefix$base$partSuffix'.trim();
-  }
-
   void _handleControllerTick() {
     final controller = _controller;
     if (controller == null || !controller.value.isInitialized) return;
@@ -1071,36 +1026,6 @@ class _ZeroTwoEpisodesPlayerState extends State<_ZeroTwoEpisodesPlayer>
     if (_episodes.isNotEmpty) {
       await _loadEpisode(0);
     }
-  }
-
-  int? _extractEpisodeNumber(String publicId) {
-    final match =
-        RegExp(
-          r'[_-]E(\d{1,2})(?:[_-]|$)',
-          caseSensitive: false,
-        ).firstMatch(publicId) ??
-        RegExp(
-          r'episode[_-]?(\d{1,2})',
-          caseSensitive: false,
-        ).firstMatch(publicId);
-    if (match == null) return null;
-    return int.tryParse(match.group(1) ?? '');
-  }
-
-  List<String> _buildCloudinaryCandidateUrls({
-    required String cloudName,
-    required String publicId,
-  }) {
-    final encodedPublicId = publicId
-        .split('/')
-        .map(Uri.encodeComponent)
-        .join('/');
-    return [
-      'https://res.cloudinary.com/$cloudName/video/upload/f_mp4,q_auto/$encodedPublicId.mp4',
-      'https://res.cloudinary.com/$cloudName/video/upload/f_mp4,q_auto/$encodedPublicId',
-      'https://res.cloudinary.com/$cloudName/video/upload/$encodedPublicId',
-      'https://res.cloudinary.com/$cloudName/video/upload/$encodedPublicId.mkv',
-    ];
   }
 
   Future<void> _loadEpisode(int index, {bool autoplay = true}) async {
