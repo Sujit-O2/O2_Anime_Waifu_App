@@ -1964,7 +1964,7 @@ class _SettingsPageState extends State<SettingsPage> {
                             for (final entry in const [
                               (
                                 'nvidia/nemotron-3.5-lightning:free',
-                                'Lightning — fastest (~1s)',
+                                'Lightning — Default, fastest (~1s)',
                               ),
                               (
                                 'nvidia/nemotron-3.5-super-vl:free',

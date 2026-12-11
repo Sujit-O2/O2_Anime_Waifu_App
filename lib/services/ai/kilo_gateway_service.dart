@@ -52,12 +52,25 @@ class KiloGatewayService {
     } catch (_) {
       userModel = '';
     }
-    final primary =
-        (model ?? (userModel.isNotEmpty ? userModel : config.kiloModel)).trim();
-    final candidates = <String>{
-      primary.isEmpty ? defaultModel : primary,
-      ...fallbackModels,
-    };
+    // Default = Lightning first (fastest). An explicit picker choice (or a
+    // caller-supplied model) goes first instead; slow picks keep their
+    // longer per-candidate budget below.
+    final explicit = (model ?? userModel).trim();
+    final envModel = config.kiloModel.trim();
+    final candidates = <String>{};
+    void addCandidate(String m) {
+      if (m.isNotEmpty && !candidates.contains(m)) candidates.add(m);
+    }
+
+    if (explicit.isNotEmpty) {
+      addCandidate(explicit);
+    } else {
+      addCandidate(defaultModel);
+      addCandidate(envModel);
+    }
+    for (final fallback in fallbackModels) {
+      addCandidate(fallback);
+    }
     final baseUrl = config.kiloBaseUrl.trim();
 
     for (final candidate in candidates) {
