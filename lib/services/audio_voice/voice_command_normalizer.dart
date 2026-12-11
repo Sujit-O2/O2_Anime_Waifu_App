@@ -318,7 +318,8 @@ class VoiceCommandNormalizer {
 
     if (openMatch == null) return null;
 
-    final appQuery = openMatch
+    final appQuery =
+        openMatch
             .group(1)
             ?.trim()
             .toLowerCase()
@@ -362,12 +363,16 @@ class VoiceCommandNormalizer {
       'call of duty': 'Call of Duty',
     };
 
-    final key = _closestAppKey(appQuery, appRegistry.keys) ?? appQuery;
-    final resolved = appRegistry[key];
+    final key = _closestAppKey(appQuery, appRegistry.keys);
+    final resolved = key == null ? null : appRegistry[key];
     if (resolved != null) {
       return 'Action: OPEN_APP\nApp: $resolved';
     }
-    return 'Action: OPEN_APP\nApp: $appQuery';
+    // Unknown app name: do NOT guess a device action from the verb alone —
+    // "open the water bottle" is not an app command. Single-word unknowns
+    // (e.g. "discord") still fall through to the installed-apps resolver /
+    // LLM, which decide with full context.
+    return null;
   }
 
   // ── 4. CALL NUMBER ─────────────────────────────────────────────────────────

@@ -93,8 +93,7 @@ class VoiceAiApp extends StatefulWidget {
   State<VoiceAiApp> createState() => _VoiceAiAppState();
 }
 
-class _VoiceAiAppState extends State<VoiceAiApp>
-    with WidgetsBindingObserver {
+class _VoiceAiAppState extends State<VoiceAiApp> with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
@@ -141,21 +140,37 @@ class _VoiceAiAppState extends State<VoiceAiApp>
         debugShowCheckedModeBanner: false,
         showPerformanceOverlay: false,
         showSemanticsDebugger: false,
-        builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
-          value: StatusBarScrim.overlayStyle,
-          child: DefaultTextStyle(
-            style: (DefaultTextStyle.of(context).style).copyWith(
-              decoration: TextDecoration.none,
-              decorationColor: Colors.transparent,
+        builder: (context, child) {
+          // Clamp system font scaling so maxed-out display/font sizes cannot
+          // squeeze layouts until words break into stacked letters.
+          final mediaQuery = MediaQuery.of(context);
+          final clamped = mediaQuery.copyWith(
+            textScaler: mediaQuery.textScaler.clamp(
+              minScaleFactor: 0.85,
+              maxScaleFactor: 1.3,
             ),
-            child: AppLockScope(
-              child: GlobalSafeArea(
-                top: false,
-                child: StatusBarScrim(child: child ?? const SizedBox.shrink()),
+          );
+          return MediaQuery(
+            data: clamped,
+            child: AnnotatedRegion<SystemUiOverlayStyle>(
+              value: StatusBarScrim.overlayStyle,
+              child: DefaultTextStyle(
+                style: (DefaultTextStyle.of(context).style).copyWith(
+                  decoration: TextDecoration.none,
+                  decorationColor: Colors.transparent,
+                ),
+                child: AppLockScope(
+                  child: GlobalSafeArea(
+                    top: false,
+                    child: StatusBarScrim(
+                      child: child ?? const SizedBox.shrink(),
+                    ),
+                  ),
+                ),
               ),
             ),
-          ),
-        ),
+          );
+        },
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         themeMode: themeProv.materialThemeMode,

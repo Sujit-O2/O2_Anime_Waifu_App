@@ -152,8 +152,9 @@ class ConversationIntentClassifier {
             _isClarificationPrompt(lastAssistantMessage)) &&
         normalized.length <= 40 &&
         !_hasExplicitCommand(normalized)) {
-      final result =
-          await AppRegistryService.instance.resolveClarification(normalized);
+      final result = await AppRegistryService.instance.resolveClarification(
+        normalized,
+      );
       return _fromAppResolution(
         result,
         normalized,
@@ -169,6 +170,23 @@ class ConversationIntentClassifier {
       final query = _cleanAppQuery(openMatch.group(1) ?? '');
       if (query.isNotEmpty && query.length <= 80) {
         final result = await AppRegistryService.instance.resolve(query);
+        if (result.status == AppResolutionStatus.notFound) {
+          // Registry missed (e.g. "whats apps", empty installed-apps list).
+          // Fall back to the deterministic normalizer's known-app mapping
+          // so "open WhatsApp" still executes instead of clarifying forever.
+          final action =
+              VoiceCommandNormalizer.normalize(text) ??
+              VoiceCommandNormalizer.normalize(normalized);
+          if (action != null && action.startsWith('Action: OPEN_APP')) {
+            return ClassifiedIntent(
+              category: IntentCategory.appLaunch,
+              confidence: 0.9,
+              normalizedText: normalized,
+              appQuery: query,
+              action: action,
+            );
+          }
+        }
         return _fromAppResolution(result, normalized, query, confidence: 0.95);
       }
     }
@@ -211,7 +229,8 @@ class ConversationIntentClassifier {
     }
 
     if (category != null) {
-      final action = VoiceCommandNormalizer.normalize(normalized) ??
+      final action =
+          VoiceCommandNormalizer.normalize(normalized) ??
           VoiceCommandNormalizer.normalize(text);
       if (action != null) {
         return ClassifiedIntent(
@@ -292,16 +311,19 @@ class ConversationIntentClassifier {
             confidence: confidence,
             normalizedText: normalized,
             appQuery: query,
-            clarification: resolution.message ??
+            clarification:
+                resolution.message ??
                 'I couldn\'t find "$query". Can you say the app name another way?',
           );
         }
+        // Unknown app ("open the water bottle"): emit no action here. The
+        // LLM decides from context and the action-protocol rules whether
+        // this is a real device command or ordinary conversation.
         return ClassifiedIntent(
           category: IntentCategory.appLaunch,
           confidence: confidence,
           normalizedText: normalized,
           appQuery: query,
-          action: 'Action: OPEN_APP\nApp: $query',
         );
     }
   }
@@ -343,8 +365,9 @@ class ConversationIntentClassifier {
     if (phrases.any((phrase) => phrase.isNotEmpty && t.contains(phrase))) {
       return true;
     }
-    return RegExp(r'\b(i\s+love\s+you|i\s+miss\s+you|you\s+are\s+(?:cute|hot|pretty|beautiful|adorable))\b')
-        .hasMatch(t);
+    return RegExp(
+      r'\b(i\s+love\s+you|i\s+miss\s+you|you\s+are\s+(?:cute|hot|pretty|beautiful|adorable))\b',
+    ).hasMatch(t);
   }
 
   bool _isQuestion(String t) {

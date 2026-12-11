@@ -49,10 +49,18 @@ class _ProfileWizardScreenState extends State<ProfileWizardScreen> {
 
   bool get _isEditing => widget.initialProfile != null;
 
-  bool get _canContinue =>
-      !_saving &&
-      !(_step == 1 && _quickSetup == null) &&
-      !(_step == 2 && _quickSetup == true && _preset == null);
+  /// Explains why the wizard cannot advance yet, or `null` when it can.
+  /// The Continue button stays visible and tappable so the next step is
+  /// never missing — tapping it while blocked shows this hint instead.
+  String? get _continueBlocker {
+    if (_step == 1 && _quickSetup == null) {
+      return 'Choose Quick setup or Custom setup to continue.';
+    }
+    if (_step == 2 && _quickSetup == true && _preset == null) {
+      return 'Pick a preset to continue.';
+    }
+    return null;
+  }
 
   @override
   void initState() {
@@ -104,9 +112,21 @@ class _ProfileWizardScreenState extends State<ProfileWizardScreen> {
   }
 
   void _continue() {
-    if (_step == 1 && _quickSetup == null) return;
-    if (_step == 2 && _quickSetup == true && _preset == null) return;
-    if (_step == 3 && !(_nameFormKey.currentState?.validate() ?? false)) return;
+    final blocker = _continueBlocker;
+    if (blocker != null) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(blocker)));
+      return;
+    }
+    if (_step == 3 && !(_nameFormKey.currentState?.validate() ?? false)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Enter a companion name (at least 2 characters).'),
+        ),
+      );
+      return;
+    }
     O2Haptics.tap();
     if (_step < 4) setState(() => _step++);
   }
@@ -170,10 +190,9 @@ class _ProfileWizardScreenState extends State<ProfileWizardScreen> {
         if (Navigator.of(context).canPop()) {
           Navigator.of(context).pop();
         } else {
-          Navigator.of(context).pushNamedAndRemoveUntil(
-            AppRouter.launcherHome,
-            (_) => false,
-          );
+          Navigator.of(
+            context,
+          ).pushNamedAndRemoveUntil(AppRouter.launcherHome, (_) => false);
         }
       }
     } catch (error) {
@@ -275,11 +294,7 @@ class _ProfileWizardScreenState extends State<ProfileWizardScreen> {
                       FilledButton.icon(
                         onPressed: _saving
                             ? null
-                            : (_step == 4
-                                  ? _save
-                                  : _canContinue
-                                  ? _continue
-                                  : null),
+                            : (_step == 4 ? _save : _continue),
                         icon: _saving
                             ? const SizedBox.square(
                                 dimension: 16,
@@ -295,7 +310,7 @@ class _ProfileWizardScreenState extends State<ProfileWizardScreen> {
                               ? 'Saving…'
                               : _step == 4
                               ? (_isEditing ? 'Save profile' : 'Create profile')
-                              : 'Continue',
+                              : 'Next',
                         ),
                       ),
                     ],
@@ -352,6 +367,11 @@ class _ProfileWizardScreenState extends State<ProfileWizardScreen> {
                 O2Haptics.tap();
                 setState(() => _quickSetup = false);
               },
+            ),
+            const SizedBox(height: 16),
+            const Text(
+              'Tap one option above, then press Next below.',
+              textAlign: TextAlign.center,
             ),
           ],
         );
@@ -454,6 +474,11 @@ class _ProfileWizardScreenState extends State<ProfileWizardScreen> {
 
   Widget _presetChoices(Color accent) => Column(
     children: [
+      const Text(
+        'Tap a preset, then press Next below.',
+        textAlign: TextAlign.center,
+      ),
+      const SizedBox(height: 12),
       for (final preset in AICompanionPresets.all)
         Padding(
           padding: const EdgeInsets.only(bottom: 10),
