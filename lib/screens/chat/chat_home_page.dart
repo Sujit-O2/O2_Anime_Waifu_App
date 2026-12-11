@@ -6,7 +6,6 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
-import 'dart:typed_data';
 
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/core/constants.dart';
@@ -82,7 +81,6 @@ import 'package:anime_waifu/services/utilities_core/proactive_worker.dart'
 
 import 'package:anime_waifu/utils/api_call.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
-import 'package:anime_waifu/utils/pcm_wav_utils.dart' as pcm_wav;
 import 'package:anime_waifu/utils/o2_haptics.dart';
 import 'package:anime_waifu/core/di/service_locator.dart' as di;
 import 'package:anime_waifu/screens/chat/chat_controller.dart';
@@ -90,6 +88,7 @@ import 'package:anime_waifu/screens/chat/chat_screen_components.dart';
 import 'package:anime_waifu/screens/chat/chat_ui_helpers.dart';
 import 'package:anime_waifu/utils/load_wakeword_code.dart';
 import 'package:anime_waifu/utils/stt.dart';
+import 'package:anime_waifu/services/audio_voice/edge_tts_voice_catalog.dart';
 import 'package:anime_waifu/utils/tts.dart';
 import 'package:anime_waifu/services/utilities_core/adaptive_performance_engine.dart';
 import 'package:anime_waifu/widgets/main_bottom_nav.dart';
@@ -103,7 +102,6 @@ import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -294,60 +292,15 @@ class _ChatHomePageState extends State<ChatHomePage>
 
   String get _chatHistoryId => _cp.chatHistoryId;
 
-  String get _effectiveTtsApiKey {
-    if (_devTtsApiKeyOverride.trim().isNotEmpty) {
-      return _devTtsApiKeyOverride.trim();
-    }
-    const envKey = String.fromEnvironment('API_KEY', defaultValue: '');
-    if (envKey.isNotEmpty) return envKey;
-    return '';
-  }
+  String get _effectiveTtsApiKey => _devTtsApiKeyOverride.trim();
 
-  String get _effectiveTtsModel {
-    if (_devTtsModelOverride.trim().isNotEmpty) {
-      return _devTtsModelOverride.trim();
-    }
-    const arabicVoices = {
-      'arabic',
-      'aisha',
-      'lulwa',
-      'noura',
-      'fahad',
-      'sultan',
-      'abdullah',
-    };
-    return arabicVoices.contains(_voiceModel)
-        ? 'canopylabs/orpheus-arabic-saudi'
-        : 'canopylabs/orpheus-v1-english';
-  }
+  String get _effectiveTtsModel => 'edge';
 
   String get _effectiveTtsVoice {
-    if (_devTtsVoiceOverride.trim().isNotEmpty) {
-      return _devTtsVoiceOverride.trim();
-    }
-    const arabicVoices = {
-      'arabic',
-      'aisha',
-      'lulwa',
-      'noura',
-      'fahad',
-      'sultan',
-      'abdullah',
-    };
-    const englishVoices = {
-      'english',
-      'autumn',
-      'diana',
-      'hannah',
-      'austin',
-      'daniel',
-      'troy',
-    };
-    if (_voiceModel == 'arabic') return 'aisha';
-    if (_voiceModel == 'english') return 'autumn';
-    if (arabicVoices.contains(_voiceModel)) return _voiceModel;
-    if (englishVoices.contains(_voiceModel)) return _voiceModel;
-    return 'autumn'; // default
+    final requested = _devTtsVoiceOverride.trim().isNotEmpty
+        ? _devTtsVoiceOverride.trim()
+        : _voiceModel;
+    return EdgeTtsVoiceCatalog.resolve(requested);
   }
 
   Timer? _wakeEffectTimer;
@@ -378,6 +331,8 @@ class _ChatHomePageState extends State<ChatHomePage>
   set _wakeInitInProgress(bool v) => _vp.wakeInitInProgress = v;
   bool _isDisposed = false;
   bool _ttsSpeaking = false;
+  String _lastSpokenText = '';
+  DateTime? _lastSpeechEndedAt;
   bool _showScrollToBottom = false;
   bool _cancelGenerationRequested = false;
   Timer? _scrollDebounceTimer;
@@ -706,13 +661,31 @@ class _ChatHomePageState extends State<ChatHomePage>
     _ttsService.onComplete = () {
       if (mounted) {
         setState(() => _isSpeaking = false);
+        _lastSpeechEndedAt = DateTime.now();
         _animationController.stop();
         _animationController.reset();
         AvatarLipSyncService.instance.stop();
         if (_isAutoListening) {
-          unawaited(_startContinuousListening());
+          // Brief pause so the mic does not immediately capture the tail of
+          // the speaker audio and loop on our own voice.
+          unawaited(() async {
+            await Future<void>.delayed(const Duration(milliseconds: 800));
+            if (!mounted ||
+                _isDisposed ||
+                !_isAutoListening ||
+                _speechService.listening) {
+              return;
+            }
+            await _startContinuousListening();
+          }());
         } else {
-          unawaited(_ensureWakeWordActive());
+          // Same echo pause before re-arming the wake word, so it cannot
+          // trigger on the tail of our own spoken reply.
+          unawaited(() async {
+            await Future<void>.delayed(const Duration(milliseconds: 800));
+            if (!mounted || _isDisposed) return;
+            await _ensureWakeWordActive();
+          }());
         }
       }
     };
@@ -2588,23 +2561,8 @@ class _ChatHomePageState extends State<ChatHomePage>
             : _defaultModel,
         systemPrompt: _zeroTwoSystemPrompt,
         ttsApiKey: _effectiveTtsApiKey,
-        ttsModel:
-            const {
-              'aisha',
-              'lulwa',
-              'noura',
-              'abdullah',
-              'fahad',
-              'sultan',
-              'arabic',
-            }.contains(_voiceModel)
-            ? 'canopylabs/orpheus-arabic-saudi'
-            : 'canopylabs/orpheus-v1-english',
-        ttsVoice: _voiceModel == 'arabic'
-            ? 'aisha'
-            : _voiceModel == 'english'
-            ? 'autumn'
-            : _voiceModel,
+        ttsModel: _effectiveTtsModel,
+        ttsVoice: _effectiveTtsVoice,
         ttsSpeed: _ttsSpeed,
         intervalMs: _proactiveIntervalSeconds * 1000,
         proactiveRandomEnabled: _proactiveRandomEnabled,
@@ -2712,21 +2670,6 @@ class _ChatHomePageState extends State<ChatHomePage>
       // Set cooldown immediately to block concurrent detections before any await
       _lastWakeDetectedAt = now;
 
-      // --- STAGE 2 VERIFICATION (Optional Groq Whisper Bypass for Anti-False Alarms) ---
-      // Re-enabled to categorically eliminate all false-positive triggers from background noise.
-      const bool useSmartVerification = true;
-
-      if (useSmartVerification) {
-        final audioData = _wakeWordService.getRecentAudio();
-        if (audioData.isNotEmpty) {
-          final isValid = await _verifyWakeWordWithGroq(audioData);
-          if (!isValid) {
-            return; // False alarm rejected by STT, silently ignore!
-          }
-        }
-      }
-      // ---------------------------------------------------------------------
-
       if (!mounted || _isDisposed) return;
       _showWakeEffect();
 
@@ -2778,87 +2721,6 @@ class _ChatHomePageState extends State<ChatHomePage>
       await _ensureWakeWordActive();
     }
   }
-
-  Future<bool> _verifyWakeWordWithGroq(Float32List pcmData) async {
-    final keys = [
-      ...(_devApiKeyOverride.trim().split(',').map((k) => k.trim())),
-      ...const String.fromEnvironment(
-        'API_KEY',
-        defaultValue: '',
-      ).split(',').map((k) => k.trim()),
-    ].where((k) => k.isNotEmpty).toList();
-
-    if (keys.isEmpty) return false;
-    final apiKey = keys.first;
-
-    try {
-      final wavBytes = _pcmToWav(pcmData, 16000);
-      var request = http.MultipartRequest(
-        'POST',
-        Uri.parse(ApiConfig.groqTranscriptionUrl),
-      );
-      request.headers['Authorization'] = 'Bearer $apiKey';
-      request.fields['model'] = 'whisper-large-v3-turbo';
-      request.fields['language'] = 'en';
-      request.fields['prompt'] =
-          '${WaifuProfiles.current.name.toLowerCase()} ${WaifuProfiles.currentPetName}';
-      request.files.add(
-        http.MultipartFile.fromBytes('file', wavBytes, filename: 'wake.wav'),
-      );
-
-      final response = await secureHttpClient
-          .send(request)
-          .timeout(const Duration(seconds: 6));
-      if (response.statusCode == 200) {
-        final respStr = await response.stream.bytesToString();
-        final json = jsonDecode(respStr);
-        final text = (json['text'] as String?)?.toLowerCase() ?? '';
-        final cleanText = text.replaceAll(RegExp(r'[^a-z0-9]'), '');
-
-        // ignore: avoid_print
-        if (kDebugMode) AppLogger.debug('WakeGuard', 'STT Transcript: "$text"');
-
-        // Accept the ACTIVE companion's name (all_companions.onnx wakes per
-        // profile): id ('zero_two'->'zerotwo' | 'rem' | 'celty' | 'mikasa'),
-        // full/first name, decoded Zero Two variants, or her pet name.
-        final profile = WaifuProfiles.current;
-        final accepted = <String>{
-          profile.id.replaceAll('_', ''),
-          profile.name.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]'), ''),
-          if (profile.id != 'zero_two')
-            profile.name.split(' ').first.toLowerCase(),
-          if (profile.petName.isNotEmpty)
-            profile.petName.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]'), ''),
-          if (profile.id == 'zero_two') ...['02', 'zero2', '0two'],
-        };
-        final zeroTwoTokens =
-            profile.id == 'zero_two' &&
-            cleanText.contains('zero') &&
-            cleanText.contains('two');
-        if (zeroTwoTokens ||
-            accepted.any(
-              (token) => token.isNotEmpty && cleanText.contains(token),
-            )) {
-          return true; // Confirmed!
-        }
-        AppLogger.info('WakeGuard', 'False trigger REJECTED: "$cleanText"');
-        return false;
-      }
-    } catch (e) {
-      // ignore: avoid_print
-      AppLogger.info('WakeGuard', 'STT verifier failed (allowing through): $e');
-    }
-    // ⚠️ IMPORTANT: Return TRUE on failure so a network/timeout issue
-    // does NOT permanently disable the wake word. Only reject if we got
-    // a valid STT response that clearly did NOT match.
-    return true;
-  }
-
-  /// #51 Extracted to `lib/utils/pcm_wav_utils.dart` for testability.
-  /// Prefer an audio conversion package (e.g. `flutter_sound` `pcmToWav`)
-  /// for robustness; this wrapper delegates to the extracted util.
-  Uint8List _pcmToWav(Float32List pcmData, int sampleRate) =>
-      pcm_wav.pcmToWav(pcmData, sampleRate);
 
   void _showWakeEffect() {
     if (_isDisposed) return;
@@ -3312,19 +3174,9 @@ class _ChatHomePageState extends State<ChatHomePage>
       urlOverride: _devApiUrlOverride,
       brevoApiKeyOverride: _devBrevoApiKeyOverride,
     );
-    _speechService.configure(
-      apiKeyOverride: _devApiKeyOverride,
-      sttProvider: _sttProvider,
-    );
+    _speechService.configure(sttProvider: _sttProvider);
     _wakeWordService.configure(accessKeyOverride: _devWakeKeyOverride);
-    final ttsApiKey = _devTtsApiKeyOverride.trim().isNotEmpty
-        ? _devTtsApiKeyOverride.trim()
-        : const String.fromEnvironment('API_KEY', defaultValue: '');
-    _ttsService.configure(
-      apiKeyOverride: ttsApiKey.isNotEmpty ? ttsApiKey : null,
-      modelOverride: _devTtsModelOverride,
-      voiceOverride: _devTtsVoiceOverride,
-    );
+    _ttsService.configure(voiceOverride: _devTtsVoiceOverride);
     if (mounted) {
       _checkApiKey();
     }
@@ -3391,6 +3243,40 @@ class _ChatHomePageState extends State<ChatHomePage>
     await _setBackgroundIdleNotification();
   }
 
+  /// True when [transcript] looks like the microphone hearing our own TTS
+  /// playback (speaker echo) shortly after speaking ended.
+  bool _isLikelySelfEcho(String transcript) {
+    // Anything recognised while we are still speaking is our own audio.
+    if (_isSpeaking || _ttsSpeaking) return true;
+    final endedAt = _ttsService.lastSpeechEndedAt ?? _lastSpeechEndedAt;
+    if (endedAt == null) return false;
+    if (DateTime.now().difference(endedAt) > const Duration(seconds: 15)) {
+      return false;
+    }
+    String norm(String s) => s
+        .toLowerCase()
+        .replaceAll(RegExp(r'[^a-z0-9 ]'), '')
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .trim();
+    final heard = norm(transcript);
+    final spoken = norm(
+      _ttsService.lastSpokenText.isNotEmpty
+          ? _ttsService.lastSpokenText
+          : _lastSpokenText,
+    );
+    if (heard.isEmpty || spoken.isEmpty) return false;
+    if (heard == spoken) return true;
+    final shorter = heard.length < spoken.length ? heard : spoken;
+    final longer = heard.length < spoken.length ? spoken : heard;
+    if (shorter.length >= 12 && longer.contains(shorter)) return true;
+    // Fragment echo: most heard words also appear in what we just spoke.
+    final heardWords = heard.split(' ').where((w) => w.length > 2).toList();
+    if (heardWords.isEmpty) return false;
+    final spokenWords = spoken.split(' ').toSet();
+    final hits = heardWords.where(spokenWords.contains).length;
+    return hits / heardWords.length >= 0.6;
+  }
+
   void _handleSpeechResult(String text, bool isFinal) {
     if (!mounted) return;
     _resetIdleTimer();
@@ -3443,6 +3329,25 @@ class _ChatHomePageState extends State<ChatHomePage>
         return;
       }
       text = cleanedText;
+      // Drop transcripts that are just the assistant hearing itself through
+      // the speaker — this is what caused speak→listen→speak loops.
+      if (_isLikelySelfEcho(cleanedText)) {
+        AppLogger.debug('Speech', 'Ignoring likely self-echo transcript');
+        if (_isAutoListening) {
+          unawaited(() async {
+            await Future<void>.delayed(const Duration(milliseconds: 800));
+            if (mounted &&
+                !_isDisposed &&
+                _isAutoListening &&
+                !_speechService.listening) {
+              await _startContinuousListening();
+            }
+          }());
+        } else {
+          unawaited(_ensureWakeWordActive());
+        }
+        return;
+      }
       _lastWakeResultHadCommand = true;
       _consecutiveWakeMisses = 0;
       _idleBlockedUntilUserMessage = false;
@@ -4597,6 +4502,7 @@ class _ChatHomePageState extends State<ChatHomePage>
       return;
     }
     _ttsSpeaking = true;
+    _lastSpokenText = text;
     try {
       // Configure voice regardless of dual voice mode
       final voiceOverride = _devTtsVoiceOverride.trim().isNotEmpty
@@ -4607,20 +4513,7 @@ class _ChatHomePageState extends State<ChatHomePage>
           ? context.read<CompanionProfileProvider>().active!.voice.name
           : _voiceModel;
 
-      // Always pass the API key - use dev override if set, otherwise use .env key
-      final apiKeyToUse = _devTtsApiKeyOverride.trim().isNotEmpty
-          ? _devTtsApiKeyOverride.trim()
-          : const String.fromEnvironment('API_KEY', defaultValue: '');
-
-      final modelToUse = _devTtsModelOverride.trim().isNotEmpty
-          ? _devTtsModelOverride.trim()
-          : null;
-
-      _ttsService.configure(
-        apiKeyOverride: apiKeyToUse.isNotEmpty ? apiKeyToUse : null,
-        modelOverride: modelToUse,
-        voiceOverride: voiceOverride,
-      );
+      _ttsService.configure(voiceOverride: voiceOverride);
 
       if (_dualVoiceEnabled) {
         final secondaryVoice = _dualVoiceSecondary.trim().isNotEmpty
@@ -4630,29 +4523,7 @@ class _ChatHomePageState extends State<ChatHomePage>
             ? voiceOverride
             : secondaryVoice;
         _sp.dualVoiceTurn++;
-        // Auto-switch model to match the selected voice language
-        const arabicSet = {
-          'aisha',
-          'lulwa',
-          'noura',
-          'abdullah',
-          'fahad',
-          'sultan',
-          'arabic',
-        };
-        final selectedModel = arabicSet.contains(selectedVoice)
-            ? 'canopylabs/orpheus-arabic-saudi'
-            : 'canopylabs/orpheus-v1-english';
-        final resolvedVoice = selectedVoice == 'arabic'
-            ? 'aisha'
-            : selectedVoice == 'english'
-            ? 'autumn'
-            : selectedVoice;
-        _ttsService.configure(
-          apiKeyOverride: apiKeyToUse.isNotEmpty ? apiKeyToUse : null,
-          modelOverride: selectedModel,
-          voiceOverride: resolvedVoice,
-        );
+        _ttsService.configure(voiceOverride: selectedVoice);
       }
 
       await _ttsService.speak(text);
@@ -4902,45 +4773,7 @@ class _ChatHomePageState extends State<ChatHomePage>
   }
 
   void _applyVoiceModelToTts(String model) {
-    final apiKey = _devTtsApiKeyOverride.trim().isNotEmpty
-        ? _devTtsApiKeyOverride.trim()
-        : const String.fromEnvironment('API_KEY', defaultValue: '');
-    if (model == 'arabic' || model == 'aisha') {
-      _ttsService.configure(
-        apiKeyOverride: apiKey.isNotEmpty ? apiKey : null,
-        modelOverride: 'canopylabs/orpheus-arabic-saudi',
-        voiceOverride: 'aisha',
-      );
-    } else if (model == 'lulwa' ||
-        model == 'noura' ||
-        model == 'fahad' ||
-        model == 'sultan' ||
-        model == 'abdullah') {
-      _ttsService.configure(
-        apiKeyOverride: apiKey.isNotEmpty ? apiKey : null,
-        modelOverride: 'canopylabs/orpheus-arabic-saudi',
-        voiceOverride: model,
-      );
-    } else if (model == 'english' ||
-        model == 'autumn' ||
-        model == 'diana' ||
-        model == 'hannah' ||
-        model == 'austin' ||
-        model == 'daniel' ||
-        model == 'troy') {
-      _ttsService.configure(
-        apiKeyOverride: apiKey.isNotEmpty ? apiKey : null,
-        modelOverride: 'canopylabs/orpheus-v1-english',
-        voiceOverride: model == 'english' ? 'autumn' : model,
-      );
-    } else {
-      // default: english / autumn
-      _ttsService.configure(
-        apiKeyOverride: apiKey.isNotEmpty ? apiKey : null,
-        modelOverride: 'canopylabs/orpheus-v1-english',
-        voiceOverride: 'autumn',
-      );
-    }
+    _ttsService.configure(voiceOverride: model);
   }
 
   Future<void> _setVoiceModel(String model) async {
@@ -5018,16 +4851,9 @@ class _ChatHomePageState extends State<ChatHomePage>
           urlOverride: apiUrl,
           brevoApiKeyOverride: brevoApiKey,
         );
-        _speechService.configure(apiKeyOverride: apiKey);
+        _speechService.configure();
         _wakeWordService.configure(accessKeyOverride: wakeKey);
-        final ttsSaveKey = ttsApiKey.trim().isNotEmpty
-            ? ttsApiKey.trim()
-            : const String.fromEnvironment('API_KEY', defaultValue: '');
-        _ttsService.configure(
-          apiKeyOverride: ttsSaveKey.isNotEmpty ? ttsSaveKey : null,
-          modelOverride: ttsModel,
-          voiceOverride: ttsVoice,
-        );
+        _ttsService.configure(voiceOverride: ttsVoice);
         await _reloadWakeWordService();
         _checkApiKey();
       },
@@ -5056,13 +4882,9 @@ class _ChatHomePageState extends State<ChatHomePage>
           urlOverride: '',
           brevoApiKeyOverride: '',
         );
-        _speechService.configure(apiKeyOverride: '');
+        _speechService.configure();
         _wakeWordService.configure(accessKeyOverride: '');
-        _ttsService.configure(
-          apiKeyOverride: '',
-          modelOverride: '',
-          voiceOverride: '',
-        );
+        _ttsService.configure(voiceOverride: '');
         await _reloadWakeWordService();
         _checkApiKey();
       },
@@ -5183,6 +5005,11 @@ class _ChatHomePageState extends State<ChatHomePage>
       if (!mounted) return;
       setState(() => _isSpeaking = false);
       _suspendWakeWord = false;
+      // Echo-delay guard: same 800 ms pause used by the auto-listen path so
+      // the microphone cannot immediately pick up the tail of the speaker
+      // audio and loop the conversation on our own voice.
+      await Future<void>.delayed(const Duration(milliseconds: 800));
+      if (!mounted || _isDisposed) return;
     }
 
     if (_speechService.listening) {
@@ -6514,8 +6341,14 @@ class _ChatHomePageState extends State<ChatHomePage>
                     isCompanionMenuOpen:
                         companionSettings.enabled && _companionQuickActionsOpen,
                     hasImage: _selectedImage != null,
-                    isListening: isListening,
+                    // Never show the listening indicator while TTS is actively
+                    // speaking — the STT can be arming concurrently during the
+                    // 800 ms echo-delay window but the user should not see bars
+                    // animated from speaker output.
+                    isListening: isListening && !_isSpeaking,
                     isThinking: _isBusy || _isSubmittingText,
+                    isSpeaking: _isSpeaking,
+                    soundLevelStream: _speechService.soundLevelStream,
                     accentColor: primary,
                   ),
                 ),

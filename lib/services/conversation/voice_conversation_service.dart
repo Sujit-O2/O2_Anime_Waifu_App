@@ -137,7 +137,12 @@ class VoiceConversationService extends ChangeNotifier {
     tts.onComplete = () {
       if (!_running) return;
       if (_autoRelisten) {
-        unawaited(_startListening());
+        // Pause briefly so the mic does not capture the speaker tail and
+        // loop on our own voice.
+        unawaited(() async {
+          await Future<void>.delayed(const Duration(milliseconds: 800));
+          if (_running && _autoRelisten) await _startListening();
+        }());
       } else {
         _state = VoiceConversationState.idle;
         notifyListeners();
@@ -145,6 +150,9 @@ class VoiceConversationService extends ChangeNotifier {
     };
 
     stt.onResult = (String text, bool isFinal) {
+      // Ignore anything recognised while we are speaking — that is the
+      // microphone hearing our own TTS output, not the user.
+      if (_state == VoiceConversationState.speaking) return;
       if (_running && !_handlingTurn && isFinal && text.trim().isNotEmpty) {
         _lastTranscript = text.trim();
         _state = VoiceConversationState.transcribing;
