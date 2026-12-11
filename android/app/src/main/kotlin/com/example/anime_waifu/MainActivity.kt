@@ -602,6 +602,20 @@ class MainActivity : AudioServiceFragmentActivity() {
                         manager?.cancelAll()
                         result.success(true)
                     }
+                    "suppressMicSound" -> {
+                        // Briefly mutes STREAM_SYSTEM so the Android "mic-on"
+                        // click/beep is inaudible. Restores after 500 ms.
+                        try {
+                            val am = getSystemService(Context.AUDIO_SERVICE) as AudioManager
+                            val prev = am.getStreamVolume(AudioManager.STREAM_SYSTEM)
+                            am.setStreamVolume(AudioManager.STREAM_SYSTEM, 0, 0)
+                            android.os.Handler(android.os.Looper.getMainLooper())
+                                .postDelayed({ am.setStreamVolume(AudioManager.STREAM_SYSTEM, prev, 0) }, 500)
+                            result.success(true)
+                        } catch (_: Exception) {
+                            result.success(false)
+                        }
+                    }
                     else -> result.notImplemented()
 
                 }

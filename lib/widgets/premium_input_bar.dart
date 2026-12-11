@@ -26,7 +26,12 @@ class PremiumChatInputBar extends StatefulWidget {
   final bool hasImage;
   final bool isListening;
   final bool isThinking;
+  /// True while TTS is actively speaking. Bars are suppressed so the user
+  /// never sees the listening indicator animate from TTS speaker audio.
+  final bool isSpeaking;
   final Color? accentColor;
+  /// Live microphone amplitude stream from SpeechService (0.0 – 1.0).
+  final Stream<double>? soundLevelStream;
 
   const PremiumChatInputBar({
     super.key,
@@ -42,7 +47,9 @@ class PremiumChatInputBar extends StatefulWidget {
     this.hasImage = false,
     this.isListening = false,
     this.isThinking = false,
+    this.isSpeaking = false,
     this.accentColor,
+    this.soundLevelStream,
   });
 
   @override
@@ -56,6 +63,10 @@ class _PremiumChatInputBarState extends State<PremiumChatInputBar> {
   DateTime? _lastAvatarTap;
   CompanionQuickActionsSettings? _providedQuickActionsSettings;
   CompanionQuickActionsSettings? _ownedQuickActionsSettings;
+
+  // Live mic amplitude (0.0 – 1.0) used to drive listening bar heights.
+  double _soundLevel = 0.0;
+  StreamSubscription<double>? _soundLevelSub;
 
   bool get _ownsQuickActionsPanel =>
       widget.companionLauncherEnabled && widget.onCompanionQuickActions == null;
@@ -85,6 +96,18 @@ class _PremiumChatInputBarState extends State<PremiumChatInputBar> {
     _hasText = widget.controller.text.trim().isNotEmpty;
     widget.controller.addListener(_onText);
     widget.focusNode?.addListener(_onFocus);
+    _subscribeSoundLevel(widget.soundLevelStream);
+  }
+
+  void _subscribeSoundLevel(Stream<double>? stream) {
+    _soundLevelSub?.cancel();
+    _soundLevelSub = null;
+    if (stream == null) return;
+    _soundLevelSub = stream.listen((level) {
+      if (mounted && widget.isListening && !widget.isSpeaking) {
+        setState(() => _soundLevel = level);
+      }
+    });
   }
 
   @override
@@ -140,6 +163,15 @@ class _PremiumChatInputBarState extends State<PremiumChatInputBar> {
     if (!_ownsQuickActionsPanel && _panelOpen) {
       _panelOpen = false;
     }
+    // Resubscribe if the stream instance changed.
+    if (widget.soundLevelStream != old.soundLevelStream) {
+      _subscribeSoundLevel(widget.soundLevelStream);
+    }
+    // Reset the displayed level when the mic goes idle or TTS takes over so
+    // bars return to flat rather than freezing on the last value.
+    if ((!widget.isListening || widget.isSpeaking) && _soundLevel != 0.0) {
+      _soundLevel = 0.0;
+    }
   }
 
   @override
@@ -149,6 +181,7 @@ class _PremiumChatInputBarState extends State<PremiumChatInputBar> {
       _safeRemoveListener(widget.focusNode!, _onFocus);
     }
     _sendDebounce?.cancel();
+    _soundLevelSub?.cancel();
     _ownedQuickActionsSettings?.dispose();
     super.dispose();
   }
@@ -438,8 +471,18 @@ class _PremiumChatInputBarState extends State<PremiumChatInputBar> {
   }
 
   Widget _buildListeningIndicator(Color accent) {
+    // 5 bars: outer bars are shorter, center bar is tallest.
+    // Each bar scales with the live sound level so the user gets real-time
+    // feedback from their voice — not from TTS speaker output.
+    const barCount = 5;
+    // Relative height ratios for the bar positions (bell-curve pattern).
+    const ratios = [0.45, 0.70, 1.0, 0.70, 0.45];
+    const minBarH = 6.0;
+    const maxBarH = 28.0;
+
     return Container(
       height: 48,
+      padding: const EdgeInsets.symmetric(horizontal: 12),
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: Colors.black.withValues(alpha: 0.25),
@@ -455,9 +498,28 @@ class _PremiumChatInputBarState extends State<PremiumChatInputBar> {
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Icon(Icons.graphic_eq_rounded, color: accent, size: 18),
-          const SizedBox(width: 8),
+          // Animated bars driven by live mic amplitude.
+          for (int i = 0; i < barCount; i++) ...[
+            if (i > 0) const SizedBox(width: 4),
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 80),
+              curve: Curves.easeOut,
+              width: 4,
+              height: (minBarH +
+                      (maxBarH - minBarH) * _soundLevel * ratios[i])
+                  .clamp(minBarH, maxBarH),
+              decoration: BoxDecoration(
+                color: accent.withValues(
+                  alpha: 0.5 + 0.5 * _soundLevel * ratios[i],
+                ),
+                borderRadius: BorderRadius.circular(3),
+              ),
+            ),
+          ],
+          const SizedBox(width: 10),
           Text(
             'Listening...',
             style: TextStyle(

@@ -91,6 +91,10 @@ void main() {
 
       stt.emitFinal('hello');
       await pumpEventQueue();
+      // Auto-relisen now waits out the speaker-echo guard before reopening
+      // the microphone.
+      await Future<void>.delayed(const Duration(milliseconds: 900));
+      await pumpEventQueue();
 
       expect(service.lastTranscript, 'hello');
       expect(service.lastResponse, 'Reply to hello');

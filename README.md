@@ -31,13 +31,13 @@
   <!-- 🛡️ UNIFORM SHIELDS BADGES 🛡️ -->
   <p align="center">
     <a href="https://flutter.dev"><img src="https://img.shields.io/badge/Flutter-3.x%20%7C%20Dart%203.7%2B-02569B?style=for-the-badge&logo=flutter&logoColor=white" alt="Flutter" /></a>
-    <a href="https://groq.com"><img src="https://img.shields.io/badge/LLM-Groq%20Llama%204-F55036?style=for-the-badge&logo=meta&logoColor=white" alt="Groq" /></a>
+    <a href="https://kilo.ai"><img src="https://img.shields.io/badge/LLM-Kilo%20Gateway%20%2B%20Groq-F55036?style=for-the-badge&logo=meta&logoColor=white" alt="Kilo Gateway + Groq" /></a>
     <a href="https://threejs.org"><img src="https://img.shields.io/badge/3D%20Spatial-Three.js%20VRM-000000?style=for-the-badge&logo=three.js&logoColor=white" alt="Three.js" /></a>
     <a href="https://developers.google.com/ar"><img src="https://img.shields.io/badge/AR-Google%20ARCore-4285F4?style=for-the-badge&logo=google&logoColor=white" alt="ARCore" /></a>
     <br>
     <img src="https://img.shields.io/badge/Audit-100%25%20Complete-2ea44f?style=for-the-badge&logo=checkmarx&logoColor=white" alt="Audit" />
     <img src="https://img.shields.io/badge/Analyze-0%20Errors%20%7C%200%20Warnings-2ea44f?style=for-the-badge" alt="Analyze" />
-    <img src="https://img.shields.io/badge/Voice-Whisper%20%2B%20ONNX-FF6F00?style=for-the-badge&logo=podcast" alt="Voice" />
+    <img src="https://img.shields.io/badge/Voice-speech_to_text%20%2B%20Edge%20TTS-FF6F00?style=for-the-badge&logo=podcast" alt="Voice" />
     <img src="https://img.shields.io/badge/Security-SQLCipher%20AES--256-7928CA?style=for-the-badge&logo=shield" alt="Security" />
     <img src="https://img.shields.io/badge/CodeQL-SAST%20Active-brightgreen?style=for-the-badge&logo=github&logoColor=white" alt="CodeQL" />
     <img src="https://img.shields.io/badge/TruffleHog-Secret%20Guard-black?style=for-the-badge&logo=shield" alt="TruffleHog" />
@@ -53,13 +53,29 @@
 ---
 
 > [!NOTE]  
-> **O2-WAIFU** is a full-scale neural companion framework built on Flutter. It unites ultra-low latency edge computing via Groq (Whisper STT, Llama 4 reasoning, neural voice) with Three.js 3D VRM spatial presence, Google ARCore room projection, spring-physics 2D fallback, offline-first SQLCipher encryption, and an 18-layer synthetic consciousness matrix.
+> **O2-WAIFU** is a full-scale neural companion framework built on Flutter. It unites keyless low-latency AI via the Kilo AI Gateway (with Groq fallback), on-device speech recognition (`speech_to_text`), and streaming Microsoft Edge neural voices with Three.js 3D VRM spatial presence, Google ARCore room projection, spring-physics 2D fallback, offline-first SQLCipher encryption, and an 18-layer synthetic consciousness matrix.
+
+---
+
+## 🆕 Recent Updates — Keyless Chat, Edge Voices & Live STT (Dec 2026)
+
+The voice stack was rebuilt around free, no-API-key providers (old Groq Whisper / Gladia / Groq Orpheus paths removed from the Dart app):
+
+- **💬 Chat — Kilo AI Gateway (primary):** anonymous free models, no key required. `nvidia/nemotron-3.5-lightning:free` with thinking disabled replies in **~0.8–1.4s** (measured); `nvidia/nemotron-3.5-super-vl:free` is the automatic fallback, then Groq/offline. Set `AI_PROVIDER=kilo` + `KILO_MODEL=...` in `.env` (see `dart_defines.example.json`).
+- **💬 Chat — OpenRouter Dolphin Venice (optional, key-gated):** `cognitivecomputations/dolphin-mistral-24b-venice-edition` (~$0.20/$0.90 per 1M tokens) understands persona rules natively. Add a free key as `OPENROUTER_API_KEY` in `.env` and set `AI_PROVIDER=openrouter` to use it first; otherwise it runs as fallback after Kilo, and is skipped entirely without a key. AI Horde was also evaluated (works keyless, but random-worker quality/latency is inconsistent) and not integrated.
+- **🔊 TTS — Microsoft Edge neural voices (`flutter_edge_tts`):** all **315 voices** selectable in Settings → **VOICE & ASSISTANT → Audio Voice Selector**, with search, language and Female/Male filters, per-voice preview, and tap-to-select. Legacy presets (`autumn`, `aisha`, …) auto-map to Edge voices. Audio **streams** — playback starts on the first chunk (~0.8s measured) instead of waiting for full synthesis; streamed audio is cached so repeats replay instantly.
+- **🎙️ STT — `speech_to_text`:** live partial + final results from the Android system recognizer — free, no key, no upload. Settings shows only **Android Speech Recognizer**.
+- **🔁 Loop fixes:** completion-guard no longer fires early on long replies, auto-listen waits out the speaker-echo tail, and transcripts matching our own spoken text are ignored — the speak→listen→speak echo loop is gone.
+- **🧭 Companion wizard:** the **Next** button is always visible/tappable (blocked taps explain what to choose), with hint text on selection steps — create and edit both flow through it.
+- **✅ Verified:** `flutter analyze` clean; full suite **2247 tests passed** (incl. new `edge_tts_voice_catalog_test`).
+
+> Note: Android background (foreground-service) wake replies in Kotlin still use the legacy endpoint; foreground chat, settings, previews and voice notes use the new stack above.
 
 ---
 
 ## 🌌 Project Overview
 
-O2-WAIFU is not just a chat app — it is a **full-scale Neural Companion Framework** built on Flutter. It leverages low-latency edge computing (Groq) for real-time speech-to-text (STT), large language model (LLM) reasoning, and neural text-to-speech (TTS), paired with spatial graphics and autonomous background agents.
+O2-WAIFU is not just a chat app — it is a **full-scale Neural Companion Framework** built on Flutter. It leverages low-latency edge computing (Kilo AI Gateway) for real-time speech-to-text (STT), large language model (LLM) reasoning, and neural text-to-speech (TTS), paired with spatial graphics and autonomous background agents.
 
 ### 📈 Key Stats
 
@@ -76,7 +92,7 @@ O2-WAIFU is not just a chat app — it is a **full-scale Neural Companion Framew
 
 ### Core Capabilities
 
-- 🗣️ **Voice Pipeline**: Wake Word → STT (Groq Whisper) → LLM (Llama 4) → TTS (Neural Voice) with Smart Ducking & Call Pause
+- 🗣️ **Voice Pipeline**: Wake Word → STT (`speech_to_text`, live partials) → LLM (Kilo Gateway, Groq fallback) → TTS (Edge Neural, streaming) with Smart Ducking & Call Pause
 - 🎭 **3D VRM & AR Spatial Presence**: Three.js VRM blendshapes (`happy`, `sad`, `aa`), double-tap/head-pat physics, and Google ARCore room projection
 - 🌸 **2D Spring-Physics Avatar**: High-performance animated 2D canvas with physics hair sway, synchronized mouth overlay, and wardrobe customization
 - 🧠 **18-Layer AI Brain**: Personality engine, affective mood engine, spontaneous background messages, memory systems
@@ -101,7 +117,7 @@ Every visual layer of O2-WAIFU is driven by physics simulations, mathematical os
 │  • Blendshapes: happy, sad,  │  • Damped harmonic sway      │  • Japanese syllabary to visemes  │
 │    relaxed, aa mouth visemes │  • Touch drag kick response  │  • aa, ih, ou, ee, oh mouth poses │
 │  • Double-tap haptic +2 XP   │  • 2.2–4.8s blinking squash  │  • 90ms tick rate interpolation   │
-│  • Head-pat haptic +5 XP     │  • Speech mouth overlay      │  • Synchronized to Groq TTS buffer│
+│  • Head-pat haptic +5 XP     │  • Speech mouth overlay      │  • Synchronized to Edge TTS audio │
 ├──────────────────────────────┼──────────────────────────────┼───────────────────────────────────┤
 │  🌌 4. Particle Physics      │  📱 5. Native Live Wallpaper │  🌙 6. Circadian Sleep Cycle      │
 │  • 5 types: snow, rain,      │  • Android WallpaperService  │  • 7 companion circadian states   │
@@ -291,9 +307,9 @@ graph TD
     subgraph Services [Autonomous Background Services]
         F[AssistantModeService]
         G[WakeWordService - ONNX Classifier]
-        H[SpeechService - Groq Whisper STT]
-        I[ApiService - Llama 4 LLM]
-        J[TtsService - Neural Voice]
+        H[SpeechService - speech_to_text STT]
+        I[ApiService - Kilo Gateway LLM]
+        J[TtsService - Edge Neural Voice]
         K[MemoryService & LocalCache]
         L[ForegroundService - Android Service]
     end
@@ -319,9 +335,9 @@ graph TD
 | Layer | Technology | Purpose & Capabilities | Badges |
 | :--- | :--- | :--- | :--- |
 | **Framework** | Flutter 3.x (Dart 3.7+) | Ultra-smooth multi-platform UI, 60–120 FPS | <img src="https://img.shields.io/badge/Flutter-02569B?style=flat-square&logo=flutter&logoColor=white" /> <img src="https://img.shields.io/badge/Dart-0175C2?style=flat-square&logo=dart&logoColor=white" /> |
-| **LLM Inference** | Groq Cloud API | Llama 4 Scout / Maverick low-latency reasoning | <img src="https://img.shields.io/badge/Groq-F55036?style=flat-square&logo=meta&logoColor=white" /> |
-| **STT Engine** | Groq Whisper Large-v3-Turbo / Gladia | Streaming speech transcription with sub-250ms chunks | <img src="https://img.shields.io/badge/Whisper-FF6F00?style=flat-square&logo=openai&logoColor=white" /> |
-| **TTS Engine** | Groq Neural Voice (Orpheus) | Natural character voice synthesis with audio ducking | <img src="https://img.shields.io/badge/Neural%20TTS-E17055?style=flat-square" /> |
+| **LLM Inference** | Kilo AI Gateway (Groq fallback) | Keyless free models (`nemotron-3.5-lightning:free`, thinking disabled) ~0.8–1.4s replies | <img src="https://img.shields.io/badge/Kilo-F55036?style=flat-square&logo=meta&logoColor=white" /> |
+| **STT Engine** | `speech_to_text` (Android Speech Recognizer) | Free on-device recognition, live partial + final results, no API key | <img src="https://img.shields.io/badge/speech_to_text-FF6F00?style=flat-square&logo=openai&logoColor=white" /> |
+| **TTS Engine** | Microsoft Edge Neural (`flutter_edge_tts`) | 315 selectable voices, streaming playback (starts on first chunk), disk cache | <img src="https://img.shields.io/badge/Edge%20TTS-E17055?style=flat-square" /> |
 | **Wake Word** | Custom ONNX Neural Classifier | Local, offline, zero-latency wake word (`Zero Two`) | <img src="https://img.shields.io/badge/ONNX-005CED?style=flat-square&logo=onnx&logoColor=white" /> |
 | **3D Rendering** | Three.js + WebGL VRM Bridge | 3D blendshapes (`happy`, `sad`, `aa`), bone physics | <img src="https://img.shields.io/badge/Three.js-000000?style=flat-square&logo=three.js&logoColor=white" /> |
 | **Augmented Reality**| Google ARCore | Surface detection, room projection, realistic shadows | <img src="https://img.shields.io/badge/ARCore-4285F4?style=flat-square&logo=google&logoColor=white" /> |
@@ -340,7 +356,7 @@ graph TD
 - [Flutter SDK](https://flutter.dev/docs/get-started/install) (`>= 3.24.0`)
 - Android Studio / VS Code with Flutter extension
 - Java 17+ (required for Android SDK 35 Gradle builds)
-- Groq Cloud API Key ([groq.com](https://groq.com))
+- No API key required for chat/TTS/STT (Kilo Gateway + Edge TTS + system recognizer). Optional: Groq Cloud API Key ([groq.com](https://groq.com)) for LLM fallback
 - Firebase Project (optional, for cross-device cloud sync)
 
 ### Step-by-Step
@@ -357,7 +373,9 @@ flutter pub get
 cp .example.env .env
 
 # 4. Edit .env with your credentials:
-#    GROQ_API_KEY=gsk_your_groq_api_key_here
+#    AI_PROVIDER=kilo
+#    KILO_MODEL=nvidia/nemotron-3.5-lightning:free
+#    GROQ_API_KEY=gsk_your_groq_api_key_here   # optional fallback
 #    OPENWEATHER_API_KEY=your_weather_api_key
 #    BREVO_API_KEY=your_brevo_smtp_key
 #    CLOUDINARY_URL=your_cloudinary_cdn_url
@@ -398,7 +416,7 @@ graph TD
 
     A[👤 User Speech / Text Input]:::input --> B{Input Modality}
     B -- Voice Query --> C[🎙️ Local ONNX Wake Word: 'Zero Two']:::input
-    C --> D[Groq Whisper Large-v3 STT]:::input
+    C --> D[speech_to_text (Android Recognizer)]:::input
     B -- Chat Keyboard --> E[Integrated Chat Input Bar]:::input
     
     D --> F[🛡️ Tier-1 Prompt Injection Guardrail]:::brain
@@ -932,21 +950,21 @@ sequenceDiagram
     autonumber
     actor U as 👤 User
     participant W as ⚡ ONNX Wake Word
-    participant S as 🎙 Groq Whisper STT
-    participant L as 🧠 Groq Llama 4 LLM
-    participant T as 🔊 Groq Neural TTS
+    participant S as 🎙 speech_to_text STT
+    participant L as 🧠 Kilo Gateway LLM
+    participant T as 🔊 Edge Neural TTS
     participant P as 📱 AudioPlayer
 
     U->>W: "Zero Two!"
     W->>W: Match Pattern (local ONNX)
     W->>U: Pulse Feedback (Visual + Haptic)
     U->>S: Audio Stream
-    S->>S: Transcribe (Large-v3-Turbo)
+    S->>S: Live partial + final results (system recognizer)
     S->>L: Text Payload + Context (18 layers)
     L->>L: Logic Reasoning + Tools + Guardrails
     L->>T: Text Reply
-    T->>T: Neural Synthesis (Orpheus)
-    T->>P: Streaming WAV Bytes
+    T->>T: Edge Neural Synthesis (streaming MP3)
+    T->>P: Playback starts on first chunk, rest streams + caches
     P->>U: High-Fidelity Audio Output
 ```
 
@@ -954,18 +972,14 @@ sequenceDiagram
 
 ```mermaid
 graph TD
-    A[User Speaks] --> B{STT Provider Setting}
-    
-    B -- Groq Whisper --> C[Record Audio Buffer]
-    C -- Silence Detected --> D[Upload WAV to Groq API]
-    D --> E[Final Transcript]
-    
-    B -- Gladia Streaming --> F[Open WebSocket Connection]
-    F -- Stream 250ms chunks --> G[Partial Live Transcripts]
-    G -- Silence Detected --> E
-    
-    E --> H[Brain Logic / LLM Processing]
+    A[User Speaks] --> B[speech_to_text listen]
+    B --> C[Live partial transcripts]
+    C --> D[Final transcript on pause/stop]
+    D --> E[Brain Logic / LLM Processing]
+    E --> F[Edge TTS streaming playback + cache]
 ```
+
+Recognition runs in the Android system Speech Recognizer (via the `speech_to_text` plugin): free, no API key, no audio upload. Availability depends on the device’s installed speech service.
 
 ---
 
@@ -1108,7 +1122,7 @@ This milestone release elevates **O2-WAIFU** into a fully reactive, spatial AI c
 - **LLM Bracketed Emotion Tags:** Neural Groq LLM responses begin with bracketed emotion tags (`[happy]`, `[blush]`, `[pout]`, `[smug]`, `[surprised]`, `[wink]`, `[love]`, `[neutral]`), dynamically morphing eyebrows, cheeks, smile, and head tilt with automatic 5.5s neutral decay.
 
 #### 🎙️ Hands-Free ONNX Wake-Word ("Hey Zero Two")
-- Real-time 3-stage ONNX audio pipeline (`melspectrogram.onnx`, `embedding_model.onnx`, `zerotwo.onnx`) with double haptic pulse, animated expansion, and clean audio stream handoff between ONNX and Whisper STT.
+- Real-time 3-stage ONNX audio pipeline (`melspectrogram.onnx`, `embedding_model.onnx`, `zerotwo.onnx`) with double haptic pulse, animated expansion, and clean audio stream handoff between ONNX and the system speech recognizer.
 
 #### 💍 Proactive Ambient Companionship & Affection Milestones
 - **Ambient Reactions:** Charger connection reaction (smile + affection), low battery alert ($\le 15\%$ pout reaction + charger plug-in reminder), daily morning greeting (6:00 AM – 10:00 AM greeting + `+10 Affection`).

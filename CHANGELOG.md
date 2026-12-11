@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [Unreleased] — 2026-12-12
+
+### 🎙️ Keyless Voice Stack Rebuild (Chat / STT / TTS)
+- **Chat — Kilo AI Gateway primary**: anonymous free models (`nvidia/nemotron-3.5-lightning:free` with thinking disabled, ~0.8–1.4s measured replies), `nemotron-3.5-super-vl:free` fallback, then Groq/offline. New `lib/services/ai/kilo_gateway_service.dart`; configure via `AI_PROVIDER` / `KILO_MODEL` in `.env`.
+- **Chat — OpenRouter Dolphin Venice (optional)**: new `lib/services/ai/openrouter_service.dart` (`OPENROUTER_API_KEY` / `OPENROUTER_MODEL`); `AI_PROVIDER=openrouter` uses Dolphin first, otherwise fallback after Kilo. Skipped without a key. AI Horde evaluated live (keyless works, random-worker persona refusal observed) and not integrated.
+- **TTS — Microsoft Edge neural voices (`flutter_edge_tts`)**: replaced Groq Orpheus in `TtsService`. All 315 voices browsable in Settings → VOICE & ASSISTANT → **Audio Voice Selector** (search, language + Female/Male filters, tap-to-preview with self-intro line, tap-to-select). Legacy presets auto-map via `EdgeTtsVoiceCatalog`. Playback **streams** (starts on first chunk, ~0.8s measured) and caches for instant repeats; voice list preloads at startup.
+- **STT — `speech_to_text`**: replaced record→Groq Whisper and Gladia paths (both removed, incl. `gladia_stt_service.dart` and Groq wake verification). Live partial + final results from the Android system recognizer; no key, no upload.
+- **Echo-loop fixes**: completion guard no longer fires early on long replies (8–120s window); auto-listen waits 800ms after speech ends; transcripts matching our own spoken text are dropped as self-echo.
+- **Companion wizard**: Next button always visible/tappable with explanatory messages and step hints (create + edit flows).
+- **Verified**: `flutter analyze` clean; full suite **2247 tests passed** (new `edge_tts_voice_catalog_test`).
+
+> Android background foreground-service (Kotlin) wake replies still use the legacy endpoint; foreground chat/settings/previews/voice notes use the new stack.
+
+---
+
 ## [v0.2.21] — 2026-11-15
 
 ### 🌸 Hot Nun Live2D & Neural Companion System
