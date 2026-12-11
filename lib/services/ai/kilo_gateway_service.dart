@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:anime_waifu/core/app_config.dart';
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
@@ -19,7 +20,17 @@ class KiloGatewayService {
   static const String defaultBaseUrl =
       'https://ai-gateway.kilo.ai/api/v1/chat/completions';
   static const String defaultModel = 'nvidia/nemotron-3.5-lightning:free';
+
+  /// Free Kilo models offered in the Settings model picker, fastest first.
+  static const List<String> pickerModels = <String>[
+    'nvidia/nemotron-3.5-lightning:free',
+    'nvidia/nemotron-3.5-super-vl:free',
+    'nvidia/nemotron-3-ultra-550b-a55b:free',
+    'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free',
+  ];
+
   static const List<String> fallbackModels = <String>[
+    'nvidia/nemotron-3.5-lightning:free',
     'nvidia/nemotron-3.5-super-vl:free',
   ];
 
@@ -34,7 +45,15 @@ class KiloGatewayService {
 
     final textMessages = _textOnly(messages);
     final config = AppConfig();
-    final primary = (model ?? config.kiloModel).trim();
+    // Settings picker choice wins over .env when set.
+    String userModel = '';
+    try {
+      userModel = PrefsCache.instance.getString('kilo_model_v1') ?? '';
+    } catch (_) {
+      userModel = '';
+    }
+    final primary =
+        (model ?? (userModel.isNotEmpty ? userModel : config.kiloModel)).trim();
     final candidates = <String>{
       primary.isEmpty ? defaultModel : primary,
       ...fallbackModels,
@@ -42,6 +61,14 @@ class KiloGatewayService {
     final baseUrl = config.kiloBaseUrl.trim();
 
     for (final candidate in candidates) {
+      // Big slow models get a longer budget; small ones fail fast so the
+      // next candidate (or provider) can answer quickly.
+      final candidateTimeout =
+          candidate.contains('ultra') ||
+              candidate.contains('550b') ||
+              candidate.contains('nano-omni')
+          ? const Duration(seconds: 45)
+          : timeout;
       try {
         final response = await _client
             .post(
@@ -57,7 +84,7 @@ class KiloGatewayService {
                 'chat_template_kwargs': const {'enable_thinking': false},
               }),
             )
-            .timeout(timeout);
+            .timeout(candidateTimeout);
 
         if (response.statusCode != 200) {
           if (kDebugMode) {

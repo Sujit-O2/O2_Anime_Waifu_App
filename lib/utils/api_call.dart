@@ -12,6 +12,7 @@ import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/services/app_log.dart';
 import 'package:anime_waifu/services/ai/response_gate.dart';
 import 'package:anime_waifu/services/ai/kilo_gateway_service.dart';
+import 'package:anime_waifu/services/ai/ai_horde_service.dart';
 import 'package:anime_waifu/services/ai/openrouter_service.dart';
 import 'package:anime_waifu/services/ai/offline_slm_service.dart';
 import 'package:anime_waifu/services/ai_personalization/offline_ai_service.dart';
@@ -391,6 +392,20 @@ class ApiService {
 
     final openRouterReply = await viaOpenRouter();
     if (openRouterReply != null) return openRouterReply;
+
+    // Last cloud resort: keyless AI Horde (slow/variable, but fully free).
+    final hordeReply = await AiHordeService.instance.complete(messages);
+    if (hordeReply != null && hordeReply.isNotEmpty) {
+      final userMsg = messages.last['content']?.toString() ?? '';
+      if (userMsg.isNotEmpty) {
+        unawaited(_updateBrainArchitecture(userMsg));
+        unawaited(LongTermMemoryDb.extractAndSave(userMsg, hordeReply));
+      }
+      if (cacheKey.isNotEmpty) {
+        _responseCache[cacheKey] = _CachedResponse(hordeReply, DateTime.now());
+      }
+      return hordeReply;
+    }
 
     if (keys.isEmpty) {
       final lastUserMsg = messages.last['content']?.toString() ?? '';

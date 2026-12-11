@@ -1921,6 +1921,137 @@ class _SettingsPageState extends State<SettingsPage> {
                           ],
                         ),
                       ),
+                      // Chat Model (Kilo free) chooser
+                      Container(
+                        margin: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 12,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.pinkAccent.withValues(alpha: 0.03),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Icon(
+                                  Icons.psychology_rounded,
+                                  color: Colors.white.withValues(alpha: 0.54),
+                                  size: 18,
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    'Chat Model (Kilo free)',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: GoogleFonts.outfit(
+                                      color: Colors.white,
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 8),
+                            for (final entry in const [
+                              (
+                                'nvidia/nemotron-3.5-lightning:free',
+                                'Lightning — fastest (~1s)',
+                              ),
+                              (
+                                'nvidia/nemotron-3.5-super-vl:free',
+                                'Super-VL — balanced',
+                              ),
+                              (
+                                'nvidia/nemotron-3-ultra-550b-a55b:free',
+                                'Ultra 550B — smartest, slow (~30s)',
+                              ),
+                              (
+                                'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free',
+                                'Nano-Omni — slow (~40s)',
+                              ),
+                            ])
+                              Builder(
+                                builder: (context) {
+                                  final effective = _sp.kiloModel.isEmpty
+                                      ? 'nvidia/nemotron-3.5-lightning:free'
+                                      : _sp.kiloModel;
+                                  final sel = effective == entry.$1;
+                                  return GestureDetector(
+                                    onTap: () {
+                                      unawaited(_sp.setKiloModel(entry.$1));
+                                      updateState(() {});
+                                    },
+                                    child: Container(
+                                      margin: const EdgeInsets.symmetric(
+                                        vertical: 3,
+                                      ),
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 10,
+                                        vertical: 9,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: sel
+                                            ? Colors.pinkAccent.withValues(
+                                                alpha: 0.18,
+                                              )
+                                            : Colors.white.withValues(
+                                                alpha: 0.05,
+                                              ),
+                                        borderRadius: BorderRadius.circular(8),
+                                        border: Border.all(
+                                          color: sel
+                                              ? Colors.pinkAccent
+                                              : Colors.white12,
+                                        ),
+                                      ),
+                                      child: Row(
+                                        children: [
+                                          Expanded(
+                                            child: Text(
+                                              entry.$2,
+                                              style: GoogleFonts.outfit(
+                                                color: sel
+                                                    ? Colors.pinkAccent
+                                                    : Colors.white.withValues(
+                                                        alpha: 0.7,
+                                                      ),
+                                                fontSize: 12,
+                                                fontWeight: FontWeight.w600,
+                                              ),
+                                            ),
+                                          ),
+                                          if (sel)
+                                            const Icon(
+                                              Icons.check_circle_rounded,
+                                              color: Colors.pinkAccent,
+                                              size: 16,
+                                            ),
+                                        ],
+                                      ),
+                                    ),
+                                  );
+                                },
+                              ),
+                            const SizedBox(height: 4),
+                            Text(
+                              'All free, no key. Slow models fall back to Lightning automatically on timeout.',
+                              style: GoogleFonts.outfit(
+                                color: Colors.white.withValues(alpha: 0.38),
+                                fontSize: 10.5,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                       // Chat Text Size chooser
                       Container(
                         margin: const EdgeInsets.symmetric(

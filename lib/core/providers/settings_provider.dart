@@ -41,6 +41,7 @@ class SettingsProvider extends ChangeNotifier {
   static const String _hapticFeedbackPrefKey = 'haptic_feedback_v1';
   static const String _wakePopupPrefKey = 'wake_popup_enabled';
   static const String _responseLengthPrefKey = 'response_length_mode_v1';
+  static const String _kiloModelPrefKey = 'kilo_model_v1';
   static const String _chatTextSizePrefKey = 'chat_text_size_v1';
   static const String _autoScrollChatPrefKey = 'auto_scroll_chat_v1';
   static const String _ttsSpeedPrefKey = 'tts_speed_v1';
@@ -113,6 +114,9 @@ class SettingsProvider extends ChangeNotifier {
   bool showChatHint = true;
   double wallpaperBrightness = 0.7;
   String responseLengthMode = 'Normal';
+
+  /// User-selected Kilo free model id; empty means "use .env KILO_MODEL".
+  String kiloModel = '';
   String chatTextSize = 'Medium';
   bool autoScrollChat = true;
   double ttsSpeed = 1.0;
@@ -387,6 +391,7 @@ class SettingsProvider extends ChangeNotifier {
     wallpaperBrightness = (prefs.getDouble(_wallpaperBrightnessPrefKey) ?? 0.7)
         .clamp(0.0, 1.0);
     responseLengthMode = prefs.getString(_responseLengthPrefKey) ?? 'Normal';
+    kiloModel = prefs.getString(_kiloModelPrefKey) ?? '';
     chatTextSize = prefs.getString(_chatTextSizePrefKey) ?? 'Medium';
     autoScrollChat = prefs.getBool(_autoScrollChatPrefKey) ?? true;
     ttsSpeed = (prefs.getDouble(_ttsSpeedPrefKey) ?? 1.0).clamp(0.5, 2.0);
@@ -1000,6 +1005,14 @@ class SettingsProvider extends ChangeNotifier {
     notifyListeners();
     final prefs = _prefs();
     await prefs.setString(_responseLengthPrefKey, mode);
+  }
+
+  Future<void> setKiloModel(String model) async {
+    if (kiloModel == model) return;
+    kiloModel = model;
+    notifyListeners();
+    final prefs = _prefs();
+    await prefs.setString(_kiloModelPrefKey, model);
   }
 
   Future<void> setChatTextSize(String size) async {
