@@ -25,6 +25,20 @@ class TtsService with WidgetsBindingObserver {
   // Pre-compiled RegExp to strip markdown asterisk emphasis on every speak() call (C10/G7).
   static final _reMarkdownAsterisks = RegExp(r'\*.*?\*');
 
+  // Strips emoji and non-speech Unicode symbols so the TTS engine never
+  // attempts to pronounce "💕" as "pink heart" or similar.
+  // Covers: Misc Symbols / Dingbats, full SMP emoji blocks, variation
+  // selectors, Zero Width Joiner, enclosing keycap sequences.
+  static final _reEmoji = RegExp(
+    r'[\u{2600}-\u{27BF}'
+    r'\u{1F300}-\u{1FAFF}'
+    r'\u{FE00}-\u{FE0F}'
+    r'\u{20D0}-\u{20FF}'
+    r'\u{200D}'
+    r'\u{20E3}]+',
+    unicode: true,
+  );
+
   final AudioPlayer _player = AudioPlayer();
   final FlutterTts _flutterTts = FlutterTts();
   StreamSubscription<dynamic>? _playerCompleteSub;
@@ -358,11 +372,7 @@ class TtsService with WidgetsBindingObserver {
   /// TTS cache or the system temp dir; callers that need a durable copy must
   /// copy it themselves (see `VoiceNoteService`).
   Future<File?> synthesizeToFile(String text) async {
-    final cleanText = text.replaceAll(_reMarkdownAsterisks, '').trim();
-    if (cleanText.isEmpty) {
-      AppLogger.warn('TTS', 'Empty text provided');
-      return null;
-    }
+    final cleanText = text.replaceAll(_reMarkdownAsterisks, '').replaceAll(_reEmoji, '').trim();
     try {
       final cache = await _audioCache();
       final cacheKey = cache == null
@@ -395,7 +405,7 @@ class TtsService with WidgetsBindingObserver {
 
   /// Speak text (API call + play)
   Future<void> speak(String text) async {
-    final cleanText = text.replaceAll(_reMarkdownAsterisks, '').trim();
+    final cleanText = text.replaceAll(_reMarkdownAsterisks, '').replaceAll(_reEmoji, '').trim();
     if (cleanText.isEmpty) {
       AppLogger.warn('TTS', 'Empty text provided');
       return;
