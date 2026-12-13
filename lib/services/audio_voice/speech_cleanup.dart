@@ -82,9 +82,31 @@ class SpeechCleanup {
     // 'darling' intentionally absent — it stays as-is.
   };
 
+  /// Removes emoji and other non-text Unicode symbols so STT transcripts
+  /// that accidentally contain emoji characters (e.g. from contact names or
+  /// OS injection) never get read aloud or sent as chat text.
+  ///
+  /// Covers the full Unicode ranges used for emoji:
+  ///   U+2600–U+27BF  Miscellaneous Symbols / Dingbats
+  ///   U+1F300–U+1FAFF Supplementary Multilingual Plane emoji blocks
+  ///   U+FE00–U+FE0F  Variation Selectors (emoji presentation modifiers)
+  ///   U+200D         Zero Width Joiner (used in emoji sequences)
+  static final RegExp _emojiPattern = RegExp(
+    r'[\u{2600}-\u{27BF}'
+    r'\u{1F300}-\u{1FAFF}'
+    r'\u{FE00}-\u{FE0F}'
+    r'\u{200D}]+',
+    unicode: true,
+  );
+
   /// Clean [input]; returns '' for empty/whitespace-only input.
   static String clean(String input) {
     var text = input.trim().replaceAll(RegExp(r'\s+'), ' ');
+    if (text.isEmpty) return '';
+
+    // Strip emoji/symbols before any other processing so they cannot
+    // reach the filler or punctuation steps as stray characters.
+    text = text.replaceAll(_emojiPattern, '').trim();
     if (text.isEmpty) return '';
 
     text = _removeFillers(text);

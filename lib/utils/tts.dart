@@ -408,6 +408,26 @@ class TtsService with WidgetsBindingObserver {
       );
     }
 
+    // Re-entrancy guard: if a session is already active, stop it cleanly
+    // before starting the new one. Without this, the old player keeps playing
+    // while a new session starts — when the old player finishes it fires
+    // _notifyComplete with a stale sessionId that no longer matches, which
+    // can cause onComplete to never fire (or fire at the wrong time) and
+    // create a speak→speak loop.
+    if (_activeSessionId != 0) {
+      _completionGuard?.cancel();
+      _completionGuard = null;
+      _activeSessionId = 0;
+      _playerSessionId = 0;
+      _fallbackSessionId = 0;
+      try {
+        await _player.stop();
+      } catch (_) {}
+      try {
+        await _flutterTts.stop();
+      } catch (_) {}
+    }
+
     final sessionId = ++_sessionCounter;
     _activeSessionId = sessionId;
     lastSpokenText = cleanText;
