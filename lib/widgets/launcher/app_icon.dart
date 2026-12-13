@@ -41,11 +41,15 @@ class AppIcon extends StatefulWidget {
       Uint8List? bytes;
       try {
         bytes = await AndroidBridge.instance.getAppIcon(pkg);
-      } catch (_) {}
+      } catch (_) {
+        // best-effort: failure is non-critical
+      }
       if (bytes == null || bytes.isEmpty) {
         try {
           bytes = await FlutterDeviceApps.getAppIcon(pkg);
-        } catch (_) {}
+        } catch (_) {
+          // best-effort: failure is non-critical
+        }
       }
       if (bytes != null && bytes.isNotEmpty) {
         _cache[pkg] = bytes;

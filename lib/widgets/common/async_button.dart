@@ -33,6 +33,7 @@ class _AsyncButtonState extends State<AsyncButton> {
     try {
       await widget.onPressed();
     } catch (_) {
+      // best-effort: failure is non-critical
     } finally {
       if (mounted) setState(() => _busy = false);
     }

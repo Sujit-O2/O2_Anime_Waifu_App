@@ -259,7 +259,9 @@ class ChatProvider extends ChangeNotifier {
     } catch (e) {
       try {
         saved = await LocalCacheService.loadMessages(personaId: targetId);
-      } catch (_) {}
+      } catch (_) {
+        // best-effort: failure is non-critical
+      }
     }
 
     const recentLimit = 40;

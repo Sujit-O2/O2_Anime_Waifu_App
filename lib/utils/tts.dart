@@ -422,10 +422,14 @@ class TtsService with WidgetsBindingObserver {
       _fallbackSessionId = 0;
       try {
         await _player.stop();
-      } catch (_) {}
+      } catch (_) {
+        // best-effort: failure is non-critical
+      }
       try {
         await _flutterTts.stop();
-      } catch (_) {}
+      } catch (_) {
+        // best-effort: failure is non-critical
+      }
     }
 
     final sessionId = ++_sessionCounter;

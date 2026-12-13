@@ -251,6 +251,7 @@ class _PremiumButtonState extends State<PremiumButton> {
       try {
         await widget.onAsyncPressed!();
       } catch (_) {
+        // best-effort: failure is non-critical
       } finally {
         if (mounted) setState(() => _isBusy = false);
       }

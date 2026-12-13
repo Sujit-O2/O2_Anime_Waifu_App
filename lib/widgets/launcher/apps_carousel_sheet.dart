@@ -457,7 +457,9 @@ class _RadialAppLauncherState extends State<_RadialAppLauncher>
       bool opened = false;
       try {
         opened = await FlutterDeviceApps.openApp(app.packageName);
-      } catch (_) {}
+      } catch (_) {
+        // best-effort: failure is non-critical
+      }
 
       if (!opened) {
         opened = await AndroidBridge.instance.openApp(app.packageName);

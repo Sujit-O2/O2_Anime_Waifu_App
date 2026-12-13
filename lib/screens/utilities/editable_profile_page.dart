@@ -178,7 +178,9 @@ class _EditableProfilePageState extends State<EditableProfilePage> {
     try {
       final file = File(old);
       if (await file.exists()) await file.delete();
-    } catch (_) {}
+    } catch (_) {
+      // best-effort: failure is non-critical
+    }
   }
 
   Future<void> _save() async {
