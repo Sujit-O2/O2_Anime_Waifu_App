@@ -298,53 +298,146 @@ class _EdgeVoicePickerPageState extends State<EdgeVoicePickerPage> {
                     final voice = filtered[index];
                     final selected = voice.shortName == _selectedVoice;
                     final previewing = _previewingVoice == voice.shortName;
-                    return ListTile(
-                      selected: selected,
-                      leading: CircleAvatar(
-                        child: Icon(
-                          voice.gender.toLowerCase() == 'female'
-                              ? Icons.woman_rounded
-                              : Icons.man_rounded,
-                          size: 18,
+                    final accent = Theme.of(context).colorScheme.primary;
+                    final displayName = voice.friendlyName.isNotEmpty
+                        ? voice.friendlyName
+                        : voice.shortName;
+
+                    return InkWell(
+                      onTap: () => unawaited(_previewVoice(voice)),
+                      child: Container(
+                        decoration: selected
+                            ? BoxDecoration(
+                                color: accent.withValues(alpha: 0.08),
+                                border: Border(
+                                  left: BorderSide(
+                                    color: accent,
+                                    width: 3,
+                                  ),
+                                ),
+                              )
+                            : null,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 10,
+                        ),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            // Gender icon
+                            CircleAvatar(
+                              radius: 18,
+                              backgroundColor: accent.withValues(alpha: 0.12),
+                              child: Icon(
+                                voice.gender.toLowerCase() == 'female'
+                                    ? Icons.woman_rounded
+                                    : Icons.man_rounded,
+                                size: 18,
+                                color: accent,
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            // Name + locale — takes all remaining space
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    displayName,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: GoogleFonts.outfit(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w600,
+                                      color: selected
+                                          ? accent
+                                          : Theme.of(context)
+                                              .colorScheme
+                                              .onSurface,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    '${voice.locale} · ${voice.gender}',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: GoogleFonts.outfit(
+                                      fontSize: 11,
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .onSurfaceVariant,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            // Fixed-width trailing: play + select/check
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                SizedBox(
+                                  width: 36,
+                                  height: 36,
+                                  child: IconButton(
+                                    padding: EdgeInsets.zero,
+                                    tooltip: previewing
+                                        ? 'Stop preview'
+                                        : 'Preview voice',
+                                    icon: Icon(
+                                      previewing
+                                          ? Icons.stop_rounded
+                                          : Icons.play_arrow_rounded,
+                                      size: 20,
+                                      color: previewing
+                                          ? accent
+                                          : Theme.of(context)
+                                              .colorScheme
+                                              .onSurfaceVariant,
+                                    ),
+                                    onPressed:
+                                        _synthesizingPreview && !previewing
+                                            ? null
+                                            : () => unawaited(
+                                                  _previewVoice(voice),
+                                                ),
+                                  ),
+                                ),
+                                const SizedBox(width: 4),
+                                if (selected)
+                                  Icon(
+                                    Icons.check_circle_rounded,
+                                    color: accent,
+                                    size: 22,
+                                  )
+                                else
+                                  SizedBox(
+                                    height: 32,
+                                    child: TextButton(
+                                      style: TextButton.styleFrom(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 10,
+                                        ),
+                                        minimumSize: Size.zero,
+                                        tapTargetSize:
+                                            MaterialTapTargetSize.shrinkWrap,
+                                      ),
+                                      onPressed: () => _selectVoice(voice),
+                                      child: Text(
+                                        'Select',
+                                        style: GoogleFonts.outfit(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ],
                         ),
                       ),
-                      title: Text(
-                        voice.friendlyName.isEmpty
-                            ? voice.shortName
-                            : voice.friendlyName,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      subtitle: Text(
-                        '${voice.locale} · ${voice.gender} · ${voice.shortName}',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      trailing: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          IconButton(
-                            tooltip: previewing
-                                ? 'Stop preview'
-                                : 'Preview voice',
-                            icon: previewing
-                                ? const Icon(Icons.stop_rounded)
-                                : const Icon(Icons.play_arrow_rounded),
-                            onPressed: _synthesizingPreview && !previewing
-                                ? null
-                                : () => unawaited(_previewVoice(voice)),
-                          ),
-                          if (selected)
-                            const Icon(Icons.check_circle_rounded)
-                          else
-                            TextButton(
-                              onPressed: () => _selectVoice(voice),
-                              child: const Text('Select'),
-                            ),
-                        ],
-                      ),
-                      // Row tap only previews — it never leaves the page.
-                      onTap: () => unawaited(_previewVoice(voice)),
                     );
                   },
                 );

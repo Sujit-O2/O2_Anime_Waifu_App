@@ -673,6 +673,9 @@ class _ChatHomePageState extends State<ChatHomePage>
             if (!mounted ||
                 _isDisposed ||
                 !_isAutoListening ||
+                _isSpeaking ||
+                _ttsSpeaking ||
+                _isBusy ||
                 _speechService.listening) {
               return;
             }
@@ -2863,11 +2866,14 @@ class _ChatHomePageState extends State<ChatHomePage>
         ),
       );
     } else if (status == 'done' || status == 'notListening') {
-      if (_isManualMicSession && status == 'done') {
-        // Keep _isManualMicSession active while Whisper transcribes so
-        // _handleSpeechResult can provide proper feedback and session cleanup.
+      if (_isManualMicSession) {
+        // A final result clears the manual session before the service emits
+        // "done" or "notListening". Reaching this branch means recognition
+        // stopped without a final transcript (usually silence timeout), so
+        // reset the UI instead of leaving the header mic stuck active.
+        _finishManualMicWithoutResult();
         unawaited(_setBackgroundIdleNotification());
-        if (mounted) setState(() {});
+        if (!_isAutoListening) unawaited(_ensureWakeWordActive());
         return;
       }
       unawaited(_setBackgroundIdleNotification());
@@ -2899,17 +2905,25 @@ class _ChatHomePageState extends State<ChatHomePage>
 
   void _onSpeechError(String error) {
     if (kDebugMode) AppLogger.debug('Speech', 'Speech error: $error');
+    final normalizedError = error.toLowerCase().replaceAll('-', '_');
+    final isSpeechTimeout =
+        normalizedError.contains('speech_timeout') ||
+        normalizedError.contains('no_match');
     if (_isManualMicSession && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            error.contains('offline')
-                ? 'Offline: please check your internet connection.'
-                : 'Mic error ($error). Please try again.',
+      if (isSpeechTimeout) {
+        _finishManualMicWithoutResult();
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              error.contains('offline')
+                  ? 'Offline: please check your internet connection.'
+                  : 'Mic error ($error). Please try again.',
+            ),
+            duration: const Duration(seconds: 3),
           ),
-          duration: const Duration(seconds: 3),
-        ),
-      );
+        );
+      }
     }
     unawaited(
       _showBackgroundListeningNotification(
@@ -2918,6 +2932,20 @@ class _ChatHomePageState extends State<ChatHomePage>
       ),
     );
     unawaited(_recoverMicAndWake());
+  }
+
+  void _finishManualMicWithoutResult() {
+    if (!_isManualMicSession) return;
+    _isManualMicSession = false;
+    _suspendWakeWord = false;
+    if (!mounted) return;
+    setState(() {});
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text("I didn't hear anything. Tap the mic and try again."),
+        duration: Duration(seconds: 3),
+      ),
+    );
   }
 
   Future<void> _startSttFromWake() async {
@@ -3148,7 +3176,7 @@ class _ChatHomePageState extends State<ChatHomePage>
       await Future.delayed(const Duration(seconds: 2));
       if (mounted && _messages.isEmpty) {
         _appendMessage(ChatMessage(role: 'assistant', content: greeting));
-        unawaited(_ttsService.speak(greeting));
+        unawaited(_speakAssistantText(greeting));
       }
     }
 
@@ -3250,21 +3278,30 @@ class _ChatHomePageState extends State<ChatHomePage>
     if (_isSpeaking || _ttsSpeaking) return true;
     final endedAt = _ttsService.lastSpeechEndedAt ?? _lastSpeechEndedAt;
     if (endedAt == null) return false;
-    if (DateTime.now().difference(endedAt) > const Duration(seconds: 15)) {
-      return false;
-    }
+    // The TTS completion guard can fire early on long replies, and STT waits
+    // for its silence pause before delivering a final transcript. Include both
+    // delays so the echo check is still active when the whole spoken reply
+    // comes back from recognition.
+    final spokenText = _ttsService.lastSpokenText.isNotEmpty
+        ? _ttsService.lastSpokenText
+        : _lastSpokenText;
+    final estimatedSpeakSeconds = (spokenText.length / 12).ceil().clamp(8, 120);
+    final echoWindowSeconds =
+        estimatedSpeakSeconds +
+        SpeechService.silencePauseDuration.inSeconds +
+        4;
     String norm(String s) => s
         .toLowerCase()
-        .replaceAll(RegExp(r'[^a-z0-9 ]'), '')
+        .replaceAll(RegExp(r'[\p{P}\p{S}]', unicode: true), '')
         .replaceAll(RegExp(r'\s+'), ' ')
         .trim();
     final heard = norm(transcript);
-    final spoken = norm(
-      _ttsService.lastSpokenText.isNotEmpty
-          ? _ttsService.lastSpokenText
-          : _lastSpokenText,
-    );
+    final spoken = norm(spokenText);
     if (heard.isEmpty || spoken.isEmpty) return false;
+    if (DateTime.now().difference(endedAt) >
+        Duration(seconds: echoWindowSeconds)) {
+      return false;
+    }
     if (heard == spoken) return true;
     final shorter = heard.length < spoken.length ? heard : spoken;
     final longer = heard.length < spoken.length ? spoken : heard;
@@ -3339,6 +3376,9 @@ class _ChatHomePageState extends State<ChatHomePage>
             if (mounted &&
                 !_isDisposed &&
                 _isAutoListening &&
+                !_isSpeaking &&
+                !_ttsSpeaking &&
+                !_isBusy &&
                 !_speechService.listening) {
               await _startContinuousListening();
             }
@@ -3407,7 +3447,7 @@ class _ChatHomePageState extends State<ChatHomePage>
     if (intent.clarification != null) {
       final reply = intent.clarification!;
       _appendMessage(ChatMessage(role: 'assistant', content: reply));
-      unawaited(_ttsService.speak(reply));
+      unawaited(_speakAssistantText(reply));
       _scrollToBottom();
       await Future.delayed(const Duration(milliseconds: 400));
       if (mounted) _suspendWakeWord = false;
@@ -3564,7 +3604,7 @@ class _ChatHomePageState extends State<ChatHomePage>
       _appendMessage(ChatMessage(role: 'assistant', content: responseText));
 
       if (readOut && mounted) {
-        unawaited(_ttsService.speak(responseText));
+        unawaited(_speakAssistantText(responseText));
       }
 
       _scrollToBottom();
@@ -4473,6 +4513,9 @@ class _ChatHomePageState extends State<ChatHomePage>
 
   Future<void> _startContinuousListening() async {
     if (_speechService.listening) return;
+    // Never open the mic while a reply is being generated or TTS is playing —
+    // that is the root cause of the speak→listen→speak loop.
+    if (_isBusy || _isSpeaking || _ttsSpeaking) return;
     final hasMic = await _ensureMicPermission(requestIfNeeded: true);
     if (!hasMic || !mounted || _isDisposed) return;
     try {
@@ -4481,6 +4524,14 @@ class _ChatHomePageState extends State<ChatHomePage>
       await _wakeWordService.stop().timeout(
         const Duration(seconds: 3),
         onTimeout: () {},
+      );
+      if (!mounted || _isDisposed) return;
+      // Recover the recogniser before starting — clears any stale Android
+      // SpeechRecognizer session that would cause "speech timeout" errors
+      // when the previous session didn't fully tear down.
+      await _speechService.recover().timeout(
+        const Duration(seconds: 3),
+        onTimeout: () => false,
       );
       if (!mounted || _isDisposed) return;
       final started = await _speechService.startListening();
@@ -4496,7 +4547,9 @@ class _ChatHomePageState extends State<ChatHomePage>
   }
 
   Future<void> _speakAssistantText(String text) async {
-    if (_ttsSpeaking) {
+    // TtsService.speak returns when playback starts, not when audio finishes,
+    // so _ttsSpeaking alone does not protect the active playback window.
+    if (_ttsSpeaking || _isSpeaking) {
       if (kDebugMode)
         AppLogger.debug('TTS', 'Already speaking — skipping re-entrant call');
       return;

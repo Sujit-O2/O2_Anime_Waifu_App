@@ -896,7 +896,7 @@ class _SettingsPageState extends State<SettingsPage> {
                         ),
                         padding: const EdgeInsets.symmetric(
                           horizontal: 12,
-                          vertical: 12,
+                          vertical: 10,
                         ),
                         decoration: BoxDecoration(
                           color: Colors.lightGreenAccent.withValues(
@@ -905,6 +905,7 @@ class _SettingsPageState extends State<SettingsPage> {
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
                             const Icon(
                               Icons.verified_user_rounded,
@@ -915,36 +916,56 @@ class _SettingsPageState extends State<SettingsPage> {
                             Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisSize: MainAxisSize.min,
                                 children: [
                                   Text(
                                     'Grant Full Access' /* TODO(i18n): extract string */,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
                                     style: GoogleFonts.outfit(
                                       color: Colors.white,
                                       fontSize: 13,
                                       fontWeight: FontWeight.w700,
                                     ),
                                   ),
+                                  const SizedBox(height: 2),
                                   Text(
                                     'Required for reliable background wake + popup mic' /* TODO(i18n): extract string */,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
                                     style: GoogleFonts.outfit(
                                       color: Colors.white.withValues(
                                         alpha: 0.54,
                                       ),
                                       fontSize: 11,
+                                      height: 1.4,
                                     ),
                                   ),
                                 ],
                               ),
                             ),
-                            TextButton(
-                              onPressed: () => unawaited(
-                                _grantFullAccessForBackgroundWake(),
-                              ),
-                              child: Text(
-                                'Grant' /* TODO(i18n): extract string */,
-                                style: GoogleFonts.outfit(
-                                  color: Colors.lightGreenAccent,
-                                  fontWeight: FontWeight.w700,
+                            const SizedBox(width: 8),
+                            SizedBox(
+                              height: 34,
+                              child: TextButton(
+                                style: TextButton.styleFrom(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                  ),
+                                  minimumSize: Size.zero,
+                                  tapTargetSize:
+                                      MaterialTapTargetSize.shrinkWrap,
+                                ),
+                                onPressed: () => unawaited(
+                                  _grantFullAccessForBackgroundWake(),
+                                ),
+                                child: Text(
+                                  'Grant' /* TODO(i18n): extract string */,
+                                  style: GoogleFonts.outfit(
+                                    color: Colors.lightGreenAccent,
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 13,
+                                  ),
                                 ),
                               ),
                             ),

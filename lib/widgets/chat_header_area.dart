@@ -646,9 +646,10 @@ class ChatHeaderArea extends StatelessWidget {
           );
 
           if (!wide) {
+            final statusBarH = viewPadding.top;
             return SizedBox(
               width: double.infinity,
-              height: 70,
+              height: 70 + statusBarH,
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   color: tokens.panel.withValues(alpha: 0.95),
@@ -660,7 +661,7 @@ class ChatHeaderArea extends StatelessWidget {
                   ),
                 ),
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(8, 0, 4, 0),
+                  padding: EdgeInsets.fromLTRB(8, statusBarH, 4, 0),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
@@ -751,7 +752,7 @@ class ChatHeaderArea extends StatelessWidget {
             padding: EdgeInsets.only(
               left: 14 + viewPadding.left,
               right: 10 + viewPadding.right,
-              top: 0,
+              top: viewPadding.top,
               bottom: 2,
             ),
             child: SizedBox(

@@ -354,15 +354,18 @@ class _PremiumChatInputBarState extends State<PremiumChatInputBar> {
                   color: widget.hasImage ? accent : Colors.white70,
                   onTap: onImagePick,
                 ),
-              if (!showSend)
-                _composerButton(
-                  key: const ValueKey('chat_input_action_button'),
-                  icon: widget.isListening
-                      ? Icons.stop_rounded
-                      : Icons.mic_rounded,
-                  color: widget.isListening ? accent : Colors.white70,
-                  onTap: widget.onMicTap,
+              _composerButton(
+                key: ValueKey(
+                  showSend
+                      ? 'chat_input_mic_button'
+                      : 'chat_input_action_button',
                 ),
+                icon: widget.isListening
+                    ? Icons.stop_rounded
+                    : Icons.mic_rounded,
+                color: widget.isListening ? accent : Colors.white70,
+                onTap: widget.onMicTap,
+              ),
               if (showSend)
                 _composerButton(
                   key: const ValueKey('chat_input_action_button'),

@@ -58,8 +58,8 @@ class SpeechService {
   final StreamController<double> _soundLevelController =
       StreamController<double>.broadcast();
 
-  static const Duration _maxListenDuration = Duration(seconds: 30);
-  static const Duration _pauseDuration = Duration(seconds: 3);
+  static const Duration _maxListenDuration = Duration(seconds: 60);
+  static const Duration silencePauseDuration = Duration(seconds: 8);
   static const double defaultVoiceThresholdDb = -45.0;
 
   SttState get state => _state;
@@ -262,7 +262,7 @@ class SpeechService {
           cancelOnError: true,
           listenMode: stt.ListenMode.dictation,
           listenFor: _maxListenDuration,
-          pauseFor: _pauseDuration,
+          pauseFor: silencePauseDuration,
           localeId: localeId,
         ),
       );
