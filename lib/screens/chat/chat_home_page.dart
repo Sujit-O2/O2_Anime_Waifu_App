@@ -52,6 +52,7 @@ import 'package:anime_waifu/services/ai_personalization/simulated_life_loop.dart
 import 'package:anime_waifu/services/audio_voice/music_player_service.dart';
 import 'package:anime_waifu/services/audio_voice/music_service.dart';
 import 'package:anime_waifu/services/audio_voice/speech_cleanup.dart';
+import 'package:anime_waifu/services/audio_voice/tts_sentence_queue.dart';
 import 'package:anime_waifu/services/audio_voice/voice_emotion_service.dart';
 import 'package:anime_waifu/services/database_storage/firestore_service.dart';
 import 'package:anime_waifu/services/database_storage/local_cache_service.dart';
@@ -180,7 +181,10 @@ class _ChatHomePageState extends State<ChatHomePage>
   // prefix). _pendingVoiceEmotion is consumed by the next AI reply.
   VoiceEmotion? _lastVoiceEmotion;
   VoiceEmotion? _pendingVoiceEmotion;
-  final TtsService _ttsService = TtsService();
+  late final TtsService _ttsService = di.sl.isRegistered<TtsService>()
+      ? di.sl<TtsService>()
+      : TtsService();
+  late final bool _ownsTtsService = !di.sl.isRegistered<TtsService>();
   final ApiService _apiService = ApiService();
   final WakeWordService _wakeWordService = WakeWordService();
   final AssistantModeService _assistantModeService = AssistantModeService();
@@ -192,6 +196,10 @@ class _ChatHomePageState extends State<ChatHomePage>
 
   bool get _isAutoListening => _vp.isAutoListening;
   set _isAutoListening(bool v) => _vp.isAutoListening = v;
+  bool get _continuousTtsEnabled => _vp.continuousTtsEnabled;
+  set _continuousTtsEnabled(bool v) => _vp.continuousTtsEnabled = v;
+  bool get _isTtsPaused => _vp.isTtsPaused;
+  set _isTtsPaused(bool v) => _vp.isTtsPaused = v;
   bool get _assistantModeEnabled => _vp.assistantModeEnabled;
   set _assistantModeEnabled(bool v) => _vp.assistantModeEnabled = v;
   bool get _isBusy => _cp.isBusy;
@@ -330,7 +338,10 @@ class _ChatHomePageState extends State<ChatHomePage>
   bool get _wakeInitInProgress => _vp.wakeInitInProgress;
   set _wakeInitInProgress(bool v) => _vp.wakeInitInProgress = v;
   bool _isDisposed = false;
-  bool _ttsSpeaking = false;
+  bool get _ttsSpeaking => _ttsQueue.isSpeaking || _ttsService.isSpeaking;
+  Timer? _autoListenRestartTimer;
+  bool _autoListenResumeAfterBackground = false;
+  late final TtsSentenceQueue _ttsQueue = TtsSentenceQueue(tts: _ttsService);
   String _lastSpokenText = '';
   DateTime? _lastSpeechEndedAt;
   bool _showScrollToBottom = false;
@@ -651,48 +662,65 @@ class _ChatHomePageState extends State<ChatHomePage>
     _ttsService.onSpeechAmplitudeEnvelope =
         AvatarLipSyncService.instance.setAudioAmplitudeEnvelope;
     _ttsService.onStart = () {
-      if (mounted) {
-        setState(() => _isSpeaking = true);
-        _animationController.repeat(reverse: true);
+      if (mounted && !_isDisposed) {
+        if (!_isSpeaking) {
+          setState(() => _isSpeaking = true);
+        }
+        if (!_animationController.isAnimating) {
+          _animationController.repeat(reverse: true);
+        }
       }
       AvatarLipSyncService.instance.start();
     };
 
     _ttsService.onComplete = () {
-      if (mounted) {
-        setState(() => _isSpeaking = false);
+      if (!_isDisposed) {
         _lastSpeechEndedAt = DateTime.now();
-        _animationController.stop();
-        _animationController.reset();
-        AvatarLipSyncService.instance.stop();
-        if (_isAutoListening) {
-          // Pause after TTS ends so the mic cannot capture the speaker tail
-          // and loop back as a new user message. 2 s covers Android reverb
-          // decay; 800 ms was too short on most devices.
-          unawaited(() async {
-            await Future<void>.delayed(const Duration(milliseconds: 2000));
-            if (!mounted ||
-                _isDisposed ||
-                !_isAutoListening ||
-                _isSpeaking ||
-                _ttsSpeaking ||
-                _isBusy ||
-                _speechService.listening) {
-              return;
-            }
-            await _startContinuousListening();
-          }());
-        } else {
-          // Same echo pause before re-arming the wake word, so it cannot
-          // trigger on the tail of our own spoken reply.
-          unawaited(() async {
-            await Future<void>.delayed(const Duration(milliseconds: 2000));
-            if (!mounted || _isDisposed) return;
-            await _ensureWakeWordActive();
-          }());
-        }
       }
+      // When the persistent sentence queue is active, per-sentence completion
+      // must NOT end the speaking session or reopen the mic mid-reply.
+      if (_ttsQueue.isActive) return;
+      _onTtsPlaybackComplete();
     };
+    _ttsService.onPause = () {
+      if (!mounted || _isDisposed) return;
+      setState(() {
+        _isTtsPaused = true;
+        _isSpeaking = false;
+      });
+      _animationController.stop();
+      AvatarLipSyncService.instance.stop();
+    };
+    _ttsService.onResume = () {
+      if (!mounted || _isDisposed) return;
+      setState(() {
+        _isTtsPaused = false;
+        _isSpeaking = true;
+      });
+      if (!_animationController.isAnimating) {
+        _animationController.repeat(reverse: true);
+      }
+      AvatarLipSyncService.instance.start();
+    };
+
+    _ttsQueue.onPlaybackStart = () {
+      if (!mounted || _isDisposed) return;
+      setState(() {
+        _isSpeaking = true;
+        _isTtsPaused = false;
+      });
+      if (!_animationController.isAnimating) {
+        _animationController.repeat(reverse: true);
+      }
+      AvatarLipSyncService.instance.start();
+    };
+    _ttsQueue.onPlaybackDrain = () {
+      _onTtsPlaybackComplete();
+    };
+    _ttsQueue.addListener(_onTtsQueueChanged);
+    if (_continuousTtsEnabled) {
+      _ttsQueue.ensureActive();
+    }
     _loadNotifHistory();
     unawaited(_loadPersonaAndSmartSettings());
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -2249,8 +2277,14 @@ class _ChatHomePageState extends State<ChatHomePage>
     }
     // Ensure proactive scheduler uses loaded saved values immediately.
     _startProactiveTimer();
-    // Apply loaded voice model to TTS service
+    // Apply loaded voice model and speed to TTS service
     _applyVoiceModelToTts(_voiceModel);
+    _ttsService.speed = _ttsSpeed;
+    if (_continuousTtsEnabled) {
+      _ttsQueue.ensureActive();
+    } else {
+      unawaited(_ttsQueue.stop());
+    }
   }
 
   void _syncLiteModeRuntime() {
@@ -2370,6 +2404,7 @@ class _ChatHomePageState extends State<ChatHomePage>
     _inputStuckWatchdog?.cancel();
     _togglingMicTimeout?.cancel();
     _scrollDebounceTimer?.cancel();
+    _autoListenRestartTimer?.cancel();
     _inAppNotifHideTimer?.cancel();
     _searchDebounce?.cancel();
     _scheduledMsgTimer?.cancel();
@@ -2383,11 +2418,19 @@ class _ChatHomePageState extends State<ChatHomePage>
         if (kDebugMode) AppLogger.debug('Dispose', 'speech cancel error: $e');
       }),
     );
+    _ttsQueue.removeListener(_onTtsQueueChanged);
     unawaited(
-      _ttsService.dispose().catchError((Object e) {
-        if (kDebugMode) AppLogger.debug('Dispose', 'tts dispose error: $e');
+      _ttsQueue.stop().catchError((Object e) {
+        if (kDebugMode) AppLogger.debug('Dispose', 'tts queue stop error: $e');
       }),
     );
+    if (_ownsTtsService) {
+      unawaited(
+        _ttsService.dispose().catchError((Object e) {
+          if (kDebugMode) AppLogger.debug('Dispose', 'tts dispose error: $e');
+        }),
+      );
+    }
     unawaited(
       _wakeWordService.dispose().catchError((Object e) {
         if (kDebugMode) AppLogger.debug('Dispose', 'wake dispose error: $e');
@@ -2427,6 +2470,12 @@ class _ChatHomePageState extends State<ChatHomePage>
 
     if (state == AppLifecycleState.resumed) {
       _suspendWakeWord = false;
+      if (_autoListenResumeAfterBackground) {
+        // The background assistant hand-off paused continuous voice mode;
+        // the mode stays on until the user explicitly turns it off.
+        _autoListenResumeAfterBackground = false;
+        _isAutoListening = true;
+      }
       if (_assistantModeEnabled) {
         // Hand-off: stop native wake first, then restore Flutter wake.
         unawaited(() async {
@@ -2435,7 +2484,11 @@ class _ChatHomePageState extends State<ChatHomePage>
           if (!_wakeWordReady) {
             await _initWakeWord();
           }
-          await _ensureWakeWordActive();
+          if (_isAutoListening) {
+            _scheduleAutoListenRestart(delay: const Duration(milliseconds: 1200));
+          } else {
+            await _ensureWakeWordActive();
+          }
           await _drainPendingProactiveMessages();
         }());
         return;
@@ -2444,7 +2497,11 @@ class _ChatHomePageState extends State<ChatHomePage>
       if (!_wakeWordReady) {
         unawaited(_initWakeWord());
       }
-      unawaited(_ensureWakeWordActive());
+      if (_isAutoListening) {
+        _scheduleAutoListenRestart(delay: const Duration(milliseconds: 1200));
+      } else {
+        unawaited(_ensureWakeWordActive());
+      }
       unawaited(_drainPendingProactiveMessages());
       return;
     }
@@ -2534,10 +2591,12 @@ class _ChatHomePageState extends State<ChatHomePage>
   Future<void> _enterBackgroundAssistantMode() async {
     // Background priority: native assistant service owns wake/STT while app is not foreground.
     await _speechService.stopListening();
-    await _ttsService.stop();
+    await _ttsQueue.interruptCurrent();
 
+    _autoListenResumeAfterBackground = _isAutoListening;
     _isAutoListening = false;
     _isSpeaking = false;
+    _isTtsPaused = false;
     _isManualMicSession = false;
     _suspendWakeWord = true;
 
@@ -2875,6 +2934,13 @@ class _ChatHomePageState extends State<ChatHomePage>
         return;
       }
       unawaited(_setBackgroundIdleNotification());
+      // Continuous voice mode: the recogniser session ended on its own
+      // (Android timeout, no-match, system teardown). Reopen the mic instead
+      // of re-arming the wake word so the user never has to tap the mic.
+      if (_isAutoListening) {
+        _scheduleAutoListenRestart();
+        return;
+      }
       if (!_lastWakeResultHadCommand && !_isManualMicSession) {
         _consecutiveWakeMisses++;
       }
@@ -2977,7 +3043,12 @@ class _ChatHomePageState extends State<ChatHomePage>
     );
     if (!mounted || _isDisposed) return;
     _suspendWakeWord = false;
-    await _ensureWakeWordActive();
+    if (_isAutoListening) {
+      // Continuous voice mode owns the mic: retry STT rather than wake word.
+      _scheduleAutoListenRestart(delay: const Duration(milliseconds: 800));
+    } else {
+      await _ensureWakeWordActive();
+    }
   }
 
   void _checkApiKey() {
@@ -3412,6 +3483,12 @@ class _ChatHomePageState extends State<ChatHomePage>
           ),
         );
       }
+      if (_isAutoListening) {
+        // Nothing recognised: keep the hands-free loop alive.
+        _scheduleAutoListenRestart();
+        _scrollToBottom();
+        return;
+      }
       final backoffDelay = (_consecutiveWakeMisses > 3)
           ? const Duration(seconds: 30)
           : (_consecutiveWakeMisses > 1)
@@ -3677,7 +3754,6 @@ class _ChatHomePageState extends State<ChatHomePage>
       if (_speechService.listening) {
         await _speechService.cancel();
       }
-      await _ttsService.stop();
 
       // Record chat time for proactive idle detection
       unawaited(ProactiveEngineService.instance.recordUserChat());
@@ -4110,11 +4186,16 @@ class _ChatHomePageState extends State<ChatHomePage>
         } else {
           _isBusy = false;
         }
-        // Attempt to cancel in-flight TTS/STT to free resources
-        unawaited(_ttsService.stop());
+        // Attempt to cancel in-flight STT/non-queued TTS to free resources
+        if (!_ttsQueue.isActive) unawaited(_ttsService.stop());
         unawaited(_speechService.cancel());
       }
     });
+
+    final shouldSpeak = readOutReply || _continuousTtsEnabled;
+    final turnResponseId = 'turn_$generation';
+    final rawReplyBuffer = StringBuffer();
+    String? streamingMsgId;
 
     try {
       await _speechService.stopListening().timeout(
@@ -4208,19 +4289,134 @@ class _ChatHomePageState extends State<ChatHomePage>
       ];
 
       final visionModel = hasImageInLastMsg ? _defaultModel : null;
+      final turnVoice = shouldSpeak ? _resolveTtsVoiceForTurn() : null;
+      var streamedToTts = false;
+      var suppressedActionStream = false;
+      var lastUiSyncAt = DateTime.fromMillisecondsSinceEpoch(0);
+      String reply = '';
 
-      final reply =
-          await _sendWithRetry(
-            payload,
-            maxAttempts: isVisionTurn ? 1 : 3,
-            modelOverride: visionModel,
-            requestTimeout: isVisionTurn ? const Duration(seconds: 60) : null,
-          ).timeout(
-            Duration(seconds: isVisionTurn ? 180 : 60),
-            onTimeout: () => '',
+      if (isVisionTurn) {
+        reply =
+            await _sendWithRetry(
+              payload,
+              maxAttempts: 1,
+              modelOverride: visionModel,
+              requestTimeout: const Duration(seconds: 60),
+            ).timeout(
+              const Duration(seconds: 180),
+              onTimeout: () => '',
+            );
+      } else {
+        if (shouldSpeak) {
+          _prepareTtsQueueForTurn(explicitVoiceTurn: readOutReply);
+          _ttsService.speed = _ttsSpeed;
+          _ttsQueue.beginResponse(
+            responseId: turnResponseId,
+            voiceOverride: turnVoice,
+            speed: _ttsSpeed,
           );
+          if (_speechService.listening) {
+            unawaited(_speechService.cancel());
+          }
+        }
 
-      if (!_isCurrentApiGeneration(generation)) return;
+        final streamed = _apiService
+            .streamConversation(
+              payload,
+              modelOverride: visionModel,
+              requestTimeout: const Duration(seconds: 60),
+              isCancelled: () => !_isCurrentApiGeneration(generation),
+            )
+            .timeout(
+              const Duration(seconds: 60),
+              onTimeout: (sink) => sink.close(),
+            );
+
+        await for (final chunk in streamed) {
+          if (!_isCurrentApiGeneration(generation)) break;
+          if (chunk.isEmpty) continue;
+          rawReplyBuffer.write(chunk);
+
+          final rawSoFar = rawReplyBuffer.toString();
+          final trimmedLeft = rawSoFar.trimLeft();
+          final isActionPrefix =
+              trimmedLeft.startsWith('Action:') ||
+              (trimmedLeft.length < 7 && 'Action:'.startsWith(trimmedLeft)) ||
+              rawSoFar.contains('\nAction:');
+          if (trimmedLeft.startsWith('Action:')) {
+            suppressedActionStream = true;
+          }
+
+          final livePreview = suppressedActionStream
+              ? ''
+              : ApiService.sanitizeAssistantReply(rawSoFar);
+
+          if (livePreview.isNotEmpty && !isActionPrefix) {
+            final now = DateTime.now();
+            if (streamingMsgId == null ||
+                now.difference(lastUiSyncAt).inMilliseconds >= 60) {
+              lastUiSyncAt = now;
+              streamingMsgId = _upsertStreamingAssistantBubble(
+                existingId: streamingMsgId,
+                content: livePreview,
+              );
+              _scrollToBottom();
+            }
+          }
+
+          if (shouldSpeak && !suppressedActionStream) {
+            if (!streamedToTts && !isActionPrefix) {
+              streamedToTts = true;
+              _ttsQueue.enqueueChunk(
+                rawSoFar,
+                responseId: turnResponseId,
+                voiceOverride: turnVoice,
+                speed: _ttsSpeed,
+              );
+            } else if (streamedToTts && !isActionPrefix) {
+              _ttsQueue.enqueueChunk(
+                chunk,
+                responseId: turnResponseId,
+                voiceOverride: turnVoice,
+                speed: _ttsSpeed,
+              );
+            } else if (isActionPrefix && chunk.contains('\nAction:')) {
+              final cut = chunk.indexOf('\nAction:');
+              if (cut > 0) {
+                streamedToTts = true;
+                _ttsQueue.enqueueChunk(
+                  chunk.substring(0, cut),
+                  responseId: turnResponseId,
+                  voiceOverride: turnVoice,
+                  speed: _ttsSpeed,
+                );
+              }
+              suppressedActionStream = true;
+            }
+          }
+        }
+
+        reply = ApiService.enforceReplyLength(
+          ApiService.sanitizeAssistantReply(rawReplyBuffer.toString()),
+        );
+      }
+
+      if (!_isCurrentApiGeneration(generation)) {
+        if (streamingMsgId != null && reply.isNotEmpty) {
+          _upsertStreamingAssistantBubble(
+            existingId: streamingMsgId,
+            content: reply,
+          );
+        }
+        if (shouldSpeak && streamedToTts) {
+          _ttsQueue.finishResponse(
+            responseId: turnResponseId,
+            voiceOverride: turnVoice,
+            speed: _ttsSpeed,
+          );
+        }
+        return;
+      }
 
       if (reply.isNotEmpty) {
         // L15: the user's message made it — promote the optimistic bubble to its
@@ -4403,14 +4599,30 @@ class _ChatHomePageState extends State<ChatHomePage>
                         'Here you go, ${WaifuProfiles.currentPetName[0].toUpperCase()}${WaifuProfiles.currentPetName.substring(1)}~ 💕';
                   }
                   if (!_isCurrentApiGeneration(generation)) return;
-                  _appendMessage(
-                    ChatMessage(
-                      role: 'assistant',
+                  if (streamingMsgId != null) {
+                    _finalizeStreamingAssistantBubble(
+                      id: streamingMsgId,
                       content: assistantText,
                       imageUrl: selfieUrl,
-                    ),
-                  );
+                    );
+                  } else {
+                    _appendMessage(
+                      ChatMessage(
+                        role: 'assistant',
+                        content: assistantText,
+                        imageUrl: selfieUrl,
+                      ),
+                    );
+                  }
                   _scrollToBottom();
+                  if (shouldSpeak) {
+                    unawaited(
+                      _speakAssistantText(
+                        assistantText,
+                        force: readOutReply,
+                      ),
+                    );
+                  }
                   if (mounted) setState(() => _isBusy = false);
                   return;
                 }
@@ -4425,7 +4637,14 @@ class _ChatHomePageState extends State<ChatHomePage>
         }
 
         if (!_isCurrentApiGeneration(generation)) return;
-        _appendMessage(ChatMessage(role: 'assistant', content: assistantText));
+        if (streamingMsgId != null) {
+          _finalizeStreamingAssistantBubble(
+            id: streamingMsgId,
+            content: assistantText,
+          );
+        } else {
+          _appendMessage(ChatMessage(role: 'assistant', content: assistantText));
+        }
 
         // ── Relationship System: every successful AI reply earns affection ──
         // FEAT-AI-002: feed the last user message into the mood engine.
@@ -4444,7 +4663,6 @@ class _ChatHomePageState extends State<ChatHomePage>
         // Sync affection widget after chat
         unawaited(HomeWidgetService.updateAffectionWidget());
 
-        final shouldSpeak = readOutReply;
         if (!_isInForeground) {
           await _showBackgroundListeningNotification(
             status: '${WaifuProfiles.current.name} replied',
@@ -4453,25 +4671,65 @@ class _ChatHomePageState extends State<ChatHomePage>
           ).timeout(const Duration(seconds: 5), onTimeout: () {});
         }
         if (shouldSpeak) {
-          // Clear _isBusy before speaking so the wake word can re-arm and
-          // the user can send a new message while Zero Two is still talking.
-          // _isSpeaking stays true during playback as the TTS guard.
-          if (generation == _apiGeneration) {
-            _busyTimer?.cancel();
-            _apiDispatchInFlight = false;
-            if (mounted) setState(() => _isBusy = false);
-            else _isBusy = false;
-            _suspendWakeWord = false;
-            _scrollToBottom();
+          if (isVisionTurn) {
+            _prepareTtsQueueForTurn(explicitVoiceTurn: readOutReply);
+            _ttsService.speed = _ttsSpeed;
+            _ttsQueue.beginResponse(
+              responseId: turnResponseId,
+              voiceOverride: turnVoice,
+              speed: _ttsSpeed,
+            );
+            _ttsQueue.enqueue(
+              assistantText,
+              responseId: turnResponseId,
+              voiceOverride: turnVoice,
+              speed: _ttsSpeed,
+            );
+            _ttsQueue.finishResponse(
+              responseId: turnResponseId,
+              voiceOverride: turnVoice,
+              speed: _ttsSpeed,
+            );
+          } else if (actionResult?.assistantMessage != null && !streamedToTts) {
+            _ttsQueue.enqueue(
+              assistantText,
+              responseId: turnResponseId,
+              voiceOverride: turnVoice,
+              speed: _ttsSpeed,
+            );
+            _ttsQueue.finishResponse(
+              responseId: turnResponseId,
+              voiceOverride: turnVoice,
+              speed: _ttsSpeed,
+            );
+          } else {
+            // Generation completed while TTS queue continues speaking all
+            // remaining sentences asynchronously without resetting or blocking.
+            _ttsQueue.finishResponse(
+              responseId: turnResponseId,
+              voiceOverride: turnVoice,
+              speed: _ttsSpeed,
+            );
           }
-          await _speakAssistantText(assistantText);
         }
       } else {
+        if (shouldSpeak) {
+          _ttsQueue.finishResponse(responseId: turnResponseId);
+        }
+        if (streamingMsgId != null) {
+          _removeStreamingAssistantBubble(streamingMsgId);
+        }
         _failOptimisticMessage('empty reply / timeout');
       }
     } catch (e) {
       if (!_isCurrentApiGeneration(generation)) return;
       if (kDebugMode) AppLogger.debug('API', 'Error: $e');
+      if (streamingMsgId != null && rawReplyBuffer.toString().trim().isEmpty) {
+        _removeStreamingAssistantBubble(streamingMsgId);
+      }
+      if (shouldSpeak) {
+        _ttsQueue.finishResponse(responseId: turnResponseId);
+      }
       // L15: surface the failure on the user's own bubble too, with retry.
       _failOptimisticMessage(e.toString());
       final raw = e.toString().toLowerCase();
@@ -4501,10 +4759,11 @@ class _ChatHomePageState extends State<ChatHomePage>
         _pendingReplyDispatch = false;
         _pendingReplyNeedsVoice = false;
 
+        final ttsBusy =
+            _isSpeaking || _ttsQueue.isSpeaking || _ttsQueue.hasPending;
         schedulePendingDispatch = shouldDispatchPending && !_isDisposed;
         pendingDispatchReadOut = pendingReadOut;
-        shouldEnsureWakeAfter =
-            !schedulePendingDispatch && (!readOutReply || !_isSpeaking);
+        shouldEnsureWakeAfter = !schedulePendingDispatch && !ttsBusy;
       }
     }
 
@@ -4514,7 +4773,11 @@ class _ChatHomePageState extends State<ChatHomePage>
     }
 
     if (shouldEnsureWakeAfter) {
-      unawaited(_ensureWakeWordActive());
+      if (_isAutoListening) {
+        _scheduleAutoListenRestart(delay: const Duration(milliseconds: 800));
+      } else {
+        unawaited(_ensureWakeWordActive());
+      }
     }
   }
 
@@ -4524,7 +4787,11 @@ class _ChatHomePageState extends State<ChatHomePage>
     // that is the root cause of the speak→listen→speak loop.
     if (_isBusy || _isSpeaking || _ttsSpeaking) return;
     final hasMic = await _ensureMicPermission(requestIfNeeded: true);
-    if (!hasMic || !mounted || _isDisposed) return;
+    if (!hasMic || !mounted || _isDisposed) {
+      _suspendWakeWord = false;
+      if (mounted && !_isDisposed) unawaited(_ensureWakeWordActive());
+      return;
+    }
     try {
       _isManualMicSession = false;
       _suspendWakeWord = true;
@@ -4542,56 +4809,237 @@ class _ChatHomePageState extends State<ChatHomePage>
       );
       if (!mounted || _isDisposed) return;
       final started = await _speechService.startListening();
-      if (!started) {
-        _suspendWakeWord = false;
-        await _ensureWakeWordActive();
+      if (!started && mounted && !_isDisposed) {
+        // Keep continuous mode alive: retry shortly instead of silently
+        // dropping back to wake-word mode.
+        _scheduleAutoListenRestart(delay: const Duration(milliseconds: 800));
       }
     } catch (e) {
       if (kDebugMode) AppLogger.debug('General', 'start listening error: $e');
-      _suspendWakeWord = false;
-      if (mounted) await _ensureWakeWordActive();
+      if (mounted && !_isDisposed) {
+        _scheduleAutoListenRestart(delay: const Duration(milliseconds: 800));
+      }
     }
   }
 
-  Future<void> _speakAssistantText(String text) async {
-    // TtsService.speak returns when playback starts, not when audio finishes,
-    // so _ttsSpeaking alone does not protect the active playback window.
-    if (_ttsSpeaking || _isSpeaking) {
-      if (kDebugMode)
-        AppLogger.debug('TTS', 'Already speaking — skipping re-entrant call');
+  /// Re-opens the microphone shortly after a recogniser session ends (Android
+  /// timeout / no-match / system teardown) or a start attempt fails, but only
+  /// while continuous voice mode is still active and no turn is in progress.
+  void _scheduleAutoListenRestart({
+    Duration delay = const Duration(milliseconds: 500),
+  }) {
+    if (!mounted || _isDisposed || !_isAutoListening) return;
+    _autoListenRestartTimer?.cancel();
+    _autoListenRestartTimer = Timer(delay, () {
+      _autoListenRestartTimer = null;
+      if (!mounted || _isDisposed) return;
+      if (!_isAutoListening ||
+          _isBusy ||
+          _isSpeaking ||
+          _ttsSpeaking ||
+          _speechService.listening) {
+        return;
+      }
+      unawaited(_startContinuousListening());
+    });
+  }
+
+  /// Ends the playback half of a voice turn: resets the speaking UI and hands
+  /// control back to STT (continuous mode) or the wake word.
+  void _onTtsPlaybackComplete() {
+    if (!mounted || _isDisposed) return;
+    setState(() => _isSpeaking = false);
+    _lastSpeechEndedAt = DateTime.now();
+    _animationController.stop();
+    _animationController.reset();
+    AvatarLipSyncService.instance.stop();
+    if (_isAutoListening) {
+      // Pause after TTS ends so the mic cannot capture the speaker tail
+      // and loop back as a new user message. 2 s covers Android reverb
+      // decay; 800 ms was too short on most devices.
+      unawaited(() async {
+        await Future<void>.delayed(const Duration(milliseconds: 2000));
+        if (!mounted ||
+            _isDisposed ||
+            !_isAutoListening ||
+            _isSpeaking ||
+            _ttsSpeaking ||
+            _ttsQueue.hasPending ||
+            _ttsQueue.isPaused ||
+            _isBusy ||
+            _speechService.listening) {
+          return;
+        }
+        await _startContinuousListening();
+      }());
+    } else {
+      // Same echo pause before re-arming the wake word, so it cannot
+      // trigger on the tail of our own spoken reply.
+      unawaited(() async {
+        await Future<void>.delayed(const Duration(milliseconds: 2000));
+        if (!mounted ||
+            _isDisposed ||
+            _isSpeaking ||
+            _ttsSpeaking ||
+            _ttsQueue.hasPending) {
+          return;
+        }
+        await _ensureWakeWordActive();
+      }());
+    }
+  }
+
+  String _upsertStreamingAssistantBubble({
+    String? existingId,
+    required String content,
+  }) {
+    if (_isDisposed || !mounted) return existingId ?? '';
+    if (existingId != null) {
+      final idx = _messages.lastIndexWhere((m) => m.id == existingId);
+      if (idx != -1) {
+        setState(() {
+          _messages[idx] = _messages[idx].copyWith(content: content);
+        });
+        return existingId;
+      }
+    }
+    final msg = ChatMessage(role: 'assistant', content: content);
+    setState(() {
+      final int insertIndex = _messages.length;
+      _messages.add(msg);
+      _listKey.currentState?.insertItem(
+        insertIndex,
+        duration: const Duration(milliseconds: 220),
+      );
+    });
+    return msg.id;
+  }
+
+  void _finalizeStreamingAssistantBubble({
+    required String id,
+    required String content,
+    String? imageUrl,
+  }) {
+    if (_isDisposed || !mounted) return;
+    final idx = _messages.lastIndexWhere((m) => m.id == id);
+    if (idx == -1) {
+      _appendMessage(
+        ChatMessage(role: 'assistant', content: content, imageUrl: imageUrl),
+      );
       return;
     }
-    _ttsSpeaking = true;
-    _lastSpokenText = text;
-    try {
-      // Configure voice regardless of dual voice mode
-      final voiceOverride = _devTtsVoiceOverride.trim().isNotEmpty
-          ? _devTtsVoiceOverride.trim()
-          : (context.read<CompanionProfileProvider>().active?.voice.name ??
-                    'appDefault') !=
-                'appDefault'
-          ? context.read<CompanionProfileProvider>().active!.voice.name
-          : _voiceModel;
-
-      _ttsService.configure(voiceOverride: voiceOverride);
-
-      if (_dualVoiceEnabled) {
-        final secondaryVoice = _dualVoiceSecondary.trim().isNotEmpty
-            ? _dualVoiceSecondary.trim()
-            : 'autumn';
-        final selectedVoice = (_dualVoiceTurn % 2 == 0)
-            ? voiceOverride
-            : secondaryVoice;
-        _sp.dualVoiceTurn++;
-        _ttsService.configure(voiceOverride: selectedVoice);
-      }
-
-      // speakAndWait blocks until onComplete fires — prevents _isBusy being
-      // cleared and the next reply being dispatched while audio is still playing.
-      await _ttsService.speakAndWait(text);
-    } finally {
-      _ttsSpeaking = false;
+    setState(() {
+      _messages[idx] = _messages[idx].copyWith(
+        content: content,
+        imageUrl: imageUrl,
+      );
+    });
+    AttentionFocusSystem.instance.onAiMessageSent();
+    ConversationPresenceService.instance.onAiMessageSent();
+    unawaited(
+      MasterStateObject.instance.onExchangeComplete(
+        topic: ChatController.detectTopic(content),
+      ),
+    );
+    unawaited(
+      ConversationThreadMemory.instance.addMessage(
+        role: 'assistant',
+        content: content,
+        topic: ChatController.detectTopic(content),
+      ),
+    );
+    if (content.isNotEmpty) {
+      Future.delayed(const Duration(milliseconds: 200), () {
+        if (!mounted || _isDisposed) return;
+        _triggerParticles(content);
+        _updateMoodLabel();
+      });
     }
+    unawaited(_saveMemory());
+  }
+
+  void _removeStreamingAssistantBubble(String id) {
+    if (_isDisposed || !mounted) return;
+    final idx = _messages.lastIndexWhere((m) => m.id == id);
+    if (idx == -1) return;
+    setState(() {
+      _messages.removeAt(idx);
+    });
+  }
+
+  /// Resolves the voice identifier for the next spoken response without
+  /// clobbering active playback in the queue.
+  String _resolveTtsVoiceForTurn() {
+    final baseVoice = _devTtsVoiceOverride.trim().isNotEmpty
+        ? _devTtsVoiceOverride.trim()
+        : (context.read<CompanionProfileProvider>().active?.voice.name ??
+                  'appDefault') !=
+              'appDefault'
+        ? context.read<CompanionProfileProvider>().active!.voice.name
+        : _voiceModel;
+
+    if (_dualVoiceEnabled) {
+      final secondaryVoice = _dualVoiceSecondary.trim().isNotEmpty
+          ? _dualVoiceSecondary.trim()
+          : 'autumn';
+      final selectedVoice = (_dualVoiceTurn % 2 == 0)
+          ? baseVoice
+          : secondaryVoice;
+      _sp.dualVoiceTurn++;
+      return selectedVoice;
+    }
+    return baseVoice;
+  }
+
+  void _prepareTtsQueueForTurn({required bool explicitVoiceTurn}) {
+    if (explicitVoiceTurn) {
+      _ttsQueue.start();
+    } else if (_continuousTtsEnabled) {
+      _ttsQueue.ensureActive();
+    }
+  }
+
+  Future<void> _speakAssistantText(
+    String text, {
+    bool force = false,
+    bool interrupt = false,
+  }) async {
+    if (_isDisposed || text.trim().isEmpty) return;
+    if (!force && !_continuousTtsEnabled) return;
+
+    _lastSpokenText = text;
+    if (_speechService.listening) {
+      await _speechService.cancel().timeout(
+        const Duration(seconds: 2),
+        onTimeout: () {},
+      );
+    }
+
+    if (interrupt) {
+      await _ttsQueue.interruptCurrent();
+    }
+
+    _prepareTtsQueueForTurn(explicitVoiceTurn: force);
+    final voiceOverride = _resolveTtsVoiceForTurn();
+    _ttsService.speed = _ttsSpeed;
+    _ttsQueue.beginResponse(voiceOverride: voiceOverride, speed: _ttsSpeed);
+    _ttsQueue.enqueue(
+      text,
+      voiceOverride: voiceOverride,
+      speed: _ttsSpeed,
+    );
+    _ttsQueue.finishResponse(voiceOverride: voiceOverride, speed: _ttsSpeed);
+  }
+
+  /// Keeps the voice-provider pause flag in sync with the continuous TTS
+  /// queue. Called on every queue notification.
+  void _onTtsQueueChanged() {
+    if (_isDisposed) return;
+    final paused = _ttsQueue.isPaused;
+    if (paused != _isTtsPaused) {
+      _isTtsPaused = paused;
+    }
+    if (mounted) setState(() {});
   }
 
   Future<void> _toggleIdleTimer() async {
@@ -4976,8 +5424,18 @@ class _ChatHomePageState extends State<ChatHomePage>
     _pendingReplyDispatch = false;
     _pendingReplyNeedsVoice = false;
     _busyTimer?.cancel();
-    if (mounted) setState(() => _isBusy = false);
-    unawaited(_ttsService.stop());
+    if (mounted) {
+      setState(() {
+        _isBusy = false;
+        _isSpeaking = false;
+        _isTtsPaused = false;
+      });
+    }
+    _animationController.stop();
+    AvatarLipSyncService.instance.stop();
+    unawaited(
+      _continuousTtsEnabled ? _ttsQueue.interruptCurrent() : _ttsQueue.stop(),
+    );
     unawaited(_speechService.cancel());
     _showInAppNotificationPopup('Stopped generating reply');
   }
@@ -5056,18 +5514,20 @@ class _ChatHomePageState extends State<ChatHomePage>
   }
 
   Future<void> _toggleManualMicInner() async {
-    if (_isSpeaking) {
-      final savedOnComplete = _ttsService.onComplete;
-      _ttsService.onComplete = null;
-      await _ttsService.stop().timeout(
+    if (_isSpeaking || _isTtsPaused || _ttsQueue.hasPending) {
+      await _ttsQueue.interruptCurrent().timeout(
         const Duration(seconds: 3),
         onTimeout: () {},
       );
-      _ttsService.onComplete = savedOnComplete;
       if (!mounted) return;
-      setState(() => _isSpeaking = false);
+      setState(() {
+        _isSpeaking = false;
+        _isTtsPaused = false;
+      });
+      _animationController.stop();
+      AvatarLipSyncService.instance.stop();
       _suspendWakeWord = false;
-      // Echo-delay guard: same 800 ms pause used by the auto-listen path so
+      // Echo-delay guard: same pause used by the auto-listen path so
       // the microphone cannot immediately pick up the tail of the speaker
       // audio and loop the conversation on our own voice.
       await Future<void>.delayed(const Duration(milliseconds: 2000));
@@ -5457,7 +5917,86 @@ class _ChatHomePageState extends State<ChatHomePage>
       mounted: mounted,
       wakeEffectVisible: _wakeEffectVisible,
       isBusy: _isBusy,
+      continuousTtsEnabled: _continuousTtsEnabled,
+      isTtsPaused: _isTtsPaused,
+      onToggleContinuousTts: _toggleContinuousTts,
+      onPauseResumeTts: _pauseResumeTts,
+      onStopTts: _stopTtsPlayback,
     );
+  }
+
+  Future<void> _toggleContinuousTts() async {
+    final next = !_continuousTtsEnabled;
+    _continuousTtsEnabled = next;
+    await PrefsCache.instance.setBool(PrefsKeys.ttsEnabled, next);
+    if (next) {
+      _ttsQueue.ensureActive();
+    } else {
+      await _ttsQueue.stop();
+      if (mounted) {
+        setState(() {
+          _isSpeaking = false;
+          _isTtsPaused = false;
+        });
+      }
+      _animationController.stop();
+      AvatarLipSyncService.instance.stop();
+    }
+    if (mounted) {
+      setState(() {});
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            next
+                ? 'Continuous voice reading enabled'
+                : 'Continuous voice reading muted',
+          ),
+          duration: const Duration(seconds: 2),
+        ),
+      );
+    }
+  }
+
+  Future<void> _pauseResumeTts() async {
+    if (_ttsQueue.isPaused || _isTtsPaused) {
+      await _ttsQueue.resume();
+      if (mounted) {
+        setState(() {
+          _isTtsPaused = false;
+          _isSpeaking = _ttsQueue.isSpeaking || _ttsService.isSpeaking;
+        });
+      }
+      if (_isSpeaking && !_animationController.isAnimating) {
+        _animationController.repeat(reverse: true);
+        AvatarLipSyncService.instance.start();
+      }
+    } else {
+      await _ttsQueue.pause();
+      if (mounted) {
+        setState(() {
+          _isTtsPaused = true;
+          _isSpeaking = false;
+        });
+      }
+      _animationController.stop();
+      AvatarLipSyncService.instance.stop();
+    }
+  }
+
+  Future<void> _stopTtsPlayback() async {
+    if (_continuousTtsEnabled) {
+      await _ttsQueue.interruptCurrent();
+    } else {
+      await _ttsQueue.stop();
+    }
+    if (!mounted) return;
+    setState(() {
+      _isSpeaking = false;
+      _isTtsPaused = false;
+    });
+    _animationController.stop();
+    _animationController.reset();
+    AvatarLipSyncService.instance.stop();
   }
 
   Widget _buildChatList() {
@@ -6369,6 +6908,8 @@ class _ChatHomePageState extends State<ChatHomePage>
                     imageFile: img,
                     onRemove: _removeSelectedImage,
                   ),
+                if (_isSpeaking || _isTtsPaused || _ttsQueue.hasPending)
+                  _buildTtsPlaybackBar(primary),
                 if (companionSettings.enabled)
                   CompanionQuickActionsLauncher(
                     isOpen: _companionQuickActionsOpen,
@@ -6417,6 +6958,79 @@ class _ChatHomePageState extends State<ChatHomePage>
               ],
             ),
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTtsPlaybackBar(Color accent) {
+    final isPaused = _isTtsPaused || _ttsQueue.isPaused;
+    final queued = _ttsQueue.queuedCount;
+    final label = isPaused
+        ? 'Voice paused${queued > 0 ? ' • $queued queued' : ''}'
+        : queued > 0
+        ? 'Speaking continuously • $queued queued'
+        : 'Speaking response...';
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 0, 12, 6),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        decoration: BoxDecoration(
+          color: accent.withValues(alpha: 0.14),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(
+            color: (isPaused ? Colors.amberAccent : accent).withValues(
+              alpha: 0.45,
+            ),
+          ),
+        ),
+        child: Row(
+          children: [
+            Icon(
+              isPaused ? Icons.pause_circle_outline : Icons.graphic_eq_rounded,
+              size: 18,
+              color: isPaused ? Colors.amberAccent : accent,
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: GoogleFonts.poppins(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
+                  color: Colors.white.withValues(alpha: 0.92),
+                ),
+              ),
+            ),
+            IconButton(
+              visualDensity: VisualDensity.compact,
+              constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+              padding: EdgeInsets.zero,
+              tooltip: isPaused ? 'Resume speech' : 'Pause speech',
+              icon: Icon(
+                isPaused ? Icons.play_arrow_rounded : Icons.pause_rounded,
+                size: 20,
+                color: Colors.amberAccent,
+              ),
+              onPressed: () => unawaited(_pauseResumeTts()),
+            ),
+            const SizedBox(width: 4),
+            IconButton(
+              visualDensity: VisualDensity.compact,
+              constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+              padding: EdgeInsets.zero,
+              tooltip: 'Stop speech',
+              icon: const Icon(
+                Icons.stop_rounded,
+                size: 20,
+                color: Colors.redAccent,
+              ),
+              onPressed: () => unawaited(_stopTtsPlayback()),
+            ),
+          ],
         ),
       ),
     );

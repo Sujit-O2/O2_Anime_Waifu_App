@@ -52,6 +52,19 @@ class SpeechService {
   String _sttProvider = 'android';
   double _lastSoundLevel = 0;
 
+  // Duplicate-result suppression: Android's recogniser can deliver the same
+  // final result twice (and late partials after a final) within one session.
+  String _lastForwardedFinal = '';
+  DateTime? _lastForwardedFinalAt;
+  bool _finalDelivered = false;
+
+  // Backup for the platform's own silence detection: if no new partial
+  // arrives for [silencePauseDuration] we force the recogniser to finalise.
+  Timer? _silenceTimer;
+  String _lastPartialText = '';
+
+  static const Duration _duplicateFinalWindow = Duration(seconds: 2);
+
   // Broadcasts mic amplitude (0.0–1.0 normalised) while STT is active so the
   // UI can animate listening bars from real microphone input rather than from
   // TTS speaker output.
@@ -59,7 +72,7 @@ class SpeechService {
       StreamController<double>.broadcast();
 
   static const Duration _maxListenDuration = Duration(seconds: 60);
-  static const Duration silencePauseDuration = Duration(seconds: 8);
+  static const Duration silencePauseDuration = Duration(seconds: 3);
   static const double defaultVoiceThresholdDb = -45.0;
 
   SttState get state => _state;
@@ -218,6 +231,10 @@ class SpeechService {
     }
 
     _setState(SttState.starting);
+    _finalDelivered = false;
+    _lastPartialText = '';
+    _silenceTimer?.cancel();
+    _silenceTimer = null;
     try {
       if (!_initialized) await init();
       if (!_available) {
@@ -240,10 +257,31 @@ class SpeechService {
       await _speech.listen(
         onResult: (result) {
           final text = result.recognizedWords.trim();
-          onResult?.call(text, result.finalResult);
           if (result.finalResult) {
+            _silenceTimer?.cancel();
+            _silenceTimer = null;
+            if (_finalDelivered) return; // duplicate final from the plugin
+            _finalDelivered = true;
+            final now = DateTime.now();
+            final lastAt = _lastForwardedFinalAt;
+            if (text.isNotEmpty &&
+                text == _lastForwardedFinal &&
+                lastAt != null &&
+                now.difference(lastAt) < _duplicateFinalWindow) {
+              AppLogger.debug('STT', 'Ignoring duplicate final result');
+              _setState(SttState.idle);
+              onStatus?.call('done');
+              return;
+            }
+            _lastForwardedFinal = text;
+            _lastForwardedFinalAt = now;
+            onResult?.call(text, true);
             _setState(SttState.idle);
             onStatus?.call('done');
+          } else {
+            if (_finalDelivered) return; // late partial after the final
+            onResult?.call(text, false);
+            _armSilenceWatchdog(text);
           }
         },
         onSoundLevelChange: (level) {
@@ -289,12 +327,37 @@ class SpeechService {
     }
   }
 
+  /// (Re)arms the silence watchdog after a changed partial result.
+  ///
+  /// The platform recogniser is normally configured with `pauseFor:
+  /// silencePauseDuration`, but several Android builds ignore it. When no new
+  /// partial text arrives for [silencePauseDuration] we stop the recogniser so
+  /// the pending utterance is finalised instead of waiting for the 60 s cap.
+  void _armSilenceWatchdog(String text) {
+    if (text.isEmpty || text == _lastPartialText) return;
+    _lastPartialText = text;
+    _silenceTimer?.cancel();
+    _silenceTimer = Timer(silencePauseDuration, () {
+      _silenceTimer = null;
+      if (!_speech.isListening) return;
+      AppLogger.debug('STT', 'Silence watchdog fired — finalizing utterance');
+      unawaited(stopListening());
+    });
+  }
+
+  void _cancelSilenceWatchdog() {
+    _silenceTimer?.cancel();
+    _silenceTimer = null;
+    _lastPartialText = '';
+  }
+
   void _handlePluginStatus(String status) {
     if (status == stt.SpeechToText.listeningStatus) {
       _setState(SttState.listening);
       onStatus?.call('listening');
     } else if (status == stt.SpeechToText.doneStatus ||
         status == stt.SpeechToText.notListeningStatus) {
+      _cancelSilenceWatchdog();
       _setState(SttState.idle);
       onStatus?.call(
         status == stt.SpeechToText.doneStatus ? 'done' : 'notListening',
@@ -308,6 +371,7 @@ class SpeechService {
 
   Future<void> _stopExclusive() async {
     if (_state == SttState.stopping) return;
+    _cancelSilenceWatchdog();
     final wasActive = listening || _speech.isListening;
     _setState(SttState.stopping);
     try {
@@ -326,6 +390,7 @@ class SpeechService {
   Future<void> cancel() => _runExclusive(_cancelExclusive);
 
   Future<void> _cancelExclusive() async {
+    _cancelSilenceWatchdog();
     _setState(SttState.stopping);
     try {
       if (_initialized) await _speech.cancel();
@@ -340,6 +405,8 @@ class SpeechService {
   Future<bool> recover() => _runExclusive(_recoverExclusive);
 
   Future<bool> _recoverExclusive() async {
+    _cancelSilenceWatchdog();
+    _finalDelivered = false;
     try {
       if (_initialized) await _speech.cancel();
     } catch (_) {
@@ -365,6 +432,7 @@ class SpeechService {
   }
 
   Future<void> _disposeExclusive() async {
+    _cancelSilenceWatchdog();
     try {
       if (_initialized) await _speech.cancel();
     } catch (e, st) {
