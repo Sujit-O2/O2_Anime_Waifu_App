@@ -4455,9 +4455,7 @@ class _ChatHomePageState extends State<ChatHomePage>
           ).timeout(const Duration(seconds: 5), onTimeout: () {});
         }
         if (shouldSpeak) {
-          await _speakAssistantText(
-            assistantText,
-          ).timeout(const Duration(seconds: 15), onTimeout: () {});
+          await _speakAssistantText(assistantText);
         }
       } else {
         _failOptimisticMessage('empty reply / timeout');
@@ -4579,7 +4577,9 @@ class _ChatHomePageState extends State<ChatHomePage>
         _ttsService.configure(voiceOverride: selectedVoice);
       }
 
-      await _ttsService.speak(text);
+      // speakAndWait blocks until onComplete fires — prevents _isBusy being
+      // cleared and the next reply being dispatched while audio is still playing.
+      await _ttsService.speakAndWait(text);
     } finally {
       _ttsSpeaking = false;
     }

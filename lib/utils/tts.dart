@@ -403,6 +403,34 @@ class TtsService with WidgetsBindingObserver {
     }
   }
 
+  /// Speak [text] and wait until audio fully finishes (or [timeout] elapses).
+  ///
+  /// Unlike [speak] — which returns as soon as streaming begins — this method
+  /// completes only when [onComplete] fires, making it safe to `await` in
+  /// contexts that must not trigger the next action before the reply is done.
+  Future<void> speakAndWait(
+    String text, {
+    Duration timeout = const Duration(seconds: 120),
+  }) async {
+    final completer = Completer<void>();
+    final prev = onComplete;
+    onComplete = () {
+      onComplete = prev;
+      prev?.call();
+      if (!completer.isCompleted) completer.complete();
+    };
+    await speak(text);
+    // If speak() itself failed before audio started, complete immediately.
+    if (_activeSessionId == 0 && !completer.isCompleted) {
+      onComplete = prev;
+      completer.complete();
+    }
+    await completer.future.timeout(timeout, onTimeout: () {
+      onComplete = prev;
+      if (!completer.isCompleted) completer.complete();
+    });
+  }
+
   /// Speak text (API call + play)
   Future<void> speak(String text) async {
     final cleanText = text.replaceAll(_reMarkdownAsterisks, '').replaceAll(_reEmoji, '').trim();
