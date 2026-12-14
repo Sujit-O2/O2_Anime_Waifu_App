@@ -9,6 +9,7 @@ class PrefsKeys {
   // Wake Word & Voice
   static const String wakeWordEnabled = 'wake_word_enabled';
   static const String voiceModel = 'voice_model';
+  static const String ttsEnabled = 'tts_enabled';
   static const String sttProvider = 'stt_provider';
   static const String sttLangOverride = 'dev_stt_lang_override';
   static const String sttTimeoutOverride = 'dev_stt_timeout_override';

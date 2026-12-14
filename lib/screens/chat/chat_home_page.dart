@@ -341,6 +341,9 @@ class _ChatHomePageState extends State<ChatHomePage>
   bool get _ttsSpeaking => _ttsQueue.isSpeaking || _ttsService.isSpeaking;
   Timer? _autoListenRestartTimer;
   bool _autoListenResumeAfterBackground = false;
+  bool _continuousListenStarting = false;
+  bool _lastKnownAutoListening = false;
+  VoiceProvider? _listeningVoiceProvider;
   late final TtsSentenceQueue _ttsQueue = TtsSentenceQueue(tts: _ttsService);
   String _lastSpokenText = '';
   DateTime? _lastSpeechEndedAt;
@@ -721,6 +724,9 @@ class _ChatHomePageState extends State<ChatHomePage>
     if (_continuousTtsEnabled) {
       _ttsQueue.ensureActive();
     }
+    _listeningVoiceProvider = context.read<VoiceProvider>();
+    _lastKnownAutoListening = _listeningVoiceProvider!.isAutoListening;
+    _listeningVoiceProvider!.addListener(_onVoiceProviderChanged);
     _loadNotifHistory();
     unawaited(_loadPersonaAndSmartSettings());
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -2419,6 +2425,8 @@ class _ChatHomePageState extends State<ChatHomePage>
       }),
     );
     _ttsQueue.removeListener(_onTtsQueueChanged);
+    _listeningVoiceProvider?.removeListener(_onVoiceProviderChanged);
+    _listeningVoiceProvider = null;
     unawaited(
       _ttsQueue.stop().catchError((Object e) {
         if (kDebugMode) AppLogger.debug('Dispose', 'tts queue stop error: $e');
@@ -2967,12 +2975,37 @@ class _ChatHomePageState extends State<ChatHomePage>
     }
   }
 
+  void _onVoiceProviderChanged() {
+    if (_isDisposed || !mounted) return;
+    final current = _listeningVoiceProvider?.isAutoListening ?? false;
+    if (current == _lastKnownAutoListening) return;
+    _lastKnownAutoListening = current;
+    if (!_isInForeground) return;
+    if (current) {
+      _scheduleAutoListenRestart(delay: const Duration(milliseconds: 300));
+    } else {
+      _autoListenRestartTimer?.cancel();
+      _autoListenRestartTimer = null;
+      if (_speechService.listening && !_isManualMicSession) {
+        unawaited(_speechService.cancel());
+      }
+      _suspendWakeWord = false;
+      if (_wakeWordEnabledByUser) {
+        unawaited(_ensureWakeWordActive());
+      }
+    }
+  }
+
   void _onSpeechError(String error) {
     if (kDebugMode) AppLogger.debug('Speech', 'Speech error: $error');
     final normalizedError = error.toLowerCase().replaceAll('-', '_');
     final isSpeechTimeout =
         normalizedError.contains('speech_timeout') ||
         normalizedError.contains('no_match');
+    if (isSpeechTimeout &&
+        (_isBusy || _isSpeaking || _ttsSpeaking || _ttsQueue.hasPending)) {
+      return;
+    }
     if (_isManualMicSession && mounted) {
       if (isSpeechTimeout) {
         _finishManualMicWithoutResult();
@@ -2988,6 +3021,10 @@ class _ChatHomePageState extends State<ChatHomePage>
           ),
         );
       }
+    }
+    if (_isAutoListening && isSpeechTimeout && !_isManualMicSession) {
+      _scheduleAutoListenRestart(delay: const Duration(milliseconds: 450));
+      return;
     }
     unawaited(
       _showBackgroundListeningNotification(
@@ -3447,6 +3484,8 @@ class _ChatHomePageState extends State<ChatHomePage>
                 _isAutoListening &&
                 !_isSpeaking &&
                 !_ttsSpeaking &&
+                !_ttsQueue.hasPending &&
+                !_ttsQueue.isPaused &&
                 !_isBusy &&
                 !_speechService.listening) {
               await _startContinuousListening();
@@ -4782,24 +4821,42 @@ class _ChatHomePageState extends State<ChatHomePage>
   }
 
   Future<void> _startContinuousListening() async {
-    if (_speechService.listening) return;
+    if (_continuousListenStarting || _speechService.listening) return;
     // Never open the mic while a reply is being generated or TTS is playing —
     // that is the root cause of the speak→listen→speak loop.
-    if (_isBusy || _isSpeaking || _ttsSpeaking) return;
-    final hasMic = await _ensureMicPermission(requestIfNeeded: true);
-    if (!hasMic || !mounted || _isDisposed) {
-      _suspendWakeWord = false;
-      if (mounted && !_isDisposed) unawaited(_ensureWakeWordActive());
+    if (!_isAutoListening ||
+        !_isInForeground ||
+        _isBusy ||
+        _isSpeaking ||
+        _ttsSpeaking ||
+        _ttsQueue.hasPending ||
+        _ttsQueue.isPaused) {
       return;
     }
+    _continuousListenStarting = true;
     try {
+      final hasMic = await _ensureMicPermission(requestIfNeeded: true);
+      if (!hasMic || !mounted || _isDisposed) {
+        _suspendWakeWord = false;
+        if (mounted && !_isDisposed) unawaited(_ensureWakeWordActive());
+        return;
+      }
       _isManualMicSession = false;
       _suspendWakeWord = true;
       await _wakeWordService.stop().timeout(
         const Duration(seconds: 3),
         onTimeout: () {},
       );
-      if (!mounted || _isDisposed) return;
+      if (!mounted || _isDisposed || !_isAutoListening || !_isInForeground) {
+        return;
+      }
+      if (_isBusy ||
+          _isSpeaking ||
+          _ttsSpeaking ||
+          _ttsQueue.hasPending ||
+          _ttsQueue.isPaused) {
+        return;
+      }
       // Recover the recogniser before starting — clears any stale Android
       // SpeechRecognizer session that would cause "speech timeout" errors
       // when the previous session didn't fully tear down.
@@ -4807,7 +4864,16 @@ class _ChatHomePageState extends State<ChatHomePage>
         const Duration(seconds: 3),
         onTimeout: () => false,
       );
-      if (!mounted || _isDisposed) return;
+      if (!mounted || _isDisposed || !_isAutoListening || !_isInForeground) {
+        return;
+      }
+      if (_isBusy ||
+          _isSpeaking ||
+          _ttsSpeaking ||
+          _ttsQueue.hasPending ||
+          _ttsQueue.isPaused) {
+        return;
+      }
       final started = await _speechService.startListening();
       if (!started && mounted && !_isDisposed) {
         // Keep continuous mode alive: retry shortly instead of silently
@@ -4819,6 +4885,8 @@ class _ChatHomePageState extends State<ChatHomePage>
       if (mounted && !_isDisposed) {
         _scheduleAutoListenRestart(delay: const Duration(milliseconds: 800));
       }
+    } finally {
+      _continuousListenStarting = false;
     }
   }
 
@@ -4828,15 +4896,20 @@ class _ChatHomePageState extends State<ChatHomePage>
   void _scheduleAutoListenRestart({
     Duration delay = const Duration(milliseconds: 500),
   }) {
-    if (!mounted || _isDisposed || !_isAutoListening) return;
+    if (!mounted || _isDisposed || !_isAutoListening || !_isInForeground) {
+      return;
+    }
     _autoListenRestartTimer?.cancel();
     _autoListenRestartTimer = Timer(delay, () {
       _autoListenRestartTimer = null;
       if (!mounted || _isDisposed) return;
       if (!_isAutoListening ||
+          !_isInForeground ||
           _isBusy ||
           _isSpeaking ||
           _ttsSpeaking ||
+          _ttsQueue.hasPending ||
+          _ttsQueue.isPaused ||
           _speechService.listening) {
         return;
       }

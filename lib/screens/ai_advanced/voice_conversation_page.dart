@@ -1,16 +1,14 @@
-import 'package:anime_waifu/core/di/service_locator.dart';
-import 'package:anime_waifu/core/constants.dart';
+import 'package:anime_waifu/core/security/permission_request_queue.dart';
+import 'package:anime_waifu/utils/api_call.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:async';
-import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/conversation/voice_conversation_service.dart';
 import 'package:anime_waifu/config/launcher_colors.dart';
-import 'package:anime_waifu/core/app_config.dart';
-import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 import 'package:anime_waifu/services/profile/profile_service.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 class VoiceConversationPage extends StatefulWidget {
   /// Callback to send user transcript to AI and return the response text.
@@ -24,16 +22,18 @@ class VoiceConversationPage extends StatefulWidget {
 }
 
 class _VoiceConversationPageState extends State<VoiceConversationPage>
-    with SingleTickerProviderStateMixin {
+    with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   final service = VoiceConversationService.instance;
   late AnimationController _pulseController;
   late Animation<double> _pulseAnimation;
+  final ApiService _apiService = ApiService();
   final List<_ConversationTurn> _turns = [];
   final ScrollController _scrollController = ScrollController();
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _pulseController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1200),
@@ -42,8 +42,111 @@ class _VoiceConversationPageState extends State<VoiceConversationPage>
       CurvedAnimation(parent: _pulseController, curve: Curves.easeInOut),
     );
 
-    service.onTranscriptionReady = _handleAITranscript;
+    service.checkMicPermission = _ensureMicPermission;
+    if (widget.onSendMessage != null) {
+      service.onTranscriptionStream = null;
+      service.onTranscriptionReady = _handleAITranscript;
+    } else {
+      service.onTranscriptionReady = null;
+      service.onTranscriptionStream = _handleAITranscriptStream;
+    }
     service.addListener(_onServiceStateChanged);
+  }
+
+  Future<bool> _ensureMicPermission() async {
+    try {
+      var status = await Permission.microphone.status;
+      if (status.isGranted) return true;
+      if (status.isDenied) {
+        status = await PermissionRequestQueue.run(
+          () => Permission.microphone.request(),
+        );
+        if (status.isGranted) return true;
+      }
+      if (status.isPermanentlyDenied && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: const Text(
+              'Microphone permission is required for voice chat. Please enable it in app settings.',
+            ),
+            action: SnackBarAction(
+              label: 'Settings',
+              onPressed: () => unawaited(openAppSettings()),
+            ),
+          ),
+        );
+      }
+      return status.isGranted;
+    } catch (e) {
+      AppLogger.debug('VoiceConversationPage', 'Mic permission check skipped: $e');
+      return true;
+    }
+  }
+
+  Stream<String> _handleAITranscriptStream(String transcript) async* {
+    final turnIndex = _turns.length;
+    _turns.add(_ConversationTurn(userText: transcript, aiText: ''));
+    if (mounted) setState(() {});
+    _scrollToBottom();
+
+    try {
+      final profileStyle = await ProfileService.instance
+          .getActiveConversationStyle();
+      final systemPrompt = profileStyle == null
+          ? 'You are a caring anime waifu AI companion. Respond to the user\'s voice message warmly and concisely (1-3 sentences). Keep responses natural and conversational.'
+          : 'You are a caring anime waifu AI companion. Respond to the user\'s voice message warmly and concisely (1-3 sentences). Keep responses natural and conversational.\n\n$profileStyle';
+
+      final messages = <Map<String, dynamic>>[
+        {'role': 'system', 'content': systemPrompt},
+      ];
+      final historyStart = (_turns.length - 10).clamp(0, _turns.length - 1);
+      for (var i = historyStart; i < _turns.length - 1; i++) {
+        final prev = _turns[i];
+        messages.add({'role': 'user', 'content': prev.userText});
+        if (prev.aiText.trim().isNotEmpty) {
+          messages.add({'role': 'assistant', 'content': prev.aiText});
+        }
+      }
+      messages.add({'role': 'user', 'content': transcript});
+
+      final rawBuf = StringBuffer();
+      await for (final chunk in _apiService.streamConversation(
+        messages,
+        includeCompanionContext: false,
+      )) {
+        rawBuf.write(chunk);
+        final preview = ApiService.sanitizeAssistantReply(rawBuf.toString());
+        if (preview.isNotEmpty) {
+          _replaceTurn(turnIndex, transcript, preview);
+          _scrollToBottom();
+        }
+        yield chunk;
+      }
+
+      final finalText = ApiService.enforceReplyLength(
+        ApiService.sanitizeAssistantReply(rawBuf.toString()),
+      );
+      if (finalText.isEmpty) {
+        _replaceTurn(
+          turnIndex,
+          transcript,
+          'I could not get a reply. Please try again.',
+        );
+      } else {
+        _replaceTurn(turnIndex, transcript, finalText);
+      }
+    } catch (e, st) {
+      AppLogger.error('Error in voice_conversation_page', '', e, st);
+      if (turnIndex >= 0 &&
+          turnIndex < _turns.length &&
+          _turns[turnIndex].aiText.isEmpty) {
+        _replaceTurn(
+          turnIndex,
+          transcript,
+          'Sorry, I had trouble processing that.',
+        );
+      }
+    }
   }
 
   Future<String> _handleAITranscript(String transcript) async {
@@ -52,9 +155,7 @@ class _VoiceConversationPageState extends State<VoiceConversationPage>
     if (mounted) setState(() {});
     _scrollToBottom();
     try {
-      final response = widget.onSendMessage != null
-          ? await widget.onSendMessage!(transcript)
-          : await _callGroqApi(transcript);
+      final response = await widget.onSendMessage!(transcript);
       if (response.trim().isEmpty) {
         _replaceTurn(
           turnIndex,
@@ -81,56 +182,6 @@ class _VoiceConversationPageState extends State<VoiceConversationPage>
     if (mounted) setState(() {});
   }
 
-  Future<String> _callGroqApi(String transcript) async {
-    final rawKey = sl<AppConfig>().groqApiKey;
-    final apiKey = rawKey.split(',').first.trim();
-    if (apiKey.isEmpty)
-      return 'API key not configured. Set GROQ_API_KEY in .env.';
-    try {
-      final uri = Uri.parse(ApiConfig.groqChatUrl);
-      final profileStyle = await ProfileService.instance
-          .getActiveConversationStyle();
-      final systemPrompt = profileStyle == null
-          ? 'You are a caring anime waifu AI companion. Respond to the user\'s voice message warmly and concisely (1-3 sentences). Keep responses natural and conversational.'
-          : 'You are a caring anime waifu AI companion. Respond to the user\'s voice message warmly and concisely (1-3 sentences). Keep responses natural and conversational.\n\n$profileStyle';
-      final response = await secureHttpClient.post(
-        uri,
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer $apiKey',
-        },
-        body: jsonEncode({
-          'model': 'openai/gpt-oss-120b',
-          'messages': [
-            {'role': 'system', 'content': systemPrompt},
-            {'role': 'user', 'content': transcript},
-          ],
-          'temperature': 0.7,
-          'max_tokens': 150,
-        }),
-      );
-      if (response.statusCode == 200) {
-        final decoded = jsonDecode(response.body);
-        if (decoded is Map) {
-          final choices = decoded['choices'];
-          if (choices is List && choices.isNotEmpty) {
-            final firstChoice = choices.first;
-            if (firstChoice is Map) {
-              final message = firstChoice['message'];
-              if (message is Map) {
-                return (message['content']?.toString() ?? '').trim();
-              }
-            }
-          }
-        }
-      }
-      return '';
-    } catch (e) {
-      AppLogger.debug('Auto', '[VoiceConversation] API call failed: $e');
-      return '';
-    }
-  }
-
   void _onServiceStateChanged() {
     if (mounted) setState(() {});
   }
@@ -149,12 +200,28 @@ class _VoiceConversationPageState extends State<VoiceConversationPage>
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     service.removeListener(_onServiceStateChanged);
     service.onTranscriptionReady = null;
+    service.onTranscriptionStream = null;
+    service.checkMicPermission = null;
     service.stopConversation();
     _pulseController.dispose();
     _scrollController.dispose();
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      unawaited(service.resumeConversation());
+    } else if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.hidden ||
+        state == AppLifecycleState.detached) {
+      // Release mic + speaker while backgrounded; the session itself stays
+      // active and resumes when the user comes back.
+      unawaited(service.suspendConversation());
+    }
   }
 
   @override

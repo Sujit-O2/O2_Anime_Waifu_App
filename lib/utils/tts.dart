@@ -20,10 +20,28 @@ import 'package:anime_waifu/services/audio_voice/wav_amplitude_analyzer.dart';
 import 'package:anime_waifu/core/app_config.dart';
 import 'package:flutter_edge_tts/flutter_edge_tts.dart';
 
+/// Minimal contract required by [TtsSentenceQueue] so tests can drive the
+/// continuous speech loop with a deterministic fake without platform plugins.
+abstract interface class TtsSpeechDriver {
+  double get speed;
+  set speed(double value);
+  bool get isPaused;
+  bool get isSpeaking;
+  String get effectiveVoice;
+
+  void configure({String? voiceOverride});
+  Future<void> speakAndWait(String text, {Duration? timeout});
+  Future<bool> pause();
+  Future<void> resume();
+  Future<void> stop();
+}
+
 @lazySingleton
-class TtsService with WidgetsBindingObserver {
+class TtsService with WidgetsBindingObserver implements TtsSpeechDriver {
   // Pre-compiled RegExp to strip markdown asterisk emphasis on every speak() call (C10/G7).
   static final _reMarkdownAsterisks = RegExp(r'\*.*?\*');
+  static final _reFencedCode = RegExp(r'```[\s\S]*?```|~~~[\s\S]*?~~~');
+  static final _reMarkdownSymbols = RegExp(r'[`#*_~]+');
 
   // Strips emoji and non-speech Unicode symbols so the TTS engine never
   // attempts to pronounce "💕" as "pink heart" or similar.
@@ -43,6 +61,7 @@ class TtsService with WidgetsBindingObserver {
   final FlutterTts _flutterTts = FlutterTts();
   StreamSubscription<dynamic>? _playerCompleteSub;
   StreamSubscription<Duration>? _playerPositionSub;
+  StreamSubscription<PlaybackEvent>? _playerEventSub;
   double _speedMultiplier = 1.0;
 
   /// Cute anime voice mode (pitch 1.35x + rate 0.50 for sweet waifu timbre).
@@ -51,12 +70,29 @@ class TtsService with WidgetsBindingObserver {
   /// Prefer instant on-device cute voice instead of waiting for cloud Groq TTS.
   bool preferLocalCuteVoice = false;
 
+  @override
+  double get speed => _speedMultiplier;
+
   /// Set playback speed multiplier (0.5 - 3.0). Raised beyond 2.0 for
   /// screen-reader users who want faster narration (G4).
-  set speed(double v) => _speedMultiplier = v.clamp(0.5, 3.0).toDouble();
+  @override
+  set speed(double v) {
+    final next = v.clamp(0.5, 3.0).toDouble();
+    if (_speedMultiplier == next) return;
+    _speedMultiplier = next;
+    if (_playerSessionId != 0 && !_disposed) {
+      unawaited(
+        _player.setSpeed(next).catchError((Object e, StackTrace st) {
+          AppLogger.debug('TTS', 'Live setSpeed failed: $e', e, st);
+        }),
+      );
+    }
+  }
 
   VoidCallback? onStart;
   VoidCallback? onComplete;
+  VoidCallback? onPause;
+  VoidCallback? onResume;
   ValueChanged<String>? onSpeechText;
   ValueChanged<double>? onSpeechProgress;
   ValueChanged<List<double>>? onSpeechAmplitudeEnvelope;
@@ -71,12 +107,31 @@ class TtsService with WidgetsBindingObserver {
   int _activeSessionId = 0;
   int _playerSessionId = 0;
   int _fallbackSessionId = 0;
+  bool _playerPlaybackStarted = false;
+  bool _isPaused = false;
+  bool _disposed = false;
+  bool _observerRegistered = false;
+  String _activeUtteranceText = '';
+  DateTime? _playbackStartedAt;
+  Duration _elapsedBeforePause = Duration.zero;
+  _EdgeStreamAudioSource? _activeStreamSource;
   Timer? _completionGuard;
+  final Map<int, Completer<void>> _sessionCompleters = <int, Completer<void>>{};
+  Future<void> _engineLock = Future<void>.value();
   bool _fallbackVoiceConfigured = false;
   String _fallbackVoiceSignature = '';
 
   static const Duration _edgeRequestTimeout = Duration(seconds: 20);
   static const Duration _edgeSpeakTimeout = Duration(seconds: 6);
+
+  @override
+  bool get isPaused => _isPaused;
+
+  @override
+  bool get isSpeaking => _activeSessionId != 0 && !_isPaused;
+
+  @override
+  String get effectiveVoice => _effectiveVoice;
 
   /// L16 — resolved lazily on first speak (needs path_provider) and reused for
   /// the session. `null` means "no cache available" — every code path then
@@ -152,6 +207,7 @@ class TtsService with WidgetsBindingObserver {
 
   bool _warmUpStarted = false;
 
+  @override
   void configure({String? voiceOverride}) {
     if (voiceOverride != null) {
       _voiceOverride = voiceOverride.trim();
@@ -159,11 +215,34 @@ class TtsService with WidgetsBindingObserver {
   }
 
   TtsService() {
-    _playerCompleteSub = _player.playerStateStream.listen((state) {
-      if (state.processingState == ProcessingState.completed) {
+    _playerCompleteSub = _player.playerStateStream.listen(
+      (state) {
+        final sessionId = _playerSessionId;
+        if (sessionId == 0 || sessionId != _activeSessionId) return;
+        if (state.playing ||
+            state.processingState == ProcessingState.ready ||
+            state.processingState == ProcessingState.buffering) {
+          _playerPlaybackStarted = true;
+        }
+        if (state.processingState == ProcessingState.completed &&
+            _playerPlaybackStarted) {
+          _notifyComplete(sessionId);
+        }
+      },
+      onError: (Object error, StackTrace stackTrace) {
+        AppLogger.warn('TTS', 'AudioPlayer state stream error: $error');
+        AppLogger.debug('TTS', 'AudioPlayer state stream error', error, stackTrace);
         _notifyComplete(_playerSessionId);
-      }
-    });
+      },
+    );
+    _playerEventSub = _player.playbackEventStream.listen(
+      (_) {},
+      onError: (Object error, StackTrace stackTrace) {
+        AppLogger.warn('TTS', 'AudioPlayer playback error: $error');
+        AppLogger.debug('TTS', 'AudioPlayer playback error', error, stackTrace);
+        _notifyComplete(_playerSessionId);
+      },
+    );
     _playerPositionSub = _player.positionStream.listen((position) {
       if (_playerSessionId == 0 || _playerSessionId != _activeSessionId) return;
       final duration = _player.duration;
@@ -176,10 +255,18 @@ class TtsService with WidgetsBindingObserver {
     });
 
     // G2: stop playback when the app backgrounds to prevent audio leaks.
-    WidgetsBinding.instance.addObserver(this);
+    try {
+      WidgetsBinding.instance.addObserver(this);
+      _observerRegistered = true;
+    } catch (_) {
+      // Pure Dart unit test without WidgetsBinding.
+    }
 
     _flutterTts.awaitSpeakCompletion(true);
     _flutterTts.setCompletionHandler(() {
+      _notifyComplete(_fallbackSessionId);
+    });
+    _flutterTts.setCancelHandler(() {
       _notifyComplete(_fallbackSessionId);
     });
     _flutterTts.setProgressHandler((text, _, end, _) {
@@ -194,12 +281,31 @@ class TtsService with WidgetsBindingObserver {
     });
   }
 
+  Future<T> _withEngineLock<T>(Future<T> Function() action) {
+    final completer = Completer<T>();
+    _engineLock = _engineLock.then((_) async {
+      try {
+        completer.complete(await action());
+      } catch (e, st) {
+        completer.completeError(e, st);
+      }
+    });
+    return completer.future;
+  }
+
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.paused ||
-        state == AppLifecycleState.detached ||
-        state == AppLifecycleState.inactive) {
+        state == AppLifecycleState.detached) {
       unawaited(stop());
+    }
+  }
+
+  void _completeSessionWaiters(int sessionId) {
+    if (sessionId == 0) return;
+    final completer = _sessionCompleters.remove(sessionId);
+    if (completer != null && !completer.isCompleted) {
+      completer.complete();
     }
   }
 
@@ -210,22 +316,50 @@ class TtsService with WidgetsBindingObserver {
     _activeSessionId = 0;
     _playerSessionId = 0;
     _fallbackSessionId = 0;
+    _playerPlaybackStarted = false;
+    _isPaused = false;
+    _activeUtteranceText = '';
+    _playbackStartedAt = null;
+    _elapsedBeforePause = Duration.zero;
+    final streamSource = _activeStreamSource;
+    _activeStreamSource = null;
+    if (streamSource != null) {
+      unawaited(streamSource.disposeSource());
+    }
     lastSpeechEndedAt = DateTime.now();
+    _completeSessionWaiters(sessionId);
     onComplete?.call();
   }
 
-  void _startCompletionGuard(int sessionId, String text) {
+  Duration _estimateGuardDuration(String text) {
+    final speed = _speedMultiplier <= 0 ? 1.0 : _speedMultiplier;
+    final estimatedSeconds = (text.length / (11.0 * speed)).ceil();
+    final boundedSeconds = (estimatedSeconds + 12).clamp(15, 180);
+    return Duration(seconds: boundedSeconds);
+  }
+
+  void _startCompletionGuard(int sessionId, String text, {Duration? remaining}) {
     _completionGuard?.cancel();
-    final estimatedSeconds = (text.length / 12).ceil();
-    // Generous upper bound: firing completion early on a long reply makes
-    // auto-listen open the mic mid-speech and loop on its own voice.
-    final boundedSeconds = estimatedSeconds < 8
-        ? 8
-        : (estimatedSeconds > 120 ? 120 : estimatedSeconds);
+    if (_isPaused || sessionId == 0 || sessionId != _activeSessionId) return;
+    _playbackStartedAt = DateTime.now();
+    final budget = remaining ?? _estimateGuardDuration(text);
+    final safeBudget = budget < const Duration(seconds: 4)
+        ? const Duration(seconds: 4)
+        : budget;
     _completionGuard = Timer(
-      Duration(seconds: boundedSeconds),
+      safeBudget,
       () => _notifyComplete(sessionId),
     );
+  }
+
+  static String _sanitizeSpeechInput(String text) {
+    return text
+        .replaceAll(_reFencedCode, ' ')
+        .replaceAll(_reMarkdownAsterisks, ' ')
+        .replaceAll(_reMarkdownSymbols, ' ')
+        .replaceAll(_reEmoji, '')
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .trim();
   }
 
   /// Synthesises [text] with the selected Microsoft Edge neural voice.
@@ -238,10 +372,11 @@ class TtsService with WidgetsBindingObserver {
     final voice = _effectiveVoice;
     try {
       final client = await _edgeClient();
-      final rate = _speedMultiplier.toStringAsFixed(2);
+      // Keep synthesis rate at 1.0 and apply _speedMultiplier on AudioPlayer so
+      // cached audio remains speed-agnostic and speed is never double-applied.
       final result = await client.synthesize(
         text,
-        prosody: EdgeTtsProsody(rate: rate, pitch: '+0Hz', volume: '100'),
+        prosody: const EdgeTtsProsody(rate: '1.0', pitch: '+0Hz', volume: '100'),
       );
       final bytes = result.audioBytes;
       if (bytes.isEmpty) return null;
@@ -280,6 +415,64 @@ class TtsService with WidgetsBindingObserver {
     return WavAmplitudeAnalyzer.synthesizeSpeechEnvelope(text);
   }
 
+  /// Plays an audio source on the persistent [_player] inside [_engineLock].
+  Future<bool> _playOnPlayer({
+    required int sessionId,
+    required String text,
+    required Future<void> Function() loadSource,
+    _EdgeStreamAudioSource? streamSource,
+  }) {
+    return _withEngineLock<bool>(() async {
+      if (_disposed || sessionId == 0 || sessionId != _activeSessionId) {
+        await streamSource?.disposeSource();
+        return false;
+      }
+
+      _playerSessionId = 0;
+      _fallbackSessionId = 0;
+      _playerPlaybackStarted = false;
+
+      if (_player.processingState != ProcessingState.idle) {
+        try {
+          await _player.stop();
+          await Future<void>.delayed(const Duration(milliseconds: 30));
+        } catch (e, st) {
+          AppLogger.debug('TTS', 'Player stop before source swap: $e', e, st);
+        }
+      }
+
+      if (_disposed || sessionId != _activeSessionId) {
+        await streamSource?.disposeSource();
+        return false;
+      }
+
+      await _player.setSpeed(_speedMultiplier);
+      await loadSource();
+
+      if (_disposed || sessionId != _activeSessionId) {
+        await streamSource?.disposeSource();
+        return false;
+      }
+
+      _activeStreamSource = streamSource;
+      _playerSessionId = sessionId;
+      _activeUtteranceText = text;
+      _elapsedBeforePause = Duration.zero;
+
+      if (!_isPaused) {
+        _startCompletionGuard(sessionId, text);
+        unawaited(
+          _player.play().catchError((Object e, StackTrace st) {
+            AppLogger.warn('TTS', 'AudioPlayer play error: $e');
+            AppLogger.debug('TTS', 'AudioPlayer play error', e, st);
+            _notifyComplete(sessionId);
+          }),
+        );
+      }
+      return true;
+    });
+  }
+
   /// Plays Edge audio **as it streams in** instead of waiting for the whole
   /// synthesis. Playback starts on the first chunk (typically a few hundred
   /// ms) while the rest keeps generating. Returns `false` when no audio
@@ -295,38 +488,28 @@ class TtsService with WidgetsBindingObserver {
     _EdgeStreamAudioSource? source;
     try {
       final client = await _edgeClient();
-      final rate = _speedMultiplier.toStringAsFixed(2);
+      if (_disposed || sessionId != _activeSessionId) return false;
       final byteStream = client
           .synthesizeStream(
             text,
-            prosody: EdgeTtsProsody(rate: rate, pitch: '+0Hz', volume: '100'),
+            prosody: const EdgeTtsProsody(
+              rate: '1.0',
+              pitch: '+0Hz',
+              volume: '100',
+            ),
           )
           .where((event) => event is EdgeTtsAudioChunkEvent)
           .map((event) => (event as EdgeTtsAudioChunkEvent).chunk);
       source = _EdgeStreamAudioSource(byteStream);
       source.start();
-      onSpeechAmplitudeEnvelope?.call(
-        WavAmplitudeAnalyzer.synthesizeSpeechEnvelope(text),
-      );
-      _playerSessionId = sessionId;
-      _fallbackSessionId = 0;
-      await _player.stop();
-      await Future.delayed(const Duration(milliseconds: 60));
-      if (_speedMultiplier != 1.0) {
-        await _player.setSpeed(_speedMultiplier);
-      }
-      await _player.setAudioSource(source);
-      await _player.play();
-      AppLogger.debug(
-        'TTS',
-        'Edge stream play requested in ${stopwatch.elapsedMilliseconds}ms ($voice)',
-      );
+
+      // Wait for the first audio chunk BEFORE touching _player so timeouts or
+      // empty streams fall back immediately with zero player churn.
       final gotData = await source.firstChunk.timeout(
         _edgeSpeakTimeout,
         onTimeout: () => false,
       );
-      if (!gotData) {
-        await _player.stop();
+      if (!gotData || _disposed || sessionId != _activeSessionId) {
         await source.disposeSource();
         return false;
       }
@@ -334,6 +517,16 @@ class TtsService with WidgetsBindingObserver {
         'TTS',
         'Edge stream first audio in ${stopwatch.elapsedMilliseconds}ms ($voice)',
       );
+      onSpeechAmplitudeEnvelope?.call(
+        WavAmplitudeAnalyzer.synthesizeSpeechEnvelope(text),
+      );
+      final ready = await _playOnPlayer(
+        sessionId: sessionId,
+        text: text,
+        streamSource: source,
+        loadSource: () => _player.setAudioSource(source!),
+      );
+      if (!ready) return false;
       if (cache != null && cacheKey != null) {
         unawaited(_cacheStreamedAudio(source, cache, cacheKey));
       }
@@ -372,7 +565,8 @@ class TtsService with WidgetsBindingObserver {
   /// TTS cache or the system temp dir; callers that need a durable copy must
   /// copy it themselves (see `VoiceNoteService`).
   Future<File?> synthesizeToFile(String text) async {
-    final cleanText = text.replaceAll(_reMarkdownAsterisks, '').replaceAll(_reEmoji, '').trim();
+    final cleanText = _sanitizeSpeechInput(text);
+    if (cleanText.isEmpty) return null;
     try {
       final cache = await _audioCache();
       final cacheKey = cache == null
@@ -406,46 +600,40 @@ class TtsService with WidgetsBindingObserver {
   /// Speak [text] and wait until audio fully finishes (or [timeout] elapses).
   ///
   /// Unlike [speak] — which returns as soon as streaming begins — this method
-  /// completes only when [onComplete] fires, making it safe to `await` in
-  /// contexts that must not trigger the next action before the reply is done.
-  ///
-  /// Timeout is derived from text length (chars / 12 ≈ seconds of speech)
-  /// plus a 5-second tail, clamped between 8 s and 60 s. This prevents
-  /// blocking `_isBusy` for the full 120 s on short replies.
+  /// completes only when the session finishes, fails, or is stopped, without
+  /// overwriting [onComplete].
+  @override
   Future<void> speakAndWait(
     String text, {
     Duration? timeout,
   }) async {
-    // Estimate speaking duration from character count. 12 chars/s is a
-    // conservative average for neural TTS. Add 5 s for stream start latency.
-    final estimatedSeconds = (text.length / 12).ceil().clamp(8, 60);
-    final effectiveTimeout =
-        timeout ?? Duration(seconds: estimatedSeconds + 5);
-    final completer = Completer<void>();
-    final prev = onComplete;
-    onComplete = () {
-      onComplete = prev;
-      prev?.call();
-      if (!completer.isCompleted) completer.complete();
-    };
-    await speak(text);
-    // If speak() itself failed before audio started, complete immediately.
-    if (_activeSessionId == 0 && !completer.isCompleted) {
-      onComplete = prev;
-      completer.complete();
+    final session = await _startSpeakSession(text);
+    if (session == null) return;
+    if (timeout != null) {
+      await session.future.timeout(
+        timeout,
+        onTimeout: () {
+          if (_activeSessionId == session.id) {
+            _notifyComplete(session.id);
+          }
+        },
+      );
+      return;
     }
-    await completer.future.timeout(effectiveTimeout, onTimeout: () {
-      onComplete = prev;
-      if (!completer.isCompleted) completer.complete();
-    });
+    await session.future;
   }
 
   /// Speak text (API call + play)
   Future<void> speak(String text) async {
-    final cleanText = text.replaceAll(_reMarkdownAsterisks, '').replaceAll(_reEmoji, '').trim();
+    await _startSpeakSession(text);
+  }
+
+  Future<({int id, Future<void> future})?> _startSpeakSession(String text) async {
+    if (_disposed) return null;
+    final cleanText = _sanitizeSpeechInput(text);
     if (cleanText.isEmpty) {
       AppLogger.warn('TTS', 'Empty text provided');
-      return;
+      return null;
     }
 
     if (kDebugMode) {
@@ -455,47 +643,46 @@ class TtsService with WidgetsBindingObserver {
       );
     }
 
-    // Re-entrancy guard: if a session is already active, stop it cleanly
-    // before starting the new one. Without this, the old player keeps playing
-    // while a new session starts — when the old player finishes it fires
-    // _notifyComplete with a stale sessionId that no longer matches, which
-    // can cause onComplete to never fire (or fire at the wrong time) and
-    // create a speak→speak loop.
-    if (_activeSessionId != 0) {
-      _completionGuard?.cancel();
-      _completionGuard = null;
-      _activeSessionId = 0;
-      _playerSessionId = 0;
-      _fallbackSessionId = 0;
-      try {
-        await _player.stop();
-      } catch (_) {
-        // best-effort: failure is non-critical
-      }
-      try {
-        await _flutterTts.stop();
-      } catch (_) {
-        // best-effort: failure is non-critical
-      }
+    final completer = Completer<void>();
+    final sessionId = await _withEngineLock<int>(() async {
+      if (_disposed) return 0;
+      await _stopActiveEnginesLocked(fireComplete: false);
+      final nextId = ++_sessionCounter;
+      _activeSessionId = nextId;
+      _isPaused = false;
+      _activeUtteranceText = cleanText;
+      _elapsedBeforePause = Duration.zero;
+      lastSpokenText = cleanText;
+      _sessionCompleters[nextId] = completer;
+      return nextId;
+    });
+
+    if (sessionId == 0) {
+      if (!completer.isCompleted) completer.complete();
+      return null;
     }
 
-    final sessionId = ++_sessionCounter;
-    _activeSessionId = sessionId;
-    lastSpokenText = cleanText;
-    _startCompletionGuard(sessionId, cleanText);
     onSpeechText?.call(cleanText);
     onStart?.call();
 
+    unawaited(_driveSpeechSession(cleanText, sessionId));
+    return (id: sessionId, future: completer.future);
+  }
+
+  Future<void> _driveSpeechSession(String cleanText, int sessionId) async {
     try {
+      if (_disposed || _activeSessionId != sessionId) return;
+
       if (preferLocalCuteVoice) {
         await _speakWithFallbackTts(cleanText, sessionId);
         return;
       }
 
       // L16: a repeat of a line we have already synthesised is a file read, not
-      // a round trip to Groq. The key includes voice + model so switching voice
+      // a round trip to Edge. The key includes voice + model so switching voice
       // never plays the wrong timbre.
       final cache = await _audioCache();
+      if (_disposed || _activeSessionId != sessionId) return;
       final cacheKey = cache == null
           ? null
           : TtsAudioCache.keyFor(
@@ -505,6 +692,7 @@ class TtsService with WidgetsBindingObserver {
             );
       if (cache != null && cacheKey != null) {
         final hit = await cache.read(cacheKey);
+        if (_disposed || _activeSessionId != sessionId) return;
         if (hit != null) {
           AppLogger.debug('TTS', 'TTS cache hit for ${hit.path}');
           await _playCachedWav(hit, cleanText, sessionId);
@@ -523,11 +711,13 @@ class TtsService with WidgetsBindingObserver {
       )) {
         return;
       }
+      if (_disposed || _activeSessionId != sessionId) return;
 
       final audioBytes = await _synthesizeCloudAudio(
         cleanText,
         timeout: _edgeSpeakTimeout,
       );
+      if (_disposed || _activeSessionId != sessionId) return;
 
       if (audioBytes == null || audioBytes.isEmpty) {
         AppLogger.warn(
@@ -547,21 +737,16 @@ class TtsService with WidgetsBindingObserver {
       if (cache != null && cacheKey != null) {
         staged = await cache.store(cacheKey, audioBytes);
       }
-      // G1: stage the WAV on disk and play via DeviceFileSource so we do not
-      // hold the entire decoded payload in memory as BytesSource.
+      // G1: stage the audio on disk and play via file path so we do not hold
+      // the entire decoded payload in memory as BytesSource.
       staged ??= await _writeTempWav(audioBytes);
-      _playerSessionId = sessionId;
-      _fallbackSessionId = 0;
-      await _player.stop();
-      // #287: small yield so the stop() command is fully flushed before we
-      // swap the source and call play(). Without it some audio backends
-      // (audioplayers on Android) drop the new BytesSource or glitch.
-      await Future.delayed(const Duration(milliseconds: 100));
-      if (_speedMultiplier != 1.0) {
-        await _player.setSpeed(_speedMultiplier);
-      }
-      await _player.setFilePath(staged.path);
-      await _player.play();
+      if (_disposed || _activeSessionId != sessionId) return;
+
+      await _playOnPlayer(
+        sessionId: sessionId,
+        text: cleanText,
+        loadSource: () => _player.setFilePath(staged!.path),
+      );
       if (cache == null || cacheKey == null) {
         // Best-effort cleanup of stale temp WAV files (cached files are pruned
         // by the cache's own LRU instead).
@@ -585,16 +770,13 @@ class TtsService with WidgetsBindingObserver {
   Future<void> _playCachedWav(File file, String text, int sessionId) async {
     try {
       final amplitudeEnvelope = _envelopeFor(await file.readAsBytes(), text);
+      if (_disposed || _activeSessionId != sessionId) return;
       onSpeechAmplitudeEnvelope?.call(amplitudeEnvelope);
-      _playerSessionId = sessionId;
-      _fallbackSessionId = 0;
-      await _player.stop();
-      await Future.delayed(const Duration(milliseconds: 60));
-      if (_speedMultiplier != 1.0) {
-        await _player.setSpeed(_speedMultiplier);
-      }
-      await _player.setFilePath(file.path);
-      await _player.play();
+      await _playOnPlayer(
+        sessionId: sessionId,
+        text: text,
+        loadSource: () => _player.setFilePath(file.path),
+      );
     } on PlatformException catch (e, st) {
       AppLogger.error('TTS', 'Cached playback PlatformException', e, st);
       await _dropCachedWav(file);
@@ -616,24 +798,45 @@ class TtsService with WidgetsBindingObserver {
   }
 
   Future<void> _speakWithFallbackTts(String text, int sessionId) async {
+    if (_disposed || _activeSessionId != sessionId) return;
     try {
       final syntheticEnvelope = WavAmplitudeAnalyzer.synthesizeSpeechEnvelope(
         text,
       );
       onSpeechAmplitudeEnvelope?.call(syntheticEnvelope);
-      _fallbackSessionId = sessionId;
-      _playerSessionId = 0;
-      await _flutterTts.stop();
-      await _configureFallbackVoice();
-      final pitch = cuteVoiceMode ? 1.35 : 1.03;
-      final rate = cuteVoiceMode ? 0.50 : 0.46;
-      await _flutterTts.setPitch(pitch);
-      await _flutterTts.setSpeechRate(rate);
-      await _flutterTts.setVolume(1.0);
+      final ready = await _withEngineLock<bool>(() async {
+        if (_disposed || _activeSessionId != sessionId) return false;
+        _fallbackSessionId = sessionId;
+        _playerSessionId = 0;
+        _playerPlaybackStarted = false;
+        if (_player.processingState != ProcessingState.idle) {
+          try {
+            await _player.stop();
+          } catch (_) {
+            // best-effort: failure is non-critical
+          }
+        }
+        await _flutterTts.stop();
+        await _configureFallbackVoice();
+        final pitch = cuteVoiceMode ? 1.35 : 1.03;
+        final baseRate = cuteVoiceMode ? 0.50 : 0.46;
+        final rate = (baseRate * _speedMultiplier).clamp(0.1, 1.0).toDouble();
+        await _flutterTts.setPitch(pitch);
+        await _flutterTts.setSpeechRate(rate);
+        await _flutterTts.setVolume(1.0);
+        if (_disposed || _activeSessionId != sessionId) return false;
+        _startCompletionGuard(sessionId, text);
+        return true;
+      });
+      if (!ready) return;
 
       final result = await _flutterTts.speak(text);
       if (result != 1) {
         AppLogger.debug('TTS', 'Fallback speak returned: $result');
+        _notifyComplete(sessionId);
+      } else if (_activeSessionId == sessionId) {
+        // awaitSpeakCompletion(true) returns once speech ends on platforms
+        // where completion callback lags or is omitted.
         _notifyComplete(sessionId);
       }
     } on PlatformException catch (e, st) {
@@ -645,18 +848,96 @@ class TtsService with WidgetsBindingObserver {
     }
   }
 
-  /// Stop all audio playback and cleanup
-  Future<void> stop() async {
+  /// Pause active playback. Returns `true` when audio can resume in place, or
+  /// `false` if the underlying engine had to stop and the caller should replay.
+  @override
+  Future<bool> pause() {
+    return _withEngineLock<bool>(() async {
+      if (_disposed || _activeSessionId == 0) return false;
+      if (_isPaused) return _playerSessionId != 0;
+
+      _completionGuard?.cancel();
+      _completionGuard = null;
+      if (_playbackStartedAt != null) {
+        _elapsedBeforePause += DateTime.now().difference(_playbackStartedAt!);
+        _playbackStartedAt = null;
+      }
+
+      if (_playerSessionId != 0) {
+        try {
+          await _player.pause();
+          _isPaused = true;
+          onPause?.call();
+          return true;
+        } catch (e, st) {
+          AppLogger.warn('TTS', 'AudioPlayer pause failed: $e');
+          AppLogger.debug('TTS', 'AudioPlayer pause failed', e, st);
+        }
+      }
+
+      // Fallback FlutterTts cannot reliably resume mid-utterance; stop cleanly
+      // and return false so the queue can replay this sentence on resume.
+      await _stopActiveEnginesLocked(fireComplete: true);
+      _isPaused = true;
+      onPause?.call();
+      return false;
+    });
+  }
+
+  /// Resume paused playback.
+  @override
+  Future<void> resume() {
+    return _withEngineLock<void>(() async {
+      if (_disposed || !_isPaused) return;
+      _isPaused = false;
+      final sessionId = _activeSessionId;
+      if (sessionId == 0) return;
+
+      if (_playerSessionId != 0) {
+        await _player.setSpeed(_speedMultiplier);
+        final remaining =
+            _estimateGuardDuration(_activeUtteranceText) - _elapsedBeforePause;
+        _startCompletionGuard(
+          sessionId,
+          _activeUtteranceText,
+          remaining: remaining,
+        );
+        unawaited(
+          _player.play().catchError((Object e, StackTrace st) {
+            AppLogger.warn('TTS', 'AudioPlayer resume error: $e');
+            AppLogger.debug('TTS', 'AudioPlayer resume error', e, st);
+            _notifyComplete(sessionId);
+          }),
+        );
+        onResume?.call();
+      }
+    });
+  }
+
+  Future<void> _stopActiveEnginesLocked({required bool fireComplete}) async {
     final previous = _activeSessionId;
     _completionGuard?.cancel();
     _completionGuard = null;
     _activeSessionId = 0;
     _playerSessionId = 0;
     _fallbackSessionId = 0;
+    _playerPlaybackStarted = false;
+    _isPaused = false;
+    _activeUtteranceText = '';
+    _playbackStartedAt = null;
+    _elapsedBeforePause = Duration.zero;
     onSpeechAmplitudeEnvelope?.call(const []);
 
+    final streamSource = _activeStreamSource;
+    _activeStreamSource = null;
+    if (streamSource != null) {
+      await streamSource.disposeSource();
+    }
+
     try {
-      await _player.stop();
+      if (_player.processingState != ProcessingState.idle) {
+        await _player.stop();
+      }
     } on PlatformException catch (e, st) {
       AppLogger.error('TTS', 'Player stop PlatformException', e, st);
     } catch (e, st) {
@@ -671,25 +952,52 @@ class TtsService with WidgetsBindingObserver {
       AppLogger.error('TTS', 'FlutterTTS stop error', e, st);
     }
 
-    if (previous != 0) {
+    final pendingIds = _sessionCompleters.keys.toList(growable: false);
+    for (final id in pendingIds) {
+      _completeSessionWaiters(id);
+    }
+
+    if (fireComplete && previous != 0) {
       onComplete?.call();
     }
   }
 
+  /// Stop all audio playback and cleanup
+  @override
+  Future<void> stop() {
+    ++_sessionCounter;
+    return _withEngineLock<void>(
+      () => _stopActiveEnginesLocked(fireComplete: true),
+    );
+  }
+
   Future<void> dispose() async {
+    _disposed = true;
     await stop();
     onStart = null;
     onComplete = null;
+    onPause = null;
+    onResume = null;
     onSpeechText = null;
     onSpeechProgress = null;
     onSpeechAmplitudeEnvelope = null;
     await _playerPositionSub?.cancel();
+    await _playerEventSub?.cancel();
     await _playerCompleteSub?.cancel();
+    _playerPositionSub = null;
+    _playerEventSub = null;
     _playerCompleteSub = null;
     _completionGuard?.cancel();
     _completionGuard = null;
     _activeSessionId = 0;
-    WidgetsBinding.instance.removeObserver(this);
+    if (_observerRegistered) {
+      try {
+        WidgetsBinding.instance.removeObserver(this);
+      } catch (_) {
+        // Pure Dart test cleanup.
+      }
+      _observerRegistered = false;
+    }
     try {
       await _player.dispose();
     } on PlatformException catch (e, st) {
@@ -954,7 +1262,10 @@ class _EdgeStreamAudioSource extends StreamAudioSource {
       }
     }
 
-    controller = StreamController<List<int>>(onListen: () => unawaited(pump()));
+    controller = StreamController<List<int>>(
+      onListen: () => unawaited(pump()),
+      onCancel: _wake,
+    );
     return StreamAudioResponse(
       rangeRequestsSupported: false,
       sourceLength: null,

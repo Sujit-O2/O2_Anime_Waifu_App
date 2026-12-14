@@ -13,6 +13,7 @@ import 'package:anime_waifu/services/app_log.dart';
 import 'package:anime_waifu/services/ai/response_gate.dart';
 import 'package:anime_waifu/services/ai/kilo_gateway_service.dart';
 import 'package:anime_waifu/services/ai/ai_horde_service.dart';
+import 'package:anime_waifu/services/ai/openai_sse_stream.dart';
 import 'package:anime_waifu/services/ai/openrouter_service.dart';
 import 'package:anime_waifu/services/ai/offline_slm_service.dart';
 import 'package:anime_waifu/services/ai_personalization/offline_ai_service.dart';
@@ -213,7 +214,287 @@ class ApiService {
         requestTimeout: requestTimeout,
       ),
     );
-    return _enforceReplyLength(_sanitizeAssistantReply(reply));
+    return enforceReplyLength(sanitizeAssistantReply(reply));
+  }
+
+  static const List<String> _groqFallbackModels = [
+    'openai/gpt-oss-120b',
+    'openai/gpt-oss-20b',
+    'meta-llama/llama-4-maverick-17b-128e-instruct',
+    'meta-llama/llama-4-scout-17b-16e-instruct',
+    'llama-3.3-70b-versatile',
+    'qwen/qwen3-32b',
+    'moonshotai/kimi-k2-instruct',
+  ];
+
+  static bool _isShortModeEnabled() {
+    try {
+      return (PrefsCache.instance.getString('response_length_mode_v1') ??
+              'Normal') ==
+          'Short';
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Streams assistant text chunks as they arrive from the configured provider.
+  ///
+  /// Falls back cleanly through OpenRouter, Kilo Gateway, Groq (keys + fallback
+  /// models), AI Horde, and offline SLM/keyword responses. If a provider yields
+  /// partial chunks and fails mid-stream, the stream finishes without switching
+  /// models to avoid speaking two different replies.
+  Stream<String> streamConversation(
+    List<Map<String, dynamic>> messages, {
+    String? modelOverride,
+    bool includeCompanionContext = true,
+    Duration? requestTimeout,
+    bool Function()? isCancelled,
+  }) async* {
+    if (messages.isEmpty) {
+      throw Exception('No messages provided for conversation');
+    }
+    if (isCancelled?.call() == true) return;
+
+    final prep = await _prepareMessages(
+      messages,
+      includeCompanionContext: includeCompanionContext,
+    );
+    final preparedMessages = prep.messages;
+    final offlineMood = prep.offlineMood;
+
+    if (await _isOffline()) {
+      final offlineReply = await _generateOfflineReply(
+        preparedMessages,
+        offlineMood,
+      );
+      final cleaned = enforceReplyLength(sanitizeAssistantReply(offlineReply));
+      if (cleaned.isNotEmpty) yield cleaned;
+      return;
+    }
+
+    final cacheKey = _cacheKeyFor(preparedMessages, modelOverride);
+    final cached = _readCache(cacheKey);
+    if (cached != null) {
+      final cleaned = enforceReplyLength(sanitizeAssistantReply(cached));
+      if (cleaned.isNotEmpty) yield cleaned;
+      return;
+    }
+
+    final keys = _parseKeys();
+    final config = AppConfig();
+
+    Future<void> recordSuccess(String fullReply) async {
+      final cleaned = fullReply.trim();
+      if (cleaned.isEmpty) return;
+      final userMsg = preparedMessages.last['content']?.toString() ?? '';
+      if (userMsg.isNotEmpty) {
+        unawaited(_updateBrainArchitecture(userMsg));
+        unawaited(LongTermMemoryDb.extractAndSave(userMsg, cleaned));
+      }
+      _writeCache(cacheKey, cleaned);
+    }
+
+    Stream<String> tryOpenRouter() => OpenRouterService.instance.streamComplete(
+      preparedMessages,
+      isCancelled: isCancelled,
+    );
+
+    Stream<String> tryKilo() => KiloGatewayService.instance.streamComplete(
+      preparedMessages,
+      isCancelled: isCancelled,
+    );
+
+    final shortMode = _isShortModeEnabled();
+    final shortBuf = StringBuffer();
+    bool shortLimitReached() {
+      if (!shortMode) return false;
+      final s = shortBuf.toString();
+      if (s.length >= 180) return true;
+      final sentenceCount = RegExp(r'[.!?](?:\s|$)').allMatches(s).length;
+      return sentenceCount >= 2;
+    }
+
+    if (config.preferOpenRouter && OpenRouterService.instance.isConfigured) {
+      final buf = StringBuffer();
+      await for (final chunk in tryOpenRouter()) {
+        if (isCancelled?.call() == true) return;
+        buf.write(chunk);
+        shortBuf.write(chunk);
+        yield chunk;
+        if (shortLimitReached()) break;
+      }
+      if (buf.isNotEmpty) {
+        await recordSuccess(buf.toString());
+        return;
+      }
+    }
+
+    if (config.preferKiloGateway || keys.isEmpty) {
+      final buf = StringBuffer();
+      await for (final chunk in tryKilo()) {
+        if (isCancelled?.call() == true) return;
+        buf.write(chunk);
+        shortBuf.write(chunk);
+        yield chunk;
+        if (shortLimitReached()) break;
+      }
+      if (buf.isNotEmpty) {
+        await recordSuccess(buf.toString());
+        return;
+      }
+      AppLogger.warn(
+        'API',
+        'Kilo Gateway stream unavailable — continuing with configured provider',
+      );
+    }
+
+    if (!config.preferOpenRouter && OpenRouterService.instance.isConfigured) {
+      final buf = StringBuffer();
+      await for (final chunk in tryOpenRouter()) {
+        if (isCancelled?.call() == true) return;
+        buf.write(chunk);
+        shortBuf.write(chunk);
+        yield chunk;
+        if (shortLimitReached()) break;
+      }
+      if (buf.isNotEmpty) {
+        await recordSuccess(buf.toString());
+        return;
+      }
+    }
+
+    if (keys.isNotEmpty) {
+      final groqPrep = await _buildGroqPayload(
+        preparedMessages,
+        modelOverride: modelOverride,
+      );
+      final basePayload = groqPrep.payload;
+      final lastUserMsg = groqPrep.lastUserMsg;
+      final startIdx = _secureRandom.nextInt(keys.length);
+      for (int attempt = 0; attempt < keys.length; attempt++) {
+        if (isCancelled?.call() == true) return;
+        final idx = (startIdx + attempt) % keys.length;
+        final apiKey = keys[idx];
+        if (attempt > 0) {
+          final backoffMs = (200 * (1 << (attempt - 1))).clamp(0, 3000);
+          await Future.delayed(Duration(milliseconds: backoffMs));
+        }
+        var emittedAny = false;
+        final buf = StringBuffer();
+        try {
+          final timeout = _getDynamicTimeout(
+            basePayload['model'].toString(),
+            minimumTimeout: requestTimeout,
+          );
+          final sw = Stopwatch()..start();
+          final stream = OpenAiSseStream.streamChat(
+            client: _clientManager.client,
+            uri: Uri.parse(_effectiveUrl),
+            headers: {
+              'Authorization': 'Bearer $apiKey',
+              'Content-Type': 'application/json',
+            },
+            payload: basePayload,
+            connectTimeout: timeout,
+            isCancelled: isCancelled,
+          );
+          await for (final chunk in stream) {
+            emittedAny = true;
+            buf.write(chunk);
+            shortBuf.write(chunk);
+            yield chunk;
+            if (shortLimitReached()) break;
+          }
+          sw.stop();
+          if (emittedAny) {
+            _recordLatency(sw.elapsedMilliseconds);
+            final full = buf.toString().trim();
+            if (lastUserMsg.isNotEmpty && full.isNotEmpty) {
+              unawaited(LongTermMemoryDb.extractAndSave(lastUserMsg, full));
+            }
+            _writeCache(cacheKey, full);
+            return;
+          }
+        } on OpenAiSseHttpException catch (e) {
+          if (emittedAny) return;
+          if (e.statusCode == 429) {
+            final retryAfter = e.headers['retry-after'];
+            final seconds = retryAfter != null ? int.tryParse(retryAfter) : null;
+            if (seconds != null && seconds > 0) {
+              await Future.delayed(Duration(seconds: seconds.clamp(1, 5)));
+            }
+          }
+          AppLogger.error('API', 'Stream request failed ${e.statusCode}', e.body);
+        } catch (e, st) {
+          if (emittedAny) {
+            AppLogger.warn('API', 'Groq stream interrupted mid-reply: $e');
+            return;
+          }
+          if (_isConnectionError(e) || e is TimeoutException) {
+            _clientManager.refresh();
+          }
+          AppLogger.error('API', 'Stream key ${idx + 1} failed', e, st);
+        }
+      }
+
+      // Fallback models for Groq streaming.
+      final usedModel = modelOverride ?? _effectiveModel;
+      for (final fallback in _groqFallbackModels) {
+        if (isCancelled?.call() == true) return;
+        if (fallback == usedModel) continue;
+        final fallbackPayload = _buildFallbackPayload(basePayload, fallback);
+        final apiKey = keys[_secureRandom.nextInt(keys.length)];
+        var emittedAny = false;
+        final buf = StringBuffer();
+        try {
+          final stream = OpenAiSseStream.streamChat(
+            client: _clientManager.client,
+            uri: Uri.parse(_effectiveUrl),
+            headers: {
+              'Authorization': 'Bearer $apiKey',
+              'Content-Type': 'application/json',
+            },
+            payload: fallbackPayload,
+            connectTimeout: _getDynamicTimeout(fallback),
+            isCancelled: isCancelled,
+          );
+          await for (final chunk in stream) {
+            emittedAny = true;
+            buf.write(chunk);
+            shortBuf.write(chunk);
+            yield chunk;
+            if (shortLimitReached()) break;
+          }
+          if (emittedAny) {
+            _writeCache(cacheKey, buf.toString().trim());
+            return;
+          }
+        } catch (e, st) {
+          if (emittedAny) return;
+          if (_isConnectionError(e) || e is TimeoutException) {
+            _clientManager.refresh();
+          }
+          AppLogger.error('API', 'Fallback stream $fallback failed', e, st);
+        }
+      }
+    }
+
+    if (isCancelled?.call() == true) return;
+    final hordeReply = await AiHordeService.instance.complete(preparedMessages);
+    if (hordeReply != null && hordeReply.isNotEmpty) {
+      await recordSuccess(hordeReply);
+      yield enforceReplyLength(sanitizeAssistantReply(hordeReply));
+      return;
+    }
+
+    if (isCancelled?.call() == true) return;
+    final offlineReply = await _generateOfflineReply(
+      preparedMessages,
+      offlineMood,
+    );
+    if (offlineReply.isNotEmpty) {
+      yield enforceReplyLength(sanitizeAssistantReply(offlineReply));
+    }
   }
 
   static final RegExp _actionAsterisks = RegExp(r'\*[^*]*\*', dotAll: true);
@@ -222,6 +503,9 @@ class ApiService {
   /// Hard enforcement of the no-actions rule: free models (notably Kilo)
   /// ignore the prompt directive and emit `*actions*` / `(actions)`.
   /// Strip those spans deterministically instead of relying on obedience.
+  static String sanitizeAssistantReply(String reply) =>
+      _sanitizeAssistantReply(reply);
+
   static String _sanitizeAssistantReply(String reply) {
     var text = reply.trim();
     if (text.isEmpty) return text;
@@ -236,6 +520,8 @@ class ApiService {
 
   /// Hard enforcement of Short response-length mode: keep at most two
   /// sentences (~180 chars) regardless of how long the model rambled.
+  static String enforceReplyLength(String reply) => _enforceReplyLength(reply);
+
   static String _enforceReplyLength(String reply) {
     String mode;
     try {
@@ -260,6 +546,183 @@ class ApiService {
       }
     }
     return out.trim();
+  }
+
+  Future<({List<Map<String, dynamic>> messages, String offlineMood})>
+      _prepareMessages(
+    List<Map<String, dynamic>> messages, {
+    required bool includeCompanionContext,
+  }) async {
+    var offlineMood = 'Normal';
+    var nextMessages = messages;
+    if (includeCompanionContext && messages.isNotEmpty) {
+      try {
+        final activeProfile = await ProfileService.instance.getActiveProfile();
+        if (activeProfile != null) {
+          offlineMood = activeProfile.personality.name;
+          nextMessages = ProfileContextBuilder.addConversationStyle(
+            messages,
+            activeProfile,
+          );
+        }
+      } catch (e, st) {
+        AppLogger.warn('ApiCall', 'Profile context unavailable: $e', e, st);
+      }
+    }
+    return (messages: nextMessages, offlineMood: offlineMood);
+  }
+
+  Future<bool> _isOffline() async {
+    try {
+      final connectivityResult = await Connectivity().checkConnectivity();
+      return connectivityResult.contains(ConnectivityResult.none) ||
+          connectivityResult.isEmpty;
+    } catch (e, st) {
+      AppLogger.warn('ApiCall', 'Caught: $e', e, st);
+      return false;
+    }
+  }
+
+  Future<String> _generateOfflineReply(
+    List<Map<String, dynamic>> messages,
+    String offlineMood,
+  ) async {
+    final lastUserMsg = messages.isNotEmpty
+        ? messages.last['content']?.toString() ?? ''
+        : '';
+    final slm = await OfflineSlmService.instance.generate(
+      lastUserMsg,
+      mood: offlineMood,
+    );
+    final slmText = slm.text;
+    if (slm.isSuccess && slmText != null) return slmText;
+    return OfflineAiService.instance.generateLocalResponse(
+      lastUserMsg,
+      offlineMood,
+    );
+  }
+
+  String _cacheKeyFor(
+    List<Map<String, dynamic>> messages,
+    String? modelOverride,
+  ) {
+    final lastContent = messages.isNotEmpty
+        ? messages.last['content']?.toString() ?? ''
+        : '';
+    if (lastContent.isEmpty) return '';
+    final systemContext = messages
+        .where((message) => message['role'] == 'system')
+        .map((message) => message['content']?.toString() ?? '')
+        .join('\n');
+    final modelKey = modelOverride ?? _effectiveModel;
+    return '${lastContent.hashCode}_${systemContext.hashCode}_${modelKey.hashCode}';
+  }
+
+  String? _readCache(String cacheKey) {
+    if (cacheKey.isEmpty) return null;
+    final cached = _responseCache[cacheKey];
+    if (cached != null && DateTime.now().difference(cached.time) < _cacheTtl) {
+      AppLogger.debug('API', 'Cache hit for duplicate message');
+      return cached.content;
+    }
+    return null;
+  }
+
+  void _writeCache(String cacheKey, String content) {
+    if (cacheKey.isEmpty || content.isEmpty) return;
+    _responseCache[cacheKey] = _CachedResponse(content, DateTime.now());
+    if (_responseCache.length > _maxCacheSize) {
+      final oldest = _responseCache.entries.reduce(
+        (a, b) => a.value.time.isBefore(b.value.time) ? a : b,
+      );
+      _responseCache.remove(oldest.key);
+    }
+  }
+
+  List<String> _parseKeys() {
+    return _effectiveApiKey
+        .split(',')
+        .map((e) => e.trim())
+        .where((e) => e.isNotEmpty)
+        .toList();
+  }
+
+  Future<({Map<String, dynamic> payload, String lastUserMsg})> _buildGroqPayload(
+    List<Map<String, dynamic>> messages, {
+    String? modelOverride,
+  }) async {
+    var historyMessages = messages.where((m) => m['role'] != 'system').toList();
+    int totalChars = 0;
+    final List<Map<String, dynamic>> truncatedHistory = [];
+    for (final m in historyMessages.reversed) {
+      final msgChars = m['content']?.toString().length ?? 0;
+      if (totalChars + msgChars > 16000 && truncatedHistory.isNotEmpty) break;
+      totalChars += msgChars;
+      truncatedHistory.insert(0, m);
+    }
+    historyMessages = truncatedHistory;
+    final payloadMessages = List<Map<String, dynamic>>.from(historyMessages);
+    if (messages.isNotEmpty && messages.first['role'] == 'system') {
+      payloadMessages.insert(0, {
+        'role': 'system',
+        'content': messages.first['content'].toString(),
+      });
+    } else {
+      payloadMessages.insert(0, {'role': 'system', 'content': ''});
+    }
+
+    String lastUserMsg = '';
+    if (messages.isNotEmpty && messages.last['role'] == 'user') {
+      lastUserMsg = messages.last['content'].toString();
+      unawaited(_updateBrainArchitecture(lastUserMsg));
+    }
+
+    if (lastUserMsg.isNotEmpty) {
+      try {
+        final facts = await LongTermMemoryDb.getRelevantContext(lastUserMsg);
+        if (facts.isNotEmpty) {
+          final factStr = '\n[LONG-TERM MEMORY MATCH: ${facts.join(" | ")}]';
+          payloadMessages.first['content'] =
+              payloadMessages.first['content'].toString() + factStr;
+          if (kDebugMode) {
+            AppLogger.debug('MemoryVault', 'Injected context: $factStr');
+          }
+        }
+      } catch (e) {
+        AppLogger.error('MemoryVault', 'Override error', e);
+      }
+    }
+
+    return (
+      payload: <String, dynamic>{
+        'model': modelOverride ?? _effectiveModel,
+        'messages': payloadMessages,
+        'temperature': 0.8,
+        'max_completion_tokens': 720,
+        'top_p': 1,
+      },
+      lastUserMsg: lastUserMsg,
+    );
+  }
+
+  Map<String, dynamic> _buildFallbackPayload(
+    Map<String, dynamic> basePayload,
+    String fallbackModel,
+  ) {
+    final fallbackPayload = Map<String, dynamic>.from(basePayload);
+    fallbackPayload['model'] = fallbackModel;
+    final fallbackMessages = (fallbackPayload['messages'] as List).map((m) {
+      if (m is Map && m['content'] is List) {
+        final textParts = (m['content'] as List)
+            .where((p) => p is Map && p['type'] == 'text')
+            .map((p) => p['text'].toString())
+            .join(' ');
+        return {'role': m['role'], 'content': textParts};
+      }
+      return m;
+    }).toList();
+    fallbackPayload['messages'] = fallbackMessages;
+    return fallbackPayload;
   }
 
   Future<String> _sendConversation(

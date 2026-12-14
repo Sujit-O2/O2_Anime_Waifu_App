@@ -48,6 +48,11 @@ class ChatHeaderArea extends StatelessWidget {
   final bool mounted;
   final bool wakeEffectVisible;
   final bool isBusy;
+  final bool continuousTtsEnabled;
+  final bool isTtsPaused;
+  final VoidCallback? onToggleContinuousTts;
+  final VoidCallback? onPauseResumeTts;
+  final VoidCallback? onStopTts;
 
   const ChatHeaderArea({
     super.key,
@@ -74,9 +79,14 @@ class ChatHeaderArea extends StatelessWidget {
     required this.wakeEffectVisible,
     this.isBusy = false,
     this.autoScrollEnabled = true,
+    this.continuousTtsEnabled = true,
+    this.isTtsPaused = false,
     this.onMicTap,
     this.onAssistantModeChanged,
     this.onStopGeneration,
+    this.onToggleContinuousTts,
+    this.onPauseResumeTts,
+    this.onStopTts,
     this.onClearChat,
     this.onExportChat,
     this.onCycleAmbience,
@@ -160,7 +170,9 @@ class ChatHeaderArea extends StatelessWidget {
           final wide = constraints.maxWidth >= 600;
           final avatarSize = wide ? 52.0 : 36.0;
 
-          final statusText = isSpeaking
+          final statusText = isTtsPaused
+              ? 'SPEECH PAUSED'
+              : isSpeaking
               ? 'DECODING SPEECH...'
               : isListening
               ? 'INPUT DETECTED...'
@@ -418,6 +430,36 @@ class ChatHeaderArea extends StatelessWidget {
                   ? null
                   : () => onAssistantModeChanged!(!assistantModeEnabled),
             ),
+            control(
+              icon: continuousTtsEnabled
+                  ? Icons.volume_up_rounded
+                  : Icons.volume_off_rounded,
+              semanticLabel: continuousTtsEnabled
+                  ? 'Continuous voice reading on. Tap to mute'
+                  : 'Continuous voice reading muted. Tap to enable',
+              active: continuousTtsEnabled,
+              accent: Colors.lightBlueAccent,
+              onTap: onToggleContinuousTts,
+            ),
+            if ((isSpeaking || isTtsPaused) && onPauseResumeTts != null)
+              control(
+                icon: isTtsPaused
+                    ? Icons.play_arrow_rounded
+                    : Icons.pause_rounded,
+                semanticLabel:
+                    isTtsPaused ? 'Resume voice playback' : 'Pause voice playback',
+                active: true,
+                accent: Colors.amberAccent,
+                onTap: onPauseResumeTts,
+              ),
+            if ((isSpeaking || isTtsPaused) && onStopTts != null)
+              control(
+                icon: Icons.stop_circle_outlined,
+                semanticLabel: 'Stop current speech',
+                active: true,
+                accent: Colors.redAccent,
+                onTap: onStopTts,
+              ),
             if (isBusy && onStopGeneration != null)
               control(
                 icon: Icons.stop_rounded,

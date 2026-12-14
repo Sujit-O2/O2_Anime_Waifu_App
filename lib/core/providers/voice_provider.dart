@@ -22,6 +22,23 @@ class VoiceProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  // ── Continuous TTS playback session ────────────────────────────────────────
+  bool _continuousTtsEnabled = true;
+  bool get continuousTtsEnabled => _continuousTtsEnabled;
+  set continuousTtsEnabled(bool v) {
+    if (_continuousTtsEnabled == v) return;
+    _continuousTtsEnabled = v;
+    notifyListeners();
+  }
+
+  bool _isTtsPaused = false;
+  bool get isTtsPaused => _isTtsPaused;
+  set isTtsPaused(bool v) {
+    if (_isTtsPaused == v) return;
+    _isTtsPaused = v;
+    notifyListeners();
+  }
+
   bool _assistantModeEnabled = false;
   bool get assistantModeEnabled => _assistantModeEnabled;
   set assistantModeEnabled(bool v) {

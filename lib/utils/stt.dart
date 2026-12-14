@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:anime_waifu/services/audio_voice/voice_emotion_service.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show MethodChannel, PlatformException;
 import 'package:injectable/injectable.dart';
 import 'package:speech_to_text/speech_to_text.dart' as stt;
@@ -57,11 +58,18 @@ class SpeechService {
   String _lastForwardedFinal = '';
   DateTime? _lastForwardedFinalAt;
   bool _finalDelivered = false;
+  bool _doneEmitted = false;
+  bool _cancelledThisSession = false;
 
   // Backup for the platform's own silence detection: if no new partial
   // arrives for [silencePauseDuration] we force the recogniser to finalise.
   Timer? _silenceTimer;
   String _lastPartialText = '';
+  String _pendingPartial = '';
+  Completer<void>? _finalWaiter;
+
+  @visibleForTesting
+  Future<void> Function()? onStopPluginOverride;
 
   static const Duration _duplicateFinalWindow = Duration(seconds: 2);
 
@@ -165,6 +173,14 @@ class SpeechService {
       _available = await _speech.initialize(
         onError: (error) {
           AppLogger.debug('STT', 'speech_to_text error: ${error.errorMsg}');
+          _cancelSilenceWatchdog();
+          final waiter = _finalWaiter;
+          if (waiter != null && !waiter.isCompleted) {
+            waiter.complete();
+          }
+          if (!_speech.isListening && _state != SttState.stopping) {
+            _setState(SttState.idle);
+          }
           onError?.call(error.errorMsg);
         },
         onStatus: _handlePluginStatus,
@@ -232,7 +248,10 @@ class SpeechService {
 
     _setState(SttState.starting);
     _finalDelivered = false;
+    _doneEmitted = false;
+    _cancelledThisSession = false;
     _lastPartialText = '';
+    _pendingPartial = '';
     _silenceTimer?.cancel();
     _silenceTimer = null;
     try {
@@ -256,33 +275,10 @@ class SpeechService {
       }
       await _speech.listen(
         onResult: (result) {
-          final text = result.recognizedWords.trim();
-          if (result.finalResult) {
-            _silenceTimer?.cancel();
-            _silenceTimer = null;
-            if (_finalDelivered) return; // duplicate final from the plugin
-            _finalDelivered = true;
-            final now = DateTime.now();
-            final lastAt = _lastForwardedFinalAt;
-            if (text.isNotEmpty &&
-                text == _lastForwardedFinal &&
-                lastAt != null &&
-                now.difference(lastAt) < _duplicateFinalWindow) {
-              AppLogger.debug('STT', 'Ignoring duplicate final result');
-              _setState(SttState.idle);
-              onStatus?.call('done');
-              return;
-            }
-            _lastForwardedFinal = text;
-            _lastForwardedFinalAt = now;
-            onResult?.call(text, true);
-            _setState(SttState.idle);
-            onStatus?.call('done');
-          } else {
-            if (_finalDelivered) return; // late partial after the final
-            onResult?.call(text, false);
-            _armSilenceWatchdog(text);
-          }
+          _handlePluginResult(
+            result.recognizedWords,
+            finalResult: result.finalResult,
+          );
         },
         onSoundLevelChange: (level) {
           _lastSoundLevel = level;
@@ -327,6 +323,76 @@ class SpeechService {
     }
   }
 
+  /// Processes a recognition callback from the plugin (exposed for unit tests).
+  @visibleForTesting
+  void handlePluginResultForTest(
+    String words, {
+    required bool finalResult,
+  }) => _handlePluginResult(words, finalResult: finalResult);
+
+  /// Simulates an active listening session for silence/partial tests.
+  @visibleForTesting
+  void beginTestListeningSession() {
+    _finalDelivered = false;
+    _doneEmitted = false;
+    _cancelledThisSession = false;
+    _lastPartialText = '';
+    _pendingPartial = '';
+    _silenceTimer?.cancel();
+    _silenceTimer = null;
+    _setState(SttState.listening);
+  }
+
+  void _handlePluginResult(String words, {required bool finalResult}) {
+    final text = words.trim();
+    if (finalResult) {
+      if (_finalDelivered || _cancelledThisSession) return;
+      _deliverFinal(text, emitDoneStatus: _state != SttState.stopping);
+    } else {
+      if (_finalDelivered || _cancelledThisSession) return;
+      if (text.isNotEmpty) {
+        _pendingPartial = text;
+      }
+      onResult?.call(text, false);
+      _armSilenceWatchdog(text);
+    }
+  }
+
+  void _deliverFinal(String text, {required bool emitDoneStatus}) {
+    _cancelSilenceWatchdog();
+    _pendingPartial = '';
+    if (_finalDelivered) return;
+    _finalDelivered = true;
+    final waiter = _finalWaiter;
+    if (waiter != null && !waiter.isCompleted) {
+      waiter.complete();
+    }
+
+    final now = DateTime.now();
+    final lastAt = _lastForwardedFinalAt;
+    if (text.isNotEmpty &&
+        text == _lastForwardedFinal &&
+        lastAt != null &&
+        now.difference(lastAt) < _duplicateFinalWindow) {
+      AppLogger.debug('STT', 'Ignoring duplicate final result');
+      if (emitDoneStatus && !_doneEmitted) {
+        _setState(SttState.idle);
+        _doneEmitted = true;
+        onStatus?.call('done');
+      }
+      return;
+    }
+
+    _lastForwardedFinal = text;
+    _lastForwardedFinalAt = now;
+    onResult?.call(text, true);
+    if (emitDoneStatus && !_doneEmitted) {
+      _setState(SttState.idle);
+      _doneEmitted = true;
+      onStatus?.call('done');
+    }
+  }
+
   /// (Re)arms the silence watchdog after a changed partial result.
   ///
   /// The platform recogniser is normally configured with `pauseFor:
@@ -339,7 +405,7 @@ class SpeechService {
     _silenceTimer?.cancel();
     _silenceTimer = Timer(silencePauseDuration, () {
       _silenceTimer = null;
-      if (!_speech.isListening) return;
+      if (!listening && !_speech.isListening) return;
       AppLogger.debug('STT', 'Silence watchdog fired — finalizing utterance');
       unawaited(stopListening());
     });
@@ -358,10 +424,27 @@ class SpeechService {
     } else if (status == stt.SpeechToText.doneStatus ||
         status == stt.SpeechToText.notListeningStatus) {
       _cancelSilenceWatchdog();
-      _setState(SttState.idle);
-      onStatus?.call(
-        status == stt.SpeechToText.doneStatus ? 'done' : 'notListening',
-      );
+      final pending = _pendingPartial;
+      if (!_finalDelivered &&
+          !_cancelledThisSession &&
+          _state != SttState.stopping &&
+          pending.trim().isNotEmpty) {
+        // Android terminated recognition naturally after partials without
+        // emitting finalResult: submit the buffered utterance cleanly.
+        _deliverFinal(pending, emitDoneStatus: false);
+      }
+      _pendingPartial = '';
+      if (_state != SttState.stopping) {
+        _setState(SttState.idle);
+      }
+      if (!_doneEmitted) {
+        if (status == stt.SpeechToText.doneStatus) {
+          _doneEmitted = true;
+        }
+        onStatus?.call(
+          status == stt.SpeechToText.doneStatus ? 'done' : 'notListening',
+        );
+      }
     }
   }
 
@@ -371,26 +454,61 @@ class SpeechService {
 
   Future<void> _stopExclusive() async {
     if (_state == SttState.stopping) return;
-    _cancelSilenceWatchdog();
+    _silenceTimer?.cancel();
+    _silenceTimer = null;
+    final pending = _pendingPartial;
     final wasActive = listening || _speech.isListening;
     _setState(SttState.stopping);
+    Completer<void>? waiter;
+    if (!_finalDelivered &&
+        !_cancelledThisSession &&
+        pending.trim().isNotEmpty) {
+      waiter = _finalWaiter = Completer<void>();
+    }
     try {
-      if (_initialized && wasActive) {
+      if (onStopPluginOverride != null) {
+        await onStopPluginOverride!();
+      } else if (_initialized && wasActive) {
         await _speech.stop();
+      }
+      if (waiter != null && !_finalDelivered && !_cancelledThisSession) {
+        await waiter.future.timeout(
+          const Duration(milliseconds: 50),
+          onTimeout: () {},
+        );
       }
     } catch (e, st) {
       AppLogger.error('STT', 'speech_to_text stop failed', e, st);
       onError?.call('speech_stop_failed: $e');
     } finally {
+      _finalWaiter = null;
+      _lastPartialText = '';
+      if (!_finalDelivered &&
+          !_cancelledThisSession &&
+          pending.trim().isNotEmpty) {
+        _pendingPartial = '';
+        _deliverFinal(pending, emitDoneStatus: false);
+      } else {
+        _pendingPartial = '';
+      }
       _setState(SttState.idle);
-      if (wasActive) onStatus?.call('done');
+      if ((wasActive || _finalDelivered) && !_doneEmitted) {
+        _doneEmitted = true;
+        onStatus?.call('done');
+      }
     }
   }
 
   Future<void> cancel() => _runExclusive(_cancelExclusive);
 
   Future<void> _cancelExclusive() async {
+    _cancelledThisSession = true;
+    _pendingPartial = '';
     _cancelSilenceWatchdog();
+    final waiter = _finalWaiter;
+    if (waiter != null && !waiter.isCompleted) {
+      waiter.complete();
+    }
     _setState(SttState.stopping);
     try {
       if (_initialized) await _speech.cancel();
@@ -405,8 +523,15 @@ class SpeechService {
   Future<bool> recover() => _runExclusive(_recoverExclusive);
 
   Future<bool> _recoverExclusive() async {
+    _cancelledThisSession = true;
+    _pendingPartial = '';
     _cancelSilenceWatchdog();
+    final waiter = _finalWaiter;
+    if (waiter != null && !waiter.isCompleted) {
+      waiter.complete();
+    }
     _finalDelivered = false;
+    _doneEmitted = false;
     try {
       if (_initialized) await _speech.cancel();
     } catch (_) {

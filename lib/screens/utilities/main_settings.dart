@@ -135,6 +135,7 @@ class _SettingsPageState extends State<SettingsPage> {
   bool get _dailyRitualAutoShow => _sp.dailyRitualAutoShow;
   bool get _assistantModeEnabled => _vp.assistantModeEnabled;
   bool get _isAutoListening => _vp.isAutoListening;
+  bool get _continuousTtsEnabled => _vp.continuousTtsEnabled;
   bool get _isSpeaking => _cp.isSpeaking;
   bool get _liteModeEnabled => _sp.liteModeEnabled;
   bool get _proactiveEnabled => _cp.proactiveEnabled;
@@ -283,7 +284,22 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   Future<void> _toggleAutoListen() async {
-    _vp.isAutoListening = !_vp.isAutoListening;
+    final next = !_vp.isAutoListening;
+    _vp.isAutoListening = next;
+    if (next && !_vp.continuousTtsEnabled) {
+      _vp.continuousTtsEnabled = true;
+      await PrefsCache.instance.setBool(PrefsKeys.ttsEnabled, true);
+    }
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _toggleContinuousTts() async {
+    final next = !_vp.continuousTtsEnabled;
+    _vp.continuousTtsEnabled = next;
+    await PrefsCache.instance.setBool(PrefsKeys.ttsEnabled, next);
+    if (!next && _isSpeaking) {
+      await _ttsService.stop();
+    }
     if (mounted) setState(() {});
   }
 
@@ -305,7 +321,10 @@ class _SettingsPageState extends State<SettingsPage> {
   Future<void> _toggleShowChatHint() => _sp.toggleShowChatHint();
   Future<void> _setResponseLength(String v) => _sp.setResponseLength(v);
   Future<void> _setChatTextSize(String v) => _sp.setChatTextSize(v);
-  Future<void> _setTtsSpeed(double v) => _sp.setTtsSpeed(v);
+  Future<void> _setTtsSpeed(double v) async {
+    _ttsService.speed = v;
+    await _sp.setTtsSpeed(v);
+  }
   Future<void> _setWallpaperBrightness(double v, {bool persist = true}) =>
       _sp.setWallpaperBrightness(v, persist: persist);
 
@@ -349,6 +368,7 @@ class _SettingsPageState extends State<SettingsPage> {
       ),
     );
     _ttsService.configure(voiceOverride: _voiceModel);
+    _ttsService.speed = _ttsSpeed;
     final spokenName = _voiceModel
         .replaceAll('Neural', '')
         .replaceAll('-', ' ')
@@ -971,6 +991,16 @@ class _SettingsPageState extends State<SettingsPage> {
                             ),
                           ],
                         ),
+                      ),
+                      _settingsTile(
+                        icon: Icons.record_voice_over_rounded,
+                        label: 'Continuous Voice Reading',
+                        subtitle: _continuousTtsEnabled
+                            ? 'Automatically reads AI responses aloud'
+                            : 'Voice reading muted',
+                        value: _continuousTtsEnabled,
+                        onChanged: (_) => _toggleContinuousTts(),
+                        activeColor: primary,
                       ),
                       _settingsTile(
                         icon: Icons.mic,

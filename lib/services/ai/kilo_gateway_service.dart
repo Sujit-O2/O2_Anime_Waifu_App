@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:anime_waifu/core/app_config.dart';
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
+import 'package:anime_waifu/services/ai/openai_sse_stream.dart';
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
@@ -125,6 +126,95 @@ class KiloGatewayService {
     }
 
     return null;
+  }
+
+  /// Streams completion text deltas from Kilo Gateway, falling back through
+  /// candidate models if a candidate fails before emitting any tokens.
+  Stream<String> streamComplete(
+    List<Map<String, dynamic>> messages, {
+    String? model,
+    Duration timeout = const Duration(seconds: 10),
+    bool Function()? isCancelled,
+  }) async* {
+    if (messages.isEmpty || isCancelled?.call() == true) return;
+
+    final textMessages = _textOnly(messages);
+    final config = AppConfig();
+    String userModel = '';
+    try {
+      userModel = PrefsCache.instance.getString('kilo_model_v1') ?? '';
+    } catch (_) {
+      userModel = '';
+    }
+    final explicit = (model ?? userModel).trim();
+    final envModel = config.kiloModel.trim();
+    final candidates = <String>{};
+    void addCandidate(String m) {
+      if (m.isNotEmpty && !candidates.contains(m)) candidates.add(m);
+    }
+
+    if (explicit.isNotEmpty) {
+      addCandidate(explicit);
+    } else {
+      addCandidate(defaultModel);
+      addCandidate(envModel);
+    }
+    for (final fallback in fallbackModels) {
+      addCandidate(fallback);
+    }
+    final baseUrl = config.kiloBaseUrl.trim();
+    final uri = Uri.parse(baseUrl.isEmpty ? defaultBaseUrl : baseUrl);
+
+    for (final candidate in candidates) {
+      if (isCancelled?.call() == true) return;
+      final candidateTimeout =
+          candidate.contains('ultra') ||
+              candidate.contains('550b') ||
+              candidate.contains('nano-omni')
+          ? const Duration(seconds: 22)
+          : timeout;
+      var emittedAny = false;
+      try {
+        final stream = OpenAiSseStream.streamChat(
+          client: _client,
+          uri: uri,
+          headers: const {'Content-Type': 'application/json'},
+          payload: {
+            'model': candidate,
+            'messages': textMessages,
+            'temperature': 0.8,
+            'max_tokens': 720,
+            'top_p': 1,
+            'reasoning': const {'enabled': false},
+            'chat_template_kwargs': const {'enable_thinking': false},
+          },
+          connectTimeout: candidateTimeout,
+          isCancelled: isCancelled,
+        );
+        await for (final delta in stream) {
+          emittedAny = true;
+          yield delta;
+        }
+        if (emittedAny) {
+          AppLogger.info('Kilo', 'Streamed response from $candidate');
+          return;
+        }
+      } catch (error, stackTrace) {
+        if (emittedAny) {
+          AppLogger.warn(
+            'Kilo',
+            'Stream interrupted mid-response for $candidate: $error',
+          );
+          return;
+        }
+        AppLogger.error(
+          'Kilo',
+          'Stream request failed for $candidate',
+          error,
+          stackTrace,
+        );
+      }
+    }
   }
 
   String _extractContent(String body) {

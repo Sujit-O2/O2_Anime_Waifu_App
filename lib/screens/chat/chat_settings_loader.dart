@@ -65,9 +65,11 @@ ChatSettingsSnapshot loadChatSettings({
       prefs.getBool('flutter.advanced_strict_wake') ?? false;
 
   final voiceModel = prefs.getString(PrefsKeys.voiceModel) ?? 'english';
+  final ttsEnabled = prefs.getBool(PrefsKeys.ttsEnabled) ?? true;
   final persona = prefs.getString(personaPrefKey) ?? 'Default';
 
   // Provider-managed settings:
+  vp.continuousTtsEnabled = ttsEnabled;
   sp.dualVoiceEnabled = dualVoiceEnabled;
   sp.dualVoiceSecondary = dualVoiceSecondary;
   sp.liteModeEnabled = liteModeEnabled;
