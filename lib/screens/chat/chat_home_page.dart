@@ -666,10 +666,11 @@ class _ChatHomePageState extends State<ChatHomePage>
         _animationController.reset();
         AvatarLipSyncService.instance.stop();
         if (_isAutoListening) {
-          // Brief pause so the mic does not immediately capture the tail of
-          // the speaker audio and loop on our own voice.
+          // Pause after TTS ends so the mic cannot capture the speaker tail
+          // and loop back as a new user message. 2 s covers Android reverb
+          // decay; 800 ms was too short on most devices.
           unawaited(() async {
-            await Future<void>.delayed(const Duration(milliseconds: 800));
+            await Future<void>.delayed(const Duration(milliseconds: 2000));
             if (!mounted ||
                 _isDisposed ||
                 !_isAutoListening ||
@@ -685,7 +686,7 @@ class _ChatHomePageState extends State<ChatHomePage>
           // Same echo pause before re-arming the wake word, so it cannot
           // trigger on the tail of our own spoken reply.
           unawaited(() async {
-            await Future<void>.delayed(const Duration(milliseconds: 800));
+            await Future<void>.delayed(const Duration(milliseconds: 2000));
             if (!mounted || _isDisposed) return;
             await _ensureWakeWordActive();
           }());
@@ -2782,18 +2783,15 @@ class _ChatHomePageState extends State<ChatHomePage>
     // (We removed the old behavior of stopping _wakeWordService here).
 
     // While an actual mic/audio flow is active, keep wake engine paused.
-    // Only block when STT is actively recording (not just when auto-listen mode is enabled).
-    // NOTE: Do NOT check _speechService.listening alone here — the speech_to_text
-    // plugin's MediaRecorder initialization briefly sets listening=true,
-    // which falsely kills our AudioRecord. The app-level flags below already
-    // cover all real STT usage (wake→STT sets _suspendWakeWord, auto-listen
-    // sets _isAutoListening, etc.)
-    if (_isSpeaking ||
-        _isBusy ||
+    // Note: _isSpeaking is intentionally NOT blocked here — the ONNX wake
+    // word engine uses AudioRecord on a separate audio session from
+    // MediaPlayer (TTS), so they coexist fine. Blocking on _isSpeaking
+    // prevented the wake word from ever re-arming after a TTS reply.
+    if (_isBusy ||
         (_isAutoListening && _speechService.listening)) {
       AppLogger.info(
         'WakeGuard',
-        'Blocked: speaking=$_isSpeaking busy=$_isBusy autoListen=$_isAutoListening sttListening=${_speechService.listening}',
+        'Blocked: busy=$_isBusy autoListen=$_isAutoListening sttListening=${_speechService.listening}',
       );
       if (_wakeWordService.isRunning) {
         await _wakeWordService.stop().timeout(
@@ -5072,7 +5070,7 @@ class _ChatHomePageState extends State<ChatHomePage>
       // Echo-delay guard: same 800 ms pause used by the auto-listen path so
       // the microphone cannot immediately pick up the tail of the speaker
       // audio and loop the conversation on our own voice.
-      await Future<void>.delayed(const Duration(milliseconds: 800));
+      await Future<void>.delayed(const Duration(milliseconds: 2000));
       if (!mounted || _isDisposed) return;
     }
 
