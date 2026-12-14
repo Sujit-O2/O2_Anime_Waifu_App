@@ -80,7 +80,7 @@ class KiloGatewayService {
           candidate.contains('ultra') ||
               candidate.contains('550b') ||
               candidate.contains('nano-omni')
-          ? const Duration(seconds: 45)
+          ? const Duration(seconds: 20)
           : timeout;
       try {
         final response = await _client

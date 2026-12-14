@@ -408,10 +408,19 @@ class TtsService with WidgetsBindingObserver {
   /// Unlike [speak] — which returns as soon as streaming begins — this method
   /// completes only when [onComplete] fires, making it safe to `await` in
   /// contexts that must not trigger the next action before the reply is done.
+  ///
+  /// Timeout is derived from text length (chars / 12 ≈ seconds of speech)
+  /// plus a 5-second tail, clamped between 8 s and 60 s. This prevents
+  /// blocking `_isBusy` for the full 120 s on short replies.
   Future<void> speakAndWait(
     String text, {
-    Duration timeout = const Duration(seconds: 120),
+    Duration? timeout,
   }) async {
+    // Estimate speaking duration from character count. 12 chars/s is a
+    // conservative average for neural TTS. Add 5 s for stream start latency.
+    final estimatedSeconds = (text.length / 12).ceil().clamp(8, 60);
+    final effectiveTimeout =
+        timeout ?? Duration(seconds: estimatedSeconds + 5);
     final completer = Completer<void>();
     final prev = onComplete;
     onComplete = () {
@@ -425,7 +434,7 @@ class TtsService with WidgetsBindingObserver {
       onComplete = prev;
       completer.complete();
     }
-    await completer.future.timeout(timeout, onTimeout: () {
+    await completer.future.timeout(effectiveTimeout, onTimeout: () {
       onComplete = prev;
       if (!completer.isCompleted) completer.complete();
     });

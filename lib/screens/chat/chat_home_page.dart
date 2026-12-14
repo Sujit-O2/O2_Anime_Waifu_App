@@ -4455,6 +4455,17 @@ class _ChatHomePageState extends State<ChatHomePage>
           ).timeout(const Duration(seconds: 5), onTimeout: () {});
         }
         if (shouldSpeak) {
+          // Clear _isBusy before speaking so the wake word can re-arm and
+          // the user can send a new message while Zero Two is still talking.
+          // _isSpeaking stays true during playback as the TTS guard.
+          if (generation == _apiGeneration) {
+            _busyTimer?.cancel();
+            _apiDispatchInFlight = false;
+            if (mounted) setState(() => _isBusy = false);
+            else _isBusy = false;
+            _suspendWakeWord = false;
+            _scrollToBottom();
+          }
           await _speakAssistantText(assistantText);
         }
       } else {
