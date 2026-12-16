@@ -51,8 +51,6 @@ class ChatHeaderArea extends StatelessWidget {
   final bool continuousTtsEnabled;
   final bool isTtsPaused;
   final VoidCallback? onToggleContinuousTts;
-  final VoidCallback? onPauseResumeTts;
-  final VoidCallback? onStopTts;
 
   const ChatHeaderArea({
     super.key,
@@ -85,8 +83,6 @@ class ChatHeaderArea extends StatelessWidget {
     this.onAssistantModeChanged,
     this.onStopGeneration,
     this.onToggleContinuousTts,
-    this.onPauseResumeTts,
-    this.onStopTts,
     this.onClearChat,
     this.onExportChat,
     this.onCycleAmbience,
@@ -441,25 +437,6 @@ class ChatHeaderArea extends StatelessWidget {
               accent: Colors.lightBlueAccent,
               onTap: onToggleContinuousTts,
             ),
-            if ((isSpeaking || isTtsPaused) && onPauseResumeTts != null)
-              control(
-                icon: isTtsPaused
-                    ? Icons.play_arrow_rounded
-                    : Icons.pause_rounded,
-                semanticLabel:
-                    isTtsPaused ? 'Resume voice playback' : 'Pause voice playback',
-                active: true,
-                accent: Colors.amberAccent,
-                onTap: onPauseResumeTts,
-              ),
-            if ((isSpeaking || isTtsPaused) && onStopTts != null)
-              control(
-                icon: Icons.stop_circle_outlined,
-                semanticLabel: 'Stop current speech',
-                active: true,
-                accent: Colors.redAccent,
-                onTap: onStopTts,
-              ),
             if (isBusy && onStopGeneration != null)
               control(
                 icon: Icons.stop_rounded,

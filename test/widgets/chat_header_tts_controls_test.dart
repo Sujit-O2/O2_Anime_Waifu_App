@@ -50,107 +50,96 @@ void main() {
     expect(notifications, 2);
   });
 
-  testWidgets('ChatHeaderArea renders continuous TTS, pause/resume and stop controls', (
-    tester,
-  ) async {
-    var toggleCalls = 0;
-    var pauseResumeCalls = 0;
-    var stopCalls = 0;
-    final textController = TextEditingController();
-    addTearDown(textController.dispose);
+  testWidgets(
+    'ChatHeaderArea renders continuous TTS without duplicate playback controls',
+    (tester) async {
+      var toggleCalls = 0;
+      final textController = TextEditingController();
+      addTearDown(textController.dispose);
 
-    ChatHeaderArea buildHeader({
-      required bool isSpeaking,
-      required bool continuousTtsEnabled,
-      required bool isTtsPaused,
-    }) {
-      return ChatHeaderArea(
-        isSpeaking: isSpeaking,
-        isListening: false,
-        wakeWordEnabledByUser: false,
-        wakeWordRunning: false,
-        apiKeyStatus: 'Connected',
-        liteModeEnabled: false,
-        imageProviderFor: ({required assetPath, required customPath}) =>
-            MemoryImage(transparentPng),
-        chatImageAsset: 'assets/images/logo.png',
-        effectiveChatCustomPath: null,
-        onLogoTap: () {},
-        assistantModeEnabled: false,
-        isChatSearchActive: false,
-        onChatSearchActiveChanged: (_) {},
-        onChatSearchClear: () => textController.clear(),
-        wakeWordReady: false,
-        initWakeWord: () async {},
-        ensureWakeWordActive: () async {},
-        mounted: true,
-        wakeEffectVisible: false,
-        continuousTtsEnabled: continuousTtsEnabled,
-        isTtsPaused: isTtsPaused,
-        onToggleContinuousTts: () => toggleCalls++,
-        onPauseResumeTts: () => pauseResumeCalls++,
-        onStopTts: () => stopCalls++,
+      ChatHeaderArea buildHeader({
+        required bool isSpeaking,
+        required bool continuousTtsEnabled,
+        required bool isTtsPaused,
+      }) {
+        return ChatHeaderArea(
+          isSpeaking: isSpeaking,
+          isListening: false,
+          wakeWordEnabledByUser: false,
+          wakeWordRunning: false,
+          apiKeyStatus: 'Connected',
+          liteModeEnabled: false,
+          imageProviderFor: ({required assetPath, required customPath}) =>
+              MemoryImage(transparentPng),
+          chatImageAsset: 'assets/images/logo.png',
+          effectiveChatCustomPath: null,
+          onLogoTap: () {},
+          assistantModeEnabled: false,
+          isChatSearchActive: false,
+          onChatSearchActiveChanged: (_) {},
+          onChatSearchClear: () => textController.clear(),
+          wakeWordReady: false,
+          initWakeWord: () async {},
+          ensureWakeWordActive: () async {},
+          mounted: true,
+          wakeEffectVisible: false,
+          continuousTtsEnabled: continuousTtsEnabled,
+          isTtsPaused: isTtsPaused,
+          onToggleContinuousTts: () => toggleCalls++,
+        );
+      }
+
+      // Idle with continuous TTS enabled: speaker icon present, pause/stop hidden.
+      await tester.pumpWidget(
+        wrapHeader(
+          buildHeader(
+            isSpeaking: false,
+            continuousTtsEnabled: true,
+            isTtsPaused: false,
+          ),
+        ),
       );
-    }
+      await tester.pump(const Duration(milliseconds: 550));
 
-    // Idle with continuous TTS enabled: speaker icon present, pause/stop hidden.
-    await tester.pumpWidget(
-      wrapHeader(
-        buildHeader(
-          isSpeaking: false,
-          continuousTtsEnabled: true,
-          isTtsPaused: false,
+      expect(find.byIcon(Icons.volume_up_rounded), findsOneWidget);
+      expect(find.byIcon(Icons.pause_rounded), findsNothing);
+      expect(find.byIcon(Icons.stop_circle_outlined), findsNothing);
+
+      await tester.tap(find.byIcon(Icons.volume_up_rounded));
+      await tester.pump();
+      expect(toggleCalls, 1);
+
+      // Playback controls live in the player bar, not the header.
+      await tester.pumpWidget(
+        wrapHeader(
+          buildHeader(
+            isSpeaking: true,
+            continuousTtsEnabled: true,
+            isTtsPaused: false,
+          ),
         ),
-      ),
-    );
-    await tester.pump(const Duration(milliseconds: 550));
+      );
+      await tester.pump(const Duration(milliseconds: 550));
 
-    expect(find.byIcon(Icons.volume_up_rounded), findsOneWidget);
-    expect(find.byIcon(Icons.pause_rounded), findsNothing);
-    expect(find.byIcon(Icons.stop_circle_outlined), findsNothing);
+      expect(find.text('DECODING SPEECH...'), findsOneWidget);
+      expect(find.byIcon(Icons.pause_rounded), findsNothing);
+      expect(find.byIcon(Icons.stop_circle_outlined), findsNothing);
 
-    await tester.tap(find.byIcon(Icons.volume_up_rounded));
-    await tester.pump();
-    expect(toggleCalls, 1);
-
-    // Speaking state: pause and stop controls appear.
-    await tester.pumpWidget(
-      wrapHeader(
-        buildHeader(
-          isSpeaking: true,
-          continuousTtsEnabled: true,
-          isTtsPaused: false,
+      // Paused state is reflected in status; playback buttons stay in the player.
+      await tester.pumpWidget(
+        wrapHeader(
+          buildHeader(
+            isSpeaking: false,
+            continuousTtsEnabled: true,
+            isTtsPaused: true,
+          ),
         ),
-      ),
-    );
-    await tester.pump(const Duration(milliseconds: 550));
+      );
+      await tester.pump(const Duration(milliseconds: 550));
 
-    expect(find.text('DECODING SPEECH...'), findsOneWidget);
-    expect(find.byIcon(Icons.pause_rounded), findsOneWidget);
-    expect(find.byIcon(Icons.stop_circle_outlined), findsOneWidget);
-
-    await tester.tap(find.byIcon(Icons.pause_rounded));
-    await tester.pump();
-    expect(pauseResumeCalls, 1);
-
-    await tester.tap(find.byIcon(Icons.stop_circle_outlined));
-    await tester.pump();
-    expect(stopCalls, 1);
-
-    // Paused state: status shows SPEECH PAUSED and play/resume icon appears.
-    await tester.pumpWidget(
-      wrapHeader(
-        buildHeader(
-          isSpeaking: false,
-          continuousTtsEnabled: true,
-          isTtsPaused: true,
-        ),
-      ),
-    );
-    await tester.pump(const Duration(milliseconds: 550));
-
-    expect(find.text('SPEECH PAUSED'), findsOneWidget);
-    expect(find.byIcon(Icons.play_arrow_rounded), findsOneWidget);
-    expect(find.byIcon(Icons.stop_circle_outlined), findsOneWidget);
-  });
+      expect(find.text('SPEECH PAUSED'), findsOneWidget);
+      expect(find.byIcon(Icons.play_arrow_rounded), findsNothing);
+      expect(find.byIcon(Icons.stop_circle_outlined), findsNothing);
+    },
+  );
 }

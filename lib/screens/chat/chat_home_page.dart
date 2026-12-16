@@ -347,6 +347,9 @@ class _ChatHomePageState extends State<ChatHomePage>
   late final TtsSentenceQueue _ttsQueue = TtsSentenceQueue(tts: _ttsService);
   String _lastSpokenText = '';
   DateTime? _lastSpeechEndedAt;
+  String _lastFinalVoiceTranscript = '';
+  DateTime? _lastFinalVoiceTranscriptAt;
+  static const Duration _duplicateVoiceTranscriptWindow = Duration(seconds: 3);
   bool _showScrollToBottom = false;
   bool _cancelGenerationRequested = false;
   Timer? _scrollDebounceTimer;
@@ -718,6 +721,14 @@ class _ChatHomePageState extends State<ChatHomePage>
       AvatarLipSyncService.instance.start();
     };
     _ttsQueue.onPlaybackDrain = () {
+      // The speech service sees sentence-sized queue items. Keep the complete
+      // assistant reply for echo detection so the mic can reject an earlier
+      // sentence that comes back after the final sentence has finished.
+      final completedReply = _lastAssistantMessageText();
+      if (completedReply != null && completedReply.trim().isNotEmpty) {
+        _lastSpokenText = completedReply;
+        _ttsService.lastSpokenText = completedReply;
+      }
       _onTtsPlaybackComplete();
     };
     _ttsQueue.addListener(_onTtsQueueChanged);
@@ -3420,6 +3431,26 @@ class _ChatHomePageState extends State<ChatHomePage>
     return hits / heardWords.length >= 0.6;
   }
 
+  bool _isDuplicateFinalVoiceTranscript(String transcript) {
+    final normalized = transcript
+        .toLowerCase()
+        .replaceAll(RegExp(r'[\p{P}\p{S}\s]+', unicode: true), '')
+        .trim();
+    if (normalized.isEmpty) return false;
+
+    final now = DateTime.now();
+    final lastAt = _lastFinalVoiceTranscriptAt;
+    if (normalized == _lastFinalVoiceTranscript &&
+        lastAt != null &&
+        now.difference(lastAt) <= _duplicateVoiceTranscriptWindow) {
+      return true;
+    }
+
+    _lastFinalVoiceTranscript = normalized;
+    _lastFinalVoiceTranscriptAt = now;
+    return false;
+  }
+
   void _handleSpeechResult(String text, bool isFinal) {
     if (!mounted) return;
     _resetIdleTimer();
@@ -3491,6 +3522,15 @@ class _ChatHomePageState extends State<ChatHomePage>
               await _startContinuousListening();
             }
           }());
+        } else {
+          unawaited(_ensureWakeWordActive());
+        }
+        return;
+      }
+      if (_isDuplicateFinalVoiceTranscript(cleanedText)) {
+        AppLogger.debug('Speech', 'Ignoring duplicate final transcript');
+        if (_isAutoListening) {
+          _scheduleAutoListenRestart(delay: const Duration(milliseconds: 800));
         } else {
           unawaited(_ensureWakeWordActive());
         }
@@ -5993,8 +6033,6 @@ class _ChatHomePageState extends State<ChatHomePage>
       continuousTtsEnabled: _continuousTtsEnabled,
       isTtsPaused: _isTtsPaused,
       onToggleContinuousTts: _toggleContinuousTts,
-      onPauseResumeTts: _pauseResumeTts,
-      onStopTts: _stopTtsPlayback,
     );
   }
 
