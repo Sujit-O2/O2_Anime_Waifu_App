@@ -49,6 +49,7 @@ class _EdgeVoicePickerPageState extends State<EdgeVoicePickerPage> {
   String _gender = '';
   String? _previewingVoice;
   bool _synthesizingPreview = false;
+  int _previewRequestId = 0;
   String? _selectedVoice;
 
   @override
@@ -58,11 +59,11 @@ class _EdgeVoicePickerPageState extends State<EdgeVoicePickerPage> {
     _voicesFuture = EdgeTtsVoiceCatalog.loadVoices();
     _playerSub = _previewPlayer.playerStateStream.listen((state) {
       if (!mounted) return;
-      if (state.processingState == ProcessingState.completed ||
-          state.processingState == ProcessingState.idle) {
-        if (_previewingVoice != null) {
-          setState(() => _previewingVoice = null);
-        }
+      if (state.processingState == ProcessingState.completed &&
+          _previewPlayer.processingState == ProcessingState.completed &&
+          !_synthesizingPreview &&
+          _previewingVoice != null) {
+        setState(() => _previewingVoice = null);
       }
     });
   }
@@ -78,11 +79,18 @@ class _EdgeVoicePickerPageState extends State<EdgeVoicePickerPage> {
   Future<void> _previewVoice(EdgeTtsVoice voice) async {
     if (_synthesizingPreview) return;
     if (_previewingVoice == voice.shortName) {
+      ++_previewRequestId;
       await _previewPlayer.stop();
-      if (mounted) setState(() => _previewingVoice = null);
+      if (mounted) {
+        setState(() {
+          _previewingVoice = null;
+          _synthesizingPreview = false;
+        });
+      }
       return;
     }
 
+    final requestId = ++_previewRequestId;
     setState(() {
       _synthesizingPreview = true;
       _previewingVoice = voice.shortName;
@@ -102,6 +110,9 @@ class _EdgeVoicePickerPageState extends State<EdgeVoicePickerPage> {
       await file.writeAsBytes(result.audioBytes, flush: true);
       await _previewPlayer.stop();
       await _previewPlayer.setFilePath(file.path);
+      if (mounted && requestId == _previewRequestId) {
+        setState(() => _synthesizingPreview = false);
+      }
       await _previewPlayer.play();
     } catch (e, st) {
       AppLogger.debug(
@@ -110,15 +121,26 @@ class _EdgeVoicePickerPageState extends State<EdgeVoicePickerPage> {
         e,
         st,
       );
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Could not preview ${voice.shortName}')),
-      );
-      setState(() => _previewingVoice = null);
+      if (mounted && requestId == _previewRequestId) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not preview ${voice.shortName}')),
+        );
+        setState(() => _previewingVoice = null);
+      }
     } finally {
-      await client?.close();
-      if (mounted && _previewingVoice == voice.shortName) {
-        setState(() => _synthesizingPreview = false);
+      try {
+        await client?.close();
+      } catch (e, st) {
+        AppLogger.debug(
+          'EdgeVoicePicker',
+          'Preview client close failed',
+          e,
+          st,
+        );
+      } finally {
+        if (mounted && requestId == _previewRequestId) {
+          setState(() => _synthesizingPreview = false);
+        }
       }
     }
   }
