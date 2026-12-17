@@ -322,8 +322,8 @@ class _WatchlistPageState extends State<WatchlistPage>
     if (_gridView) {
       return GridView.builder(
         padding: const EdgeInsets.all(12),
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 3,
+        gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+          maxCrossAxisExtent: 160,
           childAspectRatio: 0.55,
           crossAxisSpacing: 10,
           mainAxisSpacing: 10,

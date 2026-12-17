@@ -1716,8 +1716,8 @@ class _MangaTabBodyState extends State<_MangaTabBody>
             (context, i) => _buildCard(items[i]),
             childCount: items.length,
           ),
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 3,
+          gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+            maxCrossAxisExtent: 160,
             crossAxisSpacing: 10,
             mainAxisSpacing: 14,
             childAspectRatio: 0.54,

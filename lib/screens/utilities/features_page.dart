@@ -65,6 +65,7 @@ class FeaturesPage extends StatelessWidget {
     final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     final sections = _aboutFeatureSections();
     return Container(
+      width: double.infinity,
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.04),
@@ -330,41 +331,49 @@ class FeaturesPage extends StatelessWidget {
   Widget _buildCmd(String title, String example) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Expanded(
-            flex: 2,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final titleText = Text(
+            title,
+            style: GoogleFonts.outfit(
+              color: Colors.white.withValues(alpha: 0.7),
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+            ),
+          );
+          final exampleBox = Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            decoration: BoxDecoration(
+              color: Colors.black26,
+              borderRadius: BorderRadius.circular(6),
+              border: Border.all(color: Colors.white12),
+            ),
             child: Text(
-              title,
+              example,
               style: GoogleFonts.outfit(
-                color: Colors.white.withValues(alpha: 0.7),
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
+                color: Colors.white,
+                fontSize: 11,
+                fontStyle: FontStyle.italic,
               ),
             ),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            flex: 3,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-              decoration: BoxDecoration(
-                color: Colors.black26,
-                borderRadius: BorderRadius.circular(6),
-                border: Border.all(color: Colors.white12),
-              ),
-              child: Text(
-                example,
-                style: GoogleFonts.outfit(
-                  color: Colors.white,
-                  fontSize: 11,
-                  fontStyle: FontStyle.italic,
-                ),
-              ),
-            ),
-          ),
-        ],
+          );
+
+          if (constraints.maxWidth < 360) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [titleText, const SizedBox(height: 4), exampleBox],
+            );
+          }
+
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Expanded(flex: 2, child: titleText),
+              const SizedBox(width: 8),
+              Expanded(flex: 3, child: exampleBox),
+            ],
+          );
+        },
       ),
     );
   }

@@ -885,8 +885,8 @@ class _AnimeSectionPageState extends State<AnimeSectionPage> {
                           physics: const NeverScrollableScrollPhysics(),
                           padding: const EdgeInsets.all(12),
                           gridDelegate:
-                              const SliverGridDelegateWithFixedCrossAxisCount(
-                                crossAxisCount: 3,
+                              const SliverGridDelegateWithMaxCrossAxisExtent(
+                                maxCrossAxisExtent: 160,
                                 childAspectRatio: 0.52,
                                 crossAxisSpacing: 10,
                                 mainAxisSpacing: 10,

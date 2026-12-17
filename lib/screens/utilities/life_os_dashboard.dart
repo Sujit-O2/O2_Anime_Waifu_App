@@ -741,8 +741,8 @@ class _LifeOsDashboardState extends State<LifeOsDashboard>
           GridView.builder(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 3,
+            gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+              maxCrossAxisExtent: 150,
               mainAxisSpacing: 12,
               crossAxisSpacing: 12,
               childAspectRatio: 0.9,

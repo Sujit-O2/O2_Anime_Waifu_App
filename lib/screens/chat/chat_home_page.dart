@@ -4967,11 +4967,10 @@ class _ChatHomePageState extends State<ChatHomePage>
     _animationController.reset();
     AvatarLipSyncService.instance.stop();
     if (_isAutoListening) {
-      // Pause after TTS ends so the mic cannot capture the speaker tail
-      // and loop back as a new user message. 2 s covers Android reverb
-      // decay; 800 ms was too short on most devices.
+      // Leave a short gap for the speaker tail, then let the echo guard reject
+      // any delayed transcript instead of making users wait several seconds.
       unawaited(() async {
-        await Future<void>.delayed(const Duration(milliseconds: 2000));
+        await Future<void>.delayed(const Duration(milliseconds: 500));
         if (!mounted ||
             _isDisposed ||
             !_isAutoListening ||
@@ -4989,7 +4988,7 @@ class _ChatHomePageState extends State<ChatHomePage>
       // Same echo pause before re-arming the wake word, so it cannot
       // trigger on the tail of our own spoken reply.
       unawaited(() async {
-        await Future<void>.delayed(const Duration(milliseconds: 2000));
+        await Future<void>.delayed(const Duration(milliseconds: 500));
         if (!mounted ||
             _isDisposed ||
             _isSpeaking ||

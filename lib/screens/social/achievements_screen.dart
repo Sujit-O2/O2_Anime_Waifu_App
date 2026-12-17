@@ -264,8 +264,8 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
                             );
                           }, childCount: AchievementsService.all.length),
                           gridDelegate:
-                              const SliverGridDelegateWithFixedCrossAxisCount(
-                                crossAxisCount: 3,
+                              const SliverGridDelegateWithMaxCrossAxisExtent(
+                                maxCrossAxisExtent: 150,
                                 mainAxisSpacing: 12,
                                 crossAxisSpacing: 12,
                                 childAspectRatio: 0.8,

@@ -487,7 +487,7 @@ class _SettingsPageState extends State<SettingsPage> {
     return SafeArea(
       top: false,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const SizedBox(height: 8),
           O2PageHeader(
@@ -541,7 +541,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 physics: const BouncingScrollPhysics(),
                 padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     _settingsSectionCard('ACCOUNT', [
                       _buildProfileSummaryCard(tokens, primary),
@@ -3410,7 +3410,7 @@ class _SettingsPageState extends State<SettingsPage> {
       child: Padding(
         padding: const EdgeInsets.only(bottom: 14),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             GestureDetector(
               onTap: () => setState(() {

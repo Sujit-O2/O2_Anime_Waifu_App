@@ -365,8 +365,8 @@ class _GachaCollectorPageState extends State<GachaCollectorPage>
                       : GridView.builder(
                           padding: const EdgeInsets.symmetric(horizontal: 12),
                           gridDelegate:
-                              const SliverGridDelegateWithFixedCrossAxisCount(
-                                crossAxisCount: 4,
+                              const SliverGridDelegateWithMaxCrossAxisExtent(
+                                maxCrossAxisExtent: 112,
                                 childAspectRatio: 0.7,
                                 crossAxisSpacing: 8,
                                 mainAxisSpacing: 8,

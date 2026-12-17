@@ -279,10 +279,11 @@ class _ThemeAccentPageState extends State<ThemeAccentPage> {
             GridView.builder(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 5,
+              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                maxCrossAxisExtent: 56,
                 crossAxisSpacing: 12,
                 mainAxisSpacing: 12,
+                childAspectRatio: 1,
               ),
               itemCount: _accentColors.length,
               itemBuilder: (BuildContext context, int index) {

@@ -1899,20 +1899,31 @@ class _FeaturesHubPageState extends State<FeaturesHubPage>
                             ),
                           ),
                           const SizedBox(height: 10),
-                          GridView.builder(
-                            shrinkWrap: true,
-                            physics: const NeverScrollableScrollPhysics(),
-                            gridDelegate:
-                                const SliverGridDelegateWithFixedCrossAxisCount(
-                                  crossAxisCount: 3,
-                                  mainAxisSpacing: 8,
-                                  crossAxisSpacing: 8,
-                                  childAspectRatio: 0.92,
-                                ),
-                            itemCount: cat.items.length,
-                            itemBuilder: (ctx, j) {
-                              final item = cat.items[j];
-                              return _buildFeatureItem(item, cat.color);
+                          LayoutBuilder(
+                            builder: (context, constraints) {
+                              final columns = constraints.maxWidth < 380
+                                  ? 2
+                                  : constraints.maxWidth < 620
+                                  ? 3
+                                  : 4;
+                              return GridView.builder(
+                                shrinkWrap: true,
+                                physics: const NeverScrollableScrollPhysics(),
+                                gridDelegate:
+                                    SliverGridDelegateWithFixedCrossAxisCount(
+                                      crossAxisCount: columns,
+                                      mainAxisSpacing: 8,
+                                      crossAxisSpacing: 8,
+                                      childAspectRatio: columns == 2
+                                          ? 1.1
+                                          : 0.92,
+                                    ),
+                                itemCount: cat.items.length,
+                                itemBuilder: (ctx, j) {
+                                  final item = cat.items[j];
+                                  return _buildFeatureItem(item, cat.color);
+                                },
+                              );
                             },
                           ),
                         ],

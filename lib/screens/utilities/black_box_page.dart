@@ -166,7 +166,7 @@ class _BlackBoxPageState extends State<BlackBoxPage> {
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Row(
               children: [
@@ -191,11 +191,15 @@ class _BlackBoxPageState extends State<BlackBoxPage> {
             const SizedBox(height: 10),
             Row(
               children: [
-                Text(
-                  'Samples cached: ${_recent.isEmpty ? '—' : _recent.length}'
-                  '${_live != null ? ' · last ${_hhmm(_live!.t)}' : ''}',
+                Expanded(
+                  child: Text(
+                    'Samples cached: ${_recent.isEmpty ? '—' : _recent.length}'
+                    '${_live != null ? ' · last ${_hhmm(_live!.t)}' : ''}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
-                const Spacer(),
+                const SizedBox(width: 8),
                 TextButton(onPressed: _clear, child: const Text('Clear log')),
               ],
             ),
@@ -225,47 +229,64 @@ class _BlackBoxPageState extends State<BlackBoxPage> {
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             const Text(
               'Live snapshot',
               style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 10),
-            GridView.count(
-              crossAxisCount: 4,
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              childAspectRatio: 1.5,
-              children: items
-                  .map(
-                    (m) => Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(m.icon, size: 18, color: accent),
-                        const SizedBox(height: 4),
-                        Text(
-                          m.value,
-                          style: const TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                          ),
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final columns = constraints.maxWidth < 380
+                    ? 2
+                    : constraints.maxWidth < 560
+                    ? 3
+                    : 4;
+                return GridView.count(
+                  crossAxisCount: columns,
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  childAspectRatio: columns == 2 ? 1.8 : 1.5,
+                  children: items
+                      .map(
+                        (m) => Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(m.icon, size: 18, color: accent),
+                            const SizedBox(height: 4),
+                            Text(
+                              m.value,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            Text(
+                              m.label,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                fontSize: 10,
+                                color: Colors.grey,
+                              ),
+                            ),
+                          ],
                         ),
-                        Text(
-                          m.label,
-                          style: const TextStyle(
-                            fontSize: 10,
-                            color: Colors.grey,
-                          ),
-                        ),
-                      ],
-                    ),
-                  )
-                  .toList(),
+                      )
+                      .toList(),
+                );
+              },
             ),
             const SizedBox(height: 6),
             Text(
               'Foreground: ${s.fg.isEmpty ? '—' : s.fg}',
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
               style: const TextStyle(fontSize: 11, color: Colors.grey),
             ),
           ],
@@ -292,7 +313,7 @@ class _BlackBoxPageState extends State<BlackBoxPage> {
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             const Text(
               'Recent timeline (last 2h)',
@@ -343,36 +364,47 @@ class _BlackBoxPageState extends State<BlackBoxPage> {
                       : Colors.white.withValues(alpha: 0.04),
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: Row(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text(
-                      _hhmm(s.t),
-                      style: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                      ),
+                    Row(
+                      children: [
+                        Text(
+                          _hhmm(s.t),
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            'RAM ${s.memPct.toStringAsFixed(0)}% · CPU ${s.cpu.toStringAsFixed(0)}%'
+                            ' · ${s.bat}%',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontSize: 12),
+                          ),
+                        ),
+                        if (s.low)
+                          const Text(
+                            ' LOW',
+                            style: TextStyle(fontSize: 10, color: Colors.red),
+                          ),
+                      ],
                     ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        'RAM ${s.memPct.toStringAsFixed(0)}% · CPU ${s.cpu.toStringAsFixed(0)}%'
-                        ' · ${s.bat}%',
-                        style: const TextStyle(fontSize: 12),
-                      ),
-                    ),
-                    if (s.ev.isNotEmpty)
+                    if (s.ev.isNotEmpty) ...[
+                      const SizedBox(height: 2),
                       Text(
                         s.ev,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           fontSize: 10,
                           color: Colors.cyan,
                         ),
                       ),
-                    if (s.low)
-                      const Text(
-                        ' LOW',
-                        style: TextStyle(fontSize: 10, color: Colors.red),
-                      ),
+                    ],
                   ],
                 ),
               );
@@ -393,7 +425,7 @@ class _BlackBoxPageState extends State<BlackBoxPage> {
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Row(
               children: [
@@ -468,7 +500,7 @@ class _BlackBoxPageState extends State<BlackBoxPage> {
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             const Text(
               'Investigate backward',

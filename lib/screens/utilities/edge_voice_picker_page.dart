@@ -42,6 +42,8 @@ class _EdgeVoicePickerPageState extends State<EdgeVoicePickerPage> {
   final TextEditingController _searchController = TextEditingController();
   final AudioPlayer _previewPlayer = AudioPlayer();
   StreamSubscription<PlayerState>? _playerSub;
+  Future<void> _playerOperations = Future<void>.value();
+  FlutterEdgeTts? _activePreviewClient;
 
   late Future<List<EdgeTtsVoice>> _voicesFuture;
   String _query = '';
@@ -70,6 +72,10 @@ class _EdgeVoicePickerPageState extends State<EdgeVoicePickerPage> {
 
   @override
   void dispose() {
+    ++_previewRequestId;
+    final client = _activePreviewClient;
+    _activePreviewClient = null;
+    if (client != null) _closePreviewClient(client);
     _searchController.dispose();
     unawaited(_playerSub?.cancel());
     unawaited(_previewPlayer.dispose());
@@ -77,10 +83,12 @@ class _EdgeVoicePickerPageState extends State<EdgeVoicePickerPage> {
   }
 
   Future<void> _previewVoice(EdgeTtsVoice voice) async {
-    if (_synthesizingPreview) return;
     if (_previewingVoice == voice.shortName) {
       ++_previewRequestId;
-      await _previewPlayer.stop();
+      final client = _activePreviewClient;
+      _activePreviewClient = null;
+      if (client != null) _closePreviewClient(client);
+      await _queuePlayerOperation(() => _previewPlayer.stop());
       if (mounted) {
         setState(() {
           _previewingVoice = null;
@@ -91,10 +99,14 @@ class _EdgeVoicePickerPageState extends State<EdgeVoicePickerPage> {
     }
 
     final requestId = ++_previewRequestId;
+    final previousClient = _activePreviewClient;
+    _activePreviewClient = null;
+    if (previousClient != null) _closePreviewClient(previousClient);
     setState(() {
       _synthesizingPreview = true;
       _previewingVoice = voice.shortName;
     });
+    unawaited(_queuePlayerOperation(() => _previewPlayer.stop()));
 
     FlutterEdgeTts? client;
     try {
@@ -102,18 +114,44 @@ class _EdgeVoicePickerPageState extends State<EdgeVoicePickerPage> {
         voice: voice.shortName,
         outputFormat: EdgeTtsOutputFormat.audio24Khz48KbitrateMonoMp3,
       );
+      if (requestId != _previewRequestId) {
+        await client.close();
+        return;
+      }
+      _activePreviewClient = client;
       final result = await client.synthesize(_previewTextFor(voice));
+      if (!mounted || requestId != _previewRequestId) return;
       final dir = await getTemporaryDirectory();
+      if (!mounted || requestId != _previewRequestId) return;
       final file = File(
         '${dir.path}${Platform.pathSeparator}edge_preview_${voice.shortName}.mp3',
       );
       await file.writeAsBytes(result.audioBytes, flush: true);
-      await _previewPlayer.stop();
-      await _previewPlayer.setFilePath(file.path);
-      if (mounted && requestId == _previewRequestId) {
+      if (!mounted || requestId != _previewRequestId) return;
+      await _queuePlayerOperation(() async {
+        if (!mounted || requestId != _previewRequestId) return;
+        await _previewPlayer.stop();
+        if (!mounted || requestId != _previewRequestId) return;
+        await _previewPlayer.setFilePath(file.path);
+        if (!mounted || requestId != _previewRequestId) {
+          await _previewPlayer.stop();
+          return;
+        }
         setState(() => _synthesizingPreview = false);
-      }
-      await _previewPlayer.play();
+        unawaited(
+          _previewPlayer.play().catchError((Object error, StackTrace stack) {
+            AppLogger.debug(
+              'EdgeVoicePicker',
+              'Preview playback failed for ${voice.shortName}',
+              error,
+              stack,
+            );
+            if (mounted && requestId == _previewRequestId) {
+              setState(() => _previewingVoice = null);
+            }
+          }),
+        );
+      });
     } catch (e, st) {
       AppLogger.debug(
         'EdgeVoicePicker',
@@ -138,11 +176,46 @@ class _EdgeVoicePickerPageState extends State<EdgeVoicePickerPage> {
           st,
         );
       } finally {
+        if (identical(_activePreviewClient, client)) {
+          _activePreviewClient = null;
+        }
         if (mounted && requestId == _previewRequestId) {
           setState(() => _synthesizingPreview = false);
         }
       }
     }
+  }
+
+  Future<void> _queuePlayerOperation(Future<void> Function() operation) {
+    final completed = Completer<void>();
+    _playerOperations = _playerOperations.then((_) async {
+      try {
+        await operation();
+      } catch (error, stack) {
+        AppLogger.debug(
+          'EdgeVoicePicker',
+          'Preview player operation failed',
+          error,
+          stack,
+        );
+      } finally {
+        completed.complete();
+      }
+    });
+    return completed.future;
+  }
+
+  void _closePreviewClient(FlutterEdgeTts client) {
+    unawaited(
+      client.close().catchError((Object error, StackTrace stack) {
+        AppLogger.debug(
+          'EdgeVoicePicker',
+          'Preview client close failed',
+          error,
+          stack,
+        );
+      }),
+    );
   }
 
   void _selectVoice(EdgeTtsVoice voice) {
@@ -418,12 +491,8 @@ class _EdgeVoicePickerPageState extends State<EdgeVoicePickerPage> {
                                               .colorScheme
                                               .onSurfaceVariant,
                                     ),
-                                    onPressed:
-                                        _synthesizingPreview && !previewing
-                                            ? null
-                                            : () => unawaited(
-                                                  _previewVoice(voice),
-                                                ),
+                                    onPressed: () =>
+                                        unawaited(_previewVoice(voice)),
                                   ),
                                 ),
                                 const SizedBox(width: 4),

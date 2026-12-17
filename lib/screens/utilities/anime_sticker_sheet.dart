@@ -230,8 +230,8 @@ class _AnimeStickerSheetState extends State<AnimeStickerSheet>
                     padding: const EdgeInsets.all(16),
                     child: GridView.builder(
                       gridDelegate:
-                          const SliverGridDelegateWithFixedCrossAxisCount(
-                            crossAxisCount: 6,
+                          const SliverGridDelegateWithMaxCrossAxisExtent(
+                            maxCrossAxisExtent: 72,
                             crossAxisSpacing: 8,
                             mainAxisSpacing: 8,
                           ),
