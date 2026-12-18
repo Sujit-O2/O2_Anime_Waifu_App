@@ -283,9 +283,14 @@ class _ChatHomePageState extends State<ChatHomePage>
   // This getter now delegates to SystemPromptBuilder for testability.
   // Future: move remaining ChatHomePage responsibilities (API, TTS, STT) to dedicated services.
   String get _zeroTwoSystemPrompt {
+    final hasFullPromptOverride =
+        _devSystemQuery.isNotEmpty || _waifuPromptOverride.trim().isNotEmpty;
     final basePrompt = SystemPromptBuilder.buildPrompt(
       selectedPersona: _selectedPersona,
-      customRules: _customRules,
+      // In normal chat, custom rules are appended after the profile context
+      // below so later profile guidance cannot bury or contradict them. Full
+      // prompt overrides keep their existing short-circuit behavior.
+      customRules: hasFullPromptOverride ? _customRules : '',
       waifuPromptOverride: _waifuPromptOverride,
       phase2PromptExtras: _phase2PromptExtras,
       devSystemQuery: _devSystemQuery,
@@ -293,9 +298,21 @@ class _ChatHomePageState extends State<ChatHomePage>
     );
     final profileProvider = context.read<CompanionProfileProvider>();
     final activeProfile = profileProvider.active;
-    return activeProfile == null
-        ? basePrompt
-        : '$basePrompt\n\n${ProfileContextBuilder.buildSystemPrompt(activeProfile, memories: profileProvider.activeMemories)}';
+    final profilePrompt = activeProfile == null
+        ? ''
+        : ProfileContextBuilder.buildSystemPrompt(
+            activeProfile,
+            memories: profileProvider.activeMemories,
+          );
+    final combinedPrompt = [basePrompt, profilePrompt]
+        .where((section) => section.trim().isNotEmpty)
+        .join('\n\n');
+    final customRules = _customRules.trim();
+    if (hasFullPromptOverride || customRules.isEmpty) return combinedPrompt;
+    return [
+      combinedPrompt,
+      'USER-DEFINED CHAT RULES — follow these over persona and tone guidance:\n$customRules',
+    ].join('\n\n');
   }
 
   String get _chatHistoryId => _cp.chatHistoryId;

@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [Unreleased] — 2026-12-18
+
+### AI Chat Rule Following
+- Switched Kilo's default from Nemotron 3.5 Lightning to Nemotron 3.5 Super VL and migrated stored Lightning selections.
+- Enabled Kilo model reasoning, lowered sampling temperature, and moved explicit custom chat rules after companion profile guidance.
+- Updated the Kilo model picker and fallback to currently available free models.
+
 ## [Unreleased] — 2026-12-12
 
 ### 🎙️ Keyless Voice Stack Rebuild (Chat / STT / TTS)

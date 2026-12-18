@@ -606,16 +606,43 @@ class ApiService {
     List<Map<String, dynamic>> messages,
     String? modelOverride,
   ) {
-    final lastContent = messages.isNotEmpty
-        ? messages.last['content']?.toString() ?? ''
-        : '';
-    if (lastContent.isEmpty) return '';
-    final systemContext = messages
-        .where((message) => message['role'] == 'system')
-        .map((message) => message['content']?.toString() ?? '')
+    String contentForKey(Object? content) {
+      if (content is String) return content;
+      if (content is List) {
+        return content
+            .whereType<Map<String, dynamic>>()
+            .map((part) {
+              if (part['type'] == 'text') return part['text']?.toString() ?? '';
+              if (part['type'] == 'image_url') return '[image]';
+              return '';
+            })
+            .where((part) => part.isNotEmpty)
+            .join('\n');
+      }
+      return content?.toString() ?? '';
+    }
+
+    final conversationContext = messages
+        .map(
+          (message) =>
+              '${message['role'] ?? ''}:${contentForKey(message['content'])}',
+        )
         .join('\n');
-    final modelKey = modelOverride ?? _effectiveModel;
-    return '${lastContent.hashCode}_${systemContext.hashCode}_${modelKey.hashCode}';
+    if (conversationContext.trim().isEmpty) return '';
+
+    final config = AppConfig();
+    final String modelKey;
+    if (modelOverride != null) {
+      modelKey = modelOverride;
+    } else if (config.preferOpenRouter &&
+        OpenRouterService.instance.isConfigured) {
+      modelKey = 'openrouter:${config.openRouterModel}';
+    } else if (config.preferKiloGateway || _parseKeys().isEmpty) {
+      modelKey = 'kilo:${KiloGatewayService.instance.effectiveModel}';
+    } else {
+      modelKey = 'groq:$_effectiveModel';
+    }
+    return '${conversationContext.hashCode}_${modelKey.hashCode}';
   }
 
   String? _readCache(String cacheKey) {

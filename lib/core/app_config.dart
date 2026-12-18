@@ -156,7 +156,7 @@ class AppConfig {
   bool get preferKiloGateway => aiProvider == 'kilo';
 
   String get kiloModel =>
-      _read('KILO_MODEL', fallback: 'nvidia/nemotron-3.5-lightning:free');
+      _read('KILO_MODEL', fallback: 'nvidia/nemotron-3.5-super-vl:free');
   String get kiloBaseUrl => _read(
     'KILO_API_URL',
     fallback: 'https://ai-gateway.kilo.ai/api/v1/chat/completions',

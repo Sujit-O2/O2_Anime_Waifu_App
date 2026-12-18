@@ -1,6 +1,7 @@
 import 'package:anime_waifu/services/waifu_profile_applier.dart';
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'package:anime_waifu/core/app_config.dart';
+import 'package:anime_waifu/services/ai/kilo_gateway_service.dart';
 import 'dart:async';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:convert';
@@ -2014,26 +2015,18 @@ class _SettingsPageState extends State<SettingsPage> {
                             const SizedBox(height: 8),
                             for (final entry in const [
                               (
-                                'nvidia/nemotron-3.5-lightning:free',
-                                'Lightning — Default, fastest (~1s)',
-                              ),
-                              (
-                                'nvidia/nemotron-3.5-super-vl:free',
-                                'Super-VL — balanced',
+                                KiloGatewayService.defaultModel,
+                                'Super VL — Default, best instruction following',
                               ),
                               (
                                 'nvidia/nemotron-3-ultra-550b-a55b:free',
-                                'Ultra 550B — smartest, slow (~30s)',
-                              ),
-                              (
-                                'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free',
-                                'Nano-Omni — slow (~40s)',
+                                'Ultra 550B — larger model, slower',
                               ),
                             ])
                               Builder(
                                 builder: (context) {
                                   final effective = _sp.kiloModel.isEmpty
-                                      ? 'nvidia/nemotron-3.5-lightning:free'
+                                      ? KiloGatewayService.defaultModel
                                       : _sp.kiloModel;
                                   final sel = effective == entry.$1;
                                   return GestureDetector(

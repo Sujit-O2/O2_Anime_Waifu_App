@@ -20,22 +20,71 @@ class KiloGatewayService {
 
   static const String defaultBaseUrl =
       'https://ai-gateway.kilo.ai/api/v1/chat/completions';
-  static const String defaultModel = 'nvidia/nemotron-3.5-lightning:free';
+  static const String defaultModel = 'nvidia/nemotron-3.5-super-vl:free';
+  static const String legacyFastModel =
+      'nvidia/nemotron-3.5-lightning:free';
 
-  /// Free Kilo models offered in the Settings model picker, fastest first.
+  /// Current free Kilo models offered in the Settings model picker.
   static const List<String> pickerModels = <String>[
-    'nvidia/nemotron-3.5-lightning:free',
-    'nvidia/nemotron-3.5-super-vl:free',
+    defaultModel,
     'nvidia/nemotron-3-ultra-550b-a55b:free',
-    'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free',
   ];
 
   static const List<String> fallbackModels = <String>[
-    'nvidia/nemotron-3.5-lightning:free',
-    'nvidia/nemotron-3.5-super-vl:free',
+    defaultModel,
+    'nvidia/nemotron-3-ultra-550b-a55b:free',
   ];
 
   final http.Client _client = CertificatePinningClient();
+
+  /// The model that chat will try first, including stored settings and legacy
+  /// preference migration from the weaker Lightning default.
+  String get effectiveModel {
+    String userModel = '';
+    try {
+      userModel = PrefsCache.instance.getString('kilo_model_v1') ?? '';
+    } catch (_) {
+      userModel = '';
+    }
+    final configured = userModel.trim().isNotEmpty
+        ? userModel.trim()
+        : AppConfig().kiloModel.trim();
+    return _canonicalModel(configured);
+  }
+
+  static String _canonicalModel(String model) {
+    if (model.isEmpty || model == legacyFastModel) return defaultModel;
+    return model;
+  }
+
+  List<String> _candidateModels({String? model}) {
+    final config = AppConfig();
+    String userModel = '';
+    try {
+      userModel = PrefsCache.instance.getString('kilo_model_v1') ?? '';
+    } catch (_) {
+      userModel = '';
+    }
+
+    final requested = (model ?? userModel).trim();
+    final configured = config.kiloModel.trim();
+    final candidates = <String>{};
+    void addCandidate(String candidate) {
+      if (candidate.isNotEmpty) candidates.add(_canonicalModel(candidate));
+    }
+
+    if (requested.isNotEmpty) {
+      addCandidate(requested);
+    } else if (configured.isNotEmpty) {
+      addCandidate(configured);
+    } else {
+      addCandidate(defaultModel);
+    }
+    for (final fallback in fallbackModels) {
+      addCandidate(fallback);
+    }
+    return candidates.toList(growable: false);
+  }
 
   Future<String?> complete(
     List<Map<String, dynamic>> messages, {
@@ -46,41 +95,14 @@ class KiloGatewayService {
 
     final textMessages = _textOnly(messages);
     final config = AppConfig();
-    // Settings picker choice wins over .env when set.
-    String userModel = '';
-    try {
-      userModel = PrefsCache.instance.getString('kilo_model_v1') ?? '';
-    } catch (_) {
-      userModel = '';
-    }
-    // Default = Lightning first (fastest). An explicit picker choice (or a
-    // caller-supplied model) goes first instead; slow picks keep their
-    // longer per-candidate budget below.
-    final explicit = (model ?? userModel).trim();
-    final envModel = config.kiloModel.trim();
-    final candidates = <String>{};
-    void addCandidate(String m) {
-      if (m.isNotEmpty && !candidates.contains(m)) candidates.add(m);
-    }
-
-    if (explicit.isNotEmpty) {
-      addCandidate(explicit);
-    } else {
-      addCandidate(defaultModel);
-      addCandidate(envModel);
-    }
-    for (final fallback in fallbackModels) {
-      addCandidate(fallback);
-    }
+    final candidates = _candidateModels(model: model);
     final baseUrl = config.kiloBaseUrl.trim();
 
     for (final candidate in candidates) {
-      // Big slow models get a longer budget; small ones fail fast so the
-      // next candidate (or provider) can answer quickly.
+      // The larger Ultra model gets a longer budget; Super VL remains the
+      // normal chat model because it responds well to direct instructions.
       final candidateTimeout =
-          candidate.contains('ultra') ||
-              candidate.contains('550b') ||
-              candidate.contains('nano-omni')
+          candidate.contains('ultra') || candidate.contains('550b')
           ? const Duration(seconds: 20)
           : timeout;
       try {
@@ -91,11 +113,10 @@ class KiloGatewayService {
               body: jsonEncode({
                 'model': candidate,
                 'messages': textMessages,
-                'temperature': 0.8,
+                'temperature': 0.4,
                 'max_tokens': 720,
                 'top_p': 1,
-                'reasoning': const {'enabled': false},
-                'chat_template_kwargs': const {'enable_thinking': false},
+                'reasoning': const {'enabled': true},
               }),
             )
             .timeout(candidateTimeout);
@@ -140,37 +161,14 @@ class KiloGatewayService {
 
     final textMessages = _textOnly(messages);
     final config = AppConfig();
-    String userModel = '';
-    try {
-      userModel = PrefsCache.instance.getString('kilo_model_v1') ?? '';
-    } catch (_) {
-      userModel = '';
-    }
-    final explicit = (model ?? userModel).trim();
-    final envModel = config.kiloModel.trim();
-    final candidates = <String>{};
-    void addCandidate(String m) {
-      if (m.isNotEmpty && !candidates.contains(m)) candidates.add(m);
-    }
-
-    if (explicit.isNotEmpty) {
-      addCandidate(explicit);
-    } else {
-      addCandidate(defaultModel);
-      addCandidate(envModel);
-    }
-    for (final fallback in fallbackModels) {
-      addCandidate(fallback);
-    }
+    final candidates = _candidateModels(model: model);
     final baseUrl = config.kiloBaseUrl.trim();
     final uri = Uri.parse(baseUrl.isEmpty ? defaultBaseUrl : baseUrl);
 
     for (final candidate in candidates) {
       if (isCancelled?.call() == true) return;
       final candidateTimeout =
-          candidate.contains('ultra') ||
-              candidate.contains('550b') ||
-              candidate.contains('nano-omni')
+          candidate.contains('ultra') || candidate.contains('550b')
           ? const Duration(seconds: 22)
           : timeout;
       var emittedAny = false;
@@ -182,11 +180,10 @@ class KiloGatewayService {
           payload: {
             'model': candidate,
             'messages': textMessages,
-            'temperature': 0.8,
+            'temperature': 0.4,
             'max_tokens': 720,
             'top_p': 1,
-            'reasoning': const {'enabled': false},
-            'chat_template_kwargs': const {'enable_thinking': false},
+            'reasoning': const {'enabled': true},
           },
           connectTimeout: candidateTimeout,
           isCancelled: isCancelled,

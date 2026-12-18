@@ -7,6 +7,7 @@ import 'dart:io';
 import 'dart:convert';
 
 import 'package:anime_waifu/services/ai_personalization/assistant_mode_service.dart';
+import 'package:anime_waifu/services/ai/kilo_gateway_service.dart';
 import 'package:anime_waifu/services/battery/battery_simulator_service.dart';
 import 'package:anime_waifu/services/diagnostics/why_engine.dart';
 import 'package:anime_waifu/services/security/secure_key_service.dart';
@@ -392,6 +393,9 @@ class SettingsProvider extends ChangeNotifier {
         .clamp(0.0, 1.0);
     responseLengthMode = prefs.getString(_responseLengthPrefKey) ?? 'Normal';
     kiloModel = prefs.getString(_kiloModelPrefKey) ?? '';
+    if (kiloModel == KiloGatewayService.legacyFastModel) {
+      kiloModel = KiloGatewayService.defaultModel;
+    }
     chatTextSize = prefs.getString(_chatTextSizePrefKey) ?? 'Medium';
     autoScrollChat = prefs.getBool(_autoScrollChatPrefKey) ?? true;
     ttsSpeed = (prefs.getDouble(_ttsSpeedPrefKey) ?? 1.0).clamp(0.5, 2.0);

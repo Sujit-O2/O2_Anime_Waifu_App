@@ -61,9 +61,9 @@
 
 The voice stack was rebuilt around free, no-API-key providers (old Groq Whisper / Gladia / Groq Orpheus paths removed from the Dart app):
 
-- **💬 Chat — Kilo AI Gateway (primary):** anonymous free models, no key required. `nvidia/nemotron-3.5-lightning:free` with thinking disabled replies in **~0.8–1.4s** (measured); `nvidia/nemotron-3.5-super-vl:free` is the automatic fallback, then Groq/offline. Set `AI_PROVIDER=kilo` + `KILO_MODEL=...` in `.env` (see `dart_defines.example.json`).
+- **💬 Chat — Kilo AI Gateway (primary):** anonymous free models, no key required. `nvidia/nemotron-3.5-super-vl:free` is the default for stronger instruction following, with reasoning enabled and lower sampling randomness; `nvidia/nemotron-3-ultra-550b-a55b:free` is the larger fallback, then Groq/offline. Set `AI_PROVIDER=kilo` + `KILO_MODEL=...` in `.env` (see `dart_defines.example.json`).
 - **💬 Chat — OpenRouter Dolphin Venice (optional, key-gated):** `cognitivecomputations/dolphin-mistral-24b-venice-edition` (~$0.20/$0.90 per 1M tokens) understands persona rules natively. Add a free key as `OPENROUTER_API_KEY` in `.env` and set `AI_PROVIDER=openrouter` to use it first; otherwise it runs as fallback after Kilo, and is skipped entirely without a key.
-- **💬 Chat — Kilo model picker + AI Horde fallback:** Settings → CHAT & DISPLAY → **Chat Model (Kilo free)** switches between Lightning (fastest), Super-VL, Ultra 550B and Nano-Omni (slow models auto-fall back to Lightning on timeout). If Kilo/OpenRouter/Groq all fail, the keyless **AI Horde** (`lib/services/ai/ai_horde_service.dart`) is tried last — fully free, but worker latency/quality varies. Aion-RP was evaluated and rejected for this app: its 20K tokens/day free tier (plus possible card verification) is too small for per-message context resends.
+- **💬 Chat — Kilo model picker + AI Horde fallback:** Settings → CHAT & DISPLAY → **Chat Model (Kilo free)** switches between Super-VL and Ultra 550B. If Kilo/OpenRouter/Groq all fail, the keyless **AI Horde** (`lib/services/ai/ai_horde_service.dart`) is tried last — fully free, but worker latency/quality varies. Aion-RP was evaluated and rejected for this app: its 20K tokens/day free tier (plus possible card verification) is too small for per-message context resends.
 - **🔊 TTS — Microsoft Edge neural voices (`flutter_edge_tts`):** all **315 voices** selectable in Settings → **VOICE & ASSISTANT → Audio Voice Selector**, with search, language and Female/Male filters, per-voice preview, and tap-to-select. Legacy presets (`autumn`, `aisha`, …) auto-map to Edge voices. Audio **streams** — playback starts on the first chunk (~0.8s measured) instead of waiting for full synthesis; streamed audio is cached so repeats replay instantly.
 - **🎙️ STT — `speech_to_text`:** live partial + final results from the Android system recognizer — free, no key, no upload. Settings shows only **Android Speech Recognizer**.
 - **🔁 Loop fixes:** completion-guard no longer fires early on long replies, auto-listen waits out the speaker-echo tail, and transcripts matching our own spoken text are ignored — the speak→listen→speak echo loop is gone.
@@ -336,7 +336,7 @@ graph TD
 | Layer | Technology | Purpose & Capabilities | Badges |
 | :--- | :--- | :--- | :--- |
 | **Framework** | Flutter 3.x (Dart 3.7+) | Ultra-smooth multi-platform UI, 60–120 FPS | <img src="https://img.shields.io/badge/Flutter-02569B?style=flat-square&logo=flutter&logoColor=white" /> <img src="https://img.shields.io/badge/Dart-0175C2?style=flat-square&logo=dart&logoColor=white" /> |
-| **LLM Inference** | Kilo AI Gateway (Groq fallback) | Keyless free models (`nemotron-3.5-lightning:free`, thinking disabled) ~0.8–1.4s replies | <img src="https://img.shields.io/badge/Kilo-F55036?style=flat-square&logo=meta&logoColor=white" /> |
+| **LLM Inference** | Kilo AI Gateway (Groq fallback) | Keyless free Nemotron 3.5 Super VL default, reasoning enabled for chat instructions | <img src="https://img.shields.io/badge/Kilo-F55036?style=flat-square&logo=meta&logoColor=white" /> |
 | **STT Engine** | `speech_to_text` (Android Speech Recognizer) | Free on-device recognition, live partial + final results, no API key | <img src="https://img.shields.io/badge/speech_to_text-FF6F00?style=flat-square&logo=openai&logoColor=white" /> |
 | **TTS Engine** | Microsoft Edge Neural (`flutter_edge_tts`) | 315 selectable voices, streaming playback (starts on first chunk), disk cache | <img src="https://img.shields.io/badge/Edge%20TTS-E17055?style=flat-square" /> |
 | **Wake Word** | Custom ONNX Neural Classifier | Local, offline, zero-latency wake word (`Zero Two`) | <img src="https://img.shields.io/badge/ONNX-005CED?style=flat-square&logo=onnx&logoColor=white" /> |
@@ -375,7 +375,7 @@ cp .example.env .env
 
 # 4. Edit .env with your credentials:
 #    AI_PROVIDER=kilo
-#    KILO_MODEL=nvidia/nemotron-3.5-lightning:free
+#    KILO_MODEL=nvidia/nemotron-3.5-super-vl:free
 #    GROQ_API_KEY=gsk_your_groq_api_key_here   # optional fallback
 #    OPENWEATHER_API_KEY=your_weather_api_key
 #    BREVO_API_KEY=your_brevo_smtp_key
