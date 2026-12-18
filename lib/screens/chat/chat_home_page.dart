@@ -57,6 +57,7 @@ import 'package:anime_waifu/services/audio_voice/tts_sentence_queue.dart';
 import 'package:anime_waifu/services/audio_voice/voice_emotion_service.dart';
 import 'package:anime_waifu/services/database_storage/firestore_service.dart';
 import 'package:anime_waifu/services/database_storage/local_cache_service.dart';
+import 'package:anime_waifu/services/database_storage/chat_history_restore_service.dart';
 import 'package:anime_waifu/services/games_gamification/mini_game_service.dart';
 import 'package:anime_waifu/services/integrations/contacts_lookup_service.dart';
 import 'package:anime_waifu/services/integrations/open_app_service.dart';
@@ -302,9 +303,10 @@ class _ChatHomePageState extends State<ChatHomePage>
             activeProfile,
             memories: profileProvider.activeMemories,
           );
-    final combinedPrompt = [basePrompt, profilePrompt]
-        .where((section) => section.trim().isNotEmpty)
-        .join('\n\n');
+    final combinedPrompt = [
+      basePrompt,
+      profilePrompt,
+    ].where((section) => section.trim().isNotEmpty).join('\n\n');
     return SystemPromptBuilder.appendUserDefinedChatRules(
       prompt: combinedPrompt,
       customRules: _customRules,
@@ -927,17 +929,14 @@ class _ChatHomePageState extends State<ChatHomePage>
     unawaited(_migrateLegacyChats());
   }
 
-  bool _legacyMigrationDone = false;
-  Future<void> _migrateLegacyChats() async {
-    if (_legacyMigrationDone) return;
-    _legacyMigrationDone = true;
+  Future<void>? _legacyMigrationFuture;
+  Future<void> _migrateLegacyChats() => _legacyMigrationFuture ??= () async {
     try {
-      final waifuId = WaifuProfiles.current.id;
-      await FirestoreService().migrateLegacyChats(waifuId);
+      await FirestoreService().migrateLegacyChats(_chatHistoryId);
     } catch (e) {
       AppLogger.debug('Migration', 'Legacy chat migration skipped: $e');
     }
-  }
+  }();
 
   Future<void> _checkDailySummaryTrigger() async {
     final now = DateTime.now();
@@ -1539,6 +1538,7 @@ class _ChatHomePageState extends State<ChatHomePage>
         _cp.selectedPersona = persona;
         if (kDebugMode) AppLogger.debug('Startup', 'Loaded persona: $persona');
 
+        await _migrateLegacyChats();
         await _loadMemory(); // Load history early so it's ready when services start
 
         // Keep startup deterministic: config first, then wake engine.
@@ -2516,7 +2516,9 @@ class _ChatHomePageState extends State<ChatHomePage>
             await _initWakeWord();
           }
           if (_isAutoListening) {
-            _scheduleAutoListenRestart(delay: const Duration(milliseconds: 1200));
+            _scheduleAutoListenRestart(
+              delay: const Duration(milliseconds: 1200),
+            );
           } else {
             await _ensureWakeWordActive();
           }
@@ -2877,8 +2879,7 @@ class _ChatHomePageState extends State<ChatHomePage>
     // word engine uses AudioRecord on a separate audio session from
     // MediaPlayer (TTS), so they coexist fine. Blocking on _isSpeaking
     // prevented the wake word from ever re-arming after a TTS reply.
-    if (_isBusy ||
-        (_isAutoListening && _speechService.listening)) {
+    if (_isBusy || (_isAutoListening && _speechService.listening)) {
       AppLogger.info(
         'WakeGuard',
         'Blocked: busy=$_isBusy autoListen=$_isAutoListening sttListening=${_speechService.listening}',
@@ -3164,49 +3165,21 @@ class _ChatHomePageState extends State<ChatHomePage>
       AppLogger.debug('Memory', 'Selected Persona: $_selectedPersona');
       AppLogger.debug(
         'Memory',
-        'Firestore collection will be: chats_$_selectedPersona',
+        'Firestore collection will be: chats_$_chatHistoryId',
       );
     }
 
     List<ChatMessage> saved = [];
     try {
-      saved = await FirestoreService().loadChatHistory(
-        personaId: _chatHistoryId,
+      saved = await ChatHistoryRestoreService.load(
+        historyId: _chatHistoryId,
+        persona: _selectedPersona,
       );
 
       if (kDebugMode) {
         AppLogger.debug(
           'Memory',
           'Loaded ${saved.length} messages from Firestore',
-        );
-      }
-
-      // If Firestore is empty (e.g. app was closed before debounce timer finished syncing to cloud),
-      // fallback to our robust local cache.
-      if (saved.isEmpty) {
-        final local = await LocalCacheService.loadMessages(
-          personaId: _chatHistoryId,
-        );
-        if (kDebugMode) {
-          AppLogger.debug(
-            'Memory',
-            'Firestore empty, loaded ${local.length} from local cache',
-          );
-        }
-        if (local.isNotEmpty) {
-          saved = local;
-          // Push the local cache up to Firestore so they sync
-          unawaited(
-            FirestoreService().saveChatHistory(
-              saved,
-              personaId: _chatHistoryId,
-            ),
-          );
-        }
-      } else {
-        // Persist to local cache for offline fallback
-        unawaited(
-          LocalCacheService.saveMessages(saved, personaId: _chatHistoryId),
         );
       }
     } catch (e) {
@@ -3707,6 +3680,9 @@ class _ChatHomePageState extends State<ChatHomePage>
         syntheticAction,
       ).timeout(_fastPathActionTimeout, onTimeout: () => null);
       result ??= await OpenAppService.handleWhatsAppAction(
+        syntheticAction,
+      ).timeout(_fastPathActionTimeout, onTimeout: () => null);
+      result ??= await OpenAppService.handleSendMailAction(
         syntheticAction,
       ).timeout(_fastPathActionTimeout, onTimeout: () => null);
       result ??= await OpenAppService.handleNewsAction(
@@ -4283,34 +4259,41 @@ class _ChatHomePageState extends State<ChatHomePage>
       }
     });
 
-    final shouldSpeak = readOutReply || _continuousTtsEnabled;
+    // Speak only when the turn came from voice input. Typed messages stay
+    // silent even if continuous TTS is enabled.
+    final shouldSpeak = readOutReply;
     final turnResponseId = 'turn_$generation';
     final rawReplyBuffer = StringBuffer();
     String? streamingMsgId;
 
     try {
-      await _speechService.stopListening().timeout(
-        const Duration(seconds: 5),
-        onTimeout: () {},
-      );
+      if (_speechService.listening) {
+        await _speechService.stopListening().timeout(
+          const Duration(seconds: 5),
+          onTimeout: () {},
+        );
+      }
 
       // ── Phase 2: Refresh personality + memory + context block before each LLM call
-      await _refreshPhase2Extras().timeout(
-        const Duration(seconds: 8),
-        onTimeout: () {
-          if (kDebugMode) AppLogger.debug('Phase2', 'extras refresh timed out');
-          _phase2PromptExtras = '';
-        },
+      // Never block the first token on this: use the cached extras and refresh
+      // them in the background for the next turn.
+      unawaited(
+        _refreshPhase2Extras().timeout(
+          const Duration(seconds: 8),
+          onTimeout: () {
+            if (kDebugMode)
+              AppLogger.debug('Phase2', 'extras refresh timed out');
+          },
+        ),
       );
       // L15: a bubble whose send failed is a UI artifact, not conversation —
       // keep it out of the model payload so the retry marker never becomes
       // context on the next turn.
-      final contextMessages =
-          ChatRequestContextBuilder.recentMessagesForModel(
-            messages: _messages,
-            limit: _maxPayloadMessages,
-            excludedContentPrefix: ChatController.optimisticFailurePrefix,
-          );
+      final contextMessages = ChatRequestContextBuilder.recentMessagesForModel(
+        messages: _messages,
+        limit: _maxPayloadMessages,
+        excludedContentPrefix: ChatController.optimisticFailurePrefix,
+      );
 
       // Build payload — encode images as base64 for vision
       final payloadMessages = <Map<String, dynamic>>[];
@@ -4381,16 +4364,12 @@ class _ChatHomePageState extends State<ChatHomePage>
       String reply = '';
 
       if (isVisionTurn) {
-        reply =
-            await _sendWithRetry(
-              payload,
-              maxAttempts: 1,
-              modelOverride: visionModel,
-              requestTimeout: const Duration(seconds: 60),
-            ).timeout(
-              const Duration(seconds: 180),
-              onTimeout: () => '',
-            );
+        reply = await _sendWithRetry(
+          payload,
+          maxAttempts: 1,
+          modelOverride: visionModel,
+          requestTimeout: const Duration(seconds: 60),
+        ).timeout(const Duration(seconds: 180), onTimeout: () => '');
       } else {
         if (shouldSpeak) {
           _prepareTtsQueueForTurn(explicitVoiceTurn: readOutReply);
@@ -4671,10 +4650,7 @@ class _ChatHomePageState extends State<ChatHomePage>
                   _scrollToBottom();
                   if (shouldSpeak) {
                     unawaited(
-                      _speakAssistantText(
-                        assistantText,
-                        force: readOutReply,
-                      ),
+                      _speakAssistantText(assistantText, force: readOutReply),
                     );
                   }
                   if (mounted) setState(() => _isBusy = false);
@@ -4719,7 +4695,9 @@ class _ChatHomePageState extends State<ChatHomePage>
             content: assistantText,
           );
         } else {
-          _appendMessage(ChatMessage(role: 'assistant', content: assistantText));
+          _appendMessage(
+            ChatMessage(role: 'assistant', content: assistantText),
+          );
         }
 
         // ── Relationship System: every successful AI reply earns affection ──

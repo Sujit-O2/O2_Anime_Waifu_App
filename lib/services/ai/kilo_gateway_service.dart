@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:anime_waifu/core/app_config.dart';
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'package:anime_waifu/services/ai/ai_request_context_limiter.dart';
+import 'package:anime_waifu/services/ai/nvidia_nim_service.dart';
 import 'package:anime_waifu/services/ai/openai_sse_stream.dart';
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
@@ -21,8 +22,7 @@ class KiloGatewayService {
   static const String defaultBaseUrl =
       'https://ai-gateway.kilo.ai/api/v1/chat/completions';
   static const String defaultModel = 'nvidia/nemotron-3.5-super-vl:free';
-  static const String legacyFastModel =
-      'nvidia/nemotron-3.5-lightning:free';
+  static const String legacyFastModel = 'nvidia/nemotron-3.5-lightning:free';
 
   /// Current free Kilo models offered in the Settings model picker.
   static const List<String> pickerModels = <String>[
@@ -49,6 +49,19 @@ class KiloGatewayService {
     Map<String, dynamic> payload, {
     Duration timeout = const Duration(seconds: 30),
   }) async {
+    // A selected NVIDIA NIM model is tried first; Kilo stays the fallback.
+    final requestedModel = effectiveModel;
+    if (NvidiaNimService.isNimModel(requestedModel)) {
+      final nimResponse = await NvidiaNimService.instance.postChatCompletion(
+        payload,
+        model: requestedModel,
+        timeout: timeout,
+      );
+      if (nimResponse.statusCode >= 200 && nimResponse.statusCode < 300) {
+        return nimResponse;
+      }
+    }
+
     final rawMessages = payload['messages'];
     if (rawMessages is! List) {
       return http.Response('Missing messages', 400);
@@ -83,7 +96,12 @@ class KiloGatewayService {
         lastResponse = response;
         if (hasImage) break;
       } catch (error, stackTrace) {
-        AppLogger.error('Kilo', 'Chat completion request failed', error, stackTrace);
+        AppLogger.error(
+          'Kilo',
+          'Chat completion request failed',
+          error,
+          stackTrace,
+        );
       }
     }
     return lastResponse ?? http.Response('Kilo Gateway request failed', 503);
@@ -145,6 +163,16 @@ class KiloGatewayService {
   }) async {
     if (messages.isEmpty) return null;
 
+    final requestedModel = (model ?? effectiveModel).trim();
+    if (NvidiaNimService.isNimModel(requestedModel)) {
+      final nimReply = await NvidiaNimService.instance.complete(
+        messages,
+        model: requestedModel,
+        timeout: timeout,
+      );
+      if (nimReply != null && nimReply.isNotEmpty) return nimReply;
+    }
+
     final requestMessages = _prepareMessages(messages);
     final config = AppConfig();
     final hasImage = _containsImage(requestMessages);
@@ -171,7 +199,6 @@ class KiloGatewayService {
                 'temperature': 0.4,
                 'max_tokens': 720,
                 'top_p': 1,
-                'reasoning': const {'enabled': true},
               }),
             )
             .timeout(candidateTimeout);
@@ -214,6 +241,21 @@ class KiloGatewayService {
   }) async* {
     if (messages.isEmpty || isCancelled?.call() == true) return;
 
+    final requestedModel = (model ?? effectiveModel).trim();
+    if (NvidiaNimService.isNimModel(requestedModel)) {
+      var emittedFromNim = false;
+      await for (final delta in NvidiaNimService.instance.streamComplete(
+        messages,
+        model: requestedModel,
+        timeout: timeout,
+        isCancelled: isCancelled,
+      )) {
+        emittedFromNim = true;
+        yield delta;
+      }
+      if (emittedFromNim || isCancelled?.call() == true) return;
+    }
+
     final requestMessages = _prepareMessages(messages);
     final config = AppConfig();
     final hasImage = _containsImage(requestMessages);
@@ -241,7 +283,6 @@ class KiloGatewayService {
             'temperature': 0.4,
             'max_tokens': 720,
             'top_p': 1,
-            'reasoning': const {'enabled': true},
           },
           connectTimeout: candidateTimeout,
           isCancelled: isCancelled,
@@ -289,19 +330,18 @@ class KiloGatewayService {
     }
   }
 
-  List<Map<String, dynamic>> _prepareMessages(List messages) {
-    final typed = messages
-        .whereType<Map>()
-        .map((message) => Map<String, dynamic>.from(message))
-        .toList(growable: false);
-    return AiRequestContextLimiter.limitConversationText(typed);
+  List<Map<String, dynamic>> _prepareMessages(List<Object?> messages) {
+    return AiRequestContextLimiter.limitConversationText(
+      messages.whereType<Map<String, dynamic>>().toList(growable: false),
+    );
   }
 
-  bool _containsImage(List<Map<String, dynamic>> messages) => messages.any((
-    message,
-  ) {
-    final content = message['content'];
-    return content is List &&
-        content.whereType<Map>().any((part) => part['type'] == 'image_url');
-  });
+  bool _containsImage(List<Map<String, dynamic>> messages) =>
+      messages.any((message) {
+        final content = message['content'];
+        return content is List &&
+            content.whereType<Map<String, dynamic>>().any(
+              (part) => part['type'] == 'image_url',
+            );
+      });
 }

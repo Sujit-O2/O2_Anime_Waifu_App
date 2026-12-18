@@ -34,6 +34,10 @@ class VoiceCommandNormalizer {
     }
 
     // ── STEP 2: Strict Intent Parsers ────────────────────────────────────────
+    // Polite/question prefixes ("can you please open whatsapp") are left for
+    // the AI to understand: stripping them here risked hijacking normal
+    // conversation, so the deterministic layer stays strict and only matches
+    // bare commands.
     // Preserve the user's original casing in the email subject/body fields.
     return _trySendMail(text.trim()) ??
         _tryMusic(t) ??
@@ -227,6 +231,7 @@ class VoiceCommandNormalizer {
         return 'Action: SEND_MAIL\nMail: $recipient\nSubject: ${WaifuProfiles.current.name}\nBody: $body';
       }
     }
+    // Recipient only: let the handler ask what to write.
     return null;
   }
 
@@ -413,9 +418,12 @@ class VoiceCommandNormalizer {
       'them',
     ];
 
-    if (forbiddenTargets.contains(target.toLowerCase()) ||
-        target.toLowerCase().startsWith('me ') ||
-        target.toLowerCase().startsWith('you ')) {
+    final lowerTarget = target.toLowerCase();
+    final firstWord = lowerTarget.split(RegExp(r'\s+')).first;
+    if (forbiddenTargets.contains(lowerTarget) ||
+        forbiddenTargets.contains(firstWord) ||
+        lowerTarget.startsWith('me ') ||
+        lowerTarget.startsWith('you ')) {
       return null;
     }
 
@@ -604,17 +612,43 @@ class VoiceCommandNormalizer {
   // ── 14. WHATSAPP MSG ───────────────────────────────────────────────────────
 
   static String? _tryWhatsapp(String t) {
-    final waMatch = RegExp(
-      r'^(?:send\s+(?:a\s+)?whatsapp\s+message\s+to|whatsapp\s+message\s+to)\s+(.+)$',
+    String? build(String target, String text) {
+      final to = _stripNoise(target);
+      final msg = _stripNoise(text);
+      if (to.isEmpty) return null;
+      return 'Action: WHATSAPP_MSG\nTo: $to\nText: $msg';
+    }
+
+    // "send <message> to <contact> on/in/via whatsapp"
+    final sendTo = RegExp(
+      r'^send\s+(.+?)\s+to\s+(.+?)\s+(?:on|in|via)\s+whats\s*app$',
       caseSensitive: false,
     ).firstMatch(t);
+    if (sendTo != null) return build(sendTo.group(2)!, sendTo.group(1)!);
 
-    if (waMatch != null) {
-      final target = _stripNoise(waMatch.group(1) ?? '');
-      if (target.isNotEmpty) {
-        return 'Action: WHATSAPP_MSG\nTo: $target\nText: ';
-      }
+    // "send this in whatsapp" → open WhatsApp's share sheet.
+    if (RegExp(
+      r'^(?:send|share)\s+(?:this|that|it)\s+(?:on|in|via)\s+whats\s*app$',
+      caseSensitive: false,
+    ).hasMatch(t)) {
+      return 'Action: WHATSAPP_MSG\nText: ';
     }
+
+    // "send a whatsapp message to <contact> [saying <text>]"
+    final sendMsg = RegExp(
+      r'^(?:send\s+(?:a\s+)?whats\s*app\s+message\s+to|'
+      r'whats\s*app\s+message\s+to)\s+(.+?)'
+      r'(?:\s+(?:saying|with\s+text|text)\s+(.+))?$',
+      caseSensitive: false,
+    ).firstMatch(t);
+    if (sendMsg != null) return build(sendMsg.group(1)!, sendMsg.group(2) ?? '');
+
+    // "whatsapp <contact> saying|message|msg <text>"
+    final wa = RegExp(
+      r'^whats\s*app\s+(\S+)\s+(?:saying|message|msg)\s+(.+)$',
+      caseSensitive: false,
+    ).firstMatch(t);
+    if (wa != null) return build(wa.group(1)!, wa.group(2)!);
 
     return null;
   }
@@ -622,10 +656,15 @@ class VoiceCommandNormalizer {
   // ── 15. NEWS ───────────────────────────────────────────────────────────────
 
   static String? _tryNews(String t) {
-    if (t == 'read the news' ||
-        t == 'show news headlines' ||
-        t == 'get latest news' ||
-        t == 'today news headlines') {
+    if (RegExp(
+      r'^(?:read|show|get|give\s+me|tell\s+me)\s+(?:the\s+|some\s+)?'
+      r'(?:latest\s+|today\s+|todays\s+|top\s+)?'
+      r'(?:news|news\s+headlines|headlines|top\s+stories)$',
+      caseSensitive: false,
+    ).hasMatch(t) ||
+        t == 'today news headlines' ||
+        t == 'whats the news' ||
+        t == "what's the news") {
       return 'Action: GET_NEWS';
     }
     return null;

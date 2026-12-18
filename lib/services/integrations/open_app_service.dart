@@ -55,6 +55,30 @@ class OpenAppService {
     return match?.group(1)?.trim();
   }
 
+  /// Like [_extractField] but keeps everything after the field marker,
+  /// including following lines, until the next `Field:` line. Used for
+  /// free-form values such as an email body.
+  static String? _extractBlockField(String reply, String fieldName) {
+    final pattern = RegExp(
+      r'^' + RegExp.escape(fieldName) + r'\s*:\s*(.*)$',
+      caseSensitive: false,
+      multiLine: true,
+    );
+    final match = pattern.firstMatch(reply);
+    if (match == null) return null;
+    final lines = reply.substring(match.start).split('\n');
+    final buf = StringBuffer(match.group(1)?.trim() ?? '');
+    for (var i = 1; i < lines.length; i++) {
+      final line = lines[i];
+      if (RegExp(r'^[A-Za-z_][A-Za-z_ ]*\s*:').hasMatch(line)) break;
+      buf
+        ..writeln()
+        ..write(line);
+    }
+    final out = buf.toString().trim();
+    return out.isEmpty ? null : out;
+  }
+
   // ─── 1. OPEN_APP ────────────────────────────────────────────────────────────
 
   static final RegExp _openActionPattern = RegExp(
@@ -158,11 +182,14 @@ class OpenAppService {
   // ─── 2. SEND_MAIL ────────────────────────────────────────────────────────────
 
   static Future<OpenAppActionResult?> handleSendMailAction(String reply) async {
-    if (!_actionPattern('SEND_MAIL').hasMatch(reply)) return null;
+    final hasAction = _actionPattern('SEND_MAIL').hasMatch(reply);
     final mail = _extractField(reply, 'Mail') ?? _extractField(reply, 'To');
     final subject =
         _extractField(reply, 'Subject') ?? WaifuProfiles.current.name;
-    final body = _extractField(reply, 'Body');
+    final body = _extractBlockField(reply, 'Body');
+    // Tolerate models that obey the "Mail: ... Body: ..." rule but forget the
+    // explicit Action line.
+    if (!hasAction && (mail == null || body == null)) return null;
     if (mail == null || mail.isEmpty) {
       return const OpenAppActionResult(
         launched: false,
