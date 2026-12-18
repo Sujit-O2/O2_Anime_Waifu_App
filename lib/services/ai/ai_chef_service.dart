@@ -431,7 +431,7 @@ class AiChefService {
       if (resp.statusCode >= 400 && resp.statusCode < 500) {
         throw AiChefException(
           resp.statusCode == 401 || resp.statusCode == 403
-              ? 'Kilo rejected the request (HTTP ${resp.statusCode}).'
+              ? 'Kilo rejected the API key (HTTP ${resp.statusCode}). Check your key in Settings.'
               : 'Recipe request rejected (HTTP ${resp.statusCode}). Check the request and try again.',
         );
       }

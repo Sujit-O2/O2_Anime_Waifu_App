@@ -209,7 +209,7 @@ void main() {
       );
     });
 
-    test('missing API key → clear error, no request', () async {
+    test('blank API key still reaches anonymous Kilo endpoint', () async {
       var called = false;
       final client = MockClient((request) async {
         called = true;
@@ -220,7 +220,7 @@ void main() {
         service.generateRecipe(req(), apiKey: '  '),
         throwsA(isA<AiChefException>()),
       );
-      expect(called, isFalse);
+      expect(called, isTrue);
     });
 
     test('cancelled before request → cancelled exception', () async {
