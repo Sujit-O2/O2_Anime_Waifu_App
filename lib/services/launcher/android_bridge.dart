@@ -398,16 +398,54 @@ class AndroidBridge {
 
   // ── SMS / Call ──────────────────────────────────────────────────────────
 
-  /// Send an SMS.
-  Future<bool> sendSms({required String number, required String body}) async {
+  /// Send an SMS and return its local tracking id when Android created one.
+  Future<SmsSendReceipt> sendSmsTracked({
+    required String number,
+    required String body,
+    String templateId = 'balanced',
+  }) async {
     try {
-      final result = await _channel.invokeMethod<bool>('sendSms', {
+      final result = await _channel.invokeMethod<Object?>('sendSms', {
         'number': number,
         'body': body,
+        'templateId': templateId,
       });
-      return result ?? false;
+      if (result is Map) {
+        final requestId = result['requestId'];
+        return SmsSendReceipt(
+          requestId: requestId is num ? requestId.toInt() : null,
+          accepted: result['sent'] == true,
+        );
+      }
+      // Supports older native builds while an app upgrade is in progress.
+      return SmsSendReceipt(requestId: null, accepted: result == true);
     } catch (e) {
-      return false;
+      return const SmsSendReceipt(requestId: null, accepted: false);
+    }
+  }
+
+  /// Send an SMS. True means Android's send callback accepted every part.
+  Future<bool> sendSms({required String number, required String body}) async =>
+      (await sendSmsTracked(number: number, body: body)).accepted;
+
+  /// Returns the saved status of recent SIM SMS sends.
+  Future<List<Map<String, dynamic>>> getSmsTracking() async {
+    try {
+      final result = await _channel.invokeMethod<List<dynamic>>(
+        'getSmsTracking',
+      );
+      return (result ?? const <dynamic>[])
+          .whereType<Map<dynamic, dynamic>>()
+          .map((entry) => Map<String, dynamic>.from(entry))
+          .toList(growable: false);
+    } catch (e, st) {
+      AppLogger.warn(
+        'AndroidBridge',
+        'Could not load SMS tracking history: $e',
+        e,
+        st,
+      );
+      return const <Map<String, dynamic>>[];
     }
   }
 
@@ -878,6 +916,13 @@ class BridgeEvent {
   final String type;
   final Map<String, dynamic> data;
   const BridgeEvent({required this.type, required this.data});
+}
+
+class SmsSendReceipt {
+  final int? requestId;
+  final bool accepted;
+
+  const SmsSendReceipt({required this.requestId, required this.accepted});
 }
 
 class InstalledApp {

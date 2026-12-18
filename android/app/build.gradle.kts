@@ -114,4 +114,5 @@ dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
     implementation("com.microsoft.onnxruntime:onnxruntime-android:1.20.0")
     implementation("com.google.code.gson:gson:2.11.0")
+    implementation("com.klinkerapps:android-smsmms:5.2.6")
 }

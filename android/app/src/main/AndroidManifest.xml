@@ -358,6 +358,23 @@
             android:exported="false"
             android:foregroundServiceType="dataSync" />
 
+        <!-- Receives the modem/network send result so Call Monitor does not
+             report success merely because SmsManager accepted the request. -->
+        <receiver
+            android:name=".SmsSentResultReceiver"
+            android:enabled="true"
+            android:exported="false" />
+
+        <receiver
+            android:name=".SmsDeliveryResultReceiver"
+            android:enabled="true"
+            android:exported="false" />
+
+        <receiver
+            android:name=".SmsMmsSendResultReceiver"
+            android:enabled="true"
+            android:exported="false" />
+
         <!-- Phone Black Box: foreground service that continuously records local
              telemetry (battery/CPU/RAM/network/storage/temperature/screen/...) -->
         <service

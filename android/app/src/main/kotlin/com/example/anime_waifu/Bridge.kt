@@ -52,6 +52,8 @@ import android.graphics.drawable.Drawable
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.util.*
+import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.atomic.AtomicLong
 import org.json.JSONObject
 
 class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, EventChannel.StreamHandler {
@@ -75,6 +77,690 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
         private var pendingPermPerms: List<String>? = null
         private var pendingAaResult: MethodChannel.Result? = null
         private var pendingAaPerms: List<String>? = null
+
+        private data class PendingSmsSend(
+            val result: MethodChannel.Result,
+            val number: String,
+            val body: String,
+            val templateId: String,
+            var expectedParts: Int,
+            val completedParts: MutableSet<Int> = mutableSetOf(),
+            var allPartsSucceeded: Boolean = true,
+            var attemptNumber: Int = 0,
+            var stage: String = "sms",
+            var smsDone: Boolean = false,
+            var mmsDone: Boolean = false,
+            var smsSucceeded: Boolean = false,
+            var mmsSucceeded: Boolean = false,
+        )
+
+        private data class SmsTrackingRecord(
+            val requestId: Long,
+            val number: String,
+            val totalParts: Int,
+            val createdAt: Long,
+            val sendParts: MutableList<String> = MutableList(totalParts) { "sending" },
+            val deliveryParts: MutableList<String> = MutableList(totalParts) { "waiting" },
+            var status: String = "sending",
+            var transportStage: String = "sms",
+            var smsAccepted: Boolean = false,
+            var mmsAccepted: Boolean = false,
+            var updatedAt: Long = createdAt,
+        ) {
+            fun toMap(): Map<String, Any> = mapOf(
+                "requestId" to requestId,
+                "number" to number,
+                "totalParts" to totalParts,
+                "sentParts" to sendParts.count { it == "sent" },
+                "sendFailedParts" to sendParts.count { it == "failed" },
+                "deliveredParts" to deliveryParts.count { it == "delivered" },
+                "deliveryFailedParts" to deliveryParts.count { it == "failed" },
+                "status" to status,
+                "transportStage" to transportStage,
+                "smsAccepted" to smsAccepted,
+                "mmsAccepted" to mmsAccepted,
+                "createdAt" to createdAt,
+                "updatedAt" to updatedAt,
+            )
+        }
+
+        private val pendingSmsSends = mutableMapOf<Long, PendingSmsSend>()
+        private val smsTrackingRecords = linkedMapOf<Long, SmsTrackingRecord>()
+        private val nextSmsRequestId = AtomicLong(System.currentTimeMillis())
+        private val nextSmsPendingIntentCode = AtomicInteger(20_000)
+        private val smsResultHandler = Handler(Looper.getMainLooper())
+        private const val SMS_TRACKING_PREFS = "call_monitor_sms_tracking"
+        private const val SMS_TRACKING_KEY = "records_v1"
+        private const val SMS_DELIVERY_TIMEOUT_MS = 5 * 60 * 1000L
+        private const val SMS_TRANSPORT_TIMEOUT_MS = 3 * 60 * 1000L
+
+        private fun restoreSmsTracking(context: Context) {
+            synchronized(smsTrackingRecords) {
+                if (smsTrackingRecords.isNotEmpty()) return
+                val raw = context.getSharedPreferences(SMS_TRACKING_PREFS, Context.MODE_PRIVATE)
+                    .getString(SMS_TRACKING_KEY, null) ?: return
+                try {
+                    val array = org.json.JSONArray(raw)
+                    for (i in 0 until array.length()) {
+                        val obj = array.optJSONObject(i) ?: continue
+                        val totalParts = obj.optInt("totalParts", 1).coerceAtLeast(1)
+                        val record = SmsTrackingRecord(
+                            requestId = obj.optLong("requestId"),
+                            number = obj.optString("number"),
+                            totalParts = totalParts,
+                            createdAt = obj.optLong("createdAt"),
+                            sendParts = readPartStates(obj.optJSONArray("sendParts"), totalParts, "sending"),
+                            deliveryParts = readPartStates(obj.optJSONArray("deliveryParts"), totalParts, "waiting"),
+                            status = obj.optString("status", "sending"),
+                            transportStage = obj.optString("transportStage", "sms"),
+                            smsAccepted = obj.optBoolean("smsAccepted", false),
+                            mmsAccepted = obj.optBoolean("mmsAccepted", false),
+                            updatedAt = obj.optLong("updatedAt"),
+                        )
+                        smsTrackingRecords[record.requestId] = record
+                    }
+                } catch (e: Exception) {
+                    android.util.Log.w("Bridge", "Could not restore SMS tracking history: ${e.message}")
+                }
+            }
+        }
+
+        private fun readPartStates(array: org.json.JSONArray?, count: Int, fallback: String): MutableList<String> =
+            MutableList(count) { index -> array?.optString(index, fallback) ?: fallback }
+
+        private fun persistSmsTracking(context: Context) {
+            val json = org.json.JSONArray()
+            synchronized(smsTrackingRecords) {
+                smsTrackingRecords.values.toList().takeLast(50).forEach { record ->
+                    json.put(org.json.JSONObject().apply {
+                        put("requestId", record.requestId)
+                        put("number", record.number)
+                        put("totalParts", record.totalParts)
+                        put("sendParts", org.json.JSONArray(record.sendParts))
+                        put("deliveryParts", org.json.JSONArray(record.deliveryParts))
+                        put("status", record.status)
+                        put("transportStage", record.transportStage)
+                        put("smsAccepted", record.smsAccepted)
+                        put("mmsAccepted", record.mmsAccepted)
+                        put("createdAt", record.createdAt)
+                        put("updatedAt", record.updatedAt)
+                    })
+                }
+            }
+            context.getSharedPreferences(SMS_TRACKING_PREFS, Context.MODE_PRIVATE)
+                .edit().putString(SMS_TRACKING_KEY, json.toString()).apply()
+        }
+
+        private fun publishSmsTracking(context: Context, requestId: Long) {
+            val snapshot = synchronized(smsTrackingRecords) {
+                smsTrackingRecords[requestId]?.toMap()
+            } ?: return
+            persistSmsTracking(context)
+            instance?.sendEvent("sms_status", snapshot)
+        }
+
+        private fun refreshSmsStatus(record: SmsTrackingRecord) {
+            val preserveFallbackStatus = record.status in setOf(
+                "mms_sending",
+                "mms_sent",
+                "both_sending",
+                "all_methods_failed",
+            ) || (record.status == "both_accepted" && !record.smsAccepted)
+            if (record.transportStage != "sms" && preserveFallbackStatus) {
+                record.updatedAt = System.currentTimeMillis()
+                return
+            }
+            val sent = record.sendParts.count { it == "sent" }
+            val sendFailed = record.sendParts.count { it == "failed" }
+            val delivered = record.deliveryParts.count { it == "delivered" }
+            val deliveryFailed = record.deliveryParts.count { it == "failed" }
+            record.status = when {
+                sendFailed > 0 -> "send_failed"
+                sent < record.totalParts -> "sending"
+                delivered == record.totalParts -> "delivered"
+                deliveryFailed > 0 && delivered + deliveryFailed == record.totalParts -> "delivery_failed"
+                delivered + deliveryFailed == record.totalParts -> "delivery_failed"
+                record.status == "unconfirmed" -> "unconfirmed"
+                else -> "awaiting_delivery"
+            }
+            record.updatedAt = System.currentTimeMillis()
+        }
+
+        private fun addSmsTracking(context: Context, requestId: Long, number: String, totalParts: Int) {
+            restoreSmsTracking(context)
+            synchronized(smsTrackingRecords) {
+                smsTrackingRecords[requestId] = SmsTrackingRecord(
+                    requestId = requestId,
+                    number = number,
+                    totalParts = totalParts,
+                    createdAt = System.currentTimeMillis(),
+                )
+                while (smsTrackingRecords.size > 50) {
+                    smsTrackingRecords.remove(smsTrackingRecords.keys.first())
+                }
+            }
+            publishSmsTracking(context, requestId)
+            smsResultHandler.postDelayed({
+                synchronized(smsTrackingRecords) {
+                    smsTrackingRecords[requestId]?.let { record ->
+                        if (record.status == "awaiting_delivery") {
+                            record.status = "unconfirmed"
+                            record.updatedAt = System.currentTimeMillis()
+                        }
+                    }
+                }
+                publishSmsTracking(context, requestId)
+            }, SMS_DELIVERY_TIMEOUT_MS)
+        }
+
+        /** Update the delivery receipt for one text segment (if the carrier sends one). */
+        fun onSmsDeliveryPartResult(context: Context, requestId: Long, partIndex: Int, delivered: Boolean, statusCode: Int) {
+            restoreSmsTracking(context)
+            synchronized(smsTrackingRecords) {
+                smsTrackingRecords[requestId]?.let { record ->
+                    if (partIndex in 0 until record.totalParts) {
+                        record.deliveryParts[partIndex] = if (delivered) "delivered" else "failed"
+                        refreshSmsStatus(record)
+                    }
+                }
+            }
+            android.util.Log.i(
+                "Bridge",
+                "SMS delivery report: request=$requestId part=$partIndex delivered=$delivered status=$statusCode",
+            )
+            publishSmsTracking(context, requestId)
+        }
+
+        fun getSmsTracking(context: Context): List<Map<String, Any>> {
+            restoreSmsTracking(context)
+            val expired = mutableListOf<Long>()
+            synchronized(smsTrackingRecords) {
+                val now = System.currentTimeMillis()
+                smsTrackingRecords.values.forEach { record ->
+                    if (record.status == "awaiting_delivery" && now - record.updatedAt >= SMS_DELIVERY_TIMEOUT_MS) {
+                        record.status = "unconfirmed"
+                        record.updatedAt = now
+                        expired.add(record.requestId)
+                    }
+                }
+            }
+            if (expired.isNotEmpty()) persistSmsTracking(context)
+            return synchronized(smsTrackingRecords) {
+                smsTrackingRecords.values.map { it.toMap() }
+            }
+        }
+
+        /** Completes a Dart sendSms call only after Android reports its send result. */
+        fun onSmsSendPartResult(
+            context: Context,
+            requestId: Long,
+            attemptNumber: Int,
+            partIndex: Int,
+            resultCode: Int,
+            errorCode: Int,
+        ) {
+            var completeRequest: MethodChannel.Result? = null
+            var finalSucceeded = false
+            var finalSmsSucceeded = false
+            var finalMmsSucceeded = false
+            var finalStage = "sms"
+            var startMms = false
+            var partSucceeded = resultCode == Activity.RESULT_OK
+            synchronized(pendingSmsSends) {
+                val pending = pendingSmsSends[requestId]
+                if (pending != null && pending.attemptNumber == attemptNumber &&
+                    (pending.stage == "sms" || pending.stage == "both")
+                ) {
+                    if (resultCode != Activity.RESULT_OK) {
+                        pending.allPartsSucceeded = false
+                    }
+                    pending.completedParts.add(partIndex)
+                    if (pending.completedParts.size >= pending.expectedParts) {
+                        if (pending.stage == "sms") {
+                            pending.smsDone = true
+                            pending.smsSucceeded = pending.allPartsSucceeded
+                            if (pending.smsSucceeded) {
+                                pendingSmsSends.remove(requestId)
+                                completeRequest = pending.result
+                                finalSucceeded = true
+                                finalStage = "sms"
+                            } else {
+                                pending.stage = "mms"
+                                pending.attemptNumber += 1
+                                startMms = true
+                            }
+                        } else {
+                            pending.smsDone = true
+                            pending.smsSucceeded = pending.allPartsSucceeded
+                            if (pending.mmsDone) {
+                                pendingSmsSends.remove(requestId)
+                                completeRequest = pending.result
+                                finalSucceeded = pending.smsSucceeded || pending.mmsSucceeded
+                                finalSmsSucceeded = pending.smsSucceeded
+                                finalMmsSucceeded = pending.mmsSucceeded
+                                finalStage = "both"
+                            }
+                        }
+                    }
+                }
+            }
+
+            restoreSmsTracking(context)
+            synchronized(smsTrackingRecords) {
+                smsTrackingRecords[requestId]?.let { record ->
+                    if (partIndex in 0 until record.totalParts) {
+                        record.sendParts[partIndex] = if (partSucceeded) "sent" else "failed"
+                        val pending = synchronized(pendingSmsSends) { pendingSmsSends[requestId] }
+                        when {
+                            startMms -> {
+                                record.transportStage = "mms"
+                                record.status = "mms_sending"
+                            }
+                            pending?.stage == "both" -> {
+                                record.transportStage = "both"
+                                record.smsAccepted = pending.smsDone && pending.smsSucceeded
+                                record.mmsAccepted = pending.mmsDone && pending.mmsSucceeded
+                                record.status = "both_sending"
+                            }
+                            finalStage == "both" -> {
+                                record.smsAccepted = finalSmsSucceeded
+                                record.mmsAccepted = finalMmsSucceeded
+                                record.status = if (finalSucceeded) "both_accepted" else "all_methods_failed"
+                                if (finalSucceeded && finalSmsSucceeded) refreshSmsStatus(record)
+                            }
+                            finalSucceeded -> {
+                                record.smsAccepted = true
+                                record.transportStage = "sms"
+                                refreshSmsStatus(record)
+                            }
+                            else -> refreshSmsStatus(record)
+                        }
+                        record.updatedAt = System.currentTimeMillis()
+                    }
+                }
+            }
+            publishSmsTracking(context, requestId)
+
+            if (resultCode != Activity.RESULT_OK) {
+                android.util.Log.e(
+                    "Bridge",
+                    "SMS send failed: request=$requestId part=$partIndex result=$resultCode radioError=$errorCode",
+                )
+            } else {
+                android.util.Log.i(
+                    "Bridge",
+                    "SMS accepted by Android for sending: request=$requestId part=$partIndex",
+                )
+            }
+            if (startMms) {
+                publishSmsTracking(context, requestId)
+                startMmsAttempt(context, requestId)
+            }
+            if (finalStage == "both" && completeRequest != null) {
+                synchronized(smsTrackingRecords) {
+                    smsTrackingRecords[requestId]?.let { record ->
+                        record.smsAccepted = finalSmsSucceeded
+                        record.mmsAccepted = finalMmsSucceeded
+                        record.transportStage = "both"
+                        record.status = if (finalSucceeded) "both_accepted" else "all_methods_failed"
+                        record.updatedAt = System.currentTimeMillis()
+                    }
+                }
+                publishSmsTracking(context, requestId)
+            }
+            completeRequest?.success(
+                mapOf(
+                    "requestId" to requestId,
+                    "sent" to finalSucceeded,
+                    "transportStage" to finalStage,
+                ),
+            )
+        }
+
+        private fun startMmsAttempt(context: Context, requestId: Long) {
+            val pending = synchronized(pendingSmsSends) { pendingSmsSends[requestId] } ?: return
+            val attemptNumber = pending.attemptNumber
+            synchronized(smsTrackingRecords) {
+                smsTrackingRecords[requestId]?.let { record ->
+                    record.transportStage = "mms"
+                    record.status = "mms_sending"
+                    record.updatedAt = System.currentTimeMillis()
+                }
+            }
+            publishSmsTracking(context, requestId)
+            scheduleTransportTimeout(context, requestId, attemptNumber, "mms")
+            try {
+                val smsManager = CallMonitorService.smsManagerForSelectedSim(context)
+                    ?: throw IllegalStateException("No active SMS SIM")
+                val image = MmsImageCardRenderer.render(pending.body, pending.templateId)
+                val message = com.klinker.android.send_message.Message(
+                    pending.body,
+                    pending.number,
+                    image,
+                )
+                val settings = com.klinker.android.send_message.Settings().apply {
+                    setUseSystemSending(true)
+                    setSubscriptionId(smsManager.subscriptionId)
+                    setGroup(false)
+                    setDeliveryReports(false)
+                }
+                val sentIntent = Intent(context, SmsMmsSendResultReceiver::class.java).apply {
+                    action = "${context.packageName}.MMS_SENT.$requestId.$attemptNumber"
+                    putExtra(SmsMmsSendResultReceiver.EXTRA_REQUEST_ID, requestId)
+                    putExtra(SmsMmsSendResultReceiver.EXTRA_ATTEMPT, attemptNumber)
+                }
+                com.klinker.android.send_message.Transaction(context, settings)
+                    .setExplicitBroadcastForSentMms(sentIntent)
+                    .sendNewMessage(
+                        message,
+                        com.klinker.android.send_message.Transaction.NO_THREAD_ID,
+                    )
+                android.util.Log.i("Bridge", "MMS fallback submitted: request=$requestId attempt=$attemptNumber")
+            } catch (e: Exception) {
+                android.util.Log.w("Bridge", "Could not start MMS fallback: ${e.message}")
+                onMmsSendPartResult(context, requestId, attemptNumber, Activity.RESULT_CANCELED)
+            }
+        }
+
+        private fun startBothFallbacks(context: Context, requestId: Long) {
+            val attemptNumber: Int
+            synchronized(pendingSmsSends) {
+                val pending = pendingSmsSends[requestId] ?: return
+                pending.stage = "both"
+                pending.attemptNumber += 1
+                pending.expectedParts = 0
+                pending.completedParts.clear()
+                pending.allPartsSucceeded = true
+                pending.smsDone = false
+                pending.mmsDone = false
+                pending.smsSucceeded = false
+                pending.mmsSucceeded = false
+                attemptNumber = pending.attemptNumber
+            }
+            synchronized(smsTrackingRecords) {
+                smsTrackingRecords[requestId]?.let { record ->
+                    record.transportStage = "both"
+                    record.status = "both_sending"
+                    record.updatedAt = System.currentTimeMillis()
+                }
+            }
+            publishSmsTracking(context, requestId)
+            scheduleTransportTimeout(context, requestId, attemptNumber, "both")
+            val pending = synchronized(pendingSmsSends) { pendingSmsSends[requestId] } ?: return
+            val smsManager = CallMonitorService.smsManagerForSelectedSim(context)
+            if (smsManager == null) {
+                onSmsAttemptStartFailure(context, requestId, attemptNumber, "No active SMS SIM")
+            } else {
+                try {
+                    val parts = smsManager.divideMessage(pending.body)
+                    synchronized(pendingSmsSends) {
+                        pendingSmsSends[requestId]?.let { request ->
+                            if (request.attemptNumber == attemptNumber) request.expectedParts = parts.size
+                        }
+                    }
+                    val sentIntents = ArrayList<PendingIntent>(parts.size)
+                    val deliveryIntents = ArrayList<PendingIntent>(parts.size)
+                    for (index in parts.indices) {
+                        sentIntents.add(newSmsSentPendingIntent(context, requestId, attemptNumber, index))
+                        deliveryIntents.add(newSmsDeliveryPendingIntent(context, requestId, index))
+                    }
+                    if (parts.size > 1) {
+                        smsManager.sendMultipartTextMessage(pending.number, null, parts, sentIntents, deliveryIntents)
+                    } else {
+                        smsManager.sendTextMessage(pending.number, null, pending.body, sentIntents.first(), deliveryIntents.first())
+                    }
+                } catch (e: Exception) {
+                    onSmsAttemptStartFailure(context, requestId, attemptNumber, e.message ?: "SMS retry failed")
+                }
+            }
+            startMmsForBoth(context, requestId, attemptNumber)
+        }
+
+        private fun startMmsForBoth(context: Context, requestId: Long, attemptNumber: Int) {
+            val pending = synchronized(pendingSmsSends) { pendingSmsSends[requestId] } ?: return
+            try {
+                val smsManager = CallMonitorService.smsManagerForSelectedSim(context)
+                    ?: throw IllegalStateException("No active SMS SIM")
+                val message = com.klinker.android.send_message.Message(
+                    pending.body,
+                    pending.number,
+                    MmsImageCardRenderer.render(pending.body, pending.templateId),
+                )
+                val settings = com.klinker.android.send_message.Settings().apply {
+                    setUseSystemSending(true)
+                    setSubscriptionId(smsManager.subscriptionId)
+                    setGroup(false)
+                    setDeliveryReports(false)
+                }
+                val sentIntent = Intent(context, SmsMmsSendResultReceiver::class.java).apply {
+                    action = "${context.packageName}.MMS_SENT.$requestId.$attemptNumber"
+                    putExtra(SmsMmsSendResultReceiver.EXTRA_REQUEST_ID, requestId)
+                    putExtra(SmsMmsSendResultReceiver.EXTRA_ATTEMPT, attemptNumber)
+                }
+                com.klinker.android.send_message.Transaction(context, settings)
+                    .setExplicitBroadcastForSentMms(sentIntent)
+                    .sendNewMessage(message, com.klinker.android.send_message.Transaction.NO_THREAD_ID)
+            } catch (e: Exception) {
+                android.util.Log.w("Bridge", "Could not start MMS in final fallback: ${e.message}")
+                onMmsSendPartResult(context, requestId, attemptNumber, Activity.RESULT_CANCELED)
+            }
+        }
+
+        private fun onSmsAttemptStartFailure(context: Context, requestId: Long, attemptNumber: Int, reason: String) {
+            var startMms = false
+            var complete: MethodChannel.Result? = null
+            var stage = "both"
+            synchronized(pendingSmsSends) {
+                val pending = pendingSmsSends[requestId] ?: return
+                if (pending.attemptNumber != attemptNumber) return
+                android.util.Log.w("Bridge", "SMS attempt could not start: request=$requestId reason=$reason")
+                if (pending.stage == "sms") {
+                    pending.stage = "mms"
+                    pending.attemptNumber += 1
+                    startMms = true
+                } else {
+                    pending.smsDone = true
+                    pending.smsSucceeded = false
+                    if (pending.mmsDone) {
+                        pendingSmsSends.remove(requestId)
+                        complete = pending.result
+                    }
+                }
+            }
+            if (startMms) startMmsAttempt(context, requestId)
+            if (complete != null) {
+                synchronized(smsTrackingRecords) {
+                    smsTrackingRecords[requestId]?.let { record ->
+                        record.status = if (record.mmsAccepted) "both_accepted" else "all_methods_failed"
+                        record.transportStage = stage
+                        record.updatedAt = System.currentTimeMillis()
+                    }
+                }
+                publishSmsTracking(context, requestId)
+                complete?.success(mapOf("requestId" to requestId, "sent" to false, "transportStage" to stage))
+            }
+        }
+
+        fun onMmsSendPartResult(context: Context, requestId: Long, attemptNumber: Int, resultCode: Int) {
+            var startBoth = false
+            var complete: MethodChannel.Result? = null
+            var accepted = false
+            var finalSmsSucceeded = false
+            var finalMmsSucceeded = false
+            var finalStage = "mms"
+            synchronized(pendingSmsSends) {
+                val pending = pendingSmsSends[requestId] ?: return
+                if (pending.attemptNumber != attemptNumber) return
+                val succeeded = resultCode == Activity.RESULT_OK
+                when (pending.stage) {
+                    "mms" -> {
+                        if (succeeded) {
+                            pendingSmsSends.remove(requestId)
+                            complete = pending.result
+                            accepted = true
+                        } else {
+                            pending.stage = "both"
+                            pending.attemptNumber += 1
+                            startBoth = true
+                            finalStage = "both"
+                        }
+                    }
+                    "both" -> {
+                        pending.mmsDone = true
+                        pending.mmsSucceeded = succeeded
+                        if (pending.smsDone) {
+                            pendingSmsSends.remove(requestId)
+                            complete = pending.result
+                            accepted = pending.smsSucceeded || pending.mmsSucceeded
+                            finalSmsSucceeded = pending.smsSucceeded
+                            finalMmsSucceeded = pending.mmsSucceeded
+                            finalStage = "both"
+                        }
+                    }
+                }
+            }
+
+            synchronized(smsTrackingRecords) {
+                smsTrackingRecords[requestId]?.let { record ->
+                    if (finalStage == "mms" && complete != null) {
+                        record.mmsAccepted = true
+                        record.transportStage = "mms"
+                        record.status = "mms_sent"
+                    } else if (startBoth) {
+                        record.transportStage = "both"
+                        record.status = "both_sending"
+                    } else {
+                        val pending = synchronized(pendingSmsSends) { pendingSmsSends[requestId] }
+                        record.transportStage = "both"
+                        if (pending == null) {
+                            record.smsAccepted = finalSmsSucceeded
+                            record.mmsAccepted = finalMmsSucceeded
+                            record.status = if (accepted) "both_accepted" else "all_methods_failed"
+                            if (accepted && finalSmsSucceeded) refreshSmsStatus(record)
+                        } else {
+                            record.smsAccepted = pending.smsDone && pending.smsSucceeded
+                            record.mmsAccepted = pending.mmsDone && pending.mmsSucceeded
+                            record.status = "both_sending"
+                        }
+                    }
+                    record.updatedAt = System.currentTimeMillis()
+                }
+            }
+            publishSmsTracking(context, requestId)
+            if (startBoth) startBothFallbacks(context, requestId)
+            complete?.success(
+                mapOf("requestId" to requestId, "sent" to accepted, "transportStage" to finalStage),
+            )
+        }
+
+        private fun scheduleTransportTimeout(
+            context: Context,
+            requestId: Long,
+            attemptNumber: Int,
+            stage: String,
+        ) {
+            smsResultHandler.postDelayed({
+                val current = synchronized(pendingSmsSends) { pendingSmsSends[requestId] } ?: return@postDelayed
+                if (current.attemptNumber != attemptNumber || current.stage != stage) return@postDelayed
+                when (stage) {
+                    "sms" -> onSmsAttemptStartFailure(context, requestId, attemptNumber, "SMS result timeout")
+                    "mms" -> onMmsSendPartResult(context, requestId, attemptNumber, Activity.RESULT_CANCELED)
+                    "both" -> {
+                        val pending = synchronized(pendingSmsSends) {
+                            pendingSmsSends.remove(requestId)
+                        }
+                        synchronized(smsTrackingRecords) {
+                            smsTrackingRecords[requestId]?.let { record ->
+                                record.smsAccepted = pending?.smsSucceeded == true
+                                record.mmsAccepted = pending?.mmsSucceeded == true
+                                val accepted = record.smsAccepted || record.mmsAccepted
+                                record.status = if (accepted) "both_accepted" else "all_methods_failed"
+                                record.transportStage = "both"
+                                record.updatedAt = System.currentTimeMillis()
+                            }
+                        }
+                        publishSmsTracking(context, requestId)
+                        val accepted = pending?.smsSucceeded == true || pending?.mmsSucceeded == true
+                        pending?.result?.success(
+                            mapOf("requestId" to requestId, "sent" to accepted, "transportStage" to "both"),
+                        )
+                    }
+                }
+            }, SMS_TRANSPORT_TIMEOUT_MS)
+        }
+
+        private fun finishSmsSend(requestId: Long, succeeded: Boolean, reason: String) {
+            val pending = synchronized(pendingSmsSends) {
+                pendingSmsSends.remove(requestId)
+            } ?: return
+            if (!succeeded) {
+                android.util.Log.e("Bridge", "SMS send did not complete: request=$requestId reason=$reason")
+                val context = instance?.contextForSmsTracking
+                if (context != null) {
+                    restoreSmsTracking(context)
+                    synchronized(smsTrackingRecords) {
+                        smsTrackingRecords[requestId]?.let { record ->
+                            for (index in record.sendParts.indices) {
+                                if (record.sendParts[index] == "sending") record.sendParts[index] = "failed"
+                            }
+                            refreshSmsStatus(record)
+                        }
+                    }
+                    publishSmsTracking(context, requestId)
+                }
+            }
+            pending.result.success(mapOf("requestId" to requestId, "sent" to succeeded))
+        }
+
+        private fun newSmsSentPendingIntent(
+            context: Context,
+            requestId: Long,
+            attemptNumber: Int,
+            partIndex: Int,
+        ): PendingIntent {
+            val intent = Intent(context, SmsSentResultReceiver::class.java).apply {
+                action = "${context.packageName}.SMS_SENT.$requestId.$attemptNumber.$partIndex"
+                putExtra(SmsSentResultReceiver.EXTRA_REQUEST_ID, requestId)
+                putExtra(SmsSentResultReceiver.EXTRA_ATTEMPT, attemptNumber)
+                putExtra(SmsSentResultReceiver.EXTRA_PART_INDEX, partIndex)
+            }
+            val flags = PendingIntent.FLAG_UPDATE_CURRENT or
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    PendingIntent.FLAG_IMMUTABLE
+                } else {
+                    0
+                }
+            return PendingIntent.getBroadcast(
+                context,
+                nextSmsPendingIntentCode.getAndIncrement(),
+                intent,
+                flags,
+            )
+        }
+
+        private fun newSmsDeliveryPendingIntent(
+            context: Context,
+            requestId: Long,
+            partIndex: Int,
+        ): PendingIntent {
+            val intent = Intent(context, SmsDeliveryResultReceiver::class.java).apply {
+                action = "${context.packageName}.SMS_DELIVERED.$requestId.$partIndex"
+                putExtra(SmsSentResultReceiver.EXTRA_REQUEST_ID, requestId)
+                putExtra(SmsSentResultReceiver.EXTRA_PART_INDEX, partIndex)
+            }
+            val flags = PendingIntent.FLAG_UPDATE_CURRENT or
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    PendingIntent.FLAG_IMMUTABLE
+                } else {
+                    0
+                }
+            return PendingIntent.getBroadcast(
+                context,
+                nextSmsPendingIntentCode.getAndIncrement(),
+                intent,
+                flags,
+            )
+        }
 
         /** Forward permission results from the host Activity to pending calls. */
         fun onRequestPermissionsResult(requestCode: Int, grantResults: IntArray) {
@@ -117,19 +803,24 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
 
         fun sendMissedCallEvent(number: String, durationMs: Long): Boolean {
             val bridge = instance
-            if (bridge != null && bridge.eventSink != null) {
-                bridge.sendEvent("missed_call", mapOf("number" to number, "durationMs" to durationMs))
-                return true
-            }
+            if (bridge == null) return false
             synchronized(pendingEvents) {
-                pendingEvents.add(Pair(number, durationMs))
+                if (bridge.eventSink != null) {
+                    bridge.sendEvent("missed_call", mapOf("number" to number, "durationMs" to durationMs))
+                } else {
+                    pendingEvents.add(Pair(number, durationMs))
+                }
             }
-            return false
+            // The event is queued for Flutter's onListen callback. Returning
+            // false here made CallMonitorService also send its fallback SMS,
+            // while the queued event could later trigger a second reply.
+            return true
         }
 
         fun drainPendingEvents() {
             val bridge = instance ?: return
             synchronized(pendingEvents) {
+                if (bridge.eventSink == null) return
                 for ((number, durationMs) in pendingEvents) {
                     bridge.sendEvent("missed_call", mapOf("number" to number, "durationMs" to durationMs))
                 }
@@ -157,6 +848,8 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
     @Volatile
     var eventSink: EventChannel.EventSink? = null
         private set
+    private val contextForSmsTracking: Context
+        get() = context
     private var flashlightOn = false
 
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
@@ -187,6 +880,7 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
             "mediaNext" -> mediaNext(result)
             "mediaPrevious" -> mediaPrevious(result)
             "sendSms" -> sendSms(call, result)
+            "getSmsTracking" -> result.success(getSmsTracking(context))
             "makeCall" -> makeCall(call, result)
             "getRamInfo" -> getRamInfo(result)
             "getStorageInfo" -> getStorageInfo(result)
@@ -263,7 +957,10 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
     }
 
     override fun onListen(arguments: Any?, events: EventChannel.EventSink?) {
-        eventSink = events
+        synchronized(pendingEvents) {
+            eventSink = events
+            if (events != null) drainPendingEvents()
+        }
     }
 
     override fun onCancel(arguments: Any?) {
@@ -608,10 +1305,11 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
         result.success(true)
     }
 
-    @Suppress("DEPRECATION")
     private fun sendSms(call: MethodCall, result: MethodChannel.Result) {
         val number = (call.argument<String>("number") ?: "").trim()
         val body = (call.argument<String>("body") ?: "").trim()
+        val templateId = call.argument<String>("templateId") ?: "balanced"
+        var requestId: Long? = null
         if (number.isEmpty() || body.isEmpty()) {
             result.success(false)
             return
@@ -624,30 +1322,55 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
             return
         }
         try {
-            val smsManager = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                context.getSystemService(SmsManager::class.java)
-            } else {
-                SmsManager.getDefault()
-            }
+            val smsManager = CallMonitorService.smsManagerForSelectedSim(context)
             if (smsManager == null) {
+                android.util.Log.w("Bridge", "sendSms: no SMS SIM is available; choose a default SMS SIM in Android settings")
                 result.success(false)
                 return
             }
-            // Use multipart for messages >160 chars — prevents silent truncation
-            if (body.length > 160) {
-                val parts = smsManager.divideMessage(body)
-                smsManager.sendMultipartTextMessage(number, null, parts, null, null)
-            } else {
-                smsManager.sendTextMessage(number, null, body, null, null)
+            // divideMessage accounts for GSM and Unicode segment limits. A
+            // fixed 160-character check breaks emoji/UCS-2 messages above 70 chars.
+            val parts = smsManager.divideMessage(body)
+            val currentRequestId = nextSmsRequestId.incrementAndGet()
+            requestId = currentRequestId
+            addSmsTracking(context, currentRequestId, number, parts.size)
+            synchronized(pendingSmsSends) {
+                pendingSmsSends[currentRequestId] = PendingSmsSend(
+                    result = result,
+                    number = number,
+                    body = body,
+                    templateId = templateId,
+                    expectedParts = parts.size,
+                )
             }
-            android.util.Log.i("Bridge", "SMS sent to $number (${body.length} chars)")
-            result.success(true)
+            scheduleTransportTimeout(context, currentRequestId, 0, "sms")
+            val sentIntents = ArrayList<PendingIntent>(parts.size)
+            val deliveryIntents = ArrayList<PendingIntent>(parts.size)
+            for (index in parts.indices) {
+                sentIntents.add(newSmsSentPendingIntent(context, currentRequestId, 0, index))
+                deliveryIntents.add(newSmsDeliveryPendingIntent(context, currentRequestId, index))
+            }
+            if (parts.size > 1) {
+                smsManager.sendMultipartTextMessage(
+                    number,
+                    null,
+                    parts,
+                    sentIntents,
+                    deliveryIntents,
+                )
+            } else {
+                smsManager.sendTextMessage(number, null, body, sentIntents.first(), deliveryIntents.first())
+            }
+            android.util.Log.i("Bridge", "SMS submitted to selected SIM (${parts.size} part(s))")
         } catch (e: SecurityException) {
             android.util.Log.w("Bridge", "sendSms SecurityException: ${e.message}")
-            result.success(false)
+            requestId?.let { onSmsAttemptStartFailure(context, it, 0, "security exception") }
+                ?: result.success(false)
         } catch (e: Exception) {
             android.util.Log.e("Bridge", "sendSms failed: ${e.message}", e)
-            result.success(false)
+            requestId?.let {
+                onSmsAttemptStartFailure(context, it, 0, "${e.javaClass.simpleName}: ${e.message}")
+            } ?: result.success(false)
         }
     }
 

@@ -17,6 +17,7 @@ import android.os.IBinder
 import android.os.Looper
 import android.provider.CallLog
 import android.telephony.SmsManager
+import android.telephony.SubscriptionManager
 import android.telephony.TelephonyCallback
 import android.telephony.TelephonyManager
 import android.util.Log
@@ -83,6 +84,39 @@ class CallMonitorService : Service() {
             }
         }
 
+        /**
+         * Returns an SmsManager bound to Android's selected SMS SIM. If the
+         * user has not selected a default and there is exactly one active SIM,
+         * use that SIM. For dual-SIM devices without a default, fail clearly
+         * instead of silently trying an invalid subscription.
+         */
+        @JvmStatic
+        fun smsManagerForSelectedSim(context: Context): SmsManager? {
+            return try {
+                val defaultSubId = SubscriptionManager.getDefaultSmsSubscriptionId()
+                if (defaultSubId != SubscriptionManager.INVALID_SUBSCRIPTION_ID) {
+                    @Suppress("DEPRECATION")
+                    return SmsManager.getSmsManagerForSubscriptionId(defaultSubId)
+                }
+
+                val subscriptions = context
+                    .getSystemService(SubscriptionManager::class.java)
+                    ?.activeSubscriptionInfoList
+                    .orEmpty()
+                if (subscriptions.size == 1) {
+                    @Suppress("DEPRECATION")
+                    SmsManager.getSmsManagerForSubscriptionId(
+                        subscriptions.single().subscriptionId
+                    )
+                } else {
+                    null
+                }
+            } catch (e: Exception) {
+                Log.w(TAG, "Could not resolve the selected SMS SIM: ${e.message}")
+                null
+            }
+        }
+
         /** Shared processing path used by the service AND the notification listener. */
         @JvmStatic
         fun processMissedCall(context: Context, number: String, durationMs: Long) {
@@ -119,24 +153,18 @@ class CallMonitorService : Service() {
                 return
             }
             try {
-                val sms = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                    context.getSystemService(SmsManager::class.java)
-                } else {
-                    @Suppress("DEPRECATION")
-                    SmsManager.getDefault()
-                }
+                val sms = smsManagerForSelectedSim(context)
                 if (sms == null) {
-                    Log.w(TAG, "SmsManager null — can't send")
+                    Log.w(TAG, "No default SMS SIM selected — can't send fallback SMS")
                     return
                 }
-                // Multipart-safe: default is short, but use same path for consistency
-                if (DEFAULT_MESSAGE.length > 160) {
-                    val parts = sms.divideMessage(DEFAULT_MESSAGE)
+                val parts = sms.divideMessage(DEFAULT_MESSAGE)
+                if (parts.size > 1) {
                     sms.sendMultipartTextMessage(number, null, parts, null, null)
                 } else {
-                    sms.sendTextMessage(number, null, DEFAULT_MESSAGE, null, null)
+                    sms.sendTextMessage(number, null, parts.first(), null, null)
                 }
-                Log.i(TAG, "Default SMS sent to $number via ${if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) "getSystemService" else "getDefault"}")
+                Log.i(TAG, "Fallback SMS submitted to $number using the selected SIM")
             } catch (e: SecurityException) {
                 Log.w(TAG, "SEND_SMS not granted — can't auto-send")
             } catch (e: Exception) {
