@@ -11,6 +11,7 @@ import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
 import 'package:anime_waifu/widgets/ai_disclaimer_banner.dart';
 import 'package:anime_waifu/services/profile/profile_service.dart';
+import 'package:anime_waifu/services/ai/ai_request_context_limiter.dart';
 
 class AiTherapistPage extends StatefulWidget {
   const AiTherapistPage({super.key});
@@ -80,6 +81,19 @@ class _AiTherapistPageState extends State<AiTherapistPage>
       final profileStyle = await ProfileService.instance
           .getActiveConversationStyle();
       final profileContext = profileStyle == null ? '' : '\n\n$profileStyle';
+      final aiMessages = AiRequestContextLimiter.limitConversationText([
+        {
+          'role': 'system',
+          'content':
+              'You are Zero Two, a caring and empathetic AI companion. Act as a gentle therapist - listen deeply, validate feelings, ask thoughtful questions, and offer practical coping strategies. Be warm, non-judgmental, and supportive. Keep responses concise (2-4 sentences). Never diagnose or prescribe medication. If someone is in crisis, gently suggest professional help.$moodContext$profileContext',
+        },
+        ..._messages.map(
+          (m) => <String, dynamic>{
+            'role': m['role'] ?? 'user',
+            'content': m['content'] ?? '',
+          },
+        ),
+      ]);
       final resp = await secureHttpClient
           .post(
             Uri.parse(ApiConfig.groqChatUrl),
@@ -89,19 +103,7 @@ class _AiTherapistPageState extends State<AiTherapistPage>
             },
             body: jsonEncode({
               'model': 'openai/gpt-oss-120b',
-              'messages': [
-                {
-                  'role': 'system',
-                  'content':
-                      'You are Zero Two, a caring and empathetic AI companion. Act as a gentle therapist - listen deeply, validate feelings, ask thoughtful questions, and offer practical coping strategies. Be warm, non-judgmental, and supportive. Keep responses concise (2-4 sentences). Never diagnose or prescribe medication. If someone is in crisis, gently suggest professional help.$moodContext$profileContext',
-                },
-                ..._messages.map(
-                  (m) => {
-                    'role': m['role'] ?? 'user',
-                    'content': m['content'] ?? '',
-                  },
-                ),
-              ],
+              'messages': aiMessages,
               'temperature': 0.7,
               'max_tokens': 500,
             }),

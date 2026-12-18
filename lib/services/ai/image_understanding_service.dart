@@ -9,6 +9,7 @@ import 'package:anime_waifu/core/error_handler.dart' as app_errors;
 import 'package:anime_waifu/models/chat_message.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
+import 'package:anime_waifu/services/ai/ai_request_context_limiter.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 
@@ -175,7 +176,9 @@ class ImageUnderstandingService {
             'content': [
               {
                 'type': 'text',
-                'text': prompt ?? 'Describe this image in detail.',
+                'text': AiRequestContextLimiter.limitText(
+                  prompt ?? 'Describe this image in detail.',
+                ),
               },
               {
                 'type': 'image_url',

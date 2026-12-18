@@ -11,6 +11,7 @@ import 'dart:math';
 import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/services/app_log.dart';
 import 'package:anime_waifu/services/ai/response_gate.dart';
+import 'package:anime_waifu/services/ai/ai_request_context_limiter.dart';
 import 'package:anime_waifu/services/ai/kilo_gateway_service.dart';
 import 'package:anime_waifu/services/ai/ai_horde_service.dart';
 import 'package:anime_waifu/services/ai/openai_sse_stream.dart';
@@ -569,7 +570,10 @@ class ApiService {
         AppLogger.warn('ApiCall', 'Profile context unavailable: $e', e, st);
       }
     }
-    return (messages: nextMessages, offlineMood: offlineMood);
+    return (
+      messages: AiRequestContextLimiter.limitConversationText(nextMessages),
+      offlineMood: offlineMood,
+    );
   }
 
   Future<bool> _isOffline() async {
@@ -758,22 +762,12 @@ class ApiService {
     required bool includeCompanionContext,
     Duration? requestTimeout,
   }) async {
-    var offlineMood = 'Normal';
-    if (includeCompanionContext && messages.isNotEmpty) {
-      try {
-        final activeProfile = await ProfileService.instance.getActiveProfile();
-        if (activeProfile != null) {
-          offlineMood = activeProfile.personality.name;
-          messages = ProfileContextBuilder.addConversationStyle(
-            messages,
-            activeProfile,
-          );
-        }
-      } catch (e, st) {
-        // A profile database issue must not make the shared AI service fail.
-        AppLogger.warn('ApiCall', 'Profile context unavailable: $e', e, st);
-      }
-    }
+    final prepared = await _prepareMessages(
+      messages,
+      includeCompanionContext: includeCompanionContext,
+    );
+    messages = prepared.messages;
+    final offlineMood = prepared.offlineMood;
     // CIRCUIT BREAKER: Short-circuit to OfflineAiService if no network detected
     try {
       final connectivityResult = await Connectivity().checkConnectivity();

@@ -12,6 +12,7 @@ import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/core/app_config.dart';
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
+import 'package:anime_waifu/services/ai/ai_request_context_limiter.dart';
 
 class AiFashionStylistPage extends StatefulWidget {
   const AiFashionStylistPage({super.key});
@@ -81,7 +82,7 @@ class _AiFashionStylistPageState extends State<AiFashionStylistPage>
             },
             body: jsonEncode({
               'model': 'openai/gpt-oss-120b',
-              'messages': [
+              'messages': AiRequestContextLimiter.limitConversationText([
                 {
                   'role': 'system',
                   'content':
@@ -92,7 +93,7 @@ class _AiFashionStylistPageState extends State<AiFashionStylistPage>
                   'content':
                       'Suggest a $_selectedOccasion outfit for $_selectedSeason. Description: ${_descCtrl.text.trim()}',
                 },
-              ],
+              ]),
               'temperature': 0.8,
               'max_tokens': 1000,
             }),

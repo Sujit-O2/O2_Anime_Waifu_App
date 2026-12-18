@@ -30,6 +30,7 @@ import 'package:anime_waifu/screens/utilities/main_themes.dart';
 // Additional screen imports for part files
 // Voice call screen removed per user request
 import 'package:anime_waifu/services/ai/conversation_intent_classifier.dart';
+import 'package:anime_waifu/services/ai/chat_request_context_builder.dart';
 import 'package:anime_waifu/services/ai_personalization/alter_ego_service.dart';
 import 'package:anime_waifu/services/ai_personalization/assistant_mode_service.dart';
 import 'package:anime_waifu/services/ai_personalization/attention_focus_system.dart';
@@ -283,14 +284,11 @@ class _ChatHomePageState extends State<ChatHomePage>
   // This getter now delegates to SystemPromptBuilder for testability.
   // Future: move remaining ChatHomePage responsibilities (API, TTS, STT) to dedicated services.
   String get _zeroTwoSystemPrompt {
-    final hasFullPromptOverride =
-        _devSystemQuery.isNotEmpty || _waifuPromptOverride.trim().isNotEmpty;
     final basePrompt = SystemPromptBuilder.buildPrompt(
       selectedPersona: _selectedPersona,
-      // In normal chat, custom rules are appended after the profile context
-      // below so later profile guidance cannot bury or contradict them. Full
-      // prompt overrides keep their existing short-circuit behavior.
-      customRules: hasFullPromptOverride ? _customRules : '',
+      // Keep saved chat rules outside the builder's full-prompt override
+      // short-circuit so they are always included below.
+      customRules: '',
       waifuPromptOverride: _waifuPromptOverride,
       phase2PromptExtras: _phase2PromptExtras,
       devSystemQuery: _devSystemQuery,
@@ -307,12 +305,10 @@ class _ChatHomePageState extends State<ChatHomePage>
     final combinedPrompt = [basePrompt, profilePrompt]
         .where((section) => section.trim().isNotEmpty)
         .join('\n\n');
-    final customRules = _customRules.trim();
-    if (hasFullPromptOverride || customRules.isEmpty) return combinedPrompt;
-    return [
-      combinedPrompt,
-      'USER-DEFINED CHAT RULES — follow these over persona and tone guidance:\n$customRules',
-    ].join('\n\n');
+    return SystemPromptBuilder.appendUserDefinedChatRules(
+      prompt: combinedPrompt,
+      customRules: _customRules,
+    );
   }
 
   String get _chatHistoryId => _cp.chatHistoryId;
@@ -4309,17 +4305,12 @@ class _ChatHomePageState extends State<ChatHomePage>
       // L15: a bubble whose send failed is a UI artifact, not conversation —
       // keep it out of the model payload so the retry marker never becomes
       // context on the next turn.
-      final contextMessages = _messages
-          .where(
-            (m) =>
-                !m.content.startsWith(ChatController.optimisticFailurePrefix),
-          )
-          .toList(growable: false)
-          .reversed
-          .take(_maxPayloadMessages)
-          .toList()
-          .reversed
-          .toList();
+      final contextMessages =
+          ChatRequestContextBuilder.recentMessagesForModel(
+            messages: _messages,
+            limit: _maxPayloadMessages,
+            excludedContentPrefix: ChatController.optimisticFailurePrefix,
+          );
 
       // Build payload — encode images as base64 for vision
       final payloadMessages = <Map<String, dynamic>>[];

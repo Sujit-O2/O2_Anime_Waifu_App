@@ -46,7 +46,41 @@ void main() {
     final intent = await classifier.classify('Can you open WhatsApp?');
     expect(intent.category, IntentCategory.appLaunch);
     expect(intent.appQuery, 'whatsapp');
-    expect(intent.action, contains('App: WhatsApp'));
+    expect(intent.action, 'Action: OPEN_APP\nApp: WhatsApp');
+  });
+
+  test('complete email command becomes a structured send action', () async {
+    final intent = await classifier.classify(
+      'Send email to test@example.com saying Hello ALL',
+    );
+
+    expect(intent.category, IntentCategory.deviceControl);
+    expect(
+      intent.action,
+      startsWith('Action: SEND_MAIL\nMail: test@example.com'),
+    );
+    expect(intent.action, contains('Body: Hello ALL'));
+    expect(intent.clarification, isNull);
+  });
+
+  test(
+    'email to all recipients asks for one address instead of guessing',
+    () async {
+      final intent = await classifier.classify(
+        'Send email to all contacts saying Hello',
+      );
+
+      expect(intent.hasAction, isFalse);
+      expect(intent.clarification, contains('one recipient at a time'));
+      expect(intent.clarification, contains('one email address'));
+    },
+  );
+
+  test('email missing a body asks what to write', () async {
+    final intent = await classifier.classify('Send email to test@example.com');
+
+    expect(intent.hasAction, isFalse);
+    expect(intent.clarification, 'What should I write in the email?');
   });
 
   test('typo and alias resolve to an installed app', () async {
@@ -60,8 +94,14 @@ void main() {
 
   test('ambiguous app matches ask for clarification', () async {
     registry.setInstalledAppsForTesting(<InstalledApp>[
-      const InstalledApp(packageName: 'com.example.hypercode', name: 'Hyper Code'),
-      const InstalledApp(packageName: 'com.example.megacode', name: 'Mega Code'),
+      const InstalledApp(
+        packageName: 'com.example.hypercode',
+        name: 'Hyper Code',
+      ),
+      const InstalledApp(
+        packageName: 'com.example.megacode',
+        name: 'Mega Code',
+      ),
     ]);
     final first = await classifier.classify('open code');
     expect(first.hasAction, isFalse);
@@ -75,19 +115,28 @@ void main() {
     expect(answer.action, contains('App: Hyper Code'));
   });
 
-  test('failed clarification asks again instead of launching nonsense', () async {
-    registry.setInstalledAppsForTesting(<InstalledApp>[
-      const InstalledApp(packageName: 'com.example.hypercode', name: 'Hyper Code'),
-      const InstalledApp(packageName: 'com.example.megacode', name: 'Mega Code'),
-    ]);
-    final first = await classifier.classify('open code');
-    final second = await classifier.classify(
-      'banana',
-      lastAssistantMessage: first.clarification,
-    );
-    expect(second.hasAction, isFalse);
-    expect(second.clarification, contains('could not find'));
-  });
+  test(
+    'failed clarification asks again instead of launching nonsense',
+    () async {
+      registry.setInstalledAppsForTesting(<InstalledApp>[
+        const InstalledApp(
+          packageName: 'com.example.hypercode',
+          name: 'Hyper Code',
+        ),
+        const InstalledApp(
+          packageName: 'com.example.megacode',
+          name: 'Mega Code',
+        ),
+      ]);
+      final first = await classifier.classify('open code');
+      final second = await classifier.classify(
+        'banana',
+        lastAssistantMessage: first.clarification,
+      );
+      expect(second.hasAction, isFalse);
+      expect(second.clarification, contains('could not find'));
+    },
+  );
 
   test('normalizer accepts question-shaped explicit commands', () {
     expect(

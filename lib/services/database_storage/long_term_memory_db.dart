@@ -7,6 +7,7 @@ import 'package:anime_waifu/core/constants.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
+import 'package:anime_waifu/services/ai/ai_request_context_limiter.dart';
 
 class LongTermMemoryDb {
   static Database? _database;
@@ -107,7 +108,10 @@ AI: $aiResponse
             body: jsonEncode({
               'model': 'openai/gpt-oss-120b',
               'messages': [
-                {'role': 'user', 'content': prompt},
+                {
+                  'role': 'user',
+                  'content': AiRequestContextLimiter.limitText(prompt),
+                },
               ],
               'temperature': 0.1,
               'max_tokens': 50,

@@ -12,6 +12,7 @@ import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/core/app_config.dart';
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
+import 'package:anime_waifu/services/ai/ai_request_context_limiter.dart';
 
 class CodeGeneratorPage extends StatefulWidget {
   // TODO: Ensure TextEditingController is disposed
@@ -233,14 +234,14 @@ class _CodeGeneratorPageState extends State<CodeGeneratorPage>
             },
             body: jsonEncode({
               'model': 'openai/gpt-oss-120b',
-              'messages': [
+              'messages': AiRequestContextLimiter.limitConversationText([
                 {
                   'role': 'system',
                   'content':
                       'You are an expert programmer. Generate clean, production-ready code in $_selectedLang. Return ONLY the code in a markdown code block. No explanations outside the code block.',
                 },
                 {'role': 'user', 'content': _promptCtrl.text.trim()},
-              ],
+              ]),
               'temperature': 0.3,
               'max_tokens': 2000,
             }),

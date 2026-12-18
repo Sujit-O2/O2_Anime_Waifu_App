@@ -18,6 +18,7 @@ import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/core/app_config.dart';
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 import 'package:anime_waifu/core/async/safe_async.dart';
+import 'package:anime_waifu/services/ai/ai_request_context_limiter.dart';
 
 class RecipeRecommenderPage extends StatefulWidget {
 
@@ -112,14 +113,14 @@ class _RecipeRecommenderPageState extends State<RecipeRecommenderPage>
             },
             body: jsonEncode({
               'model': 'llama-3.1-8b-instant',
-              'messages': [
+              'messages': AiRequestContextLimiter.limitConversationText([
                 {
                   'role': 'system',
                   'content':
                       'You are a helpful daily recipe assistant. Be concise, friendly, Zero Two style sprinkle. Always respect user preferences.',
                 },
                 {'role': 'user', 'content': prompt},
-              ],
+              ]),
               'temperature': 0.7,
               'max_tokens': 900,
             }),
@@ -169,14 +170,14 @@ class _RecipeRecommenderPageState extends State<RecipeRecommenderPage>
             },
             body: jsonEncode({
               'model': 'llama-3.1-8b-instant',
-              'messages': [
+              'messages': AiRequestContextLimiter.limitConversationText([
                 {
                   'role': 'system',
                   'content':
                       'You see a food photo. Be helpful even without vision — suggest recipes based on likely ingredients.',
                 },
                 {'role': 'user', 'content': prompt},
-              ],
+              ]),
               'temperature': 0.7,
               'max_tokens': 800,
             }),

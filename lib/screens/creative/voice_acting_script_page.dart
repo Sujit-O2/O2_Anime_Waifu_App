@@ -8,6 +8,7 @@ import 'package:anime_waifu/widgets/premium_ui_kit.dart';
 import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/core/app_config.dart';
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
+import 'package:anime_waifu/services/ai/ai_request_context_limiter.dart';
 
 class VoiceActingScriptPage extends StatefulWidget {
   const VoiceActingScriptPage({super.key});
@@ -54,7 +55,7 @@ class _VoiceActingScriptPageState extends State<VoiceActingScriptPage> {
             },
             body: jsonEncode({
               'model': 'openai/gpt-oss-120b',
-              'messages': [
+              'messages': AiRequestContextLimiter.limitConversationText([
                 {
                   'role': 'system',
                   'content':
@@ -65,7 +66,7 @@ class _VoiceActingScriptPageState extends State<VoiceActingScriptPage> {
                   'content':
                       'Create a $_selectedGenre voice acting script based on: ${_scenarioCtrl.text.trim()}',
                 },
-              ],
+              ]),
               'temperature': 0.7,
               'max_tokens': 1500,
             }),

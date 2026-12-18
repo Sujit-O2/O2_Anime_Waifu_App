@@ -10,6 +10,7 @@ import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/core/app_config.dart';
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
+import 'package:anime_waifu/services/ai/ai_request_context_limiter.dart';
 
 /// AI Manga Translator — Pick or capture manga panels, OCR + GPT translates.
 class MangaTranslatorPage extends StatefulWidget {
@@ -100,7 +101,7 @@ class _MangaTranslatorPageState extends State<MangaTranslatorPage> {
             },
             body: jsonEncode({
               'model': 'openai/gpt-oss-120b',
-              'messages': [
+              'messages': AiRequestContextLimiter.limitConversationText([
                 {
                   'role': 'user',
                   'content': [
@@ -122,7 +123,7 @@ class _MangaTranslatorPageState extends State<MangaTranslatorPage> {
                     },
                   ],
                 },
-              ],
+              ]),
               'max_tokens': 1000,
             }),
           )

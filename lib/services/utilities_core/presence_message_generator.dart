@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:anime_waifu/services/ai_personalization/personality_engine.dart';
 
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
+import 'package:anime_waifu/services/ai/ai_request_context_limiter.dart';
 
 /// ─────────────────────────────────────────────────────────────────────────────
 /// PresenceMessageGenerator
@@ -227,7 +228,9 @@ Reply now with ONLY the message:''';
       'contents': [
         {
           'parts': [
-            {'text': prompt},
+            {
+              'text': AiRequestContextLimiter.limitText(prompt),
+            },
           ],
         },
       ],
@@ -269,7 +272,10 @@ Reply now with ONLY the message:''';
     final body = jsonEncode({
       'model': _model,
       'messages': [
-        {'role': 'user', 'content': prompt},
+        {
+          'role': 'user',
+          'content': AiRequestContextLimiter.limitText(prompt),
+        },
       ],
       'max_tokens': maxTokens,
       'temperature': 0.92,

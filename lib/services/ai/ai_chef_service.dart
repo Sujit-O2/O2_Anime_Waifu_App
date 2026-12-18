@@ -19,6 +19,7 @@ import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'package:anime_waifu/core/connectivity_service.dart';
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 import 'package:anime_waifu/services/utilities_core/image_gen_service.dart';
+import 'package:anime_waifu/services/ai/ai_request_context_limiter.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 
 /// U18 — Configurable constant lists (single source of truth for the page).
@@ -80,7 +81,7 @@ class AiChefRequest {
   /// Serializes to the Groq `/chat/completions` body.
   Map<String, Object?> toGroqBody({String? model}) => {
     'model': model ?? ApiConfig.defaultModel,
-    'messages': [
+    'messages': AiRequestContextLimiter.limitConversationText([
       {
         'role': 'system',
         'content':
@@ -96,7 +97,7 @@ class AiChefRequest {
             '${servings != null ? ' for $servings servings' : ''} '
             'using these ingredients: ${ingredients.trim()}',
       },
-    ],
+    ]),
     'temperature': 0.6,
     'max_tokens': 1500,
   };

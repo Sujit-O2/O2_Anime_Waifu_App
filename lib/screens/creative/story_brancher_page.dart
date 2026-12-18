@@ -10,6 +10,7 @@ import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/core/app_config.dart';
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 import 'package:anime_waifu/services/profile/profile_service.dart';
+import 'package:anime_waifu/services/ai/ai_request_context_limiter.dart';
 
 class StoryBrancherPage extends StatefulWidget {
   const StoryBrancherPage({super.key});
@@ -87,7 +88,7 @@ class _StoryBrancherPageState extends State<StoryBrancherPage>
             },
             body: jsonEncode({
               'model': 'openai/gpt-oss-120b',
-              'messages': [
+              'messages': AiRequestContextLimiter.limitConversationText([
                 {
                   'role': 'system',
                   'content':
@@ -97,7 +98,7 @@ class _StoryBrancherPageState extends State<StoryBrancherPage>
                   'role': 'user',
                   'content': 'Genre: $_genre. Theme: ${_themeCtrl.text.trim()}',
                 },
-              ],
+              ]),
               'temperature': 0.8,
               'max_tokens': 400,
             }),
@@ -173,7 +174,7 @@ class _StoryBrancherPageState extends State<StoryBrancherPage>
             },
             body: jsonEncode({
               'model': 'openai/gpt-oss-120b',
-              'messages': [
+              'messages': AiRequestContextLimiter.limitConversationText([
                 {
                   'role': 'system',
                   'content':
@@ -183,7 +184,7 @@ class _StoryBrancherPageState extends State<StoryBrancherPage>
                   'role': 'user',
                   'content': 'Story so far: $storySoFar\nLast choice: $choice',
                 },
-              ],
+              ]),
               'temperature': 0.8,
               'max_tokens': 400,
             }),

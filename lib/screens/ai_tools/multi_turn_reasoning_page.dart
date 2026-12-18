@@ -11,6 +11,7 @@ import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/core/app_config.dart';
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
+import 'package:anime_waifu/services/ai/ai_request_context_limiter.dart';
 
 class MultiTurnReasoningPage extends StatefulWidget {
   // TODO: Ensure TextEditingController is disposed
@@ -71,14 +72,19 @@ class _MultiTurnReasoningPageState extends State<MultiTurnReasoningPage>
     _scrollToBottom();
 
     try {
-      final List<Map<String, String>> apiMessages = [
+      final apiMessages = AiRequestContextLimiter.limitConversationText([
         {
           'role': 'system',
           'content':
               'You are a reasoning assistant. Think step by step. Break down complex problems into clear logical steps. Show your reasoning chain. Be thorough but concise. Use numbered steps for clarity.',
         },
-        ..._messages.map((m) => {'role': m['role']!, 'content': m['content']!}),
-      ];
+        ..._messages.map(
+          (m) => <String, dynamic>{
+            'role': m['role']!,
+            'content': m['content']!,
+          },
+        ),
+      ]);
 
       final resp = await secureHttpClient
           .post(

@@ -13,6 +13,7 @@ import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/core/app_config.dart';
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
+import 'package:anime_waifu/services/ai/ai_request_context_limiter.dart';
 
 /// AI Writing Coach — Analyze and improve your writing with Groq AI-powered feedback.
 /// Falls back to local heuristics when no API key is configured.
@@ -200,10 +201,10 @@ Keep suggestions and strengths to 2-4 items each. Be specific and actionable.'''
           },
           body: jsonEncode({
             'model': 'openai/gpt-oss-120b',
-            'messages': [
+            'messages': AiRequestContextLimiter.limitConversationText([
               {'role': 'system', 'content': systemPrompt},
               {'role': 'user', 'content': text},
-            ],
+            ]),
             'temperature': 0.3,
             'max_tokens': 1024,
           }),

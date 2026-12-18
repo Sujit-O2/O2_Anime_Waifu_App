@@ -34,7 +34,8 @@ class VoiceCommandNormalizer {
     }
 
     // ── STEP 2: Strict Intent Parsers ────────────────────────────────────────
-    return _trySendMail(t) ??
+    // Preserve the user's original casing in the email subject/body fields.
+    return _trySendMail(text.trim()) ??
         _tryMusic(t) ??
         _tryOpenApp(t) ??
         _tryCall(t) ??
@@ -213,7 +214,9 @@ class VoiceCommandNormalizer {
 
   static String? _trySendMail(String t) {
     final pattern = RegExp(
-      r'^(?:send\s+(?:an?\s+)?(?:email|mail)\s+to|email\s+to|mail\s+to)\s+([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}|[a-zA-Z0-9\s]+?)\s+(?:saying|with\s+body|body|about)\s+(.+)$',
+      r'^(?:send\s+(?:an?\s+)?(?:email|mail)\s+to|email\s+to|mail\s+to)\s+'
+      r'([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})\s+'
+      r'(?:saying|with\s+body|body|about)\s+(.+)$',
       caseSensitive: false,
     );
     final match = pattern.firstMatch(t);

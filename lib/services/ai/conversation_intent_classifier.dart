@@ -61,6 +61,17 @@ class ConversationIntentClassifier {
     caseSensitive: false,
   );
 
+  static final RegExp _sendMailCommand = RegExp(
+    r'^(?:(?:hey|ok|okay)\s+)?(?:(?:can|could|would|will)\s+you\s+)?'
+    r'(?:please\s+)?(?:send\s+(?:an?\s+)?(?:email|mail)\b|'
+    r'(?:email|mail)\s+to\b)',
+    caseSensitive: false,
+  );
+
+  static final RegExp _emailAddress = RegExp(
+    r'\b[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}\b',
+  );
+
   static final RegExp _appSearchCommand = RegExp(
     r'^(?:find|search|look\s+for|do\s+you\s+have|is\s+there|which|what)\s+'
     r'(?:an?\s+)?(?:installed\s+)?(?:app|application)s?'
@@ -189,6 +200,42 @@ class ConversationIntentClassifier {
         }
         return _fromAppResolution(result, normalized, query, confidence: 0.95);
       }
+    }
+
+    if (_sendMailCommand.hasMatch(normalized)) {
+      final action =
+          VoiceCommandNormalizer.normalize(text) ??
+          VoiceCommandNormalizer.normalize(normalized);
+      if (action != null && action.startsWith('Action: SEND_MAIL')) {
+        return ClassifiedIntent(
+          category: IntentCategory.deviceControl,
+          confidence: 0.98,
+          normalizedText: normalized,
+          action: action,
+        );
+      }
+
+      final bodyMarker = RegExp(
+        r'\b(?:saying|with\s+body|body|about)\b',
+      ).firstMatch(normalized);
+      final recipientText = bodyMarker == null
+          ? normalized
+          : normalized.substring(0, bodyMarker.start);
+      final requestsMultipleRecipients = RegExp(
+        r'\b(?:all|everyone|everybody|all\s+contacts|all\s+selected\s+recipients)\b',
+      ).hasMatch(recipientText);
+      final hasAddress = _emailAddress.hasMatch(normalized);
+      final clarification = requestsMultipleRecipients
+          ? 'Email currently supports one recipient at a time. Please give me one email address and the message body.'
+          : hasAddress
+          ? 'What should I write in the email?'
+          : 'Please give me one recipient email address and the message body.';
+      return ClassifiedIntent(
+        category: IntentCategory.deviceControl,
+        confidence: 0.98,
+        normalizedText: normalized,
+        clarification: clarification,
+      );
     }
 
     final searchMatch = _appSearchCommand.firstMatch(commandText);

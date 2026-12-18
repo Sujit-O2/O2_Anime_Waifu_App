@@ -13,6 +13,7 @@ import 'package:anime_waifu/core/app_config.dart';
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
 import 'package:anime_waifu/services/profile/profile_service.dart';
+import 'package:anime_waifu/services/ai/ai_request_context_limiter.dart';
 
 class AiPenPalPage extends StatefulWidget {
   const AiPenPalPage({super.key});
@@ -149,10 +150,10 @@ class _AiPenPalPageState extends State<AiPenPalPage>
               },
               body: jsonEncode({
                 'model': 'openai/gpt-oss-120b',
-                'messages': [
+                'messages': AiRequestContextLimiter.limitConversationText([
                   {'role': 'system', 'content': systemPrompt},
                   {'role': 'user', 'content': userMsg},
-                ],
+                ]),
                 'temperature': 0.8,
                 'max_tokens': 200,
               }),

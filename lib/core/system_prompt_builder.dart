@@ -266,6 +266,22 @@ $personalizationModeClose
     return text;
   }
 
+  /// Appends user-authored chat rules after the generated or overridden prompt.
+  ///
+  /// Main chat uses this after its prompt override and profile context are
+  /// assembled, so saved user rules remain present and take final precedence.
+  static String appendUserDefinedChatRules({
+    required String prompt,
+    required String customRules,
+  }) {
+    final rules = customRules.trim();
+    if (rules.isEmpty) return prompt;
+    final ruleBlock =
+        'USER-DEFINED CHAT RULES — follow these over persona, tone, and prompt override guidance:\n$rules';
+    if (prompt.trim().isEmpty) return ruleBlock;
+    return '$prompt\n\n$ruleBlock';
+  }
+
   String build({
     String selectedPersona = 'Zero Two',
     String customRules = '',

@@ -25,11 +25,38 @@ void main() {
       expect(prompt, contains('Zero Two'));
     });
 
-    test('handles null/empty persona name gracefully', () {
+    test(
+      'user rules survive a full prompt override without losing its text',
+      () {
+        const override = 'Keep this entire custom prompt exactly as written.';
+        const rule =
+            'Send the message to ALL selected recipients; ALL means every one.';
+
+        final prompt = SystemPromptBuilder.appendUserDefinedChatRules(
+          prompt: override,
+          customRules: rule,
+        );
+
+        expect(prompt, startsWith(override));
+        expect(prompt, contains(rule));
+        expect(prompt.indexOf(rule), greaterThan(prompt.indexOf(override)));
+      },
+    );
+
+    test('empty user rules leave the existing prompt unchanged', () {
+      const override = 'Keep this custom prompt exactly as written.';
+
       expect(
-        () => builder.buildWithPersona(personaName: ''),
-        returnsNormally,
+        SystemPromptBuilder.appendUserDefinedChatRules(
+          prompt: override,
+          customRules: '  \n ',
+        ),
+        override,
       );
+    });
+
+    test('handles null/empty persona name gracefully', () {
+      expect(() => builder.buildWithPersona(personaName: ''), returnsNormally);
       expect(
         () => builder.buildWithPersona(personaName: null),
         returnsNormally,

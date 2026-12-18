@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
+import 'package:anime_waifu/services/ai/ai_request_context_limiter.dart';
 
 const String _zeroTwoSystemExtra = '';
 
@@ -176,10 +177,10 @@ $_zeroTwoSystemExtra''';
             },
             body: jsonEncode({
               'model': 'openai/gpt-oss-120b',
-              'messages': [
+              'messages': AiRequestContextLimiter.limitConversationText([
                 {'role': 'system', 'content': sysPrompt},
                 {'role': 'user', 'content': prompt},
-              ],
+              ]),
               'temperature': 0.8,
               'max_tokens': 100,
             }),

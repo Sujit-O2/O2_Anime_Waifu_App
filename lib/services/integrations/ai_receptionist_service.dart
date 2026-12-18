@@ -12,6 +12,7 @@ import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 import 'package:anime_waifu/core/async/safe_async.dart';
 import 'package:anime_waifu/core/security/permission_request_queue.dart';
 import 'package:anime_waifu/services/profile/profile_service.dart';
+import 'package:anime_waifu/services/ai/ai_request_context_limiter.dart';
 
 /// On-device "AI Receptionist" — robust half-duplex loop.
 ///
@@ -361,10 +362,12 @@ Never mention you are a text AI.''';
         ? const String.fromEnvironment('ANTHROPIC_MODEL')
         : 'claude-opus-4-20250514';
 
-    final messages = _history
-        .where((m) => m['role'] != 'system')
-        .map((m) => {'role': m['role'], 'content': m['content']})
-        .toList();
+    final messages = AiRequestContextLimiter.limitConversationText(
+      _history
+          .where((m) => m['role'] != 'system')
+          .map((m) => {'role': m['role'], 'content': m['content']})
+          .toList(),
+    );
 
     try {
       final profileStyle = await ProfileService.instance
