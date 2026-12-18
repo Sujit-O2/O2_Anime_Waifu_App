@@ -1,5 +1,4 @@
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
-import 'package:anime_waifu/core/di/service_locator.dart';
 import 'dart:convert';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:isolate';
@@ -9,11 +8,10 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/widgets/premium_ui_kit.dart';
 import 'package:anime_waifu/core/constants.dart';
-import 'package:anime_waifu/core/app_config.dart';
-import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
 import 'package:anime_waifu/services/profile/profile_service.dart';
 import 'package:anime_waifu/services/ai/ai_request_context_limiter.dart';
+import 'package:anime_waifu/services/ai/kilo_gateway_service.dart';
 
 class AiPenPalPage extends StatefulWidget {
   const AiPenPalPage({super.key});
@@ -131,9 +129,6 @@ class _AiPenPalPageState extends State<AiPenPalPage>
         'Every letter from you makes my day brighter. Keep writing! ☀️',
       ];
       try {
-        final rawKey = sl<AppConfig>().groqApiKey;
-        final apiKey = rawKey.split(',').first.trim();
-        if (apiKey.isEmpty) throw Exception('No API key');
         final userMsg = (letter['message'] as String?) ?? '';
         final profileStyle = await ProfileService.instance
             .getActiveConversationStyle();
@@ -141,24 +136,14 @@ class _AiPenPalPageState extends State<AiPenPalPage>
           'You are $_selectedCharacter, a warm anime pen pal. Reply affectionately in 1-3 sentences, staying in character.',
           ?profileStyle,
         ].join('\n\n');
-        final resp = await secureHttpClient
-            .post(
-              Uri.parse(ApiConfig.groqChatUrl),
-              headers: {
-                'Content-Type': 'application/json',
-                'Authorization': 'Bearer $apiKey',
-              },
-              body: jsonEncode({
-                'model': 'openai/gpt-oss-120b',
-                'messages': AiRequestContextLimiter.limitConversationText([
+        final resp = await KiloGatewayService.instance.postChatCompletion({
+          'messages': AiRequestContextLimiter.limitConversationText([
                   {'role': 'system', 'content': systemPrompt},
                   {'role': 'user', 'content': userMsg},
-                ]),
-                'temperature': 0.8,
-                'max_tokens': 200,
-              }),
-            )
-            .timeout(const Duration(seconds: 12));
+          ]),
+          'temperature': 0.8,
+          'max_tokens': 200,
+        });
         if (resp.statusCode == 200) {
           final data = await Isolate.run(() {
             final res = jsonDecode(resp.body);

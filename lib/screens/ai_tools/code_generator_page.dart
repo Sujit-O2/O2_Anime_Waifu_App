@@ -1,4 +1,3 @@
-import 'package:anime_waifu/core/di/service_locator.dart';
 import 'dart:async';
 import 'dart:math';
 import 'package:anime_waifu/utils/app_logger.dart';
@@ -9,10 +8,9 @@ import 'dart:convert';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/widgets/premium_ui_kit.dart';
 import 'package:anime_waifu/core/constants.dart';
-import 'package:anime_waifu/core/app_config.dart';
-import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
 import 'package:anime_waifu/services/ai/ai_request_context_limiter.dart';
+import 'package:anime_waifu/services/ai/kilo_gateway_service.dart';
 
 class CodeGeneratorPage extends StatefulWidget {
   // TODO: Ensure TextEditingController is disposed
@@ -225,28 +223,18 @@ class _CodeGeneratorPageState extends State<CodeGeneratorPage>
     HapticGate.run(HapticFeedback.mediumImpact);
 
     try {
-      final resp = await secureHttpClient
-          .post(
-            Uri.parse(ApiConfig.groqChatUrl),
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': 'Bearer ${sl<AppConfig>().groqApiKey}',
-            },
-            body: jsonEncode({
-              'model': 'openai/gpt-oss-120b',
-              'messages': AiRequestContextLimiter.limitConversationText([
+      final resp = await KiloGatewayService.instance.postChatCompletion({
+        'messages': AiRequestContextLimiter.limitConversationText([
                 {
                   'role': 'system',
                   'content':
                       'You are an expert programmer. Generate clean, production-ready code in $_selectedLang. Return ONLY the code in a markdown code block. No explanations outside the code block.',
                 },
                 {'role': 'user', 'content': _promptCtrl.text.trim()},
-              ]),
-              'temperature': 0.3,
-              'max_tokens': 2000,
-            }),
-          )
-          .timeout(const Duration(seconds: 30));
+        ]),
+        'temperature': 0.3,
+        'max_tokens': 2000,
+      });
 
       if (resp.statusCode == 200) {
         final data = jsonDecode(resp.body);

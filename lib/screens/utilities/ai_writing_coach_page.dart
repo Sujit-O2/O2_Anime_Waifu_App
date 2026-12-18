@@ -1,5 +1,4 @@
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
-import 'package:anime_waifu/core/di/service_locator.dart';
 import 'dart:async' show unawaited;
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
@@ -10,13 +9,12 @@ import 'dart:convert';
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 import 'package:anime_waifu/core/constants.dart';
-import 'package:anime_waifu/core/app_config.dart';
-import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
 import 'package:anime_waifu/services/ai/ai_request_context_limiter.dart';
+import 'package:anime_waifu/services/ai/kilo_gateway_service.dart';
 
-/// AI Writing Coach — Analyze and improve your writing with Groq AI-powered feedback.
-/// Falls back to local heuristics when no API key is configured.
+/// AI Writing Coach — Analyze and improve your writing with Kilo AI feedback.
+/// Falls back to local heuristics when Kilo is unavailable.
 class AIWritingCoachPage extends StatefulWidget {
   const AIWritingCoachPage({super.key});
   @override
@@ -105,7 +103,7 @@ class _AIWritingCoachPageState extends State<AIWritingCoachPage>
     await p.setString('writing_coach_history', jsonEncode(_history));
   }
 
-  // ── Main analyze: tries Groq API first, falls back to local heuristics ──
+  // ── Main analyze: tries Kilo first, falls back to local heuristics ──
 
   Future<void> _analyze() async {
     final text = _inputCtrl.text.trim();
@@ -149,12 +147,9 @@ class _AIWritingCoachPageState extends State<AIWritingCoachPage>
     await _saveHistory();
   }
 
-  // ── Groq API call ────────────────────────────────────────────────────────
+  // ── Kilo API call ────────────────────────────────────────────────────────
 
   Future<Map<String, dynamic>> _callAiApi(String text, String mode) async {
-    final apiKey = sl<AppConfig>().groqApiKey;
-    if (apiKey.isEmpty) throw Exception('No API key configured');
-
     final modeInstructions = {
       'General':
           'Provide overall writing feedback covering grammar, clarity, tone, and conciseness.',
@@ -192,24 +187,14 @@ Score guidelines:
 
 Keep suggestions and strengths to 2-4 items each. Be specific and actionable.''';
 
-    final response = await secureHttpClient
-        .post(
-          Uri.parse(ApiConfig.groqChatUrl),
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': 'Bearer $apiKey',
-          },
-          body: jsonEncode({
-            'model': 'openai/gpt-oss-120b',
-            'messages': AiRequestContextLimiter.limitConversationText([
+    final response = await KiloGatewayService.instance.postChatCompletion({
+      'messages': AiRequestContextLimiter.limitConversationText([
               {'role': 'system', 'content': systemPrompt},
               {'role': 'user', 'content': text},
-            ]),
-            'temperature': 0.3,
-            'max_tokens': 1024,
-          }),
-        )
-        .timeout(const Duration(seconds: 30));
+      ]),
+      'temperature': 0.3,
+      'max_tokens': 1024,
+    });
 
     if (response.statusCode != 200) {
       throw Exception('API error ${response.statusCode}');

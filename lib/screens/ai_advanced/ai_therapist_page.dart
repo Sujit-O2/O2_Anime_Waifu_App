@@ -1,4 +1,3 @@
-import 'package:anime_waifu/core/di/service_locator.dart';
 import 'dart:convert';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/material.dart';
@@ -6,12 +5,11 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/core/constants.dart';
-import 'package:anime_waifu/core/app_config.dart';
-import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
 import 'package:anime_waifu/widgets/ai_disclaimer_banner.dart';
 import 'package:anime_waifu/services/profile/profile_service.dart';
 import 'package:anime_waifu/services/ai/ai_request_context_limiter.dart';
+import 'package:anime_waifu/services/ai/kilo_gateway_service.dart';
 
 class AiTherapistPage extends StatefulWidget {
   const AiTherapistPage({super.key});
@@ -94,21 +92,11 @@ class _AiTherapistPageState extends State<AiTherapistPage>
           },
         ),
       ]);
-      final resp = await secureHttpClient
-          .post(
-            Uri.parse(ApiConfig.groqChatUrl),
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': 'Bearer ${sl<AppConfig>().groqApiKey}',
-            },
-            body: jsonEncode({
-              'model': 'openai/gpt-oss-120b',
-              'messages': aiMessages,
-              'temperature': 0.7,
-              'max_tokens': 500,
-            }),
-          )
-          .timeout(const Duration(seconds: 30));
+      final resp = await KiloGatewayService.instance.postChatCompletion({
+        'messages': aiMessages,
+        'temperature': 0.7,
+        'max_tokens': 500,
+      });
 
       if (resp.statusCode == 200) {
         final decoded = jsonDecode(resp.body);

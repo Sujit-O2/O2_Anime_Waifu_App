@@ -1,4 +1,3 @@
-import 'package:anime_waifu/core/di/service_locator.dart';
 import 'dart:convert';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/material.dart';
@@ -7,10 +6,9 @@ import 'package:anime_waifu/config/app_themes.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:anime_waifu/widgets/premium_ui_kit.dart';
 import 'package:anime_waifu/core/constants.dart';
-import 'package:anime_waifu/core/app_config.dart';
-import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 import 'package:anime_waifu/services/profile/profile_service.dart';
 import 'package:anime_waifu/services/ai/ai_request_context_limiter.dart';
+import 'package:anime_waifu/services/ai/kilo_gateway_service.dart';
 
 class StoryBrancherPage extends StatefulWidget {
   const StoryBrancherPage({super.key});
@@ -79,16 +77,8 @@ class _StoryBrancherPageState extends State<StoryBrancherPage>
       final profileStyle = await ProfileService.instance
           .getActiveConversationStyle();
       final profileContext = profileStyle == null ? '' : '\n\n$profileStyle';
-      final resp = await secureHttpClient
-          .post(
-            Uri.parse(ApiConfig.groqChatUrl),
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': 'Bearer ${sl<AppConfig>().groqApiKey}',
-            },
-            body: jsonEncode({
-              'model': 'openai/gpt-oss-120b',
-              'messages': AiRequestContextLimiter.limitConversationText([
+      final resp = await KiloGatewayService.instance.postChatCompletion({
+        'messages': AiRequestContextLimiter.limitConversationText([
                 {
                   'role': 'system',
                   'content':
@@ -98,12 +88,10 @@ class _StoryBrancherPageState extends State<StoryBrancherPage>
                   'role': 'user',
                   'content': 'Genre: $_genre. Theme: ${_themeCtrl.text.trim()}',
                 },
-              ]),
-              'temperature': 0.8,
-              'max_tokens': 400,
-            }),
-          )
-          .timeout(const Duration(seconds: 30));
+        ]),
+        'temperature': 0.8,
+        'max_tokens': 400,
+      });
 
       if (resp.statusCode == 200) {
         final data = jsonDecode(resp.body);
@@ -165,16 +153,8 @@ class _StoryBrancherPageState extends State<StoryBrancherPage>
           .getActiveConversationStyle();
       final profileContext = profileStyle == null ? '' : '\n\n$profileStyle';
       final storySoFar = _storyNodes.map((n) => n['text'] as String).join('\n');
-      final resp = await secureHttpClient
-          .post(
-            Uri.parse(ApiConfig.groqChatUrl),
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': 'Bearer ${sl<AppConfig>().groqApiKey}',
-            },
-            body: jsonEncode({
-              'model': 'openai/gpt-oss-120b',
-              'messages': AiRequestContextLimiter.limitConversationText([
+      final resp = await KiloGatewayService.instance.postChatCompletion({
+        'messages': AiRequestContextLimiter.limitConversationText([
                 {
                   'role': 'system',
                   'content':
@@ -184,12 +164,10 @@ class _StoryBrancherPageState extends State<StoryBrancherPage>
                   'role': 'user',
                   'content': 'Story so far: $storySoFar\nLast choice: $choice',
                 },
-              ]),
-              'temperature': 0.8,
-              'max_tokens': 400,
-            }),
-          )
-          .timeout(const Duration(seconds: 30));
+        ]),
+        'temperature': 0.8,
+        'max_tokens': 400,
+      });
 
       if (resp.statusCode == 200) {
         final data = jsonDecode(resp.body);

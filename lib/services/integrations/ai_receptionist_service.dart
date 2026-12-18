@@ -8,7 +8,6 @@ import 'package:flutter_tts/flutter_tts.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:speech_to_text/speech_to_text.dart' as stt;
-import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 import 'package:anime_waifu/core/async/safe_async.dart';
 import 'package:anime_waifu/core/security/permission_request_queue.dart';
 import 'package:anime_waifu/services/profile/profile_service.dart';
@@ -20,7 +19,7 @@ import 'package:anime_waifu/services/ai/ai_request_context_limiter.dart';
 /// event), the app:
 ///   1. speaks a greeting (TTS),
 ///   2. listens (mic / speech_to_text),
-///   3. understands via Claude Opus (Anthropic) — falls back to the app's LLM,
+///   3. understands via the app's Kilo LLM,
 ///   4. speaks the reply (TTS),
 ///   5. repeats until the call ends.
 ///
@@ -261,7 +260,7 @@ Never mention you are a text AI.''';
               'acknowledge it briefly and naturally: $actionNote]'
         : userText;
     _history.add({'role': 'user', 'content': content});
-    final reply = await _askClaude(content);
+    final reply = await _askKilo();
     _history.add({'role': 'assistant', 'content': reply});
     if (_history.length > 12) _history.removeRange(0, _history.length - 12);
     return reply;
@@ -341,93 +340,24 @@ Never mention you are a text AI.''';
     }
   }
 
-  /// Calls Claude Opus via the Anthropic Messages API. Falls back to the app's
-  /// default LLM if no Anthropic key is configured or the call fails.
-  Future<String> _askClaude(String userText) async {
-    final key =
-        (const bool.hasEnvironment('ANTHROPIC_API_KEY')
-                ? const String.fromEnvironment('ANTHROPIC_API_KEY')
-                : null)
-            ?.trim() ??
-        '';
-    if (key.isEmpty) return _askFallback();
-
-    final model =
-        ((const bool.hasEnvironment('ANTHROPIC_MODEL')
-                    ? const String.fromEnvironment('ANTHROPIC_MODEL')
-                    : null)
-                ?.trim()
-                .isNotEmpty ??
-            false)
-        ? const String.fromEnvironment('ANTHROPIC_MODEL')
-        : 'claude-opus-4-20250514';
-
-    final messages = AiRequestContextLimiter.limitConversationText(
-      _history
-          .where((m) => m['role'] != 'system')
-          .map((m) => {'role': m['role'], 'content': m['content']})
-          .toList(),
-    );
-
+  /// Generates the receptionist reply through the app's Kilo-backed chat API.
+  Future<String> _askKilo() async {
     try {
       final profileStyle = await ProfileService.instance
           .getActiveConversationStyle();
       final systemPrompt = profileStyle == null
           ? _systemPrompt
           : '$_systemPrompt\n\n$profileStyle';
-      final resp = await secureHttpClient
-          .post(
-            Uri.parse('https://api.anthropic.com/v1/messages'),
-            headers: {
-              'x-api-key': key,
-              'anthropic-version': '2023-06-01',
-              'content-type': 'application/json',
-            },
-            body: jsonEncode({
-              'model': model,
-              'max_tokens': 300,
-              'system': systemPrompt,
-              'messages': messages,
-            }),
-          )
-          .timeout(const Duration(seconds: 20));
-
-      if (resp.statusCode == 200) {
-        final data = jsonDecode(resp.body) as Map<String, dynamic>;
-        final blocks = data['content'];
-        if (blocks is List) {
-          final txt = blocks.whereType<Map<String, dynamic>>().firstWhere(
-            (c) => c['type'] == 'text',
-            orElse: () => <String, dynamic>{},
-          )['text'];
-          final out = (txt ?? '').toString().trim();
-          if (out.isNotEmpty) return out;
-        }
-      }
-    } catch (e, st) {
-      AppLogger.warn(
-        'AiReceptionist',
-        'Anthropic API failed, using fallback: $e',
-        e,
-        st,
-      );
-    }
-    return _askFallback();
-  }
-
-  Future<String> _askFallback() async {
-    try {
-      final messages = <Map<String, dynamic>>[
-        {'role': 'system', 'content': _systemPrompt},
-        ..._history,
-      ];
+      final messages = AiRequestContextLimiter.limitConversationText([
+        {'role': 'system', 'content': systemPrompt},
+        ..._history.where((message) => message['role'] != 'system'),
+      ]);
       final reply = await ApiService().sendConversation(messages);
-      return reply.trim().isEmpty
-          ? 'Sorry, can you repeat that?'
-          : reply.trim();
+      return reply.trim().isEmpty ? 'Sorry, can you repeat that?' : reply.trim();
     } catch (e, st) {
-      AppLogger.warn('AiReceptionist', 'Fallback LLM failed: $e', e, st);
+      AppLogger.warn('AiReceptionist', 'Kilo request failed: $e', e, st);
       return "Sorry, I didn't catch that. Could you repeat?";
     }
   }
+
 }

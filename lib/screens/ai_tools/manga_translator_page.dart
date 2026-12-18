@@ -1,5 +1,3 @@
-import 'package:anime_waifu/core/cache/prefs_cache.dart';
-import 'package:anime_waifu/core/di/service_locator.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'package:anime_waifu/utils/app_logger.dart';
@@ -7,10 +5,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:anime_waifu/core/constants.dart';
-import 'package:anime_waifu/core/app_config.dart';
-import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
 import 'package:anime_waifu/services/ai/ai_request_context_limiter.dart';
+import 'package:anime_waifu/services/ai/kilo_gateway_service.dart';
 
 /// AI Manga Translator — Pick or capture manga panels, OCR + GPT translates.
 class MangaTranslatorPage extends StatefulWidget {
@@ -69,39 +66,12 @@ class _MangaTranslatorPageState extends State<MangaTranslatorPage> {
     HapticGate.run(HapticFeedback.mediumImpact);
 
     try {
-      final prefs = PrefsCache.instance;
-      // First check dev override, then fall back to dotenv
-      String apiKey = prefs.getString('dev_api_key_override') ?? '';
-      if (apiKey.isEmpty) {
-        apiKey = sl<AppConfig>().primaryAiApiKey;
-      }
-      if (apiKey.isEmpty) {
-        if (!mounted) return;
-        setState(() {
-          _error = 'No API key configured. Go to Dev Config in Settings.';
-          _translating = false;
-        });
-        return;
-      }
-
       // Convert image to base64
       final bytes = await imageFile.readAsBytes();
       final base64Img = base64Encode(bytes);
 
-      // Use Groq API with vision-capable model
-      final apiUrl = prefs.getString('dev_api_url_override')?.trim() ?? '';
-      final endpoint = apiUrl.isNotEmpty ? apiUrl : ApiConfig.groqChatUrl;
-
-      final resp = await secureHttpClient
-          .post(
-            Uri.parse(endpoint),
-            headers: {
-              'Authorization': 'Bearer $apiKey',
-              'Content-Type': 'application/json',
-            },
-            body: jsonEncode({
-              'model': 'openai/gpt-oss-120b',
-              'messages': AiRequestContextLimiter.limitConversationText([
+      final resp = await KiloGatewayService.instance.postChatCompletion({
+        'messages': AiRequestContextLimiter.limitConversationText([
                 {
                   'role': 'user',
                   'content': [
@@ -123,11 +93,9 @@ class _MangaTranslatorPageState extends State<MangaTranslatorPage> {
                     },
                   ],
                 },
-              ]),
-              'max_tokens': 1000,
-            }),
-          )
-          .timeout(const Duration(seconds: 30));
+        ]),
+        'max_tokens': 1000,
+      });
 
       if (resp.statusCode == 200) {
         final data = jsonDecode(resp.body);

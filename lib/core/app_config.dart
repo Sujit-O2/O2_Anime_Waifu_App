@@ -148,12 +148,12 @@ class AppConfig {
   String get defaultCity => _read('DEFAULT_CITY', fallback: 'Bhubaneswar');
 
   String get aiModel => _read('MODEL', fallback: defaultAiModel);
-  String get aiApiUrl => _read('API_URL', fallback: ApiConfig.groqChatUrl);
+  String get aiApiUrl => _read('API_URL', fallback: ApiConfig.defaultApiUrl);
 
-  /// Provider priority. Set `AI_PROVIDER=kilo` to use the anonymous Kilo
-  /// Gateway first; Groq remains the default for existing setups.
-  String get aiProvider => _read('AI_PROVIDER', fallback: 'groq').toLowerCase();
-  bool get preferKiloGateway => aiProvider == 'kilo';
+  /// All app text-generation requests use Kilo. Specialized speech and media
+  /// services keep their own compatible endpoints.
+  String get aiProvider => 'kilo';
+  bool get preferKiloGateway => true;
 
   String get kiloModel =>
       _read('KILO_MODEL', fallback: 'nvidia/nemotron-3.5-super-vl:free');
@@ -169,7 +169,7 @@ class AppConfig {
     'OPENROUTER_MODEL',
     fallback: 'cognitivecomputations/dolphin-mistral-24b-venice-edition',
   );
-  bool get preferOpenRouter => aiProvider == 'openrouter';
+  bool get preferOpenRouter => false;
 
   /// Cloud TTS backend: `edge` (free, no key), `groq`, or `local`.
   String get ttsProvider =>

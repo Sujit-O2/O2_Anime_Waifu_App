@@ -14,6 +14,7 @@ import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 import 'package:anime_waifu/services/smart_features/morning_briefing_service.dart';
 import 'package:anime_waifu/services/ai/ai_request_context_limiter.dart';
+import 'package:anime_waifu/services/ai/kilo_gateway_service.dart';
 
 const String proactiveTaskName = 'proactiveAiCheckinTask';
 const String proactiveTaskUniqueName = 'proactive-ai-checkin';
@@ -144,19 +145,6 @@ void callbackDispatcher() {
       }
       await prefs.setInt(_lastBgRunEpochMsKey, nowEpochMs);
 
-      String apiKey = prefs.getString('dev_api_key_override') ?? '';
-      if (apiKey.isEmpty) apiKey = (const bool.hasEnvironment('GROQ_API_KEY') ? const String.fromEnvironment('GROQ_API_KEY') : null) ?? '';
-      if (apiKey.isEmpty) {
-        if (kDebugMode)
-          AppLogger.debug('Auto', '[ProactiveWorker] No API key found.');
-        return true;
-      }
-
-      String apiUrl = prefs.getString('dev_api_url_override') ?? '';
-      if (apiUrl.isEmpty) {
-        apiUrl = (const bool.hasEnvironment('API_URL') ? const String.fromEnvironment('API_URL') : null) ?? ApiConfig.groqChatUrl;
-      }
-
       String systemOverride = prefs.getString('dev_system_query') ?? '';
       final wProfile = WaifuProfiles.current;
       String activeSysPrompt =
@@ -169,24 +157,14 @@ void callbackDispatcher() {
       http.Response? resp;
       for (int attempt = 0; attempt < _maxApiRetries; attempt++) {
         try {
-          resp = await secureHttpClient
-              .post(
-                Uri.parse(apiUrl),
-                headers: {
-                  'Authorization': 'Bearer $apiKey',
-                  'Content-Type': 'application/json',
-                },
-                body: jsonEncode({
-                  'model': 'openai/gpt-oss-120b',
-                  'messages': AiRequestContextLimiter.limitConversationText([
+          resp = await KiloGatewayService.instance.postChatCompletion({
+            'messages': AiRequestContextLimiter.limitConversationText([
                     {'role': 'system', 'content': activeSysPrompt},
                     {'role': 'user', 'content': prompt},
-                  ]),
-                  'temperature': 0.8,
-                  'max_tokens': 50,
-                }),
-              )
-              .timeout(_apiTimeout);
+            ]),
+            'temperature': 0.8,
+            'max_tokens': 50,
+          }, timeout: _apiTimeout);
           if (resp.statusCode == 200) break;
           await Future.delayed(Duration(seconds: 1 << attempt));
         } on TimeoutException catch (e) {

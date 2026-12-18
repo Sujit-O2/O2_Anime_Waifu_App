@@ -168,7 +168,7 @@ class _ChatHomePageState extends State<ChatHomePage>
         ChatControllerDelegateMixin<ChatHomePage> {
   Timer? _fastPathSafetyTimer;
   static const _defaultModel = 'openai/gpt-oss-120b';
-  static final _defaultApiUrl = ApiConfig.groqChatUrl;
+  static final _defaultApiUrl = ApiConfig.defaultApiUrl;
 
   // ── Chat state now delegated to ChatProvider ─────────────────────────────
   List<ChatMessage> get _messages => _cp.messages;

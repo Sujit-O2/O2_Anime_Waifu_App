@@ -6,8 +6,8 @@ import 'package:android_alarm_manager_plus/android_alarm_manager_plus.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
-import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 import 'package:anime_waifu/services/ai/ai_request_context_limiter.dart';
+import 'package:anime_waifu/services/ai/kilo_gateway_service.dart';
 
 const String _zeroTwoSystemExtra = '';
 
@@ -143,9 +143,6 @@ class GeofencingService {
   static Future<void> _fireProactiveGreeting(String zone) async {
     try {
       
-      const apiKey = (bool.hasEnvironment('GROQ_API_KEY') ? String.fromEnvironment('GROQ_API_KEY') : null) ?? '';
-      if (apiKey.isEmpty) return;
-
       String prompt = '';
       switch (zone) {
         case 'Home':
@@ -168,24 +165,14 @@ Speak directly to me as "${WaifuProfiles.currentPetName}". You are possessive, l
 Keep your response under 25 words. Do not use asterisks or actions.
 $_zeroTwoSystemExtra''';
 
-      final resp = await secureHttpClient
-          .post(
-            Uri.parse(ApiConfig.groqChatUrl),
-            headers: {
-              'Authorization': 'Bearer $apiKey',
-              'Content-Type': 'application/json',
-            },
-            body: jsonEncode({
-              'model': 'openai/gpt-oss-120b',
-              'messages': AiRequestContextLimiter.limitConversationText([
+      final resp = await KiloGatewayService.instance.postChatCompletion({
+        'messages': AiRequestContextLimiter.limitConversationText([
                 {'role': 'system', 'content': sysPrompt},
                 {'role': 'user', 'content': prompt},
-              ]),
-              'temperature': 0.8,
-              'max_tokens': 100,
-            }),
-          )
-          .timeout(const Duration(seconds: 15));
+        ]),
+        'temperature': 0.8,
+        'max_tokens': 100,
+      });
 
       if (resp.statusCode == 200) {
         final decoded = jsonDecode(resp.body);

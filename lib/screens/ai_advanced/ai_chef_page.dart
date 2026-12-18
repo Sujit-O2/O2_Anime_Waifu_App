@@ -191,7 +191,6 @@ class _AiChefPageState extends State<AiChefPage>
     try {
       final recipe = await _chefService.generateRecipe(
         request,
-        apiKey: sl<AppConfig>().groqApiKey,
         cancelToken: token,
       );
       // U12 — a cancelled/superseded response never writes state.

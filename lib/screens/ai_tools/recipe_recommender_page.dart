@@ -1,6 +1,5 @@
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'package:anime_waifu/config/app_palette.dart';
-import 'package:anime_waifu/core/di/service_locator.dart';
 import 'dart:convert';
 import 'dart:isolate';
 import 'dart:io';
@@ -15,10 +14,9 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 
-import 'package:anime_waifu/core/app_config.dart';
-import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 import 'package:anime_waifu/core/async/safe_async.dart';
 import 'package:anime_waifu/services/ai/ai_request_context_limiter.dart';
+import 'package:anime_waifu/services/ai/kilo_gateway_service.dart';
 
 class RecipeRecommenderPage extends StatefulWidget {
 
@@ -104,28 +102,18 @@ class _RecipeRecommenderPageState extends State<RecipeRecommenderPage>
       _aiRecipe = '';
     });
     try {
-      final resp = await secureHttpClient
-          .post(
-            Uri.parse('https://api.groq.com/openai/v1/chat/completions'),
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': 'Bearer ${sl<AppConfig>().groqApiKey}',
-            },
-            body: jsonEncode({
-              'model': 'llama-3.1-8b-instant',
-              'messages': AiRequestContextLimiter.limitConversationText([
+      final resp = await KiloGatewayService.instance.postChatCompletion({
+        'messages': AiRequestContextLimiter.limitConversationText([
                 {
                   'role': 'system',
                   'content':
                       'You are a helpful daily recipe assistant. Be concise, friendly, Zero Two style sprinkle. Always respect user preferences.',
                 },
                 {'role': 'user', 'content': prompt},
-              ]),
-              'temperature': 0.7,
-              'max_tokens': 900,
-            }),
-          )
-          .timeout(const Duration(seconds: 20));
+        ]),
+        'temperature': 0.7,
+        'max_tokens': 900,
+      });
       if (resp.statusCode == 200) {
         final data = await Isolate.run(() => jsonDecode(resp.body));
         final txt =
@@ -161,28 +149,18 @@ class _RecipeRecommenderPageState extends State<RecipeRecommenderPage>
       final prompt =
           'User uploaded a photo of ingredients/dish. Describe what you see and suggest 2 quick ${_selectedDiet != 'None' ? _selectedDiet : ''} recipes using it, respecting prefs diet=$_selectedDiet cuisine=$_selectedCuisine time=$_selectedTime. Keep daily-use friendly.';
       // For now without vision API, ask AI to assume photo contains common ingredients and still help
-      final resp = await secureHttpClient
-          .post(
-            Uri.parse('https://api.groq.com/openai/v1/chat/completions'),
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': 'Bearer ${sl<AppConfig>().groqApiKey}',
-            },
-            body: jsonEncode({
-              'model': 'llama-3.1-8b-instant',
-              'messages': AiRequestContextLimiter.limitConversationText([
+      final resp = await KiloGatewayService.instance.postChatCompletion({
+        'messages': AiRequestContextLimiter.limitConversationText([
                 {
                   'role': 'system',
                   'content':
                       'You see a food photo. Be helpful even without vision — suggest recipes based on likely ingredients.',
                 },
                 {'role': 'user', 'content': prompt},
-              ]),
-              'temperature': 0.7,
-              'max_tokens': 800,
-            }),
-          )
-          .timeout(const Duration(seconds: 20));
+        ]),
+        'temperature': 0.7,
+        'max_tokens': 800,
+      });
       if (resp.statusCode == 200) {
         final data = await Isolate.run(() => jsonDecode(resp.body));
         final txt =

@@ -6,7 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'dart:convert';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:anime_waifu/widgets/waifu_background.dart';
-import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
+import 'package:anime_waifu/services/ai/kilo_gateway_service.dart';
 
 class LanguageTranslatorPage extends StatefulWidget {
 
@@ -90,91 +90,35 @@ class _LanguageTranslatorPageState extends State<LanguageTranslatorPage>
       _error = null;
     });
     try {
-      // Try LibreTranslate (free, no key)
-      final res = await secureHttpClient
-          .post(
-            Uri.parse('https://libretranslate.de/translate'),
-            headers: {'Content-Type': 'application/json'},
-            body: jsonEncode({
-              'q': text,
-              'source': _fromLang,
-              'target': _toLang,
-              'format': 'text',
-            }),
-          )
-          .timeout(const Duration(seconds: 8));
-
-      if (res.statusCode == 200) {
-        final data = jsonDecode(res.body);
-        final result = data['translatedText'] as String? ?? '';
+      final response = await KiloGatewayService.instance.postChatCompletion({
+        'messages': [
+          {
+            'role': 'system',
+            'content':
+                'Translate the user text from language code $_fromLang to language code $_toLang. Preserve its meaning, tone, names, and formatting. Return only the translation.',
+          },
+          {'role': 'user', 'content': text},
+        ],
+        'temperature': 0.2,
+        'max_tokens': 1200,
+      });
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        final result =
+            data['choices']?[0]?['message']?['content']?.toString().trim() ??
+            '';
+        if (result.isEmpty) throw StateError('Kilo returned no translation.');
         _fadeCtrl.reset();
         if (!mounted) return;
-        setState(() {
-          _translated = result;
-        });
+        setState(() => _translated = result);
         _fadeCtrl.forward();
       } else {
-        // Fallback: MyMemory API (free)
-        final encoded = Uri.encodeComponent(text);
-        final mmRes = await secureHttpClient
-            .get(
-              Uri.parse(
-                'https://api.mymemory.translated.net/get?q=$encoded&langpair=$_fromLang|$_toLang',
-              ),
-            )
-            .timeout(const Duration(seconds: 8));
-        if (mmRes.statusCode == 200) {
-          final data = jsonDecode(mmRes.body);
-          final result =
-              data['responseData']?['translatedText'] as String? ?? '';
-          _fadeCtrl.reset();
-          if (!mounted) return;
-          setState(() {
-            _translated = result;
-          });
-          _fadeCtrl.forward();
-        } else {
-          if (!mounted) return;
-          setState(
-            () => _error =
-                'Translation service unavailable. Try a different language pair or check your internet connection.',
-          );
-        }
+        throw StateError('Kilo translation failed (${response.statusCode}).');
       }
     } catch (e, st) {
       AppLogger.error('Error', 'Exception caught', e, st);
-      // Try MyMemory as absolute fallback
-      try {
-        final encoded = Uri.encodeComponent(text);
-        final mmRes = await secureHttpClient
-            .get(
-              Uri.parse(
-                'https://api.mymemory.translated.net/get?q=$encoded&langpair=$_fromLang|$_toLang',
-              ),
-            )
-            .timeout(const Duration(seconds: 8));
-        if (mmRes.statusCode == 200) {
-          final data = jsonDecode(mmRes.body);
-          final result =
-              data['responseData']?['translatedText'] as String? ?? '';
-          _fadeCtrl.reset();
-          if (!mounted) return;
-          setState(() {
-            _translated = result;
-          });
-          _fadeCtrl.forward();
-        }
-      } catch (e, st) {
-        AppLogger.error('Error', 'Exception caught', e, st);
-        if (kDebugMode)
-          AppLogger.debug(
-            'Auto',
-            '[Translator] _translate MyMemory fallback failed: $e',
-          );
-        if (mounted)
-          setState(
-            () => _error = 'Network error. Please check your connection~',
-          );
+      if (mounted) {
+        setState(() => _error = 'Kilo could not translate this text. Retry.');
       }
     }
     if (mounted) setState(() => _loading = false);

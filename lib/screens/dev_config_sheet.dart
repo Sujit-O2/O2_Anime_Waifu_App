@@ -246,7 +246,7 @@ class _DevConfigSheetState extends State<DevConfigSheet> {
             _exampleBox(
               'API Key: gsk_xxx...\n'
               'Model: meta-llama/llama-4-maverick-17b-128e-instruct\n'
-              'URL: ${ApiConfig.groqChatUrl}',
+              'URL: ${ApiConfig.defaultApiUrl}',
             ),
             const SizedBox(height: 8),
             TextField(
@@ -285,7 +285,7 @@ class _DevConfigSheetState extends State<DevConfigSheet> {
             TextField(
               controller: _urlController,
               style: const TextStyle(color: Colors.white),
-              decoration: _dec('Chat URL', ApiConfig.groqChatUrl),
+              decoration: _dec('Chat URL', ApiConfig.defaultApiUrl),
             ),
             const SizedBox(height: 10),
             TextField(

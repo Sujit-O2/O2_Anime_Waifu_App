@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:anime_waifu/core/app_config.dart';
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
+import 'package:anime_waifu/services/ai/ai_request_context_limiter.dart';
 import 'package:anime_waifu/services/ai/openai_sse_stream.dart';
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
@@ -10,9 +11,8 @@ import 'package:http/http.dart' as http;
 
 /// Anonymous client for the Kilo AI Gateway.
 ///
-/// Free models are available without an API key (200 requests/hour/IP). The
-/// `:free` models used here are text-only, so multimodal payloads are reduced
-/// to their text parts before sending.
+/// Chat requests use the selected Kilo model. Image requests use the default
+/// vision model so image content is preserved and sent to a capable model.
 class KiloGatewayService {
   KiloGatewayService._();
 
@@ -36,6 +36,58 @@ class KiloGatewayService {
   ];
 
   final http.Client _client = CertificatePinningClient();
+
+  String get effectiveBaseUrl {
+    final configured = AppConfig().kiloBaseUrl.trim();
+    return configured.isEmpty ? defaultBaseUrl : configured;
+  }
+
+  /// Sends an OpenAI-compatible chat payload through Kilo only. The model is
+  /// always replaced with a Kilo model and credentials for other providers are
+  /// never forwarded.
+  Future<http.Response> postChatCompletion(
+    Map<String, dynamic> payload, {
+    Duration timeout = const Duration(seconds: 30),
+  }) async {
+    final rawMessages = payload['messages'];
+    if (rawMessages is! List) {
+      return http.Response('Missing messages', 400);
+    }
+    final messages = _prepareMessages(rawMessages);
+    if (messages.isEmpty) return http.Response('Missing messages', 400);
+
+    final hasImage = _containsImage(messages);
+    final candidates = hasImage
+        ? const <String>[defaultModel]
+        : _candidateModels(model: effectiveModel);
+    final uri = Uri.parse(effectiveBaseUrl);
+    http.Response? lastResponse;
+
+    for (final candidate in candidates) {
+      try {
+        final requestPayload = <String, dynamic>{
+          ...payload,
+          'model': candidate,
+          'messages': messages,
+        }..remove('stream');
+        final response = await _client
+            .post(
+              uri,
+              headers: const {'Content-Type': 'application/json'},
+              body: jsonEncode(requestPayload),
+            )
+            .timeout(timeout);
+        if (response.statusCode >= 200 && response.statusCode < 300) {
+          return response;
+        }
+        lastResponse = response;
+        if (hasImage) break;
+      } catch (error, stackTrace) {
+        AppLogger.error('Kilo', 'Chat completion request failed', error, stackTrace);
+      }
+    }
+    return lastResponse ?? http.Response('Kilo Gateway request failed', 503);
+  }
 
   /// The model that chat will try first, including stored settings and legacy
   /// preference migration from the weaker Lightning default.
@@ -93,9 +145,12 @@ class KiloGatewayService {
   }) async {
     if (messages.isEmpty) return null;
 
-    final textMessages = _textOnly(messages);
+    final requestMessages = _prepareMessages(messages);
     final config = AppConfig();
-    final candidates = _candidateModels(model: model);
+    final hasImage = _containsImage(requestMessages);
+    final candidates = hasImage
+        ? const <String>[defaultModel]
+        : _candidateModels(model: model);
     final baseUrl = config.kiloBaseUrl.trim();
 
     for (final candidate in candidates) {
@@ -112,7 +167,7 @@ class KiloGatewayService {
               headers: const {'Content-Type': 'application/json'},
               body: jsonEncode({
                 'model': candidate,
-                'messages': textMessages,
+                'messages': requestMessages,
                 'temperature': 0.4,
                 'max_tokens': 720,
                 'top_p': 1,
@@ -159,9 +214,12 @@ class KiloGatewayService {
   }) async* {
     if (messages.isEmpty || isCancelled?.call() == true) return;
 
-    final textMessages = _textOnly(messages);
+    final requestMessages = _prepareMessages(messages);
     final config = AppConfig();
-    final candidates = _candidateModels(model: model);
+    final hasImage = _containsImage(requestMessages);
+    final candidates = hasImage
+        ? const <String>[defaultModel]
+        : _candidateModels(model: model);
     final baseUrl = config.kiloBaseUrl.trim();
     final uri = Uri.parse(baseUrl.isEmpty ? defaultBaseUrl : baseUrl);
 
@@ -179,7 +237,7 @@ class KiloGatewayService {
           headers: const {'Content-Type': 'application/json'},
           payload: {
             'model': candidate,
-            'messages': textMessages,
+            'messages': requestMessages,
             'temperature': 0.4,
             'max_tokens': 720,
             'top_p': 1,
@@ -231,19 +289,19 @@ class KiloGatewayService {
     }
   }
 
-  List<Map<String, dynamic>> _textOnly(List<Map<String, dynamic>> messages) {
-    return messages
-        .map((message) {
-          final content = message['content'];
-          if (content is! List) return message;
-          final text = content
-              .whereType<Map<String, dynamic>>()
-              .where((part) => part['type'] == 'text')
-              .map((part) => part['text']?.toString() ?? '')
-              .where((part) => part.isNotEmpty)
-              .join(' ');
-          return <String, dynamic>{...message, 'content': text};
-        })
+  List<Map<String, dynamic>> _prepareMessages(List messages) {
+    final typed = messages
+        .whereType<Map>()
+        .map((message) => Map<String, dynamic>.from(message))
         .toList(growable: false);
+    return AiRequestContextLimiter.limitConversationText(typed);
   }
+
+  bool _containsImage(List<Map<String, dynamic>> messages) => messages.any((
+    message,
+  ) {
+    final content = message['content'];
+    return content is List &&
+        content.whereType<Map>().any((part) => part['type'] == 'image_url');
+  });
 }

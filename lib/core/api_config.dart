@@ -18,7 +18,9 @@ class ApiConfig {
   // in-app Dev Config override, stored in secure storage. An empty key
   // means "not configured" — callers fall back to offline responses.
 
-  static String get defaultApiUrl => groqChatUrl;
+  static const String kiloChatUrl =
+      'https://ai-gateway.kilo.ai/api/v1/chat/completions';
+  static String get defaultApiUrl => kiloChatUrl;
 
   // Pre-compiled RegExp for URL normalization (C10).
   static final _reTrailingPath = RegExp(r'/chat/completions\$');

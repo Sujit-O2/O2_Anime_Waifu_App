@@ -20,6 +20,7 @@ import 'package:anime_waifu/core/connectivity_service.dart';
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 import 'package:anime_waifu/services/utilities_core/image_gen_service.dart';
 import 'package:anime_waifu/services/ai/ai_request_context_limiter.dart';
+import 'package:anime_waifu/services/ai/kilo_gateway_service.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 
 /// U18 — Configurable constant lists (single source of truth for the page).
@@ -78,9 +79,9 @@ class AiChefRequest {
   final String diet;
   final int? servings;
 
-  /// Serializes to the Groq `/chat/completions` body.
-  Map<String, Object?> toGroqBody({String? model}) => {
-    'model': model ?? ApiConfig.defaultModel,
+  /// Serializes to the Kilo `/chat/completions` body.
+  Map<String, Object?> toKiloBody({String? model}) => {
+    'model': model ?? KiloGatewayService.defaultModel,
     'messages': AiRequestContextLimiter.limitConversationText([
       {
         'role': 'system',
@@ -101,6 +102,10 @@ class AiChefRequest {
     'temperature': 0.6,
     'max_tokens': 1500,
   };
+
+  @Deprecated('Use toKiloBody; recipe requests now run through Kilo.')
+  Map<String, Object?> toGroqBody({String? model}) =>
+      toKiloBody(model: model);
 }
 
 /// U2 — Tolerant parser for the LLM's recipe payload.
@@ -356,23 +361,17 @@ class AiChefService {
     }
   }
 
-  /// Generates a recipe via Groq.
+  /// Generates a recipe via Kilo.
   ///
   /// Throws [AiChefException] for validation (U5/U14), timeouts (U1/U9),
   /// socket errors (U1), rate limiting (U10) and cancellation (U12).
   Future<String> generateRecipe(
     AiChefRequest request, {
-    required String apiKey,
+    String apiKey = '',
     String? apiUrl,
     ChefCancelToken? cancelToken,
     Duration? timeout,
   }) async {
-    // U14 — fail fast before any I/O when the key is missing.
-    if (apiKey.trim().isEmpty) {
-      throw const AiChefException(
-        'API key not configured — add GROQ_API_KEY in Settings/.env and try again.',
-      );
-    }
     final validation = validateIngredients(request.ingredients);
     if (validation != null) throw AiChefException(validation);
     cancelToken?.throwIfCancelled();
@@ -383,7 +382,7 @@ class AiChefService {
     void onCancel() => client.close();
     cancelToken?.addListener(onCancel);
 
-    final uri = Uri.parse(apiUrl ?? ApiConfig.groqChatUrl);
+    final uri = Uri.parse(KiloGatewayService.instance.effectiveBaseUrl);
     // U9 — app-wide configurable timeout (ApiConfig.chefTimeout).
     final limit = timeout ?? ApiConfig.chefTimeout;
 
@@ -394,11 +393,8 @@ class AiChefService {
           _resp = await client
               .post(
                 uri,
-                headers: {
-                  'Content-Type': 'application/json',
-                  'Authorization': 'Bearer ${apiKey.trim()}',
-                },
-                body: jsonEncode(request.toGroqBody()),
+                headers: const {'Content-Type': 'application/json'},
+                body: jsonEncode(request.toKiloBody()),
               )
               .timeout(limit);
           break;
@@ -435,7 +431,7 @@ class AiChefService {
       if (resp.statusCode >= 400 && resp.statusCode < 500) {
         throw AiChefException(
           resp.statusCode == 401 || resp.statusCode == 403
-              ? 'API key rejected (HTTP ${resp.statusCode}). Check your GROQ_API_KEY.'
+              ? 'Kilo rejected the request (HTTP ${resp.statusCode}).'
               : 'Recipe request rejected (HTTP ${resp.statusCode}). Check the request and try again.',
         );
       }

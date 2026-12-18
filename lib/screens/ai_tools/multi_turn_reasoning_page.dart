@@ -1,4 +1,3 @@
-import 'package:anime_waifu/core/di/service_locator.dart';
 import 'dart:convert';
 import 'dart:math';
 import 'package:anime_waifu/utils/app_logger.dart';
@@ -8,10 +7,9 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/widgets/premium_ui_kit.dart';
 import 'package:anime_waifu/core/constants.dart';
-import 'package:anime_waifu/core/app_config.dart';
-import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
 import 'package:anime_waifu/services/ai/ai_request_context_limiter.dart';
+import 'package:anime_waifu/services/ai/kilo_gateway_service.dart';
 
 class MultiTurnReasoningPage extends StatefulWidget {
   // TODO: Ensure TextEditingController is disposed
@@ -86,21 +84,11 @@ class _MultiTurnReasoningPageState extends State<MultiTurnReasoningPage>
         ),
       ]);
 
-      final resp = await secureHttpClient
-          .post(
-            Uri.parse(ApiConfig.groqChatUrl),
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': 'Bearer ${sl<AppConfig>().groqApiKey}',
-            },
-            body: jsonEncode({
-              'model': 'openai/gpt-oss-120b',
-              'messages': apiMessages,
-              'temperature': 0.4,
-              'max_tokens': 2000,
-            }),
-          )
-          .timeout(const Duration(seconds: 30));
+      final resp = await KiloGatewayService.instance.postChatCompletion({
+        'messages': apiMessages,
+        'temperature': 0.4,
+        'max_tokens': 2000,
+      });
 
       if (resp.statusCode == 200) {
         final data = jsonDecode(resp.body);

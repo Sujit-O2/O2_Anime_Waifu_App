@@ -8,10 +8,9 @@ import 'dart:ui' as ui;
 import 'package:anime_waifu/core/error_handler.dart' as app_errors;
 import 'package:anime_waifu/models/chat_message.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
-import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 import 'package:anime_waifu/services/ai/ai_request_context_limiter.dart';
+import 'package:anime_waifu/services/ai/kilo_gateway_service.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:http/http.dart' as http;
 
 @lazySingleton
 class ImageUnderstandingService {
@@ -20,25 +19,19 @@ class ImageUnderstandingService {
   factory ImageUnderstandingService() => _instance;
 
   ImageUnderstandingService._({
-    String? visionModel,
     Duration requestTimeout = defaultRequestTimeout,
-  }) : _visionModelOverride = visionModel,
-       _requestTimeout = requestTimeout;
+  }) : _requestTimeout = requestTimeout;
 
   /// Explicit singleton accessor for #19
   static ImageUnderstandingService get instance => _instance;
 
-  static const String _visionApiUrl =
-      'https://api.openai.com/v1/chat/completions';
   static const String _apiKeyStorageKey = 'openai_api_key';
 
-  /// Vision model used when neither [configure] nor [visionModelEnvKey] supplies
-  /// an override. Keeping the previously hardcoded model as the default means
-  /// behaviour is unchanged until an override is applied.
-  static const String defaultVisionModel = 'gpt-4o-mini';
+  /// Kilo vision model used for every image-understanding request.
+  static const String defaultVisionModel = KiloGatewayService.defaultModel;
 
-  /// Optional `.env` key that lets the model be swapped without a new build.
-  /// Ignored when unset/empty (see [visionModel]).
+  /// Legacy environment key retained for compatibility. Image requests are
+  /// pinned to Kilo's vision model.
   static const String visionModelEnvKey = 'VISION_MODEL';
 
   /// Ceiling for the whole vision round-trip (multipart upload plus response
@@ -69,30 +62,17 @@ class ImageUnderstandingService {
   /// channel round trip, and it is only dropped when [init] writes a new key.
   Future<String?>? _apiKeyRead;
 
-  String? _visionModelOverride;
   Duration _requestTimeout;
 
-  /// Model actually used for requests: explicit override, then `.env`, then
-  /// [defaultVisionModel].
-  String get visionModel {
-    final override = _visionModelOverride;
-    if (override != null && override.trim().isNotEmpty) {
-      return override.trim();
-    }
-    if (true) {
-      final env = const bool.hasEnvironment('VISION_MODEL') ? const String.fromEnvironment('VISION_MODEL').trim() : '';
-      if (env.isNotEmpty) return env;
-    }
-    return defaultVisionModel;
-  }
+  /// Model actually used for requests.
+  String get visionModel => defaultVisionModel;
 
   /// Timeout applied to each vision request.
   Duration get requestTimeout => _requestTimeout;
 
-  /// Runtime override hook for remote config. A `null` [visionModel] restores
-  /// the `.env` / [defaultVisionModel] fallback.
+  /// Runtime timeout hook. [visionModel] is accepted for compatibility but
+  /// ignored so image understanding always remains on Kilo.
   void configure({String? visionModel, Duration? requestTimeout}) {
-    if (visionModel != null) _visionModelOverride = visionModel;
     if (requestTimeout != null) _requestTimeout = requestTimeout;
   }
 
@@ -147,30 +127,11 @@ class ImageUnderstandingService {
       );
     }
 
-    final apiKey = await _resolveApiKey();
-    if (apiKey == null || apiKey.isEmpty) {
-      AppLogger.info('ImageAI', 'No API key configured');
-      throw app_errors.AppException(
-        message:
-            'Image understanding is unavailable: no OpenAI API key configured.',
-        code: codeNoApiKey,
-      );
-    }
-
     final image = await _prepareImage(imageBytes);
 
     try {
-      final request = http.MultipartRequest('POST', Uri.parse(_visionApiUrl))
-        ..headers['Authorization'] = 'Bearer $apiKey'
-        ..files.add(
-          http.MultipartFile.fromBytes(
-            'file',
-            image.bytes,
-            filename: image.fileName,
-          ),
-        )
-        ..fields['model'] = visionModel
-        ..fields['messages'] = jsonEncode([
+      final response = await KiloGatewayService.instance.postChatCompletion({
+        'messages': AiRequestContextLimiter.limitConversationText([
           {
             'role': 'user',
             'content': [
@@ -189,30 +150,24 @@ class ImageUnderstandingService {
               },
             ],
           },
-        ]);
-
-      final response = await secureHttpClient
-          .send(request)
-          .timeout(_requestTimeout);
+        ]),
+        'max_tokens': 1024,
+      }, timeout: _requestTimeout);
 
       if (response.statusCode != 200) {
-        final body = await response.stream.bytesToString().timeout(
-          _requestTimeout,
-        );
+        final body = response.body;
         AppLogger.warn(
           'ImageAI',
           'Vision request rejected: HTTP ${response.statusCode}',
         );
         if (response.statusCode == 401) {
           throw app_errors.UnauthorizedException(
-            message:
-                'Image analysis failed: the configured vision API key is invalid.',
+            message: 'Image analysis failed: Kilo rejected the request.',
           );
         }
         if (response.statusCode == 403) {
           throw app_errors.ForbiddenException(
-            message:
-                'Image analysis is not permitted for the configured vision API key.',
+            message: 'Image analysis is not permitted by Kilo.',
           );
         }
         throw app_errors.AppException(
@@ -222,9 +177,7 @@ class ImageUnderstandingService {
         );
       }
 
-      final data = await response.stream.bytesToString().timeout(
-        _requestTimeout,
-      );
+      final data = response.body;
       final decodedRaw = jsonDecode(data);
       if (decodedRaw is! Map) {
         throw app_errors.AppException(
@@ -352,7 +305,6 @@ class ImageUnderstandingService {
       return _PreparedImage(
         bytes: bytes,
         mimeType: 'image/png',
-        fileName: 'image.png',
       );
     } catch (e, st) {
       AppLogger.error(
@@ -375,9 +327,6 @@ class ImageUnderstandingService {
     return _PreparedImage(
       bytes: raw,
       mimeType: mimeType,
-      fileName: mimeType == 'image/png'
-          ? 'image.png'
-          : (mimeType == 'image/webp' ? 'image.webp' : 'image.jpg'),
     );
   }
 
@@ -402,16 +351,14 @@ class ImageUnderstandingService {
   }
 }
 
-/// Bytes to upload plus the MIME type / filename that describe them.
+/// Image bytes and the MIME type used by the Kilo vision request.
 class _PreparedImage {
   final Uint8List bytes;
   final String mimeType;
-  final String fileName;
 
   const _PreparedImage({
     required this.bytes,
     required this.mimeType,
-    required this.fileName,
   });
 }
 

@@ -1,4 +1,3 @@
-import 'package:anime_waifu/core/di/service_locator.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -6,9 +5,8 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/widgets/premium_ui_kit.dart';
 import 'package:anime_waifu/core/constants.dart';
-import 'package:anime_waifu/core/app_config.dart';
-import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 import 'package:anime_waifu/services/ai/ai_request_context_limiter.dart';
+import 'package:anime_waifu/services/ai/kilo_gateway_service.dart';
 
 class VoiceActingScriptPage extends StatefulWidget {
   const VoiceActingScriptPage({super.key});
@@ -46,16 +44,8 @@ class _VoiceActingScriptPageState extends State<VoiceActingScriptPage> {
     });
 
     try {
-      final resp = await secureHttpClient
-          .post(
-            Uri.parse(ApiConfig.groqChatUrl),
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': 'Bearer ${sl<AppConfig>().groqApiKey}',
-            },
-            body: jsonEncode({
-              'model': 'openai/gpt-oss-120b',
-              'messages': AiRequestContextLimiter.limitConversationText([
+      final resp = await KiloGatewayService.instance.postChatCompletion({
+        'messages': AiRequestContextLimiter.limitConversationText([
                 {
                   'role': 'system',
                   'content':
@@ -66,12 +56,10 @@ class _VoiceActingScriptPageState extends State<VoiceActingScriptPage> {
                   'content':
                       'Create a $_selectedGenre voice acting script based on: ${_scenarioCtrl.text.trim()}',
                 },
-              ]),
-              'temperature': 0.7,
-              'max_tokens': 1500,
-            }),
-          )
-          .timeout(const Duration(seconds: 30));
+        ]),
+        'temperature': 0.7,
+        'max_tokens': 1500,
+      });
 
       if (resp.statusCode == 200) {
         final data = jsonDecode(resp.body);

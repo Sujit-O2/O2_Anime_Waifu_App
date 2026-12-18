@@ -97,7 +97,7 @@ class ApiService {
   factory ApiService() => _instance;
   ApiService._internal();
 
-  final _defaultUrl = ApiConfig.groqChatUrl;
+  final _defaultUrl = ApiConfig.defaultApiUrl;
   // Dynamic timeout handled by _getDynamicTimeout
 
   Duration _getDynamicTimeout(String modelName, {Duration? minimumTimeout}) {
@@ -238,12 +238,8 @@ class ApiService {
     }
   }
 
-  /// Streams assistant text chunks as they arrive from the configured provider.
-  ///
-  /// Falls back cleanly through OpenRouter, Kilo Gateway, Groq (keys + fallback
-  /// models), AI Horde, and offline SLM/keyword responses. If a provider yields
-  /// partial chunks and fails mid-stream, the stream finishes without switching
-  /// models to avoid speaking two different replies.
+  /// Streams assistant text chunks from Kilo Gateway. If Kilo is unavailable,
+  /// this fails visibly instead of silently switching providers mid-session.
   Stream<String> streamConversation(
     List<Map<String, dynamic>> messages, {
     String? modelOverride,
@@ -273,7 +269,7 @@ class ApiService {
       return;
     }
 
-    final cacheKey = _cacheKeyFor(preparedMessages, modelOverride);
+    final cacheKey = _cacheKeyFor(preparedMessages);
     final cached = _readCache(cacheKey);
     if (cached != null) {
       final cleaned = enforceReplyLength(sanitizeAssistantReply(cached));
@@ -345,8 +341,12 @@ class ApiService {
       }
       AppLogger.warn(
         'API',
-        'Kilo Gateway stream unavailable — continuing with configured provider',
+        'Kilo Gateway stream unavailable',
       );
+    }
+
+    if (config.preferKiloGateway) {
+      throw StateError('Kilo AI is unavailable. Check your connection and retry.');
     }
 
     if (!config.preferOpenRouter && OpenRouterService.instance.isConfigured) {
@@ -608,7 +608,6 @@ class ApiService {
 
   String _cacheKeyFor(
     List<Map<String, dynamic>> messages,
-    String? modelOverride,
   ) {
     String contentForKey(Object? content) {
       if (content is String) return content;
@@ -634,18 +633,7 @@ class ApiService {
         .join('\n');
     if (conversationContext.trim().isEmpty) return '';
 
-    final config = AppConfig();
-    final String modelKey;
-    if (modelOverride != null) {
-      modelKey = modelOverride;
-    } else if (config.preferOpenRouter &&
-        OpenRouterService.instance.isConfigured) {
-      modelKey = 'openrouter:${config.openRouterModel}';
-    } else if (config.preferKiloGateway || _parseKeys().isEmpty) {
-      modelKey = 'kilo:${KiloGatewayService.instance.effectiveModel}';
-    } else {
-      modelKey = 'groq:$_effectiveModel';
-    }
+    final modelKey = 'kilo:${KiloGatewayService.instance.effectiveModel}';
     return '${conversationContext.hashCode}_${modelKey.hashCode}';
   }
 
@@ -806,7 +794,7 @@ class ApiService {
         .where((message) => message['role'] == 'system')
         .map((message) => message['content']?.toString() ?? '')
         .join('\n');
-    final modelKey = modelOverride ?? _effectiveModel;
+    final modelKey = KiloGatewayService.instance.effectiveModel;
     final cacheKey = lastContent.isNotEmpty
         ? '${lastContent.hashCode}_${systemContext.hashCode}_${modelKey.hashCode}'
         : '';
@@ -870,8 +858,12 @@ class ApiService {
       }
       AppLogger.warn(
         'API',
-        'Kilo Gateway unavailable — continuing with configured provider',
+        'Kilo Gateway unavailable',
       );
+    }
+
+    if (config.preferKiloGateway) {
+      throw StateError('Kilo AI is unavailable. Check your connection and retry.');
     }
 
     final openRouterReply = await viaOpenRouter();
