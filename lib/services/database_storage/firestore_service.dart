@@ -18,6 +18,7 @@ import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/services/security_privacy/secure_encryption_service.dart';
 import 'package:anime_waifu/services/security_privacy/privacy_mode_service.dart';
 import 'package:anime_waifu/services/database_storage/local_cache_service.dart';
+import 'package:anime_waifu/services/database_storage/chat_history_compatibility.dart';
 import 'package:anime_waifu/services/games_gamification/achievements_service.dart';
 
 /// Single cloud-storage service. All per-user data lives here.
@@ -1090,7 +1091,10 @@ class FirestoreService {
   }
 
   /// Delete a custom persona from Firestore by id.
-  Future<void> deleteCustomPersona(String personaId) async {
+  Future<void> deleteCustomPersona(
+    String personaId, {
+    String? remainingPersonasJson,
+  }) async {
     await init();
     try {
       final current = await loadCustomPersonas();
@@ -1103,6 +1107,38 @@ class FirestoreService {
           ..._localTs(),
         }),
       );
+
+      // Custom companions are also restored at startup from the legacy
+      // settings document. Keep that copy in sync or a deleted persona will
+      // be written back into SharedPreferences on the next launch.
+      if (remainingPersonasJson != null) {
+        await saveSetting('customPersonasList', remainingPersonasJson);
+      } else {
+        final settings = await loadSettings();
+        final savedPersonas = settings['customPersonasList'];
+        if (savedPersonas != null) {
+          try {
+            final decoded = savedPersonas is String
+                ? jsonDecode(savedPersonas)
+                : savedPersonas;
+            if (decoded is List) {
+              final remaining = decoded.where((entry) {
+                final persona = _safeStringMap(entry);
+                return persona == null || persona['id'] != personaId;
+              }).toList();
+              await saveSetting('customPersonasList', jsonEncode(remaining));
+            }
+          } catch (e, st) {
+            AppLogger.error(
+              'Firestore',
+              'Failed to remove custom persona from settings',
+              e,
+              st,
+            );
+          }
+        }
+      }
+
       // Also delete persona-specific data (chat history)
       await deletePersonaData(personaId);
     } catch (e, st) {
@@ -1134,28 +1170,36 @@ class FirestoreService {
       final messages = data?['messages'];
       if (messages is! List || messages.isEmpty) return;
 
-      // Check if already migrated (target doc exists)
       final targetSnap = await _doc('chats_$defaultPersonaId').get();
+      var existingTarget = const <ChatMessage>[];
       if (targetSnap.exists) {
-        // Already migrated — delete legacy
-        await _db.collection('chats').doc(uid).delete();
-        return;
+        final targetData = _safeStringMap(targetSnap.data());
+        if (targetData?['sharded'] == true) {
+          existingTarget = await _loadChatShards(
+            'chats_$defaultPersonaId',
+            uid,
+          );
+        } else if (targetData?['messages'] is List) {
+          existingTarget = (targetData!['messages'] as List)
+              .map(_safeChatMessage)
+              .whereType<ChatMessage>()
+              .toList();
+        }
       }
 
-      // AB10: size-aware copy — sanitize + shard when oversized.
-      final sanitized = messages
-          .map((e) {
-            final m = _safeStringMap(e);
-            return m == null
-                ? <String, dynamic>{}
-                : Map<String, dynamic>.from(_sanitizeForFirestore(m) as Map);
-          })
-          .where((m) => m.isNotEmpty)
+      // Merge into an existing target rather than dropping the legacy chat.
+      // Source docs are deleted only after the merged target write succeeds.
+      final legacyMessages = messages
+          .map(_safeChatMessage)
+          .whereType<ChatMessage>()
           .toList();
-      if (sanitized.isEmpty) {
-        await _db.collection('chats').doc(uid).delete();
-        return;
-      }
+      final sanitized = ChatHistoryCompatibility.mergeMessages([
+        existingTarget,
+        legacyMessages,
+      ]).map(_messageToFirestoreJson).toList();
+      if (sanitized.isEmpty) return;
+
+      // AB10: size-aware copy — sanitize + shard when oversized.
       if (_estimateJsonBytes(sanitized) > _firestoreDocSoftCapBytes) {
         AppLogger.warn(
           'Firestore',
@@ -1179,6 +1223,7 @@ class FirestoreService {
             'migratedFrom': 'legacy',
           }),
         );
+        await _deleteChatShards('chats_$defaultPersonaId', uid);
       }
 
       // Delete legacy doc
@@ -1186,7 +1231,7 @@ class FirestoreService {
 
       AppLogger.info(
         'Firestore',
-        'Migrated legacy chats to chats_$defaultPersonaId (${sanitized.length} messages)',
+        'Migrated/merged ${sanitized.length} messages into chats_$defaultPersonaId',
       );
     } catch (e, st) {
       AppLogger.error('Firestore', 'migrateLegacyChats failed', e, st);
@@ -1913,23 +1958,23 @@ class FirestoreService {
     }
     // FEAT-SEC-002: skip the network read; fall through to the disk cache.
     if (!_networkBlocked) {
-    await init();
-    try {
-      final snap = await _doc('profiles').get();
-      if (snap.exists && snap.data() != null) {
-        final data = _safeStringMap(snap.data()) ?? <String, dynamic>{};
-        // C26: Strict schema validation and fallback values
-        data['persona'] = data['persona'] as String? ?? '';
-        data['customRules'] = data['customRules'] as String? ?? '';
-        data['promptOverride'] = data['promptOverride'] as String? ?? '';
-        _profileCache = Map<String, dynamic>.from(data);
-        _profileCacheMs = nowMs;
-        unawaited(_persistProfileCache(data, nowMs));
-        return data;
+      await init();
+      try {
+        final snap = await _doc('profiles').get();
+        if (snap.exists && snap.data() != null) {
+          final data = _safeStringMap(snap.data()) ?? <String, dynamic>{};
+          // C26: Strict schema validation and fallback values
+          data['persona'] = data['persona'] as String? ?? '';
+          data['customRules'] = data['customRules'] as String? ?? '';
+          data['promptOverride'] = data['promptOverride'] as String? ?? '';
+          _profileCache = Map<String, dynamic>.from(data);
+          _profileCacheMs = nowMs;
+          unawaited(_persistProfileCache(data, nowMs));
+          return data;
+        }
+      } catch (e, st) {
+        AppLogger.error('Firestore', 'loadProfile failed', e, st);
       }
-    } catch (e, st) {
-      AppLogger.error('Firestore', 'loadProfile failed', e, st);
-    }
     } // end FEAT-SEC-002 network block
     // Cold-start / offline fallback: last persisted snapshot.
     try {
@@ -2043,12 +2088,22 @@ class FirestoreService {
       if (snap.exists && snap.data() != null) {
         final data = _safeStringMap(snap.data()) ?? {};
         // C26: Strict schema validation and fallback values
-        data['points'] = data['points'] is int ? data['points'] : (int.tryParse(data['points']?.toString() ?? '') ?? 0);
-        data['streakDays'] = data['streakDays'] is int ? data['streakDays'] : (int.tryParse(data['streakDays']?.toString() ?? '') ?? 0);
-        data['lastInteractionMs'] = data['lastInteractionMs'] is int ? data['lastInteractionMs'] : (int.tryParse(data['lastInteractionMs']?.toString() ?? '') ?? 0);
-        data['lastStreakDateMs'] = data['lastStreakDateMs'] is int ? data['lastStreakDateMs'] : (int.tryParse(data['lastStreakDateMs']?.toString() ?? '') ?? 0);
+        data['points'] = data['points'] is int
+            ? data['points']
+            : (int.tryParse(data['points']?.toString() ?? '') ?? 0);
+        data['streakDays'] = data['streakDays'] is int
+            ? data['streakDays']
+            : (int.tryParse(data['streakDays']?.toString() ?? '') ?? 0);
+        data['lastInteractionMs'] = data['lastInteractionMs'] is int
+            ? data['lastInteractionMs']
+            : (int.tryParse(data['lastInteractionMs']?.toString() ?? '') ?? 0);
+        data['lastStreakDateMs'] = data['lastStreakDateMs'] is int
+            ? data['lastStreakDateMs']
+            : (int.tryParse(data['lastStreakDateMs']?.toString() ?? '') ?? 0);
         data['levelName'] = data['levelName']?.toString() ?? '';
-        data['levelProgress'] = data['levelProgress'] is num ? (data['levelProgress'] as num).toDouble() : (double.tryParse(data['levelProgress']?.toString() ?? '') ?? 0.0);
+        data['levelProgress'] = data['levelProgress'] is num
+            ? (data['levelProgress'] as num).toDouble()
+            : (double.tryParse(data['levelProgress']?.toString() ?? '') ?? 0.0);
         return data;
       }
     } catch (e, st) {
@@ -2094,9 +2149,18 @@ class FirestoreService {
         final data = _safeStringMap(snap.data()) ?? {};
         // C26: Strict schema validation and fallback values
         return <String, dynamic>{
-          'trustScore': data['trustScore'] is int ? data['trustScore'] : (int.tryParse(data['trustScore']?.toString() ?? '') ?? 0),
-          'milestones': data['milestones'] is Map ? data['milestones'] : <String, dynamic>{},
-          'updatedAtMs': data['relationshipStateUpdatedAtMs'] is int ? data['relationshipStateUpdatedAtMs'] : (int.tryParse(data['relationshipStateUpdatedAtMs']?.toString() ?? '') ?? 0),
+          'trustScore': data['trustScore'] is int
+              ? data['trustScore']
+              : (int.tryParse(data['trustScore']?.toString() ?? '') ?? 0),
+          'milestones': data['milestones'] is Map
+              ? data['milestones']
+              : <String, dynamic>{},
+          'updatedAtMs': data['relationshipStateUpdatedAtMs'] is int
+              ? data['relationshipStateUpdatedAtMs']
+              : (int.tryParse(
+                      data['relationshipStateUpdatedAtMs']?.toString() ?? '',
+                    ) ??
+                    0),
         };
       }
     } catch (e, st) {
@@ -2289,8 +2353,12 @@ class FirestoreService {
         return {
           ...data,
           // AB18: always surface decoded lists regardless of stored form.
-          'dailyQuests': data.containsKey('dailyQuests') ? _normalizeQuestList(data['dailyQuests']) : [],
-          'customQuests': data.containsKey('customQuests') ? _normalizeQuestList(data['customQuests']) : [],
+          'dailyQuests': data.containsKey('dailyQuests')
+              ? _normalizeQuestList(data['dailyQuests'])
+              : [],
+          'customQuests': data.containsKey('customQuests')
+              ? _normalizeQuestList(data['customQuests'])
+              : [],
         };
       }
     } catch (e, st) {
@@ -2618,10 +2686,10 @@ class FirestoreService {
       if (!snap.exists) return [];
       final data = _safeStringMap(snap.data());
       if (data == null) return [];
-      final projected = FirestoreProjection.project(
-        data,
-        const {achievementsField, legacyAchievementsField},
-      );
+      final projected = FirestoreProjection.project(data, const {
+        achievementsField,
+        legacyAchievementsField,
+      });
       final merged = mergeAchievementBadges(projected);
       unawaited(_migrateAchievementDoc(projected, merged));
       return merged;
@@ -2655,7 +2723,7 @@ class FirestoreService {
       AppLogger.warn(
         'Firestore',
         'achievement migration deferred, legacy `$legacyAchievementsField` '
-        'kept: $e',
+            'kept: $e',
         e,
         st,
       );
@@ -2664,14 +2732,14 @@ class FirestoreService {
     try {
       await _withBackoff(
         'dropLegacyAchievementField',
-        () => _doc('achievements').update({
-          legacyAchievementsField: FieldValue.delete(),
-        }),
+        () => _doc(
+          'achievements',
+        ).update({legacyAchievementsField: FieldValue.delete()}),
       );
       AppLogger.info(
         'Firestore',
         'migrated `$legacyAchievementsField` into `$achievementsField` '
-        '(${merged.length} badges)',
+            '(${merged.length} badges)',
       );
     } catch (e, st) {
       AppLogger.warn(

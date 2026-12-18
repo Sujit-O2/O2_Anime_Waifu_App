@@ -1,11 +1,9 @@
-import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
 
 import 'package:anime_waifu/models/waifu_profile.dart';
-import 'package:anime_waifu/services/database_storage/firestore_service.dart';
-import 'package:anime_waifu/services/database_storage/local_cache_service.dart';
+import 'package:anime_waifu/services/database_storage/chat_history_restore_service.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 import '../../models/chat_message.dart';
 
@@ -240,29 +238,10 @@ class ChatProvider extends ChangeNotifier {
     _pinnedMessages.clear();
     userMessageCount = 0;
 
-    List<ChatMessage> saved = [];
-    try {
-      saved = await FirestoreService()
-          .loadChatHistory(personaId: targetId)
-          .timeout(const Duration(milliseconds: 1500));
-      if (saved.isEmpty) {
-        final local = await LocalCacheService.loadMessages(personaId: targetId);
-        if (local.isNotEmpty) {
-          saved = local;
-          unawaited(
-            FirestoreService().saveChatHistory(saved, personaId: targetId),
-          );
-        }
-      } else {
-        unawaited(LocalCacheService.saveMessages(saved, personaId: targetId));
-      }
-    } catch (e) {
-      try {
-        saved = await LocalCacheService.loadMessages(personaId: targetId);
-      } catch (_) {
-        // best-effort: failure is non-critical
-      }
-    }
+    final saved = await ChatHistoryRestoreService.load(
+      historyId: targetId,
+      persona: _selectedPersona,
+    );
 
     const recentLimit = 40;
     if (saved.length > recentLimit) {

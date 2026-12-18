@@ -114,25 +114,23 @@ class _CompanionSelectionPageState extends State<CompanionSelectionPage> {
 
     // Remove from SharedPreferences
     final prefs = PrefsCache.instance;
-    final saved = prefs.getString(PrefsKeys.customPersonasList);
-    if (saved != null) {
-      try {
-        final List<dynamic> decoded = json.decode(saved);
-        final updated = decoded
-            .where((e) => (e as Map<String, dynamic>)['id'] != persona.id)
-            .toList();
-        await prefs.setString(
-          PrefsKeys.customPersonasList,
-          json.encode(updated),
-        );
-      } catch (e, st) {
-        AppLogger.warn('CompanionSelection', 'Caught: $e', e, st);
-      }
-    }
+    final remainingPersonas = _customPersonas
+        .where((savedPersona) => savedPersona.id != persona.id)
+        .toList();
+    final remainingPersonasJson = json.encode(
+      remainingPersonas.map((savedPersona) => savedPersona.toMap()).toList(),
+    );
+    await prefs.setString(
+      PrefsKeys.customPersonasList,
+      remainingPersonasJson,
+    );
 
     // Remove from Firestore
     try {
-      await FirestoreService().deleteCustomPersona(persona.id);
+      await FirestoreService().deleteCustomPersona(
+        persona.id,
+        remainingPersonasJson: remainingPersonasJson,
+      );
     } catch (e, st) {
       AppLogger.warn('CompanionSelection', 'Caught: $e', e, st);
     }
