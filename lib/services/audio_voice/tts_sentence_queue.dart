@@ -323,6 +323,58 @@ class TtsSentenceQueue extends ChangeNotifier {
     speed: speed,
   );
 
+  /// Enqueues a complete assistant reply as one utterance.
+  ///
+  /// Chat uses this path when a response is complete so punctuation, emoji,
+  /// and streaming chunk boundaries cannot split one reply into repeated TTS
+  /// sessions. The normal chunk queue remains available to other callers.
+  void enqueueWholeResponse(
+    String text, {
+    String? responseId,
+    String? voiceOverride,
+    double? speed,
+  }) {
+    if (_disposed || !_sessionActive || text.trim().isEmpty) return;
+
+    if (responseId != null && responseId != _activeResponseId) {
+      beginResponse(
+        responseId: responseId,
+        voiceOverride: voiceOverride,
+        speed: speed,
+      );
+    } else if (_activeResponseId == null) {
+      beginResponse(
+        responseId: responseId,
+        voiceOverride: voiceOverride,
+        speed: speed,
+      );
+    } else {
+      if (voiceOverride != null) _activeVoiceOverride = voiceOverride;
+      if (speed != null) _activeResponseSpeed = speed;
+    }
+
+    final currentId = _activeResponseId!;
+    if (_responseStreamedAny[currentId] ?? false) return;
+    _responseStreamedAny[currentId] = true;
+
+    final cleaned = cleanForSpeech(text);
+    if (cleaned.isEmpty) return;
+    _lineCarry = '';
+    _pendingBuffer = '';
+    _lastCumulativeText = '';
+    _inCodeFence = false;
+    _codeFenceMarker = '';
+    _addUtterance(
+      _QueuedUtterance(
+        text: cleaned,
+        responseId: currentId,
+        voiceOverride: _activeVoiceOverride,
+        speed: _activeResponseSpeed,
+      ),
+    );
+    _kickWorker();
+  }
+
   /// Enqueues from cumulative partial response updates without duplicating
   /// already-processed prefixes.
   void enqueueCumulative(

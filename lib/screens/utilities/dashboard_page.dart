@@ -391,23 +391,23 @@ class _BlackBoxCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
-              children: [
-                const Icon(Icons.fiber_manual_record),
-                const SizedBox(width: 10),
-                const Expanded(
-                  child: Text(
-                    'Phone Black Box',
-                    style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
+            _CardHeader(
+              leading: const Icon(Icons.fiber_manual_record),
+              title: const Text(
+                'Phone Black Box',
+                style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
+              ),
+              trailing: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.circle, color: dot, size: 12),
+                  const SizedBox(width: 6),
+                  Text(
+                    running ? 'Recording' : 'Off',
+                    style: TextStyle(color: dot, fontSize: 13),
                   ),
-                ),
-                Icon(Icons.circle, color: dot, size: 12),
-                const SizedBox(width: 6),
-                Text(
-                  running ? 'Recording' : 'Off',
-                  style: TextStyle(color: dot, fontSize: 13),
-                ),
-              ],
+                ],
+              ),
             ),
             const SizedBox(height: 6),
             const Text(
@@ -514,18 +514,16 @@ class _CallMonitorCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
-              children: [
-                const Icon(Icons.call_missed_outgoing),
-                const SizedBox(width: 10),
-                const Expanded(
-                  child: Text(
-                    'Call Monitor',
-                    style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
-                  ),
-                ),
-                Switch(value: enabled, onChanged: busy ? null : onToggle),
-              ],
+            _CardHeader(
+              leading: const Icon(Icons.call_missed_outgoing),
+              title: const Text(
+                'Call Monitor',
+                style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
+              ),
+              trailing: Switch(
+                value: enabled,
+                onChanged: busy ? null : onToggle,
+              ),
             ),
             const SizedBox(height: 8),
             const Text(
@@ -535,12 +533,26 @@ class _CallMonitorCard extends StatelessWidget {
             const SizedBox(height: 10),
             Wrap(spacing: 6, runSpacing: 6, children: chips),
             const SizedBox(height: 10),
-            Row(
-              children: [
-                _Stat('Replies', replies),
-                const Spacer(),
-                TextButton(onPressed: onViewReplies, child: const Text('View')),
-              ],
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final stat = _Stat('Replies', replies);
+                final view = TextButton(
+                  onPressed: onViewReplies,
+                  child: const Text('View'),
+                );
+                if (constraints.maxWidth < 220) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      stat,
+                      Align(alignment: Alignment.centerRight, child: view),
+                    ],
+                  );
+                }
+                return Row(
+                  children: [stat, const Spacer(), view],
+                );
+              },
             ),
             const SizedBox(height: 6),
             Align(
@@ -593,18 +605,16 @@ class _AutoAnswerCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
-              children: [
-                const Icon(Icons.call_received),
-                const SizedBox(width: 10),
-                const Expanded(
-                  child: Text(
-                    'Auto-Answer',
-                    style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
-                  ),
-                ),
-                Switch(value: enabled, onChanged: busy ? null : onToggle),
-              ],
+            _CardHeader(
+              leading: const Icon(Icons.call_received),
+              title: const Text(
+                'Auto-Answer',
+                style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
+              ),
+              trailing: Switch(
+                value: enabled,
+                onChanged: busy ? null : onToggle,
+              ),
             ),
             const SizedBox(height: 8),
             const Text(
@@ -620,41 +630,63 @@ class _AutoAnswerCard extends StatelessWidget {
                   child: Text(
                     accessibility
                         ? 'Accessibility service: ON'
-                        : 'Accessibility service: OFF (tap to enable)',
+                        : 'Accessibility service: OFF',
                     style: TextStyle(color: accColor, fontSize: 13),
                   ),
                 ),
-                if (!accessibility)
-                  TextButton(
-                    onPressed: busy ? null : onOpenSettings,
-                    child: const Text('Enable'),
-                  ),
               ],
             ),
+            if (!accessibility)
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton(
+                  onPressed: busy ? null : onOpenSettings,
+                  child: const Text('Enable Accessibility'),
+                ),
+              ),
             const SizedBox(height: 6),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              dense: true,
-              title: const Text('Contacts only (skip unknown numbers)'),
+            _AdaptiveSwitchTile(
+              title: 'Contacts only (skip unknown numbers)',
               value: contactsOnly,
               onChanged: busy ? null : onContactsOnly,
             ),
             const SizedBox(height: 6),
-            Row(
-              children: [
-                const Text('Delay'),
-                Expanded(
-                  child: Slider(
-                    value: delayMs.toDouble(),
-                    min: 0,
-                    max: 10000,
-                    divisions: 20,
-                    label: '$delayMs ms',
-                    onChanged: (v) => onDelay(v.round()),
-                  ),
-                ),
-                Text('$delayMs ms', style: const TextStyle(fontSize: 12)),
-              ],
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final slider = Slider(
+                  value: delayMs.toDouble(),
+                  min: 0,
+                  max: 10000,
+                  divisions: 20,
+                  label: '$delayMs ms',
+                  onChanged: (v) => onDelay(v.round()),
+                );
+                if (constraints.maxWidth < 240) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(
+                        children: [
+                          const Text('Delay'),
+                          const Spacer(),
+                          Text(
+                            '$delayMs ms',
+                            style: const TextStyle(fontSize: 12),
+                          ),
+                        ],
+                      ),
+                      slider,
+                    ],
+                  );
+                }
+                return Row(
+                  children: [
+                    const Text('Delay'),
+                    Expanded(child: slider),
+                    Text('$delayMs ms', style: const TextStyle(fontSize: 12)),
+                  ],
+                );
+              },
             ),
             const SizedBox(height: 8),
             SizedBox(
@@ -707,18 +739,16 @@ class _AiReceptionistCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
-              children: [
-                const Icon(Icons.smart_toy_outlined),
-                const SizedBox(width: 10),
-                const Expanded(
-                  child: Text(
-                    'AI Receptionist',
-                    style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
-                  ),
-                ),
-                Switch(value: enabled, onChanged: busy ? null : onToggle),
-              ],
+            _CardHeader(
+              leading: const Icon(Icons.smart_toy_outlined),
+              title: const Text(
+                'AI Receptionist',
+                style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
+              ),
+              trailing: Switch(
+                value: enabled,
+                onChanged: busy ? null : onToggle,
+              ),
             ),
             const SizedBox(height: 8),
             const Text(
@@ -797,4 +827,92 @@ class _Stat extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// Card header that keeps the title readable on narrow widths by moving the
+/// trailing control (switch / status) to its own line instead of squeezing
+/// the title into a one-letter-per-line column.
+class _CardHeader extends StatelessWidget {
+  final Widget leading;
+  final Widget title;
+  final Widget? trailing;
+  const _CardHeader({
+    required this.leading,
+    required this.title,
+    this.trailing,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final trailingWidget = trailing;
+        if (trailingWidget != null && constraints.maxWidth < 260) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  leading,
+                  const SizedBox(width: 10),
+                  Expanded(child: title),
+                ],
+              ),
+              const SizedBox(height: 4),
+              Align(alignment: Alignment.centerRight, child: trailingWidget),
+            ],
+          );
+        }
+        return Row(
+          children: [
+            leading,
+            const SizedBox(width: 10),
+            Expanded(child: title),
+            ?trailingWidget,
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// Switch row that stacks the switch under its label when the row is too
+/// narrow to show both side by side.
+class _AdaptiveSwitchTile extends StatelessWidget {
+  final String title;
+  final bool value;
+  final ValueChanged<bool>? onChanged;
+  const _AdaptiveSwitchTile({
+    required this.title,
+    required this.value,
+    this.onChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final label = InkWell(
+      onTap: onChanged == null ? null : () => onChanged!(!value),
+      child: Text(title),
+    );
+    final toggle = Switch(value: value, onChanged: onChanged);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxWidth < 260) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              label,
+              Align(alignment: Alignment.centerRight, child: toggle),
+            ],
+          );
+        }
+        return Row(
+          children: [
+            Expanded(child: label),
+            toggle,
+          ],
+        );
+      },
+    );
+  }
 }

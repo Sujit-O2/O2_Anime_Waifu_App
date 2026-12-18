@@ -70,6 +70,10 @@ class TtsService with WidgetsBindingObserver implements TtsSpeechDriver {
   /// Prefer instant on-device cute voice instead of waiting for cloud Groq TTS.
   bool preferLocalCuteVoice = false;
 
+  /// Starts Edge speech as soon as the first MP3 chunk arrives.
+  /// Set true only as a fallback for players that cannot handle streaming.
+  bool preferBufferedEdgePlayback = false;
+
   @override
   double get speed => _speedMultiplier;
 
@@ -158,7 +162,10 @@ class TtsService with WidgetsBindingObserver implements TtsSpeechDriver {
     final existing = _edgeTtsClient;
     if (existing != null && _edgeTtsClientVoice == voice) return existing;
     await existing?.close();
-    final client = FlutterEdgeTts(voice: voice);
+    final client = FlutterEdgeTts(
+      voice: voice,
+      outputFormat: EdgeTtsOutputFormat.audio24Khz96KbitrateMonoMp3,
+    );
     _edgeTtsClient = client;
     _edgeTtsClientVoice = voice;
     return client;
@@ -364,10 +371,8 @@ class TtsService with WidgetsBindingObserver implements TtsSpeechDriver {
 
   /// Synthesises [text] with the selected Microsoft Edge neural voice.
   ///
-  /// Returns the MP3 bytes directly from the Edge websocket — no local WAV
-  /// decode step — so first playback starts as soon as the audio arrives.
-  /// just_audio sniffs the container, and the amplitude envelope falls back
-  /// to a text-synthesised one for MP3 payloads.
+  /// Returns MP3 bytes from Edge. Playback stages them as an `.mp3` file so the
+  /// platform decoder selects the right format and plays the utterance once.
   Future<Uint8List?> _fetchEdgeAudio(String text) async {
     final voice = _effectiveVoice;
     try {
@@ -555,7 +560,7 @@ class TtsService with WidgetsBindingObserver implements TtsSpeechDriver {
     }
   }
 
-  /// Synthesise [text] to a WAV file and return it without playing it.
+  /// Synthesise [text] to an MP3 file and return it without playing it.
   ///
   /// Shares the exact pipeline `speak()` uses — TTS cache lookup, Edge
   /// synthesis, then cache store / temp-file stage — so a voice note and a
@@ -589,7 +594,7 @@ class TtsService with WidgetsBindingObserver implements TtsSpeechDriver {
       if (cache != null && cacheKey != null) {
         staged = await cache.store(cacheKey, audioBytes);
       }
-      staged ??= await _writeTempWav(audioBytes);
+      staged ??= await _writeTempMp3(audioBytes);
       return staged;
     } catch (e, st) {
       AppLogger.error('TTS', 'synthesizeToFile error', e, st);
@@ -695,7 +700,7 @@ class TtsService with WidgetsBindingObserver implements TtsSpeechDriver {
         if (_disposed || _activeSessionId != sessionId) return;
         if (hit != null) {
           AppLogger.debug('TTS', 'TTS cache hit for ${hit.path}');
-          await _playCachedWav(hit, cleanText, sessionId);
+          await _playCachedAudio(hit, cleanText, sessionId);
           return;
         }
       }
@@ -703,19 +708,20 @@ class TtsService with WidgetsBindingObserver implements TtsSpeechDriver {
       // Stream Edge audio so playback starts on the first chunk instead of
       // waiting for the full synthesis. Falls through to the buffered path
       // (then device TTS) if streaming never produces audio.
-      if (await _trySpeakWithEdgeStream(
-        cleanText,
-        sessionId,
-        cache: cache,
-        cacheKey: cacheKey,
-      )) {
+      if (!preferBufferedEdgePlayback &&
+          await _trySpeakWithEdgeStream(
+            cleanText,
+            sessionId,
+            cache: cache,
+            cacheKey: cacheKey,
+          )) {
         return;
       }
       if (_disposed || _activeSessionId != sessionId) return;
 
       final audioBytes = await _synthesizeCloudAudio(
         cleanText,
-        timeout: _edgeSpeakTimeout,
+        timeout: _edgeRequestTimeout,
       );
       if (_disposed || _activeSessionId != sessionId) return;
 
@@ -731,7 +737,7 @@ class TtsService with WidgetsBindingObserver implements TtsSpeechDriver {
       onSpeechAmplitudeEnvelope?.call(_envelopeFor(audioBytes, cleanText));
       AppLogger.debug('TTS', 'Got ${audioBytes.length} bytes from TTS engine');
 
-      // L16: persist the freshly synthesised WAV so the next identical line is
+      // L16: persist the freshly synthesised MP3 so the next identical line is
       // served from disk. If the write fails we simply keep the temp file.
       File? staged;
       if (cache != null && cacheKey != null) {
@@ -739,7 +745,7 @@ class TtsService with WidgetsBindingObserver implements TtsSpeechDriver {
       }
       // G1: stage the audio on disk and play via file path so we do not hold
       // the entire decoded payload in memory as BytesSource.
-      staged ??= await _writeTempWav(audioBytes);
+      staged ??= await _writeTempMp3(audioBytes);
       if (_disposed || _activeSessionId != sessionId) return;
 
       await _playOnPlayer(
@@ -748,9 +754,9 @@ class TtsService with WidgetsBindingObserver implements TtsSpeechDriver {
         loadSource: () => _player.setFilePath(staged!.path),
       );
       if (cache == null || cacheKey == null) {
-        // Best-effort cleanup of stale temp WAV files (cached files are pruned
+        // Best-effort cleanup of stale temp MP3 files (cached files are pruned
         // by the cache's own LRU instead).
-        unawaited(_sweepTempWavs());
+        unawaited(_sweepTempAudio());
       }
     } on PlatformException catch (e, st) {
       AppLogger.error('TTS', 'speak PlatformException', e, st);
@@ -761,13 +767,13 @@ class TtsService with WidgetsBindingObserver implements TtsSpeechDriver {
     }
   }
 
-  /// L16 — play a WAV served straight from the on-disk TTS cache.
+  /// L16 — play an MP3 served straight from the on-disk TTS cache.
   ///
   /// A cached entry that the player rejects (truncated file, decoder change) is
   /// deleted so the next attempt re-synthesises, and the current attempt degrades
   /// to the device-TTS path with [text] — never an unhandled exception in the
   /// chat page.
-  Future<void> _playCachedWav(File file, String text, int sessionId) async {
+  Future<void> _playCachedAudio(File file, String text, int sessionId) async {
     try {
       final amplitudeEnvelope = _envelopeFor(await file.readAsBytes(), text);
       if (_disposed || _activeSessionId != sessionId) return;
@@ -779,17 +785,17 @@ class TtsService with WidgetsBindingObserver implements TtsSpeechDriver {
       );
     } on PlatformException catch (e, st) {
       AppLogger.error('TTS', 'Cached playback PlatformException', e, st);
-      await _dropCachedWav(file);
+      await _dropCachedAudio(file);
       await _speakWithFallbackTts(text, sessionId);
     } catch (e, st) {
       AppLogger.error('TTS', 'Cached playback error', e, st);
-      await _dropCachedWav(file);
+      await _dropCachedAudio(file);
       await _speakWithFallbackTts(text, sessionId);
     }
   }
 
   /// Best-effort eviction of an entry the player could not use.
-  Future<void> _dropCachedWav(File file) async {
+  Future<void> _dropCachedAudio(File file) async {
     try {
       if (await file.exists()) await file.delete();
     } catch (e, st) {
@@ -1130,24 +1136,24 @@ class TtsService with WidgetsBindingObserver implements TtsSpeechDriver {
     return null;
   }
 
-  /// G1: write the WAV bytes to a temp file for DeviceFileSource playback.
-  Future<File> _writeTempWav(Uint8List bytes) async {
+  /// G1: stage Edge's MP3 bytes with the correct extension for playback.
+  Future<File> _writeTempMp3(Uint8List bytes) async {
     final dir = await getTemporaryDirectory();
     final file = File(
-      '${dir.path}/tts_${DateTime.now().millisecondsSinceEpoch}.wav',
+      '${dir.path}/tts_${DateTime.now().millisecondsSinceEpoch}.mp3',
     );
     await file.writeAsBytes(bytes, flush: true);
     return file;
   }
 
-  /// Remove temp WAVs older than 10 minutes so we do not leak files.
-  Future<void> _sweepTempWavs() async {
+  /// Remove temp MP3s older than 10 minutes so we do not leak files.
+  Future<void> _sweepTempAudio() async {
     try {
       final dir = await getTemporaryDirectory();
       final cutoff = DateTime.now().subtract(const Duration(minutes: 10));
       for (final entity in dir.listSync()) {
         if (entity is File &&
-            entity.path.endsWith('.wav') &&
+            (entity.path.endsWith('.mp3') || entity.path.endsWith('.wav')) &&
             entity.path.split('/').last.startsWith('tts_') &&
             entity.statSync().modified.isBefore(cutoff)) {
           await entity.delete();
@@ -1176,6 +1182,7 @@ class _EdgeStreamAudioSource extends StreamAudioSource {
 
   StreamSubscription<Uint8List>? _subscription;
   bool _isFinished = false;
+  bool _requestStarted = false;
   Object? _error;
 
   /// Completes `true` when the first audio chunk arrives, `false` on
@@ -1232,12 +1239,30 @@ class _EdgeStreamAudioSource extends StreamAudioSource {
 
   @override
   Future<StreamAudioResponse> request([int? start, int? end]) async {
+    if (_requestStarted) {
+      // This live source cannot seek. Replaying its buffer on a second player
+      // request restarts the same Edge utterance from byte zero, which sounds
+      // like the final sentence is looping. just_audio is told below that
+      // ranges are unsupported, so subsequent requests should not be needed.
+      AppLogger.warn('TTS', 'Ignoring repeated request for live Edge audio');
+      return StreamAudioResponse(
+        rangeRequestsSupported: false,
+        sourceLength: null,
+        contentLength: 0,
+        offset: null,
+        stream: const Stream<List<int>>.empty(),
+        contentType: 'audio/mpeg',
+      );
+    }
+    _requestStarted = true;
+
     final from = start ?? 0;
     late StreamController<List<int>> controller;
     var emitted = from;
+    var cancelled = false;
 
     Future<void> pump() async {
-      while (!controller.isClosed) {
+      while (!cancelled && !controller.isClosed) {
         if (emitted < _buffer.length) {
           var sliceEnd = _buffer.length;
           if (end != null && end < sliceEnd) sliceEnd = end;
@@ -1264,7 +1289,10 @@ class _EdgeStreamAudioSource extends StreamAudioSource {
 
     controller = StreamController<List<int>>(
       onListen: () => unawaited(pump()),
-      onCancel: _wake,
+      onCancel: () {
+        cancelled = true;
+        _wake();
+      },
     );
     return StreamAudioResponse(
       rangeRequestsSupported: false,

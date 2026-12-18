@@ -721,9 +721,8 @@ class _ChatHomePageState extends State<ChatHomePage>
       AvatarLipSyncService.instance.start();
     };
     _ttsQueue.onPlaybackDrain = () {
-      // The speech service sees sentence-sized queue items. Keep the complete
-      // assistant reply for echo detection so the mic can reject an earlier
-      // sentence that comes back after the final sentence has finished.
+      // Keep the complete assistant reply for echo detection so the mic can
+      // reject playback that comes back as a new transcript.
       final completedReply = _lastAssistantMessageText();
       if (completedReply != null && completedReply.trim().isNotEmpty) {
         _lastSpokenText = completedReply;
@@ -4369,7 +4368,6 @@ class _ChatHomePageState extends State<ChatHomePage>
 
       final visionModel = hasImageInLastMsg ? _defaultModel : null;
       final turnVoice = shouldSpeak ? _resolveTtsVoiceForTurn() : null;
-      var streamedToTts = false;
       var suppressedActionStream = false;
       var lastUiSyncAt = DateTime.fromMillisecondsSinceEpoch(0);
       String reply = '';
@@ -4442,37 +4440,6 @@ class _ChatHomePageState extends State<ChatHomePage>
               _scrollToBottom();
             }
           }
-
-          if (shouldSpeak && !suppressedActionStream) {
-            if (!streamedToTts && !isActionPrefix) {
-              streamedToTts = true;
-              _ttsQueue.enqueueChunk(
-                rawSoFar,
-                responseId: turnResponseId,
-                voiceOverride: turnVoice,
-                speed: _ttsSpeed,
-              );
-            } else if (streamedToTts && !isActionPrefix) {
-              _ttsQueue.enqueueChunk(
-                chunk,
-                responseId: turnResponseId,
-                voiceOverride: turnVoice,
-                speed: _ttsSpeed,
-              );
-            } else if (isActionPrefix && chunk.contains('\nAction:')) {
-              final cut = chunk.indexOf('\nAction:');
-              if (cut > 0) {
-                streamedToTts = true;
-                _ttsQueue.enqueueChunk(
-                  chunk.substring(0, cut),
-                  responseId: turnResponseId,
-                  voiceOverride: turnVoice,
-                  speed: _ttsSpeed,
-                );
-              }
-              suppressedActionStream = true;
-            }
-          }
         }
 
         reply = ApiService.enforceReplyLength(
@@ -4487,7 +4454,7 @@ class _ChatHomePageState extends State<ChatHomePage>
             content: reply,
           );
         }
-        if (shouldSpeak && streamedToTts) {
+        if (shouldSpeak) {
           _ttsQueue.finishResponse(
             responseId: turnResponseId,
             voiceOverride: turnVoice,
@@ -4716,6 +4683,28 @@ class _ChatHomePageState extends State<ChatHomePage>
         }
 
         if (!_isCurrentApiGeneration(generation)) return;
+        if (shouldSpeak) {
+          if (isVisionTurn) {
+            _prepareTtsQueueForTurn(explicitVoiceTurn: readOutReply);
+            _ttsService.speed = _ttsSpeed;
+            _ttsQueue.beginResponse(
+              responseId: turnResponseId,
+              voiceOverride: turnVoice,
+              speed: _ttsSpeed,
+            );
+          }
+          _ttsQueue.enqueueWholeResponse(
+            assistantText,
+            responseId: turnResponseId,
+            voiceOverride: turnVoice,
+            speed: _ttsSpeed,
+          );
+          _ttsQueue.finishResponse(
+            responseId: turnResponseId,
+            voiceOverride: turnVoice,
+            speed: _ttsSpeed,
+          );
+        }
         if (streamingMsgId != null) {
           _finalizeStreamingAssistantBubble(
             id: streamingMsgId,
@@ -4748,48 +4737,6 @@ class _ChatHomePageState extends State<ChatHomePage>
             transcript: assistantText,
             pulse: true,
           ).timeout(const Duration(seconds: 5), onTimeout: () {});
-        }
-        if (shouldSpeak) {
-          if (isVisionTurn) {
-            _prepareTtsQueueForTurn(explicitVoiceTurn: readOutReply);
-            _ttsService.speed = _ttsSpeed;
-            _ttsQueue.beginResponse(
-              responseId: turnResponseId,
-              voiceOverride: turnVoice,
-              speed: _ttsSpeed,
-            );
-            _ttsQueue.enqueue(
-              assistantText,
-              responseId: turnResponseId,
-              voiceOverride: turnVoice,
-              speed: _ttsSpeed,
-            );
-            _ttsQueue.finishResponse(
-              responseId: turnResponseId,
-              voiceOverride: turnVoice,
-              speed: _ttsSpeed,
-            );
-          } else if (actionResult?.assistantMessage != null && !streamedToTts) {
-            _ttsQueue.enqueue(
-              assistantText,
-              responseId: turnResponseId,
-              voiceOverride: turnVoice,
-              speed: _ttsSpeed,
-            );
-            _ttsQueue.finishResponse(
-              responseId: turnResponseId,
-              voiceOverride: turnVoice,
-              speed: _ttsSpeed,
-            );
-          } else {
-            // Generation completed while TTS queue continues speaking all
-            // remaining sentences asynchronously without resetting or blocking.
-            _ttsQueue.finishResponse(
-              responseId: turnResponseId,
-              voiceOverride: turnVoice,
-              speed: _ttsSpeed,
-            );
-          }
         }
       } else {
         if (shouldSpeak) {
@@ -5135,7 +5082,7 @@ class _ChatHomePageState extends State<ChatHomePage>
     final voiceOverride = _resolveTtsVoiceForTurn();
     _ttsService.speed = _ttsSpeed;
     _ttsQueue.beginResponse(voiceOverride: voiceOverride, speed: _ttsSpeed);
-    _ttsQueue.enqueue(
+    _ttsQueue.enqueueWholeResponse(
       text,
       voiceOverride: voiceOverride,
       speed: _ttsSpeed,
@@ -6006,7 +5953,6 @@ class _ChatHomePageState extends State<ChatHomePage>
       onLogoLongPress: _openDevConfigSheet,
       onNameTap: () =>
           unawaited(AppRouter.push<void>(context, AppRouter.launcherHome)),
-      onMicTap: () => unawaited(_toggleManualMic()),
       onAssistantModeChanged: (v) async {
         if (v != _assistantModeEnabled) await _toggleAssistantMode();
       },

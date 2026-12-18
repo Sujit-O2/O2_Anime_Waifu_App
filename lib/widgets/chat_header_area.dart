@@ -29,7 +29,6 @@ class ChatHeaderArea extends StatelessWidget {
   final VoidCallback onLogoTap;
   final VoidCallback? onLogoLongPress;
   final VoidCallback? onNameTap;
-  final VoidCallback? onMicTap;
   final ValueChanged<bool>? onAssistantModeChanged;
   final VoidCallback? onStopGeneration;
   final VoidCallback? onClearChat;
@@ -79,7 +78,6 @@ class ChatHeaderArea extends StatelessWidget {
     this.autoScrollEnabled = true,
     this.continuousTtsEnabled = true,
     this.isTtsPaused = false,
-    this.onMicTap,
     this.onAssistantModeChanged,
     this.onStopGeneration,
     this.onToggleContinuousTts,
@@ -403,15 +401,6 @@ class ChatHeaderArea extends StatelessWidget {
                 if (!wakeWordReady) await initWakeWord();
                 await ensureWakeWordActive();
               },
-            ),
-            control(
-              icon: isListening ? Icons.mic_rounded : Icons.mic_none_rounded,
-              semanticLabel: isListening
-                  ? 'Microphone live. Tap to stop listening'
-                  : 'Microphone off. Tap to start listening',
-              active: isListening,
-              accent: primary,
-              onTap: onMicTap,
             ),
             control(
               icon: assistantModeEnabled

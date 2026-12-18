@@ -665,6 +665,61 @@ class PremiumListTile extends StatelessWidget {
     final theme = Theme.of(context);
     final tokens = context.o2;
 
+    final leadingWidget = leadingIcon != null || leading != null
+        ? (leading ??
+              Container(
+                width: 40,
+                height: 40,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: (iconColor ?? theme.colorScheme.primary)
+                      .withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(
+                  leadingIcon,
+                  size: 20,
+                  color: iconColor ?? theme.colorScheme.primary,
+                ),
+              ))
+        : null;
+
+    final textBlock = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Text(
+          title,
+          style: KitTypography.style(
+            color: theme.colorScheme.onSurface,
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            height: 1.25,
+          ),
+        ),
+        if (subtitle case final sub?) ...[
+          const SizedBox(height: 2),
+          Text(
+            sub,
+            style: KitTypography.style(
+              color: tokens.textMuted,
+              fontSize: 12,
+              height: 1.3,
+            ),
+          ),
+        ],
+      ],
+    );
+
+    final trailingWidget = trailing ??
+        (showChevron
+            ? Icon(
+                Icons.chevron_right_rounded,
+                size: 20,
+                color: tokens.textSoft,
+              )
+            : null);
+
     final tile = Material(
       color: Colors.transparent,
       child: InkWell(
@@ -677,68 +732,47 @@ class PremiumListTile extends StatelessWidget {
             horizontal: tokens.padTile,
             vertical: 12,
           ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              if (leadingIcon != null || leading != null) ...[
-                leading ??
-                    Container(
-                      width: 40,
-                      height: 40,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: (iconColor ?? theme.colorScheme.primary)
-                            .withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Icon(
-                        leadingIcon,
-                        size: 20,
-                        color: iconColor ?? theme.colorScheme.primary,
-                      ),
-                    ),
-                const SizedBox(width: 14),
-              ],
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.center,
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              // Stack the trailing widget under the text on narrow widths so
+              // the title never collapses into a vertical letter column.
+              if (constraints.maxWidth < 260) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text(
-                      title,
-                      style: KitTypography.style(
-                        color: theme.colorScheme.onSurface,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        height: 1.25,
-                      ),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (leadingWidget != null) ...[
+                          leadingWidget,
+                          const SizedBox(width: 14),
+                        ],
+                        Expanded(child: textBlock),
+                      ],
                     ),
-                    if (subtitle case final sub?) ...[
-                      const SizedBox(height: 2),
-                      Text(
-                        sub,
-                        style: KitTypography.style(
-                          color: tokens.textMuted,
-                          fontSize: 12,
-                          height: 1.3,
-                        ),
+                    if (trailingWidget != null)
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: trailingWidget,
                       ),
-                    ],
                   ],
-                ),
-              ),
-              if (trailing case final trail?) ...[
-                const SizedBox(width: 12),
-                trail,
-              ] else if (showChevron) ...[
-                const SizedBox(width: 12),
-                Icon(
-                  Icons.chevron_right_rounded,
-                  size: 20,
-                  color: tokens.textSoft,
-                ),
-              ],
-            ],
+                );
+              }
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  if (leadingWidget != null) ...[
+                    leadingWidget,
+                    const SizedBox(width: 14),
+                  ],
+                  Expanded(child: textBlock),
+                  if (trailingWidget != null) ...[
+                    const SizedBox(width: 12),
+                    trailingWidget,
+                  ],
+                ],
+              );
+            },
           ),
         ),
       ),
@@ -1198,6 +1232,62 @@ class PremiumSwitchTile extends StatelessWidget {
     final theme = Theme.of(context);
     final tokens = context.o2;
 
+    final leadingWidget = leadingIcon != null || leading != null
+        ? (leading ??
+              Container(
+                width: 38,
+                height: 38,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: (activeColor ?? theme.colorScheme.primary).withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Icon(
+                  leadingIcon,
+                  size: 20,
+                  color: activeColor ?? theme.colorScheme.primary,
+                ),
+              ))
+        : null;
+
+    final textBlock = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Text(
+          title,
+          style: KitTypography.style(
+            color: theme.colorScheme.onSurface,
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            height: 1.25,
+          ),
+        ),
+        if (subtitle case final sub?) ...[
+          const SizedBox(height: 2),
+          Text(
+            sub,
+            style: KitTypography.style(
+              color: tokens.textMuted,
+              fontSize: 12,
+              height: 1.3,
+            ),
+          ),
+        ],
+      ],
+    );
+
+    final switchWidget = Semantics(
+      excludeSemantics: true,
+      child: AbsorbPointer(
+        child: Switch(
+          value: value,
+          onChanged: onChanged != null ? (_) {} : null,
+          activeColor: activeColor ?? theme.colorScheme.primary,
+        ),
+      ),
+    );
+
     return Semantics(
       toggled: value,
       enabled: onChanged != null,
@@ -1210,66 +1300,45 @@ class PremiumSwitchTile extends StatelessWidget {
           child: Container(
             constraints: const BoxConstraints(minHeight: 60),
             padding: padding ?? EdgeInsets.symmetric(horizontal: tokens.padTile, vertical: 8),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                if (leadingIcon != null || leading != null) ...[
-                  leading ??
-                      Container(
-                        width: 38,
-                        height: 38,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: (activeColor ?? theme.colorScheme.primary).withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: Icon(
-                          leadingIcon,
-                          size: 20,
-                          color: activeColor ?? theme.colorScheme.primary,
-                        ),
-                      ),
-                  const SizedBox(width: 14),
-                ],
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.center,
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                // Narrow widths (small windows, split screen, big display
+                // size) cannot fit leading + text + switch side by side.
+                // Stack the switch under the text instead of squeezing the
+                // text into a one-letter-per-line column.
+                if (constraints.maxWidth < 260) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Text(
-                        title,
-                        style: KitTypography.style(
-                          color: theme.colorScheme.onSurface,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          height: 1.25,
-                        ),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          if (leadingWidget != null) ...[
+                            leadingWidget,
+                            const SizedBox(width: 14),
+                          ],
+                          Expanded(child: textBlock),
+                        ],
                       ),
-                      if (subtitle case final sub?) ...[
-                        const SizedBox(height: 2),
-                        Text(
-                          sub,
-                          style: KitTypography.style(
-                            color: tokens.textMuted,
-                            fontSize: 12,
-                            height: 1.3,
-                          ),
-                        ),
-                      ],
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: switchWidget,
+                      ),
                     ],
-                  ),
-                ),
-                Semantics(
-                  excludeSemantics: true,
-                  child: AbsorbPointer(
-                    child: Switch(
-                      value: value,
-                      onChanged: onChanged != null ? (_) {} : null,
-                      activeColor: activeColor ?? theme.colorScheme.primary,
-                    ),
-                  ),
-                ),
-              ],
+                  );
+                }
+                return Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    if (leadingWidget != null) ...[
+                      leadingWidget,
+                      const SizedBox(width: 14),
+                    ],
+                    Expanded(child: textBlock),
+                    switchWidget,
+                  ],
+                );
+              },
             ),
           ),
         ),

@@ -266,7 +266,6 @@ class _CompanionHeaderProbe extends StatelessWidget {
           mounted: true,
           wakeEffectVisible: false,
           isBusy: false,
-          onMicTap: () {},
           onAssistantModeChanged: (_) {},
           onStopGeneration: () {},
           onClearChat: () {},

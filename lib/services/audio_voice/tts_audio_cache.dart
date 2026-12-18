@@ -9,8 +9,8 @@ import '../../utils/app_logger.dart';
 /// L16 — on-disk cache for synthesised TTS audio.
 ///
 /// Replaying the same line (a greeting, a repeated phrase, an emotion burst)
-/// used to re-hit the Groq TTS endpoint every single time: a fresh round trip,
-/// fresh latency and fresh quota for a byte-identical WAV. Keyed on the sha256 of
+/// used to re-hit the Edge TTS endpoint every single time: a fresh round trip,
+/// fresh latency and fresh quota for a byte-identical MP3. Keyed on the sha256 of
 /// the *normalised* text plus the voice and model that produced it, a repeat is
 /// a file read.
 ///
@@ -19,7 +19,7 @@ import '../../utils/app_logger.dart';
 ///    this is machine-owned scratch data, never user content.
 ///  * **Atomic** — every write lands in a sibling `.tmp` file and is then
 ///    `rename`d over the final name, so a kill mid-write can never leave a
-///    truncated WAV that would play as garbage.
+///    truncated MP3 that would play as garbage.
 ///  * **Bounded** — LRU by file mtime, enforced by count *and* total bytes after
 ///    each store; a touch-on-read keeps the hot line alive.
 ///  * **Streaming reads** — `dart:io` has no `mmap`, so reads go through
@@ -83,9 +83,9 @@ class TtsAudioCache {
     return sha256.convert(utf8.encode(canonical)).toString();
   }
 
-  File fileForKey(String key) => File('${directory.path}/$_prefix$key.wav');
+  File fileForKey(String key) => File('${directory.path}/$_prefix$key.mp3');
 
-  /// Returns the cached WAV for [key], or `null` on a miss or any failure.
+  /// Returns the cached MP3 for [key], or `null` on a miss or any failure.
   /// A successful read refreshes the mtime so the entry counts as most-recently
   /// used for the next prune.
   Future<File?> read(String key) async {
@@ -93,7 +93,7 @@ class TtsAudioCache {
       final file = fileForKey(key);
       if (!await file.exists()) return null;
       if (await file.length() == 0) {
-        // Defensive: an empty WAV would make the player fail loudly.
+        // Defensive: an empty MP3 would make the player fail loudly.
         await file.delete();
         return null;
       }
@@ -190,7 +190,7 @@ class TtsAudioCache {
     }
   }
 
-  /// Test/diagnostic helper: number of cached WAV files currently on disk.
+  /// Test/diagnostic helper: number of cached audio files currently on disk.
   Future<int> entryCount() async {
     try {
       if (!await directory.exists()) return 0;
