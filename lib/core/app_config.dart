@@ -117,6 +117,8 @@ class AppConfig {
     'AI_PROVIDER': String.fromEnvironment('AI_PROVIDER'),
     'KILO_MODEL': String.fromEnvironment('KILO_MODEL'),
     'KILO_API_URL': String.fromEnvironment('KILO_API_URL'),
+    'NVIDIA_API_KEY': String.fromEnvironment('NVIDIA_API_KEY'),
+    'NVIDIA_API_URL': String.fromEnvironment('NVIDIA_API_URL'),
     'OPENROUTER_API_KEY': String.fromEnvironment('OPENROUTER_API_KEY'),
     'OPENROUTER_MODEL': String.fromEnvironment('OPENROUTER_MODEL'),
     'TTS_PROVIDER': String.fromEnvironment('TTS_PROVIDER'),
@@ -161,6 +163,15 @@ class AppConfig {
     'KILO_API_URL',
     fallback: 'https://ai-gateway.kilo.ai/api/v1/chat/completions',
   );
+
+  /// NVIDIA NIM hosted API (OpenAI-compatible). Empty key means unconfigured;
+  /// NIM models are then skipped and Kilo remains the only chat backend.
+  String get nvidiaApiKey => _read('NVIDIA_API_KEY');
+  String get nvidiaBaseUrl => _read(
+    'NVIDIA_API_URL',
+    fallback: 'https://integrate.api.nvidia.com/v1/chat/completions',
+  );
+  bool get hasNvidiaApiKey => nvidiaApiKey.isNotEmpty;
 
   /// OpenRouter (Dolphin Venice edition by default). Needs a free API key;
   /// empty when unconfigured, in which case the provider is skipped.

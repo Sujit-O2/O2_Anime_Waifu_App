@@ -2,6 +2,7 @@ import 'package:anime_waifu/services/waifu_profile_applier.dart';
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'package:anime_waifu/core/app_config.dart';
 import 'package:anime_waifu/services/ai/kilo_gateway_service.dart';
+import 'package:anime_waifu/services/ai/nvidia_nim_service.dart';
 import 'dart:async';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:convert';
@@ -326,6 +327,7 @@ class _SettingsPageState extends State<SettingsPage> {
     _ttsService.speed = v;
     await _sp.setTtsSpeed(v);
   }
+
   Future<void> _setWallpaperBrightness(double v, {bool persist = true}) =>
       _sp.setWallpaperBrightness(v, persist: persist);
 
@@ -2000,7 +2002,7 @@ class _SettingsPageState extends State<SettingsPage> {
                                 const SizedBox(width: 8),
                                 Expanded(
                                   child: Text(
-                                    'Chat Model (Kilo free)',
+                                    'Chat Model',
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: GoogleFonts.outfit(
@@ -2021,6 +2023,18 @@ class _SettingsPageState extends State<SettingsPage> {
                               (
                                 'nvidia/nemotron-3-ultra-550b-a55b:free',
                                 'Ultra 550B — larger model, slower',
+                              ),
+                              (
+                                NvidiaNimService.glm53Flash,
+                                'GLM 5.3 Flash — NIM, strong instructions',
+                              ),
+                              (
+                                NvidiaNimService.inkling2Small,
+                                'Inkling 2 Small — NIM, conversational',
+                              ),
+                              (
+                                NvidiaNimService.step5Preview,
+                                'Step 5 Preview — NIM, reasoning, slow',
                               ),
                             ])
                               Builder(
@@ -2087,7 +2101,7 @@ class _SettingsPageState extends State<SettingsPage> {
                               ),
                             const SizedBox(height: 4),
                             Text(
-                              'All free, no key. Slow models fall back to Lightning automatically on timeout.',
+                              'Kilo models are free with no key. NVIDIA NIM models need NVIDIA_API_KEY in .env and fall back to Kilo on failure.',
                               style: GoogleFonts.outfit(
                                 color: Colors.white.withValues(alpha: 0.38),
                                 fontSize: 10.5,
@@ -2999,11 +3013,13 @@ class _SettingsPageState extends State<SettingsPage> {
             // Make sure the new state is reflected and ask for permissions.
             await AndroidBridge.instance.restartCallMonitor();
             final granted = await cm.requestPermissions();
-            final needApp =
-                granted['android.permission.READ_CALL_LOG'] != true ||
-                granted['android.permission.SEND_SMS'] != true;
             final nlEnabled = await AndroidBridge.instance
                 .isNotificationListenerEnabled();
+            final needApp =
+                granted['android.permission.READ_PHONE_STATE'] != true ||
+                granted['android.permission.SEND_SMS'] != true ||
+                (granted['android.permission.READ_CALL_LOG'] != true &&
+                    !nlEnabled);
             final needNotif =
                 granted['android.permission.READ_CALL_LOG'] != true &&
                 !nlEnabled;
@@ -3081,6 +3097,50 @@ class _SettingsPageState extends State<SettingsPage> {
                   _styleChip(cm, 'formal', 'Formal', accent),
                   _styleChip(cm, 'waifu', 'Waifu', accent),
                 ],
+              ),
+              const SizedBox(height: 12),
+              DropdownButtonFormField<String>(
+                value: cm.templateId,
+                isExpanded: true,
+                decoration: const InputDecoration(
+                  labelText: 'AI reply template',
+                  border: OutlineInputBorder(),
+                  isDense: true,
+                ),
+                items: [
+                  for (final template in CallMonitorService.replyTemplates)
+                    DropdownMenuItem<String>(
+                      value: template.id,
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 18,
+                            height: 18,
+                            decoration: BoxDecoration(
+                              color: Color(template.colorValue),
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          if (template.emojiPreview.isNotEmpty) ...[
+                            Text(template.emojiPreview),
+                            const SizedBox(width: 8),
+                          ],
+                          Expanded(child: Text(template.title)),
+                        ],
+                      ),
+                    ),
+                ],
+                onChanged: (id) {
+                  if (id != null) {
+                    cm.setTemplate(id).then((_) => updateState(() {}));
+                  }
+                },
+              ),
+              const SizedBox(height: 6),
+              Text(
+                '${cm.selectedTemplate.description} AI writes fresh wording as ${UserProfileService.instance.name.isEmpty ? 'your assistant' : "${UserProfileService.instance.name}'s assistant"}. SMS carries emoji, while this color is used on the MMS card.',
+                style: GoogleFonts.outfit(color: tokens.textSoft, fontSize: 11),
               ),
             ],
           ),
@@ -6016,17 +6076,52 @@ class _CallMonitorTestPanel extends StatefulWidget {
 class _CallMonitorTestPanelState extends State<_CallMonitorTestPanel> {
   final _numberCtrl = TextEditingController(text: '9348720753');
   bool _busy = false;
+  StreamSubscription<SmsTrackingStatus>? _smsStatusSub;
+  SmsTrackingStatus? _tracking;
+  int? _activeRequestId;
+
+  @override
+  void initState() {
+    super.initState();
+    _smsStatusSub = widget.cm.smsStatusStream.listen((status) {
+      if (!mounted) return;
+      if (_activeRequestId == null ||
+          status.requestId == _activeRequestId ||
+          (_tracking != null && status.createdAtMs >= _tracking!.createdAtMs)) {
+        setState(() {
+          _tracking = status;
+          _activeRequestId = status.requestId;
+        });
+      }
+    });
+    unawaited(_restoreSmsTracking());
+  }
+
+  Future<void> _restoreSmsTracking() async {
+    await widget.cm.refreshSmsTracking();
+    if (!mounted) return;
+    final latest = widget.cm.latestSmsTracking;
+    if (latest != null && _activeRequestId == null) {
+      setState(() {
+        _tracking = latest;
+        _activeRequestId = latest.requestId;
+      });
+    }
+  }
 
   Future<void> _grant() async {
     setState(() => _busy = true);
     try {
       final granted = await widget.cm.requestPermissions();
+      final phoneStateOk =
+          granted['android.permission.READ_PHONE_STATE'] == true;
       final callLogOk = granted['android.permission.READ_CALL_LOG'] == true;
       final smsOk = granted['android.permission.SEND_SMS'] == true;
       final nlEnabled = await AndroidBridge.instance
           .isNotificationListenerEnabled();
       final needNotif = !callLogOk && !nlEnabled;
-      if ((!callLogOk || !smsOk || needNotif)) {
+      final needApp = !phoneStateOk || !smsOk || (!callLogOk && !nlEnabled);
+      if (needApp || needNotif) {
         if (!mounted) return;
         final action = await showDialog<String>(
           context: context,
@@ -6051,7 +6146,7 @@ class _CallMonitorTestPanelState extends State<_CallMonitorTestPanel> {
                     'Notification Access' /* TODO(i18n): extract string */,
                   ),
                 ),
-              if (!callLogOk || !smsOk)
+              if (needApp)
                 TextButton(
                   onPressed: () => Navigator.pop(ctx, 'app'),
                   child: const Text(
@@ -6067,13 +6162,13 @@ class _CallMonitorTestPanelState extends State<_CallMonitorTestPanel> {
         }
       }
       if (!mounted) return;
-      final allOk = callLogOk && smsOk;
+      final allOk = phoneStateOk && smsOk && (callLogOk || nlEnabled);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
             allOk
-                ? '✅ All call-monitor permissions granted'
-                : 'Restricted permission — open Settings / Notification Access, enable it, then retry',
+                ? '✅ Call detection and SMS permissions are ready'
+                : 'Call detection needs Phone State and Call Log; sending needs SMS permission and a default SMS SIM. Enable these in Settings, then retry.',
           ),
           backgroundColor: allOk ? Colors.green : Colors.orange,
         ),
@@ -6095,21 +6190,29 @@ class _CallMonitorTestPanelState extends State<_CallMonitorTestPanel> {
       );
       return;
     }
-    setState(() => _busy = true);
+    setState(() {
+      _busy = true;
+      _activeRequestId = null;
+      _tracking = null;
+    });
     try {
-      final ok = await widget.cm.sendTestSms(
+      final receipt = await widget.cm.sendTestSmsTracked(
         number,
         "📞 Hey! This is a test auto-reply from your ${WaifuProfiles.current.name} ${WaifuProfiles.currentPetName}~ I'll catch your call soon! 💕",
       );
       if (!mounted) return;
+      setState(() {
+        _activeRequestId = receipt.requestId;
+        _tracking = widget.cm.smsTrackingFor(receipt.requestId);
+      });
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            ok
-                ? '✅ Test SMS sent to $number'
-                : '❌ SMS failed — check SEND_SMS permission / number',
+            receipt.accepted
+                ? '✅ SIM accepted the SMS for $number. Delivery status is tracked below.'
+                : '❌ SMS failed — grant SMS permission, check the number, and select an SMS SIM in Android settings',
           ),
-          backgroundColor: ok ? Colors.green : Colors.red,
+          backgroundColor: receipt.accepted ? Colors.green : Colors.red,
         ),
       );
     } finally {
@@ -6129,18 +6232,26 @@ class _CallMonitorTestPanelState extends State<_CallMonitorTestPanel> {
       );
       return;
     }
-    setState(() => _busy = true);
+    setState(() {
+      _busy = true;
+      _activeRequestId = null;
+      _tracking = null;
+    });
     try {
-      final ok = await widget.cm.sendTestReply(number);
+      final receipt = await widget.cm.sendTestReplyTracked(number);
       if (!mounted) return;
+      setState(() {
+        _activeRequestId = receipt.requestId;
+        _tracking = widget.cm.smsTrackingFor(receipt.requestId);
+      });
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            ok
-                ? '✅ Simulated missed-call reply sent to $number'
-                : '❌ Reply failed — check SEND_SMS permission / number',
+            receipt.accepted
+                ? '✅ SIM accepted the reply for $number. Delivery status is tracked below.'
+                : '❌ Reply failed — grant SMS permission, check the number, and select an SMS SIM in Android settings',
           ),
-          backgroundColor: ok ? Colors.green : Colors.red,
+          backgroundColor: receipt.accepted ? Colors.green : Colors.red,
         ),
       );
     } finally {
@@ -6150,8 +6261,155 @@ class _CallMonitorTestPanelState extends State<_CallMonitorTestPanel> {
 
   @override
   void dispose() {
+    _smsStatusSub?.cancel();
     _numberCtrl.dispose();
     super.dispose();
+  }
+
+  Widget _statusRow({
+    required String title,
+    required String detail,
+    required IconData icon,
+    required Color color,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, size: 17, color: color),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: GoogleFonts.outfit(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                Text(
+                  detail,
+                  style: GoogleFonts.outfit(
+                    fontSize: 11,
+                    color: Theme.of(
+                      context,
+                    ).colorScheme.onSurface.withValues(alpha: 0.7),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _smsTrackerCard() {
+    final tracking = _tracking;
+    if (tracking == null) return const SizedBox.shrink();
+    final theme = Theme.of(context);
+    final completeSend = tracking.sentParts == tracking.totalParts;
+    final sendFailed =
+        tracking.status == 'all_methods_failed' ||
+        (tracking.sendFailedParts > 0 &&
+            tracking.transportStage == 'sms' &&
+            !tracking.smsAccepted &&
+            !tracking.mmsAccepted);
+    final sendMethodText = switch (tracking.status) {
+      'mms_sending' => 'SMS failed; sending the MMS card',
+      'mms_sent' => 'MMS card accepted by Android',
+      'both_sending' => 'Retrying SMS and MMS',
+      'both_accepted' =>
+        'SMS accepted: ${tracking.smsAccepted ? 'yes' : 'no'}; MMS accepted: ${tracking.mmsAccepted ? 'yes' : 'no'}',
+      'all_methods_failed' => 'SMS and MMS both failed',
+      _ =>
+        sendFailed
+            ? '${tracking.sendFailedParts} SMS part(s) failed'
+            : tracking.smsAccepted || completeSend
+            ? 'SMS accepted for sending'
+            : 'Waiting for Android send result (${tracking.sentParts}/${tracking.totalParts})',
+    };
+    final sendMethodComplete =
+        tracking.smsAccepted ||
+        tracking.mmsAccepted ||
+        tracking.status == 'all_methods_failed';
+    final sendMethodFailed =
+        tracking.status == 'all_methods_failed' ||
+        (sendFailed && tracking.transportStage == 'sms');
+    final delivered = tracking.status == 'delivered';
+    final deliveryFailed = tracking.status == 'delivery_failed';
+    final unconfirmed = tracking.status == 'unconfirmed';
+    final fallbackAccepted =
+        tracking.status == 'mms_sent' || tracking.status == 'both_accepted';
+    final deliveryColor = delivered
+        ? Colors.green
+        : deliveryFailed || sendFailed
+        ? Colors.red
+        : unconfirmed || fallbackAccepted
+        ? Colors.orange
+        : theme.colorScheme.primary;
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(top: 10),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainerHighest.withValues(
+          alpha: 0.45,
+        ),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: deliveryColor.withValues(alpha: 0.35)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'SMS DELIVERY TRACKER',
+            style: GoogleFonts.outfit(
+              fontSize: 10,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 0.5,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'To ${tracking.number}',
+            style: GoogleFonts.outfit(
+              fontSize: 11,
+              color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
+            ),
+          ),
+          _statusRow(
+            title: 'Send method',
+            detail: sendMethodText,
+            icon: sendMethodFailed
+                ? Icons.error_outline
+                : sendMethodComplete
+                ? Icons.check_circle_outline
+                : Icons.sync,
+            color: sendMethodFailed
+                ? Colors.red
+                : sendMethodComplete
+                ? Colors.green
+                : theme.colorScheme.primary,
+          ),
+          _statusRow(
+            title: 'Latest status',
+            detail: tracking.displayStatus,
+            icon: delivered
+                ? Icons.mark_email_read_outlined
+                : deliveryFailed || sendFailed
+                ? Icons.error_outline
+                : unconfirmed
+                ? Icons.help_outline
+                : Icons.hourglass_top,
+            color: deliveryColor,
+          ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -6227,6 +6485,7 @@ class _CallMonitorTestPanelState extends State<_CallMonitorTestPanel> {
               onTap: _busy ? null : _simulate,
             ),
           ),
+          _smsTrackerCard(),
         ],
       ),
     );

@@ -13,6 +13,7 @@ import 'package:anime_waifu/services/app_log.dart';
 import 'package:anime_waifu/services/ai/response_gate.dart';
 import 'package:anime_waifu/services/ai/ai_request_context_limiter.dart';
 import 'package:anime_waifu/services/ai/kilo_gateway_service.dart';
+import 'package:anime_waifu/services/ai/nvidia_nim_service.dart';
 import 'package:anime_waifu/services/ai/ai_horde_service.dart';
 import 'package:anime_waifu/services/ai/openai_sse_stream.dart';
 import 'package:anime_waifu/services/ai/openrouter_service.dart';
@@ -343,6 +344,27 @@ class ApiService {
         'API',
         'Kilo Gateway stream unavailable',
       );
+    }
+
+    // Direct NVIDIA NIM (key-based) is the fallback after Kilo.
+    if (config.hasNvidiaApiKey) {
+      final buf = StringBuffer();
+      await for (final chunk in NvidiaNimService.instance.streamComplete(
+        preparedMessages,
+        model: modelOverride ?? NvidiaNimService.inkling2Small,
+        isCancelled: isCancelled,
+      )) {
+        if (isCancelled?.call() == true) return;
+        buf.write(chunk);
+        shortBuf.write(chunk);
+        yield chunk;
+        if (shortLimitReached()) break;
+      }
+      if (buf.isNotEmpty) {
+        await recordSuccess(buf.toString());
+        return;
+      }
+      AppLogger.warn('API', 'NVIDIA NIM stream unavailable');
     }
 
     if (config.preferKiloGateway) {
@@ -860,6 +882,27 @@ class ApiService {
         'API',
         'Kilo Gateway unavailable',
       );
+    }
+
+    // Direct NVIDIA NIM (key-based) is the fallback after Kilo: accurate but
+    // slower, so it only runs when Kilo produced nothing.
+    if (config.hasNvidiaApiKey) {
+      final nimReply = await NvidiaNimService.instance.complete(
+        messages,
+        model: modelOverride ?? NvidiaNimService.inkling2Small,
+      );
+      if (nimReply != null && nimReply.isNotEmpty) {
+        final userMsg = messages.last['content']?.toString() ?? '';
+        if (userMsg.isNotEmpty) {
+          unawaited(_updateBrainArchitecture(userMsg));
+          unawaited(LongTermMemoryDb.extractAndSave(userMsg, nimReply));
+        }
+        if (cacheKey.isNotEmpty) {
+          _responseCache[cacheKey] = _CachedResponse(nimReply, DateTime.now());
+        }
+        return nimReply;
+      }
+      AppLogger.warn('API', 'NVIDIA NIM unavailable');
     }
 
     if (config.preferKiloGateway) {
