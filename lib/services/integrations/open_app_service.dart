@@ -19,6 +19,7 @@ import 'package:anime_waifu/services/utilities_core/reminder_service.dart';
 import 'package:anime_waifu/services/utilities_core/news_service.dart';
 import 'package:anime_waifu/services/integrations/contacts_lookup_service.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
+import 'package:anime_waifu/services/user_profile/user_profile_service.dart';
 import 'package:anime_waifu/utils/api_call.dart';
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 
@@ -183,7 +184,12 @@ class OpenAppService {
 
   static Future<OpenAppActionResult?> handleSendMailAction(String reply) async {
     final hasAction = _actionPattern('SEND_MAIL').hasMatch(reply);
-    final mail = _extractField(reply, 'Mail') ?? _extractField(reply, 'To');
+    final mail =
+        _extractField(reply, 'Mail') ??
+        _extractField(reply, 'To') ??
+        (UserProfileService.instance.assistantOwnerEmail.isEmpty
+            ? null
+            : UserProfileService.instance.assistantOwnerEmail);
     final subject =
         _extractField(reply, 'Subject') ?? WaifuProfiles.current.name;
     final body = _extractBlockField(reply, 'Body');

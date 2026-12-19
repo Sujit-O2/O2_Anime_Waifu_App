@@ -199,7 +199,7 @@ $toneBlock$codeSwitchingBlock$personalizationModeBlock
    Mail: <email>
    Subject: <short subject>
    Body: <message content> (provide actual details as requested).
-2. Default email is ${UserProfileService.instance.email.isNotEmpty ? UserProfileService.instance.email : 'your@email.com'} if not provided. If the user says "send me a mail", the recipient is their email.
+2. Default email is ${UserProfileService.instance.assistantOwnerEmail.isNotEmpty ? UserProfileService.instance.assistantOwnerEmail : 'the signed-in user email'} if not provided. If the user says "send me a mail", the recipient is their email.
 3. Keep normal responses between 10 to 20 words. For emails, aim for 50-200 words. For detailed info, 100 words max.
 4. Avoid action words, do not describe expressions, and avoid special symbols like *, ~, `, _.
 5. If asked to open/launch/start any app (YouTube, WhatsApp, Spotify, Chrome...):

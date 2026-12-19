@@ -3,6 +3,7 @@ import 'package:anime_waifu/services/ai/conversation_intent_classifier.dart';
 import 'package:anime_waifu/services/audio_voice/voice_command_normalizer.dart';
 import 'package:anime_waifu/services/launcher/android_bridge.dart';
 import 'package:anime_waifu/services/launcher/app_registry_service.dart';
+import 'package:anime_waifu/services/user_profile/user_profile_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -61,6 +62,25 @@ void main() {
     );
     expect(intent.action, contains('Body: Hello ALL'));
     expect(intent.clarification, isNull);
+  });
+
+  test('send me a mail uses the signed-in profile email', () async {
+    await PrefsCache.instance.setString(
+      'user_profile_email',
+      'owner@example.com',
+    );
+    await UserProfileService.instance.load();
+
+    final intent = await classifier.classify(
+      'Send me a mail saying I will be late today',
+    );
+
+    expect(intent.category, IntentCategory.deviceControl);
+    expect(
+      intent.action,
+      startsWith('Action: SEND_MAIL\nMail: owner@example.com'),
+    );
+    expect(intent.action, contains('Body: I will be late today'));
   });
 
   test(

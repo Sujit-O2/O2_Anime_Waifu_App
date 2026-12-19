@@ -15,6 +15,7 @@ library;
 /// affectionate talk, or casual phrases NEVER trigger false positive device actions.
 /// ─────────────────────────────────────────────────────────────────────────────
 import 'package:anime_waifu/models/waifu_profile.dart';
+import 'package:anime_waifu/services/user_profile/user_profile_service.dart';
 
 class VoiceCommandNormalizer {
   VoiceCommandNormalizer._();
@@ -227,6 +228,21 @@ class VoiceCommandNormalizer {
     if (match != null) {
       final recipient = _stripNoise(match.group(1) ?? '');
       final body = _stripNoise(match.group(2) ?? '');
+      if (recipient.isNotEmpty && body.isNotEmpty) {
+        return 'Action: SEND_MAIL\nMail: $recipient\nSubject: ${WaifuProfiles.current.name}\nBody: $body';
+      }
+    }
+
+    final toMe = RegExp(
+      r'^(?:send\s+me\s+(?:an?\s+)?(?:email|mail)|'
+      r'(?:email|mail)\s+me|'
+      r'send\s+(?:an?\s+)?(?:email|mail)\s+to\s+me)\b'
+      r'(?:\s+(?:saying|with\s+body|body|about)\s+(.+))?$',
+      caseSensitive: false,
+    ).firstMatch(t);
+    if (toMe != null) {
+      final recipient = UserProfileService.instance.assistantOwnerEmail.trim();
+      final body = _stripNoise(toMe.group(1) ?? '');
       if (recipient.isNotEmpty && body.isNotEmpty) {
         return 'Action: SEND_MAIL\nMail: $recipient\nSubject: ${WaifuProfiles.current.name}\nBody: $body';
       }

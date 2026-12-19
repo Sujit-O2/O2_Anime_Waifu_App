@@ -63,8 +63,8 @@ class ConversationIntentClassifier {
 
   static final RegExp _sendMailCommand = RegExp(
     r'^(?:(?:hey|ok|okay)\s+)?(?:(?:can|could|would|will)\s+you\s+)?'
-    r'(?:please\s+)?(?:send\s+(?:an?\s+)?(?:email|mail)\b|'
-    r'(?:email|mail)\s+to\b)',
+    r'(?:please\s+)?(?:send\s+(?:me\s+)?(?:an?\s+)?(?:email|mail)\b|'
+    r'(?:email|mail)\s+(?:to|me)\b)',
     caseSensitive: false,
   );
 

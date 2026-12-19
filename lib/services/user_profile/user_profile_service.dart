@@ -87,6 +87,16 @@ class UserProfileService {
   }
 
   String get assistantOwnerGender => _gender.trim();
+
+  String get assistantOwnerEmail {
+    final savedEmail = _email.trim();
+    if (savedEmail.isNotEmpty) return savedEmail;
+    try {
+      return FirebaseAuth.instance.currentUser?.email?.trim() ?? '';
+    } catch (_) {
+      return '';
+    }
+  }
   String get displayLocation => _location.isNotEmpty ? _location : 'Unknown';
   String get displayAge => age > 0 ? '$age' : '';
 
