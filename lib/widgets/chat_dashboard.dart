@@ -33,11 +33,11 @@ class DashboardService {
   static Color colorForRole(String role, {Color? primary, Color? secondary}) {
     switch (role) {
       case 'user':
-        return primary ?? const Color(0xFFFF4081);
+        return primary ?? WaifuProfiles.current.accentColor;
       case 'assistant':
         return secondary ?? const Color(0xFF00D1FF);
       case 'system':
-        return const Color(0xFFAA00FF);
+        return secondary ?? WaifuProfiles.current.accentColor;
       default:
         return Colors.orange;
     }
@@ -183,7 +183,7 @@ class ChatDashboard extends StatelessWidget {
                             'Pie chart showing distribution of messages by sender',
                         child: PieChart(
                           PieChartData(
-                            sections: _buildSections(distribution),
+                            sections: _buildSections(context, distribution),
                             borderData: FlBorderData(show: false),
                             centerSpaceRadius: 44,
                             sectionsSpace: 2,
@@ -218,11 +218,18 @@ class ChatDashboard extends StatelessWidget {
   }
 
   // M2: Accept pre-computed distribution to avoid redundant computation.
-  List<PieChartSectionData> _buildSections(Map<String, int> distribution) {
+  List<PieChartSectionData> _buildSections(
+    BuildContext context,
+    Map<String, int> distribution,
+  ) {
     final total = distribution.values.fold(0, (a, b) => a + b);
 
     return distribution.entries.map((e) {
-      final color = DashboardService.colorForRole(e.key);
+      final color = DashboardService.colorForRole(
+        e.key,
+        primary: Theme.of(context).colorScheme.primary,
+        secondary: Theme.of(context).colorScheme.tertiary,
+      );
       final percent = total > 0
           ? (e.value / total * 100).toStringAsFixed(0)
           : '0';
@@ -257,7 +264,11 @@ class ChatDashboard extends StatelessWidget {
       'system': 'System',
     };
     return distribution.entries.map((e) {
-      final color = DashboardService.colorForRole(e.key);
+      final color = DashboardService.colorForRole(
+        e.key,
+        primary: cs.primary,
+        secondary: cs.tertiary,
+      );
       final percent = total > 0 ? (e.value / total * 100).round() : 0;
       final label = labelMap[e.key] ?? e.key;
       return Semantics(

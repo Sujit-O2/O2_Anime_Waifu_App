@@ -134,6 +134,7 @@ import 'package:anime_waifu/screens/utilities/main_notifications.dart';
 import 'package:anime_waifu/screens/utilities/main_settings.dart';
 import 'package:anime_waifu/screens/utilities/videos_page.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
+import 'package:anime_waifu/core/app_config.dart';
 import 'package:anime_waifu/core/navigation/embedded_back_bridge.dart';
 import 'package:anime_waifu/core/security/permission_request_queue.dart';
 import 'package:anime_waifu/features/companion_actions/companion_action.dart';
@@ -539,31 +540,32 @@ class _ChatHomePageState extends State<ChatHomePage>
       EmbeddedBackBridge.register(_handleEmbeddedBack);
     }
     WidgetsBinding.instance.addObserver(this);
-    // Deep Screen Vision: Observe shared screen shots over the shoulder (fix #16, #17)
+    // Deep Screen Vision: Observe shared screenshots over the shoulder (fix #16, #17)
+    // SEC-SHARE-01: validate MIME type and path before accepting shared content.
     _intentSub = ReceiveSharingIntent.instance.getMediaStream().listen((
       List<SharedMediaFile> value,
     ) {
       if (_isDisposed || !mounted) return;
-      if (value.isNotEmpty && mounted) {
-        final filePath = value.first.path;
-        _cp.selectedImage = File(filePath);
-        // Use cancelable Timer instead of Future.delayed so it can be cancelled on dispose (fix #16)
-        _shareIntentStreamTimer?.cancel();
-        _shareIntentStreamTimer = Timer(const Duration(milliseconds: 500), () {
-          if (_isDisposed || !mounted) return;
-          _messages.add(
-            ChatMessage(
-              role: 'user',
-              content:
-                  '${WaifuProfiles.currentPetName[0].toUpperCase()}${WaifuProfiles.currentPetName.substring(1)}, read this screen for me! What do you see?',
-              imagePath: filePath,
-            ),
-          );
-          _listKey.currentState?.insertItem(_messages.length - 1);
-          _userMessageCount++;
-          if (!_isBusy) unawaited(_sendToApiAndReply(readOutReply: true));
-        });
-      }
+      if (value.isEmpty) return;
+      final validated = _validateSharedMediaFile(value.first);
+      if (validated == null) return;
+      _cp.selectedImage = File(validated);
+      // Use cancelable Timer instead of Future.delayed so it can be cancelled on dispose (fix #16)
+      _shareIntentStreamTimer?.cancel();
+      _shareIntentStreamTimer = Timer(const Duration(milliseconds: 500), () {
+        if (_isDisposed || !mounted) return;
+        _messages.add(
+          ChatMessage(
+            role: 'user',
+            content:
+                '${WaifuProfiles.currentPetName[0].toUpperCase()}${WaifuProfiles.currentPetName.substring(1)}, read this screen for me! What do you see?',
+            imagePath: validated,
+          ),
+        );
+        _listKey.currentState?.insertItem(_messages.length - 1);
+        _userMessageCount++;
+        if (!_isBusy) unawaited(_sendToApiAndReply(readOutReply: true));
+      });
     });
     final intentSub = _intentSub;
     if (intentSub != null) {
@@ -576,26 +578,26 @@ class _ChatHomePageState extends State<ChatHomePage>
       List<SharedMediaFile> value,
     ) {
       if (_isDisposed || !mounted) return;
-      if (value.isNotEmpty && mounted) {
-        final filePath = value.first.path;
-        _cp.selectedImage = File(filePath);
-        _shareIntentInitialTimer?.cancel();
-        _shareIntentInitialTimer = Timer(const Duration(milliseconds: 2000), () {
-          if (_isDisposed || !mounted) return;
-          _messages.add(
-            ChatMessage(
-              role: 'user',
-              content:
-                  '${WaifuProfiles.currentPetName[0].toUpperCase()}${WaifuProfiles.currentPetName.substring(1)}, read this screen for me! What do you see?',
-              imagePath: filePath,
-            ),
-          );
-          _listKey.currentState?.insertItem(_messages.length - 1);
-          _userMessageCount++;
-          if (!_isBusy) unawaited(_sendToApiAndReply(readOutReply: true));
-        });
-        ReceiveSharingIntent.instance.reset(); // clear
-      }
+      if (value.isEmpty) return;
+      final validated = _validateSharedMediaFile(value.first);
+      if (validated == null) return;
+      _cp.selectedImage = File(validated);
+      _shareIntentInitialTimer?.cancel();
+      _shareIntentInitialTimer = Timer(const Duration(milliseconds: 2000), () {
+        if (_isDisposed || !mounted) return;
+        _messages.add(
+          ChatMessage(
+            role: 'user',
+            content:
+                '${WaifuProfiles.currentPetName[0].toUpperCase()}${WaifuProfiles.currentPetName.substring(1)}, read this screen for me! What do you see?',
+            imagePath: validated,
+          ),
+        );
+        _listKey.currentState?.insertItem(_messages.length - 1);
+        _userMessageCount++;
+        if (!_isBusy) unawaited(_sendToApiAndReply(readOutReply: true));
+      });
+      ReceiveSharingIntent.instance.reset(); // clear
     });
 
     _startWakeWatchdog();
@@ -2182,6 +2184,71 @@ class _ChatHomePageState extends State<ChatHomePage>
     );
   }
 
+  // SEC-SHARE-01: Validate a SharedMediaFile received from an external share intent.
+  //
+  // Rules:
+  //   1. Only image/* MIME types are accepted for the Screen Vision OCR path.
+  //      text/* shares are intentionally not accepted here (the DLP service
+  //      handles those; inserting raw shared text directly into the chat prompt
+  //      is an injection vector).
+  //   2. The resolved path must be absolute and must not contain path-traversal
+  //      sequences ("../", "..\\").  An attacker-controlled path like
+  //      "content://evil/../../../data/data/..." could otherwise read private
+  //      app files if the content provider is later opened as a File.
+  //   3. The path must resolve to a file that actually exists on disk (or is a
+  //      content:// URI supplied by the platform — in that case
+  //      receive_sharing_intent copies it to a cache dir so the .path is a real
+  //      absolute path and File.existsSync() will return true).
+  //
+  // Returns the validated absolute path, or null if validation fails.
+  String? _validateSharedMediaFile(SharedMediaFile file) {
+    // Rule 1 — MIME type allowlist (image only for Screen Vision OCR).
+    final type = file.type;
+    if (type != SharedMediaType.image) {
+      AppLogger.warn(
+        'ChatHome',
+        'SEC-SHARE-01: rejected share — unexpected type=$type',
+      );
+      return null;
+    }
+
+    final raw = file.path;
+
+    // Rule 2 — no path traversal.
+    if (raw.contains('..')) {
+      AppLogger.warn(
+        'ChatHome',
+        'SEC-SHARE-01: rejected share — path traversal detected',
+      );
+      return null;
+    }
+
+    // Rule 2b — must be absolute (not relative, not empty).
+    if (raw.isEmpty || !raw.startsWith('/')) {
+      AppLogger.warn(
+        'ChatHome',
+        'SEC-SHARE-01: rejected share — path is not absolute',
+      );
+      return null;
+    }
+
+    // Rule 3 — file must exist.
+    try {
+      if (!File(raw).existsSync()) {
+        AppLogger.warn(
+          'ChatHome',
+          'SEC-SHARE-01: rejected share — file does not exist at path',
+        );
+        return null;
+      }
+    } catch (_) {
+      AppLogger.warn('ChatHome', 'SEC-SHARE-01: rejected share — existsSync threw');
+      return null;
+    }
+
+    return raw;
+  }
+
   void _startWakeWatchdog() {
     _wakeWatchdogTimer?.cancel();
     _wakeWatchdogTimer = Timer.periodic(const Duration(seconds: 60), (_) {
@@ -2648,7 +2715,7 @@ class _ChatHomePageState extends State<ChatHomePage>
       await _assistantModeService.start(
         apiKey: _devApiKeyOverride.isNotEmpty
             ? _devApiKeyOverride
-            : const String.fromEnvironment('API_KEY', defaultValue: ''),
+            : AppConfig().primaryAiApiKey,
         apiUrl: _devApiUrlOverride.isNotEmpty
             ? _devApiUrlOverride
             : _defaultApiUrl,
@@ -3323,7 +3390,7 @@ class _ChatHomePageState extends State<ChatHomePage>
     if (enabled) {
       final apiKey = _devApiKeyOverride.trim().isNotEmpty
           ? _devApiKeyOverride.trim()
-          : const String.fromEnvironment('API_KEY', defaultValue: '');
+          : AppConfig().primaryAiApiKey;
       final apiUrl = _devApiUrlOverride.trim().isNotEmpty
           ? _devApiUrlOverride.trim()
           : _defaultApiUrl;
@@ -5178,7 +5245,7 @@ class _ChatHomePageState extends State<ChatHomePage>
   Future<void> _refreshAssistantModeRuntime({required bool hasMic}) async {
     final apiKey = _devApiKeyOverride.trim().isNotEmpty
         ? _devApiKeyOverride.trim()
-        : const String.fromEnvironment('API_KEY', defaultValue: '');
+        : AppConfig().primaryAiApiKey;
     final apiUrl = _devApiUrlOverride.trim().isNotEmpty
         ? _devApiUrlOverride.trim()
         : _defaultApiUrl;
@@ -5823,9 +5890,9 @@ class _ChatHomePageState extends State<ChatHomePage>
                                     child: Column(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
-                                        const Icon(
+                                        Icon(
                                           Icons.error_outline,
-                                          color: Colors.pinkAccent,
+                                          color: theme.colorScheme.primary,
                                           size: 48,
                                         ),
                                         const SizedBox(height: 16),
@@ -6329,7 +6396,7 @@ class _ChatHomePageState extends State<ChatHomePage>
 
   Future<void> _companionOpenGame(String route) async {
     if (!mounted) return;
-    await Navigator.pushNamed(context, route);
+    await AppRouter.push(context, route);
   }
 
   Future<void> _companionGallery() async {

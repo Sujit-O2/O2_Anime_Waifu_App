@@ -73,10 +73,8 @@ class _ChatAnimatedHeartState extends State<ChatAnimatedHeart>
     ]).animate(CurvedAnimation(parent: _pulseCtrl, curve: Curves.easeInOut));
 
     // Slow glow breathe
-    _glowCtrl = AnimationController(
-      vsync: this,
-      duration: widget.glowDuration,
-    )..repeat(reverse: true);
+    _glowCtrl = AnimationController(vsync: this, duration: widget.glowDuration)
+      ..repeat(reverse: true);
 
     _opacityAnim = Tween<double>(
       begin: 0.30,
@@ -315,18 +313,24 @@ class _ChatMiniMusicPlayerBarState extends State<ChatMiniMusicPlayerBar> {
                   gradient: LinearGradient(
                     colors: [
                       const Color(0xFF1A1225),
-                      Colors.pinkAccent.withValues(alpha: 0.12),
+                      Theme.of(
+                        context,
+                      ).colorScheme.primary.withValues(alpha: 0.12),
                     ],
                     begin: Alignment.centerLeft,
                     end: Alignment.centerRight,
                   ),
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(
-                    color: Colors.pinkAccent.withValues(alpha: 0.30),
+                    color: Theme.of(
+                      context,
+                    ).colorScheme.primary.withValues(alpha: 0.30),
                   ),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.pinkAccent.withValues(alpha: 0.08),
+                      color: Theme.of(
+                        context,
+                      ).colorScheme.primary.withValues(alpha: 0.08),
                       blurRadius: 14,
                       spreadRadius: 1,
                     ),
@@ -340,13 +344,15 @@ class _ChatMiniMusicPlayerBarState extends State<ChatMiniMusicPlayerBar> {
                       height: 34,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: Colors.pinkAccent.withValues(alpha: 0.18),
+                        color: Theme.of(
+                          context,
+                        ).colorScheme.primary.withValues(alpha: 0.18),
                       ),
                       child: Icon(
                         playing
                             ? Icons.equalizer_rounded
                             : Icons.music_note_rounded,
-                        color: Colors.pinkAccent,
+                        color: Theme.of(context).colorScheme.primary,
                         size: 18,
                       ),
                     ),
@@ -372,7 +378,8 @@ class _ChatMiniMusicPlayerBarState extends State<ChatMiniMusicPlayerBar> {
                                 : '\u23f8 Paused — vanishes in ${widget.autoHideDuration.inSeconds}s',
                             style: GoogleFonts.outfit(
                               color: playing
-                                  ? Colors.pinkAccent.withValues(alpha: 0.80)
+                                  ? Theme.of(context).colorScheme.primary
+                                        .withValues(alpha: 0.80)
                                   : Colors.white38,
                               fontSize: 10,
                             ),
@@ -385,7 +392,7 @@ class _ChatMiniMusicPlayerBarState extends State<ChatMiniMusicPlayerBar> {
                         playing
                             ? Icons.pause_rounded
                             : Icons.play_arrow_rounded,
-                        color: Colors.pinkAccent,
+                        color: Theme.of(context).colorScheme.primary,
                         size: 26,
                       ),
                       onPressed: playing ? svc.pause : svc.play,
@@ -521,10 +528,7 @@ class ChatImageAttachmentPreview extends StatelessWidget {
                       height: 26,
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
-                          colors: [
-                            primary,
-                            LauncherColors.accentSoft,
-                          ],
+                          colors: [primary, LauncherColors.accentSoft],
                         ),
                         shape: BoxShape.circle,
                         border: Border.all(
@@ -644,11 +648,7 @@ class ChatInAppNotificationBanner extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              icon,
-              color: primary,
-              size: 20,
-            ),
+            Icon(icon, color: primary, size: 20),
             const SizedBox(width: 10),
             Flexible(
               child: Text(
@@ -696,12 +696,13 @@ Future<bool?> showChatAssistantPermissionDialog(
     barrierDismissible: false,
     builder: (ctx) => AlertDialog(
       backgroundColor: const Color(0xFF1A0B2E),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       title: Row(
         children: [
-          const Icon(Icons.layers_rounded, color: Color(0xFFFF4081)),
+          Icon(
+            Icons.layers_rounded,
+            color: Theme.of(context).colorScheme.primary,
+          ),
           const SizedBox(width: 10),
           Text(
             'Overlay Permission',
@@ -733,7 +734,7 @@ Future<bool?> showChatAssistantPermissionDialog(
         ),
         ElevatedButton(
           style: ElevatedButton.styleFrom(
-            backgroundColor: const Color(0xFFFF4081),
+            backgroundColor: Theme.of(context).colorScheme.primary,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
             ),
@@ -741,9 +742,7 @@ Future<bool?> showChatAssistantPermissionDialog(
           onPressed: () => Navigator.pop(ctx, true),
           child: Text(
             'Allow',
-            style: TextStyle(
-              color: Theme.of(context).colorScheme.onSurface,
-            ),
+            style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
           ),
         ),
       ],

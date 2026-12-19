@@ -65,7 +65,10 @@ class _FrostedGlassCardState extends State<FrostedGlassCard>
   @override
   Widget build(BuildContext context) {
     final tokens = Theme.of(context).extension<AppDesignTokens>();
-    final glow = widget.glowColor ?? tokens?.glowColor ?? Colors.pinkAccent;
+    final glow =
+        widget.glowColor ??
+        tokens?.glowColor ??
+        Theme.of(context).colorScheme.primary;
     final borderR = BorderRadius.circular(widget.borderRadius);
 
     Widget card = ClipRRect(

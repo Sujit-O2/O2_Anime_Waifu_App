@@ -244,7 +244,7 @@ class _GlowingBorderCardState extends State<GlowingBorderCard>
               colors:
                   widget.colors ??
                   [
-                    tokens?.glowColor ?? Colors.pinkAccent,
+                    tokens?.glowColor ?? Theme.of(context).colorScheme.primary,
                     tokens?.tertiary ?? Colors.deepPurpleAccent,
                   ],
             ),
@@ -253,7 +253,7 @@ class _GlowingBorderCardState extends State<GlowingBorderCard>
                 color:
                     (widget.colors?.first ??
                             tokens?.glowColor ??
-                            Colors.pinkAccent)
+                            Theme.of(context).colorScheme.primary)
                         .withValues(alpha: 0.2 + t * 0.15),
                 blurRadius: 16,
                 spreadRadius: -4,
@@ -456,7 +456,9 @@ class _RadialPulseState extends State<RadialPulse>
   Widget build(BuildContext context) {
     final tokens = Theme.of(context).extension<AppDesignTokens>();
     final resolvedColor =
-        widget.color ?? tokens?.glowColor ?? Colors.pinkAccent;
+        widget.color ??
+        tokens?.glowColor ??
+        Theme.of(context).colorScheme.primary;
     return AnimatedBuilder(
       animation: _ctrl,
       builder: (_, _) {

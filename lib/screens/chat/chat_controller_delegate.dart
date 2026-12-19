@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:anime_waifu/core/router/app_router.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
 import 'package:anime_waifu/models/chat_message.dart';
 import 'package:anime_waifu/screens/chat/chat_controller.dart';
@@ -33,11 +34,7 @@ abstract class ChatControllerDelegate {
   });
 
   /// Displays an error notice to the user and logs details for diagnostics.
-  void showError(
-    String message, {
-    Object? error,
-    StackTrace? stackTrace,
-  });
+  void showError(String message, {Object? error, StackTrace? stackTrace});
 
   /// Displays a lightweight transient toast or hud notice.
   void showToast(String message);
@@ -148,11 +145,7 @@ class NoOpChatControllerDelegate implements ChatControllerDelegate {
   }) {}
 
   @override
-  void showError(
-    String message, {
-    Object? error,
-    StackTrace? stackTrace,
-  }) {}
+  void showError(String message, {Object? error, StackTrace? stackTrace}) {}
 
   @override
   void showToast(String message) {}
@@ -283,11 +276,7 @@ class TestChatControllerDelegate extends NoOpChatControllerDelegate {
   }
 
   @override
-  void showError(
-    String message, {
-    Object? error,
-    StackTrace? stackTrace,
-  }) {
+  void showError(String message, {Object? error, StackTrace? stackTrace}) {
     errors.add(message);
   }
 
@@ -462,12 +451,10 @@ class CallbackChatControllerDelegate implements ChatControllerDelegate {
     String message, {
     Duration? duration,
     SnackBarAction? action,
-  })? onShowSnackBar;
-  final void Function(
-    String message, {
-    Object? error,
-    StackTrace? stackTrace,
-  })? onShowError;
+  })?
+  onShowSnackBar;
+  final void Function(String message, {Object? error, StackTrace? stackTrace})?
+  onShowError;
   final void Function(String message)? onShowToast;
   final void Function({bool? animate})? onScrollToBottom;
   final void Function(int index, {bool? animate})? onScrollToIndex;
@@ -492,13 +479,13 @@ class CallbackChatControllerDelegate implements ChatControllerDelegate {
   final VoidCallback? onOpenDrawer;
   final VoidCallback? onCloseDrawer;
   final Future<dynamic> Function(String routeName, {Object? arguments})?
-      onNavigateTo;
+  onNavigateTo;
   final void Function(ChatMessage message)? onMessageAppendedCallback;
   final void Function(String pendingId)? onOptimisticSendStartedCallback;
   final void Function(String pendingId, String confirmedId)?
-      onOptimisticSendConfirmedCallback;
+  onOptimisticSendConfirmedCallback;
   final void Function(String pendingId, String errorText)?
-      onOptimisticSendFailedCallback;
+  onOptimisticSendFailedCallback;
 
   const CallbackChatControllerDelegate({
     this.onShowSnackBar,
@@ -541,11 +528,8 @@ class CallbackChatControllerDelegate implements ChatControllerDelegate {
   }) => onShowSnackBar?.call(message, duration: duration, action: action);
 
   @override
-  void showError(
-    String message, {
-    Object? error,
-    StackTrace? stackTrace,
-  }) => onShowError?.call(message, error: error, stackTrace: stackTrace);
+  void showError(String message, {Object? error, StackTrace? stackTrace}) =>
+      onShowError?.call(message, error: error, stackTrace: stackTrace);
 
   @override
   void showToast(String message) => onShowToast?.call(message);
@@ -663,20 +647,12 @@ mixin ChatControllerDelegateMixin<T extends StatefulWidget> on State<T>
   }) {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        duration: duration,
-        action: action,
-      ),
+      SnackBar(content: Text(message), duration: duration, action: action),
     );
   }
 
   @override
-  void showError(
-    String message, {
-    Object? error,
-    StackTrace? stackTrace,
-  }) {
+  void showError(String message, {Object? error, StackTrace? stackTrace}) {
     if (error != null) {
       AppLogger.warn(
         'ChatControllerDelegate',
@@ -724,7 +700,7 @@ mixin ChatControllerDelegateMixin<T extends StatefulWidget> on State<T>
   @override
   Future<R?> navigateTo<R>(String routeName, {Object? arguments}) {
     if (!mounted) return Future<R?>.value(null);
-    return Navigator.of(context).pushNamed<R>(routeName, arguments: arguments);
+    return AppRouter.push<R>(context, routeName, arguments: arguments);
   }
 }
 
@@ -782,7 +758,9 @@ class ChatSendCoordinator {
 
     if (text.length > maxCharacterLimit) {
       text = text.substring(0, maxCharacterLimit);
-      delegate.showSnackBar('Input truncated to $maxCharacterLimit characters.');
+      delegate.showSnackBar(
+        'Input truncated to $maxCharacterLimit characters.',
+      );
     }
 
     // Lock submission state and clear composer through delegate
@@ -857,18 +835,16 @@ class ChatSendCoordinator {
     required String originalText,
     String? userNotice,
   }) {
-    final failureContent = ChatController.optimisticFailureContent(originalText);
+    final failureContent = ChatController.optimisticFailureContent(
+      originalText,
+    );
     delegate.onOptimisticSendFailed(pendingId, failureContent);
     delegate.setSubmitting(false);
     delegate.setBusy(false);
     if (userNotice != null && userNotice.isNotEmpty) {
       delegate.showSnackBar(userNotice);
     }
-    return ChatMessage(
-      id: pendingId,
-      role: 'user',
-      content: failureContent,
-    );
+    return ChatMessage(id: pendingId, role: 'user', content: failureContent);
   }
 
   /// Recovers the original user text from a failed optimistic message.

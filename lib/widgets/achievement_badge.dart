@@ -18,6 +18,7 @@ class AchievementBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final accent = Theme.of(context).colorScheme.primary;
     return Opacity(
       opacity: unlocked ? 1.0 : 0.35,
       child: Container(
@@ -27,8 +28,10 @@ class AchievementBadge extends StatelessWidget {
           gradient: unlocked
               ? LinearGradient(
                   colors: [
-                    Colors.pinkAccent.withValues(alpha: 0.2),
-                    Colors.deepPurple.withValues(alpha: 0.15),
+                    accent.withValues(alpha: 0.2),
+                    Theme.of(
+                      context,
+                    ).colorScheme.tertiary.withValues(alpha: 0.15),
                   ],
                 )
               : null,
@@ -36,9 +39,7 @@ class AchievementBadge extends StatelessWidget {
               ? Colors.transparent
               : Colors.white.withValues(alpha: 0.05),
           border: Border.all(
-            color: unlocked
-                ? Colors.pinkAccent.withValues(alpha: 0.5)
-                : Colors.white12,
+            color: unlocked ? accent.withValues(alpha: 0.5) : Colors.white12,
             width: unlocked ? 1.5 : 1,
           ),
         ),

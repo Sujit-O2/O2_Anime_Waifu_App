@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:anime_waifu/core/router/app_router.dart';
 import 'package:anime_waifu/config/app_palette.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -95,7 +96,6 @@ const Duration _kFooter = Duration(milliseconds: 800);
 const Duration _kSettle = Duration(milliseconds: 140);
 
 class PremiumDrawer extends StatefulWidget {
-
   final int currentIndex;
   final Function(int) onNavigate;
 
@@ -282,10 +282,11 @@ class _PremiumDrawerState extends State<PremiumDrawer>
                     colors: [
                       theme.scaffoldBackgroundColor,
                       Color.lerp(
-                        theme.scaffoldBackgroundColor,
-                        theme.colorScheme.primary,
-                        0.05,
-                      ) ?? theme.scaffoldBackgroundColor,
+                            theme.scaffoldBackgroundColor,
+                            theme.colorScheme.primary,
+                            0.05,
+                          ) ??
+                          theme.scaffoldBackgroundColor,
                     ],
                   ),
                   border: Border(
@@ -489,7 +490,6 @@ class _PremiumDrawerState extends State<PremiumDrawer>
 /// gradient still covers the padded area; the outer box keeps the border and the
 /// flat fill.
 class _DeferredGradient extends StatelessWidget {
-
   const _DeferredGradient({
     required this.gradient,
     required this.settle,
@@ -572,7 +572,6 @@ class _DeferredGradient extends StatelessWidget {
 // ─────────────────────────────────────────────────────────────────────────────
 
 class _ProfileHeader extends StatelessWidget {
-
   final String userName;
   final String userEmail;
   final String? userAvatarUrl;
@@ -696,7 +695,6 @@ class _ProfileHeader extends StatelessWidget {
 }
 
 class _AvatarWidget extends StatelessWidget {
-
   final String? avatarUrl;
   final Color primaryColor;
   final Color tertiaryColor;
@@ -824,7 +822,6 @@ class _AvatarWidget extends StatelessWidget {
 }
 
 class _RelationshipBadge extends StatelessWidget {
-
   final String level;
 
   const _RelationshipBadge({required this.level});
@@ -883,7 +880,6 @@ class _RelationshipBadge extends StatelessWidget {
 // ─────────────────────────────────────────────────────────────────────────────
 
 class _StatsRow extends StatelessWidget {
-
   final int affectionPoints;
   final int streakDays;
   final Animation<double> settle;
@@ -941,7 +937,6 @@ class _StatsRow extends StatelessWidget {
 }
 
 class _StatCard extends StatelessWidget {
-
   const _StatCard({
     this.icon,
     this.label,
@@ -960,7 +955,8 @@ class _StatCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final statGrad = gradient ??
+    final statGrad =
+        gradient ??
         LinearGradient(
           colors: [
             (color ?? theme.colorScheme.primary).withValues(alpha: 0.15),
@@ -1030,7 +1026,6 @@ class _StatCard extends StatelessWidget {
 }
 
 class _NavSection extends StatelessWidget {
-
   final String title;
   final List<_NavItem> items;
   final int currentIndex;
@@ -1109,7 +1104,6 @@ class _NavItem {
 }
 
 class _NavItemWidget extends StatefulWidget {
-
   final _NavItem item;
   final bool isActive;
   final Function(int) onNavigate;
@@ -1188,7 +1182,7 @@ class _NavItemWidgetState extends State<_NavItemWidget>
           final route = item.route;
           final index = item.index;
           if (route != null) {
-            Navigator.pushNamed(context, route);
+            AppRouter.push(context, route);
           } else if (index != null) {
             widget.onNavigate(index);
           }
@@ -1345,7 +1339,6 @@ class _NavItemWidgetState extends State<_NavItemWidget>
 // ─────────────────────────────────────────────────────────────────────────────
 
 class _DrawerFooter extends StatelessWidget {
-
   final VoidCallback onAboutTap;
   final String appVersion;
 

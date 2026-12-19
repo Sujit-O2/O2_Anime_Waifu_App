@@ -31,7 +31,6 @@ String formatChatTime(DateTime? time) {
 const _userBubbleDeep = Color(0xFF2E0716);
 const _userBubbleBase = Color(0xFF4A0E29);
 const _userBubbleLight = Color(0xFF6B1538);
-const _pinkAccent = Color(0xFFFF4D8D);
 
 class ChatBubbleRenderer extends StatelessWidget {
   final ChatMessage msg;
@@ -583,10 +582,10 @@ class ChatBubbleRenderer extends StatelessWidget {
                             vertical: 2,
                           ),
                           decoration: BoxDecoration(
-                            color: _pinkAccent.withValues(alpha: 0.15),
+                            color: tokens.glowColor.withValues(alpha: 0.15),
                             borderRadius: BorderRadius.circular(10),
                             border: Border.all(
-                              color: _pinkAccent.withValues(alpha: 0.35),
+                              color: tokens.glowColor.withValues(alpha: 0.35),
                             ),
                           ),
                           child: Text(
@@ -638,8 +637,8 @@ class ChatBubbleRenderer extends StatelessWidget {
             border: Border(
               left: BorderSide(
                 color: isUser
-                    ? _pinkAccent
-                    : _pinkAccent.withValues(alpha: 0.45),
+                    ? tokens.glowColor
+                    : tokens.glowColor.withValues(alpha: 0.45),
                 width: isUser ? 3 : 2,
               ),
             ),
@@ -670,18 +669,22 @@ class ChatBubbleRenderer extends StatelessWidget {
                   )
                 : null,
             border: Border.all(
-              color: _pinkAccent.withValues(alpha: isUser ? 0.75 : 0.28),
+              color: tokens.glowColor.withValues(alpha: isUser ? 0.75 : 0.28),
               width: 1.5,
             ),
             boxShadow: [
               BoxShadow(
-                color: _pinkAccent.withValues(alpha: isGhost ? 0.12 : 0.26),
+                color: tokens.glowColor.withValues(
+                  alpha: isGhost ? 0.12 : 0.26,
+                ),
                 blurRadius: 20,
                 spreadRadius: 1,
               ),
               if (isUser)
                 BoxShadow(
-                  color: _pinkAccent.withValues(alpha: isGhost ? 0.08 : 0.18),
+                  color: tokens.glowColor.withValues(
+                    alpha: isGhost ? 0.08 : 0.18,
+                  ),
                   blurRadius: 12,
                   spreadRadius: -2,
                 ),
@@ -704,19 +707,19 @@ class ChatBubbleRenderer extends StatelessWidget {
                   : [const Color(0xFF1A1200), const Color(0xFF120D00)],
             ),
             border: Border.all(
-              color: _pinkAccent.withValues(alpha: isUser ? 0.8 : 0.3),
+              color: tokens.glowColor.withValues(alpha: isUser ? 0.8 : 0.3),
               width: 1.2,
             ),
             boxShadow: [
               BoxShadow(
-                color: _pinkAccent.withValues(alpha: 0.2),
+                color: tokens.glowColor.withValues(alpha: 0.2),
                 blurRadius: 24,
                 offset: const Offset(0, 8),
                 spreadRadius: 2,
               ),
               if (!isUser)
                 BoxShadow(
-                  color: _pinkAccent.withValues(alpha: 0.1),
+                  color: tokens.glowColor.withValues(alpha: 0.1),
                   blurRadius: 16,
                   offset: const Offset(0, 4),
                   spreadRadius: 0,
@@ -754,18 +757,20 @@ class ChatBubbleRenderer extends StatelessWidget {
                 : null,
             color: isUser ? Colors.transparent : bgColor,
             border: Border.all(
-              color: _pinkAccent.withValues(alpha: isUser ? 0.7 : 0.28),
+              color: tokens.glowColor.withValues(alpha: isUser ? 0.7 : 0.28),
               width: 1.0,
             ),
             boxShadow: [
               if (!isUser)
                 BoxShadow(
-                  color: _pinkAccent.withValues(alpha: 0.14),
+                  color: tokens.glowColor.withValues(alpha: 0.14),
                   blurRadius: 18,
                   spreadRadius: 0,
                 ),
               BoxShadow(
-                color: _pinkAccent.withValues(alpha: isGhost ? 0.08 : 0.15),
+                color: tokens.glowColor.withValues(
+                  alpha: isGhost ? 0.08 : 0.15,
+                ),
                 blurRadius: 10,
                 offset: const Offset(0, 4),
                 spreadRadius: -2,
@@ -834,19 +839,23 @@ class ChatBubbleRenderer extends StatelessWidget {
               stops: isUser ? null : [0.0, 0.6, 1.0],
             ),
             border: Border.all(
-              color: _pinkAccent.withValues(alpha: isUser ? 0.65 : 0.3),
+              color: tokens.glowColor.withValues(alpha: isUser ? 0.65 : 0.3),
               width: 1.2,
             ),
             boxShadow: [
               BoxShadow(
-                color: _pinkAccent.withValues(alpha: isGhost ? 0.14 : 0.24),
+                color: tokens.glowColor.withValues(
+                  alpha: isGhost ? 0.14 : 0.24,
+                ),
                 blurRadius: 22,
                 offset: const Offset(0, 8),
                 spreadRadius: 2,
               ),
               if (!isUser)
                 BoxShadow(
-                  color: _pinkAccent.withValues(alpha: isGhost ? 0.08 : 0.14),
+                  color: tokens.glowColor.withValues(
+                    alpha: isGhost ? 0.08 : 0.14,
+                  ),
                   blurRadius: 30,
                   offset: const Offset(0, 10),
                   spreadRadius: 1,
@@ -933,7 +942,7 @@ class ChatBubbleRenderer extends StatelessWidget {
                           shape: BoxShape.circle,
                           boxShadow: [
                             BoxShadow(
-                              color: _pinkAccent.withValues(alpha: 0.3),
+                              color: tokens.glowColor.withValues(alpha: 0.3),
                               blurRadius: 8,
                               spreadRadius: 1,
                             ),

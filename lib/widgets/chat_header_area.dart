@@ -265,9 +265,9 @@ class ChatHeaderArea extends StatelessWidget {
                                 width: 8 + open * 4,
                                 height: 2 + open * 3,
                                 decoration: BoxDecoration(
-                                  color: Colors.pinkAccent.withValues(
-                                    alpha: 0.92,
-                                  ),
+                                  color: Theme.of(
+                                    context,
+                                  ).colorScheme.primary.withValues(alpha: 0.92),
                                   borderRadius: BorderRadius.circular(4),
                                 ),
                               ),
