@@ -51,9 +51,8 @@ void main() {
   });
 
   testWidgets(
-    'ChatHeaderArea renders continuous TTS without duplicate playback controls',
+    'ChatHeaderArea keeps continuous TTS out of the header controls',
     (tester) async {
-      var toggleCalls = 0;
       final textController = TextEditingController();
       addTearDown(textController.dispose);
 
@@ -85,11 +84,10 @@ void main() {
           wakeEffectVisible: false,
           continuousTtsEnabled: continuousTtsEnabled,
           isTtsPaused: isTtsPaused,
-          onToggleContinuousTts: () => toggleCalls++,
         );
       }
 
-      // Idle with continuous TTS enabled: speaker icon present, pause/stop hidden.
+      // Idle with continuous TTS enabled: speaker and playback controls stay out.
       await tester.pumpWidget(
         wrapHeader(
           buildHeader(
@@ -101,13 +99,10 @@ void main() {
       );
       await tester.pump(const Duration(milliseconds: 550));
 
-      expect(find.byIcon(Icons.volume_up_rounded), findsOneWidget);
+      expect(find.byIcon(Icons.volume_up_rounded), findsNothing);
+      expect(find.byIcon(Icons.volume_off_rounded), findsNothing);
       expect(find.byIcon(Icons.pause_rounded), findsNothing);
       expect(find.byIcon(Icons.stop_circle_outlined), findsNothing);
-
-      await tester.tap(find.byIcon(Icons.volume_up_rounded));
-      await tester.pump();
-      expect(toggleCalls, 1);
 
       // Playback controls live in the player bar, not the header.
       await tester.pumpWidget(

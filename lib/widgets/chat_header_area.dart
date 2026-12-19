@@ -415,17 +415,6 @@ class ChatHeaderArea extends StatelessWidget {
                   ? null
                   : () => onAssistantModeChanged!(!assistantModeEnabled),
             ),
-            control(
-              icon: continuousTtsEnabled
-                  ? Icons.volume_up_rounded
-                  : Icons.volume_off_rounded,
-              semanticLabel: continuousTtsEnabled
-                  ? 'Continuous voice reading on. Tap to mute'
-                  : 'Continuous voice reading muted. Tap to enable',
-              active: continuousTtsEnabled,
-              accent: Colors.lightBlueAccent,
-              onTap: onToggleContinuousTts,
-            ),
             if (isBusy && onStopGeneration != null)
               control(
                 icon: Icons.stop_rounded,

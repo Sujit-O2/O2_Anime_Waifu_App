@@ -266,7 +266,7 @@ abstract final class O2Buttons {
   );
 
   static ButtonStyle text(ColorScheme scheme) => TextButton.styleFrom(
-    minimumSize: const Size.fromHeight(O2Dimensions.buttonHeightMd),
+    minimumSize: const Size(0, O2Dimensions.buttonHeightMd),
     padding: const EdgeInsets.symmetric(horizontal: O2Spacing.md),
     foregroundColor: scheme.primary,
     disabledForegroundColor: O2Colors.textDisabled,

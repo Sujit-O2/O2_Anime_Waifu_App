@@ -274,6 +274,15 @@ void main() {
       }
     });
 
+    test('text button minimum width stays finite for Row and Wrap layouts', () {
+      final scheme = AppThemes.getTheme(AppThemeMode.zeroTwo).colorScheme;
+      final size = O2Buttons.text(
+        scheme,
+      ).minimumSize?.resolve(<WidgetState>{});
+      expect(size, isNotNull);
+      expect(size!.width.isFinite, isTrue);
+    });
+
     test('card and divider rules use calm defaults', () {
       final scheme = AppThemes.getTheme(AppThemeMode.zeroTwo).colorScheme;
       final calm = O2CardRules.calm(

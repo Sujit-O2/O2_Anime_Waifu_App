@@ -3,6 +3,7 @@ import 'package:anime_waifu/widgets/launcher/launcher_padding.dart';
 import 'package:anime_waifu/config/app_palette.dart';
 import 'package:anime_waifu/services/companion/autonomous_companion_engine.dart';
 import 'package:anime_waifu/core/router/app_router.dart';
+import 'package:anime_waifu/screens/utilities/main_settings.dart';
 import 'package:go_router/go_router.dart';
 // ignore_for_file: unused_import, unused_element, prefer_const_constructors, prefer_const_literals_to_create_immutables
 import 'dart:async';
@@ -716,13 +717,23 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
           widget.onOpenAppsDrawer?.call();
         },
       ),
+      (
+        icon: Icons.settings_rounded,
+        color: LauncherColors.green,
+        onTap: () {
+          _closeOrbMenu();
+          Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => SettingsPage(onNavigate: (_) {}),
+            ),
+          );
+        },
+      ),
     ];
-    final positions = <Offset>[
-      const Offset(-r, -r),
-      const Offset(r, -r),
-      const Offset(-r, r),
-      const Offset(r, r),
-    ];
+    final positions = List<Offset>.generate(items.length, (i) {
+      final angle = -math.pi / 2 + (2 * math.pi * i) / items.length;
+      return Offset(math.cos(angle) * r, math.sin(angle) * r);
+    });
     return List.generate(items.length, (i) {
       final it = items[i];
       final pos = positions[i];
@@ -800,7 +811,8 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
                       0 => 'CHAT',
                       1 => 'SPEAK',
                       2 => 'CAMERA',
-                      _ => 'APPS',
+                      3 => 'APPS',
+                      _ => 'SETTINGS',
                     },
                     style: GoogleFonts.orbitron(
                       color: Colors.white.withValues(alpha: 0.92),

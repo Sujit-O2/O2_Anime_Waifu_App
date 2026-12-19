@@ -337,7 +337,7 @@ class _DashboardPageState extends State<DashboardPage> {
                 ),
                 if (onClear != null)
                   TextButton(
-                    onPressed: () {
+                      onPressed: () {
                       Navigator.pop(ctx);
                       onClear();
                     },
@@ -418,7 +418,10 @@ class _BlackBoxCard extends StatelessWidget {
             const SizedBox(height: 10),
             Align(
               alignment: Alignment.centerRight,
-              child: TextButton(onPressed: onOpen, child: const Text('Open')),
+              child: TextButton(
+                onPressed: onOpen,
+                child: const Text('Open'),
+              ),
             ),
           ],
         ),
@@ -781,7 +784,7 @@ class _AiReceptionistCard extends StatelessWidget {
                 _Stat('Msgs', messages),
                 if (messages > 0)
                   TextButton(
-                    onPressed: onViewMessages,
+                      onPressed: onViewMessages,
                     child: const Text('View'),
                   ),
               ],
@@ -798,33 +801,35 @@ class _Stat extends StatelessWidget {
   final int value;
   const _Stat(this.label, this.value);
   @override
-  Widget build(BuildContext context) => ConstrainedBox(
-    constraints: const BoxConstraints(minWidth: 76),
-    child: Container(
-      margin: const EdgeInsets.symmetric(horizontal: 4),
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.05),
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Text(
-            '$value',
-            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 2),
-          Text(
+  Widget build(BuildContext context) => Container(
+    constraints: const BoxConstraints(minWidth: 84),
+    margin: const EdgeInsets.symmetric(horizontal: 4),
+    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+    decoration: BoxDecoration(
+      color: Colors.white.withValues(alpha: 0.05),
+      borderRadius: BorderRadius.circular(10),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      mainAxisAlignment: MainAxisAlignment.center,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          '$value',
+          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+        ),
+        const SizedBox(height: 2),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
             label,
             textAlign: TextAlign.center,
             maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+            softWrap: false,
             style: const TextStyle(fontSize: 11, color: Colors.grey),
           ),
-        ],
-      ),
+        ),
+      ],
     ),
   );
 }
@@ -847,7 +852,12 @@ class _CardHeader extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final trailingWidget = trailing;
-        if (trailingWidget != null && constraints.maxWidth < 260) {
+        final safeTitle = DefaultTextStyle.merge(
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          child: title,
+        );
+        if (trailingWidget != null && constraints.maxWidth < 320) {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -855,7 +865,7 @@ class _CardHeader extends StatelessWidget {
                 children: [
                   leading,
                   const SizedBox(width: 10),
-                  Expanded(child: title),
+                  Expanded(child: safeTitle),
                 ],
               ),
               const SizedBox(height: 4),
@@ -867,7 +877,7 @@ class _CardHeader extends StatelessWidget {
           children: [
             leading,
             const SizedBox(width: 10),
-            Expanded(child: title),
+            Expanded(child: safeTitle),
             ?trailingWidget,
           ],
         );

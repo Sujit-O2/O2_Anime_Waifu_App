@@ -200,7 +200,10 @@ class _BlackBoxPageState extends State<BlackBoxPage> {
                   ),
                 ),
                 const SizedBox(width: 8),
-                TextButton(onPressed: _clear, child: const Text('Clear log')),
+                TextButton(
+                  onPressed: _clear,
+                  child: const Text('Clear log'),
+                ),
               ],
             ),
           ],
