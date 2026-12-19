@@ -90,6 +90,9 @@ dependencies:
 
 dependency_overrides:
   permission_handler_android: 13.0.1
+  # 2.5.x moved prefs to JNI native interop, which fails at startup in release
+  # builds ("No instance with no name has been registered") and hangs boot.
+  shared_preferences_android: 2.4.28
 
 dev_dependencies:
   flutter_test:
@@ -169,10 +172,11 @@ flutter:
     # so google_fonts can resolve them from the asset manifest.
     - assets/fonts/
     # AO1: .env MUST NOT be bundled (extractable from APK/IPA).
-    # Secrets arrive via --dart-define (see docs/SECURITY_DART_DEFINE_MIGRATION.md).
+    # The build script passes public settings as defines; credentials use
+    # SecureKeyService unless a personal build explicitly opts in.
 
 # Launcher icon config
 flutter_launcher_icons:
   android: true
   ios: false
-  image_path: "assets/img/zero_two/app_icon.jpg"
+  image_path: "assets/img/zero_two/app_icon.webp"
