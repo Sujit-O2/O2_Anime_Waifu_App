@@ -3,16 +3,19 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('CallMonitorReplyPromptBuilder', () {
-    test('fallback identifies Sujit as the owner and asks if he is okay', () {
+    test('fallback speaks as the wife and asks the caller what happened', () {
       final template = CallMonitorService.replyTemplates.first;
       final message = CallMonitorReplyPromptBuilder.fallback(
         ownerName: 'Sujit',
+        companionName: 'Zero Two',
         template: template,
       );
 
-      expect(message, contains("Sujit's assistant"));
+      expect(message, contains("Hi, I'm Zero Two, Sujit's wife"));
       expect(message, contains('Sujit missed your call'));
-      expect(message, contains('Is Sujit okay'));
+      expect(message, contains('What happened?'));
+      expect(message, contains('anything you need'));
+      expect(message, isNot(contains('Is Sujit okay')));
       expect(message, contains(template.emojiPreview));
       expect(message.toLowerCase(), isNot(contains('waifu')));
     });
@@ -33,26 +36,32 @@ void main() {
       );
     });
 
-    test('AI prompt keeps the assistant identity and asks about Sujit', () {
+    test('AI prompt speaks as the wife and asks the caller what happened', () {
       final template = CallMonitorService.replyTemplates.first;
       final system = CallMonitorReplyPromptBuilder.systemPrompt(
         ownerName: 'Sujit',
+        ownerGender: 'male',
+        companionName: 'Zero Two',
         style: 'casual',
       );
       final user = CallMonitorReplyPromptBuilder.userPrompt(
         ownerName: 'Sujit',
+        ownerGender: 'male',
+        companionName: 'Zero Two',
         callerName: 'Maya',
         number: '12345',
         template: template,
       );
 
-      expect(system, contains("You are Sujit's personal assistant"));
-      expect(
-        system,
-        contains("Introduce yourself clearly as the owner's assistant"),
-      );
+      expect(system, contains("You are Zero Two, Sujit's wife"));
+      expect(system, contains('Ask the caller what happened'));
+      expect(system, contains('Do not ask whether Sujit is okay'));
+      expect(system, contains('use he/him pronouns'));
+      expect(user, contains("Write as Zero Two, Sujit's wife"));
       expect(user, contains('The caller is Maya'));
-      expect(user, contains('specifically ask if Sujit is okay'));
+      expect(user, contains('ask what happened or what the caller needs'));
+      expect(user, contains('Do not ask if Sujit is okay'));
+      expect(user, contains('use he/him pronouns'));
       expect(user, contains(template.title));
       expect(user, contains('fresh, natural version each time'));
     });
@@ -62,10 +71,24 @@ void main() {
       () {
         expect(
           CallMonitorReplyPromptBuilder.isAcceptableGeneratedReply(
-            "Hi, I'm Sujit's assistant. He missed your call. Is he okay? 💗",
+            "Hi, I'm Zero Two, Sujit's wife. Sujit missed your call. What happened? Is there anything you need? 💗",
             ownerName: 'Sujit',
           ),
           isTrue,
+        );
+        expect(
+          CallMonitorReplyPromptBuilder.isAcceptableGeneratedReply(
+            "Hi, I'm Zero Two, Sujit's wife. Sujit missed your call. Is Sujit okay? 💗",
+            ownerName: 'Sujit',
+          ),
+          isFalse,
+        );
+        expect(
+          CallMonitorReplyPromptBuilder.isAcceptableGeneratedReply(
+            "Hi, I'm the phone owner's assistant. Is the phone owner okay?",
+            ownerName: 'Sujit',
+          ),
+          isFalse,
         );
         expect(
           CallMonitorReplyPromptBuilder.isAcceptableGeneratedReply(

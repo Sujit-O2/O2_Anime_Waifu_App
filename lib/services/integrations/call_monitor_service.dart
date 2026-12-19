@@ -4,6 +4,7 @@ import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'package:anime_waifu/models/chat_message.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/services/database_storage/firestore_service.dart';
 import 'package:anime_waifu/services/launcher/android_bridge.dart';
 import 'package:anime_waifu/services/user_profile/user_profile_service.dart';
@@ -36,22 +37,28 @@ class CallMonitorReplyPromptBuilder {
   static String systemPrompt({
     required String ownerName,
     required String style,
+    String ownerGender = '',
+    String companionName = '',
   }) {
     final voicePrompt = switch (style) {
       'formal' => 'Use a polished, respectful voice.',
       'casual' => 'Use a warm, friendly, conversational voice.',
       _ =>
-        'Use a cute, warm, gentle assistant voice. Keep it respectful, not romantic or possessive.',
+        'Use a cute, warm, gentle voice. Keep it respectful, not overly possessive.',
     };
     final name = ownerName.trim();
-    final ownerLabel = name.isEmpty ? 'the phone owner' : name;
+    final ownerLabel = name.isEmpty ? 'the owner' : name;
+    final companion = companionName.trim().isEmpty
+        ? 'the owner\'s companion'
+        : companionName.trim();
     final identity = name.isEmpty
-        ? 'You are the phone owner\'s personal assistant.'
-        : 'You are $name\'s personal assistant.';
+        ? 'You are $companion, the owner\'s wife and companion.'
+        : 'You are $companion, $name\'s wife and companion.';
     return '$identity $voicePrompt '
-        'Write on the owner\'s behalf, but never impersonate the owner. '
-        'Introduce yourself clearly as the owner\'s assistant, say the owner missed the caller\'s call, '
-        'and ask whether $ownerLabel is okay or whether the caller needed something. '
+        'Speak warmly as $companion, never impersonate $ownerLabel. '
+        '$ownerLabel missed the caller\'s call. Ask the caller what happened and whether they need anything. '
+        'Do not ask whether $ownerLabel is okay; the caller called them. '
+        '${_genderHint(ownerGender)} '
         'Never say you are a waifu, anime character, AI, or bot. '
         'Use 1–2 short sentences. Return plain SMS text only, with no quotes or explanation.';
   }
@@ -61,14 +68,21 @@ class CallMonitorReplyPromptBuilder {
     required String callerName,
     required String number,
     required CallMonitorReplyTemplate template,
+    String ownerGender = '',
+    String companionName = '',
   }) {
     final name = ownerName.trim();
-    final owner = name.isEmpty ? 'the phone owner' : name;
+    final owner = name.isEmpty ? 'the owner' : name;
+    final ownerPossessive = name.isEmpty ? 'the owner\'s' : '$name\'s';
+    final companion = companionName.trim().isEmpty
+        ? 'the owner\'s companion'
+        : companionName.trim();
     final callerContext = callerName != number
         ? 'The caller is $callerName.'
         : 'The caller is known only by this number: $number.';
     return '$callerContext\n'
-        'Write as $owner\'s assistant, not as $owner. Say the owner missed the call and specifically ask if $owner is okay or if the caller needed something.\n'
+        'Write as $companion, $ownerPossessive wife, not as $owner. Say $owner missed the call and ask what happened or what the caller needs. Do not ask if $owner is okay.\n'
+        '${_genderHint(ownerGender)}\n'
         'Use the selected reply template, "${template.title}": ${template.instruction}\n'
         'Write a fresh, natural version each time. Keep it brief. Do not invent why the owner missed the call, claim you passed on a message, or promise an exact callback time. '
         'Do not mention waifu, anime, AI, or bot. Return only the message text.';
@@ -77,19 +91,41 @@ class CallMonitorReplyPromptBuilder {
   static String fallback({
     required String ownerName,
     required CallMonitorReplyTemplate template,
+    String companionName = '',
   }) {
     final name = ownerName.trim();
+    final companion = companionName.trim().isEmpty
+        ? 'your companion'
+        : companionName.trim();
     final introduction = name.isEmpty
-        ? 'Hi, I\'m the phone owner\'s assistant.'
-        : 'Hi, this is $name\'s assistant.';
+        ? 'Hi, I\'m $companion.'
+        : 'Hi, I\'m $companion, $name\'s wife.';
     final missedCall = name.isEmpty
-        ? 'They missed your call.'
+        ? 'The call was missed.'
         : '$name missed your call.';
-    final checkIn = name.isEmpty
-        ? 'Are they okay, or did you need something?'
-        : 'Is $name okay, or did you need something?';
+    const checkIn = 'What happened? Is there anything you need?';
     final emojis = template.emojiPreview.trim();
     return '$introduction $missedCall $checkIn${emojis.isEmpty ? '' : ' $emojis'}';
+  }
+
+  static String _genderHint(String gender) {
+    switch (gender.trim().toLowerCase()) {
+      case 'male':
+      case 'man':
+      case 'm':
+        return 'The owner is male; use he/him pronouns only if a pronoun is needed.';
+      case 'female':
+      case 'woman':
+      case 'f':
+        return 'The owner is female; use she/her pronouns only if a pronoun is needed.';
+      case 'nonbinary':
+      case 'non-binary':
+      case 'non binary':
+      case 'nb':
+        return 'The owner is non-binary; use they/them pronouns only if a pronoun is needed.';
+      default:
+        return 'Use the owner\'s name instead of guessing pronouns.';
+    }
   }
 
   static bool isAcceptableGeneratedReply(
@@ -104,6 +140,7 @@ class CallMonitorReplyPromptBuilder {
       return false;
     }
     final owner = ownerName.trim().toLowerCase();
+    if (owner.isNotEmpty && lower.contains('phone owner')) return false;
     final questionEnd = lower.lastIndexOf('?');
     final questionStart = questionEnd < 0
         ? 0
@@ -112,14 +149,15 @@ class CallMonitorReplyPromptBuilder {
       questionStart,
       questionEnd < 0 ? null : questionEnd,
     );
-    final identifiesOwnerInQuestion = owner.isEmpty
-        ? RegExp(r'\b(owner|he|she|they)\b').hasMatch(question)
-        : question.contains(owner) ||
-              RegExp(r'\b(he|she|they)\b').hasMatch(question);
-    return lower.contains('assistant') &&
+    final asksOwnerStatus = owner.isNotEmpty &&
+        question.contains(owner) &&
+        RegExp(r'\b(ok|okay|fine|alright)\b').hasMatch(question);
+    if (asksOwnerStatus) return false;
+    final speaksAsCompanion =
+        lower.contains('wife') || lower.contains('companion');
+    return speaksAsCompanion &&
         questionEnd >= 0 &&
-        identifiesOwnerInQuestion &&
-        RegExp(r'\b(ok|okay|need|needed|help|everything)\b').hasMatch(question);
+        RegExp(r'\b(happened|need|needed|help|anything)\b').hasMatch(question);
   }
 }
 
@@ -718,7 +756,7 @@ class CallMonitorService {
       final trimmed = response.trim();
       return CallMonitorReplyPromptBuilder.isAcceptableGeneratedReply(
             trimmed,
-            ownerName: UserProfileService.instance.name,
+            ownerName: UserProfileService.instance.assistantOwnerName,
           )
           ? trimmed
           : _defaultMessage(callerName);
@@ -733,7 +771,9 @@ class CallMonitorService {
   /// Builds a transparent assistant prompt with the selected reply voice.
   String _buildPersonaSystemPrompt() {
     return CallMonitorReplyPromptBuilder.systemPrompt(
-      ownerName: UserProfileService.instance.name,
+      ownerName: UserProfileService.instance.assistantOwnerName,
+      ownerGender: UserProfileService.instance.assistantOwnerGender,
+      companionName: WaifuProfiles.current.name,
       style: _style,
     );
   }
@@ -741,7 +781,9 @@ class CallMonitorService {
   /// Builds the user turn prompt with caller context.
   String _buildUserPrompt(String callerName, String number) {
     return CallMonitorReplyPromptBuilder.userPrompt(
-      ownerName: UserProfileService.instance.name,
+      ownerName: UserProfileService.instance.assistantOwnerName,
+      ownerGender: UserProfileService.instance.assistantOwnerGender,
+      companionName: WaifuProfiles.current.name,
       callerName: callerName,
       number: number,
       template: selectedTemplate,
@@ -750,7 +792,8 @@ class CallMonitorService {
 
   String _defaultMessage(String _) {
     return CallMonitorReplyPromptBuilder.fallback(
-      ownerName: UserProfileService.instance.name,
+      ownerName: UserProfileService.instance.assistantOwnerName,
+      companionName: WaifuProfiles.current.name,
       template: selectedTemplate,
     );
   }

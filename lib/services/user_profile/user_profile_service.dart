@@ -69,6 +69,24 @@ class UserProfileService {
   bool get isSetup => _name.isNotEmpty;
 
   String get displayName => _name.isNotEmpty ? _name : 'Darling';
+
+  /// Name the assistant should use when speaking on the owner's behalf.
+  ///
+  /// Falls back to username and then the signed-in Firebase display name so a
+  /// call arriving before [load] finishes does not degrade to "the phone owner".
+  String get assistantOwnerName {
+    final savedName = _name.trim();
+    if (savedName.isNotEmpty) return savedName;
+    final savedUsername = _username.trim();
+    if (savedUsername.isNotEmpty) return savedUsername;
+    try {
+      return FirebaseAuth.instance.currentUser?.displayName?.trim() ?? '';
+    } catch (_) {
+      return '';
+    }
+  }
+
+  String get assistantOwnerGender => _gender.trim();
   String get displayLocation => _location.isNotEmpty ? _location : 'Unknown';
   String get displayAge => age > 0 ? '$age' : '';
 
