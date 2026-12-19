@@ -14,10 +14,9 @@ service cloud.firestore {
       return request.auth != null && request.auth.uid == userId;
     }
 
-    // AK5: Rate limiting — max 1 write per 500ms per user.
-    // Uses a dedicated rate_limit/{userId} counter managed server-side
-    // (Cloud Functions / Admin SDK). Client writes are rejected if the
-    // server timestamp gap is < 500ms since the last recorded write.
+    // Optional server-managed rate-limit counter. On the Spark-only client
+    // setup, no process populates this collection, so schema bounds remain the
+    // effective write protection.
     function isNotRateLimited() {
       return !exists(/databases/$(database)/documents/rate_limit/$(request.auth.uid))
         || get(/databases/$(database)/documents/rate_limit/$(request.auth.uid)).data.lastWrite
@@ -49,22 +48,154 @@ service cloud.firestore {
         'role', 'isAdmin',
         '__ttl'
       ];
-      return !request.resource.data.diff(resource.data).affectedKeys()
-               .hasAny(critical);
+      // `resource.data` is unavailable on create and `request.resource` is
+      // unavailable on delete. Handle both explicitly so owner-scoped writes
+      // can create and delete documents while protected fields stay immutable.
+      return request.method == 'delete'
+          || (request.method == 'create'
+              ? !request.resource.data.keys().hasAny(critical)
+              : !request.resource.data.diff(resource.data).affectedKeys()
+                  .hasAny(critical));
     }
 
-    // AK2: Stricter variant — used for top-level /users/{userId} document
-    // where the risk of privilege escalation is highest.
-    function doesNotTouchUserCriticalFields() {
-      let critical = [
+    // Some owner-keyed documents carry a redundant uid/userId field. Permit
+    // that field on creation only when it matches the document owner; keep all
+    // privilege and timestamp fields protected and make both IDs immutable.
+    function doesNotTouchCriticalFieldsForOwner(userId) {
+      let createCritical = [
         'created_at', 'createdAt',
         'subscription_tier', 'subscriptionTier',
-        'uid', 'role', 'isAdmin',
-        'emailVerified', 'providerData',
-        '__ttl'
+        'role', 'isAdmin', 'emailVerified', 'providerData', '__ttl'
       ];
-      return !request.resource.data.diff(resource.data).affectedKeys()
-               .hasAny(critical);
+      let immutable = [
+        'created_at', 'createdAt',
+        'subscription_tier', 'subscriptionTier',
+        'uid', 'userId', 'role', 'isAdmin', 'emailVerified',
+        'providerData', '__ttl'
+      ];
+      return request.method == 'delete'
+          || (request.method == 'create'
+              ? !request.resource.data.keys().hasAny(createCritical)
+                  && (!request.resource.data.keys().hasAny(['uid'])
+                      || request.resource.data.uid == userId)
+                  && (!request.resource.data.keys().hasAny(['userId'])
+                      || request.resource.data.userId == userId)
+              : !request.resource.data.diff(resource.data).affectedKeys()
+                  .hasAny(immutable));
+    }
+
+    function isValidLeaderboardEntry(userId) {
+      let d = request.resource.data;
+      return d.keys().hasOnly([
+            'uid', 'name', 'photoUrl', 'xp', 'affection', 'streak', 'level',
+            'updatedAt'
+          ])
+          && d.get('uid', '') == userId
+          && isString(d.get('name', ''))
+          && d.get('name', '').size() <= 100
+          && isString(d.get('photoUrl', ''))
+          && d.get('photoUrl', '').size() <= 2000
+          && isNumber(d.get('xp', null))
+          && isNumber(d.get('affection', null))
+          && isInt(d.get('streak', null))
+          && isString(d.get('level', ''))
+          && d.get('level', '').size() <= 100
+          && (d.get('updatedAt', null) == null || isTimestamp(d.updatedAt));
+    }
+
+    function isAllowedQuestId(questId) {
+      return questId in [
+        'send-10-messages', 'reach-darling-level', 'maintain-7-day-streak',
+        'complete-5-daily-quests', 'play-truth-or-dare', 'record-3-dreams',
+        'set-anniversary', 'unlock-5-achievements', 'use-translator',
+        'write-ai-poem'
+      ];
+    }
+
+    function isValidCoupleRoomCode(code) {
+      return code.matches('^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}$');
+    }
+
+    function isCoupleMember() {
+      return isAuth()
+          && (resource.data.partner1Uid == request.auth.uid
+              || resource.data.partner2Uid == request.auth.uid);
+    }
+
+    function isValidCoupleRoomCreate(code) {
+      let d = request.resource.data;
+      return isAuth()
+          && isValidCoupleRoomCode(code)
+          && d.keys().hasOnly([
+            'partner1Uid', 'partner1Name', 'partner2Uid', 'partner2Name',
+            'anniversary', 'loveStreak', 'sharedNotes', 'thinkingOfYou',
+            'createdAt', 'updatedAt', 'clientUpdatedAt', 'clientIsoAt'
+          ])
+          && d.get('partner1Uid', '') == request.auth.uid
+          && isString(d.get('partner1Name', ''))
+          && d.get('partner1Name', '').size() > 0
+          && d.get('partner1Name', '').size() <= 100
+          && d.get('partner2Uid', null) == null
+          && d.get('partner2Name', null) == null
+          && (d.get('anniversary', null) == null
+              || (isString(d.anniversary) && d.anniversary.size() <= 100))
+          && isInt(d.get('loveStreak', null))
+          && d.loveStreak == 0
+          && d.get('sharedNotes', null) is list
+          && d.sharedNotes.size() == 0
+          && d.get('thinkingOfYou', null) is list
+          && d.thinkingOfYou.size() == 0
+          && isTimestamp(d.get('createdAt', null))
+          && isTimestamp(d.get('updatedAt', null))
+          && isInt(d.get('clientUpdatedAt', null))
+          && isString(d.get('clientIsoAt', ''))
+          && d.get('clientIsoAt', '').size() <= 40;
+    }
+
+    function isValidCoupleJoin() {
+      let d = request.resource.data;
+      let changed = d.diff(resource.data).affectedKeys();
+      return isAuth()
+          && resource.data.partner2Uid == null
+          && resource.data.partner1Uid != request.auth.uid
+          && d.partner1Uid == resource.data.partner1Uid
+          && d.partner2Uid == request.auth.uid
+          && isString(d.get('partner2Name', ''))
+          && d.get('partner2Name', '').size() > 0
+          && d.get('partner2Name', '').size() <= 100
+          && changed.hasOnly([
+            'partner2Uid', 'partner2Name', 'updatedAt',
+            'clientUpdatedAt', 'clientIsoAt'
+          ])
+          && isTimestamp(d.get('updatedAt', null))
+          && isInt(d.get('clientUpdatedAt', null))
+          && isString(d.get('clientIsoAt', ''))
+          && d.get('clientIsoAt', '').size() <= 40;
+    }
+
+    function isValidCoupleMemberUpdate() {
+      let d = request.resource.data;
+      let changed = d.diff(resource.data).affectedKeys();
+      return isCoupleMember()
+          && d.partner1Uid == resource.data.partner1Uid
+          && d.partner2Uid == resource.data.partner2Uid
+          && changed.hasOnly([
+            'anniversary', 'loveStreak', 'sharedNotes', 'thinkingOfYou',
+            'updatedAt', 'clientUpdatedAt', 'clientIsoAt'
+          ])
+          && (d.get('anniversary', null) == null
+              || (isString(d.anniversary) && d.anniversary.size() <= 100))
+          && isInt(d.get('loveStreak', null))
+          && d.loveStreak >= 0
+          && d.loveStreak <= 100000
+          && d.get('sharedNotes', null) is list
+          && d.sharedNotes.size() <= 500
+          && d.get('thinkingOfYou', null) is list
+          && d.thinkingOfYou.size() <= 500
+          && isTimestamp(d.get('updatedAt', null))
+          && isInt(d.get('clientUpdatedAt', null))
+          && isString(d.get('clientIsoAt', ''))
+          && d.get('clientIsoAt', '').size() <= 40;
     }
 
     // ─────────────────────────────────────────────────────────
@@ -98,14 +229,14 @@ service cloud.firestore {
               || (isString(d.note) && d.note.size() <= 5000));
     }
 
-    // Habit entry:
-    //   name (string 1–200), optional completed (bool)
-    function isValidHabit() {
+    // Habit tracker document written by the app:
+    //   habits (JSON string ≤ 500 000 chars), optional updatedAt (timestamp)
+    function isValidHabitsDocument() {
       let d = request.resource.data;
-      return isString(d.get('name', ''))
-          && d.get('name', '').size() >= 1
-          && d.get('name', '').size() <= 200
-          && (d.get('completed', null) == null || isBool(d.completed));
+      return d.keys().hasOnly(['habits', 'updatedAt'])
+          && isString(d.get('habits', null))
+          && d.get('habits', '').size() <= 500000
+          && (d.get('updatedAt', null) == null || isTimestamp(d.updatedAt));
     }
 
     // Emotional memory (users/{uid}/emotional_memories):
@@ -171,14 +302,15 @@ service cloud.firestore {
         collectionName == 'chats'
         || collectionName.matches('^chats_[a-zA-Z0-9_-]+$')
         || collectionName in [
-          'bucket', 'checkins', 'dreams', 'gratitude', 'habits',
+          'bucket', 'checkins', 'dreams', 'gratitude',
           'pinned_messages', 'scheduled_messages', 'user_data_sync',
-          'affection', 'custom_personas', 'user_settings_sync',
+          'affection', 'custom_personas', 'settings', 'user_settings_sync',
           'user_settings_backup', 'notification_settings', 'game_scores',
           'mood', 'hydration', 'vault', 'voiceNotes', 'star_map',
+          'memory', 'quests', 'alarm', 'scores', 'checked',
           'coachSessions', 'studySessions', 'trivia', 'wordGame',
-          'tttStats', 'twentyQStats', 'couples', 'achievements',
-          'user_devices', 'user_sessions', '__health_probe__'
+          'tttStats', 'twentyQStats', 'achievements',
+          'user_devices', '__health_probe__'
         ]
       );
       // AK1 + AK2: Write validates ownership and immutable fields.
@@ -188,14 +320,15 @@ service cloud.firestore {
             collectionName == 'chats'
             || collectionName.matches('^chats_[a-zA-Z0-9_-]+$')
             || collectionName in [
-              'bucket', 'checkins', 'dreams', 'gratitude', 'habits',
+              'bucket', 'checkins', 'dreams', 'gratitude',
               'pinned_messages', 'scheduled_messages', 'user_data_sync',
-              'affection', 'custom_personas', 'user_settings_sync',
+              'affection', 'custom_personas', 'settings', 'user_settings_sync',
               'user_settings_backup', 'notification_settings', 'game_scores',
               'mood', 'hydration', 'vault', 'voiceNotes', 'star_map',
+              'memory', 'quests', 'alarm', 'scores', 'checked',
               'coachSessions', 'studySessions', 'trivia', 'wordGame',
-              'tttStats', 'twentyQStats', 'couples', 'achievements',
-              'user_devices', 'user_sessions', '__health_probe__'
+              'tttStats', 'twentyQStats', 'achievements',
+              'user_devices', '__health_probe__'
             ]
           );
     }
@@ -221,7 +354,7 @@ service cloud.firestore {
       allow read: if isOwner(userId);
       allow write: if isOwner(userId)
           && doesNotTouchCriticalFields()
-          && isValidHabit();
+          && isValidHabitsDocument();
     }
 
     match /bucket/{userId} {
@@ -238,6 +371,28 @@ service cloud.firestore {
 
     match /zt_diary/{userId}/entries/{entry} {
       allow read, write: if isOwner(userId) && doesNotTouchCriticalFields();
+    }
+
+    match /mood/{userId}/entries/{entry} {
+      allow read, write: if isOwner(userId);
+    }
+
+    match /game_scores/{userId}/trivia/{entry} {
+      allow read, write: if isOwner(userId);
+    }
+
+    match /couples/{code} {
+      // Invite-code reads are allowed while a room is waiting for partner 2.
+      // The six-character code is generated with a cryptographic RNG.
+      allow get: if isAuth()
+          && isValidCoupleRoomCode(code)
+          && (resource.data.partner1Uid == request.auth.uid
+              || resource.data.partner2Uid == request.auth.uid
+              || resource.data.partner2Uid == null);
+      allow list: if false;
+      allow create: if isValidCoupleRoomCreate(code);
+      allow update: if isValidCoupleJoin() || isValidCoupleMemberUpdate();
+      allow delete: if false;
     }
 
     match /users/{userId}/feature_data/{key} {
@@ -322,8 +477,206 @@ service cloud.firestore {
       allow read, write: if isOwner(userId) && doesNotTouchCriticalFields();
     }
 
+    // Per-user telemetry: bounded writes by the owner, with all client reads
+    // denied (including reads by the owner).
+    match /users/{userId}/analytics_events/{eventId} {
+      allow create: if isOwner(userId)
+          && request.resource.data.keys().hasOnly([
+            'event', 'characterId', 'messageLength', 'featureName', 'screen',
+            'errorType', 'timestamp', 'platform'
+          ])
+          && isString(request.resource.data.get('event', ''))
+          && request.resource.data.event.size() > 0
+          && request.resource.data.event.size() <= 100
+          && isTimestamp(request.resource.data.get('timestamp', null))
+          && (request.resource.data.get('characterId', null) == null
+              || (isString(request.resource.data.characterId)
+                  && request.resource.data.characterId.size() <= 100))
+          && (request.resource.data.get('messageLength', null) == null
+              || (isInt(request.resource.data.messageLength)
+                  && request.resource.data.messageLength >= 0
+                  && request.resource.data.messageLength <= 20000))
+          && (request.resource.data.get('featureName', null) == null
+              || (isString(request.resource.data.featureName)
+                  && request.resource.data.featureName.size() <= 100))
+          && (request.resource.data.get('screen', null) == null
+              || (isString(request.resource.data.screen)
+                  && request.resource.data.screen.size() <= 100))
+          && (request.resource.data.get('errorType', null) == null
+              || (isString(request.resource.data.errorType)
+                  && request.resource.data.errorType.size() <= 200))
+          && (request.resource.data.get('platform', null) == null
+              || request.resource.data.platform in [
+                'android', 'ios', 'linux', 'macos', 'windows', 'fuchsia', 'web'
+              ]);
+      allow read, update, delete: if false;
+    }
+
+    match /users/{userId}/performance_metrics/{metricId} {
+      allow create: if isOwner(userId)
+          && request.resource.data.keys().hasOnly([
+            'endpoint', 'responseTimeMs', 'statusCode', 'metric', 'value',
+            'screen', 'usedMb', 'totalMb', 'percentage', 'currentBattery',
+            'drainedRecently', 'timestamp'
+          ])
+          && isTimestamp(request.resource.data.get('timestamp', null))
+          && (request.resource.data.get('endpoint', null) == null
+              || (isString(request.resource.data.endpoint)
+                  && request.resource.data.endpoint.size() <= 500))
+          && (request.resource.data.get('metric', null) == null
+              || (isString(request.resource.data.metric)
+                  && request.resource.data.metric.size() <= 100))
+          && (request.resource.data.get('screen', null) == null
+              || (isString(request.resource.data.screen)
+                  && request.resource.data.screen.size() <= 100))
+          && (request.resource.data.get('responseTimeMs', null) == null
+              || (isInt(request.resource.data.responseTimeMs)
+                  && request.resource.data.responseTimeMs >= 0
+                  && request.resource.data.responseTimeMs <= 3600000))
+          && (request.resource.data.get('statusCode', null) == null
+              || (isInt(request.resource.data.statusCode)
+                  && request.resource.data.statusCode >= 0
+                  && request.resource.data.statusCode <= 599))
+          && (request.resource.data.get('value', null) == null
+              || (isNumber(request.resource.data.value)
+                  && request.resource.data.value >= 0
+                  && request.resource.data.value <= 1000000))
+          && (request.resource.data.get('usedMb', null) == null
+              || (isNumber(request.resource.data.usedMb)
+                  && request.resource.data.usedMb >= 0
+                  && request.resource.data.usedMb <= 1000000))
+          && (request.resource.data.get('totalMb', null) == null
+              || (isNumber(request.resource.data.totalMb)
+                  && request.resource.data.totalMb >= 0
+                  && request.resource.data.totalMb <= 1000000))
+          && (request.resource.data.get('percentage', null) == null
+              || (isNumber(request.resource.data.percentage)
+                  && request.resource.data.percentage >= 0
+                  && request.resource.data.percentage <= 100))
+          && (request.resource.data.get('currentBattery', null) == null
+              || (isInt(request.resource.data.currentBattery)
+                  && request.resource.data.currentBattery >= 0
+                  && request.resource.data.currentBattery <= 100))
+          && (request.resource.data.get('drainedRecently', null) == null
+              || (isInt(request.resource.data.drainedRecently)
+                  && request.resource.data.drainedRecently >= 0
+                  && request.resource.data.drainedRecently <= 100))
+          && (request.resource.data.get('endpoint', null) != null
+              || request.resource.data.get('metric', null) != null);
+      allow read, update, delete: if false;
+    }
+
+    match /users/{userId}/crash_reports/{reportId} {
+      allow create: if isOwner(userId)
+          && request.resource.data.keys().hasOnly([
+            'exceptionType', 'timestamp', 'platform', 'severity'
+          ])
+          && isString(request.resource.data.get('exceptionType', ''))
+          && request.resource.data.exceptionType.size() > 0
+          && request.resource.data.exceptionType.size() <= 200
+          && isTimestamp(request.resource.data.get('timestamp', null))
+          && request.resource.data.get('platform', '') in [
+            'android', 'ios', 'linux', 'macos', 'windows', 'fuchsia', 'web'
+          ]
+          && request.resource.data.get('severity', '') in ['LOW', 'MEDIUM', 'HIGH'];
+      allow read, update, delete: if false;
+    }
+
+    match /users/{userId}/performance_alerts/{alertId} {
+      allow create: if isOwner(userId)
+          && request.resource.data.keys().hasOnly([
+            'metric', 'value', 'endpoint', 'timestamp', 'severity'
+          ])
+          && isString(request.resource.data.get('metric', ''))
+          && request.resource.data.metric.size() <= 100
+          && isNumber(request.resource.data.get('value', null))
+          && request.resource.data.value >= 0
+          && request.resource.data.value <= 1000000
+          && (request.resource.data.get('endpoint', null) == null
+              || (isString(request.resource.data.endpoint)
+                  && request.resource.data.endpoint.size() <= 500))
+          && isTimestamp(request.resource.data.get('timestamp', null))
+          && request.resource.data.get('severity', '')
+               in ['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'];
+      allow read, update, delete: if false;
+    }
+
+    match /users/{userId}/user_sessions/{sessionId} {
+      allow create: if isOwner(userId)
+          && request.resource.data.keys().hasOnly([
+            'event', 'timestamp', 'platform', 'sessionDurationSeconds'
+          ])
+          && request.resource.data.get('event', '') in ['session_start', 'session_end']
+          && isTimestamp(request.resource.data.get('timestamp', null))
+          && (request.resource.data.get('platform', null) == null
+              || request.resource.data.platform in [
+                'android', 'ios', 'linux', 'macos', 'windows', 'fuchsia', 'web'
+              ])
+          && (request.resource.data.get('sessionDurationSeconds', null) == null
+              || (isInt(request.resource.data.sessionDurationSeconds)
+                  && request.resource.data.sessionDurationSeconds >= 0
+                  && request.resource.data.sessionDurationSeconds <= 604800));
+      allow read, update, delete: if false;
+    }
+
     match /users/{userId}/ai_content/{type}/{date} {
       allow read, write: if isOwner(userId) && doesNotTouchCriticalFields();
+    }
+
+    // Owner-scoped feature collections written directly by app screens.
+    match /users/{userId}/{collectionName}/{documentId} {
+      allow read, write: if isOwner(userId)
+          && collectionName in [
+            'budget_data', 'bucketList', 'coachSessions', 'storyChapters',
+            'studySessions', 'tttStats', 'twentyQStats', 'voiceNotes',
+            'wordGame'
+          ];
+    }
+
+    // App-owned profile mirror and nested private content.
+    match /profiles/{userId} {
+      allow read, write: if isOwner(userId);
+    }
+
+    // Sanitized public social profile. Private identity data remains in the
+    // owner-only /users/{uid} document.
+    match /public_profiles/{userId} {
+      allow read: if isAuth();
+      allow create, update: if isOwner(userId)
+          && request.resource.data.keys().hasOnly([
+            'name', 'photoUrl', 'xp', 'level', 'streak', 'updatedAt'
+          ])
+          && isString(request.resource.data.get('name', ''))
+          && request.resource.data.name.size() > 0
+          && request.resource.data.name.size() <= 100
+          && isString(request.resource.data.get('photoUrl', ''))
+          && request.resource.data.photoUrl.size() <= 2000
+          && isInt(request.resource.data.get('xp', null))
+          && request.resource.data.xp >= 0
+          && request.resource.data.xp <= 1000000000
+          && isString(request.resource.data.get('level', ''))
+          && request.resource.data.level.size() <= 100
+          && (request.resource.data.get('streak', null) == null
+              || (isInt(request.resource.data.streak)
+                  && request.resource.data.streak >= 0
+                  && request.resource.data.streak <= 1000000))
+          && isTimestamp(request.resource.data.get('updatedAt', null));
+      allow delete: if isOwner(userId);
+    }
+
+    match /ai_content/{userId}/{contentType}/{documentId} {
+      allow read, write: if isOwner(userId);
+    }
+
+    match /vault/{userId}/notes/{noteId} {
+      allow read, write: if isOwner(userId);
+    }
+
+    // Chat history may be split into user-owned shard documents.
+    match /{collectionName}/{userId}/shards/{shardId} {
+      allow read, write: if isOwner(userId)
+          && (collectionName == 'chats'
+              || collectionName.matches('^chats_[a-zA-Z0-9_-]+$'));
     }
 
     // ─────────────────────────────────────────────────────────
@@ -334,36 +687,96 @@ service cloud.firestore {
     // AK2: Immutable critical fields blocked on every write.
     match /users/{userId} {
       allow read: if isOwner(userId);
-      allow write: if isOwner(userId) && doesNotTouchUserCriticalFields();
+      allow write: if isOwner(userId)
+          && doesNotTouchCriticalFieldsForOwner(userId);
     }
 
-    // AK4: Friends — owner or confirmed mutual friend can read
+    match /user_settings_backup/{userId} {
+      allow read: if isOwner(userId);
+      allow write: if isOwner(userId)
+          && (doesNotTouchCriticalFields()
+              || doesNotTouchCriticalFieldsForOwner(userId));
+    }
+
+    match /user_devices/{userId} {
+      allow read: if isOwner(userId);
+      allow write: if isOwner(userId)
+          && (doesNotTouchCriticalFields()
+              || doesNotTouchCriticalFieldsForOwner(userId));
+    }
+
+    // Legacy graph documents are owner-readable but server/administrator
+    // managed. Client friend requests live in the constrained collection below.
     match /friends/{userId} {
-      allow read: if isOwner(userId)
-        || (isAuth() && request.auth.uid in
-              get(/databases/$(database)/documents/friends/$(userId)).data.get('friends', []));
-      allow write: if isOwner(userId) && doesNotTouchCriticalFields();
+      allow read: if isOwner(userId);
+      allow write: if false;
+    }
+
+    // Spark-compatible friend requests: a user may create only their own
+    // outgoing request. Only the named recipient can accept or decline it.
+    match /friend_requests/{requestId} {
+      allow get, list: if isAuth()
+          && request.auth.uid in resource.data.get('participants', []);
+      allow create: if isAuth()
+          && request.resource.data.keys().hasOnly([
+            'senderUid', 'recipientUid', 'participants', 'status', 'requestedAt'
+          ])
+          && request.resource.data.get('senderUid', '') == request.auth.uid
+          && isString(request.resource.data.get('recipientUid', ''))
+          && request.resource.data.recipientUid.size() > 0
+          && request.resource.data.recipientUid.size() <= 128
+          && request.resource.data.recipientUid != request.auth.uid
+          && requestId == request.auth.uid + '_' + request.resource.data.recipientUid
+          && request.resource.data.get('participants', []) == [
+            request.auth.uid, request.resource.data.recipientUid
+          ]
+          && exists(/databases/$(database)/documents/public_profiles/$(request.resource.data.recipientUid))
+          && request.resource.data.get('status', '') == 'pending'
+          && isTimestamp(request.resource.data.get('requestedAt', null));
+      allow update: if isAuth()
+          && resource.data.get('recipientUid', '') == request.auth.uid
+          && resource.data.get('status', '') == 'pending'
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['status', 'respondedAt'])
+          && request.resource.data.get('status', '') in ['accepted', 'declined']
+          && isTimestamp(request.resource.data.get('respondedAt', null));
+      allow delete: if false;
     }
 
     // Leaderboard — public authenticated read, owner-only write
     match /leaderboard/{userId} {
       allow read: if isAuth();
-      allow write: if isOwner(userId) && doesNotTouchCriticalFields();
+      allow create: if isOwner(userId) && isValidLeaderboardEntry(userId);
+      allow update: if isOwner(userId)
+          && doesNotTouchCriticalFields()
+          && isValidLeaderboardEntry(userId);
+      allow delete: if isOwner(userId);
     }
 
-    // Global quests — read-only, system writes only
+    // Global quests are read-only to clients; defaults are bundled locally.
     match /global_quests/{questId} {
       allow read: if isAuth();
       allow write: if false;
     }
 
-    // Quest completions — AK1: validate uid and questId types
+    // Community-reported quest completions are immutable and unique per
+    // user/quest. Counts are public reports, not server-verified achievements.
     match /quest_completions/{docId} {
-      allow read: if isAuth() && request.auth.uid == resource.data.uid;
+      allow read: if isAuth();
       allow create: if isAuth()
-          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.keys().hasOnly([
+            'uid', 'questId', 'questTitle', 'xp', 'completedAt'
+          ])
+          && request.resource.data.get('uid', '') == request.auth.uid
           && isString(request.resource.data.get('questId', ''))
-          && isString(request.resource.data.get('uid', ''));
+          && isAllowedQuestId(request.resource.data.questId)
+          && docId == request.auth.uid + '_' + request.resource.data.questId
+          && isString(request.resource.data.get('questTitle', ''))
+          && request.resource.data.questTitle.size() <= 150
+          && isInt(request.resource.data.get('xp', null))
+          && request.resource.data.xp >= 0
+          && request.resource.data.xp <= 10000
+          && isTimestamp(request.resource.data.get('completedAt', null));
       allow update, delete: if false;
     }
 
@@ -381,7 +794,18 @@ service cloud.firestore {
     }
 
     match /deletion_logs/{docId} {
-      allow read, write: if false;
+      allow read: if false;
+      allow create: if isAuth()
+          && request.resource.data.keys().hasOnly([
+            'uid', 'collections_deleted', 'timestamp', 'source'
+          ])
+          && request.resource.data.get('uid', '') == request.auth.uid
+          && isInt(request.resource.data.get('collections_deleted', null))
+          && request.resource.data.collections_deleted >= 0
+          && request.resource.data.collections_deleted <= 100
+          && isTimestamp(request.resource.data.get('timestamp', null))
+          && request.resource.data.get('source', '') == 'client_reported';
+      allow update, delete: if false;
     }
 
     match /data_exports/{docId} {
@@ -395,29 +819,51 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // User-submitted security reports: bounded, write-only, and scoped to the
+    // caller's UID. They are not server-verified alerts on the Spark plan.
+    match /security_alerts/{userId}/events/{eventId} {
+      allow create: if isOwner(userId)
+          && request.resource.data.keys().hasOnly([
+            'reason', 'details', 'reportedAt', 'source'
+          ])
+          && isString(request.resource.data.get('reason', ''))
+          && request.resource.data.reason.size() > 0
+          && request.resource.data.reason.size() <= 200
+          && request.resource.data.get('details', {}) is map
+          && request.resource.data.details.size() <= 10
+          && isTimestamp(request.resource.data.get('reportedAt', null))
+          && request.resource.data.get('source', '') == 'client_reported';
+      allow read, update, delete: if false;
+    }
+
     // ─────────────────────────────────────────────────────────
     // ANALYTICS & MONITORING
     // ─────────────────────────────────────────────────────────
 
-    // AK1 + AK5: Analytics events — validate userId/eventType + rate limit
-    match /analytics_events/{eventId} {
+    // Legacy aggregate collections are denied to clients. New client
+    // telemetry is written under /users/{uid}/... and is client write-only.
+    match /analytics_events/{eventId} { allow read, write: if false; }
+    match /performance_metrics/{metricId} { allow read, write: if false; }
+    match /performance_alerts/{alertId} { allow read, write: if false; }
+
+    // Authenticated users may submit their own achievement-validation
+    // request; an authorized operator must review it.
+    match /achievement_requests/{requestId} {
       allow create: if isAuth()
-          && request.resource.data.userId == request.auth.uid
-          && isString(request.resource.data.get('eventType', ''))
-          && isNotRateLimited();
-      allow read: if false;
+          && request.resource.data.keys().hasOnly([
+            'uid', 'achievementId', 'evidence', 'requestedAt', 'status'
+          ])
+          && request.resource.data.get('uid', '') == request.auth.uid
+          && isString(request.resource.data.get('achievementId', ''))
+          && request.resource.data.get('achievementId', '').size() <= 100
+          && request.resource.data.get('evidence', {}) is map
+          && request.resource.data.get('requestedAt', null) is timestamp
+          && request.resource.data.get('status', '') == 'pending';
+      allow get: if isAuth() && resource.data.get('uid', '') == request.auth.uid;
+      allow list, update, delete: if false;
     }
 
-    match /performance_metrics/{metricId} {
-      allow read: if isAuth();
-      allow write: if false;
-    }
-
-    match /crash_reports/{reportId} {
-      allow create: if isAuth()
-          && isString(request.resource.data.get('error', ''));
-      allow read: if false;
-    }
+    match /crash_reports/{reportId} { allow read, write: if false; }
 
     // ─────────────────────────────────────────────────────────
     // NOTIFICATIONS & MESSAGING
@@ -553,9 +999,8 @@ service cloud.firestore {
     }
 
     // ─────────────────────────────────────────────────────────
-    // AK5: RATE LIMITING COUNTER
-    // Written exclusively by Cloud Functions / Admin SDK.
-    // Client may read its own counter (needed by isNotRateLimited()).
+    // Optional RATE LIMITING COUNTER for a separately managed server process.
+    // This Spark-only configuration has no client write path for this record.
     // ─────────────────────────────────────────────────────────
 
     match /rate_limit/{userId} {
@@ -564,7 +1009,7 @@ service cloud.firestore {
     }
 
     // ─────────────────────────────────────────────────────────
-    // TTL POLICIES (enforced by Cloud Functions)
+    // TTL POLICIES (not enforced by this Spark-only client configuration)
     // ─────────────────────────────────────────────────────────
     // analytics_events:         90 days  (__ttl field)
     // crash_reports:            30 days

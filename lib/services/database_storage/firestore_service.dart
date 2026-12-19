@@ -2817,10 +2817,10 @@ class FirestoreService {
   /// Generates a short 6-char invite code.
   static String _generateCode() {
     const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-    final rng = DbClock.nowUtc().microsecondsSinceEpoch;
+    final rng = Random.secure();
     return List.generate(
       6,
-      (_) => chars[rng.hashCode.abs() % chars.length],
+      (_) => chars[rng.nextInt(chars.length)],
     ).join();
   }
 
