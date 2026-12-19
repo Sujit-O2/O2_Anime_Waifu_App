@@ -23,8 +23,9 @@ import android.os.Build
  */
 object NotificationEnhancer {
 
-    private fun appIcon(context: Context): Bitmap {
-        val original = BitmapFactory.decodeResource(context.resources, R.mipmap.ic_launcher)
+    private fun personaIcon(context: Context): Bitmap {
+        val profile = NativeWaifuProfiles.current(context)
+        val original = BitmapFactory.decodeResource(context.resources, profile.launcherIcon)
         return createRoundedBitmap(original, 80)
     }
 
@@ -55,7 +56,7 @@ object NotificationEnhancer {
         val collapsedView = android.widget.RemoteViews(context.packageName, R.layout.notification_custom)
         val expandedView = android.widget.RemoteViews(context.packageName, R.layout.notification_custom_expanded)
         
-        val icon = appIcon(context)
+        val icon = personaIcon(context)
         val timeStr = java.text.SimpleDateFormat("h:mm a", java.util.Locale.getDefault()).format(java.util.Date())
         
         // Collapsed view
@@ -95,7 +96,7 @@ object NotificationEnhancer {
         actions: List<Pair<String, PendingIntent>> = emptyList(),
         themeColors: ThemeColorManager.ThemeColors
     ): NotificationCompat.Builder {
-        val largeIcon = appIcon(context)
+        val largeIcon = personaIcon(context)
 
         val builder = NotificationCompat.Builder(context, channelId)
             .setContentTitle(title)
@@ -133,7 +134,7 @@ object NotificationEnhancer {
             .setContentTitle(title)
             .setContentText("$progress% complete")
             .setSmallIcon(waifuSmallIcon())
-            .setLargeIcon(appIcon(context))
+            .setLargeIcon(personaIcon(context))
             .setOngoing(true)
             .setColor(themeColors.accentColor)
             .setColorized(false)
@@ -159,7 +160,7 @@ object NotificationEnhancer {
             .setContentTitle(title)
             .setContentText(summary)
             .setSmallIcon(waifuSmallIcon())
-            .setLargeIcon(appIcon(context))
+            .setLargeIcon(personaIcon(context))
             .setColor(themeColors.primaryColor)
             .setColorized(false)
             .setStyle(NotificationCompat.BigTextStyle()
@@ -184,7 +185,7 @@ object NotificationEnhancer {
             .setContentTitle(title)
             .setContentText(message)
             .setSmallIcon(waifuSmallIcon())
-            .setLargeIcon(appIcon(context))
+            .setLargeIcon(personaIcon(context))
             .setColor(themeColors.primaryColor)
             .setColorized(false)
             .setGroup(groupKey)
@@ -216,7 +217,7 @@ object NotificationEnhancer {
             .setContentTitle(title)
             .setContentText("${messages.size} messages")
             .setSmallIcon(waifuSmallIcon())
-            .setLargeIcon(appIcon(context))
+            .setLargeIcon(personaIcon(context))
             .setColor(themeColors.primaryColor)
             .setColorized(false)
             .setStyle(inboxStyle)
@@ -238,7 +239,7 @@ object NotificationEnhancer {
             .setContentTitle(title)
             .setContentText(message)
             .setSmallIcon(waifuSmallIcon())
-            .setLargeIcon(appIcon(context))
+            .setLargeIcon(personaIcon(context))
             .setColor(themeColors.accentColor)
             .setColorized(false)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
@@ -271,7 +272,7 @@ object NotificationEnhancer {
             setSpan(ForegroundColorSpan(themeColors.accentColor), 0, length, 0)
         }
 
-        val largeIcon = appIcon(context)
+        val largeIcon = personaIcon(context)
         
         return NotificationCompat.Builder(context, channelId)
             .setContentTitle(styledTitle)
@@ -308,7 +309,7 @@ object NotificationEnhancer {
             .setContentTitle(title)
             .setContentText(message)
             .setSmallIcon(waifuSmallIcon())
-            .setLargeIcon(appIcon(context))
+            .setLargeIcon(personaIcon(context))
             .setColor(themeColors.primaryColor)
             .setColorized(false)
             .setStyle(NotificationCompat.BigTextStyle()

@@ -36,7 +36,7 @@ object NativeWaifuProfiles {
             accentColor = 0xFF7DD8FF.toInt(),
             primaryColor = 0xFF276C9B.toInt(),
             launcherIcon = R.mipmap.ic_launcher_rem,
-            avatarAsset = "flutter_assets/assets/img/rem/avatar.jpg",
+            avatarAsset = "flutter_assets/assets/img/rem/avatar.webp",
             overlayHint = "Ask Rem anything...",
         )
         "celty" -> NativeWaifuProfile(
@@ -45,7 +45,7 @@ object NativeWaifuProfiles {
             accentColor = 0xFF00E5FF.toInt(),
             primaryColor = 0xFF006064.toInt(),
             launcherIcon = R.mipmap.ic_launcher_celty,
-            avatarAsset = "flutter_assets/assets/img/celty/avatar.jpg",
+            avatarAsset = "flutter_assets/assets/img/celty/avatar.webp",
             overlayHint = "Ask Celty anything...",
         )
         "mikasa" -> NativeWaifuProfile(
@@ -54,7 +54,7 @@ object NativeWaifuProfiles {
             accentColor = 0xFFFF6D00.toInt(),
             primaryColor = 0xFF8E2400.toInt(),
             launcherIcon = R.mipmap.ic_launcher_mikasa,
-            avatarAsset = "flutter_assets/assets/img/mikasa/avatar.jpg",
+            avatarAsset = "flutter_assets/assets/img/mikasa/avatar.webp",
             overlayHint = "Ask Mikasa anything...",
         )
         else -> NativeWaifuProfile(
@@ -63,7 +63,7 @@ object NativeWaifuProfiles {
             accentColor = 0xFFFF1744.toInt(),
             primaryColor = 0xFFB0003A.toInt(),
             launcherIcon = R.mipmap.ic_launcher_zero_two,
-            avatarAsset = "flutter_assets/assets/img/zero_two/avatar.jpg",
+            avatarAsset = "flutter_assets/assets/img/zero_two/avatar.webp",
             overlayHint = "Ask Zero Two anything...",
         )
     }

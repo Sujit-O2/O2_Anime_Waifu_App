@@ -883,14 +883,18 @@ class MainActivity : AudioServiceFragmentActivity() {
     }
 
     private fun setLauncherAppName(name: String): Boolean {
-        return try {
-            @Suppress("DEPRECATION")
-            val appInfo = packageManager.getApplicationInfo(packageName, 0)
-            appInfo.labelRes = 0
-            true
-        } catch (_: Exception) {
-            false
+        // Launcher labels come from the enabled activity-alias manifest entry.
+        // Android does not expose a supported API for mutating an installed
+        // package's application label at runtime, so select the matching
+        // built-in alias instead of mutating the transient ApplicationInfo.
+        val waifuId = when (name.trim().lowercase()) {
+            "zero two" -> "zero_two"
+            "rem" -> "rem"
+            "celty", "celty sturluson" -> "celty"
+            "mikasa", "mikasa ackerman" -> "mikasa"
+            else -> return false
         }
+        return switchLauncherIcon(waifuId)
     }
 
     private fun componentEnabled(

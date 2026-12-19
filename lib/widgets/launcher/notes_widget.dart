@@ -147,10 +147,13 @@ class _NotesWidgetState extends State<NotesWidget>
   @override
   Widget build(BuildContext context) {
     return PremiumGlassCard(
-      gradient: const LinearGradient(
+      gradient: LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
-        colors: [LauncherColors.secondary, Color(0xFF7C3AED)],
+        colors: [
+          LauncherColors.secondary,
+          Theme.of(context).colorScheme.tertiary,
+        ],
       ),
       accentColor: GlassAccents.purple,
       child: Column(

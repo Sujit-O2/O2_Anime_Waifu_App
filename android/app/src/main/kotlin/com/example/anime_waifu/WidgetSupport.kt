@@ -11,8 +11,7 @@ import android.widget.RemoteViews
 import kotlin.math.roundToInt
 
 internal object WidgetSupport {
-    @Volatile
-    private var cachedWaifuBackground: Bitmap? = null
+    private val cachedWaifuBackgrounds = mutableMapOf<String, Bitmap>()
 
     fun launchAppPendingIntent(context: Context, requestCode: Int = 0): PendingIntent {
         val intent = Intent(context, MainActivity::class.java).apply {
@@ -33,18 +32,21 @@ internal object WidgetSupport {
     }
 
     fun setWaifuBackground(context: Context, views: RemoteViews, imageViewId: Int) {
-        val bitmap = cachedWaifuBackground ?: synchronized(this) {
-            cachedWaifuBackground ?: runCatching {
-                context.assets.open("flutter_assets/assets/img/zero_two/avatar.jpg").use {
+        val profile = NativeWaifuProfiles.current(context)
+        val bitmap = synchronized(this) {
+            cachedWaifuBackgrounds[profile.id] ?: runCatching {
+                context.assets.open(profile.avatarAsset).use {
                     BitmapFactory.decodeStream(
                         it,
                         null,
                         BitmapFactory.Options().apply { inSampleSize = 8 },
                     )
                 }
-            }.getOrNull()?.also { cachedWaifuBackground = it }
+            }.getOrNull()?.also { cachedWaifuBackgrounds[profile.id] = it }
+                ?: BitmapFactory.decodeResource(context.resources, profile.launcherIcon)
+                    .also { cachedWaifuBackgrounds[profile.id] = it }
         }
-        if (bitmap != null) views.setImageViewBitmap(imageViewId, bitmap)
+        views.setImageViewBitmap(imageViewId, bitmap)
     }
 
     fun readString(value: String?, fallback: String): String {

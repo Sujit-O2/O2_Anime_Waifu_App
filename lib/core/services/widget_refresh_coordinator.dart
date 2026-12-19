@@ -12,7 +12,6 @@ import 'package:anime_waifu/services/games_gamification/streak_service.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:anime_waifu/services/utilities_core/home_widget_service.dart';
 import 'package:anime_waifu/services/utilities_core/quote_service.dart';
-import 'package:anime_waifu/services/utilities_core/weather_service.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/core/widgets/launcher_experience/widget_refresh_debouncer.dart';
 
@@ -37,15 +36,11 @@ class WidgetRefreshCoordinator {
 
   /// Fetches weather directly from OpenWeatherMap and pushes to widget
   static Future<void> refreshWeatherWidget() async {
-    if (!WeatherService.isConfigured) {
-      AppLogger.info('Weather', 'OPENWEATHER_API_KEY not set, skipping');
-      return;
-    }
     try {
-      final apiKey =
-          (const bool.hasEnvironment('OPENWEATHER_API_KEY') ? const String.fromEnvironment('OPENWEATHER_API_KEY') : null)?.replaceAll('"', '').trim() ?? '';
+      final config = sl<AppConfig>();
+      final apiKey = await config.readSecret('OPENWEATHER_API_KEY');
       if (apiKey.isEmpty) return;
-      final baseUrl = resolveWeatherBaseUrl(sl<AppConfig>());
+      final baseUrl = resolveWeatherBaseUrl(config);
       final uri = Uri.parse(
         '$baseUrl?q=${sl<UserSettingsRepository>().defaultCity}&appid=$apiKey&units=metric&lang=en',
       );
@@ -107,11 +102,7 @@ class WidgetRefreshCoordinator {
       final streak = streakInfo.current > 0
           ? streakInfo.current
           : svc.streakDays;
-      await HomeWidgetService.updateStreakAndMood(
-        streak,
-        moodName,
-        moodEmoji,
-      );
+      await HomeWidgetService.updateStreakAndMood(streak, moodName, moodEmoji);
       // Assistant widget: live battery + same streak/mood, plus arming
       // the one-tap voice button on every refresh cycle.
       final batteryLevel = BatteryAwareService.instance.batteryLevel;

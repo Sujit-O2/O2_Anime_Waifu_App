@@ -13,6 +13,19 @@ import android.util.Log
 class AssistantShortcutActivity : Activity() {
     companion object {
         private const val TAG = "AssistantShortcut"
+        private const val EXPECTED_ACTION =
+            "com.example.anime_waifu.ACTION_ASSISTANT_POPUP_SHORTCUT"
+
+        // SEC-EXPORT-02: only the app itself (and the system launcher / shortcut
+        // manager) may invoke this activity.  Callers with a known package are
+        // allowed; anything else is denied.  The system launcher and
+        // ShortcutManager deliver intents with a null/empty referrer package,
+        // which is also explicitly allowed.
+        private val ALLOWED_CALLER_PACKAGES = setOf(
+            "com.example.anime_waifu",   // in-app deep-links
+            "com.android.launcher",      // AOSP launcher
+            "com.google.android.apps.nexuslauncher", // Pixel launcher
+        )
     }
 
     private fun getCurrentWaifuName(): String {
@@ -25,6 +38,23 @@ class AssistantShortcutActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        // SEC-EXPORT-02a: action must match exactly — checked before any other work.
+        if (intent?.action != EXPECTED_ACTION) {
+            Log.w(TAG, "Rejected: unexpected action=${intent?.action}")
+            finish()
+            return
+        }
+
+        // SEC-EXPORT-02b: validate caller package.
+        // referrer is null when invoked from the system ShortcutManager — that
+        // is the normal path and is intentionally allowed.
+        val callerPkg = referrer?.host   // "android-app://com.example..." → host
+        if (callerPkg != null && callerPkg !in ALLOWED_CALLER_PACKAGES) {
+            Log.w(TAG, "Rejected: unexpected caller package=$callerPkg")
+            finish()
+            return
+        }
 
         val canDraw = AssistantOverlayController.canDrawOverlays(this)
         Log.e(TAG, "canDrawOverlays=$canDraw")
