@@ -117,7 +117,8 @@ class _AppBootstrapState extends State<_AppBootstrap> {
       final activeCompanion = companionProfiles.active;
       // If the active companion is a custom persona (e.g. non-waifu), preserve it.
       // Otherwise, the saved waifu identity is the single source of truth.
-      final effectiveId = (activeCompanion != null &&
+      final effectiveId =
+          (activeCompanion != null &&
               !WaifuProfiles.all.any((p) => p.id == activeCompanion.personaId))
           ? activeCompanion.personaId
           : currentWaifuId;
@@ -129,10 +130,7 @@ class _AppBootstrapState extends State<_AppBootstrap> {
           clearManualAccent: false,
         );
       } catch (e, st) {
-        AppLogger.warn(
-          'AppBootstrap',
-          'Waifu profile apply skipped: $e\n$st',
-        );
+        AppLogger.warn('AppBootstrap', 'Waifu profile apply skipped: $e\n$st');
       }
     } on TimeoutException catch (e, st) {
       AppLogger.error('AppBootstrap', 'Provider init timed out', e, st);
@@ -151,10 +149,12 @@ class _AppBootstrapState extends State<_AppBootstrap> {
   Widget build(BuildContext context) {
     final future = _initializationFuture;
     if (future == null) {
-      return const Material(
+      return Material(
         color: LauncherColors.surfaceDark,
         child: Center(
-          child: CircularProgressIndicator(color: Colors.pinkAccent),
+          child: CircularProgressIndicator(
+            color: WaifuProfiles.current.accentColor,
+          ),
         ),
       );
     }
@@ -162,10 +162,12 @@ class _AppBootstrapState extends State<_AppBootstrap> {
       future: future,
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {
-          return const Material(
+          return Material(
             color: LauncherColors.surfaceDark,
             child: Center(
-              child: CircularProgressIndicator(color: Colors.pinkAccent),
+              child: CircularProgressIndicator(
+                color: Theme.of(context).colorScheme.primary,
+              ),
             ),
           );
         }

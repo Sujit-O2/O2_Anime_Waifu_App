@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import 'constants.dart';
@@ -365,6 +366,8 @@ extension BuildContextExtensions on BuildContext {
 
   /// Push to route
   Future<T?> pushNamed<T>(String routeName, {Object? arguments}) {
+    final router = GoRouter.maybeOf(this);
+    if (router != null) return router.push<T>(routeName, extra: arguments);
     return Navigator.of(this).pushNamed<T>(routeName, arguments: arguments);
   }
 

@@ -1,41 +1,46 @@
 // GoRouter adapter for the existing AppRouter route table.
 //
 // Every entry in [AppRouter.routes] becomes a `GoRoute` whose path is the
-// registered route name. Navigation stays `Navigator.pushNamed(...)` — the
-// adapter only supplies the `RouterDelegate` that MaterialApp.router needs,
-// so the 46 existing pushNamed call sites keep working unchanged.
+// registered route name. AppRouter.push/go are the navigation helpers; screens
+// should not call Navigator.pushNamed directly.
 //
-// Deep links (notification payloads, FcmService) arrive as route names and
-// resolve through [AppRouter.resolveRouteName] exactly as before.
+// External names (notification payloads, widget intents and deep links) are
+// resolved once by [resolveGoRedirectLocation] before route matching.
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:anime_waifu/core/observability/observability_navigator_observer.dart';
 import 'package:anime_waifu/core/router/app_router.dart';
 
+String? resolveGoRedirectLocation(Uri uri) {
+  final resolved = AppRouter.resolveExternalRouteName(uri.toString());
+  if (resolved == null || resolved == uri.path) return null;
+  final redirect = StringBuffer(resolved);
+  if (uri.query.isNotEmpty) redirect.write('?${uri.query}');
+  if (uri.fragment.isNotEmpty) redirect.write('#${uri.fragment}');
+  return redirect.toString();
+}
+
 /// Builds the app's [GoRouter] from [AppRouter.routes].
 ///
 /// The root (`/`) entry maps to the launcher home; every other route keeps
-/// its registered name as the path. Unknown paths fall back to
-/// [AppRouter.onUnknownRoute] via a catch-all redirect.
+/// its registered name as the path. Unknown paths are rendered by the
+/// GoRouter error builder.
 GoRouter buildAppRouter() {
   final routes = <RouteBase>[
-    GoRoute(
-      path: '/',
-      redirect: (context, state) => AppRouter.launcherHome,
-    ),
+    GoRoute(path: '/', redirect: (context, state) => AppRouter.launcherHome),
     for (final MapEntry<String, WidgetBuilder> entry
         in AppRouter.routes.entries)
       GoRoute(
         path: entry.key,
-        builder: (context, state) => RepaintBoundary(
-          child: entry.value(context),
-        ),
+        builder: (context, state) =>
+            RepaintBoundary(child: entry.value(context)),
       ),
   ];
 
   return GoRouter(
     routes: routes,
+    redirect: (context, state) => resolveGoRedirectLocation(state.uri),
     initialLocation: AppRouter.launcherHome,
     observers: <NavigatorObserver>[ObservabilityNavigatorObserver()],
     errorBuilder: (context, state) => Scaffold(

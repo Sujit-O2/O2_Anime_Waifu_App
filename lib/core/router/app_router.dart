@@ -259,6 +259,7 @@ import 'package:anime_waifu/screens/admin/crash_reporting_page.dart';
 import 'package:anime_waifu/screens/admin/performance_monitoring_page.dart';
 import 'package:anime_waifu/screens/admin/achievement_manager_page.dart';
 import 'package:anime_waifu/screens/admin/ab_testing_page.dart';
+import 'package:anime_waifu/screens/admin/qa_tools_screen.dart';
 
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -270,22 +271,36 @@ import 'package:anime_waifu/services/security/dev_mode_guard.dart';
 /// ─────────────────────────────────────────────────────────────────────────────
 /// AppRouter
 ///
-/// Centralized named-route registry. Replaces hundreds of inline
-/// MaterialPageRoute constructors scattered through the drawer and screens
-/// with clean Navigator.pushNamed() calls.
+/// Centralized route registry used by the GoRouter adapter.
 /// ─────────────────────────────────────────────────────────────────────────────
-// TODO: Migrate to go_router
 // TODO: Organize into sub-sections with barrel files
 class AppRouter {
   AppRouter._();
 
   static Future<T?> push<T extends Object?>(
     BuildContext context,
-    String routeName,
-  ) {
+    String routeName, {
+    Object? arguments,
+  }) {
     final router = GoRouter.maybeOf(context);
-    if (router != null) return router.push<T>(routeName);
-    return Navigator.of(context).pushNamed<T>(routeName);
+    final resolvedName = resolveRouteName(routeName);
+    if (router != null) return router.push<T>(resolvedName, extra: arguments);
+    return Navigator.of(
+      context,
+    ).pushNamed<T>(resolvedName, arguments: arguments);
+  }
+
+  /// Replaces the current GoRouter location and clears the previous stack.
+  static void go(BuildContext context, String routeName) {
+    final router = GoRouter.maybeOf(context);
+    final resolvedName = resolveRouteName(routeName);
+    if (router != null) {
+      router.go(resolvedName);
+      return;
+    }
+    Navigator.of(
+      context,
+    ).pushNamedAndRemoveUntil(resolvedName, (route) => false);
   }
 
   // ── Route Names ─────────────────────────────────────────────────────────
@@ -557,6 +572,7 @@ class AppRouter {
   static const String performanceMonitoring = '/performance-monitoring';
   static const String achievementManager = '/achievement-manager';
   static const String abTesting = '/ab-testing';
+  static const String qaTools = '/admin/qa_tools';
 
   // ── Route Map ───────────────────────────────────────────────────────────
   static Map<String, WidgetBuilder> get routes => {
@@ -820,14 +836,15 @@ class AppRouter {
     AppRouter.performanceMonitoring: (_) => const PerformanceMonitoringPage(),
     AppRouter.achievementManager: (_) => const AchievementManagerPage(),
     AppRouter.abTesting: (_) => const ABTestingPage(),
+    AppRouter.qaTools: (_) => const QaToolsScreen(),
   };
 
   /// N9: routes whose screen cannot be built from the route name alone.
   ///
   /// These screens take required constructor arguments and are therefore
   /// pushed with an explicit `MaterialPageRoute` (or a static factory) instead
-  /// of `Navigator.pushNamed`. They are the inventory a future declarative
-  /// router has to cover with typed parameters — see
+  /// of `Navigator.pushNamed`. They are the inventory a future typed route
+  /// layer has to cover — see
   /// `docs/go_router_migration_plan.md`.
   ///
   /// Named routes currently registered in [routes]: **none**. Every builder in
@@ -857,9 +874,8 @@ class AppRouter {
   /// N9: machine-readable metadata for every named route.
   ///
   /// Built from [routes] so it can never drift from the actual registry, with
-  /// [requiresArgs] filled in from [argTakingScreens]. Purely additive: [routes]
-  /// and [onGenerateRoute] keep their current shape until the migration
-  /// described in `docs/go_router_migration_plan.md` actually happens.
+  /// [requiresArgs] filled in from [argTakingScreens]. [routes] remains the
+  /// source consumed by the GoRouter adapter.
   static Map<String, AppRouteSpec> get routeSpecs => <String, AppRouteSpec>{
     for (final MapEntry<String, WidgetBuilder> entry in routes.entries)
       entry.key: AppRouteSpec(
@@ -873,83 +889,55 @@ class AppRouter {
   static bool requiresRouteArgs(String routeName) =>
       argTakingScreens.any((ArgTakingScreen s) => s.routeName == routeName);
 
-  /// N9: legacy route name → canonical replacement.
+  /// N9: external route name → canonical registered route.
   ///
-  /// Empty on purpose: no route has been renamed yet. During the migration this
-  /// is the single source of truth for keeping deep links (notification
-  /// payloads send a route *name*, see `FcmService`) working after a route is
-  /// renamed to a path-style URL.
-  static const Map<String, String> legacyRouteRedirects = <String, String>{};
+  /// Notification payloads, widget intents and deep links store these strings
+  /// outside the app, so an entry is permanent once it ships. Only names that
+  /// are not already canonical belong here; canonical names stay as the wire
+  /// format and need no redirect.
+  static const Map<String, String> legacyRouteRedirects = <String, String>{
+    '/home': launcherHome,
+    '/voice_chat': voiceCall,
+    'voice_chat': voiceCall,
+  };
 
-  /// Resolves [routeName] through [legacyRouteRedirects]. Renamed routes can be
-  /// kept reachable from old notification payloads and bookmarks.
+  /// Resolves an externally supplied route name to its canonical route.
   static String resolveRouteName(String? routeName) {
     if (routeName == null) return '';
-    return legacyRouteRedirects[routeName] ?? routeName;
+    final name = routeName.trim();
+    if (name.isEmpty) return '';
+    return legacyRouteRedirects[name] ?? name;
   }
 
-  /// Page transition for named routes.
-  ///
-  /// N8: the animation now comes from the app's `PageTransitionsTheme`
-  /// (see `AppThemes._build`) instead of a bespoke slide + fade + scale
-  /// composition, so every platform gets its Material 3 transition — including
-  /// the Android predictive-back gesture — from a single place.
-  ///
-  /// The public shape is unchanged on purpose: notification taps
-  /// (`FcmService`) call this with a bare `RouteSettings(name: route)`, so it
-  /// must keep returning a pushable `Route<dynamic>` for any known name and
-  /// falling back to [onUnknownRoute] for unknown ones.
-  static Route<dynamic>? onGenerateRoute(RouteSettings settings) {
-    // N9: `legacyRouteRedirects` is empty today, so this is an identity lookup —
-    // it exists so a renamed route can keep resolving old notification payloads.
-    final builder = routes[resolveRouteName(settings.name)];
-    if (builder == null) {
-      return onUnknownRoute(settings);
+  /// Whether [routeName] has a registered builder.
+  static bool isRegisteredRoute(String? routeName) =>
+      routeName != null && routes.containsKey(routeName);
+
+  /// Resolves notification/deep-link inputs, including `scheme://host/path`
+  /// forms, to a registered canonical route.
+  static String? resolveExternalRouteName(String? raw) {
+    final value = raw?.trim();
+    if (value == null || value.isEmpty) return null;
+
+    var candidate = value;
+    final normalized = value.replaceFirst(
+      RegExp(r'^anime_waifu://', caseSensitive: false),
+      'app://',
+    );
+    final uri = Uri.tryParse(normalized);
+    if (uri != null && (uri.hasScheme || uri.host.isNotEmpty)) {
+      candidate = uri.path.isEmpty ? '/${uri.host}' : uri.path;
     }
 
-    late final PageRouteBuilder<dynamic> route;
-    route = PageRouteBuilder<dynamic>(
-      settings: settings,
-      transitionDuration: const Duration(milliseconds: 300),
-      reverseTransitionDuration: const Duration(milliseconds: 250),
-      maintainState: true,
-      pageBuilder: (context, _, _) => RepaintBoundary(child: builder(context)),
-      transitionsBuilder: (context, animation, secondaryAnimation, child) =>
-          Theme.of(context).pageTransitionsTheme.buildTransitions<dynamic>(
-            route,
-            context,
-            animation,
-            secondaryAnimation,
-            child,
-          ),
-    );
-    return route;
+    final resolved = resolveRouteName(candidate);
+    return isRegisteredRoute(resolved) ? resolved : null;
   }
 
-  static Route<dynamic> onUnknownRoute(RouteSettings settings) {
-    return MaterialPageRoute<void>(
-      settings: settings,
-      builder: (_) => Scaffold(
-        appBar: AppBar(title: const Text('Page not found')),
-        body: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Text(
-              'Route "${settings.name ?? 'unknown'}" is not available.',
-              textAlign: TextAlign.center,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
 }
 
 /// Metadata for one entry of the named-route registry (N9).
 ///
-/// Deliberately additive and decoupled from any particular router package: the
-/// declarative-router migration described in `docs/go_router_migration_plan.md`
-/// consumes these specs, while the app keeps running on Navigator 1.0.
+/// Metadata for route inspection and migration compatibility.
 @immutable
 class AppRouteSpec {
   const AppRouteSpec({

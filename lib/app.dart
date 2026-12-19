@@ -16,6 +16,7 @@ import 'package:anime_waifu/core/notifiers/theme_notifiers.dart'
 import 'package:anime_waifu/core/widgets/global_safe_area.dart';
 import 'package:anime_waifu/core/widgets/status_bar_scrim.dart';
 import 'package:anime_waifu/widgets/app_lock_wrapper.dart';
+import 'package:anime_waifu/services/notifications/fcm_service.dart';
 import 'package:anime_waifu/services/security_privacy/app_lock_service.dart';
 import 'package:anime_waifu/widgets/error_boundary.dart';
 
@@ -94,15 +95,21 @@ class VoiceAiApp extends StatefulWidget {
 }
 
 class _VoiceAiAppState extends State<VoiceAiApp> with WidgetsBindingObserver {
+  late final _router = buildAppRouter();
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _applyImmersiveMode();
+    NotificationService().attachRouter(_router);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _applyImmersiveMode();
+    });
   }
 
   @override
   void dispose() {
+    NotificationService().attachRouter(null);
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -176,7 +183,7 @@ class _VoiceAiAppState extends State<VoiceAiApp> with WidgetsBindingObserver {
         themeMode: themeProv.materialThemeMode,
         theme: AppThemes.getLightTheme(themeProv.mode),
         darkTheme: AppThemes.getDarkTheme(themeProv.mode),
-        routerConfig: buildAppRouter(),
+        routerConfig: _router,
       ),
     );
   }
