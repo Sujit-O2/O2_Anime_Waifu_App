@@ -10,6 +10,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/utilities_core/image_gen_service.dart';
 import 'package:anime_waifu/services/security/secure_key_service.dart';
+import 'package:anime_waifu/core/app_config.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 /// AI Anime Art Generator — Generate custom waifu art via AI.
@@ -82,7 +83,7 @@ class _AiArtGeneratorPageState extends State<AiArtGeneratorPage>
       ImageGenProvider.stability,
     ]) {
       controllers[provider] = TextEditingController(
-        text: await SecureKeyService.instance.read(provider.keyName!) ?? '',
+        text: await AppConfig().readSecret(provider.keyName!),
       );
     }
     if (!mounted) {

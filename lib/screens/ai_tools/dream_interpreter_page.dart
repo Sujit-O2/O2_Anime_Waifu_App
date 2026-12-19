@@ -9,6 +9,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:anime_waifu/utils/api_call.dart';
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
+import 'package:anime_waifu/config/app_themes.dart';
 
 class DreamInterpreterPage extends StatefulWidget {
   // TODO: Ensure TextEditingController is disposed
@@ -255,10 +256,18 @@ class _DreamInterpreterPageState extends State<DreamInterpreterPage> {
                                 child: Container(
                                   padding: const EdgeInsets.all(8),
                                   decoration: BoxDecoration(
-                                    gradient: const LinearGradient(
+                                    gradient: LinearGradient(
                                       colors: [
-                                        Color(0xFF7C3AED),
-                                        Color(0xFFDB2777),
+                                        context
+                                            .appTokens
+                                            .heroGradient
+                                            .colors
+                                            .first,
+                                        context
+                                            .appTokens
+                                            .heroGradient
+                                            .colors
+                                            .last,
                                       ],
                                     ),
                                     borderRadius: BorderRadius.circular(12),

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import 'package:anime_waifu/config/app_palette.dart';
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 import 'package:anime_waifu/config/app_themes.dart';
@@ -93,8 +94,8 @@ class _AiPersonalityModesPageState extends State<AiPersonalityModesPage> {
       'traits': <String>['Contrarian', 'Logical', 'Sharp', 'Provocative'],
       'prompt':
           'Challenge every idea the user presents. Push them to think deeper.',
-      'color': const Color(0xFFFF1744),
-      'gradient': const <Color>[Color(0xFFFF1744), Color(0xFFFF5252)],
+      'color': AppPalette.cFFFF1744,
+      'gradient': const <Color>[AppPalette.cFFFF1744, Color(0xFFFF5252)],
     },
   ];
 
