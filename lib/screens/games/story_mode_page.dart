@@ -7,6 +7,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:anime_waifu/utils/api_call.dart';
 import 'dart:async';
+import 'package:anime_waifu/config/app_themes.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
 
 class StoryModePage extends StatefulWidget {
   const StoryModePage({super.key});
@@ -149,8 +151,12 @@ class _StorymodePageState extends State<StoryModePage>
     setState(() => _loading = true);
     try {
       final ctx = _chapters.map((c) => c['text']).join('\n\n');
-      final prompt = initial != null
-          ? 'You are a narrator continuing a romantic adventure story featuring Zero Two (from Darling in the FranXX) and Darling. Start the story from this scene: "$initial". Write the first chapter in ~100 words with vivid, poetic language. End with "What happens next?" '
+      final companionName = WaifuProfiles.current.name;
+      final opening = initial
+          ?.replaceAll('Zero Two', companionName)
+          .replaceAll('Darling', 'you');
+      final prompt = opening != null
+          ? 'You are a narrator continuing a romantic adventure featuring $companionName and the user. Start from this scene: "$opening". Write the first chapter in ~100 words with vivid, poetic language. End with "What happens next?" '
           : 'Continue this story from where it left off:\n\n$ctx\n\nWrite the next chapter (~100 words), maintaining the romantic tone and flowing naturally. End with a choice for the reader.';
       final text = await ApiService().sendConversation([
         {'role': 'user', 'content': prompt},
@@ -438,8 +444,8 @@ class _StorymodePageState extends State<StoryModePage>
                       width: double.infinity,
                       padding: const EdgeInsets.symmetric(vertical: 16),
                       decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [Color(0xFF7C3AED), Color(0xFFDB2777)],
+                        gradient: LinearGradient(
+                          colors: context.appTokens.heroGradient.colors,
                         ),
                         borderRadius: BorderRadius.circular(18),
                         boxShadow: [

@@ -136,7 +136,7 @@ class _NeverHaveIEverPageState extends State<NeverHaveIEverPage>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: V2Theme.surfaceDark,
+      backgroundColor: V2Theme.surfaceDarkOf(context),
       body: WaifuBackground(
         opacity: 0.10,
         tint: const Color(0xFF0A0A14),

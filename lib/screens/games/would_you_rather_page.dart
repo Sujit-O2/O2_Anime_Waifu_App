@@ -118,7 +118,7 @@ class _WouldYouRatherPageState extends State<WouldYouRatherPage>
   Widget build(BuildContext context) {
     final totalVotes = _votesA + _votesB;
     return Scaffold(
-      backgroundColor: V2Theme.surfaceDark,
+      backgroundColor: V2Theme.surfaceDarkOf(context),
       body: WaifuBackground(
         opacity: 0.10,
         tint: const Color(0xFF08100F),

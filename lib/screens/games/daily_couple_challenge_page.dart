@@ -9,6 +9,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
+import 'package:anime_waifu/config/app_themes.dart';
 
 class DailyCoupleChallengePage extends StatefulWidget {
   const DailyCoupleChallengePage({super.key});
@@ -22,7 +23,7 @@ class _DailyCoupleChallengePageState extends State<DailyCoupleChallengePage>
   static const List<Map<String, String>> _challenges = [
     {
       'title': 'Draw each other',
-      'desc': 'Sketch a portrait of Zero Two in 5 minutes.',
+      'desc': 'Sketch a portrait of your companion in 5 minutes.',
     },
     {
       'title': 'Photo challenge',
@@ -39,7 +40,10 @@ class _DailyCoupleChallengePageState extends State<DailyCoupleChallengePage>
       'desc': 'Go for a 10 minute walk and take a photo.',
     },
     {'title': 'Secret message', 'desc': 'Write a short love note and save it.'},
-    {'title': 'Role swap', 'desc': 'Pretend to be Zero Two for 10 minutes.'},
+    {
+      'title': 'Role swap',
+      'desc': 'Pretend to be your companion for 10 minutes.',
+    },
     {'title': 'Workout together', 'desc': 'Do 20 push-ups and log it.'},
     {'title': 'Meditate', 'desc': 'Sit in silence for 5 minutes.'},
   ];
@@ -174,15 +178,15 @@ class _DailyCoupleChallengePageState extends State<DailyCoupleChallengePage>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: V2Theme.surfaceDark,
+      backgroundColor: V2Theme.surfaceDarkOf(context),
       body: Container(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: <Color>[
               Color(0xFF120C1D),
-              V2Theme.surfaceDark,
+              V2Theme.surfaceDarkOf(context),
               Color(0xFF1B1430),
             ],
           ),
@@ -386,8 +390,8 @@ class _DailyCoupleChallengePageState extends State<DailyCoupleChallengePage>
                       width: double.infinity,
                       padding: const EdgeInsets.symmetric(vertical: 18),
                       decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [Color(0xFFDB2777), Color(0xFF7C3AED)],
+                        gradient: LinearGradient(
+                          colors: context.appTokens.heroGradient.colors,
                         ),
                         borderRadius: BorderRadius.circular(20),
                         boxShadow: [

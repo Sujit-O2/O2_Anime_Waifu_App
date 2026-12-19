@@ -9,6 +9,7 @@ import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:anime_waifu/utils/api_call.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 import 'package:anime_waifu/core/async/safe_async.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
 
 class StoryAdventurePage extends StatefulWidget {
   const StoryAdventurePage({super.key});
@@ -39,7 +40,8 @@ class _StoryAdventurePageState extends State<StoryAdventurePage>
       id: 'space',
       emoji: '🚀',
       title: 'Space Mission',
-      description: 'You and Zero Two pilot Strelizia into uncharted territory.',
+      description:
+          'You and your companion explore uncharted territory together.',
       color: Colors.indigo,
     ),
     _StoryScenario(
@@ -67,7 +69,7 @@ class _StoryAdventurePageState extends State<StoryAdventurePage>
       id: 'survival',
       emoji: '🌲',
       title: 'Forest Survival',
-      description: 'Lost together in a magical forest — Zero Two takes charge.',
+      description: 'Lost together in a magical forest, you find a way forward.',
       color: Colors.green,
     ),
     _StoryScenario(
@@ -150,7 +152,7 @@ class _StoryAdventurePageState extends State<StoryAdventurePage>
     });
     try {
       final systemPrompt =
-          'You are Zero Two from DARLING in the FRANXX. '
+          'You are ${WaifuProfiles.current.name}, the user’s companion. '
           'You are narrating an interactive story called "${scenario.title}". '
           'Setting: ${scenario.description} '
           'Start the story with 2-3 vivid sentences, then present 3 short choices for the user labeled A, B, and C. '
@@ -190,7 +192,7 @@ class _StoryAdventurePageState extends State<StoryAdventurePage>
     });
     try {
       final systemPrompt =
-          'You are Zero Two from DARLING in the FRANXX narrating "${_selected!.title}". '
+          'You are ${WaifuProfiles.current.name}, narrating "${_selected!.title}". '
           'Continue the interactive story based on the user\'s choice. '
           'Write 2-3 sentences advancing the plot, then present 3 new choices labeled A, B, C. '
           'Keep the story going for at least 5 exchanges. After that, you may end it with a sweet conclusion.';
@@ -382,7 +384,7 @@ class _StoryAdventurePageState extends State<StoryAdventurePage>
                       ),
                       const SizedBox(width: 12),
                       Text(
-                        'Zero Two is weaving the story~',
+                        '${WaifuProfiles.current.name} is weaving the story~',
                         style: GoogleFonts.outfit(
                           color: Colors.white.withValues(
                             alpha: 0.38,

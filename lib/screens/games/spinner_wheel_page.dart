@@ -105,7 +105,7 @@ class _SpinnerWheelPageState extends State<SpinnerWheelPage>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: V2Theme.surfaceDark,
+      backgroundColor: V2Theme.surfaceDarkOf(context),
       body: WaifuBackground(
         opacity: 0.09,
         tint: AppPalette.cFF0A0714,

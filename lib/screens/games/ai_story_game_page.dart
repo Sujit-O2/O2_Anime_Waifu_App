@@ -167,7 +167,7 @@ class _AiStoryGamePageState extends State<AiStoryGamePage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: V2Theme.surfaceDark,
+      backgroundColor: V2Theme.surfaceDarkOf(context),
       body: SafeArea(
         child: _storyLog.isEmpty ? _buildScenarioPicker() : _buildStoryView(),
       ),
@@ -451,7 +451,7 @@ class _AiStoryGamePageState extends State<AiStoryGamePage> {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: V2Theme.surfaceDark,
+              color: V2Theme.surfaceDarkOf(context),
               border: Border(
                 top: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
               ),

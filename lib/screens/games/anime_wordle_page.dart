@@ -117,7 +117,9 @@ class _AnimeWordlePageState extends State<AnimeWordlePage>
         if (list != null && list.isNotEmpty) {
           final candidate = list[rng.nextInt(list.length)];
           if (candidate is Map) {
-            _target = _AnimeTarget.fromJson(Map<String, dynamic>.from(candidate));
+            _target = _AnimeTarget.fromJson(
+              Map<String, dynamic>.from(candidate),
+            );
           }
         }
       }
@@ -353,10 +355,10 @@ class _AnimeWordlePageState extends State<AnimeWordlePage>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: V2Theme.surfaceDark,
+      backgroundColor: V2Theme.surfaceDarkOf(context),
       body: WaifuBackground(
         opacity: 0.08,
-        tint: V2Theme.surfaceDark,
+        tint: V2Theme.surfaceDarkOf(context),
         child: SafeArea(
           child: Column(
             children: <Widget>[

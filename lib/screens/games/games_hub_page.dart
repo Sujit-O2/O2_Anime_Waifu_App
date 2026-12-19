@@ -78,11 +78,7 @@ class _GamesHubPageState extends State<GamesHubPage> {
         if (!didPop) {
           Navigator.canPop(context)
               ? Navigator.pop(context)
-              : Navigator.pushNamedAndRemoveUntil(
-                  context,
-                  AppRouter.chat,
-                  (r) => false,
-                );
+              : AppRouter.go(context, AppRouter.chat);
         }
       },
       child: Scaffold(
@@ -122,11 +118,7 @@ class _GamesHubPageState extends State<GamesHubPage> {
                       tooltip: 'Back',
                       onPressed: () => Navigator.canPop(context)
                           ? Navigator.pop(context)
-                          : Navigator.pushNamedAndRemoveUntil(
-                              context,
-                              AppRouter.chat,
-                              (r) => false,
-                            ),
+                          : AppRouter.go(context, AppRouter.chat),
                     ),
                   ),
                   flexibleSpace: FlexibleSpaceBar(

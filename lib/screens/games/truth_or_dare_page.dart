@@ -129,7 +129,7 @@ class _TruthOrDarePageState extends State<TruthOrDarePage>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: V2Theme.surfaceDark,
+      backgroundColor: V2Theme.surfaceDarkOf(context),
       body: WaifuBackground(
         opacity: 0.10,
         tint: const Color(0xFF0B0A10),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:anime_waifu/config/app_palette.dart';
+import 'package:anime_waifu/core/router/app_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class UltimatesHubPage extends StatelessWidget {
@@ -161,13 +162,14 @@ class UltimatesHubPage extends StatelessWidget {
 
   Widget _buildCard(BuildContext context, Map<String, dynamic> ult, int index) {
     final color = Color((ult['color'] as num?)?.toInt() ?? 0xFF888888);
-    final tags = (ult['tags'] as List?)?.map((e) => e.toString()).toList() ?? const [];
+    final tags =
+        (ult['tags'] as List?)?.map((e) => e.toString()).toList() ?? const [];
 
     return GestureDetector(
       behavior: HitTestBehavior.translucent,
       onTap: () {
         final route = ult['route'] as String?;
-        if (route != null) Navigator.pushNamed(context, route);
+        if (route != null) AppRouter.push(context, route);
       },
       child: Padding(
         padding: const EdgeInsets.only(bottom: 12),
