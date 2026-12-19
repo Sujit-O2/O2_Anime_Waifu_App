@@ -1581,7 +1581,7 @@ class SystemBackupRestoreVault {
   Future<BackupSnapshot> createEncryptedBackup({
     required Map<String, dynamic> data,
     required String encryptionKeyPhrase,
-    String appVersion = '0.2.22',
+    String appVersion = '1.2.0',
     int schemaVersion = 1,
   }) async {
     final rawJson = jsonEncode(data);

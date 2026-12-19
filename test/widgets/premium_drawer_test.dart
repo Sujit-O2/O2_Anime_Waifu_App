@@ -21,7 +21,7 @@ void main() {
     PackageInfo.setMockInitialValues(
       appName: 'Anime Waifu',
       packageName: 'anime_waifu',
-      version: '0.2.22',
+      version: '1.2.0',
       buildNumber: '1',
       buildSignature: '',
     );

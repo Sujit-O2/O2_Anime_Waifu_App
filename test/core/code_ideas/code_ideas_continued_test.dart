@@ -208,18 +208,18 @@ void main() {
     test('creates exportable diagnostic bundle with system context', () {
       recorder.info('System', 'App initialized');
       final bundle = recorder.createBundle(
-        appVersion: '0.2.22',
+        appVersion: '1.2.0',
         platform: 'android',
         memoryPressureMb: 128.5,
         activeFlags: {'flagA': true, 'flagB': false},
       );
 
-      expect(bundle.appVersion, '0.2.22');
+      expect(bundle.appVersion, '1.2.0');
       expect(bundle.platform, 'android');
       expect(bundle.recentLogs.length, 1);
       final jsonStr = bundle.exportJsonString();
       expect(jsonStr, contains('bundle_'));
-      expect(jsonStr, contains('0.2.22'));
+      expect(jsonStr, contains('1.2.0'));
     });
   });
 

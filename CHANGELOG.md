@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [v1.2.0] — LEO — 2026-12-20
+
+### Major Release
+- Mail Dashboard with sender/receiver identity, delivery metrics, recent mail, and inline template images.
+- Gmail SMTP is the default mail provider; Resend and Brevo remain fallbacks.
+- Launcher orb Settings action, one launcher entry, and fixed Dashboard / Phone Black Box layouts.
+- CPU telemetry uses Android hardware CPU counters with fallback sources.
+- AI provider fallback continues after Kilo and retries reasoning-only empty completions.
+
 ## [v0.2.22] — 2026-12-20
 
 ### Call Monitor and AI Reliability
