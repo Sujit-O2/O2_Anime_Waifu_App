@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:anime_waifu/core/router/app_router.dart';
 import 'package:anime_waifu/core/profile/profile_export_handler.dart';
 import 'package:anime_waifu/services/anime_media/media_source_catalog.dart';
 
@@ -134,7 +135,7 @@ class _DataPrivacyPageState extends State<DataPrivacyPage> {
           OutlinedButton.icon(
             onPressed: _busy
                 ? null
-                : () => Navigator.pushNamed(context, '/e2e-sync'),
+                : () => AppRouter.push(context, '/e2e-sync'),
             icon: const Icon(Icons.qr_code_rounded),
             label: const Text('E2E Encrypted Sync (QR)'),
           ),
@@ -142,7 +143,7 @@ class _DataPrivacyPageState extends State<DataPrivacyPage> {
           OutlinedButton.icon(
             onPressed: _busy
                 ? null
-                : () => Navigator.pushNamed(context, '/privacy-mode'),
+                : () => AppRouter.push(context, '/privacy-mode'),
             icon: const Icon(Icons.privacy_tip_rounded),
             label: const Text('Zero-Telemetry Privacy Mode'),
           ),

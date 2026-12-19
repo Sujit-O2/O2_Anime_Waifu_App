@@ -125,14 +125,12 @@ class AuditLoggingService {
           .orderBy('timestamp', descending: true)
           .limit(limit)
           .get();
-      return snapshot.docs
-          .map((doc) {
-            final data = doc.data();
-            return data is Map
-                ? Map<String, dynamic>.from(data)
-                : <String, dynamic>{};
-          })
-          .toList();
+      return snapshot.docs.map((doc) {
+        final data = doc.data();
+        return data is Map
+            ? Map<String, dynamic>.from(data)
+            : <String, dynamic>{};
+      }).toList();
     } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[AuditLog] Error querying logs: $e');
@@ -237,13 +235,33 @@ class AuditLoggingService {
     Map<String, dynamic>? details,
   }) async {
     try {
-      await _db.collection('security_alerts').add({
-        'uid': uid,
-        'reason': reason,
-        'details': details,
-        'flagged_at': FieldValue.serverTimestamp(),
-        'status': 'pending_review',
-      });
+      if (FirebaseAuth.instance.currentUser?.uid != uid) return;
+      final safeDetails = <String, Object?>{};
+      for (final entry in (details ?? const <String, dynamic>{}).entries.take(
+        10,
+      )) {
+        final key = entry.key.replaceAll(RegExp(r'[^a-zA-Z0-9_]'), '_');
+        final value = entry.value;
+        if (value is String) {
+          safeDetails[key.substring(0, key.length.clamp(0, 40))] = value
+              .substring(0, value.length.clamp(0, 300));
+        } else if (value is num || value is bool) {
+          safeDetails[key.substring(0, key.length.clamp(0, 40))] = value;
+        }
+      }
+      final safeReason = reason.length > 200
+          ? reason.substring(0, 200)
+          : reason;
+      await _db
+          .collection('security_alerts')
+          .doc(uid)
+          .collection('events')
+          .add({
+            'reason': safeReason,
+            'details': safeDetails,
+            'reportedAt': FieldValue.serverTimestamp(),
+            'source': 'client_reported',
+          });
 
       if (kDebugMode)
         AppLogger.debug(

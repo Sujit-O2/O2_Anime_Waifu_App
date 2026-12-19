@@ -78,7 +78,7 @@ class _DataVaultPageState extends State<DataVaultPage>
       label: '?? Secret Notes',
       subtitle: 'PIN-protected private notes',
       icon: Icons.lock_outline,
-      color: Color(0xFFFF0057),
+      color: Colors.transparent,
       collection: 'vault',
       isSingleDoc: true,
       countField: 'notes',
@@ -97,7 +97,7 @@ class _DataVaultPageState extends State<DataVaultPage>
       label: '?? Affection / XP',
       subtitle: 'Relationship XP, streak, level',
       icon: Icons.favorite_outline,
-      color: Color(0xFFFF0057),
+      color: Colors.transparent,
       collection: 'affection',
       isSingleDoc: true,
       isXp: true,
@@ -105,7 +105,7 @@ class _DataVaultPageState extends State<DataVaultPage>
     _VaultDef(
       key: 'memory',
       label: '?? AI Memory',
-      subtitle: 'Facts Zero Two remembers about you',
+      subtitle: 'Facts your companion remembers about you',
       icon: Icons.psychology_outlined,
       color: Colors.deepPurpleAccent,
       collection: 'memory',
@@ -290,7 +290,7 @@ class _DataVaultPageState extends State<DataVaultPage>
     setState(() => _deletingKey = cat.def.key);
     try {
       await _db.collection(cat.def.collection).doc(uid).delete();
-      _snack('? ${cat.def.label} deleted!', cat.def.color);
+      _snack('? ${cat.def.label} deleted!', _resolvedColor(cat.def));
       await _loadStats();
     } catch (e) {
       _snack('? Error: $e', Colors.redAccent);
@@ -362,7 +362,10 @@ class _DataVaultPageState extends State<DataVaultPage>
             AppLogger.debug('Auto', '[DataVault] deleteAll $col failed: $e');
         }
       }
-      _snack('? All data deleted from cloud', const Color(0xFFFF0057));
+      _snack(
+        '? All data deleted from cloud',
+        Theme.of(context).colorScheme.primary,
+      );
       await _loadStats();
     } catch (e) {
       _snack('? Error: $e', Colors.redAccent);
@@ -649,7 +652,12 @@ class _DataVaultPageState extends State<DataVaultPage>
     );
   }
 
+  Color _resolvedColor(_VaultDef def) => def.color == Colors.transparent
+      ? Theme.of(context).colorScheme.primary
+      : def.color;
+
   Widget _buildCategoryCard(_VaultCategory cat) {
+    final color = _resolvedColor(cat.def);
     final isDeleting = _deletingKey == cat.def.key;
     final hasData = cat.count > 0;
     return AnimatedContainer(
@@ -658,11 +666,11 @@ class _DataVaultPageState extends State<DataVaultPage>
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(16),
         color: hasData
-            ? cat.def.color.withValues(alpha: 0.06)
+            ? color.withValues(alpha: 0.06)
             : Colors.white.withValues(alpha: 0.02),
         border: Border.all(
           color: hasData
-              ? cat.def.color.withValues(alpha: 0.25)
+              ? color.withValues(alpha: 0.25)
               : Colors.white.withValues(alpha: 0.06),
         ),
       ),
@@ -675,17 +683,15 @@ class _DataVaultPageState extends State<DataVaultPage>
               width: 44,
               height: 44,
               decoration: BoxDecoration(
-                color: cat.def.color.withValues(alpha: hasData ? 0.15 : 0.05),
+                color: color.withValues(alpha: hasData ? 0.15 : 0.05),
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(
-                  color: cat.def.color.withValues(alpha: hasData ? 0.3 : 0.1),
+                  color: color.withValues(alpha: hasData ? 0.3 : 0.1),
                 ),
               ),
               child: Icon(
                 cat.def.icon,
-                color: hasData
-                    ? cat.def.color
-                    : Colors.white.withValues(alpha: 0.24),
+                color: hasData ? color : Colors.white.withValues(alpha: 0.24),
                 size: 22,
               ),
             ),
@@ -724,7 +730,7 @@ class _DataVaultPageState extends State<DataVaultPage>
                             vertical: 2,
                           ),
                           decoration: BoxDecoration(
-                            color: cat.def.color.withValues(alpha: 0.12),
+                            color: color.withValues(alpha: 0.12),
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Text(
@@ -732,7 +738,7 @@ class _DataVaultPageState extends State<DataVaultPage>
                                 ? '${cat.count} messages'
                                 : '${cat.count} ${cat.count == 1 ? "item" : "items"}',
                             style: GoogleFonts.outfit(
-                              color: cat.def.color,
+                              color: color,
                               fontSize: 10,
                               fontWeight: FontWeight.w700,
                             ),

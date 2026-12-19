@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
+import 'package:firebase_auth/firebase_auth.dart';
 
 /// Service for handling user account deletion and data cleanup (GDPR Compliance).
 /// Cascades delete all user data when an account is removed.
@@ -189,11 +190,12 @@ class UserDataCleanupService {
   /// Log the deletion event (for compliance)
   Future<void> _logDeletion(String uid, int collectionsDeleted) async {
     try {
+      if (FirebaseAuth.instance.currentUser?.uid != uid) return;
       await _db.collection('deletion_logs').add({
         'uid': uid,
-        'collections_deleted': collectionsDeleted,
+        'collections_deleted': collectionsDeleted.clamp(0, 100).toInt(),
         'timestamp': FieldValue.serverTimestamp(),
-        'ip': 'mobile_app',
+        'source': 'client_reported',
       });
     } catch (e) {
       if (kDebugMode)
