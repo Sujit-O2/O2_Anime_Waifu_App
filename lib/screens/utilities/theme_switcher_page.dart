@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:anime_waifu/config/app_palette.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
@@ -111,7 +112,7 @@ extension AppThemeExt on AppThemeVariant {
       case AppThemeVariant.zerTwo:
         return const Color(0xFFFF4081);
       case AppThemeVariant.night:
-        return const Color(0xFF00E5FF);
+        return AppPalette.cFF00E5FF;
       case AppThemeVariant.sakura:
         return const Color(0xFFFF80AB);
       case AppThemeVariant.darling:

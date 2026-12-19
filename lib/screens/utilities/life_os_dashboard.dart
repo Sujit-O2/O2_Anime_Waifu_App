@@ -502,7 +502,7 @@ class _LifeOsDashboardState extends State<LifeOsDashboard>
   }) {
     final color = active ? _pink : Colors.white.withValues(alpha: 0.38);
     return GestureDetector(
-      onTap: route == null ? null : () => Navigator.pushNamed(context, route),
+      onTap: route == null ? null : () => AppRouter.push(context, route),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -544,7 +544,7 @@ class _LifeOsDashboardState extends State<LifeOsDashboard>
         const SizedBox(width: 8),
         IconButton(
           icon: Icon(Icons.chat_bubble_rounded, color: _pink),
-          onPressed: () => Navigator.pushNamed(context, '/'),
+          onPressed: () => AppRouter.go(context, AppRouter.launcherHome),
           tooltip: 'Chat with Zero Two',
         ),
       ],
@@ -763,7 +763,7 @@ class _LifeOsDashboardState extends State<LifeOsDashboard>
                   if (route == '/') {
                     Navigator.pop(context);
                   } else {
-                    Navigator.pushNamed(context, route);
+                    AppRouter.push(context, route);
                   }
                 },
                 child: Column(
@@ -957,7 +957,7 @@ class _LifeOsDashboardState extends State<LifeOsDashboard>
           children: [
             _sectionLabel('MEMORY HIGHLIGHTS', const Color(0xFFB388FF)),
             GestureDetector(
-              onTap: () => Navigator.pushNamed(context, AppRouter.memoryStack),
+              onTap: () => AppRouter.push(context, AppRouter.memoryStack),
               child: const /* TODO(i18n) */ Text(
                 'See all →',
                 style: TextStyle(color: Color(0xFFB388FF), fontSize: 11),
@@ -998,7 +998,7 @@ class _LifeOsDashboardState extends State<LifeOsDashboard>
 
   // ── AI insight card ────────────────────────────────────────────────────────
   Widget _buildInsightCard() => GestureDetector(
-    onTap: () => Navigator.pushNamed(context, AppRouter.multiAgentBrain),
+    onTap: () => AppRouter.push(context, AppRouter.multiAgentBrain),
     child: Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(

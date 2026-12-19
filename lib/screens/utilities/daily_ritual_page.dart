@@ -569,7 +569,7 @@ class _DailyRitualPageState extends State<DailyRitualPage>
                 'numbers are shown here. Log your mood to start building real '
                 'history.',
             actionText: 'Track your mood',
-            onAction: () => Navigator.pushNamed(context, AppRouter.moodTracker),
+            onAction: () => AppRouter.push(context, AppRouter.moodTracker),
           ),
         ),
       ),
@@ -1305,7 +1305,7 @@ class _DailyRitualPageState extends State<DailyRitualPage>
               _ExploreChip(
                 label: 'Breathing exercise',
                 icon: Icons.self_improvement,
-                onTap: () => Navigator.pushNamed(context, AppRouter.breathing),
+                onTap: () => AppRouter.push(context, AppRouter.breathing),
               ),
             ],
           ),
@@ -1578,7 +1578,7 @@ class _DailyRitualPageState extends State<DailyRitualPage>
                     _ExploreChip(
                       label: entry.$1,
                       icon: entry.$2,
-                      onTap: () => Navigator.pushNamed(context, entry.$3),
+                      onTap: () => AppRouter.push(context, entry.$3),
                     ),
                 ],
               ),

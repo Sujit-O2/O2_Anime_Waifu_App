@@ -202,8 +202,8 @@ class _SharedBucketListPageState extends State<SharedBucketListPage> {
                     child: Container(
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [Color(0xFFDB2777), Color(0xFF7C3AED)],
+                        gradient: LinearGradient(
+                          colors: context.appTokens.heroGradient.colors,
                         ),
                         borderRadius: BorderRadius.circular(16),
                       ),

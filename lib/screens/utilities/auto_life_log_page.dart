@@ -136,12 +136,14 @@ class _AutoLifeLogPageState extends State<AutoLifeLogPage>
                           padding: const EdgeInsets.all(6),
                           decoration: BoxDecoration(
                             color: selectedEmoji == e
-                                ? Colors.pinkAccent.withValues(alpha: 0.3)
+                                ? Theme.of(
+                                    context,
+                                  ).colorScheme.primary.withValues(alpha: 0.3)
                                 : Colors.transparent,
                             borderRadius: BorderRadius.circular(8),
                             border: Border.all(
                               color: selectedEmoji == e
-                                  ? Colors.pinkAccent
+                                  ? Theme.of(context).colorScheme.primary
                                   : Colors.transparent,
                             ),
                           ),

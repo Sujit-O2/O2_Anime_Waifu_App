@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import 'package:anime_waifu/config/app_palette.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/core/providers/theme_provider.dart';
@@ -15,9 +16,9 @@ class ThemeAccentPage extends StatefulWidget {
 
 class _ThemeAccentPageState extends State<ThemeAccentPage> {
   final List<Color> _accentColors = <Color>[
-    const Color(0xFFFF1744),
+    AppPalette.cFFFF1744,
     const Color(0xFF00FF41),
-    const Color(0xFF00E5FF),
+    AppPalette.cFF00E5FF,
     const Color(0xFFFFAB40),
     const Color(0xFFEA80FC),
     const Color(0xFFFF4081),

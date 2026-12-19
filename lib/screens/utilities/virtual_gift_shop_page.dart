@@ -201,7 +201,7 @@ class _VirtualGiftShopPageState extends State<VirtualGiftShopPage> {
               itemBuilder: (ctx, i) {
                 final g = _gifts[i];
                 final giftColor =
-                    (g.color == Colors.pink || g.color == Colors.pinkAccent)
+                    g.name == 'Ribbon Bow' || g.color == Colors.pink
                     ? tokens.glowColor
                     : g.color;
                 return GestureDetector(

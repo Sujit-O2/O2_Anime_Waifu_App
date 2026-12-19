@@ -32,7 +32,6 @@ class _SecondBrainPageState extends State<SecondBrainPage> {
     'idea': Colors.amberAccent,
     'code': Colors.cyanAccent,
     'note': Colors.greenAccent,
-    'thought': Color(0xFFFF0057),
     'error': Colors.redAccent,
     'project': Colors.orangeAccent,
   };

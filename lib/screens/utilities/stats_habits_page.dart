@@ -3,6 +3,7 @@ import 'dart:async' show unawaited;
 import 'dart:convert';
 import 'dart:math' as math;
 import 'package:anime_waifu/config/launcher_colors.dart';
+import 'package:anime_waifu/core/router/app_router.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -117,10 +118,7 @@ class _StatsAndHabitsPageState extends State<StatsAndHabitsPage>
       if (!mounted) return;
       setState(() {
         _featureStats = rows
-            .where(
-              (row) =>
-                  ((row['usageCount'] as num?)?.toInt() ?? 0) > 0,
-            )
+            .where((row) => ((row['usageCount'] as num?)?.toInt() ?? 0) > 0)
             .take(6)
             .toList();
       });
@@ -296,17 +294,17 @@ class _StatsAndHabitsPageState extends State<StatsAndHabitsPage>
   }
 
   Widget _sectionTitle(String title) => Padding(
-        padding: const EdgeInsets.only(left: 4),
-        child: Text(
-          title.toUpperCase(),
-          style: GoogleFonts.outfit(
-            color: Colors.white.withValues(alpha: 0.45),
-            fontSize: 11,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 1.2,
-          ),
-        ),
-      );
+    padding: const EdgeInsets.only(left: 4),
+    child: Text(
+      title.toUpperCase(),
+      style: GoogleFonts.outfit(
+        color: Colors.white.withValues(alpha: 0.45),
+        fontSize: 11,
+        fontWeight: FontWeight.w700,
+        letterSpacing: 1.2,
+      ),
+    ),
+  );
 
   Widget _buildStatsTab() {
     final primary = Theme.of(context).colorScheme.primary;
@@ -350,8 +348,11 @@ class _StatsAndHabitsPageState extends State<StatsAndHabitsPage>
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(Icons.local_fire_department_rounded,
-                      size: 16, color: LauncherColors.orange),
+                  const Icon(
+                    Icons.local_fire_department_rounded,
+                    size: 16,
+                    color: LauncherColors.orange,
+                  ),
                   const SizedBox(width: 6),
                   Text(
                     '${AffectionService.instance.streakDays} day streak',
@@ -388,8 +389,7 @@ class _StatsAndHabitsPageState extends State<StatsAndHabitsPage>
           Align(
             alignment: Alignment.centerRight,
             child: TextButton.icon(
-              onPressed: () =>
-                  Navigator.pushNamed(context, '/chat-analytics'),
+              onPressed: () => AppRouter.push(context, AppRouter.chatAnalytics),
               icon: Icon(Icons.analytics_outlined, size: 15, color: primary),
               label: Text(
                 'Full chat analytics',
@@ -418,8 +418,7 @@ class _StatsAndHabitsPageState extends State<StatsAndHabitsPage>
                   children: _featureStats.map((row) {
                     final name = (row['featureId'] ?? 'feature').toString();
                     final count = (row['usageCount'] as num?)?.toInt() ?? 0;
-                    final progress =
-                        maxUses == 0 ? 0.0 : count / maxUses;
+                    final progress = maxUses == 0 ? 0.0 : count / maxUses;
                     return Padding(
                       padding: const EdgeInsets.only(bottom: 12),
                       child: Column(
@@ -452,8 +451,9 @@ class _StatsAndHabitsPageState extends State<StatsAndHabitsPage>
                             borderRadius: BorderRadius.circular(3),
                             child: LinearProgressIndicator(
                               value: progress.toDouble(),
-                              backgroundColor:
-                                  Colors.white.withValues(alpha: 0.08),
+                              backgroundColor: Colors.white.withValues(
+                                alpha: 0.08,
+                              ),
                               color: primary,
                               minHeight: 5,
                             ),
@@ -609,10 +609,7 @@ class _StatsAndHabitsPageState extends State<StatsAndHabitsPage>
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [
-              LauncherColors.surface,
-              LauncherColors.surfaceDark,
-            ],
+            colors: [LauncherColors.surface, LauncherColors.surfaceDark],
           ),
         ),
         child: TweenAnimationBuilder<double>(

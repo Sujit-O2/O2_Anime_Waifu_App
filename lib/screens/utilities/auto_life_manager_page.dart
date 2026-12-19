@@ -116,7 +116,6 @@ class _AutoLifeManagerPageState extends State<AutoLifeManagerPage> {
     'productivity': Color(0xFF79C0FF),
     'work': Color(0xFFFFAB40),
     'growth': Color(0xFFB388FF),
-    'personal': Color(0xFFFF4FA8),
   };
 
   static const _priorityColors = {
@@ -461,11 +460,10 @@ class _AutoLifeManagerPageState extends State<AutoLifeManagerPage> {
           ...List.generate(_schedule.length, (i) {
             final t = _schedule[i];
             final done = t['done'] as bool;
-            final typeColor =
-                (_typeColors[t['type']] == const Color(0xFFFF4FA8)
-                    ? tokens.glowColor
-                    : _typeColors[t['type']]) ??
-                Colors.white.withValues(alpha: 0.38);
+            final typeColor = t['type'] == 'personal'
+                ? tokens.glowColor
+                : _typeColors[t['type']] ??
+                      Colors.white.withValues(alpha: 0.38);
             final priorityColor =
                 _priorityColors[t['priority']] ??
                 Colors.white.withValues(alpha: 0.38);

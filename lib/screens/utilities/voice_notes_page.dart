@@ -230,10 +230,18 @@ class _VoiceNotesPageState extends State<VoiceNotesPage>
                                     vertical: 10,
                                   ),
                                   decoration: BoxDecoration(
-                                    gradient: const LinearGradient(
+                                    gradient: LinearGradient(
                                       colors: [
-                                        Color(0xFFDB2777),
-                                        Color(0xFF7C3AED),
+                                        context
+                                            .appTokens
+                                            .heroGradient
+                                            .colors
+                                            .first,
+                                        context
+                                            .appTokens
+                                            .heroGradient
+                                            .colors
+                                            .last,
                                       ],
                                     ),
                                     borderRadius: BorderRadius.circular(14),
@@ -309,7 +317,7 @@ class _VoiceNotesPageState extends State<VoiceNotesPage>
                         final note = _notes[i];
                         final colors = [
                           [const Color(0xFF3B0764), const Color(0xFF6D28D9)],
-                          [const Color(0xFF831843), const Color(0xFFDB2777)],
+                          context.appTokens.heroGradient.colors,
                           [const Color(0xFF134E4A), const Color(0xFF0D9488)],
                           [const Color(0xFF1E3A5F), const Color(0xFF3B82F6)],
                         ];
