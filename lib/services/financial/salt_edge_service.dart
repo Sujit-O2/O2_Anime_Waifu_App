@@ -3,6 +3,7 @@ import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'budget_coach_service.dart';
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
+import 'package:anime_waifu/core/app_config.dart';
 
 /// 🏦 Salt Edge Service
 ///
@@ -13,11 +14,11 @@ class SaltEdgeService {
 
   final String _baseUrl = 'https://www.saltedge.com/api/v5';
 
-  Map<String, String> get _headers => {
+  Future<Map<String, String>> get _headers async => {
     'Accept': 'application/json',
     'Content-Type': 'application/json',
-    'App-id': (const bool.hasEnvironment('SALTEDGE_APP_ID') ? const String.fromEnvironment('SALTEDGE_APP_ID') : null) ?? '',
-    'Secret': (const bool.hasEnvironment('SALTEDGE_SECRET') ? const String.fromEnvironment('SALTEDGE_SECRET') : null) ?? '',
+    'App-id': await AppConfig().readSecret('SALTEDGE_APP_ID'),
+    'Secret': await AppConfig().readSecret('SALTEDGE_SECRET'),
   };
 
   /// 1. Create a Customer (required for linking)
@@ -26,7 +27,7 @@ class SaltEdgeService {
       final response = await secureHttpClient
           .post(
             Uri.parse('$_baseUrl/customers'),
-            headers: _headers,
+            headers: await _headers,
             body: jsonEncode({
               'data': {'identifier': email},
             }),
@@ -52,7 +53,7 @@ class SaltEdgeService {
       final response = await secureHttpClient
           .post(
             Uri.parse('$_baseUrl/connect_sessions/create'),
-            headers: _headers,
+            headers: await _headers,
             body: jsonEncode({
               'data': {
                 'customer_id': customerId,
@@ -92,7 +93,7 @@ class SaltEdgeService {
       final connectionsResponse = await secureHttpClient
           .get(
             Uri.parse('$_baseUrl/connections?customer_id=$customerId'),
-            headers: _headers,
+            headers: await _headers,
           )
           .timeout(const Duration(seconds: 15));
 
@@ -112,7 +113,7 @@ class SaltEdgeService {
         final accountsResponse = await secureHttpClient
             .get(
               Uri.parse('$_baseUrl/accounts?connection_id=$connectionId'),
-              headers: _headers,
+              headers: await _headers,
             )
             .timeout(const Duration(seconds: 15));
 
@@ -130,7 +131,7 @@ class SaltEdgeService {
           final txnsResponse = await secureHttpClient
               .get(
                 Uri.parse('$_baseUrl/transactions?account_id=$accountId'),
-                headers: _headers,
+                headers: await _headers,
               )
               .timeout(const Duration(seconds: 15));
 
@@ -157,7 +158,8 @@ class SaltEdgeService {
       if (item is! Map) continue;
       final rawAmount = (item['amount'] as num?)?.toDouble() ?? 0.0;
       final amount = rawAmount.abs();
-      final date = DateTime.tryParse(item['made_on']?.toString() ?? '') ??
+      final date =
+          DateTime.tryParse(item['made_on']?.toString() ?? '') ??
           DateTime.now();
       final description = item['description']?.toString() ?? 'Transaction';
       final isExpense = rawAmount < 0;

@@ -4,17 +4,12 @@ import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:geolocator/geolocator.dart';
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
+import 'package:anime_waifu/core/app_config.dart';
 
 class WeatherService {
   static const String _baseUrl =
       'https://api.openweathermap.org/data/2.5/weather';
   static const String _wttrBaseUrl = 'https://wttr.in';
-
-  static String get _apiKey =>
-      (const bool.hasEnvironment('OPENWEATHER_API_KEY')
-          ? const String.fromEnvironment('OPENWEATHER_API_KEY')
-          : null) ??
-      '';
 
   static bool get isConfigured => true; // wttr.in works without any key
 
@@ -153,17 +148,19 @@ class WeatherService {
       if (kDebugMode) AppLogger.debug('Auto', 'WeatherService GPS error: $e');
     }
 
-    // Try OpenWeatherMap if key exists
-    if (_apiKey.isNotEmpty) {
+    // Try OpenWeatherMap with a runtime user key if one is configured.
+    final apiKey = await AppConfig().readSecret('OPENWEATHER_API_KEY');
+    if (apiKey.isNotEmpty) {
       if (position != null) {
         final byCoords = await _fetchByCoords(
           position.latitude,
           position.longitude,
+          apiKey,
         );
         if (byCoords != null) return byCoords;
       }
       if (effectiveCity.isNotEmpty) {
-        final byCity = await _fetchByCity(effectiveCity);
+        final byCity = await _fetchByCity(effectiveCity, apiKey);
         if (byCity != null) return byCity;
       }
     }
@@ -234,11 +231,15 @@ class WeatherService {
     );
   }
 
-  static Future<String?> _fetchByCoords(double lat, double lon) async {
+  static Future<String?> _fetchByCoords(
+    double lat,
+    double lon,
+    String apiKey,
+  ) async {
     try {
       final units = _unit == 'F' ? 'imperial' : 'metric';
       final uri = Uri.parse(
-        '$_baseUrl?lat=$lat&lon=$lon&appid=$_apiKey&units=$units&lang=en',
+        '$_baseUrl?lat=$lat&lon=$lon&appid=$apiKey&units=$units&lang=en',
       );
       final res = await secureHttpClient
           .get(uri)
@@ -256,11 +257,11 @@ class WeatherService {
     return null;
   }
 
-  static Future<String?> _fetchByCity(String city) async {
+  static Future<String?> _fetchByCity(String city, String apiKey) async {
     try {
       final units = _unit == 'F' ? 'imperial' : 'metric';
       final uri = Uri.parse(
-        '$_baseUrl?q=${Uri.encodeQueryComponent(city)}&appid=$_apiKey&units=$units&lang=en',
+        '$_baseUrl?q=${Uri.encodeQueryComponent(city)}&appid=$apiKey&units=$units&lang=en',
       );
       final res = await secureHttpClient
           .get(uri)

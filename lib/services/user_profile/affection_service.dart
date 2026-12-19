@@ -9,6 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:anime_waifu/services/database_storage/firestore_service.dart';
 import 'package:anime_waifu/services/utilities_core/home_widget_service.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 
 /// Manages the affection/relationship system.
@@ -110,7 +111,7 @@ class AffectionService extends ChangeNotifier {
     if (_affectionPoints < 200) return Colors.blueGrey;
     if (_affectionPoints < 500) return Colors.lightBlueAccent;
     if (_affectionPoints < 900) return Colors.purpleAccent;
-    if (_affectionPoints < 1500) return Colors.pinkAccent;
+    if (_affectionPoints < 1500) return WaifuProfiles.current.accentColor;
     if (_affectionPoints < 2500) return Colors.redAccent;
     return Colors.amber;
   }
@@ -128,7 +129,10 @@ class AffectionService extends ChangeNotifier {
   /// rebuild or a second `addPoints` in the same frame cannot replay a
   /// celebration. Events are only emitted for a strictly forward move: decay and
   /// point removal never re-trigger an already-seen milestone.
-  Future<void> _emitMilestoneIfNew(int previousPoints, int previousLevel) async {
+  Future<void> _emitMilestoneIfNew(
+    int previousPoints,
+    int previousLevel,
+  ) async {
     if (_affectionPoints <= previousPoints) return;
 
     final currentLevel = level;
@@ -139,7 +143,8 @@ class AffectionService extends ChangeNotifier {
         if (_affectionPoints < milestone || previousPoints >= milestone) {
           continue;
         }
-        final seen = prefs.getStringList(PrefsKeys.lastCelebratedMilestone) ??
+        final seen =
+            prefs.getStringList(PrefsKeys.lastCelebratedMilestone) ??
             const <String>[];
         if (seen.contains('$milestone')) continue;
         await prefs.setStringList(PrefsKeys.lastCelebratedMilestone, <String>[

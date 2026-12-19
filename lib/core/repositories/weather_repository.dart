@@ -1,5 +1,6 @@
 import 'package:anime_waifu/core/di/service_locator.dart';
 import 'package:anime_waifu/core/repositories/user_settings_repository.dart';
+import 'package:anime_waifu/core/app_config.dart';
 import 'dart:convert';
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 import 'package:anime_waifu/services/security/network_security.dart';
@@ -26,9 +27,7 @@ class WeatherRepository implements IWeatherRepository {
   @override
   Future<WeatherData?> fetchCurrentWeather() async {
     final apiKey =
-        _apiKeyOverride ??
-        (const bool.hasEnvironment('OPENWEATHER_API_KEY') ? const String.fromEnvironment('OPENWEATHER_API_KEY') : null)?.replaceAll('"', '').trim() ??
-        '';
+        _apiKeyOverride ?? await AppConfig().readSecret('OPENWEATHER_API_KEY');
     // AO10: presence-only logging — never print the key itself.
     if (apiKey.isEmpty) {
       AppLogger.info(

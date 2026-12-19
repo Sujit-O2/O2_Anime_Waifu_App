@@ -6,6 +6,7 @@ import 'package:anime_waifu/utils/api_call.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
 
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
+import 'package:anime_waifu/core/app_config.dart';
 
 class DailyBriefingService {
   DailyBriefingService._();
@@ -16,16 +17,9 @@ class DailyBriefingService {
 
   Future<Map<String, String>> _fetchWeather() async {
     try {
-      const apiKey =
-          (bool.hasEnvironment('OPENWEATHER_API_KEY')
-              ? String.fromEnvironment('OPENWEATHER_API_KEY')
-              : null) ??
-          '';
-      const city =
-          (bool.hasEnvironment('DEFAULT_CITY')
-              ? String.fromEnvironment('DEFAULT_CITY')
-              : null) ??
-          'Bhubaneswar';
+      final config = AppConfig();
+      final apiKey = await config.readSecret('OPENWEATHER_API_KEY');
+      final city = config.defaultCity;
 
       if (apiKey.isNotEmpty) {
         final uri = Uri.parse(

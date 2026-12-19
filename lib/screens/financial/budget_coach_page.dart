@@ -622,7 +622,7 @@ class _BudgetCoachPageState extends State<BudgetCoachPage>
               'Quick Pay',
               Icons.payment_rounded,
               Colors.greenAccent,
-              () => Navigator.pushNamed(context, AppRouter.quickPay),
+              () => AppRouter.push(context, AppRouter.quickPay),
             ),
             const SizedBox(width: 12),
             _actionBtn(

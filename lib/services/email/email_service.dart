@@ -6,6 +6,7 @@ import 'dart:math';
 import 'package:flutter/foundation.dart' show kDebugMode, visibleForTesting;
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:anime_waifu/models/waifu_profile.dart';
+import 'package:anime_waifu/core/app_config.dart';
 import 'package:http/http.dart' as http;
 
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
@@ -71,8 +72,7 @@ class EmailSendResult {
 ///
 /// Both providers are plain HTTPS APIs — only an API key is needed, no
 /// IP whitelist (works from any/mobile IP). Configure via [configure]
-/// overrides (for Dev Config UI) or dart-defines (`RESEND_API_KEY`,
-/// `BREVO_API_KEY`, `SENDER_EMAIL` — see dart_defines.json). The From
+/// overrides (for Dev Config UI) or runtime/build configuration. The From
 /// display name and template follow the active companion profile
 /// (see [_senderName] / [templatesForProfile]). A verified sending
 /// domain (SPF/DKIM DNS) is still required by both providers.
@@ -102,28 +102,19 @@ class EmailService {
   String get _brevoApiKey {
     if (_brevoApiKeyOverride.trim().isNotEmpty)
       return _brevoApiKeyOverride.trim();
-    return (const bool.hasEnvironment('BREVO_API_KEY')
-            ? const String.fromEnvironment('BREVO_API_KEY')
-            : null) ??
-        '';
+    return AppConfig().brevoApiKey;
   }
 
   String get _resendApiKey {
     if (_resendApiKeyOverride.trim().isNotEmpty)
       return _resendApiKeyOverride.trim();
-    return (const bool.hasEnvironment('RESEND_API_KEY')
-            ? const String.fromEnvironment('RESEND_API_KEY')
-            : null) ??
-        '';
+    return AppConfig().resendApiKey;
   }
 
   String get _senderEmail {
     if (_senderEmailOverride.trim().isNotEmpty)
       return _senderEmailOverride.trim();
-    return (const bool.hasEnvironment('SENDER_EMAIL')
-            ? const String.fromEnvironment('SENDER_EMAIL')
-            : null) ??
-        '';
+    return AppConfig().senderEmail;
   }
 
   // Mail goes out AS the active companion: Zero Two profile → from
@@ -493,7 +484,7 @@ class EmailService {
       return const EmailSendResult(
         success: false,
         message:
-            '❌ SENDER_EMAIL not configured. Add it to dart_defines.json or Dev Config.',
+            '❌ SENDER_EMAIL not configured. Set it in local config or Dev Config.',
         provider: EmailProvider.resend,
       );
     }
