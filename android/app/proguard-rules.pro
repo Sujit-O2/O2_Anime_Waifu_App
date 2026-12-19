@@ -26,6 +26,12 @@
 -keep class com.google.firebase.** { *; }
 -dontwarn com.google.firebase.**
 
+# ── GMS Cloud Messaging ──────────────────────────────────────────────────────
+# R8 full mode mangles com.google.android.gms.cloudmessaging.zzq into a class
+# that fails verification on Android 15 (VerifyError at Firebase init).
+-keep class com.google.android.gms.cloudmessaging.** { *; }
+-dontwarn com.google.android.gms.cloudmessaging.**
+
 # ── Gson (used by many plugins) ───────────────────────────────────────────────
 -keepattributes Signature
 -keepattributes *Annotation*
@@ -62,3 +68,14 @@
 # ── Encrypt / BouncyCastle ────────────────────────────────────────────────────
 -keep class org.bouncycastle.** { *; }
 -dontwarn org.bouncycastle.**
+
+# ── shared_preferences (JNI native interop) ───────────────────────────────────
+# The Dart side resolves SharedPreferencesApiRegistrar by class name over JNI;
+# R8 renaming it makes prefs init fail at startup.
+-keep class io.flutter.plugins.sharedpreferences.** { *; }
+
+# ── gRPC (Firebase transport) ─────────────────────────────────────────────────
+# R8 full mode cross-merges io.grpc classes with unrelated types, producing
+# VerifyError crashes at startup (FirebaseOptions.fromResource).
+-keep class io.grpc.** { *; }
+-dontwarn io.grpc.**

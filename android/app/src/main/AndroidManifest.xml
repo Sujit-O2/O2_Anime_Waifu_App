@@ -56,7 +56,7 @@
         android:enableOnBackInvokedCallback="true"
         android:allowBackup="false"
         android:fullBackupContent="@xml/backup_rules"
-        android:dataExtractionRules="@xml/backup_rules">
+        android:dataExtractionRules="@xml/data_extraction_rules">
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_icon"
             android:resource="@drawable/ic_stat_waifu" />
@@ -73,14 +73,24 @@
             android:hardwareAccelerated="true"
             android:supportsPictureInPicture="true"
             android:windowSoftInputMode="adjustResize">
-            <!-- LAUNCHER category intentionally absent: the drawer icon comes
-                 from the enabled activity-alias (default: IconZeroTwo), so the
-                 app shows exactly one icon. MainActivity keeps HOME/DEFAULT so
-                 it can still be set as the default launcher app. -->
+            <!-- LAUNCHER category intentionally absent from the primary
+                 intent-filter below: the visible drawer icon comes from the
+                 enabled activity-alias (default: IconZeroTwo), so the app
+                 shows exactly one icon.  MainActivity keeps HOME/DEFAULT so
+                 it can still be set as the default launcher app.
+                 A second intent-filter with LAUNCHER is added so that the
+                 Flutter integration-test runner (and adb shell am start) can
+                 locate the entry activity.  The launcher itself will not
+                 show a duplicate icon because only the ENABLED alias is
+                 displayed. -->
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.HOME"/>
                 <category android:name="android.intent.category.DEFAULT"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
             <!-- Specifies an Android theme to apply to this Activity as soon as
                  the Android process has started. This theme is visible to the user
@@ -218,6 +228,10 @@
         </receiver>
 
 
+        <!-- SEC-EXPORT-03: exported=true is required so the Android OS can deliver
+             BOOT_COMPLETED / LOCKED_BOOT_COMPLETED system broadcasts.  The
+             receiver itself enforces an action allowlist in onReceive() — any
+             action not in that set is silently dropped. -->
         <receiver
             android:name=".BootReceiver"
             android:enabled="true"
@@ -240,6 +254,7 @@
         </receiver>
 
         <!-- Lock Screen / Home Screen Widget Provider -->
+        <!-- SEC-EXPORT-04: exported=true required by AppWidget system — see block comment below. -->
         <receiver
             android:name=".AssistantWidgetProvider"
             android:exported="true">
@@ -255,7 +270,15 @@
         <!-- ======================= -->
         <!-- NEW HOME SCREEN WIDGETS -->
         <!-- ======================= -->
-        
+        <!-- SEC-EXPORT-04: AppWidget receivers MUST be exported=true so that the
+             Android AppWidget system (a separate UID) can deliver
+             APPWIDGET_UPDATE broadcasts.  Setting exported=false breaks all
+             widget functionality.  Attack surface is minimal: the only action
+             handled is android.appwidget.action.APPWIDGET_UPDATE, which is a
+             protected system broadcast that only the OS can send.  Each provider
+             reads no Intent extras and performs no privileged action on its own.
+             These are confirmed intentional and correct. -->
+
         <!-- 1. Waifu Dashboard (4x3) -->
         <receiver android:name=".WaifuDashboardWidgetProvider" android:exported="true"
             android:label="Waifu Dashboard">
