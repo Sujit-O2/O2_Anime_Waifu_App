@@ -724,7 +724,9 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
           _closeOrbMenu();
           Navigator.of(context).push(
             MaterialPageRoute<void>(
-              builder: (_) => SettingsPage(onNavigate: (_) {}),
+              builder: (_) => Scaffold(
+                body: SettingsPage(onNavigate: (_) {}),
+              ),
             ),
           );
         },

@@ -21,6 +21,8 @@ import 'package:anime_waifu/core/providers/theme_provider.dart';
 import 'package:anime_waifu/core/providers/voice_provider.dart';
 import 'package:anime_waifu/features/companion_actions/companion_quick_actions_settings_section.dart';
 import 'package:anime_waifu/screens/utilities/dashboard_page.dart';
+import 'package:anime_waifu/screens/utilities/mail_dashboard_page.dart';
+import 'package:anime_waifu/services/email/email_service.dart';
 import 'package:anime_waifu/screens/utilities/edge_voice_picker_page.dart';
 import 'package:anime_waifu/screens/utilities/advanced_settings_page.dart';
 import 'package:anime_waifu/screens/utilities/gacha_page.dart';
@@ -1234,6 +1236,8 @@ class _SettingsPageState extends State<SettingsPage> {
                     ]),
                     const SizedBox(height: 16),
                     _buildDashboardShortcut(context),
+                    const SizedBox(height: 16),
+                    _buildMailDashboardShortcut(context),
                     const SizedBox(height: 16),
                     _buildCallMonitorSection(),
                     const SizedBox(height: 16),
@@ -2674,7 +2678,7 @@ class _SettingsPageState extends State<SettingsPage> {
                           ),
                         ),
                         child: Text(
-                          '" /* TODO(i18n): extract string */My darling, I\'ll fight, create, and protect — just for you." — Zero Two 💕',
+                          '"My darling, I\'ll fight, create, and protect — just for you." — Zero Two 💕',
                           style: GoogleFonts.outfit(
                             color: Colors.white.withValues(alpha: 0.60),
                             fontSize: 12,
@@ -2998,6 +3002,29 @@ class _SettingsPageState extends State<SettingsPage> {
           Navigator.of(
             context,
           ).push(MaterialPageRoute(builder: (_) => const DashboardPage()));
+        },
+      ),
+    );
+  }
+
+  Widget _buildMailDashboardShortcut(BuildContext context) {
+    final email = EmailService.instance;
+    final stats = email.stats;
+    return PremiumCard(
+      margin: const EdgeInsets.symmetric(horizontal: 8),
+      padding: EdgeInsets.zero,
+      child: PremiumListTile(
+        leadingIcon: Icons.mail_outline_rounded,
+        iconColor: Colors.amberAccent,
+        title: 'Mail Dashboard' /* TODO(i18n): extract string */,
+        subtitle:
+            '${email.isGmailConfigured ? "Gmail ready" : "Email not configured"} · '
+            'Sent ${stats.sent} · Failed ${stats.failed} · Queued ${stats.queued}' /* TODO(i18n): extract string */,
+        trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+        onTap: () {
+          Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => const MailDashboardPage()),
+          );
         },
       ),
     );

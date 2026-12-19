@@ -175,28 +175,44 @@ class _DevConfigPageState extends State<DevConfigPage> {
                   ),
                   const SizedBox(height: 8),
                   // ── Email Service ─────────────────────────────────────────
-                  _devSectionLabel('EMAIL (Brevo)'),
+                  _devSectionLabel('EMAIL DELIVERY'),
                   _devInfoCard(
-                    'Brevo API Key',
-                    _devBrevoApiKeyOverride.isNotEmpty
-                        ? '${_devBrevoApiKeyOverride.substring(0, _devBrevoApiKeyOverride.length.clamp(0, 10))}...'
-                        : '❌ Not configured',
-                    _devBrevoApiKeyOverride.isNotEmpty,
+                    'Gmail SMTP',
+                    EmailService.instance.isGmailConfigured
+                        ? '✅ Ready · ${EmailService.instance.configuredSenderEmail}'
+                        : '❌ Set GMAIL_SMTP_USER + GMAIL_SMTP_APP_PASSWORD',
+                    EmailService.instance.isGmailConfigured,
                   ),
                   _devInfoCard(
-                    'Sender Email',
-                    AppConfig().senderEmail.isNotEmpty
-                        ? AppConfig().senderEmail
-                        : '❌ Not set — configure locally',
-                    AppConfig().senderEmail.isNotEmpty,
+                    'Provider Status',
+                    EmailService.instance.providerStatus.replaceAll('\n', ' · '),
+                    EmailService.instance.isAnyProviderConfigured,
+                  ),
+                  _devInfoCard(
+                    'Delivery Stats',
+                    () {
+                      final s = EmailService.instance.stats;
+                      final rate = (s.successRate * 100).toStringAsFixed(0);
+                      return 'Attempts ${s.attempts} · Sent ${s.sent} · '
+                          'Failed ${s.failed} · Queued ${s.queued} · $rate% success';
+                    }(),
+                    EmailService.instance.stats.sent > 0,
+                  ),
+                  _devInfoCard(
+                    'Last Email Error',
+                    EmailService.instance.stats.lastError.isEmpty
+                        ? 'None'
+                        : EmailService.instance.stats.lastError,
+                    EmailService.instance.stats.lastError.isEmpty,
                   ),
                   _devInfoCard(
                     'Test Email',
-                    'Send to ${EmailService.instance.configuredSenderEmail.isNotEmpty ? EmailService.instance.configuredSenderEmail : '— set SENDER_EMAIL first'}',
+                    'Send to ${EmailService.instance.configuredSenderEmail.isNotEmpty ? EmailService.instance.configuredSenderEmail : '— configure a sender first'}',
                     true,
                     () async {
                       final result = await EmailService.instance.sendTestMail();
                       if (mounted) {
+                        setState(() {});
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
                             content: Text(result.message),

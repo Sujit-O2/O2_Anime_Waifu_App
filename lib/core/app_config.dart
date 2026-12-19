@@ -119,6 +119,7 @@ class AppConfig {
     ),
     'CLOUDINARY_VIDEO_URLS': String.fromEnvironment('CLOUDINARY_VIDEO_URLS'),
     'SENDER_EMAIL': String.fromEnvironment('SENDER_EMAIL'),
+    'GMAIL_SMTP_USER': String.fromEnvironment('GMAIL_SMTP_USER'),
     'MODEL': String.fromEnvironment('MODEL'),
     'API_URL': String.fromEnvironment('API_URL'),
     'AI_PROVIDER': String.fromEnvironment('AI_PROVIDER'),
@@ -135,6 +136,9 @@ class AppConfig {
       'OPENWEATHER_API_KEY': String.fromEnvironment('OPENWEATHER_API_KEY'),
       'BREVO_API_KEY': String.fromEnvironment('BREVO_API_KEY'),
       'RESEND_API_KEY': String.fromEnvironment('RESEND_API_KEY'),
+      'GMAIL_SMTP_APP_PASSWORD': String.fromEnvironment(
+        'GMAIL_SMTP_APP_PASSWORD',
+      ),
       'SALTEDGE_APP_ID': String.fromEnvironment('SALTEDGE_APP_ID'),
       'SALTEDGE_SECRET': String.fromEnvironment('SALTEDGE_SECRET'),
       'NVIDIA_API_KEY': String.fromEnvironment('NVIDIA_API_KEY'),
@@ -245,6 +249,9 @@ class AppConfig {
   String get brevoApiKey => _read('BREVO_API_KEY');
   String get resendApiKey => _read('RESEND_API_KEY');
   String get senderEmail => _read('SENDER_EMAIL');
+  String get gmailSmtpUser =>
+      _read('GMAIL_SMTP_USER', fallback: senderEmail);
+  String get gmailSmtpAppPassword => _read('GMAIL_SMTP_APP_PASSWORD');
   String get cloudinaryApiKey => _read('CLOUDINARY_API_KEY');
   String get cloudinaryCloudName => _read('CLOUDINARY_CLOUD_NAME');
   String get cloudinaryUploadPreset => _read('CLOUDINARY_UPLOAD_PRESET');

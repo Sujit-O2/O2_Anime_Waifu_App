@@ -12,9 +12,11 @@ import 'package:http/http.dart' as http;
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
+import 'package:mailer/mailer.dart';
+import 'package:mailer/smtp_server.dart';
 
 /// Which email provider was used for a given send.
-enum EmailProvider { resend, brevo }
+enum EmailProvider { gmail, resend, brevo }
 
 /// Queued email awaiting (re)delivery — persisted so a killed process does
 /// not lose unsent mail.
@@ -68,7 +70,117 @@ class EmailSendResult {
       'EmailSendResult(provider=$provider, success=$success, message=$message, statusCode=$statusCode)';
 }
 
-/// Email service: Resend first, Brevo fallback.
+class EmailDeliveryStats {
+  final int attempts;
+  final int sent;
+  final int failed;
+  final int queued;
+  final DateTime? lastSuccessAt;
+  final String lastError;
+
+  const EmailDeliveryStats({
+    this.attempts = 0,
+    this.sent = 0,
+    this.failed = 0,
+    this.queued = 0,
+    this.lastSuccessAt,
+    this.lastError = '',
+  });
+
+  double get successRate => attempts == 0 ? 0 : sent / attempts;
+
+  EmailDeliveryStats copyWith({
+    int? attempts,
+    int? sent,
+    int? failed,
+    int? queued,
+    DateTime? lastSuccessAt,
+    String? lastError,
+  }) => EmailDeliveryStats(
+    attempts: attempts ?? this.attempts,
+    sent: sent ?? this.sent,
+    failed: failed ?? this.failed,
+    queued: queued ?? this.queued,
+    lastSuccessAt: lastSuccessAt ?? this.lastSuccessAt,
+    lastError: lastError ?? this.lastError,
+  );
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'attempts': attempts,
+    'sent': sent,
+    'failed': failed,
+    'queued': queued,
+    'lastSuccessAt': lastSuccessAt?.toIso8601String(),
+    'lastError': lastError,
+  };
+
+  factory EmailDeliveryStats.fromJson(Map<String, dynamic> json) =>
+      EmailDeliveryStats(
+        attempts: (json['attempts'] as num?)?.toInt() ?? 0,
+        sent: (json['sent'] as num?)?.toInt() ?? 0,
+        failed: (json['failed'] as num?)?.toInt() ?? 0,
+        queued: (json['queued'] as num?)?.toInt() ?? 0,
+        lastSuccessAt: DateTime.tryParse(
+          json['lastSuccessAt'] as String? ?? '',
+        ),
+        lastError: json['lastError'] as String? ?? '',
+      );
+}
+
+class EmailDeliveryRecord {
+  final String from;
+  final String to;
+  final String subject;
+  final String message;
+  final bool success;
+  final bool queued;
+  final DateTime at;
+  final EmailProvider? provider;
+
+  const EmailDeliveryRecord({
+    required this.from,
+    required this.to,
+    required this.subject,
+    required this.message,
+    required this.success,
+    required this.queued,
+    required this.at,
+    this.provider,
+  });
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'from': from,
+    'to': to,
+    'subject': subject,
+    'message': message,
+    'success': success,
+    'queued': queued,
+    'at': at.toIso8601String(),
+    'provider': provider?.name,
+  };
+
+  factory EmailDeliveryRecord.fromJson(Map<String, dynamic> json) {
+    final providerName = json['provider'] as String?;
+    final provider = switch (providerName) {
+      'gmail' => EmailProvider.gmail,
+      'resend' => EmailProvider.resend,
+      'brevo' => EmailProvider.brevo,
+      _ => null,
+    };
+    return EmailDeliveryRecord(
+      from: json['from'] as String? ?? '',
+      to: json['to'] as String? ?? '',
+      subject: json['subject'] as String? ?? '',
+      message: json['message'] as String? ?? '',
+      success: json['success'] == true,
+      queued: json['queued'] == true,
+      at: DateTime.tryParse(json['at'] as String? ?? '') ?? DateTime(2000),
+      provider: provider,
+    );
+  }
+}
+
+/// Email service: Gmail SMTP first, then Resend, then Brevo.
 ///
 /// Both providers are plain HTTPS APIs — only an API key is needed, no
 /// IP whitelist (works from any/mobile IP). Configure via [configure]
@@ -95,8 +207,94 @@ class EmailService {
   // ── Override fields ──────────────────────────────────────────────────────
   String _brevoApiKeyOverride = '';
   String _resendApiKeyOverride = '';
+  String _gmailUserOverride = '';
+  String _gmailAppPasswordOverride = '';
   String _senderEmailOverride = '';
   String _senderNameOverride = '';
+
+  static const String _statsKey = 'email_delivery_stats_v1';
+  static const String _historyKey = 'email_delivery_history_v1';
+  EmailDeliveryStats? _statsCache;
+  List<EmailDeliveryRecord>? _historyCache;
+
+  EmailDeliveryStats get stats {
+    final cached = _statsCache;
+    if (cached != null) return cached;
+    try {
+      final raw = PrefsCache.instance.getString(_statsKey);
+      if (raw != null && raw.isNotEmpty) {
+        final decoded = jsonDecode(raw);
+        if (decoded is Map<String, dynamic>) {
+          return _statsCache = EmailDeliveryStats.fromJson(decoded);
+        }
+      }
+    } catch (e) {
+      AppLogger.warn('Email', 'Could not read delivery stats: $e');
+    }
+    return _statsCache = const EmailDeliveryStats();
+  }
+
+  void _saveStats(EmailDeliveryStats stats) {
+    _statsCache = stats;
+    try {
+      PrefsCache.instance.setString(_statsKey, jsonEncode(stats.toJson()));
+    } catch (e) {
+      AppLogger.warn('Email', 'Could not save delivery stats: $e');
+    }
+  }
+
+  List<EmailDeliveryRecord> get recentDeliveries {
+    final cached = _historyCache;
+    if (cached != null) return cached;
+    try {
+      final raw = PrefsCache.instance.getString(_historyKey);
+      if (raw != null && raw.isNotEmpty) {
+        final decoded = jsonDecode(raw);
+        if (decoded is List) {
+          return _historyCache = decoded
+              .whereType<Map<String, dynamic>>()
+              .map(EmailDeliveryRecord.fromJson)
+              .toList();
+        }
+      }
+    } catch (e) {
+      AppLogger.warn('Email', 'Could not read delivery history: $e');
+    }
+    return _historyCache = <EmailDeliveryRecord>[];
+  }
+
+  void _recordDelivery({
+    required String to,
+    required String subject,
+    required String message,
+    required bool success,
+    required bool queued,
+    EmailProvider? provider,
+  }) {
+    final items = <EmailDeliveryRecord>[
+      EmailDeliveryRecord(
+        from: configuredSenderEmail,
+        to: to,
+        subject: subject,
+        message: message,
+        success: success,
+        queued: queued,
+        at: DateTime.now(),
+        provider: provider,
+      ),
+      ...recentDeliveries,
+    ];
+    if (items.length > 50) items.removeRange(50, items.length);
+    _historyCache = items;
+    try {
+      PrefsCache.instance.setString(
+        _historyKey,
+        jsonEncode(items.map((item) => item.toJson()).toList()),
+      );
+    } catch (e) {
+      AppLogger.warn('Email', 'Could not save delivery history: $e');
+    }
+  }
 
   // ── Getters (override → dotenv fallback) ────────────────────────────────
   String get _brevoApiKey {
@@ -109,6 +307,17 @@ class EmailService {
     if (_resendApiKeyOverride.trim().isNotEmpty)
       return _resendApiKeyOverride.trim();
     return AppConfig().resendApiKey;
+  }
+
+  String get _gmailUser {
+    if (_gmailUserOverride.trim().isNotEmpty) return _gmailUserOverride.trim();
+    return AppConfig().gmailSmtpUser;
+  }
+
+  String get _gmailAppPassword {
+    if (_gmailAppPasswordOverride.trim().isNotEmpty)
+      return _gmailAppPasswordOverride.trim();
+    return AppConfig().gmailSmtpAppPassword;
   }
 
   String get _senderEmail {
@@ -137,14 +346,19 @@ class EmailService {
   bool get isResendConfigured =>
       _resendApiKey.isNotEmpty && _resendApiKey.startsWith('re_');
 
-  bool get isAnyProviderConfigured => isResendConfigured || isBrevoConfigured;
+  bool get isGmailConfigured =>
+      _gmailUser.contains('@') && _gmailAppPassword.isNotEmpty;
+
+  bool get isAnyProviderConfigured =>
+      isGmailConfigured || isResendConfigured || isBrevoConfigured;
 
   /// Human-readable provider status for the Dev Config UI.
   String get providerStatus {
     final parts = <String>[
+      'Gmail SMTP: ${isGmailConfigured ? "✅ Ready" : "❌ Not configured"}',
       'Resend: ${isResendConfigured ? "✅ Ready" : "❌ Not configured"}',
       'Brevo: ${isBrevoConfigured ? "✅ Ready" : "❌ Not configured"}',
-      'Sender: ${_senderEmail.isNotEmpty ? _senderEmail : "⚠️ Not set"}',
+      'Sender: ${configuredSenderEmail.isNotEmpty ? configuredSenderEmail : "⚠️ Not set"}',
     ];
     return parts.join('\n');
   }
@@ -153,12 +367,17 @@ class EmailService {
   void configure({
     String? brevoApiKeyOverride,
     String? resendApiKeyOverride,
+    String? gmailUserOverride,
+    String? gmailAppPasswordOverride,
     String? senderEmailOverride,
     String? senderNameOverride,
   }) {
     if (brevoApiKeyOverride != null) _brevoApiKeyOverride = brevoApiKeyOverride;
     if (resendApiKeyOverride != null)
       _resendApiKeyOverride = resendApiKeyOverride;
+    if (gmailUserOverride != null) _gmailUserOverride = gmailUserOverride;
+    if (gmailAppPasswordOverride != null)
+      _gmailAppPasswordOverride = gmailAppPasswordOverride;
     if (senderEmailOverride != null) _senderEmailOverride = senderEmailOverride;
     if (senderNameOverride != null) _senderNameOverride = senderNameOverride;
   }
@@ -166,6 +385,8 @@ class EmailService {
   void resetOverrides() {
     _brevoApiKeyOverride = '';
     _resendApiKeyOverride = '';
+    _gmailUserOverride = '';
+    _gmailAppPasswordOverride = '';
     _senderEmailOverride = '';
     _senderNameOverride = '';
   }
@@ -213,8 +434,9 @@ class EmailService {
     }
 
     final htmlContent = await _loadTemplate(body);
+    final before = stats;
 
-    // ── Send via Resend, falling back to Brevo ──────────────────────────
+    // ── Send via Gmail SMTP, then Resend, then Brevo ─────────────────────
     if (isAnyProviderConfigured) {
       final result = await _sendViaProviders(
         to: normalizedTo,
@@ -223,6 +445,22 @@ class EmailService {
       );
       if (result.success) {
         _lastMailSentAt = DateTime.now();
+        _saveStats(
+          before.copyWith(
+            attempts: before.attempts + 1,
+            sent: before.sent + 1,
+            lastSuccessAt: DateTime.now(),
+            lastError: '',
+          ),
+        );
+        _recordDelivery(
+          to: normalizedTo,
+          subject: subject,
+          message: result.message,
+          success: true,
+          queued: false,
+          provider: result.provider,
+        );
         // New send succeeded — silently flush any queued mail first.
         unawaited(flushOutbox());
         return result;
@@ -237,6 +475,21 @@ class EmailService {
             queuedAt: DateTime.now(),
           ),
         );
+        _saveStats(
+          before.copyWith(
+            attempts: before.attempts + 1,
+            queued: _loadOutbox().length,
+            lastError: result.message,
+          ),
+        );
+        _recordDelivery(
+          to: normalizedTo,
+          subject: subject,
+          message: result.message,
+          success: false,
+          queued: true,
+          provider: result.provider,
+        );
         return EmailSendResult(
           success: false,
           message:
@@ -244,6 +497,21 @@ class EmailService {
           provider: result.provider,
         );
       }
+      _saveStats(
+        before.copyWith(
+          attempts: before.attempts + 1,
+          failed: before.failed + 1,
+          lastError: result.message,
+        ),
+      );
+      _recordDelivery(
+        to: normalizedTo,
+        subject: subject,
+        message: result.message,
+        success: false,
+        queued: false,
+        provider: result.provider,
+      );
       return result;
     }
 
@@ -256,12 +524,26 @@ class EmailService {
         queuedAt: DateTime.now(),
       ),
     );
+    _saveStats(
+      before.copyWith(
+        attempts: before.attempts + 1,
+        queued: _loadOutbox().length,
+        lastError: 'No email provider configured',
+      ),
+    );
+    _recordDelivery(
+      to: normalizedTo,
+      subject: subject,
+      message: 'No email provider configured',
+      success: false,
+      queued: true,
+    );
     return const EmailSendResult(
       success: false,
       message:
           '📥 No email provider configured — email queued. '
-          'Add RESEND_API_KEY (preferred) or BREVO_API_KEY to '
-          'dart_defines.json or Dev Config.',
+          'Add GMAIL_SMTP_USER + GMAIL_SMTP_APP_PASSWORD, '
+          'RESEND_API_KEY, or BREVO_API_KEY.',
     );
   }
 
@@ -270,19 +552,33 @@ class EmailService {
       result.message.toLowerCase().contains('timed out') ||
       result.message.toLowerCase().contains('network');
 
-  /// Try Resend first, then Brevo. Returns the first success, otherwise
-  /// the last failure (callers decide queue-vs-report from it).
+  /// Try Gmail SMTP first, then Resend, then Brevo. Returns the first
+  /// success, otherwise the last failure (callers decide queue-vs-report).
   Future<EmailSendResult> _sendViaProviders({
     required String to,
     required String subject,
     required String html,
   }) async {
     EmailSendResult? lastFailure;
+    final prepared = await _prepareInlineImage(html);
+    if (isGmailConfigured) {
+      final gmailResult = await _sendViaGmail(
+        to: to,
+        subject: subject,
+        html: prepared.html,
+        imageBytes: prepared.imageBytes,
+        imageFilename: prepared.imageFilename,
+      );
+      if (gmailResult.success) return gmailResult;
+      lastFailure = gmailResult;
+      if (kDebugMode) {
+        AppLogger.warn(
+          'Email',
+          'Gmail SMTP failed (${gmailResult.message}) — trying Resend fallback',
+        );
+      }
+    }
     if (isResendConfigured) {
-      // Inline (CID) images: Gmail & co. block external image URLs from
-      // new senders by default, so the bundled template image travels
-      // inside the mail instead of being fetched from i.ibb.co.
-      final prepared = await _prepareInlineImage(html);
       final resendResult = await _sendViaResend(
         to: to,
         subject: subject,
@@ -318,14 +614,15 @@ class EmailService {
 
   /// The configured sender address (override → `SENDER_EMAIL` define),
   /// or empty when unset. Never hardcoded.
-  String get configuredSenderEmail => _senderEmail;
+  String get configuredSenderEmail =>
+      _gmailUser.isNotEmpty ? _gmailUser : _senderEmail;
 
   /// Convenience: send a test mail to [recipient], defaulting to the
   /// configured sender ([configuredSenderEmail]). When no sender is
   /// configured, [sendMail] validation rejects the empty destination.
   Future<EmailSendResult> sendTestMail({String? recipient}) async {
     return sendMail(
-      to: recipient ?? _senderEmail,
+      to: recipient ?? configuredSenderEmail,
       subject: '💌 ${WaifuProfiles.current.name} — Email Test ✨',
       body:
           'Heya ${WaifuProfiles.currentPetName} 💘 This is a test email. '
@@ -435,29 +732,43 @@ class EmailService {
       _imageAssetByProfile[WaifuProfiles.normalize(profileId)] ??
       _imageAssetByProfile['zero_two']!;
 
-  Future<({String html, List<Map<String, String>>? attachments})>
+  Future<
+    ({
+      String html,
+      List<Map<String, String>>? attachments,
+      List<int>? imageBytes,
+      String? imageFilename,
+    })
+  >
   _prepareInlineImage(String html) async {
     if (!html.contains(_templateImageUrl)) {
-      return (html: html, attachments: null);
+      return (
+        html: html,
+        attachments: null,
+        imageBytes: null,
+        imageFilename: null,
+      );
     }
     try {
       final profileId = WaifuProfiles.normalize(WaifuProfiles.currentId());
       final asset = imageAssetForProfile(profileId);
       final bytes = await rootBundle.load(asset);
+      final imageBytes = bytes.buffer.asUint8List(
+        bytes.offsetInBytes,
+        bytes.lengthInBytes,
+      );
+      final filename = 'img_$profileId.webp';
       return (
         html: html.replaceAll(_templateImageUrl, 'cid:$_templateImageCid'),
         attachments: [
           {
-            'filename': 'img_$profileId.webp',
-            'content': base64Encode(
-              bytes.buffer.asUint8List(
-                bytes.offsetInBytes,
-                bytes.lengthInBytes,
-              ),
-            ),
+            'filename': filename,
+            'content': base64Encode(imageBytes),
             'content_id': _templateImageCid,
           },
         ],
+        imageBytes: imageBytes,
+        imageFilename: filename,
       );
     } catch (e) {
       if (kDebugMode) {
@@ -466,7 +777,82 @@ class EmailService {
           'Inline image asset load failed, keeping external URL: $e',
         );
       }
-      return (html: html, attachments: null);
+      return (
+        html: html,
+        attachments: null,
+        imageBytes: null,
+        imageFilename: null,
+      );
+    }
+  }
+
+  // ── Gmail SMTP provider ─────────────────────────────────────────────────
+  Future<EmailSendResult> _sendViaGmail({
+    required String to,
+    required String subject,
+    required String html,
+    List<int>? imageBytes,
+    String? imageFilename,
+  }) async {
+    final user = _gmailUser.trim();
+    final password = _gmailAppPassword.replaceAll(RegExp(r'\s+'), '');
+    if (!user.contains('@') || password.isEmpty) {
+      return const EmailSendResult(
+        success: false,
+        message:
+            '❌ Gmail SMTP not configured. Set GMAIL_SMTP_USER and '
+            'GMAIL_SMTP_APP_PASSWORD.',
+        provider: EmailProvider.gmail,
+      );
+    }
+
+    final message = Message()
+      ..from = Address(user, _senderName)
+      ..recipients.add(to)
+      ..subject = subject
+      ..html = html;
+
+    if (imageBytes != null && imageBytes.isNotEmpty) {
+      message.attachments.add(
+        StreamAttachment(
+          Stream<List<int>>.value(imageBytes),
+          'image/webp',
+          fileName: imageFilename ?? 'image.webp',
+        )
+          ..cid = _templateImageCid
+          ..location = Location.inline,
+      );
+    }
+
+    final server = SmtpServer(
+      'smtp.gmail.com',
+      port: 465,
+      ssl: true,
+      username: user,
+      password: password,
+      allowInsecure: false,
+    );
+
+    try {
+      await send(message, server);
+      if (kDebugMode) AppLogger.info('Email', '✅ Gmail SMTP: mail sent to $to');
+      return const EmailSendResult(
+        success: true,
+        message: '✅ Email sent via Gmail SMTP.',
+        provider: EmailProvider.gmail,
+      );
+    } on MailerException catch (e) {
+      return EmailSendResult(
+        success: false,
+        message: '❌ Gmail SMTP failed: ${e.message}',
+        provider: EmailProvider.gmail,
+      );
+    } catch (e) {
+      return EmailSendResult(
+        success: false,
+        message: '❌ Gmail SMTP error: $e',
+        provider: EmailProvider.gmail,
+      );
     }
   }
 
