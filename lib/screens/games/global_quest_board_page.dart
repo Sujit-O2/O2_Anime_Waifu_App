@@ -20,6 +20,7 @@ class GlobalQuestBoardPage extends StatefulWidget {
 class _GlobalQuestBoardPageState extends State<GlobalQuestBoardPage> {
   List<Map<String, dynamic>> _globalQuests = [];
   List<String> _completedIds = [];
+  final Map<String, int> _completionCounts = <String, int>{};
   bool _loading = true;
   bool _signedIn = false;
 
@@ -42,6 +43,79 @@ class _GlobalQuestBoardPageState extends State<GlobalQuestBoardPage> {
     }
   }
 
+  List<Map<String, dynamic>> _localQuestCatalog() => [
+    {
+      'docId': 'send-10-messages',
+      'title': 'Send 10 messages to your companion',
+      'xp': 50,
+      'icon': 'CHAT',
+      'type': 'social',
+    },
+    {
+      'docId': 'reach-darling-level',
+      'title': 'Reach Darling level',
+      'xp': 100,
+      'icon': 'LOVE',
+      'type': 'milestone',
+    },
+    {
+      'docId': 'maintain-7-day-streak',
+      'title': 'Maintain a 7-day streak',
+      'xp': 70,
+      'icon': 'FIRE',
+      'type': 'streak',
+    },
+    {
+      'docId': 'complete-5-daily-quests',
+      'title': 'Complete 5 daily quests',
+      'xp': 60,
+      'icon': 'GOAL',
+      'type': 'achievement',
+    },
+    {
+      'docId': 'play-truth-or-dare',
+      'title': 'Play Truth or Dare',
+      'xp': 30,
+      'icon': 'GAME',
+      'type': 'fun',
+    },
+    {
+      'docId': 'record-3-dreams',
+      'title': 'Record 3 dreams',
+      'xp': 45,
+      'icon': 'BOOK',
+      'type': 'journal',
+    },
+    {
+      'docId': 'set-anniversary',
+      'title': 'Set your anniversary date',
+      'xp': 25,
+      'icon': 'HEART',
+      'type': 'relationship',
+    },
+    {
+      'docId': 'unlock-5-achievements',
+      'title': 'Unlock 5 achievements',
+      'xp': 80,
+      'icon': 'STAR',
+      'type': 'achievement',
+    },
+    {
+      'docId': 'use-translator',
+      'title': 'Use the Translator feature',
+      'xp': 20,
+      'icon': 'WORLD',
+      'type': 'explore',
+    },
+    {
+      'docId': 'write-ai-poem',
+      'title': 'Write an AI poem',
+      'xp': 35,
+      'icon': 'PEN',
+      'type': 'creative',
+    },
+  ];
+
   Future<void> _load() async {
     try {
       final prefs = PrefsCache.instance;
@@ -57,28 +131,56 @@ class _GlobalQuestBoardPageState extends State<GlobalQuestBoardPage> {
         return;
       }
 
-      // Create default global quests if none
-      final snap = await FirebaseFirestore.instance
+      final firestore = FirebaseFirestore.instance;
+      final myCompletions = await firestore
+          .collection('quest_completions')
+          .where('uid', isEqualTo: uid)
+          .get();
+      _completedIds = {
+        ..._completedIds,
+        ...myCompletions.docs.map((doc) => doc.data()['questId'].toString()),
+      }.toList();
+      await prefs.setStringList('global_quests_done', _completedIds);
+
+      final communityCompletions = await firestore
+          .collection('quest_completions')
+          .orderBy('completedAt', descending: true)
+          .limit(500)
+          .get();
+      _completionCounts.clear();
+      for (final completion in communityCompletions.docs) {
+        final questId = completion.data()['questId']?.toString() ?? '';
+        if (questId.isNotEmpty) {
+          _completionCounts[questId] = (_completionCounts[questId] ?? 0) + 1;
+        }
+      }
+
+      // The shared collection is read-only. Use the bundled catalog when the
+      // project has no administrator-seeded quest documents.
+      final snap = await firestore
           .collection('global_quests')
           .orderBy('createdAt', descending: false)
           .limit(20)
           .get();
 
-      if (snap.docs.isEmpty) {
-        await _seedDefaultQuests();
-        if (!mounted) return;
-        setState(() => _loading = false);
-        unawaited(_load());
-        return;
-      }
-
-      if (!mounted) return;
-      setState(() {
-        _globalQuests = snap.docs.map((d) {
+      final allowedIds = _localQuestCatalog()
+          .map((quest) => quest['docId'])
+          .toSet();
+      final remoteQuests = snap.docs
+          .where((doc) => allowedIds.contains(doc.id))
+          .toList();
+      if (remoteQuests.isEmpty) {
+        _globalQuests = _localQuestCatalog();
+      } else {
+        _globalQuests = remoteQuests.map((d) {
           final data = Map<String, dynamic>.from(d.data());
           data['docId'] = d.id;
           return data;
         }).toList();
+      }
+
+      if (!mounted) return;
+      setState(() {
         _signedIn = true;
         _loading = false;
       });
@@ -94,68 +196,6 @@ class _GlobalQuestBoardPageState extends State<GlobalQuestBoardPage> {
     }
   }
 
-  Future<void> _seedDefaultQuests() async {
-    final now = FieldValue.serverTimestamp();
-    final quests = [
-      {
-        'title': 'Send 10 messages to Zero Two',
-        'xp': 50,
-        'icon': 'CHAT',
-        'type': 'social',
-      },
-      {
-        'title': 'Reach Darling level',
-        'xp': 100,
-        'icon': 'LOVE',
-        'type': 'milestone',
-      },
-      {
-        'title': 'Maintain a 7-day streak',
-        'xp': 70,
-        'icon': 'FIRE',
-        'type': 'streak',
-      },
-      {
-        'title': 'Complete 5 daily quests',
-        'xp': 60,
-        'icon': 'GOAL',
-        'type': 'achievement',
-      },
-      {'title': 'Play Truth or Dare', 'xp': 30, 'icon': 'GAME', 'type': 'fun'},
-      {'title': 'Record 3 dreams', 'xp': 45, 'icon': 'BOOK', 'type': 'journal'},
-      {
-        'title': 'Set your anniversary date',
-        'xp': 25,
-        'icon': 'HEART',
-        'type': 'relationship',
-      },
-      {
-        'title': 'Unlock 5 achievements',
-        'xp': 80,
-        'icon': 'STAR',
-        'type': 'achievement',
-      },
-      {
-        'title': 'Use the Translator feature',
-        'xp': 20,
-        'icon': 'WORLD',
-        'type': 'explore',
-      },
-      {
-        'title': 'Write an AI poem',
-        'xp': 35,
-        'icon': 'PEN',
-        'type': 'creative',
-      },
-    ];
-    final batch = FirebaseFirestore.instance.batch();
-    for (final q in quests) {
-      final ref = FirebaseFirestore.instance.collection('global_quests').doc();
-      batch.set(ref, {...q, 'createdAt': now, 'completions': 0});
-    }
-    await batch.commit();
-  }
-
   Future<void> _complete(Map<String, dynamic> quest) async {
     final id = quest['docId']?.toString() ?? '';
     if (id.isEmpty || _completedIds.contains(id)) return;
@@ -166,39 +206,54 @@ class _GlobalQuestBoardPageState extends State<GlobalQuestBoardPage> {
 
     final uid = _uid;
     var synced = false;
+    var alreadyCompleted = false;
+    var xp = (quest['xp'] as int?) ?? 30;
     if (uid != null) {
+      final completionRef = FirebaseFirestore.instance
+          .collection('quest_completions')
+          .doc('${uid}_$id');
       try {
-        // Update global completion count
-        await FirebaseFirestore.instance
-            .collection('global_quests')
-            .doc(id)
-            .update({'completions': FieldValue.increment(1)});
-        // Record this user completed it
-        await FirebaseFirestore.instance
-            .collection('quest_completions')
-            .doc('${uid}_$id')
-            .set({
-              'uid': uid,
-              'questId': id,
-              'questTitle': quest['title'],
-              'xp': quest['xp'],
-              'completedAt': FieldValue.serverTimestamp(),
-            });
+        alreadyCompleted = (await completionRef.get()).exists;
+        if (!alreadyCompleted) {
+          await completionRef.set({
+            'uid': uid,
+            'questId': id,
+            'questTitle': quest['title']?.toString() ?? '',
+            'xp': xp.clamp(0, 10000).toInt(),
+            'completedAt': FieldValue.serverTimestamp(),
+          });
+        }
         synced = true;
       } catch (e, st) {
         if (kDebugMode) AppLogger.error('Auto', '', e, st);
         AppLogger.error('GlobalQuestBoardPageState._complete', '', e, st);
+        try {
+          alreadyCompleted = (await completionRef.get()).exists;
+          synced = alreadyCompleted;
+        } catch (_) {
+          // Preserve the local completion when Firestore is unavailable.
+        }
       }
     }
 
-    final xp = (quest['xp'] as int?) ?? 30;
-    await AffectionService.instance.addPoints(xp);
+    if (alreadyCompleted) {
+      if (mounted) setState(() {});
+    } else {
+      if (synced && mounted) {
+        setState(
+          () => _completionCounts[id] = (_completionCounts[id] ?? 0) + 1,
+        );
+      }
+      await AffectionService.instance.addPoints(xp);
+    }
 
     if (mounted) {
       _snack(
-        synced
-            ? 'Quest complete! +$xp XP 🎉'
-            : 'Quest complete! +$xp XP — sign in to share it with everyone 🎉',
+        alreadyCompleted
+            ? 'You already completed this quest on another device.'
+            : synced
+            ? 'Quest reported! +$xp XP 🎉'
+            : 'Quest complete! +$xp XP saved on this device 🎉',
       );
     }
   }
@@ -245,8 +300,7 @@ class _GlobalQuestBoardPageState extends State<GlobalQuestBoardPage> {
             tooltip: 'Daily challenge',
             icon: const Icon(Icons.emoji_events_rounded),
             color: Colors.white.withValues(alpha: 0.7),
-            onPressed: () =>
-                Navigator.pushNamed(context, AppRouter.dailyChallenge),
+            onPressed: () => AppRouter.push(context, AppRouter.dailyChallenge),
           ),
           Padding(
             padding: const EdgeInsets.only(right: 16),
@@ -300,7 +354,7 @@ class _GlobalQuestBoardPageState extends State<GlobalQuestBoardPage> {
                       final q = _globalQuests[i];
                       final id = q['docId']?.toString() ?? '';
                       final done = _completedIds.contains(id);
-                      final completions = q['completions'] as int? ?? 0;
+                      final completions = _completionCounts[id] ?? 0;
                       return GlassCard(
                         margin: const EdgeInsets.only(bottom: 10),
                         padding: const EdgeInsets.all(14),
@@ -367,7 +421,7 @@ class _GlobalQuestBoardPageState extends State<GlobalQuestBoardPage> {
                                       ),
                                       const SizedBox(width: 8),
                                       Text(
-                                        '$completions completed globally',
+                                        '$completions community reports',
                                         style: GoogleFonts.outfit(
                                           color: Colors.white.withValues(
                                             alpha: 0.24,
