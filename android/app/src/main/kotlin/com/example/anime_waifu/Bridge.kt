@@ -433,7 +433,7 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
             try {
                 val smsManager = CallMonitorService.smsManagerForSelectedSim(context)
                     ?: throw IllegalStateException("No active SMS SIM")
-                val image = MmsImageCardRenderer.render(pending.body, pending.templateId)
+                val image = MmsImageCardRenderer.render(context, pending.body, pending.templateId)
                 val message = com.klinker.android.send_message.Message(
                     pending.body,
                     pending.number,
@@ -525,7 +525,7 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
                 val message = com.klinker.android.send_message.Message(
                     pending.body,
                     pending.number,
-                    MmsImageCardRenderer.render(pending.body, pending.templateId),
+                    MmsImageCardRenderer.render(context, pending.body, pending.templateId),
                 )
                 val settings = com.klinker.android.send_message.Settings().apply {
                     setUseSystemSending(true)

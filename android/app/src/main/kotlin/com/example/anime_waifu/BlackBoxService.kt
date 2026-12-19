@@ -20,7 +20,9 @@ import android.os.Environment
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
+import android.os.Process
 import android.os.StatFs
+import android.os.SystemClock
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import org.json.JSONObject
@@ -81,6 +83,10 @@ class BlackBoxService : Service() {
     private var screenOn = true
     private var lastCpuIdle = -1L
     private var lastCpuTotal = -1L
+    private var lastProcessCpuMs = -1L
+    private var lastProcessWallMs = -1L
+    private var lastHardwareActive = -1L
+    private var lastHardwareTotal = -1L
     private var lastRx = -1L
     private var lastTx = -1L
     private var writeCount = 0
@@ -119,6 +125,8 @@ class BlackBoxService : Service() {
         val (idle, total) = readCpu()
         lastCpuIdle = idle
         lastCpuTotal = total
+        lastProcessCpuMs = Process.getElapsedCpuTime()
+        lastProcessWallMs = SystemClock.elapsedRealtime()
         lastRx = TrafficStats.getTotalRxBytes()
         lastTx = TrafficStats.getTotalTxBytes()
     }
@@ -194,6 +202,28 @@ class BlackBoxService : Service() {
             if (cpu < 0) cpu = 0.0
             if (cpu > 100) cpu = 100.0
         }
+        var cpuSource = "stat"
+        var hardware = 0.0
+        var frequency = 0.0
+        var load = 0.0
+        var process = 0.0
+        if (cpu <= 0.0) {
+            hardware = hardwareCpuPercent()
+            frequency = cpuFrequencyPercent()
+            load = loadAveragePercent()
+            process = processCpuPercent()
+            cpu = maxOf(hardware, frequency, load, process)
+            cpuSource = when (cpu) {
+                hardware -> "hardware"
+                frequency -> "frequency"
+                load -> "loadavg"
+                else -> "process"
+            }
+        }
+        Log.d(
+            "BlackBoxService",
+            "cpu=$cpu source=$cpuSource hw=$hardware freq=$frequency load=$load proc=$process",
+        )
         lastCpuIdle = idle
         lastCpuTotal = total
 
@@ -278,6 +308,88 @@ class BlackBoxService : Service() {
         } catch (_: Exception) {
             0L to 0L
         }
+    }
+
+    private fun loadAveragePercent(): Double {
+        return try {
+            val load = File("/proc/loadavg")
+                .readText()
+                .trim()
+                .split(Regex("\\s+"))
+                .firstOrNull()
+                ?.toDoubleOrNull() ?: 0.0
+            val cores = Runtime.getRuntime().availableProcessors().coerceAtLeast(1)
+            (load / cores * 100.0).coerceIn(0.0, 100.0)
+        } catch (_: Exception) {
+            0.0
+        }
+    }
+
+    private fun hardwareCpuPercent(): Double {
+        return try {
+            val manager = getSystemService(android.os.HardwarePropertiesManager::class.java)
+                ?: return 0.0
+            val usages = manager.cpuUsages ?: return 0.0
+            var active = 0L
+            var total = 0L
+            for (usage in usages) {
+                active += usage.active
+                total += usage.total
+            }
+            var pct = 0.0
+            if (lastHardwareActive >= 0 && total > lastHardwareTotal) {
+                pct = ((active - lastHardwareActive).toDouble() /
+                    (total - lastHardwareTotal).toDouble() * 100.0)
+                    .coerceIn(0.0, 100.0)
+            }
+            lastHardwareActive = active
+            lastHardwareTotal = total
+            pct
+        } catch (_: Exception) {
+            0.0
+        }
+    }
+
+    private fun cpuFrequencyPercent(): Double {
+        return try {
+            val cpuDirs = File("/sys/devices/system/cpu").listFiles { file ->
+                file.isDirectory && Regex("cpu\\d+").matches(file.name)
+            }.orEmpty()
+            var sum = 0.0
+            var count = 0
+            for (dir in cpuDirs) {
+                val current = readLongFile(File(dir, "cpufreq/scaling_cur_freq")) ?: continue
+                val max = readLongFile(File(dir, "cpufreq/cpuinfo_max_freq")) ?: continue
+                if (max < 100_000L) continue
+                sum += (current.toDouble() / max.toDouble() * 100.0).coerceIn(0.0, 100.0)
+                count++
+            }
+            if (count == 0) 0.0 else sum / count
+        } catch (_: Exception) {
+            0.0
+        }
+    }
+
+    private fun readLongFile(file: File): Long? {
+        return try {
+            if (!file.exists()) null else file.readText().trim().toLongOrNull()
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    private fun processCpuPercent(): Double {
+        val cpuMs = Process.getElapsedCpuTime()
+        val wallMs = SystemClock.elapsedRealtime()
+        var pct = 0.0
+        if (lastProcessCpuMs >= 0 && wallMs > lastProcessWallMs) {
+            pct = ((cpuMs - lastProcessCpuMs).toDouble() /
+                (wallMs - lastProcessWallMs).toDouble() * 100.0)
+                .coerceIn(0.0, 100.0)
+        }
+        lastProcessCpuMs = cpuMs
+        lastProcessWallMs = wallMs
+        return pct
     }
 
     private fun connectivityType(): String {

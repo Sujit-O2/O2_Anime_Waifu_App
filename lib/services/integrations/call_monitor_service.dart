@@ -320,6 +320,8 @@ class CallMonitorService {
 
   DateTime _lastHandledAt = DateTime(2000);
   static const _cooldown = Duration(seconds: 30);
+  static const _repeatCallerCooldown = Duration(minutes: 10);
+  final Map<String, DateTime> _lastReplyByNumber = <String, DateTime>{};
 
   SharedPreferences? _prefs;
 
@@ -610,7 +612,14 @@ class CallMonitorService {
       AppLogger.debug('CallMonitor', 'cooldown active — skipping');
       return;
     }
+    final lastReply = _lastReplyByNumber[number];
+    if (lastReply != null &&
+        now.difference(lastReply) < _repeatCallerCooldown) {
+      AppLogger.debug('CallMonitor', 'recent reply sent to $number — skipping');
+      return;
+    }
     _lastHandledAt = now;
+    _lastReplyByNumber[number] = now;
 
     AppLogger.debug('CallMonitor', 'missed call from $number');
 
@@ -748,10 +757,12 @@ class CallMonitorService {
       final systemPrompt = _buildPersonaSystemPrompt();
       final userPrompt = _buildUserPrompt(callerName, number);
 
-      final response = await api.sendConversation(<Map<String, dynamic>>[
-        {'role': 'system', 'content': systemPrompt},
-        {'role': 'user', 'content': userPrompt},
-      ]);
+      final response = await api
+          .sendConversation(<Map<String, dynamic>>[
+            {'role': 'system', 'content': systemPrompt},
+            {'role': 'user', 'content': userPrompt},
+          ])
+          .timeout(const Duration(seconds: 4));
 
       final trimmed = response.trim();
       return CallMonitorReplyPromptBuilder.isAcceptableGeneratedReply(

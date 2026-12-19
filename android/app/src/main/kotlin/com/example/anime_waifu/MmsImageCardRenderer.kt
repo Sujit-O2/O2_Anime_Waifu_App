@@ -1,9 +1,13 @@
 package com.example.anime_waifu
 
+import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.LinearGradient
 import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Shader
 
@@ -26,9 +30,10 @@ object MmsImageCardRenderer {
         "details" to Style(0xFFAD83E8.toInt(), 0xFFE1B6F4.toInt(), "✨  🌷"),
     )
 
-    fun render(message: String, templateId: String): Bitmap {
+    fun render(context: Context, message: String, templateId: String): Bitmap {
         val width = 900
         val height = 1120
+        val profile = NativeWaifuProfiles.current(context)
         val style = styles[templateId] ?: styles.getValue("balanced")
         val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
@@ -52,6 +57,28 @@ object MmsImageCardRenderer {
 
         val cardPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFFDFBFF.toInt() }
         canvas.drawRoundRect(RectF(56f, 190f, 844f, 930f), 48f, 48f, cardPaint)
+
+        val avatar = runCatching {
+            context.assets.open(profile.avatarAsset).use { BitmapFactory.decodeStream(it) }
+        }.getOrNull()
+        if (avatar != null) {
+            val centerX = width / 2f
+            val centerY = 190f
+            val radius = 92f
+            val ringPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFFFFFFF.toInt() }
+            canvas.drawCircle(centerX, centerY, radius + 8f, ringPaint)
+            canvas.save()
+            canvas.clipPath(
+                Path().apply { addCircle(centerX, centerY, radius, Path.Direction.CW) },
+            )
+            canvas.drawBitmap(
+                avatar,
+                Rect(0, 0, avatar.width, avatar.height),
+                RectF(centerX - radius, centerY - radius, centerX + radius, centerY + radius),
+                Paint(Paint.ANTI_ALIAS_FLAG),
+            )
+            canvas.restore()
+        }
 
         if (style.emoji.isNotBlank()) {
             val emojiPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -82,7 +109,8 @@ object MmsImageCardRenderer {
             textSize = 29f
             textAlign = Paint.Align.CENTER
         }
-        canvas.drawText("a little note for you", width / 2f, 1050f, footerPaint)
+        val footer = profile.name.trim().let { if (it.isEmpty()) "a little note for you" else "from $it" }
+        canvas.drawText(footer, width / 2f, 1050f, footerPaint)
         return bitmap
     }
 

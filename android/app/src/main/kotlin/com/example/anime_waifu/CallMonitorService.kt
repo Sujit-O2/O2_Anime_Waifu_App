@@ -477,8 +477,8 @@ class CallMonitorService : Service() {
             Log.d(TAG, "READ_CALL_LOG not granted — cannot resolve number from log")
             return
         }
-        mainHandler.postDelayed({ queryAndProcessMissedCall() }, 1500)
-        mainHandler.postDelayed({ queryAndProcessMissedCall() }, 4000)
+        mainHandler.postDelayed({ queryAndProcessMissedCall() }, 400)
+        mainHandler.postDelayed({ queryAndProcessMissedCall() }, 1200)
     }
 
     private fun queryAndProcessMissedCall() {

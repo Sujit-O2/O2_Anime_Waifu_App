@@ -48,7 +48,8 @@ elif [ "$DEVICE_COUNT" -eq 1 ]; then
 else
     echo -e "${CYAN}Multiple devices detected:${RESET}"
     for i in "${!DEVICES[@]}"; do
-        printf "  %d) %s\n" "$((i + 1))" "${DEVICES[$i]}"
+        model=$("$ADB_CMD" -s "${DEVICES[$i]}" shell getprop ro.product.model 2>/dev/null | tr -d '\r')
+        printf "  %d) %s (%s)\n" "$((i + 1))" "${DEVICES[$i]}" "${model:-unknown}"
     done
     while true; do
         read -r -p "Select device [1-$DEVICE_COUNT]: " choice

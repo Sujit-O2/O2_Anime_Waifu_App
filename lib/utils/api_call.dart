@@ -357,12 +357,6 @@ class ApiService {
       AppLogger.warn('API', 'NVIDIA NIM stream unavailable');
     }
 
-    if (config.preferKiloGateway) {
-      throw StateError(
-        'Kilo AI is unavailable. Check your connection and retry.',
-      );
-    }
-
     if (!config.preferOpenRouter && OpenRouterService.instance.isConfigured) {
       final buf = StringBuffer();
       await for (final chunk in tryOpenRouter()) {
@@ -897,12 +891,6 @@ class ApiService {
         return nimReply;
       }
       AppLogger.warn('API', 'NVIDIA NIM unavailable');
-    }
-
-    if (config.preferKiloGateway) {
-      throw StateError(
-        'Kilo AI is unavailable. Check your connection and retry.',
-      );
     }
 
     final openRouterReply = await viaOpenRouter();
