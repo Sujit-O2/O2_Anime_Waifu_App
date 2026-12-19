@@ -2,7 +2,7 @@ import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:anime_waifu/core/router/app_router.dart';
+import 'package:anime_waifu/services/notifications/notification_deep_link.dart';
 import 'package:anime_waifu/services/notifications/notification_policy.dart';
 import 'package:anime_waifu/services/notifications/notification_time_zone.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
@@ -12,6 +12,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:go_router/go_router.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Background handler — must be a top-level function (FCM requirement).
@@ -215,10 +216,6 @@ class NotificationService {
 
   bool _initialised = false;
 
-  // K1: App Router readiness signal — replaces the old Future.delayed(500ms).
-  // The bootstrap calls [signalRouterReady] once the root widget (and therefore
-  // the Navigator) is mounted, guaranteeing the drained initial message is
-  // delivered safely instead of racing the first frame.
   final Completer<void> _routerReady = Completer<void>();
 
   /// Idempotent — safe to call from every warm/cold start path.
@@ -229,17 +226,10 @@ class NotificationService {
   /// True once [signalRouterReady] has been called (used by tests/logging).
   bool get isRouterReady => _routerReady.isCompleted;
 
-  // K5: optional BuildContext used to push the deep link carried by a tapped
-  // notification. The app does not expose a global navigatorKey, so the owner
-  // of a mounted Navigator hands its context over via
-  // [attachNavigationContext]; until then taps fall back to [onNotificationTap].
-  BuildContext? _navigationContext;
+  GoRouter? _router;
 
-  /// Registers the context used for notification deep links. The reference is
-  /// validated (`.mounted`) before every use, so a torn-down subtree can never
-  /// throw here. Pass `null` to detach.
-  void attachNavigationContext(BuildContext? context) {
-    _navigationContext = context;
+  void attachRouter(GoRouter? router) {
+    _router = router;
   }
 
 
@@ -385,9 +375,8 @@ class NotificationService {
   }
 
   /// K5: a local notification tap only carries the payload string, so the
-  /// deep link is decoded from it and pushed on the root Navigator when one is
-  /// available. Without a Navigator (background isolate, widget tree gone) we
-  /// log and fall back to [onNotificationTap] so listeners keep their contract.
+  /// deep link is decoded from it and pushed through the attached GoRouter.
+  /// Without a ready router we fall back to [onNotificationTap].
   void _handleLocalNotificationResponse(NotificationResponse response) {
     final raw = notifPayloadString(response.payload);
     if (raw == null) {
@@ -409,20 +398,16 @@ class NotificationService {
     _onNotificationTap?.call(payload.toRemoteMessage());
   }
 
-  /// Pushes [route] on the root Navigator. Returns false (and never throws)
-  /// when no mounted Navigator could be resolved.
   bool _pushRoute(String route) {
-    final context = _navigationContext;
-    if (context == null || !context.mounted) return false;
+    final router = _router;
+    if (router == null) return false;
+    final resolved = NotificationDeepLink.resolve(route);
+    if (resolved == null) {
+      AppLogger.warn('FCM', 'Route "$route" is not registered');
+      return false;
+    }
     try {
-      final navigator = Navigator.of(context, rootNavigator: true);
-      if (!navigator.mounted) return false;
-      final page = AppRouter.onGenerateRoute(RouteSettings(name: route));
-      if (page == null) {
-        AppLogger.warn('FCM', 'No route generated for "$route"');
-        return false;
-      }
-      navigator.push(page);
+      router.push(resolved);
       return true;
     } catch (e, st) {
       AppLogger.warn('FCM', 'Deep-link push failed for "$route": $e', e, st);
@@ -509,7 +494,7 @@ class NotificationService {
         'onMessageOpenedApp: ${message.notification?.title}',
       );
       // K5: same deep-link contract as a local-notification tap — navigate when
-      // a route is present and a Navigator is available, otherwise hand the
+      // a route is present and the router is attached, otherwise hand the
       // message to the listener untouched.
       final route = notifPayloadString(message.data['route']);
       if (route == null || !_pushRoute(route)) {
@@ -540,14 +525,13 @@ class NotificationService {
         'FCM',
         'App launched via notification: ${initial.notification?.title}',
       );
-      if (_onNotificationTap != null) {
-        // K1: wait for the App Router to be ready instead of a blind 500ms.
-        // Fail-safe timeout keeps delivery working even if the router never
-        // calls signalRouterReady().
+      if (_onNotificationTap != null || _router != null) {
         await _routerReady.future.timeout(
           const Duration(seconds: 5),
           onTimeout: () {},
         );
+        final route = notifPayloadString(initial.data['route']);
+        if (route != null && _pushRoute(route)) return;
         _onNotificationTap?.call(initial);
       } else {
         _pendingInitialMessage = initial;

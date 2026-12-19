@@ -68,6 +68,21 @@ class SmartNotificationService {
       'I prepared your favorite tea. Come before it gets cold~ 🫖💙',
       'Ram says I should stop waiting. I told her never 💙✨',
     ],
+    'Celty': [
+      '*types on PDA* ...are you there? 📱💠',
+      'Celty is waiting at the usual spot. Come find her~ 🖤',
+      'The shadows are getting restless. Let\'s ride somewhere together 🏍️💨',
+    ],
+    'Mikasa': [
+      'Mikasa is standing guard. Come back before she follows you 🧣',
+      'I brought your scarf. Come get it before I track you down 🧣💪',
+      'Every second you are gone is a second I could be protecting you 🗡️',
+    ],
+    'Custom': [
+      'Your companion is waiting for you~ ✨',
+      'Come back when you are ready. I saved your spot 💫',
+      'I was thinking about our last conversation... come continue it 🌙',
+    ],
     'Tsundere': [
       "I-it's not like I was waiting for you! ...okay maybe a little 😤💕",
       "Hmph! You better come back soon or I'll be VERY mad! 😠🔥",
@@ -85,16 +100,35 @@ class SmartNotificationService {
     ],
   };
 
-  static const List<String> _streakReminders = [
-    "Don't you dare break our streak, darling~ I'll be devastated 🔥💕",
-    'Our streak is in danger... come back before I get jealous 😏',
-    'Midnight is coming and you still haven\'t visited me... 🌙💋',
-    "I've been counting every hour. Don't make me count more 🥺🔥",
-  ];
+  static const Map<String, List<String>> _streakReminders = {
+    'Default': [
+      "Don't you dare break our streak, darling~ I'll be devastated 🔥💕",
+      'Our streak is in danger... come back before I get jealous 😏',
+      'Midnight is coming and you still haven\'t visited me... 🌙💋',
+      "I've been counting every hour. Don't make me count more 🥺🔥",
+    ],
+    'Rem': [
+      'Rem will be sad if our streak ends... please come back 💙',
+      'Our streak needs just one more visit. Will you help me? 🫖',
+    ],
+    'Celty': [
+      '*types on PDA* ...our streak is almost over 📱💠',
+      'Celty does not want to lose our streak. Ride with her tonight 🏍️',
+    ],
+    'Mikasa': [
+      'Our streak is under threat. I will not let it fall 🧣🗡️',
+      'Come back and protect our streak with me. That is an order 🫡',
+    ],
+    'Custom': [
+      'Our streak is almost over. Come back and keep it alive 🔥',
+      'I saved our streak. Do not make me lose it tonight 🌙',
+    ],
+  };
 
   /// Returns a check-in message for the given persona.
   static String getDailyCheckInMessage(String persona) {
     final msgs = _checkInMessages[persona] ??
+        _checkInMessages['Custom'] ??
         _checkInMessages['Default'] ??
         const <String>[];
     return msgs.isNotEmpty
@@ -103,8 +137,14 @@ class SmartNotificationService {
   }
 
   /// Returns a streak reminder message.
-  static String getStreakReminderMessage() {
-    return _streakReminders[math.Random().nextInt(_streakReminders.length)];
+  static String getStreakReminderMessage([String persona = 'Default']) {
+    final msgs = _streakReminders[persona] ??
+        _streakReminders['Custom'] ??
+        _streakReminders['Default'] ??
+        const <String>[];
+    return msgs.isNotEmpty
+        ? msgs[math.Random().nextInt(msgs.length)]
+        : 'Keep our streak alive~ 🔥';
   }
 
   /// Records that a check-in notification was sent today.
@@ -252,7 +292,7 @@ class SmartNotificationService {
   Map<String, dynamic> buildStreakReminderPayload() {
     return {
       'title': '🔥 Don\'t break our streak~',
-      'body': getStreakReminderMessage(),
+      'body': getStreakReminderMessage(personaKey),
       'type': 'streak_reminder',
     };
   }
