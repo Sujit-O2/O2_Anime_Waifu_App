@@ -1,13 +1,12 @@
-/// AO1 — `.env` in assets → `--dart-define` migration.
+/// Credential handling policy.
 ///
-/// DO NOT bundle secrets in `assets/.env`. APK/IPA assets are trivially
-/// extractable (`apktool`, `unzip`). Source of truth priority:
-///   1. `--dart-define` / `String.fromEnvironment` (CI, release)
-///   2. Local untracked `.env` file (dev only, never committed, never bundled)
-///   3. `SecureKeyService` dev overrides (encrypted at rest)
+/// Credentials should be entered at runtime and stored by `SecureKeyService`
+/// for distributable builds. The local `build_release.sh` workflow includes
+/// selected `.env` credentials so configured providers work immediately; these
+/// values are recoverable from its APK. Use `--safe-no-client-secrets` before
+/// distributing a build.
 ///
-/// Full guide: `docs/SECURITY_DART_DEFINE_MIGRATION.md` (AO1).
-/// `pubspec.yaml` must NOT list `.env` under `flutter.assets`.
+/// Full guide: `docs/SECURITY_DART_DEFINE_MIGRATION.md`.
 library;
 
 /// Keys that must never ship inside bundled assets.

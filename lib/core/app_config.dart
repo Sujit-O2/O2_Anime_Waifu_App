@@ -4,6 +4,7 @@ import 'package:anime_waifu/core/constants.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:injectable/injectable.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:anime_waifu/services/security/secure_key_service.dart';
 
 /// Centralized runtime configuration.
 ///
@@ -88,18 +89,24 @@ class AppConfig {
     _cachedParsedKeys = null;
   }
 
-  // AJ7: dart-define values compiled at build time — never stored as plaintext
-  // in APK. Checked first; .env acts as fallback for local development.
-  // Usage: flutter run --dart-define-from-file=dart_defines.json
+  // Public values are always read from compile-time defines. Credential entries
+  // are present only for a build that sets
+  // O2_ALLOW_INSECURE_CLIENT_SECRETS=true; those values are recoverable from
+  // the APK and are for personal local builds only.
+  /// Personal builds can opt into recoverable, compile-time credentials with
+  /// `O2_ALLOW_INSECURE_CLIENT_SECRETS=true`. The local release script enables
+  /// this for its default workflow; never distribute such a build.
+  static const bool _allowInsecureBuildSecrets = bool.fromEnvironment(
+    'O2_ALLOW_INSECURE_CLIENT_SECRETS',
+  );
+
   static const _dartDefines = <String, String>{
-    'API_KEY': String.fromEnvironment('API_KEY'),
-    'GROQ_API_KEY': String.fromEnvironment('GROQ_API_KEY'),
-    'OPENAI_API_KEY': String.fromEnvironment('OPENAI_API_KEY'),
-    'OPENWEATHER_API_KEY': String.fromEnvironment('OPENWEATHER_API_KEY'),
     'DEFAULT_CITY': String.fromEnvironment('DEFAULT_CITY'),
-    'BREVO_API_KEY': String.fromEnvironment('BREVO_API_KEY'),
-    'CLOUDINARY_API_KEY': String.fromEnvironment('CLOUDINARY_API_KEY'),
     'CLOUDINARY_CLOUD_NAME': String.fromEnvironment('CLOUDINARY_CLOUD_NAME'),
+    'CLOUDINARY_API_KEY': String.fromEnvironment('CLOUDINARY_API_KEY'),
+    'CLOUDINARY_UPLOAD_PRESET': String.fromEnvironment(
+      'CLOUDINARY_UPLOAD_PRESET',
+    ),
     'CLOUDINARY_FOLDER': String.fromEnvironment('CLOUDINARY_FOLDER'),
     'CLOUDINARY_VIDEO_FOLDER': String.fromEnvironment(
       'CLOUDINARY_VIDEO_FOLDER',
@@ -117,15 +124,32 @@ class AppConfig {
     'AI_PROVIDER': String.fromEnvironment('AI_PROVIDER'),
     'KILO_MODEL': String.fromEnvironment('KILO_MODEL'),
     'KILO_API_URL': String.fromEnvironment('KILO_API_URL'),
-    'NVIDIA_API_KEY': String.fromEnvironment('NVIDIA_API_KEY'),
     'NVIDIA_API_URL': String.fromEnvironment('NVIDIA_API_URL'),
-    'OPENROUTER_API_KEY': String.fromEnvironment('OPENROUTER_API_KEY'),
     'OPENROUTER_MODEL': String.fromEnvironment('OPENROUTER_MODEL'),
     'TTS_PROVIDER': String.fromEnvironment('TTS_PROVIDER'),
     'EDGE_TTS_VOICE': String.fromEnvironment('EDGE_TTS_VOICE'),
+    if (_allowInsecureBuildSecrets) ...<String, String>{
+      'API_KEY': String.fromEnvironment('API_KEY'),
+      'GROQ_API_KEY': String.fromEnvironment('GROQ_API_KEY'),
+      'OPENAI_API_KEY': String.fromEnvironment('OPENAI_API_KEY'),
+      'OPENWEATHER_API_KEY': String.fromEnvironment('OPENWEATHER_API_KEY'),
+      'BREVO_API_KEY': String.fromEnvironment('BREVO_API_KEY'),
+      'RESEND_API_KEY': String.fromEnvironment('RESEND_API_KEY'),
+      'SALTEDGE_APP_ID': String.fromEnvironment('SALTEDGE_APP_ID'),
+      'SALTEDGE_SECRET': String.fromEnvironment('SALTEDGE_SECRET'),
+      'NVIDIA_API_KEY': String.fromEnvironment('NVIDIA_API_KEY'),
+      'OPENROUTER_API_KEY': String.fromEnvironment('OPENROUTER_API_KEY'),
+      'FAL_API_KEY': String.fromEnvironment('FAL_API_KEY'),
+      'STABILITY_API_KEY': String.fromEnvironment('STABILITY_API_KEY'),
+      'DEAPI_API_KEY': String.fromEnvironment('DEAPI_API_KEY'),
+      'REPLICATE_API_KEY': String.fromEnvironment('REPLICATE_API_KEY'),
+      'NOVITA_API_KEY': String.fromEnvironment('NOVITA_API_KEY'),
+      'WAKE_WORD_KEY': String.fromEnvironment('WAKE_WORD_KEY'),
+      'GladiaSTT': String.fromEnvironment('GladiaSTT'),
+    },
   };
 
-  /// Dual-read: checks --dart-define first (AJ7), then fallback (local dev).
+  /// Reads compiled configuration first, then process/local development config.
   String _read(String key, {String fallback = ''}) {
     final defined = _dartDefines[key];
     if (defined != null && defined.trim().isNotEmpty) return defined.trim();
@@ -143,6 +167,20 @@ class AppConfig {
     return fallback.replaceAll('"', '').trim();
   }
 
+  /// Reads a runtime credential first, with local `.env` and explicitly
+  /// enabled personal-build defines as fallbacks.
+  Future<String> readSecret(String key, {String fallback = ''}) async {
+    final stored = (await SecureKeyService.instance.read(key))?.trim() ?? '';
+    if (stored.isNotEmpty) return stored;
+    final local = dotenv.isInitialized ? (dotenv.env[key] ?? '').trim() : '';
+    if (local.isNotEmpty) return local;
+    if (_allowInsecureBuildSecrets) {
+      final buildValue = (_dartDefines[key] ?? '').trim();
+      if (buildValue.isNotEmpty) return buildValue;
+    }
+    return fallback.trim();
+  }
+
   String get primaryAiApiKey => _read('API_KEY');
   String get groqApiKey => _read('GROQ_API_KEY', fallback: primaryAiApiKey);
   String get openAiApiKey => _read('OPENAI_API_KEY');
@@ -152,10 +190,9 @@ class AppConfig {
   String get aiModel => _read('MODEL', fallback: defaultAiModel);
   String get aiApiUrl => _read('API_URL', fallback: ApiConfig.defaultApiUrl);
 
-  /// All app text-generation requests use Kilo. Specialized speech and media
-  /// services keep their own compatible endpoints.
-  String get aiProvider => 'kilo';
-  bool get preferKiloGateway => true;
+  /// Selects the configured text-generation provider; Kilo is the default.
+  String get aiProvider => _read('AI_PROVIDER', fallback: 'kilo').toLowerCase();
+  bool get preferKiloGateway => aiProvider == 'kilo';
 
   String get kiloModel =>
       _read('KILO_MODEL', fallback: 'nvidia/nemotron-3.5-super-vl:free');
@@ -180,7 +217,7 @@ class AppConfig {
     'OPENROUTER_MODEL',
     fallback: 'cognitivecomputations/dolphin-mistral-24b-venice-edition',
   );
-  bool get preferOpenRouter => false;
+  bool get preferOpenRouter => aiProvider == 'openrouter';
 
   /// Cloud TTS backend: `edge` (free, no key), `groq`, or `local`.
   String get ttsProvider =>
@@ -206,14 +243,16 @@ class AppConfig {
   }
 
   String get brevoApiKey => _read('BREVO_API_KEY');
+  String get resendApiKey => _read('RESEND_API_KEY');
+  String get senderEmail => _read('SENDER_EMAIL');
   String get cloudinaryApiKey => _read('CLOUDINARY_API_KEY');
   String get cloudinaryCloudName => _read('CLOUDINARY_CLOUD_NAME');
+  String get cloudinaryUploadPreset => _read('CLOUDINARY_UPLOAD_PRESET');
   String get cloudinaryFolder => _read('CLOUDINARY_FOLDER');
   String get cloudinaryVideoFolder => _read('CLOUDINARY_VIDEO_FOLDER');
   String get cloudinaryVideoPrefix => _read('CLOUDINARY_VIDEO_PREFIX');
   String get cloudinaryVideoPublicIds => _read('CLOUDINARY_VIDEO_PUBLIC_IDS');
   String get cloudinaryVideoUrls => _read('CLOUDINARY_VIDEO_URLS');
-  String get senderEmail => _read('SENDER_EMAIL');
 
   bool get hasAiApiKey => aiApiKeys.isNotEmpty;
   bool get hasWeatherApiKey => openWeatherApiKey.isNotEmpty;

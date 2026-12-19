@@ -31,6 +31,52 @@ echo -e "${BOLD}${GREEN}╚═════════════════�
 info "Project: $SCRIPT_DIR"
 info "Time:    $(date '+%Y-%m-%d %H:%M:%S')"
 
+DART_DEFINE_ARGS=()
+DART_DEFINES_FILE="${DART_DEFINES_FILE:-}"
+INCLUDE_CLIENT_SECRETS="${O2_ALLOW_INSECURE_CLIENT_SECRETS:-1}"
+for arg in "$@"; do
+    case "$arg" in
+        --insecure-include-client-secrets)
+            INCLUDE_CLIENT_SECRETS=1
+            ;;
+        --safe-no-client-secrets)
+            INCLUDE_CLIENT_SECRETS=0
+            ;;
+        --help|-h)
+            echo "Usage: bash build_release.sh [--safe-no-client-secrets]"
+            echo "Reads settings from DART_DEFINES_FILE, .env, or dart_defines.json."
+            echo "By default selected credentials are compiled into the APK for the local build."
+            echo "Use --safe-no-client-secrets to exclude credentials."
+            exit 0
+            ;;
+        *)
+            error "Unknown argument: $arg"
+            ;;
+    esac
+done
+case "${INCLUDE_CLIENT_SECRETS,,}" in
+    1|true|yes) INCLUDE_CLIENT_SECRETS=1 ;;
+    *) INCLUDE_CLIENT_SECRETS=0 ;;
+esac
+
+# Resolve the config file before `flutter clean` so an invalid explicit path
+# cannot remove an existing build before the script reports the error.
+if [[ -z "$DART_DEFINES_FILE" ]]; then
+    if [[ -f .env ]]; then
+        DART_DEFINES_FILE=".env"
+    elif [[ -f dart_defines.json ]]; then
+        DART_DEFINES_FILE="dart_defines.json"
+    fi
+fi
+if [[ -n "$DART_DEFINES_FILE" ]]; then
+    if [[ ! -f "$DART_DEFINES_FILE" ]]; then
+        error "DART_DEFINES_FILE is not a file from the project root: $DART_DEFINES_FILE"
+    fi
+    if [[ ! -r "$DART_DEFINES_FILE" ]]; then
+        error "DART_DEFINES_FILE is not readable: $DART_DEFINES_FILE"
+    fi
+fi
+
 # ── Check flutter is installed ────────────────────────────────────────────────
 step "Checking Flutter"
 if ! command -v flutter &>/dev/null; then
@@ -77,35 +123,89 @@ success "Packages ready"
 #   PNG  → static WebP    (cwebp -lossless)
 #
 # After conversion, update Dart asset references from *.gif/*.jpg → *.webp.
-# See docs/asset_migration_guide.md for the full step-by-step guide.
+# See docs/DYNAMIC_ASSET_STATUS.md for current persona asset conventions.
 # =============================================================================
 
 # =============================================================================
-# AJ7 — --dart-define Secret Migration (replaces .env file in APK)
+# Load local environment configuration without bundling the .env asset.
+# Public settings and selected credentials are passed to Flutter as defines so
+# a local build can use the configured providers immediately. APK defines are
+# recoverable. Use --safe-no-client-secrets for distributable builds; see the
+# security guide.
 # =============================================================================
-# Keys are injected at build time from dart_defines.json (gitignored — copy
-# dart_defines.example.json and fill in real values, or generate it from .env).
-# No API keys are hardcoded in Dart code.
-# NOTE: dart-define values are still embedded in the binary (extractable with
-# `strings`), so for a PUBLIC Play release move keys behind a backend proxy.
-# Full migration guide: docs/dart_define_migration.md
-# =============================================================================
-DART_DEFINE_ARGS=()
-DART_DEFINES_FILE="${DART_DEFINES_FILE:-}"
-if [[ -z "$DART_DEFINES_FILE" ]]; then
-    if [[ -f .env ]]; then
-        DART_DEFINES_FILE=".env"
-    elif [[ -f dart_defines.json ]]; then
-        DART_DEFINES_FILE="dart_defines.json"
-    fi
-fi
-
 if [[ -n "$DART_DEFINES_FILE" && -f "$DART_DEFINES_FILE" ]]; then
-    DART_DEFINE_ARGS+=(--dart-define-from-file="$DART_DEFINES_FILE")
-    info "Using $DART_DEFINES_FILE for --dart-define secrets"
+    if ! command -v python3 &>/dev/null; then
+        error "python3 is required to filter local build settings safely."
+    fi
+    FILTERED_DART_DEFINES="$(mktemp "${TMPDIR:-/tmp}/o2-dart-defines.XXXXXX.json")"
+    trap 'rm -f "${FILTERED_DART_DEFINES:-}"' EXIT
+    python3 - "$DART_DEFINES_FILE" "$FILTERED_DART_DEFINES" "$INCLUDE_CLIENT_SECRETS" <<'PY'
+import json
+import re
+import sys
+from pathlib import Path
+
+source, destination, include_secrets = sys.argv[1:4]
+raw = Path(source).read_text(encoding="utf-8")
+
+if raw.lstrip().startswith("{"):
+    values = json.loads(raw)
+    if not isinstance(values, dict):
+        raise SystemExit("Dart define JSON must contain an object.")
+    values = {str(key): "" if value is None else str(value) for key, value in values.items()}
+else:
+    values = {}
+    for line in raw.splitlines():
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        if line.startswith("export "):
+            line = line[7:].lstrip()
+        key, separator, value = line.partition("=")
+        key = key.strip()
+        if not separator or not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", key):
+            continue
+        value = value.strip()
+        if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'`":
+            value = value[1:-1]
+        else:
+            value = re.split(r"\s+#", value, maxsplit=1)[0].rstrip()
+        values[key] = value
+
+public_keys = {
+    "DEFAULT_CITY", "CLOUDINARY_CLOUD_NAME", "CLOUDINARY_API_KEY",
+    "CLOUDINARY_UPLOAD_PRESET",
+    "CLOUDINARY_FOLDER", "CLOUDINARY_VIDEO_FOLDER", "CLOUDINARY_VIDEO_PREFIX",
+    "CLOUDINARY_VIDEO_PUBLIC_IDS", "CLOUDINARY_VIDEO_URLS", "SENDER_EMAIL",
+    "MODEL", "API_URL", "AI_PROVIDER", "KILO_MODEL", "KILO_API_URL",
+    "NVIDIA_API_URL", "OPENROUTER_MODEL", "TTS_PROVIDER", "EDGE_TTS_VOICE",
+    "BREVO_API_URL", "GROQ_API_URL", "GROQ_MODEL", "OPENWEATHER_API_URL",
+    "SAFEBOORU_API_URL",
+}
+secret_keys = {
+    "API_KEY", "GROQ_API_KEY", "OPENAI_API_KEY", "OPENWEATHER_API_KEY",
+    "BREVO_API_KEY", "RESEND_API_KEY", "SALTEDGE_APP_ID", "SALTEDGE_SECRET",
+    "NVIDIA_API_KEY", "OPENROUTER_API_KEY",
+    "FAL_API_KEY", "STABILITY_API_KEY", "DEAPI_API_KEY", "REPLICATE_API_KEY",
+    "NOVITA_API_KEY", "WAKE_WORD_KEY", "GladiaSTT", "VAULT_KEY",
+}
+
+selected = {key: value for key, value in values.items() if key in public_keys}
+if include_secrets == "1":
+    selected.update({key: values[key] for key in secret_keys if key in values})
+
+Path(destination).write_text(json.dumps(selected), encoding="utf-8")
+PY
+    DART_DEFINE_ARGS+=(--dart-define-from-file="$FILTERED_DART_DEFINES")
+    if [[ "$INCLUDE_CLIENT_SECRETS" == "1" ]]; then
+        DART_DEFINE_ARGS+=(--dart-define=O2_ALLOW_INSECURE_CLIENT_SECRETS=true)
+        warn "Local env credentials will be compiled into this APK and can be extracted. Do not distribute it."
+    else
+        info "Loaded public build settings from $DART_DEFINES_FILE; credentials are excluded."
+        info "Provider credentials must be entered in Dev Config or supplied by a backend."
+    fi
 else
-    warn "No dart_defines.json or .env found — building WITHOUT keys (app runs offline / key must be set in Dev Config)"
-    warn "Create dart_defines.json from dart_defines.example.json, or create .env, then rebuild"
+    warn "No .env or define file found — building with defaults and no provider credentials."
 fi
 
 # ── Build release APK (arm64-v8a only, R8 minified, obfuscated) ──────────────
@@ -167,6 +267,179 @@ else
     info "Output folder: $(realpath "$OUTPUT_DIR")"
     # Uncomment to auto-open output folder in your file manager:
     # xdg-open "$OUTPUT_DIR" 2>/dev/null || true
+fi
+
+# ── Merged-manifest exported-component audit ─────────────────────────────────
+# Runs automatically after every build.  Reads the merged manifest that Gradle
+# wrote during the flutter build step and checks every exported component
+# against the known-good allowlist.  Any new entry causes the script to print
+# a WARNING (not a hard error — the APK was already produced) so you can
+# review and update PENDING_WORK.md → "Plugin-contributed exported components".
+#
+# Why post-build, not pre-build:
+#   • The merged manifest is a *product* of `flutter build apk` (Gradle merges
+#     plugin AAR manifests during the build).  It doesn't exist beforehand.
+#   • Running `./gradlew processReleaseMainManifest` separately would be a full
+#     second Gradle invocation — slow and redundant.
+#
+# Tools used: python3 (already required by this script) + standard library
+# only (xml.etree.ElementTree).  No xmllint / aapt dependency.
+# ─────────────────────────────────────────────────────────────────────────────
+step "Merged-manifest exported-component audit"
+
+MERGED_MANIFEST=""
+# Flutter's Gradle wrapper writes the merged manifest to one of two paths
+# depending on the AGP version.  Try both; use the first that exists.
+for _candidate in \
+    "build/app/intermediates/merged_manifest/release/processReleaseMainManifest/AndroidManifest.xml" \
+    "android/app/build/intermediates/merged_manifests/release/AndroidManifest.xml" \
+    "build/app/intermediates/merged_manifests/release/processReleaseManifest/arm64-v8a/AndroidManifest.xml"; do
+    if [[ -f "$_candidate" ]]; then
+        MERGED_MANIFEST="$_candidate"
+        break
+    fi
+done
+MANIFEST_AUDIT_PASSED=true
+
+if [[ ! -f "$MERGED_MANIFEST" ]]; then
+    warn "Merged manifest not found at expected path — skipping audit."
+    warn "  Expected: $MERGED_MANIFEST"
+    warn "  Run: bash build_release.sh  to produce it, then re-run to audit."
+else
+    python3 - "$MERGED_MANIFEST" <<'PY'
+import sys
+import xml.etree.ElementTree as ET
+
+manifest_path = sys.argv[1]
+
+# ── Known-good allowlist ──────────────────────────────────────────────────────
+# Every component here has been reviewed and justified in
+# docs/PENDING_WORK.md → "Plugin-contributed exported components".
+# When you add a new plugin that contributes an exported component, add it here
+# and update the table in PENDING_WORK.md.
+ALLOWLIST = {
+    # ── App own components ────────────────────────────────────────────────────
+    "com.example.anime_waifu.MainActivity",
+    "com.example.anime_waifu.IconZeroTwo",
+    "com.example.anime_waifu.IconRem",
+    "com.example.anime_waifu.IconCelty",
+    "com.example.anime_waifu.IconMikasa",
+    "com.example.anime_waifu.AssistantShortcutActivity",
+    "com.example.anime_waifu.BootReceiver",
+    "com.example.anime_waifu.AssistantWidgetProvider",
+    "com.example.anime_waifu.WaifuDashboardWidgetProvider",
+    "com.example.anime_waifu.WaifuStatusMonitorWidgetProvider",
+    "com.example.anime_waifu.WaifuWeatherTimeWidgetProvider",
+    "com.example.anime_waifu.WaifuActionsHubWidgetProvider",
+    "com.example.anime_waifu.WaifuQuoteBannerWidgetProvider",
+    "com.example.anime_waifu.WaifuWidgetReceiver",
+    "com.example.anime_waifu.WaifuNotificationListenerService",
+    "com.example.anime_waifu.LauncherNotificationListenerService",
+    "com.example.anime_waifu.AutoAnswerAccessibilityService",
+    "com.example.anime_waifu.WaifuWallpaperService",
+    "com.example.anime_waifu.AudioService",          # audio_service (ryanheise)
+    # ── Plugin-contributed components ─────────────────────────────────────────
+    "com.ryanheise.audioservice.AudioService",
+    "com.ryanheise.audioservice.MediaButtonReceiver",
+    "com.dexterous.flutterlocalnotifications.FlutterLocalNotificationsPlugin",
+    "com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver",
+    "com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver",
+    "com.dexterous.flutterlocalnotifications.ActionBroadcastReceiver",
+    "dev.fluttercommunity.plus.androidalarmmanager.RebootBroadcastReceiver",
+    "io.flutter.plugins.firebase.messaging.FlutterFirebaseMessagingReceiver",
+    "io.flutter.plugins.firebase.messaging.FlutterFirebaseMessagingService",
+    "com.google.firebase.iid.FirebaseInstanceIdReceiver",
+    "com.google.firebase.messaging.FirebaseMessagingService",
+    "es.antonborri.home_widget.HomeWidgetBackgroundService",
+    # WorkManager internals (always present, OS-delivered only)
+    "androidx.work.impl.background.systemalarm.RescheduleReceiver",
+    "androidx.work.impl.background.systemalarm.SystemAlarmService",
+    "androidx.work.impl.background.systemalarm.ConstraintProxy$BatteryChargingProxy",
+    "androidx.work.impl.background.systemalarm.ConstraintProxy$BatteryNotLowProxy",
+    "androidx.work.impl.background.systemalarm.ConstraintProxy$NetworkChangeProxy",
+    "androidx.work.impl.background.systemalarm.ConstraintProxy$StorageNotLowProxy",
+    "androidx.work.impl.background.systemjob.SystemJobService",
+    "androidx.work.impl.diagnostics.DiagnosticsReceiver",
+    "androidx.work.impl.utils.ForceStopRunnable$BroadcastReceiver",
+    # Google Play Core / Firebase
+    "com.google.android.play.core.common.PlayCoreDialogWrapperActivity",
+    "com.google.firebase.auth.internal.FederatedSignInActivity",
+    "com.google.android.gms.auth.api.signin.internal.SignInHubActivity",
+    # Firebase Auth additional sign-in activities (confirmed: google-services / firebase_auth plugin)
+    "com.google.firebase.auth.internal.GenericIdpActivity",
+    "com.google.firebase.auth.internal.RecaptchaActivity",
+    # Google Sign-In revocation bound service (confirmed: google_sign_in plugin)
+    "com.google.android.gms.auth.api.signin.RevocationBoundService",
+    # AndroidX Glance AppWidget remote-views service (confirmed: home_widget plugin dependency)
+    "androidx.glance.appwidget.GlanceRemoteViewsService",
+    # AndroidX ProfileInstaller receiver (baseline profile delivery — OS-only broadcast)
+    "androidx.profileinstaller.ProfileInstallReceiver",
+}
+
+ANDROID_NS = "http://schemas.android.com/apk/res/android"
+NAME_ATTR   = f"{{{ANDROID_NS}}}name"
+EXPORT_ATTR = f"{{{ANDROID_NS}}}exported"
+COMPONENT_TAGS = {"activity", "activity-alias", "service", "receiver", "provider"}
+
+try:
+    tree = ET.parse(manifest_path)
+except ET.ParseError as e:
+    print(f"[WARN]  Could not parse merged manifest: {e}")
+    sys.exit(0)   # non-fatal — don't block build
+
+root = tree.getroot()
+app_elem = root.find("application")
+if app_elem is None:
+    print("[WARN]  <application> element not found in merged manifest.")
+    sys.exit(0)
+
+exported_components = []
+for child in app_elem:
+    if child.tag not in COMPONENT_TAGS:
+        continue
+    if child.get(EXPORT_ATTR, "false").lower() == "true":
+        name = child.get(NAME_ATTR, "")
+        # Strip package-relative dot prefix to get fully-qualified name for display
+        exported_components.append((child.tag, name))
+
+unknown = [(tag, name) for tag, name in exported_components
+           if name not in ALLOWLIST
+           and not name.startswith(".")   # relative names are always own-app
+           and name]
+
+print(f"[OK]    Merged manifest parsed. {len(exported_components)} exported components found.")
+
+if unknown:
+    print()
+    print("[WARN]  ══════════════════════════════════════════════════════")
+    print("[WARN]  NEW exported components not in the allowlist:")
+    print("[WARN]  Review each entry and add it to:")
+    print("[WARN]    build_release.sh  ALLOWLIST  +  docs/PENDING_WORK.md")
+    print("[WARN]  ══════════════════════════════════════════════════════")
+    for tag, name in sorted(unknown):
+        print(f"[WARN]    {tag:12s}  {name}")
+    print()
+    sys.exit(2)   # distinctive exit code — caller checks this
+else:
+    print("[OK]    All exported components are in the known-good allowlist. ✓")
+PY
+    MANIFEST_AUDIT_EXIT=$?
+    if [[ $MANIFEST_AUDIT_EXIT -eq 2 ]]; then
+        MANIFEST_AUDIT_PASSED=false
+        warn "Manifest audit found NEW exported components — see [WARN] lines above."
+        warn "Review them, justify or remove, then update the ALLOWLIST in build_release.sh"
+        warn "and the table in docs/PENDING_WORK.md."
+    elif [[ $MANIFEST_AUDIT_EXIT -ne 0 ]]; then
+        warn "Manifest audit exited with code $MANIFEST_AUDIT_EXIT — check output above."
+    else
+        success "Manifest audit passed"
+    fi
+fi
+
+if [[ "$MANIFEST_AUDIT_PASSED" == "false" ]]; then
+    echo ""
+    warn "Build succeeded but the manifest audit flagged unknown exported components."
+    warn "The APK is usable, but address the warnings before distributing."
 fi
 
 echo ""

@@ -1,5 +1,6 @@
 import 'package:anime_waifu/core/async/safe_async.dart';
 import 'package:anime_waifu/config/app_palette.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'package:anime_waifu/services/utilities_core/proactive_worker.dart'
     show callbackDispatcher;
@@ -341,15 +342,15 @@ class AppBootstrapper {
             color: AppPalette.cFF1A0030.withValues(alpha: 0.6),
             borderRadius: BorderRadius.circular(14),
             border: Border.all(
-              color: Colors.pinkAccent.withValues(alpha: 0.25),
+              color: WaifuProfiles.current.accentColor.withValues(alpha: 0.25),
             ),
           ),
-          child: const Row(
+          child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               Icon(
                 Icons.broken_image_rounded,
-                color: Colors.pinkAccent,
+                color: WaifuProfiles.current.accentColor,
                 size: 18,
               ),
               SizedBox(width: 8),

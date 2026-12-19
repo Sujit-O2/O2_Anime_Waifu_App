@@ -7,6 +7,7 @@ import 'package:anime_waifu/services/memory_context/memory_consolidation_service
 import 'package:anime_waifu/services/ai_personalization/mood_service.dart';
 import 'package:anime_waifu/services/ui/mood_theme_service.dart';
 import 'package:anime_waifu/services/social/gift_system_service.dart';
+import 'package:anime_waifu/core/app_config.dart';
 
 class FeatureInitializer {
   static Future<void> initAll() async {
@@ -28,8 +29,8 @@ class FeatureInitializer {
     // Full init (model load + audio capture) requires the detection callback
     // (_onWakeWordDetected) which only exists there, so we do not call init()
     // here to avoid creating a headless engine with no callback.
-    const apiKey = (bool.hasEnvironment('OPENAI_API_KEY') ? String.fromEnvironment('OPENAI_API_KEY') : null);
-    if (apiKey != null && apiKey.isNotEmpty) {
+    final apiKey = await AppConfig().readSecret('OPENAI_API_KEY');
+    if (apiKey.isNotEmpty) {
       // Use explicit singleton accessor
       await di.sl<ImageUnderstandingService>().init(apiKey);
     }

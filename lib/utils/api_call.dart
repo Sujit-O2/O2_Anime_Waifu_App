@@ -153,14 +153,6 @@ class ApiService {
 
   String get _effectiveApiKey {
     if (_apiKeyOverride.trim().isNotEmpty) return _apiKeyOverride.trim();
-
-    const env =
-        (bool.hasEnvironment('API_KEY')
-            ? String.fromEnvironment('API_KEY')
-            : null) ??
-        '';
-    if (env.trim().isNotEmpty) return env.trim();
-
     return AppConfig().groqApiKey.trim();
   }
 
@@ -177,6 +169,7 @@ class ApiService {
   bool get hasApiKey =>
       _effectiveApiKey.isNotEmpty ||
       AppConfig().preferKiloGateway ||
+      AppConfig().hasNvidiaApiKey ||
       OpenRouterService.instance.isConfigured;
 
   void configure({
@@ -340,10 +333,7 @@ class ApiService {
         await recordSuccess(buf.toString());
         return;
       }
-      AppLogger.warn(
-        'API',
-        'Kilo Gateway stream unavailable',
-      );
+      AppLogger.warn('API', 'Kilo Gateway stream unavailable');
     }
 
     // Direct NVIDIA NIM (key-based) is the fallback after Kilo.
@@ -368,7 +358,9 @@ class ApiService {
     }
 
     if (config.preferKiloGateway) {
-      throw StateError('Kilo AI is unavailable. Check your connection and retry.');
+      throw StateError(
+        'Kilo AI is unavailable. Check your connection and retry.',
+      );
     }
 
     if (!config.preferOpenRouter && OpenRouterService.instance.isConfigured) {
@@ -442,12 +434,18 @@ class ApiService {
           if (emittedAny) return;
           if (e.statusCode == 429) {
             final retryAfter = e.headers['retry-after'];
-            final seconds = retryAfter != null ? int.tryParse(retryAfter) : null;
+            final seconds = retryAfter != null
+                ? int.tryParse(retryAfter)
+                : null;
             if (seconds != null && seconds > 0) {
               await Future.delayed(Duration(seconds: seconds.clamp(1, 5)));
             }
           }
-          AppLogger.error('API', 'Stream request failed ${e.statusCode}', e.body);
+          AppLogger.error(
+            'API',
+            'Stream request failed ${e.statusCode}',
+            e.body,
+          );
         } catch (e, st) {
           if (emittedAny) {
             AppLogger.warn('API', 'Groq stream interrupted mid-reply: $e');
@@ -572,7 +570,7 @@ class ApiService {
   }
 
   Future<({List<Map<String, dynamic>> messages, String offlineMood})>
-      _prepareMessages(
+  _prepareMessages(
     List<Map<String, dynamic>> messages, {
     required bool includeCompanionContext,
   }) async {
@@ -628,9 +626,7 @@ class ApiService {
     );
   }
 
-  String _cacheKeyFor(
-    List<Map<String, dynamic>> messages,
-  ) {
+  String _cacheKeyFor(List<Map<String, dynamic>> messages) {
     String contentForKey(Object? content) {
       if (content is String) return content;
       if (content is List) {
@@ -688,7 +684,8 @@ class ApiService {
         .toList();
   }
 
-  Future<({Map<String, dynamic> payload, String lastUserMsg})> _buildGroqPayload(
+  Future<({Map<String, dynamic> payload, String lastUserMsg})>
+  _buildGroqPayload(
     List<Map<String, dynamic>> messages, {
     String? modelOverride,
   }) async {
@@ -878,10 +875,7 @@ class ApiService {
         }
         return kiloReply;
       }
-      AppLogger.warn(
-        'API',
-        'Kilo Gateway unavailable',
-      );
+      AppLogger.warn('API', 'Kilo Gateway unavailable');
     }
 
     // Direct NVIDIA NIM (key-based) is the fallback after Kilo: accurate but
@@ -906,7 +900,9 @@ class ApiService {
     }
 
     if (config.preferKiloGateway) {
-      throw StateError('Kilo AI is unavailable. Check your connection and retry.');
+      throw StateError(
+        'Kilo AI is unavailable. Check your connection and retry.',
+      );
     }
 
     final openRouterReply = await viaOpenRouter();

@@ -373,17 +373,33 @@ flutter pub get
 # 3. Create environment configuration file
 cp .example.env .env
 
-# 4. Edit .env with your credentials:
+# 4. Edit .env with local settings and any provider credentials you use:
 #    AI_PROVIDER=kilo
 #    KILO_MODEL=nvidia/nemotron-3.5-super-vl:free
 #    GROQ_API_KEY=gsk_your_groq_api_key_here   # optional fallback
 #    OPENWEATHER_API_KEY=your_weather_api_key
 #    BREVO_API_KEY=your_brevo_smtp_key
-#    CLOUDINARY_URL=your_cloudinary_cdn_url
 
-# 5. Run on connected Android device or emulator
+# 5. Run on connected Android device or emulator (Kilo + Edge TTS need no key)
 flutter run
+
+# To use local provider credentials in a personal debug run, use JSON defines
+# (the build script also converts dotenv syntax automatically):
+cp dart_defines.example.json dart_defines.json
+# Add credentials to dart_defines.json, then:
+flutter run --dart-define-from-file=dart_defines.json \
+  --dart-define=O2_ALLOW_INSECURE_CLIENT_SECRETS=true
+
+# 6. Local release build reads .env and converts it to build defines automatically
+bash build_release.sh
+# Use `bash build_release.sh --safe-no-client-secrets` for a build that excludes
+# credentials from the APK; configure those keys at runtime or use a backend.
 ```
+
+The default local release build embeds selected `.env` credentials so configured
+provider integrations work immediately. Dart defines are recoverable from the
+APK; do not distribute that output. Remaining security and release follow-ups
+are tracked in [`docs/PENDING_WORK.md`](docs/PENDING_WORK.md).
 
 ---
 
@@ -793,7 +809,7 @@ O2-WAIFU is built with a **"Privacy-First"** local architecture.
 
 | Layer | Implementation |
 | :--- | :--- |
-| **API Keys** | `.env` file, masked in logs |
+| **API Keys** | Runtime `SecureKeyService`; local build `.env` defines are recoverable |
 | **Secret Notes** | XOR encryption + biometric lock |
 | **Chat Data** | Local SQLite + optional Firestore sync |
 | **Email** | Brevo API key (not stored in code) |
@@ -815,7 +831,7 @@ O2-WAIFU is built with a **"Privacy-First"** local architecture.
 | :--- | :--- |
 | **Log Masking** | Regex filter redacts Groq/Brevo key patterns from debug console |
 | **Encrypted Storage** | Dev Override keys stored via `flutter_secure_storage` |
-| **.env Isolation** | All secrets in `.env`, excluded from version control |
+| **.env Isolation** | Local `.env` is git-ignored and not bundled as an asset |
 
 ### 3. Build Security
 
@@ -828,7 +844,7 @@ O2-WAIFU is built with a **"Privacy-First"** local architecture.
 ### Security Checklist
 
 - [x] No hardcoded API keys in source
-- [x] `.env` in `.gitignore`
+- [x] `.env` in `.gitignore` and not bundled as an asset
 - [x] ProGuard enabled for release builds
 - [x] Sensitive data encrypted at rest
 - [x] Network requests use HTTPS
