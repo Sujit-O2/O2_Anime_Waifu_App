@@ -9,6 +9,7 @@ import 'package:anime_waifu/screens/utilities/login_screen.dart';
 import 'package:anime_waifu/screens/utilities/onboarding_flow.dart';
 import 'package:anime_waifu/screens/utilities/companion_selection_page.dart';
 import 'package:anime_waifu/main.dart' show firebaseInitFailed;
+import 'package:anime_waifu/services/waifu_profile_applier.dart';
 
 /// Shows LoginScreen if user is not authenticated.
 /// After login, [AuthGateProvider] flips to [AuthGateState.ready] so subsequent
@@ -35,6 +36,10 @@ class _AuthGuardScreenState extends State<AuthGuardScreen> {
     // AppProviders.
     _authGate = AuthGateProvider(
       settingsProvider: context.read<SettingsProvider>(),
+      onPersonaRestored: (personaId) async {
+        if (!mounted) return;
+        await WaifuProfileApplier.apply(context, personaId);
+      },
     )..start();
   }
 

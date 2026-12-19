@@ -118,7 +118,7 @@ class _OnboardingFlowState extends State<OnboardingFlow>
     with SingleTickerProviderStateMixin {
   static const String _tag = 'Onboarding';
   static const Color _background = Color(0xFF0A0A12);
-  static const Color _fallbackAccent = Color(0xFFFF0057);
+  static Color get _fallbackAccent => WaifuProfiles.current.accentColor;
 
   _FlowPhase _phase = _FlowPhase.tour;
   int _page = 0;
@@ -1308,7 +1308,7 @@ class _TourPage {
   final Color fallbackColor;
 }
 
-const List<_TourPage> _tourPages = <_TourPage>[
+final List<_TourPage> _tourPages = <_TourPage>[
   _TourPage(
     stepId: 'tour_0',
     titleKey: 'tour.p0.title',
@@ -1316,7 +1316,7 @@ const List<_TourPage> _tourPages = <_TourPage>[
     featureKeys: <String>['tour.p0.f0', 'tour.p0.f1', 'tour.p0.f2'],
     icon: Icons.auto_awesome_rounded,
     hueShift: 0,
-    fallbackColor: Color(0xFFFF0057),
+    fallbackColor: WaifuProfiles.current.accentColor,
   ),
   _TourPage(
     stepId: 'tour_1',

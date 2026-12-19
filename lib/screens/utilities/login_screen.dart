@@ -214,179 +214,177 @@ class _LoginScreenState extends State<LoginScreen>
                   ),
                 ),
 
-                  // ── Glow orbs ───────────────────────────────────────
-                  AnimatedBuilder(
-                    animation: _pulse,
-                    builder: (_, _) => Stack(
-                      children: [
-                        Positioned(
-                          top: size.height * 0.28,
-                          left: -40,
-                          child: _glowOrb(
-                            tokens.glowColor,
-                            200,
-                            _pulse.value * 0.18,
-                          ),
+                // ── Glow orbs ───────────────────────────────────────
+                AnimatedBuilder(
+                  animation: _pulse,
+                  builder: (_, _) => Stack(
+                    children: [
+                      Positioned(
+                        top: size.height * 0.28,
+                        left: -40,
+                        child: _glowOrb(
+                          tokens.glowColor,
+                          200,
+                          _pulse.value * 0.18,
                         ),
-                        Positioned(
-                          top: size.height * 0.18,
-                          right: -30,
-                          child: _glowOrb(
-                            const Color(0xFF00D1FF),
-                            160,
-                            _pulse.value * 0.12,
-                          ),
-                        ),
-                        Positioned(
-                          top: size.height * 0.35,
-                          right: size.width * 0.15,
-                          child: _glowOrb(
-                            tokens.tertiary,
-                            100,
-                            _pulse.value * 0.10,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-
-                  // ── Top badge + branding ─────────────────────────────
-                  SafeArea(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 24,
-                        vertical: 12,
                       ),
-                      child: FadeTransition(
-                        opacity: _heroFade,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 12,
-                                    vertical: 6,
+                      Positioned(
+                        top: size.height * 0.18,
+                        right: -30,
+                        child: _glowOrb(
+                          const Color(0xFF00D1FF),
+                          160,
+                          _pulse.value * 0.12,
+                        ),
+                      ),
+                      Positioned(
+                        top: size.height * 0.35,
+                        right: size.width * 0.15,
+                        child: _glowOrb(
+                          tokens.tertiary,
+                          100,
+                          _pulse.value * 0.10,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                // ── Top badge + branding ─────────────────────────────
+                SafeArea(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 24,
+                      vertical: 12,
+                    ),
+                    child: FadeTransition(
+                      opacity: _heroFade,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 6,
+                                ),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(20),
+                                  color: Colors.white.withValues(alpha: 0.08),
+                                  border: Border.all(
+                                    color: Colors.white.withValues(alpha: 0.12),
                                   ),
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(20),
-                                    color: Colors.white.withValues(alpha: 0.08),
-                                    border: Border.all(
-                                      color: Colors.white.withValues(
-                                        alpha: 0.12,
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Container(
+                                      width: 6,
+                                      height: 6,
+                                      decoration: const BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        color: Color(0xFF00FF88),
                                       ),
                                     ),
-                                  ),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Container(
-                                        width: 6,
-                                        height: 6,
-                                        decoration: const BoxDecoration(
-                                          shape: BoxShape.circle,
-                                          color: Color(0xFF00FF88),
+                                    const SizedBox(width: 6),
+                                    Text(
+                                      'NEURAL CORE ONLINE' /* TODO(i18n): extract string */,
+                                      style: GoogleFonts.jetBrainsMono(
+                                        color: Colors.white.withValues(
+                                          alpha: 0.6,
                                         ),
+                                        fontSize: 9,
+                                        letterSpacing: 1.5,
                                       ),
-                                      const SizedBox(width: 6),
-                                      Text(
-                                        'NEURAL CORE ONLINE' /* TODO(i18n): extract string */,
-                                        style: GoogleFonts.jetBrainsMono(
-                                          color: Colors.white.withValues(
-                                            alpha: 0.6,
-                                          ),
-                                          fontSize: 9,
-                                          letterSpacing: 1.5,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 20),
-                            // Floating Zero Two logo
-                            AnimatedBuilder(
-                              animation: _float,
-                              builder: (_, child) => Transform.translate(
-                                offset: Offset(0, _float.value),
-                                child: child,
-                              ),
-                              child: ShaderMask(
-                                shaderCallback: (b) => LinearGradient(
-                                  colors: [
-                                    tokens.glowColor,
-                                    const Color(0xFFFF6BA8),
-                                    tokens.tertiary,
+                                    ),
                                   ],
-                                ).createShader(b),
-                                child: Text(
-                                  '02' /* TODO(i18n): extract string */,
-                                  style: GoogleFonts.outfit(
-                                    color: Colors.white,
-                                    fontSize: 64,
-                                    fontWeight: FontWeight.w900,
-                                    height: 1.0,
-                                    letterSpacing: -2,
-                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 20),
+                          // Floating Zero Two logo
+                          AnimatedBuilder(
+                            animation: _float,
+                            builder: (_, child) => Transform.translate(
+                              offset: Offset(0, _float.value),
+                              child: child,
+                            ),
+                            child: ShaderMask(
+                              shaderCallback: (b) => LinearGradient(
+                                colors: [
+                                  tokens.glowColor,
+                                  const Color(0xFFFF6BA8),
+                                  tokens.tertiary,
+                                ],
+                              ).createShader(b),
+                              child: Text(
+                                '02' /* TODO(i18n): extract string */,
+                                style: GoogleFonts.outfit(
+                                  color: Colors.white,
+                                  fontSize: 64,
+                                  fontWeight: FontWeight.w900,
+                                  height: 1.0,
+                                  letterSpacing: -2,
                                 ),
                               ),
                             ),
-                            const SizedBox(height: 4),
-                            Text(
-                              'O2-WAIFU' /* TODO(i18n): extract string */,
-                              style: GoogleFonts.jetBrainsMono(
-                                color: Colors.white.withValues(alpha: 0.3),
-                                fontSize: 11,
-                                letterSpacing: 6,
-                              ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            'O2-WAIFU' /* TODO(i18n): extract string */,
+                            style: GoogleFonts.jetBrainsMono(
+                              color: Colors.white.withValues(alpha: 0.3),
+                              fontSize: 11,
+                              letterSpacing: 6,
                             ),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
                     ),
                   ),
+                ),
 
-                  // ── Feature pills (floating) ─────────────────────────
-                  Positioned(
-                    top: size.height * 0.42,
-                    left: 20,
-                    child: FadeTransition(
-                      opacity: _heroFade,
-                      child: _featurePill(Icons.auto_awesome, 'AI Companion'),
-                    ),
+                // ── Feature pills (floating) ─────────────────────────
+                Positioned(
+                  top: size.height * 0.42,
+                  left: 20,
+                  child: FadeTransition(
+                    opacity: _heroFade,
+                    child: _featurePill(Icons.auto_awesome, 'AI Companion'),
                   ),
-                  Positioned(
-                    top: size.height * 0.48,
-                    right: 24,
-                    child: FadeTransition(
-                      opacity: _heroFade,
-                      child: _featurePill(Icons.psychology, 'Smart Memory'),
-                    ),
+                ),
+                Positioned(
+                  top: size.height * 0.48,
+                  right: 24,
+                  child: FadeTransition(
+                    opacity: _heroFade,
+                    child: _featurePill(Icons.psychology, 'Smart Memory'),
                   ),
-                  Positioned(
-                    top: size.height * 0.55,
-                    left: 32,
-                    child: FadeTransition(
-                      opacity: _heroFade,
-                      child: _featurePill(Icons.favorite, 'Always Yours'),
-                    ),
+                ),
+                Positioned(
+                  top: size.height * 0.55,
+                  left: 32,
+                  child: FadeTransition(
+                    opacity: _heroFade,
+                    child: _featurePill(Icons.favorite, 'Always Yours'),
                   ),
+                ),
 
-                  // ── Login card ──────────────────────────────────────
-                  Positioned(
-                    left: 0,
-                    right: 0,
-                    bottom: 0,
-                    child: _buildCard(size),
-                  ),
-                ],
-              ),
+                // ── Login card ──────────────────────────────────────
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  child: _buildCard(size),
+                ),
+              ],
             ),
           ),
         ),
-      );
+      ),
+    );
   }
 
   Widget _glowOrb(Color color, double size, double alpha) => Container(
@@ -512,7 +510,7 @@ class _LoginScreenState extends State<LoginScreen>
                         const SizedBox(height: 2),
                         Text(
                           _isSignUp
-                              ? 'Join Zero Two now'
+                              ? 'Join ${WaifuProfiles.current.name} now'
                               : 'Darling, I missed you',
                           style: GoogleFonts.outfit(
                             color: Colors.white.withValues(alpha: 0.4),
@@ -624,7 +622,7 @@ class _LoginScreenState extends State<LoginScreen>
                 const SizedBox(height: 20),
                 Center(
                   child: Text(
-                    '${sl<AppConfig>().appVersion} · Zero Two' /* TODO(i18n): extract string */,
+                    '${sl<AppConfig>().appVersion} · ${WaifuProfiles.current.name}' /* TODO(i18n): extract string */,
                     style: GoogleFonts.jetBrainsMono(
                       color: Colors.white.withValues(alpha: 0.12),
                       fontSize: 9,

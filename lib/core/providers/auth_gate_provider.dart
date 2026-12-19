@@ -1,12 +1,16 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart'
     show ChangeNotifier, ValueNotifier, kDebugMode, visibleForTesting;
 
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
+import 'package:anime_waifu/core/prefs_keys.dart';
 import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/services/user_profile/user_profile_service.dart';
+import 'package:anime_waifu/services/database_storage/firestore_service.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'settings_provider.dart';
 
@@ -64,10 +68,14 @@ abstract final class AuthGateBootSignal {
 /// `*Checked` flags and the `_checkingAuth` re-entrancy guard) live here now,
 /// so widgets only ever read one enum value.
 class AuthGateProvider extends ChangeNotifier {
-  AuthGateProvider({required SettingsProvider settingsProvider})
-    : _settingsProvider = settingsProvider;
+  AuthGateProvider({
+    required SettingsProvider settingsProvider,
+    Future<void> Function(String personaId)? onPersonaRestored,
+  }) : _settingsProvider = settingsProvider,
+       _onPersonaRestored = onPersonaRestored;
 
   final SettingsProvider _settingsProvider;
+  final Future<void> Function(String personaId)? _onPersonaRestored;
   StreamSubscription<User?>? _authSub;
 
   /// Single-flight guard: mirrors the previous `_checkingAuth` flag so a burst
@@ -137,8 +145,56 @@ class AuthGateProvider extends ChangeNotifier {
       // login gate open for a network read.
       unawaited(UserProfileService.instance.load());
       // Check if a persona/companion has been selected
-      final selectedPersona =
+      var selectedPersona =
           PrefsCache.instance.getString(PrefsKeys.selectedPersona) ?? '';
+      if (selectedPersona.isEmpty) {
+        // A newly installed device has no local preference yet. Restore the
+        // last selected built-in or custom persona from the signed-in account.
+        final firestore = FirestoreService();
+        final settings = await firestore.loadSettings().timeout(
+          const Duration(seconds: 3),
+          onTimeout: () => {},
+        );
+        final remotePersona = settings['selectedPersonaId']?.toString().trim();
+        final remoteCustomPersonas = decodeCustomPersonaMaps(
+          settings['customPersonasList'],
+        );
+        if (remoteCustomPersonas.isNotEmpty &&
+            (PrefsCache.instance.getString(PrefsKeys.customPersonasList) ?? '')
+                .isEmpty) {
+          await PrefsCache.instance.setString(
+            PrefsKeys.customPersonasList,
+            jsonEncode(remoteCustomPersonas),
+          );
+        }
+        if (remotePersona != null && remotePersona.isNotEmpty) {
+          final builtIn = WaifuProfiles.all.any(
+            (profile) =>
+                profile.id == remotePersona ||
+                profile.personaKey == remotePersona,
+          );
+          var exists = builtIn;
+          if (!exists) {
+            final custom = await firestore.loadCustomPersonas().timeout(
+              const Duration(seconds: 3),
+              onTimeout: () => [],
+            );
+            exists =
+                remoteCustomPersonas.any(
+                  (persona) => persona['id']?.toString() == remotePersona,
+                ) ||
+                custom.any((persona) => persona['id'] == remotePersona);
+          }
+          if (exists) {
+            selectedPersona = remotePersona;
+            await PrefsCache.instance.setString(
+              PrefsKeys.selectedPersona,
+              remotePersona,
+            );
+            await _onPersonaRestored?.call(remotePersona);
+          }
+        }
+      }
       // Sign-in only gates on choosing a companion. The profile wizard and
       // welcome tour are optional and must not be shown again to returning
       // users just because an older install lacks the onboarding flag.
@@ -151,6 +207,20 @@ class AuthGateProvider extends ChangeNotifier {
       _resolve();
     } finally {
       _checkingAuth = false;
+    }
+  }
+
+  @visibleForTesting
+  static List<Map<String, dynamic>> decodeCustomPersonaMaps(dynamic raw) {
+    try {
+      final decoded = raw is String ? jsonDecode(raw) : raw;
+      if (decoded is! List) return const <Map<String, dynamic>>[];
+      return decoded
+          .whereType<Map<dynamic, dynamic>>()
+          .map((persona) => Map<String, dynamic>.from(persona))
+          .toList(growable: false);
+    } catch (_) {
+      return const <Map<String, dynamic>>[];
     }
   }
 

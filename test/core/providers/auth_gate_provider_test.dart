@@ -33,4 +33,24 @@ void main() {
       );
     });
   });
+
+  group('AuthGateProvider.decodeCustomPersonaMaps', () {
+    test('decodes synced custom personas and preserves avatar URLs', () {
+      final personas = AuthGateProvider.decodeCustomPersonaMaps(
+        '[{"id":"custom_1","name":"Ari",'
+        '"avatarUrl":"https://res.cloudinary.com/demo/avatar.png"}]',
+      );
+
+      expect(personas, hasLength(1));
+      expect(personas.single['id'], 'custom_1');
+      expect(
+        personas.single['avatarUrl'],
+        'https://res.cloudinary.com/demo/avatar.png',
+      );
+    });
+
+    test('returns an empty list for invalid synced data', () {
+      expect(AuthGateProvider.decodeCustomPersonaMaps('{bad json'), isEmpty);
+    });
+  });
 }

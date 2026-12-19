@@ -190,9 +190,7 @@ class _ProfileWizardScreenState extends State<ProfileWizardScreen> {
         if (Navigator.of(context).canPop()) {
           Navigator.of(context).pop();
         } else {
-          Navigator.of(
-            context,
-          ).pushNamedAndRemoveUntil(AppRouter.launcherHome, (_) => false);
+          AppRouter.go(context, AppRouter.launcherHome);
         }
       }
     } catch (error) {
