@@ -9,9 +9,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
-import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 import 'package:anime_waifu/services/smart_features/morning_briefing_service.dart';
 import 'package:anime_waifu/services/ai/ai_request_context_limiter.dart';
 import 'package:anime_waifu/services/ai/kilo_gateway_service.dart';
@@ -58,15 +56,18 @@ void callbackDispatcher() {
         // briefing is therefore shown from the foreground path
         // (MorningBriefingService.maybeShowMorningBriefingIfDue), which runs
         // with a live engine context. Keep this call defensive.
-        final initialized = await mbPlugin.initialize(
-          settings: const InitializationSettings(android: mbInitSettings),
-        ).then((_) => true).catchError((Object e) => false);
+        final initialized = await mbPlugin
+            .initialize(
+              settings: const InitializationSettings(android: mbInitSettings),
+            )
+            .then((_) => true)
+            .catchError((Object e) => false);
         if (!initialized) {
           if (kDebugMode) {
             AppLogger.debug(
               'Auto',
               '[ProactiveWorker] notifications unavailable in background isolate '
-              '(no platform context); briefing handled in foreground',
+                  '(no platform context); briefing handled in foreground',
             );
           }
           return true;
@@ -84,17 +85,19 @@ void callbackDispatcher() {
             ?.createNotificationChannel(mbChannel);
         const AndroidNotificationDetails mbAndroidDetails =
             AndroidNotificationDetails(
-          'morning_briefing',
-          'Morning Briefing',
-          channelDescription: 'Daily morning briefing from your companion',
-          importance: Importance.high,
-          priority: Priority.high,
-        );
+              'morning_briefing',
+              'Morning Briefing',
+              channelDescription: 'Daily morning briefing from your companion',
+              importance: Importance.high,
+              priority: Priority.high,
+            );
         await mbPlugin.show(
           id: DateTime.now().millisecondsSinceEpoch.remainder(100000),
           title: '${briefing.greeting} ☀️',
           body: briefing.greeting,
-          notificationDetails: const NotificationDetails(android: mbAndroidDetails),
+          notificationDetails: const NotificationDetails(
+            android: mbAndroidDetails,
+          ),
         );
       } catch (e) {
         if (kDebugMode) {
@@ -159,8 +162,8 @@ void callbackDispatcher() {
         try {
           resp = await KiloGatewayService.instance.postChatCompletion({
             'messages': AiRequestContextLimiter.limitConversationText([
-                    {'role': 'system', 'content': activeSysPrompt},
-                    {'role': 'user', 'content': prompt},
+              {'role': 'system', 'content': activeSysPrompt},
+              {'role': 'user', 'content': prompt},
             ]),
             'temperature': 0.8,
             'max_tokens': 50,
@@ -487,7 +490,9 @@ Future<void> _saveToNotifHistory(String title, String message) async {
     try {
       final decoded = jsonDecode(pendingRaw);
       if (decoded is List) pendingList.addAll(decoded);
-    } catch (_) { /* skip corrupt stored entry; keep defaults */ }
+    } catch (_) {
+      /* skip corrupt stored entry; keep defaults */
+    }
     pendingList.add({
       'role': 'assistant',
       'content': message,

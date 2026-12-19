@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
+import 'package:anime_waifu/core/app_config.dart';
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
-import 'package:anime_waifu/services/security/secure_key_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
@@ -46,8 +46,7 @@ class ImageGenService {
   static Future<bool> isConfigured(ImageGenProvider provider) async {
     final keyName = provider.keyName;
     if (keyName == null) return provider == ImageGenProvider.pollinations;
-    return (await SecureKeyService.instance.read(keyName))?.trim().isNotEmpty ??
-        false;
+    return (await AppConfig().readSecret(keyName)).isNotEmpty;
   }
 
   static Future<ImageGenProvider> firstConfiguredProvider() async {
@@ -82,7 +81,7 @@ class ImageGenService {
         apiKeyOverride?.trim() ??
         (keyName == null
             ? null
-            : (await SecureKeyService.instance.read(keyName))?.trim());
+            : (await AppConfig().readSecret(keyName)).trim());
     if (key == null || key.isEmpty) {
       throw ImageGenException(
         'Add a ${selected.label} API key in provider settings.',
@@ -125,8 +124,9 @@ class ImageGenService {
     }
     final data = Map<String, dynamic>.from(decoded);
     final images = data['images'] as List<dynamic>? ?? const [];
-    final firstImage =
-        images.isNotEmpty && images.first is Map ? images.first as Map : null;
+    final firstImage = images.isNotEmpty && images.first is Map
+        ? images.first as Map
+        : null;
     final url = firstImage?['image_url']?.toString();
     if (url == null || url.isEmpty) {
       throw const ImageGenException('Novita returned no image.');

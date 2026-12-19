@@ -170,6 +170,16 @@ class ProactiveEngineService with WidgetsBindingObserver {
     }
   }
 
+  /// Rebuilds persona-dependent notification state after the selected
+  /// companion changes. Android notification channels are immutable, so each
+  /// persona gets its own channel id; cached artwork must also be discarded.
+  Future<void> refreshPersonaAppearance() async {
+    _cachedLargeIcon = null;
+    _cachedBigPicture = null;
+    _notifReady = false;
+    await _initNotifications();
+  }
+
   Future<void> _deleteLegacyChannels(
     AndroidFlutterLocalNotificationsPlugin? androidPlugin,
   ) async {
