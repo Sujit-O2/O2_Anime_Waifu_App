@@ -7,6 +7,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:anime_waifu/services/database_storage/firestore_service.dart';
+import 'package:anime_waifu/services/cloudinary_persona_avatar_service.dart';
 import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/models/custom_persona.dart';
 import 'package:anime_waifu/widgets/waifu_background.dart';
@@ -36,7 +37,12 @@ class _CompanionBuilderPageState extends State<CompanionBuilderPage> {
 
   Future<void> _pickImage() async {
     final picker = ImagePicker();
-    final pickedFile = await picker.pickImage(source: ImageSource.gallery, imageQuality: 80, maxWidth: 1024, maxHeight: 1024);
+    final pickedFile = await picker.pickImage(
+      source: ImageSource.gallery,
+      imageQuality: 80,
+      maxWidth: 1024,
+      maxHeight: 1024,
+    );
     if (pickedFile != null) {
       if (!mounted) return;
       setState(() => _avatarImage = File(pickedFile.path));
@@ -62,6 +68,18 @@ class _CompanionBuilderPageState extends State<CompanionBuilderPage> {
       }
     }
 
+    String? avatarUrl;
+    if (finalAvatarPath != null) {
+      final uploader = CloudinaryPersonaAvatarService();
+      try {
+        avatarUrl = await uploader.uploadAvatar(finalAvatarPath);
+      } catch (e, st) {
+        AppLogger.warn('CompanionBuilder', 'Avatar upload failed: $e', e, st);
+      } finally {
+        uploader.close();
+      }
+    }
+
     final persona = CustomPersona(
       id: id,
       name: _nameCtrl.text.trim(),
@@ -70,6 +88,7 @@ class _CompanionBuilderPageState extends State<CompanionBuilderPage> {
       traits: _traits,
       backstory: _backstoryCtrl.text.trim(),
       avatarPath: finalAvatarPath,
+      avatarUrl: avatarUrl,
     );
 
     final prefs = PrefsCache.instance;

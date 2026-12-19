@@ -12,6 +12,7 @@ void main() {
         relationship: 'Best Friend',
         traits: <String>['Sweet'],
         backstory: 'Met online.',
+        avatarUrl: 'https://res.cloudinary.com/demo/image/upload/nova.png',
         speechQuirks: 'desu, baka',
         catchphrases: <String>['Hmph~', 'Darling!'],
         voicePitch: 1.2,
@@ -21,6 +22,7 @@ void main() {
       final restored = CustomPersona.fromMap(original.toMap());
 
       expect(restored, original);
+      expect(restored.avatarUrl, original.avatarUrl);
       expect(restored.speechQuirks, 'desu, baka');
       expect(restored.catchphrases, ['Hmph~', 'Darling!']);
       expect(restored.voicePitch, 1.2);
@@ -44,6 +46,7 @@ void main() {
       expect(restored.catchphrases, isEmpty);
       expect(restored.voicePitch, 1.0);
       expect(restored.speechRate, 1.0);
+      expect(restored.avatarUrl, isNull);
       // Default prompt must stay byte-identical to the legacy rule.
       expect(
         restored.prompt,

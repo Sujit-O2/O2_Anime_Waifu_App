@@ -15,6 +15,7 @@ class CustomPersona extends Equatable implements CompanionIdentity {
   final List<String> traits;
   final String backstory;
   final String? avatarPath;
+  final String? avatarUrl;
 
   /// Speech quirks appended to sentences, e.g. 'desu', 'baka'.
   /// Stored as a single string (comma-separated quirks are kept verbatim
@@ -38,6 +39,7 @@ class CustomPersona extends Equatable implements CompanionIdentity {
     required this.traits,
     this.backstory = '',
     this.avatarPath,
+    this.avatarUrl,
     this.speechQuirks = '',
     this.catchphrases = const <String>[],
     this.voicePitch = 1.0,
@@ -121,6 +123,7 @@ class CustomPersona extends Equatable implements CompanionIdentity {
       'traits': traits,
       'backstory': backstory,
       'avatarPath': avatarPath,
+      'avatarUrl': avatarUrl,
       'speechQuirks': speechQuirks,
       'catchphrases': catchphrases,
       'voicePitch': voicePitch,
@@ -136,6 +139,8 @@ class CustomPersona extends Equatable implements CompanionIdentity {
     List<String>? traits,
     String? backstory,
     String? avatarPath,
+    String? avatarUrl,
+    bool clearAvatarUrl = false,
     String? speechQuirks,
     List<String>? catchphrases,
     double? voicePitch,
@@ -148,6 +153,7 @@ class CustomPersona extends Equatable implements CompanionIdentity {
     traits: traits != null ? List<String>.unmodifiable(traits) : this.traits,
     backstory: backstory ?? this.backstory,
     avatarPath: avatarPath ?? this.avatarPath,
+    avatarUrl: clearAvatarUrl ? null : avatarUrl ?? this.avatarUrl,
     speechQuirks: speechQuirks ?? this.speechQuirks,
     catchphrases: catchphrases != null
         ? List<String>.unmodifiable(catchphrases)
@@ -174,6 +180,8 @@ class CustomPersona extends Equatable implements CompanionIdentity {
       ),
       backstory: (map['backstory'] ?? '').toString().trim(),
       avatarPath: map['avatarPath'] as String?,
+      // Older saved personas do not contain avatarUrl.
+      avatarUrl: map['avatarUrl']?.toString(),
       // Backward compat: old saved maps lack these keys → defaults.
       speechQuirks: (map['speechQuirks'] ?? '').toString().trim(),
       catchphrases: List<String>.unmodifiable(
@@ -201,6 +209,7 @@ class CustomPersona extends Equatable implements CompanionIdentity {
     traits,
     backstory,
     avatarPath,
+    avatarUrl,
     speechQuirks,
     catchphrases,
     voicePitch,

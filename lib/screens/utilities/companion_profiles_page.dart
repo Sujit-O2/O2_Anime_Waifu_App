@@ -134,10 +134,7 @@ class CompanionProfilesPage extends StatelessWidget {
       if (Navigator.of(context).canPop()) {
         Navigator.of(context).pop();
       } else {
-        Navigator.of(context).pushNamedAndRemoveUntil(
-          AppRouter.launcherHome,
-          (route) => false,
-        );
+        AppRouter.go(context, AppRouter.launcherHome);
       }
     }
   }

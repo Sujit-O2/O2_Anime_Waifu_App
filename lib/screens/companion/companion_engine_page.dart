@@ -436,14 +436,46 @@ class _CompanionEnginePageState extends State<CompanionEnginePage> {
 
   Widget _affectBadge(CompanionAffect a) {
     final (label, icon, color) = switch (a) {
-      CompanionAffect.neutral => ('CALM', Icons.favorite_rounded, Colors.pinkAccent),
-      CompanionAffect.happy => ('HAPPY', Icons.sentiment_satisfied_alt_rounded, Colors.amberAccent),
-      CompanionAffect.excited => ('EXCITED', Icons.auto_awesome_rounded, Colors.greenAccent),
-      CompanionAffect.sleepy => ('SLEEPY', Icons.bedtime_rounded, Colors.indigoAccent),
-      CompanionAffect.focused => ('FOCUSED', Icons.psychology_alt_rounded, Colors.cyanAccent),
-      CompanionAffect.surprised => ('SURPRISED', Icons.sentiment_very_satisfied_rounded, Colors.orangeAccent),
-      CompanionAffect.relaxed => ('RELAXED', Icons.self_improvement_rounded, Colors.lightBlueAccent),
-      CompanionAffect.sad => ('SAD', Icons.sentiment_dissatisfied_rounded, Colors.blueGrey),
+      CompanionAffect.neutral => (
+        'CALM',
+        Icons.favorite_rounded,
+        Theme.of(context).colorScheme.primary,
+      ),
+      CompanionAffect.happy => (
+        'HAPPY',
+        Icons.sentiment_satisfied_alt_rounded,
+        Colors.amberAccent,
+      ),
+      CompanionAffect.excited => (
+        'EXCITED',
+        Icons.auto_awesome_rounded,
+        Colors.greenAccent,
+      ),
+      CompanionAffect.sleepy => (
+        'SLEEPY',
+        Icons.bedtime_rounded,
+        Colors.indigoAccent,
+      ),
+      CompanionAffect.focused => (
+        'FOCUSED',
+        Icons.psychology_alt_rounded,
+        Colors.cyanAccent,
+      ),
+      CompanionAffect.surprised => (
+        'SURPRISED',
+        Icons.sentiment_very_satisfied_rounded,
+        Colors.orangeAccent,
+      ),
+      CompanionAffect.relaxed => (
+        'RELAXED',
+        Icons.self_improvement_rounded,
+        Colors.lightBlueAccent,
+      ),
+      CompanionAffect.sad => (
+        'SAD',
+        Icons.sentiment_dissatisfied_rounded,
+        Colors.blueGrey,
+      ),
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
@@ -748,7 +780,11 @@ class _CompanionEnginePageState extends State<CompanionEnginePage> {
             onPressed: () => unawaited(_executeCodeTask(ctx, 'git_diff')),
             child: const Row(
               children: [
-                Icon(Icons.difference_rounded, color: Color(0xFFB57BFF), size: 18),
+                Icon(
+                  Icons.difference_rounded,
+                  color: Color(0xFFB57BFF),
+                  size: 18,
+                ),
                 SizedBox(width: 10),
                 Text('git diff', style: TextStyle(color: Colors.white)),
               ],
@@ -768,7 +804,11 @@ class _CompanionEnginePageState extends State<CompanionEnginePage> {
             onPressed: () => unawaited(_executeCodeTask(ctx, 'test')),
             child: const Row(
               children: [
-                Icon(Icons.checklist_rounded, color: Color(0xFF22C55E), size: 18),
+                Icon(
+                  Icons.checklist_rounded,
+                  color: Color(0xFF22C55E),
+                  size: 18,
+                ),
                 SizedBox(width: 10),
                 Text('flutter test', style: TextStyle(color: Colors.white)),
               ],
@@ -789,7 +829,8 @@ class _CompanionEnginePageState extends State<CompanionEnginePage> {
     final result = await PcBridgeService.instance.runCodeTask(taskType);
     if (!mounted) return;
     final out = result?['stdout'] as String? ?? '';
-    final err = result?['stderr'] as String? ?? result?['error'] as String? ?? '';
+    final err =
+        result?['stderr'] as String? ?? result?['error'] as String? ?? '';
     final code = result?['exit_code'];
     await showDialog(
       context: context,
@@ -803,7 +844,9 @@ class _CompanionEnginePageState extends State<CompanionEnginePage> {
           width: double.maxFinite,
           child: SingleChildScrollView(
             child: Text(
-              out.isNotEmpty ? out : (err.isNotEmpty ? err : 'No output returned.'),
+              out.isNotEmpty
+                  ? out
+                  : (err.isNotEmpty ? err : 'No output returned.'),
               style: const TextStyle(
                 fontFamily: 'monospace',
                 fontSize: 11,
@@ -907,7 +950,10 @@ class _CompanionEnginePageState extends State<CompanionEnginePage> {
                 style: const TextStyle(color: Colors.white, fontSize: 12),
                 decoration: InputDecoration(
                   labelText: 'Paste QR Data or o2waifu:// URI',
-                  labelStyle: const TextStyle(color: Colors.white54, fontSize: 12),
+                  labelStyle: const TextStyle(
+                    color: Colors.white54,
+                    fontSize: 12,
+                  ),
                   hintText: 'o2waifu://pair?host=... or JSON',
                   hintStyle: TextStyle(
                     color: Colors.white.withOpacity(0.3),
@@ -979,9 +1025,9 @@ class _CompanionEnginePageState extends State<CompanionEnginePage> {
                   return;
                 } on FormatException catch (err) {
                   if (ctx.mounted) {
-                    ScaffoldMessenger.of(ctx).showSnackBar(
-                      SnackBar(content: Text(err.message)),
-                    );
+                    ScaffoldMessenger.of(
+                      ctx,
+                    ).showSnackBar(SnackBar(content: Text(err.message)));
                   }
                   return;
                 }

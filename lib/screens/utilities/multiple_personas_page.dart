@@ -6,7 +6,6 @@ import 'package:anime_waifu/utils/api_call.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 
-import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/core/async/safe_async.dart';
@@ -49,23 +48,15 @@ class _MultiplePersonasPageState extends State<MultiplePersonasPage> {
     'mikasa': '"I\'ll protect you. That\'s all I need to do."',
   };
 
-  static const Map<String, Color> _personaColors = {
-    'zero_two': Color(0xFFFF1744),
-    'rem': Color(0xFF7DD8FF),
-    'celty': Color(0xFF00E5FF),
-    'mikasa': Color(0xFFFF6D00),
-  };
-
-  static List<_Persona> _personas(AppDesignTokens tokens) =>
+  static List<_Persona> _personas() =>
       WaifuProfiles.all.map((profile) {
-        final color = _personaColors[profile.id] ?? tokens.glowColor;
         return _Persona(
           id: profile.id,
           name: profile.name,
           emoji: _personaEmoji[profile.id] ?? '✨',
           description: profile.description,
           sampleLine: _personaLines[profile.id] ?? '',
-          color: color,
+          color: profile.accentColor,
         );
       }).toList();
 
@@ -141,10 +132,9 @@ class _MultiplePersonasPageState extends State<MultiplePersonasPage> {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
-    final active = _personas(tokens).firstWhere(
+    final active = _personas().firstWhere(
       (p) => p.id == _activeId,
-      orElse: () => _personas(tokens).first,
+      orElse: () => _personas().first,
     );
 
     return Scaffold(
@@ -268,9 +258,9 @@ class _MultiplePersonasPageState extends State<MultiplePersonasPage> {
                 crossAxisSpacing: 10,
                 childAspectRatio: 1.4,
               ),
-              itemCount: _personas(tokens).length,
+              itemCount: _personas().length,
               itemBuilder: (ctx, i) {
-                final p = _personas(tokens)[i];
+                final p = _personas()[i];
                 final isActive = p.id == _activeId;
                 return GestureDetector(
                   onTap: isActive ? null : () => _activatePersona(p),

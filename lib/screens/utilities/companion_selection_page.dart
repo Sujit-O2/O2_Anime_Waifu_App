@@ -1,7 +1,6 @@
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:provider/provider.dart';
-import 'dart:io';
 import 'package:anime_waifu/core/providers/chat_provider.dart';
 import 'package:anime_waifu/core/providers/companion_profile_provider.dart';
 import 'package:anime_waifu/models/ai_companion_profile.dart';
@@ -15,6 +14,7 @@ import 'package:anime_waifu/screens/utilities/companion_builder_page.dart';
 import 'package:anime_waifu/screens/utilities/onboarding_copy.dart';
 import 'package:anime_waifu/widgets/waifu_background.dart';
 import 'package:anime_waifu/models/custom_persona.dart';
+import 'package:anime_waifu/widgets/custom_persona_avatar.dart';
 import 'package:anime_waifu/services/database_storage/firestore_service.dart';
 import 'dart:convert';
 
@@ -120,10 +120,7 @@ class _CompanionSelectionPageState extends State<CompanionSelectionPage> {
     final remainingPersonasJson = json.encode(
       remainingPersonas.map((savedPersona) => savedPersona.toMap()).toList(),
     );
-    await prefs.setString(
-      PrefsKeys.customPersonasList,
-      remainingPersonasJson,
-    );
+    await prefs.setString(PrefsKeys.customPersonasList, remainingPersonasJson);
 
     // Remove from Firestore
     try {
@@ -323,8 +320,9 @@ class _CompanionSelectionPageState extends State<CompanionSelectionPage> {
                         c.id,
                         c.name,
                         'Gender: ${c.gender} \u2022 Relationship: ${c.relationship}',
-                        c.avatarPath ?? WaifuProfiles.zeroTwo.avatar,
+                        c.avatarPath,
                         isCustom: true,
+                        avatarUrl: c.avatarUrl,
                       ),
                     ),
                   ],
@@ -411,29 +409,26 @@ class _CompanionSelectionPageState extends State<CompanionSelectionPage> {
     String id,
     String name,
     String desc,
-    String imgAsset, {
+    String? imgAsset, {
     bool isCustom = false,
+    String? avatarUrl,
   }) {
     final sel = _selectedId == id;
     final cardAccent = WaifuProfiles.getById(id).accentColor;
 
     Widget imageWidget;
-    if (isCustom && !imgAsset.startsWith('assets/')) {
-      imageWidget = Image.file(
-        File(imgAsset),
+    if (isCustom) {
+      imageWidget = CustomPersonaAvatar(
+        avatarUrl: avatarUrl,
+        avatarPath: imgAsset,
+        placeholderAsset: WaifuProfiles.zeroTwo.avatar,
         width: 64,
         height: 64,
         fit: BoxFit.cover,
-        errorBuilder: (c, e, s) => Container(
-          width: 64,
-          height: 64,
-          color: Colors.grey.withValues(alpha: 0.3),
-          child: const Icon(Icons.person, color: Colors.white54),
-        ),
       );
     } else {
       imageWidget = Image.asset(
-        imgAsset,
+        imgAsset ?? WaifuProfiles.zeroTwo.avatar,
         cacheWidth: 300,
         width: 64,
         height: 64,

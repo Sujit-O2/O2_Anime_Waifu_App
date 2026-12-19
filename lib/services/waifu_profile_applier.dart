@@ -20,6 +20,8 @@ import 'package:anime_waifu/models/ai_companion_profile.dart';
 import 'package:anime_waifu/models/companion_identity.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/services/launcher_icon_service.dart';
+import 'package:anime_waifu/services/utilities_core/proactive_engine_service.dart';
+import 'package:anime_waifu/services/database_storage/firestore_service.dart';
 
 /// ─────────────────────────────────────────────────────────────
 /// WaifuProfileApplier — one call re-skins the ENTIRE app.
@@ -47,6 +49,16 @@ class WaifuProfileApplier {
       );
     } catch (e, st) {
       AppLogger.warn('WaifuProfileApplier', 'Caught: $e', e, st);
+    }
+    try {
+      await FirestoreService().saveSetting('selectedPersonaId', profile.id);
+    } catch (e, st) {
+      AppLogger.warn(
+        'WaifuProfileApplier',
+        'Persona cloud sync skipped: $e',
+        e,
+        st,
+      );
     }
     try {
       await context.read<PersonaProvider>().setPersona(profile.personaKey);
@@ -157,6 +169,12 @@ class WaifuProfileApplier {
       }
     }
 
+    try {
+      await ProactiveEngineService.instance.refreshPersonaAppearance();
+    } catch (e, st) {
+      AppLogger.warn('WaifuProfileApplier', 'Caught: $e', e, st);
+    }
+
     final activeCompanion = await _syncCompanionProfile(
       context,
       profile.id,
@@ -221,6 +239,16 @@ class WaifuProfileApplier {
       }
     } catch (e, st) {
       AppLogger.warn('WaifuProfileApplier', 'Caught: $e', e, st);
+    }
+    try {
+      await FirestoreService().saveSetting('selectedPersonaId', identity.id);
+    } catch (e, st) {
+      AppLogger.warn(
+        'WaifuProfileApplier',
+        'Persona cloud sync skipped: $e',
+        e,
+        st,
+      );
     }
 
     final activeCompanion = await _syncCompanionProfile(
