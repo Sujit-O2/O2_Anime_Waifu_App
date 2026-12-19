@@ -31,23 +31,61 @@ if ! command -v adb &> /dev/null; then
     fi
 fi
 
-DEVICE_COUNT=$("$ADB_CMD" devices | grep -w "device" | wc -l)
+mapfile -t DEVICES < <("$ADB_CMD" devices | tail -n +2 | while read -r serial state; do
+    [ "$state" = "device" ] && printf '%s\n' "$serial"
+done)
+DEVICE_COUNT=${#DEVICES[@]}
 if [ "$DEVICE_COUNT" -eq 0 ]; then
     echo -e "${RED}❌ Error: No Android device detected.${RESET}"
     echo "Please plug in your phone and ensure USB Debugging is enabled."
     exit 1
 fi
 
+if [ -n "${ADB_SERIAL:-}" ]; then
+    SELECTED_DEVICE="$ADB_SERIAL"
+elif [ "$DEVICE_COUNT" -eq 1 ]; then
+    SELECTED_DEVICE="${DEVICES[0]}"
+else
+    echo -e "${CYAN}Multiple devices detected:${RESET}"
+    for i in "${!DEVICES[@]}"; do
+        printf "  %d) %s\n" "$((i + 1))" "${DEVICES[$i]}"
+    done
+    while true; do
+        read -r -p "Select device [1-$DEVICE_COUNT]: " choice
+        if [[ "$choice" =~ ^[0-9]+$ ]] && [ "$choice" -ge 1 ] && [ "$choice" -le "$DEVICE_COUNT" ]; then
+            SELECTED_DEVICE="${DEVICES[$((choice - 1))]}"
+            break
+        fi
+        echo -e "${RED}Invalid selection.${RESET}"
+    done
+fi
+
+if ! printf '%s\n' "${DEVICES[@]}" | grep -qx "$SELECTED_DEVICE"; then
+    echo -e "${RED}❌ Error: Device '$SELECTED_DEVICE' is not connected.${RESET}"
+    exit 1
+fi
+
+ADB=("$ADB_CMD" -s "$SELECTED_DEVICE")
+echo -e "📱 Selected device: ${CYAN}$SELECTED_DEVICE${RESET}"
+
+DEVICE_ABIS=$("${ADB[@]}" shell getprop ro.product.cpu.abilist 2>/dev/null | tr -d '\r')
+if [[ "$APK_PATH" == *arm64* ]] && [[ "$DEVICE_ABIS" != *arm64-v8a* ]]; then
+    echo -e "${RED}❌ Error: Selected device does not support arm64-v8a.${RESET}"
+    echo "Device ABIs: ${DEVICE_ABIS:-unknown}"
+    echo "Build an x86_64 APK for this emulator, or select your phone."
+    exit 1
+fi
+
 # 3. Install the APK
-echo "📱 Installing optimized arm64 APK to your device..."
-"$ADB_CMD" install -r "$APK_PATH"
+echo "📱 Installing optimized arm64 APK..."
+"${ADB[@]}" install -r "$APK_PATH"
 
 if [ $? -eq 0 ]; then
     echo -e "\n${GREEN}✅ App installed successfully!${RESET}"
-    
+
     # Optional: Automatically launch the app on the phone
     echo "🚀 Launching the app on your device..."
-    "$ADB_CMD" shell monkey -p com.example.anime_waifu -c android.intent.category.LAUNCHER 1 > /dev/null 2>&1
+    "${ADB[@]}" shell monkey -p com.example.anime_waifu -c android.intent.category.LAUNCHER 1 > /dev/null 2>&1
 else
     echo -e "\n${RED}❌ Installation failed. See output above.${RESET}"
 fi

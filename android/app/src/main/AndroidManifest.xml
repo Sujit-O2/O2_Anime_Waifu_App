@@ -73,24 +73,14 @@
             android:hardwareAccelerated="true"
             android:supportsPictureInPicture="true"
             android:windowSoftInputMode="adjustResize">
-            <!-- LAUNCHER category intentionally absent from the primary
-                 intent-filter below: the visible drawer icon comes from the
-                 enabled activity-alias (default: IconZeroTwo), so the app
-                 shows exactly one icon.  MainActivity keeps HOME/DEFAULT so
-                 it can still be set as the default launcher app.
-                 A second intent-filter with LAUNCHER is added so that the
-                 Flutter integration-test runner (and adb shell am start) can
-                 locate the entry activity.  The launcher itself will not
-                 show a duplicate icon because only the ENABLED alias is
-                 displayed. -->
+            <!-- The visible launcher icon comes only from the enabled
+                 activity-alias (default: IconZeroTwo), so the app shows
+                 exactly one icon. MainActivity keeps HOME/DEFAULT so it can
+                 still be set as the default launcher app. -->
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.HOME"/>
                 <category android:name="android.intent.category.DEFAULT"/>
-            </intent-filter>
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN"/>
-                <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
             <!-- Specifies an Android theme to apply to this Activity as soon as
                  the Android process has started. This theme is visible to the user
