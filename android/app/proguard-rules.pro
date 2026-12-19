@@ -3,6 +3,11 @@
 -keep class io.flutter.plugins.** { *; }
 -dontwarn io.flutter.embedding.**
 
+# android-smsmms 5.2.6 embeds stale copies of Android framework classes in
+# android.net and android.provider. R8 must preserve their framework names so
+# code crossing into the device's boot class path keeps a consistent type.
+-keep class android.** { *; }
+
 # ── ONNX Runtime ─────────────────────────────────────────────────────────────
 # Keep ONNX Runtime JNI bridge classes so R8 doesn't strip them in release.
 -keep class ai.onnxruntime.** { *; }
