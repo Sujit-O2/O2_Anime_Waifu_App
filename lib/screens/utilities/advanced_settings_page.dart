@@ -197,7 +197,8 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
               children: [
                 O2PageHeader(
                   title: 'Advanced Settings',
-                  subtitle: 'Fine tune memory, wake sensitivity, and debug behavior',
+                  subtitle:
+                      'Fine tune memory, wake sensitivity, and debug behavior',
                   onBack: () => Navigator.pop(context),
                   trailing: Icon(
                     Icons.tune_rounded,
@@ -401,7 +402,7 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
                   margin: EdgeInsets.zero,
                   child: InkWell(
                     onTap: () {
-                      Navigator.pushNamed(context, AppRouter.appLogs);
+                      AppRouter.push(context, AppRouter.appLogs);
                     },
                     borderRadius: BorderRadius.circular(16),
                     child: Padding(

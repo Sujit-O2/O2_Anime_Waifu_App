@@ -8,6 +8,8 @@ import 'package:anime_waifu/core/di/service_locator.dart' as di;
 import 'package:anime_waifu/core/providers/chat_provider.dart';
 import 'package:anime_waifu/core/providers/settings_provider.dart';
 import 'package:anime_waifu/core/providers/voice_provider.dart';
+import 'package:anime_waifu/core/app_config.dart';
+import 'package:anime_waifu/core/router/app_router.dart';
 import 'package:anime_waifu/core/image_cache_manager.dart';
 import 'package:anime_waifu/models/chat_message.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
@@ -177,10 +179,7 @@ class _DebugPanelState extends State<DebugPanel> {
     }
     final key = _devApiKeyOverride.trim().isNotEmpty
         ? _devApiKeyOverride
-        : ((const bool.hasEnvironment('API_KEY')
-                  ? const String.fromEnvironment('API_KEY')
-                  : null) ??
-              '');
+        : AppConfig().primaryAiApiKey;
     final nextStatus = key.isNotEmpty ? 'Systems Online' : 'API Key Error';
     if (_apiKeyStatus == nextStatus) return;
     _cp.apiKeyStatus = nextStatus;
@@ -748,7 +747,7 @@ class _DebugPanelState extends State<DebugPanel> {
                       _debugActionBtn(
                         'Wake Debug',
                         Icons.bug_report,
-                        () => Navigator.pushNamed(context, '/wake-debug'),
+                        () => AppRouter.push(context, AppRouter.wakeDebug),
                       ),
 
                       // System Tests

@@ -200,7 +200,7 @@ class _SettingsPageState extends State<SettingsPage> {
       router.push(route);
       return;
     }
-    Navigator.of(context).pushNamed(route);
+    AppRouter.push(context, route);
   }
 
   Future<void> _openSearchResult(SettingsSearchResult result) async {
@@ -561,7 +561,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     const SizedBox(height: 16),
                     GestureDetector(
                       onTap: () =>
-                          Navigator.pushNamed(context, '/advanced-settings'),
+                          AppRouter.push(context, AppRouter.advancedSettings),
                       child: Container(
                         margin: const EdgeInsets.only(bottom: 12),
                         padding: const EdgeInsets.all(16),
@@ -1986,7 +1986,9 @@ class _SettingsPageState extends State<SettingsPage> {
                           vertical: 12,
                         ),
                         decoration: BoxDecoration(
-                          color: Colors.pinkAccent.withValues(alpha: 0.03),
+                          color: Theme.of(
+                            context,
+                          ).colorScheme.primary.withValues(alpha: 0.03),
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Column(
@@ -2058,16 +2060,19 @@ class _SettingsPageState extends State<SettingsPage> {
                                       ),
                                       decoration: BoxDecoration(
                                         color: sel
-                                            ? Colors.pinkAccent.withValues(
-                                                alpha: 0.18,
-                                              )
+                                            ? Theme.of(context)
+                                                  .colorScheme
+                                                  .primary
+                                                  .withValues(alpha: 0.18)
                                             : Colors.white.withValues(
                                                 alpha: 0.05,
                                               ),
                                         borderRadius: BorderRadius.circular(8),
                                         border: Border.all(
                                           color: sel
-                                              ? Colors.pinkAccent
+                                              ? Theme.of(
+                                                  context,
+                                                ).colorScheme.primary
                                               : Colors.white12,
                                         ),
                                       ),
@@ -2078,7 +2083,9 @@ class _SettingsPageState extends State<SettingsPage> {
                                               entry.$2,
                                               style: GoogleFonts.outfit(
                                                 color: sel
-                                                    ? Colors.pinkAccent
+                                                    ? Theme.of(
+                                                        context,
+                                                      ).colorScheme.primary
                                                     : Colors.white.withValues(
                                                         alpha: 0.7,
                                                       ),
@@ -2088,9 +2095,11 @@ class _SettingsPageState extends State<SettingsPage> {
                                             ),
                                           ),
                                           if (sel)
-                                            const Icon(
+                                            Icon(
                                               Icons.check_circle_rounded,
-                                              color: Colors.pinkAccent,
+                                              color: Theme.of(
+                                                context,
+                                              ).colorScheme.primary,
                                               size: 16,
                                             ),
                                         ],
@@ -2222,7 +2231,7 @@ class _SettingsPageState extends State<SettingsPage> {
                         subtitle: 'Choose from 10+ stunning themes',
                         color: tokens.glowColor,
                         onTap: () =>
-                            Navigator.pushNamed(context, '/theme-switcher'),
+                            AppRouter.push(context, AppRouter.themeSwitcher),
                       ),
                       _buildToolShortcut(
                         icon: Icons.color_lens_rounded,
@@ -2230,7 +2239,7 @@ class _SettingsPageState extends State<SettingsPage> {
                         subtitle: 'Customize the app glow and highlights',
                         color: Colors.cyanAccent,
                         onTap: () =>
-                            Navigator.pushNamed(context, '/theme-accent'),
+                            AppRouter.push(context, AppRouter.themeAccent),
                       ),
                       const SizedBox(height: 16),
                     ]),
@@ -2335,7 +2344,7 @@ class _SettingsPageState extends State<SettingsPage> {
                         subtitle: 'Generate AI images from text descriptions',
                         color: tokens.glowColor,
                         onTap: () {
-                          Navigator.pushNamed(context, '/ai-art-generator');
+                          AppRouter.push(context, AppRouter.aiArtGenerator);
                         },
                       ),
                       _buildToolShortcut(
@@ -2344,7 +2353,7 @@ class _SettingsPageState extends State<SettingsPage> {
                         subtitle: 'RPS · Tic-Tac-Toe · Anime Trivia',
                         color: Colors.amberAccent,
                         onTap: () {
-                          Navigator.pushNamed(context, '/mini-games');
+                          AppRouter.push(context, AppRouter.miniGames);
                         },
                       ),
                       _buildToolShortcut(
@@ -2354,7 +2363,7 @@ class _SettingsPageState extends State<SettingsPage> {
                             'Set voice alarms with ${WaifuProfiles.current.name}',
                         color: Colors.orangeAccent,
                         onTap: () {
-                          Navigator.pushNamed(context, '/scheduled-messages');
+                          AppRouter.push(context, AppRouter.scheduledMessages);
                         },
                       ),
                       _buildToolShortcut(

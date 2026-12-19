@@ -443,10 +443,7 @@ class _AdminPanelPageState extends State<AdminPanelPage>
                                 'View Live Logs',
                                 Icons.terminal_rounded,
                                 () {
-                                  Navigator.pushNamed(
-                                    context,
-                                    AppRouter.appLogs,
-                                  );
+                                  AppRouter.push(context, AppRouter.appLogs);
                                 },
                               ),
                             ],

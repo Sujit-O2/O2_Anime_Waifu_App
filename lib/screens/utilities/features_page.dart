@@ -1,4 +1,5 @@
 import 'package:anime_waifu/config/app_themes.dart';
+import 'package:anime_waifu/core/router/app_router.dart';
 import 'package:anime_waifu/services/anime_media/media_source_catalog.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -12,7 +13,7 @@ class FeaturesPage extends StatelessWidget {
     } else {
       // Fallback to chat route (resolves to ChatHomePage via AppRouter).
       // Avoids importing main.dart (would be a circular import).
-      Navigator.pushNamedAndRemoveUntil(context, '/chat', (r) => false);
+      AppRouter.go(context, AppRouter.chat);
     }
   }
 

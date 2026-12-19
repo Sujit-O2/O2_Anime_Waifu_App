@@ -6,6 +6,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:anime_waifu/core/router/app_router.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/services/app_log.dart';
@@ -64,9 +65,7 @@ class _DevMenuTriggerState extends State<DevMenuTrigger> {
       HapticFeedback.heavyImpact();
       AppLogger.debug(_tag, 'Developer menu unlocked');
       Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => const DeveloperMenuScreen(),
-        ),
+        MaterialPageRoute<void>(builder: (_) => const DeveloperMenuScreen()),
       );
     }
   }
@@ -118,7 +117,7 @@ class _DeveloperMenuScreenState extends State<DeveloperMenuScreen> {
             icon: Icons.storage,
             title: 'Go to QA Tools',
             onTap: () {
-              Navigator.of(context).pushNamed('/admin/qa_tools');
+              AppRouter.push(context, AppRouter.qaTools);
             },
           ),
           _ActionTile(
@@ -127,10 +126,12 @@ class _DeveloperMenuScreenState extends State<DeveloperMenuScreen> {
             onTap: () {
               final info = _info;
               if (info != null) {
-                Clipboard.setData(ClipboardData(
-                  text:
-                      '${info.appName} v${info.version}+${info.buildNumber}',
-                ));
+                Clipboard.setData(
+                  ClipboardData(
+                    text:
+                        '${info.appName} v${info.version}+${info.buildNumber}',
+                  ),
+                );
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(content: Text('Copied to clipboard')),
                 );
@@ -206,14 +207,16 @@ class _InfoCard extends StatelessWidget {
               currentInfo != null
                   ? '${currentInfo.appName} v${currentInfo.version}+${currentInfo.buildNumber}'
                   : 'Loading…',
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+              style: Theme.of(
+                context,
+              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
             ),
             if (currentInfo != null) ...[
               const SizedBox(height: 4),
-              Text('Package: ${currentInfo.packageName}',
-                  style: Theme.of(context).textTheme.bodySmall),
+              Text(
+                'Package: ${currentInfo.packageName}',
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
             ],
           ],
         ),

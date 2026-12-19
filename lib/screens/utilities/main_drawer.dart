@@ -8,6 +8,7 @@ import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'package:anime_waifu/core/di/service_locator.dart';
 import 'package:anime_waifu/core/providers/persona_provider.dart';
 import 'package:anime_waifu/core/providers/settings_provider.dart';
+import 'package:anime_waifu/core/router/app_router.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/screens/utilities/companion_profiles_page.dart';
@@ -16,7 +17,6 @@ import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:anime_waifu/services/waifu_profile_applier.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 
@@ -78,14 +78,8 @@ class _MainDrawerState extends State<MainDrawer> {
   }
 
   void _pushNamed(String route) {
-    final router = GoRouter.maybeOf(context);
-    final navigator = Navigator.of(context);
-    navigator.pop();
-    if (router != null) {
-      router.push(route);
-      return;
-    }
-    navigator.pushNamed(route);
+    Navigator.of(context).pop();
+    AppRouter.push(context, route);
   }
 
   Future<void> _openCompanionSelection() async {

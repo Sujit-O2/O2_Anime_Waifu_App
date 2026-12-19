@@ -16,6 +16,7 @@ import 'package:anime_waifu/services/utilities_core/proactive_worker.dart'
 import 'package:anime_waifu/services/utilities_core/weather_service.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
+import 'package:anime_waifu/core/app_config.dart';
 import 'package:flutter/services.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:image_picker/image_picker.dart';
@@ -305,10 +306,7 @@ class SettingsProvider extends ChangeNotifier {
     if (devTtsApiKeyOverride.trim().isNotEmpty) {
       return devTtsApiKeyOverride.trim();
     }
-    return (const bool.hasEnvironment('API_KEY')
-            ? const String.fromEnvironment('API_KEY')
-            : null) ??
-        '';
+    return AppConfig().primaryAiApiKey;
   }
 
   String get effectiveTtsModel {

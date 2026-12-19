@@ -295,7 +295,7 @@ class _NotificationsPageState extends State<NotificationsPage>
                       Icons.favorite_rounded,
                       '${_notifHistory.length}',
                       'Saved',
-                      Colors.pinkAccent,
+                      tokens.glowColor,
                     ),
                   ],
                 ),

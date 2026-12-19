@@ -109,7 +109,7 @@ class _AdminHubPageState extends State<AdminHubPage> with RestorationMixin {
           ),
         );
       } else if (route != null) {
-        await Navigator.pushNamed(context, route);
+        await AppRouter.push(context, route);
       } else if (action != null) {
         _runToolAction(tool, l10n);
       }
@@ -135,7 +135,7 @@ class _AdminHubPageState extends State<AdminHubPage> with RestorationMixin {
         case AdminToolAction.backup:
           showSuccessSnackbar(context, l10n.adminBackupInfo);
         case AdminToolAction.systemLogs:
-          Navigator.pushNamed(context, AppRouter.appLogs);
+          AppRouter.push(context, AppRouter.appLogs);
       }
     } catch (e, st) {
       AppLogger.error('AdminHub', 'Tool action failed for ${tool.id}', e, st);

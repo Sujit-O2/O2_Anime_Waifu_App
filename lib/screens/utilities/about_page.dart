@@ -4,6 +4,7 @@ import 'dart:ui';
 
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/core/app_config.dart';
+import 'package:anime_waifu/core/router/app_router.dart';
 import 'package:anime_waifu/core/providers/chat_provider.dart';
 import 'package:anime_waifu/core/providers/settings_provider.dart';
 import 'package:anime_waifu/core/providers/voice_provider.dart';
@@ -851,15 +852,15 @@ class _AboutPageState extends State<AboutPage> with WidgetsBindingObserver {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            Colors.pinkAccent.withValues(alpha: 0.09),
-            Colors.deepPurpleAccent.withValues(alpha: 0.06),
+            profile.accentColor.withValues(alpha: 0.09),
+            Theme.of(context).colorScheme.tertiary.withValues(alpha: 0.06),
           ],
         ),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.pinkAccent.withValues(alpha: 0.3)),
+        border: Border.all(color: profile.accentColor.withValues(alpha: 0.3)),
         boxShadow: [
           BoxShadow(
-            color: Colors.pinkAccent.withValues(alpha: 0.08),
+            color: profile.accentColor.withValues(alpha: 0.08),
             blurRadius: 18,
             spreadRadius: 1,
           ),
@@ -912,9 +913,9 @@ class _AboutPageState extends State<AboutPage> with WidgetsBindingObserver {
                             ),
                           ),
                           const SizedBox(width: 6),
-                          const Icon(
+                          Icon(
                             Icons.favorite,
-                            color: Colors.pinkAccent,
+                            color: profile.accentColor,
                             size: 13,
                           ),
                           const SizedBox(width: 6),
@@ -978,7 +979,7 @@ class _AboutPageState extends State<AboutPage> with WidgetsBindingObserver {
                 child: InkWell(
                   onTap: () {
                     HapticGate.run(HapticFeedback.selectionClick);
-                    Navigator.of(context).pushNamed('/editable-profile');
+                    AppRouter.push(context, AppRouter.editableProfile);
                   },
                   borderRadius: BorderRadius.circular(12),
                   child: Container(
@@ -1086,9 +1087,9 @@ class _AboutPageState extends State<AboutPage> with WidgetsBindingObserver {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.groups_rounded,
-                          color: Colors.pinkAccent,
+                          color: profile.accentColor,
                           size: 16,
                         ),
                         const SizedBox(width: 6),
@@ -1158,7 +1159,7 @@ class _AboutPageState extends State<AboutPage> with WidgetsBindingObserver {
             Icons.people_alt_rounded,
             'Multi-Persona Architecture',
             'Pick from Zero Two, Rem, Celty, Mikasa or build unlimited custom companions — each with its own memories, voice, style and theme.',
-            Colors.pinkAccent,
+            profile.accentColor,
           ),
           const SizedBox(height: 14),
           _v2FeatureRow(
@@ -1408,7 +1409,7 @@ class _AboutPageState extends State<AboutPage> with WidgetsBindingObserver {
             Icons.code,
             'Zero Analyze Errors',
             'Clean codebase — 450+ files with zero compilation errors',
-            Colors.pinkAccent,
+            WaifuProfiles.current.accentColor,
           ),
         ],
       ),

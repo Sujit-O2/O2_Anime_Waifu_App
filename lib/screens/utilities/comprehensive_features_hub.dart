@@ -1277,23 +1277,24 @@ class _ComprehensiveFeaturesHubState extends State<ComprehensiveFeaturesHub> {
               ),
             ),
 
-          // ── Category Chips ──────────────────────────────────────────────
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: PremiumSegmentedControl<int>(
-              items: List<int>.generate(_categories.length, (index) => index),
-              selectedItem: _selectedCategory,
-              onSelected: (index) => setState(() => _selectedCategory = index),
-              labelBuilder: (index) => _categories[index].name,
-              iconBuilder: (index) => _categories[index].icon,
+            // ── Category Chips ──────────────────────────────────────────────
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: PremiumSegmentedControl<int>(
+                items: List<int>.generate(_categories.length, (index) => index),
+                selectedItem: _selectedCategory,
+                onSelected: (index) =>
+                    setState(() => _selectedCategory = index),
+                labelBuilder: (index) => _categories[index].name,
+                iconBuilder: (index) => _categories[index].icon,
+              ),
             ),
-          ),
 
-          const SizedBox(height: 8),
+            const SizedBox(height: 8),
 
-          // ── Feature Count ───────────────────────────────────────────────
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
+            // ── Feature Count ───────────────────────────────────────────────
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Align(
                 alignment: Alignment.centerLeft,
                 child: PremiumBadge(
@@ -1301,36 +1302,41 @@ class _ComprehensiveFeaturesHubState extends State<ComprehensiveFeaturesHub> {
                   icon: Icons.apps_rounded,
                 ),
               ),
-          ),
+            ),
 
-          const SizedBox(height: 8),
+            const SizedBox(height: 8),
 
-          // ── Feature Grid ────────────────────────────────────────────────
-          Expanded(
-            child: _filteredFeatures.isEmpty
-                ? const PremiumEmptyState(
-                    icon: Icons.search_off_rounded,
-                    title: 'No features found',
-                    subtitle: 'Try a different search or category',
-                  )
-                : GridView.builder(
-                    padding: const EdgeInsets.all(16),
-                    gridDelegate:
-                        const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 2,
-                          childAspectRatio: 1.1,
-                          crossAxisSpacing: 12,
-                          mainAxisSpacing: 12,
-                        ),
-                    itemCount: _filteredFeatures.length,
-                    itemBuilder: (context, index) {
-                      final feature = _filteredFeatures[index];
-                      return _buildFeatureCard(context, feature, theme, tokens);
-                    },
-                  ),
-          ),
-        ],
-      ),
+            // ── Feature Grid ────────────────────────────────────────────────
+            Expanded(
+              child: _filteredFeatures.isEmpty
+                  ? const PremiumEmptyState(
+                      icon: Icons.search_off_rounded,
+                      title: 'No features found',
+                      subtitle: 'Try a different search or category',
+                    )
+                  : GridView.builder(
+                      padding: const EdgeInsets.all(16),
+                      gridDelegate:
+                          const SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: 2,
+                            childAspectRatio: 1.1,
+                            crossAxisSpacing: 12,
+                            mainAxisSpacing: 12,
+                          ),
+                      itemCount: _filteredFeatures.length,
+                      itemBuilder: (context, index) {
+                        final feature = _filteredFeatures[index];
+                        return _buildFeatureCard(
+                          context,
+                          feature,
+                          theme,
+                          tokens,
+                        );
+                      },
+                    ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -1344,7 +1350,7 @@ class _ComprehensiveFeaturesHubState extends State<ComprehensiveFeaturesHub> {
     return PremiumCard(
       margin: EdgeInsets.zero,
       padding: const EdgeInsets.all(14),
-      onTap: () => Navigator.pushNamed(context, feature.route),
+      onTap: () => AppRouter.push(context, feature.route),
       child: Stack(
         children: [
           Column(
