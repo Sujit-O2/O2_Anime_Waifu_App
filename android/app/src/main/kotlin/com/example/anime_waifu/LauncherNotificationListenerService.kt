@@ -99,26 +99,7 @@ class LauncherNotificationListenerService : NotificationListenerService() {
      * CallMonitorService for the auto-reply.
      */
     private fun maybeHandleMissedCall(pkg: String, combined: String) {
-        val isMissed = isDialerPackage(pkg) ||
-            combined.contains("missed call", ignoreCase = true) ||
-            combined.contains("missed", ignoreCase = true) && combined.contains("call", ignoreCase = true)
-        if (!isMissed) return
-
-        val fromText = CallMonitorService.extractNumberFromText(combined)
-        val number = fromText ?: CallMonitorService.queryLatestMissedCallNumber(this)
-        if (number != null) {
-            Log.i(TAG, "Missed-call notification → processing $number")
-            CallMonitorService.processMissedCall(this, number, 0)
-        }
-    }
-
-    private fun isDialerPackage(pkg: String): Boolean {
-        val lower = pkg.lowercase()
-        return lower.contains("dialer") || lower.contains("com.android.phone") ||
-            lower.contains("telecom") || lower.contains("incallui") ||
-            lower.contains("server.telecom") || lower.contains("google.android.dialer") ||
-            lower.contains("samsung") && lower.contains("call") ||
-            lower.contains("call") || lower.contains("contacts")
+        CallMonitorService.handleMissedCallNotification(applicationContext, pkg, combined)
     }
 
     override fun onNotificationRemoved(sbn: StatusBarNotification?) {

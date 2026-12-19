@@ -10,6 +10,7 @@ import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import android.content.ClipData
 import android.content.ClipboardManager
+import android.content.ComponentName
 import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
@@ -802,19 +803,20 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
         private val pendingEvents = mutableListOf<Pair<String, Long>>()
 
         fun sendMissedCallEvent(number: String, durationMs: Long): Boolean {
-            val bridge = instance
-            if (bridge == null) return false
-            synchronized(pendingEvents) {
+            val bridge = instance ?: return false
+            val delivered = synchronized(pendingEvents) {
+                pendingEvents.clear()
                 if (bridge.eventSink != null) {
-                    bridge.sendEvent("missed_call", mapOf("number" to number, "durationMs" to durationMs))
+                    bridge.sendEvent(
+                        "missed_call",
+                        mapOf("number" to number, "durationMs" to durationMs),
+                    )
+                    true
                 } else {
-                    pendingEvents.add(Pair(number, durationMs))
+                    false
                 }
             }
-            // The event is queued for Flutter's onListen callback. Returning
-            // false here made CallMonitorService also send its fallback SMS,
-            // while the queued event could later trigger a second reply.
-            return true
+            return delivered
         }
 
         fun drainPendingEvents() {
@@ -1609,9 +1611,18 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
         return try {
             val enabled = android.provider.Settings.Secure.getString(
                 context.contentResolver,
-                "enabled_notification_listeners"
+                "enabled_notification_listeners",
+            ) ?: return false
+            val ours = setOf(
+                "com.example.anime_waifu.LauncherNotificationListenerService",
+                "com.example.anime_waifu.WaifuNotificationListenerService",
             )
-            enabled != null && enabled.contains(context.packageName)
+            enabled.split(':').any { entry ->
+                val component = ComponentName.unflattenFromString(entry)
+                component != null &&
+                    component.packageName == context.packageName &&
+                    component.className in ours
+            }
         } catch (_: Exception) {
             false
         }

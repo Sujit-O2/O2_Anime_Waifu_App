@@ -99,6 +99,24 @@ class AppBootstrapper {
     }
     registerLazyPlatformServices();
     await LazyServiceLoader.initCritical(stageACriticalLazyServices);
+
+    // Android Bridge + Call Monitor are lightweight (channel handler + stream
+    // subscriptions) but time-critical: missed-call events arriving before
+    // the deferred stage runs would be dropped by the broadcast controller
+    // while native suppresses its fallback SMS. A hung heavy service in the
+    // deferred chain must never be able to block these subscriptions.
+    try {
+      await AndroidBridge.instance.initialize();
+    } catch (e, st) {
+      if (kDebugMode)
+        AppLogger.debug('Bootstrap', 'AndroidBridge init failed: $e\n$st');
+    }
+    try {
+      await CallMonitorService.instance.initialize();
+    } catch (e, st) {
+      if (kDebugMode)
+        AppLogger.debug('Bootstrap', 'CallMonitor failed: $e\n$st');
+    }
   }
 
   /// BOOT-011 Stage B (deferred, after first paint + [stageBDelay]):
@@ -195,20 +213,6 @@ class AppBootstrapper {
             'Bootstrap',
             'GeoIntelligenceService failed: $e\n$st',
           );
-      }
-      // Android Bridge — event stream for native → Flutter communication
-      try {
-        await AndroidBridge.instance.initialize();
-      } catch (e, st) {
-        if (kDebugMode)
-          AppLogger.debug('Bootstrap', 'AndroidBridge init failed: $e\n$st');
-      }
-      // 📞 Call Monitor — AI auto-SMS on missed calls (native service handles detection)
-      try {
-        await CallMonitorService.instance.initialize();
-      } catch (e, st) {
-        if (kDebugMode)
-          AppLogger.debug('Bootstrap', 'CallMonitor failed: $e\n$st');
       }
       try {
         final orchestrator = MegaPowerfulServicesOrchestrator();

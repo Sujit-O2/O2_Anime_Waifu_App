@@ -26,6 +26,12 @@ class WaifuNotificationListenerService : NotificationListenerService() {
 
         // Also keep track for the "read notifications" assistant command
         saveRecentNotification(packageName, title, text)
+
+        CallMonitorService.handleMissedCallNotification(
+            applicationContext,
+            packageName,
+            combinedNotificationText(extras),
+        )
     }
 
     private fun isFinancialApp(pkg: String): Boolean {
@@ -72,6 +78,20 @@ class WaifuNotificationListenerService : NotificationListenerService() {
             if (joined.isNotEmpty()) return joined
         }
         return ""
+    }
+
+    private fun combinedNotificationText(extras: Bundle): String {
+        val parts = listOf(
+            extras.getCharSequence(Notification.EXTRA_TITLE),
+            extras.getCharSequence(Notification.EXTRA_TITLE_BIG),
+            extras.getCharSequence(Notification.EXTRA_TEXT),
+            extras.getCharSequence(Notification.EXTRA_BIG_TEXT),
+            extras.getCharSequence(Notification.EXTRA_SUB_TEXT),
+            extras.getCharSequence(Notification.EXTRA_INFO_TEXT),
+        ).map(::textOf).filter { it.isNotEmpty() }
+        val lines = extras.getCharSequenceArray(Notification.EXTRA_TEXT_LINES)
+            ?.map(::textOf)?.filter { it.isNotEmpty() }.orEmpty()
+        return (parts + lines).joinToString(" ")
     }
 
     private fun saveTransactionNotif(pkg: String, title: String, text: String) {

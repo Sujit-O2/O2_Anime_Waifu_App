@@ -16,6 +16,7 @@ import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.provider.CallLog
+import android.provider.ContactsContract
 import android.telephony.SmsManager
 import android.telephony.SubscriptionManager
 import android.telephony.TelephonyCallback
@@ -124,17 +125,17 @@ class CallMonitorService : Service() {
                 Log.w(TAG, "Empty number — skipping")
                 return
             }
+            if (!isEnabled(context)) {
+                Log.d(TAG, "Call Monitor disabled — skipping")
+                return
+            }
+
             val now = System.currentTimeMillis()
             if (now - lastHandledMs < cooldownMs) {
                 Log.d(TAG, "Cooldown active — skipping (${now - lastHandledMs}ms since last)")
                 return
             }
             lastHandledMs = now
-
-            if (!isEnabled(context)) {
-                Log.d(TAG, "Call Monitor disabled — skipping")
-                return
-            }
 
             val flutterHandler = CallMonitorBridge.onMissedCall
             if (flutterHandler != null) {
@@ -217,6 +218,94 @@ class CallMonitorService : Service() {
             var raw = match.value.replace(Regex("[^\\d+]"), "")
             if (raw.startsWith("00")) raw = "+" + raw.substring(2)
             return if (raw.length >= 7) raw else null
+        }
+
+        /**
+         * Shared missed-call handling for every NotificationListenerService in
+         * the app. Android lets the user enable listener components
+         * individually, so whichever component the user toggles must be able
+         * to drive the auto-reply; relying on only one component left call
+         * monitoring dead when the other component was enabled.
+         */
+        @JvmStatic
+        fun handleMissedCallNotification(context: Context, pkg: String, combined: String) {
+            if (!isEnabled(context)) return
+            val isMissed = isDialerPackage(pkg) ||
+                combined.contains("missed call", ignoreCase = true) ||
+                (combined.contains("missed", ignoreCase = true) &&
+                    combined.contains("call", ignoreCase = true))
+            if (!isMissed) return
+
+            val number = extractNumberFromText(combined)
+                ?: queryLatestMissedCallNumber(context)
+                ?: resolveNumberByContactName(context, combined)
+            if (number != null) {
+                Log.i(TAG, "Missed-call notification -> processing $number")
+                processMissedCall(context, number, 0)
+            }
+        }
+
+        private fun isDialerPackage(pkg: String): Boolean {
+            val lower = pkg.lowercase()
+            return lower.contains("dialer") || lower.contains("com.android.phone") ||
+                lower.contains("telecom") || lower.contains("incallui") ||
+                lower.contains("server.telecom") || lower.contains("google.android.dialer") ||
+                (lower.contains("samsung") && lower.contains("call")) ||
+                lower.contains("call") || lower.contains("contacts")
+        }
+
+        private fun resolveNumberByContactName(context: Context, combined: String): String? {
+            if (ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CONTACTS)
+                != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                return null
+            }
+            val candidates = linkedSetOf<String>()
+            Regex("(?i)missed\\s+call(?:\\s+from)?\\s*[:\\-]?\\s*(.+)$")
+                .find(combined)?.groupValues?.getOrNull(1)?.let { candidates += it }
+            combined.replace(Regex("(?i)missed\\s+call(\\s+from)?"), " ")
+                .trim().takeIf { it.isNotBlank() }?.let { candidates += it }
+
+            for (candidate in candidates) {
+                val name = candidate.trim().trim('.', ':', '-')
+                    .takeIf { it.length in 2..60 && it.none(Char::isDigit) } ?: continue
+                queryContactNumber(
+                    context,
+                    ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME + " = ?",
+                    arrayOf(name),
+                )?.let { return it }
+                queryContactNumber(
+                    context,
+                    ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME + " LIKE ?",
+                    arrayOf("%$name%"),
+                )?.let { return it }
+            }
+            return null
+        }
+
+        private fun queryContactNumber(
+            context: Context,
+            selection: String,
+            args: Array<String>,
+        ): String? {
+            return try {
+                context.contentResolver.query(
+                    ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
+                    arrayOf(ContactsContract.CommonDataKinds.Phone.NUMBER),
+                    selection,
+                    args,
+                    null,
+                )?.use { cursor ->
+                    if (cursor.moveToFirst()) {
+                        val raw = cursor.getString(0)?.replace(Regex("[^\\d+]"), "") ?: ""
+                        if (raw.length >= 7) raw else null
+                    } else {
+                        null
+                    }
+                }
+            } catch (e: Exception) {
+                Log.w(TAG, "Contact lookup failed: ${e.message}")
+                null
+            }
         }
     }
 

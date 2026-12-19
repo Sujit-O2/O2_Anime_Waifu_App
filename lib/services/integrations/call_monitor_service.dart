@@ -551,16 +551,10 @@ class CallMonitorService {
       return;
     }
 
-    // Debounce: skip if we just handled a missed call within cooldown
-    final now = DateTime.now();
-    if (now.difference(_lastHandledAt) < _cooldown) {
-      AppLogger.debug('CallMonitor', 'cooldown active — skipping');
-      return;
-    }
-    _lastHandledAt = now;
-
     // The bridge payload is untyped JSON, so read the number defensively
     // instead of relying on a `as String?` cast that throws on other types.
+    // Validate it before consuming the cooldown so an unusable event does
+    // not suppress the next real missed call.
     final Object? rawNumber = data['number'];
     final String number = rawNumber is String ? rawNumber.trim() : '';
     if (number.isEmpty) {
@@ -571,6 +565,14 @@ class CallMonitorService {
       );
       return;
     }
+
+    // Debounce: skip if we just handled a missed call within cooldown
+    final now = DateTime.now();
+    if (now.difference(_lastHandledAt) < _cooldown) {
+      AppLogger.debug('CallMonitor', 'cooldown active — skipping');
+      return;
+    }
+    _lastHandledAt = now;
 
     AppLogger.debug('CallMonitor', 'missed call from $number');
 
