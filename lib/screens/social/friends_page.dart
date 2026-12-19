@@ -45,15 +45,24 @@ class _FriendsPageState extends State<FriendsPage>
     }
     try {
       final aff = AffectionService.instance;
-      await FirebaseFirestore.instance.collection('users').doc(_myUid).set({
-        'uid': _myUid,
-        'name': user.displayName ?? user.email?.split('@').first ?? 'Darling',
-        'photoUrl': user.photoURL ?? '',
-        'email': user.email ?? '',
-        'xp': aff.points,
-        'level': aff.levelName,
-        'updatedAt': FieldValue.serverTimestamp(),
-      }, SetOptions(merge: true));
+      final rawName = user.displayName?.trim().isNotEmpty == true
+          ? user.displayName!.trim()
+          : 'Darling';
+      final rawPhotoUrl = user.photoURL ?? '';
+      await FirebaseFirestore.instance
+          .collection('public_profiles')
+          .doc(_myUid)
+          .set({
+            'name': rawName.length > 100 ? rawName.substring(0, 100) : rawName,
+            'photoUrl': rawPhotoUrl.length > 2000
+                ? rawPhotoUrl.substring(0, 2000)
+                : rawPhotoUrl,
+            'xp': aff.points.clamp(0, 1000000000).toInt(),
+            'level': aff.levelName.length > 100
+                ? aff.levelName.substring(0, 100)
+                : aff.levelName,
+            'updatedAt': FieldValue.serverTimestamp(),
+          }, SetOptions(merge: true));
     } catch (e, st) {
       AppLogger.error('FriendsPage._publishSelf', '', e, st);
     }
@@ -65,46 +74,44 @@ class _FriendsPageState extends State<FriendsPage>
       return;
     }
     try {
-      final friendsSnap = await FirebaseFirestore.instance
-          .collection('friends')
-          .doc(_myUid)
+      _friends = <Map<String, dynamic>>[];
+      _requests = <Map<String, dynamic>>[];
+      final requestSnap = await FirebaseFirestore.instance
+          .collection('friend_requests')
+          .where('participants', arrayContains: _myUid)
           .get();
-
-      if (friendsSnap.exists) {
-        final friendIds = List<String>.from(
-          (friendsSnap.data()?['friends'] as List?) ?? [],
-        );
-        if (friendIds.isNotEmpty) {
-          final friendDocs = await Future.wait(
-            friendIds.map(
-              (id) =>
-                  FirebaseFirestore.instance.collection('users').doc(id).get(),
-            ),
-          );
-          _friends = friendDocs
-              .where((doc) => doc.exists)
-              .map((doc) => doc.data())
-              .whereType<Map<String, dynamic>>()
-              .toList();
-        }
-
-        final reqIds = List<String>.from(
-          (friendsSnap.data()?['requests'] as List?) ?? [],
-        );
-        if (reqIds.isNotEmpty) {
-          final reqDocs = await Future.wait(
-            reqIds.map(
-              (id) =>
-                  FirebaseFirestore.instance.collection('users').doc(id).get(),
-            ),
-          );
-          _requests = reqDocs
-              .where((doc) => doc.exists)
-              .map((doc) => doc.data())
-              .whereType<Map<String, dynamic>>()
-              .toList();
+      final friendIds = <String>{};
+      final incomingIds = <String>{};
+      for (final doc in requestSnap.docs) {
+        final data = doc.data();
+        final senderUid = data['senderUid']?.toString() ?? '';
+        final recipientUid = data['recipientUid']?.toString() ?? '';
+        if (data['status'] == 'accepted') {
+          final friendUid = senderUid == _myUid ? recipientUid : senderUid;
+          if (friendUid.isNotEmpty) friendIds.add(friendUid);
+        } else if (data['status'] == 'pending' && recipientUid == _myUid) {
+          if (senderUid.isNotEmpty) incomingIds.add(senderUid);
         }
       }
+
+      Future<List<Map<String, dynamic>>> loadProfiles(Set<String> ids) async {
+        if (ids.isEmpty) return <Map<String, dynamic>>[];
+        final docs = await Future.wait(
+          ids.map(
+            (id) => FirebaseFirestore.instance
+                .collection('public_profiles')
+                .doc(id)
+                .get(),
+          ),
+        );
+        return docs
+            .where((doc) => doc.exists)
+            .map((doc) => <String, dynamic>{...?doc.data(), 'uid': doc.id})
+            .toList();
+      }
+
+      _friends = await loadProfiles(friendIds);
+      _requests = await loadProfiles(incomingIds);
     } catch (e, st) {
       AppLogger.error('FriendsPage._load', '', e, st);
     }
@@ -115,33 +122,35 @@ class _FriendsPageState extends State<FriendsPage>
 
   Future<void> _refresh() => _load();
 
-  Future<void> _addFriendByEmail(String email) async {
-    if (email.trim().isEmpty) {
+  Future<void> _addFriendByCode(String friendCode) async {
+    final targetUid = friendCode.trim();
+    if (targetUid.isEmpty || targetUid == _myUid) {
       return;
     }
     HapticGate.run(HapticFeedback.lightImpact);
     try {
-      final snap = await FirebaseFirestore.instance
-          .collection('users')
-          .where('email', isEqualTo: email.trim())
-          .limit(1)
-          .get();
-      if (snap.docs.isEmpty) {
-        _snack('User not found.');
+      final profiles = FirebaseFirestore.instance.collection('public_profiles');
+      final targetProfile = await profiles.doc(targetUid).get();
+      if (!targetProfile.exists) {
+        _snack('Friend code not found. Ask them to share their code again.');
         return;
       }
-      final targetUid = snap.docs.first.id;
-      if (targetUid == _myUid) {
-        _snack('That is your own account.');
+      final requestRef = FirebaseFirestore.instance
+          .collection('friend_requests')
+          .doc('${_myUid}_$targetUid');
+      final existing = await requestRef.get();
+      if (existing.exists) {
+        _snack('You already sent this friend request.');
         return;
       }
-      await FirebaseFirestore.instance.collection('friends').doc(targetUid).set(
-        {
-          'requests': FieldValue.arrayUnion([_myUid]),
-          'updatedAt': FieldValue.serverTimestamp(),
-        },
-        SetOptions(merge: true),
-      );
+      await requestRef.set({
+        'senderUid': _myUid,
+        'recipientUid': targetUid,
+        'participants': [_myUid, targetUid],
+        'status': 'pending',
+        'requestedAt': FieldValue.serverTimestamp(),
+      });
+      await _load();
       if (mounted) {
         showSuccessSnackbar(
           context,
@@ -149,7 +158,7 @@ class _FriendsPageState extends State<FriendsPage>
         ); // TODO(i18n): Friend request sent
       }
     } catch (e, st) {
-      AppLogger.error('FriendsPage._addFriendByEmail', '', e, st);
+      AppLogger.error('FriendsPage._addFriendByCode', '', e, st);
       _snack('Error: $e');
     }
   }
@@ -157,27 +166,15 @@ class _FriendsPageState extends State<FriendsPage>
   Future<void> _acceptRequest(String uid) async {
     HapticGate.run(HapticFeedback.mediumImpact);
     try {
-      await FirebaseFirestore.instance.collection('friends').doc(_myUid).set({
-        'friends': FieldValue.arrayUnion([uid]),
-        'requests': FieldValue.arrayRemove([uid]),
-        'updatedAt': FieldValue.serverTimestamp(),
-      }, SetOptions(merge: true));
-      await FirebaseFirestore.instance.collection('friends').doc(uid).set({
-        'friends': FieldValue.arrayUnion([_myUid]),
-        'updatedAt': FieldValue.serverTimestamp(),
-      }, SetOptions(merge: true));
-      if (mounted) {
-        final req = _requests.firstWhere(
-          (request) => request['uid'] == uid,
-          orElse: () => <String, dynamic>{},
-        );
-        if (req.isNotEmpty) {
-          if (!mounted) return;
-          setState(() {
-            _friends.add(req);
-            _requests.removeWhere((request) => request['uid'] == uid);
+      await FirebaseFirestore.instance
+          .collection('friend_requests')
+          .doc('${uid}_$_myUid')
+          .update({
+            'status': 'accepted',
+            'respondedAt': FieldValue.serverTimestamp(),
           });
-        }
+      await _load();
+      if (mounted) {
         showSuccessSnackbar(
           context,
           'Friend added.',
@@ -207,7 +204,7 @@ class _FriendsPageState extends State<FriendsPage>
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              'Enter their email address',
+              'Enter their friend code',
               style: GoogleFonts.outfit(
                 color: Colors.white.withValues(alpha: 0.54),
                 fontSize: 13,
@@ -216,10 +213,10 @@ class _FriendsPageState extends State<FriendsPage>
             const SizedBox(height: 12),
             TextField(
               controller: ctrl,
-              keyboardType: TextInputType.emailAddress,
+              keyboardType: TextInputType.text,
               style: const TextStyle(color: Colors.white),
               decoration: InputDecoration(
-                hintText: 'friend@example.com',
+                hintText: 'Paste friend code',
                 hintStyle: TextStyle(
                   color: Colors.white.withValues(alpha: 0.38),
                 ),
@@ -258,7 +255,7 @@ class _FriendsPageState extends State<FriendsPage>
           TextButton(
             onPressed: () {
               Navigator.pop(context);
-              _addFriendByEmail(ctrl.text);
+              _addFriendByCode(ctrl.text);
             },
             child: Text(
               'Send Request',
@@ -276,8 +273,8 @@ class _FriendsPageState extends State<FriendsPage>
   }
 
   void _shareMyCode() {
-    Clipboard.setData(ClipboardData(text: _user?.email ?? _myUid));
-    showSuccessSnackbar(context, 'Account email copied for sharing.');
+    Clipboard.setData(ClipboardData(text: _myUid));
+    showSuccessSnackbar(context, 'Friend code copied.');
   }
 
   void _snack(String msg) {
@@ -373,7 +370,7 @@ class _FriendsPageState extends State<FriendsPage>
                                   const SizedBox(height: 8),
                                   Text(
                                     _requests.isEmpty
-                                        ? 'Share your account email and start comparing progress with other players.'
+                                        ? 'Share your friend code and start comparing progress with other players.'
                                         : 'You have ${_requests.length} pending requests waiting for a response.',
                                     style: GoogleFonts.outfit(
                                       color: Colors.white.withValues(
@@ -581,7 +578,7 @@ class _FriendsPageState extends State<FriendsPage>
                         ),
                       ),
                       Text(
-                        request['email']?.toString() ?? '',
+                        'Friend request',
                         style: GoogleFonts.outfit(
                           color: Colors.white.withValues(alpha: 0.38),
                           fontSize: 11,
