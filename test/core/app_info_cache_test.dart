@@ -8,7 +8,7 @@ void main() {
     PackageInfo.setMockInitialValues(
       appName: 'Anime Waifu',
       packageName: 'anime_waifu',
-      version: '0.2.21',
+      version: '0.2.22',
       buildNumber: '7',
       buildSignature: '',
     );
@@ -21,7 +21,7 @@ void main() {
     final second = appPackageInfo();
 
     expect(identical(first, second), isTrue);
-    expect((await first).version, '0.2.21');
+    expect((await first).version, '0.2.22');
     // Reading it again after completion must not re-run the lookup.
     expect(identical(appPackageInfo(), first), isTrue);
   });

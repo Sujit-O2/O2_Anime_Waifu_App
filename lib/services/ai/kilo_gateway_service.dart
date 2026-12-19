@@ -7,7 +7,7 @@ import 'package:anime_waifu/services/ai/nvidia_nim_service.dart';
 import 'package:anime_waifu/services/ai/openai_sse_stream.dart';
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
-import 'package:flutter/foundation.dart' show kDebugMode;
+import 'package:flutter/foundation.dart' show kDebugMode, visibleForTesting;
 import 'package:http/http.dart' as http;
 
 /// Anonymous client for the Kilo AI Gateway.
@@ -188,43 +188,55 @@ class KiloGatewayService {
           candidate.contains('ultra') || candidate.contains('550b')
           ? const Duration(seconds: 20)
           : timeout;
-      try {
-        final response = await _client
-            .post(
-              Uri.parse(baseUrl.isEmpty ? defaultBaseUrl : baseUrl),
-              headers: const {'Content-Type': 'application/json'},
-              body: jsonEncode({
-                'model': candidate,
-                'messages': requestMessages,
-                'temperature': 0.4,
-                'max_tokens': 720,
-                'top_p': 1,
-              }),
-            )
-            .timeout(candidateTimeout);
+      var maxTokens = 720;
+      for (var attempt = 0; attempt < 2; attempt++) {
+        try {
+          final response = await _client
+              .post(
+                Uri.parse(baseUrl.isEmpty ? defaultBaseUrl : baseUrl),
+                headers: const {'Content-Type': 'application/json'},
+                body: jsonEncode({
+                  'model': candidate,
+                  'messages': requestMessages,
+                  'temperature': 0.4,
+                  'max_tokens': maxTokens,
+                  'top_p': 1,
+                }),
+              )
+              .timeout(candidateTimeout);
 
-        if (response.statusCode != 200) {
-          if (kDebugMode) {
-            AppLogger.warn(
-              'Kilo',
-              '$candidate returned ${response.statusCode}; trying next model',
-            );
+          if (response.statusCode != 200) {
+            if (kDebugMode) {
+              AppLogger.warn(
+                'Kilo',
+                '$candidate returned ${response.statusCode}; trying next model',
+              );
+            }
+            break;
           }
-          continue;
-        }
 
-        final content = _extractContent(response.body);
-        if (content.isNotEmpty) {
-          AppLogger.info('Kilo', 'Response from $candidate');
-          return content;
+          final content = _extractContent(response.body);
+          if (content.isNotEmpty) {
+            AppLogger.info('Kilo', 'Response from $candidate');
+            return content;
+          }
+
+          final finishReason = _extractFinishReason(response.body);
+          AppLogger.warn(
+            'Kilo',
+            '$candidate returned empty content (finish=$finishReason, max_tokens=$maxTokens)',
+          );
+          if (finishReason != 'length' || attempt == 1) break;
+          maxTokens = 2048;
+        } catch (error, stackTrace) {
+          AppLogger.error(
+            'Kilo',
+            'Request failed for $candidate',
+            error,
+            stackTrace,
+          );
+          break;
         }
-      } catch (error, stackTrace) {
-        AppLogger.error(
-          'Kilo',
-          'Request failed for $candidate',
-          error,
-          stackTrace,
-        );
       }
     }
 
@@ -313,14 +325,17 @@ class KiloGatewayService {
     }
   }
 
-  String _extractContent(String body) {
+  @visibleForTesting
+  static String extractContentForTest(String body) => _extractContent(body);
+
+  @visibleForTesting
+  static String extractFinishReasonForTest(String body) =>
+      _extractFinishReason(body);
+
+  static String _extractContent(String body) {
     try {
-      final decoded = jsonDecode(body);
-      if (decoded is! Map<String, dynamic>) return '';
-      final choices = decoded['choices'];
-      if (choices is! List || choices.isEmpty) return '';
-      final first = choices.first;
-      if (first is! Map<String, dynamic>) return '';
+      final first = _firstChoice(body);
+      if (first == null) return '';
       final message = first['message'];
       if (message is! Map<String, dynamic>) return '';
       return (message['content'] ?? '').toString().trim();
@@ -328,6 +343,23 @@ class KiloGatewayService {
       AppLogger.warn('Kilo', 'Invalid JSON response: $error');
       return '';
     }
+  }
+
+  static String _extractFinishReason(String body) {
+    try {
+      return (_firstChoice(body)?['finish_reason'] ?? '').toString().trim();
+    } on FormatException {
+      return '';
+    }
+  }
+
+  static Map<String, dynamic>? _firstChoice(String body) {
+    final decoded = jsonDecode(body);
+    if (decoded is! Map<String, dynamic>) return null;
+    final choices = decoded['choices'];
+    if (choices is! List || choices.isEmpty) return null;
+    final first = choices.first;
+    return first is Map<String, dynamic> ? first : null;
   }
 
   List<Map<String, dynamic>> _prepareMessages(List<Object?> messages) {

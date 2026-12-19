@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [v0.2.22] — 2026-12-20
+
+### Call Monitor and AI Reliability
+- Missed-call handling now works from both notification-listener components, with component-accurate Notification Access checks.
+- Call-monitor replies use the active companion identity and owner profile name/gender, ask what happened instead of whether the owner is okay, and dedupe repeated calls from the same number.
+- AI requests retry reasoning-only empty completions with a larger token budget instead of treating HTTP 200 as a failure.
+
+### Launcher and Telemetry
+- Fixed infinite-width `TextButton` layouts that rendered the dashboard and Phone Black Box as black screens.
+- Added a Settings action to the launcher orb and removed the duplicate launcher entry.
+- CPU telemetry now uses Android hardware CPU counters with frequency/load/process fallbacks.
+
 ## [Unreleased] — 2026-12-18
 
 ### AI Chat Rule Following
