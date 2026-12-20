@@ -1,4 +1,6 @@
+import 'package:anime_waifu/core/app_config.dart';
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
+import 'package:anime_waifu/services/cloudinary/cloudinary_video_catalog.dart';
 import 'dart:async';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/core/widgets/optimized_image.dart';
@@ -619,14 +621,20 @@ class _NotificationsPageState extends State<NotificationsPage>
 
   // ── Page: Coming Soon ─────────────────────────────────────────────────────
   Widget _buildComingSoonPage() {
-    final episodes = _buildZeroTwoEpisodes();
-    return _ZeroTwoEpisodesPlayer(
-      episodes: episodes,
-      cloudName: _resolveCloudinaryCloudName(),
-      prefix: _resolveCloudinaryPrefix(),
-      usingExplicitIds: _resolveCloudinaryVideoIds().isNotEmpty,
-      cloudinaryApiKey: _resolveCloudinaryApiKey(),
-      cloudinaryFolder: _resolveCloudinaryVideoFolder(),
+    return FutureBuilder<List<_EpisodeVideoItem>>(
+      future: _buildZeroTwoEpisodes(),
+      builder: (context, snapshot) {
+        final episodes =
+            snapshot.data ?? const <_EpisodeVideoItem>[];
+        return _ZeroTwoEpisodesPlayer(
+          episodes: episodes,
+          cloudName: _resolveCloudinaryCloudName(),
+          prefix: _resolveCloudinaryPrefix(),
+          usingExplicitIds: _resolveCloudinaryVideoIds().isNotEmpty,
+          cloudinaryApiKey: _resolveCloudinaryApiKey(),
+          cloudinaryFolder: _resolveCloudinaryVideoFolder(),
+        );
+      },
     );
   }
 
@@ -638,6 +646,8 @@ class _NotificationsPageState extends State<NotificationsPage>
                 '')
             .trim();
     if (fromEnv.isNotEmpty) return fromEnv;
+    final fromConfig = AppConfig().cloudinaryCloudName.trim();
+    if (fromConfig.isNotEmpty) return fromConfig;
     return 'dqj7dm5h2';
   }
 
@@ -649,6 +659,8 @@ class _NotificationsPageState extends State<NotificationsPage>
                 '')
             .trim();
     if (fromEnv.isNotEmpty) return fromEnv;
+    final fromConfig = AppConfig().cloudinaryVideoPrefix.trim();
+    if (fromConfig.isNotEmpty) return fromConfig;
     return 'zero_two/episode_';
   }
 
@@ -660,6 +672,8 @@ class _NotificationsPageState extends State<NotificationsPage>
                 '')
             .trim();
     if (fromEnv.isNotEmpty) return fromEnv;
+    final fromConfig = AppConfig().cloudinaryApiKey.trim();
+    if (fromConfig.isNotEmpty) return fromConfig;
     return '';
   }
 
@@ -673,13 +687,22 @@ class _NotificationsPageState extends State<NotificationsPage>
                     : null) ??
                 '')
             .trim();
-    if (envFolder.isNotEmpty) {
-      return envFolder.endsWith('/') ? envFolder : '$envFolder/';
+    var resolvedFolder = envFolder;
+    if (resolvedFolder.isEmpty) {
+      resolvedFolder = AppConfig().cloudinaryVideoFolder.trim();
+    }
+    if (resolvedFolder.isEmpty) {
+      resolvedFolder = AppConfig().cloudinaryFolder.trim();
+    }
+    if (resolvedFolder.isNotEmpty) {
+      return resolvedFolder.endsWith('/')
+          ? resolvedFolder
+          : '$resolvedFolder/';
     }
     return 'darlingeps/o2/';
   }
 
-  List<_EpisodeVideoItem> _buildZeroTwoEpisodes() {
+  Future<List<_EpisodeVideoItem>> _buildZeroTwoEpisodes() async {
     final cloudName = _resolveCloudinaryCloudName();
     final prefix = _resolveCloudinaryPrefix();
     final explicitUrls = _resolveCloudinaryVideoUrls();
@@ -698,7 +721,10 @@ class _NotificationsPageState extends State<NotificationsPage>
       return items;
     }
 
-    final explicitIds = _resolveCloudinaryVideoIds();
+    var explicitIds = _resolveCloudinaryVideoIds();
+    if (explicitIds.isEmpty) {
+      explicitIds = await fetchCloudinaryVideoPublicIds();
+    }
     if (explicitIds.isNotEmpty) {
       return _buildEpisodesFromPublicIds(
         cloudName: cloudName,
@@ -801,7 +827,7 @@ class _NotificationsPageState extends State<NotificationsPage>
   }
 
   List<String> _resolveCloudinaryVideoIds() {
-    final raw =
+    var raw =
         ((const bool.hasEnvironment('CLOUDINARY_VIDEO_PUBLIC_IDS')
                     ? const String.fromEnvironment(
                         'CLOUDINARY_VIDEO_PUBLIC_IDS',
@@ -809,6 +835,9 @@ class _NotificationsPageState extends State<NotificationsPage>
                     : null) ??
                 '')
             .trim();
+    if (raw.isEmpty) {
+      raw = AppConfig().cloudinaryVideoPublicIds.trim();
+    }
     if (raw.isEmpty) return const [];
     return raw
         .split(RegExp(r'[\n,]'))
@@ -818,12 +847,15 @@ class _NotificationsPageState extends State<NotificationsPage>
   }
 
   List<String> _resolveCloudinaryVideoUrls() {
-    final raw =
+    var raw =
         ((const bool.hasEnvironment('CLOUDINARY_VIDEO_URLS')
                     ? const String.fromEnvironment('CLOUDINARY_VIDEO_URLS')
                     : null) ??
                 '')
             .trim();
+    if (raw.isEmpty) {
+      raw = AppConfig().cloudinaryVideoUrls.trim();
+    }
     if (raw.isEmpty) return const [];
     return raw
         .split(RegExp(r'[\n,]'))
