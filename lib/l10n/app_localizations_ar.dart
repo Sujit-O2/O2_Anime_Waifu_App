@@ -1739,9 +1739,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get groqWhisper => 'Groq Whisper';
 
   @override
-  String get gladiaStreaming => 'Gladia Streaming';
-
-  @override
   String get ttsPlaybackSpeed => 'سرعة تشغيل تحويل النص إلى كلام';
 
   @override

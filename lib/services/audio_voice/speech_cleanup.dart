@@ -1,7 +1,7 @@
 /// Pure post-processor for speech-to-text transcripts (FEAT-VOX-008).
 ///
 /// No I/O, no Flutter dependencies — safe to unit-test and to call from
-/// any STT path (on-device speech_to_text, Gladia, Whisper).
+/// any STT path (on-device speech_to_text, Whisper).
 ///
 /// Pipeline (order matters):
 ///  1. Trim + collapse whitespace.

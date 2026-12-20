@@ -3126,12 +3126,6 @@ abstract class AppLocalizations {
   /// **'Groq Whisper'**
   String get groqWhisper;
 
-  /// No description provided for @gladiaStreaming.
-  ///
-  /// In en, this message translates to:
-  /// **'Gladia Streaming'**
-  String get gladiaStreaming;
-
   /// No description provided for @ttsPlaybackSpeed.
   ///
   /// In en, this message translates to:

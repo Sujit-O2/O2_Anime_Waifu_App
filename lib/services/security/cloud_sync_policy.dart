@@ -28,7 +28,6 @@ abstract final class CloudSyncPolicy {
     'brevo',
     'openweather',
     'groq',
-    'gladia',
     'cloudinary',
     'xkeysib',
     'sk-',

@@ -149,7 +149,6 @@ class AppConfig {
       'REPLICATE_API_KEY': String.fromEnvironment('REPLICATE_API_KEY'),
       'NOVITA_API_KEY': String.fromEnvironment('NOVITA_API_KEY'),
       'WAKE_WORD_KEY': String.fromEnvironment('WAKE_WORD_KEY'),
-      'GladiaSTT': String.fromEnvironment('GladiaSTT'),
     },
   };
 
@@ -194,8 +193,11 @@ class AppConfig {
   String get aiModel => _read('MODEL', fallback: defaultAiModel);
   String get aiApiUrl => _read('API_URL', fallback: ApiConfig.defaultApiUrl);
 
-  /// Selects the configured text-generation provider; Kilo is the default.
-  String get aiProvider => _read('AI_PROVIDER', fallback: 'kilo').toLowerCase();
+  /// Selects the configured text-generation provider; Groq is the default
+  /// for chatting and every chat-related feature. Kilo remains the keyless
+  /// fallback (and stays first only when `AI_PROVIDER=kilo` is explicit).
+  String get aiProvider => _read('AI_PROVIDER', fallback: 'groq').toLowerCase();
+  bool get preferGroqGateway => aiProvider == 'groq';
   bool get preferKiloGateway => aiProvider == 'kilo';
 
   String get kiloModel =>
@@ -206,7 +208,7 @@ class AppConfig {
   );
 
   /// NVIDIA NIM hosted API (OpenAI-compatible). Empty key means unconfigured;
-  /// NIM models are then skipped and Kilo remains the only chat backend.
+  /// NIM models are then skipped and Groq/Kilo handle chat.
   String get nvidiaApiKey => _read('NVIDIA_API_KEY');
   String get nvidiaBaseUrl => _read(
     'NVIDIA_API_URL',
@@ -253,6 +255,7 @@ class AppConfig {
       _read('GMAIL_SMTP_USER', fallback: senderEmail);
   String get gmailSmtpAppPassword => _read('GMAIL_SMTP_APP_PASSWORD');
   String get cloudinaryApiKey => _read('CLOUDINARY_API_KEY');
+  String get cloudinaryApiSecret => _read('CLOUDINARY_API_SECRET');
   String get cloudinaryCloudName => _read('CLOUDINARY_CLOUD_NAME');
   String get cloudinaryUploadPreset => _read('CLOUDINARY_UPLOAD_PRESET');
   String get cloudinaryFolder => _read('CLOUDINARY_FOLDER');

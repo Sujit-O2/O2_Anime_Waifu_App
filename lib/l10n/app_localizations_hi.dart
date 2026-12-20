@@ -1742,9 +1742,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get groqWhisper => 'ग्रोक व्हिस्पर';
 
   @override
-  String get gladiaStreaming => 'ग्लेडिया स्ट्रीमिंग';
-
-  @override
   String get ttsPlaybackSpeed => 'टीटीएस प्लेबैक स्पीड';
 
   @override

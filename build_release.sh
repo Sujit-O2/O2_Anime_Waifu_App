@@ -189,7 +189,7 @@ secret_keys = {
     "SALTEDGE_APP_ID", "SALTEDGE_SECRET",
     "NVIDIA_API_KEY", "OPENROUTER_API_KEY",
     "FAL_API_KEY", "STABILITY_API_KEY", "DEAPI_API_KEY", "REPLICATE_API_KEY",
-    "NOVITA_API_KEY", "WAKE_WORD_KEY", "GladiaSTT", "VAULT_KEY",
+    "NOVITA_API_KEY", "WAKE_WORD_KEY", "VAULT_KEY",
 }
 
 selected = {key: value for key, value in values.items() if key in public_keys}

@@ -316,7 +316,7 @@ class _DevConfigSheetState extends State<DevConfigSheet> {
             TextField(
               controller: _ttsApiController,
               style: const TextStyle(color: Colors.white),
-              decoration: _dec('TTS API Key', 'e.g. glq_xxx... (Gladia)'),
+              decoration: _dec('TTS API Key', 'e.g. glq_xxx...'),
             ),
             const SizedBox(height: 10),
             TextField(

@@ -14,7 +14,6 @@ abstract final class BannedAssetSecrets {
   static const List<String> keys = <String>[
     'API_KEY',
     'GROQ_API_KEY',
-    'GladiaSTT',
     'BREVO_API_KEY',
     'OPENWEATHER_API_KEY',
     'CLOUDINARY_API_SECRET',

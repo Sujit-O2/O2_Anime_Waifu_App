@@ -1178,7 +1178,6 @@
   "grant": "Grant",
   "sttProvider": "STT Provider",
   "groqWhisper": "Groq Whisper",
-  "gladiaStreaming": "Gladia Streaming",
   "ttsPlaybackSpeed": "TTS Playback Speed",
   "voiceModel": "Voice Model",
   "english": "🎙 English",

@@ -1708,9 +1708,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get groqWhisper => 'Groq Whisper（音声認識）';
 
   @override
-  String get gladiaStreaming => 'Gladia ストリーミング';
-
-  @override
   String get ttsPlaybackSpeed => 'TTS 再生速度';
 
   @override

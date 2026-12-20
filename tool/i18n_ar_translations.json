@@ -326,7 +326,6 @@
   "grant": "منح",
   "sttProvider": "مزود تحويل الكلام إلى نص",
   "groqWhisper": "Groq Whisper",
-  "gladiaStreaming": "Gladia Streaming",
   "ttsPlaybackSpeed": "سرعة تشغيل تحويل النص إلى كلام",
   "voiceModel": "نموذج الصوت",
   "english": "🎙 الإنجليزية",

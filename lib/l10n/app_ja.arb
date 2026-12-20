@@ -519,7 +519,6 @@
   "grant": "許可",
   "sttProvider": "STT プロバイダー",
   "groqWhisper": "Groq Whisper（音声認識）",
-  "gladiaStreaming": "Gladia ストリーミング",
   "ttsPlaybackSpeed": "TTS 再生速度",
   "voiceModel": "音声モデル",
   "english": "🎙 英語",

@@ -59,7 +59,7 @@
 
 ## 🆕 Recent Updates — Keyless Chat, Edge Voices & Live STT (Dec 2026)
 
-The voice stack was rebuilt around free, no-API-key providers (old Groq Whisper / Gladia / Groq Orpheus paths removed from the Dart app):
+The voice stack was rebuilt around free, no-API-key providers (old Groq Whisper / Groq Orpheus paths removed from the Dart app):
 
 - **💬 Chat — Kilo AI Gateway (primary):** anonymous free models, no key required. `nvidia/nemotron-3.5-super-vl:free` is the default for stronger instruction following, with reasoning enabled and lower sampling randomness; `nvidia/nemotron-3-ultra-550b-a55b:free` is the larger fallback, then Groq/offline. Set `AI_PROVIDER=kilo` + `KILO_MODEL=...` in `.env` (see `dart_defines.example.json`).
 - **💬 Chat — OpenRouter Dolphin Venice (optional, key-gated):** `cognitivecomputations/dolphin-mistral-24b-venice-edition` (~$0.20/$0.90 per 1M tokens) understands persona rules natively. Add a free key as `OPENROUTER_API_KEY` in `.env` and set `AI_PROVIDER=openrouter` to use it first; otherwise it runs as fallback after Kilo, and is skipped entirely without a key.

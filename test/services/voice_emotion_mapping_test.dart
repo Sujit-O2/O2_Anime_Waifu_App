@@ -1,6 +1,6 @@
 // FEAT-AI-004: unit tests for the voice-emotion -> comfort-response mapping.
 // Covers the pure helpers on VoiceEmotionService (no audio hardware, no
-// network) plus WAV-byte handling used by the Gladia/SpeechService paths.
+// network) plus WAV-byte handling used by the SpeechService paths.
 import 'dart:math' as math;
 import 'dart:typed_data';
 
