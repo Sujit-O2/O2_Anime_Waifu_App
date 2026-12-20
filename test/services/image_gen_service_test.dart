@@ -77,15 +77,15 @@ void main() {
     () async {
       ImageGenService.client = MockClient((request) async {
         if (request.url.host == 'queue.fal.run' && request.method == 'POST') {
-        expect(request.headers['authorization'], 'Key test-key');
+          expect(request.headers['authorization'], 'Key test-key');
           return http.Response(jsonEncode({'request_id': 'req-1'}), 200);
         }
         if (request.url.path.endsWith('/status')) {
-        expect(request.headers['authorization'], 'Key test-key');
+          expect(request.headers['authorization'], 'Key test-key');
           return http.Response(jsonEncode({'status': 'COMPLETED'}), 200);
         }
         if (request.url.host == 'queue.fal.run') {
-        expect(request.headers['authorization'], 'Key test-key');
+          expect(request.headers['authorization'], 'Key test-key');
           return http.Response(
             jsonEncode({
               'images': [
@@ -107,6 +107,56 @@ void main() {
       expect(result, isNotNull);
       expect(result!.provider, ImageGenProvider.fal);
       expect(result.url, 'https://images.example.test/fal.png');
+    },
+  );
+
+  test(
+    'Replicate provider submits FLUX prediction and downloads image',
+    () async {
+      final requests = <http.Request>[];
+      ImageGenService.client = MockClient((request) async {
+        requests.add(request);
+        if (request.url.host == 'api.replicate.com' &&
+            request.method == 'POST') {
+          expect(
+            request.url.path,
+            '/v1/models/black-forest-labs/flux-schnell/predictions',
+          );
+          expect(request.headers['authorization'], 'Bearer test-key');
+          expect(request.headers['prefer'], 'wait');
+          final body = jsonDecode(request.body) as Map<String, dynamic>;
+          final input = body['input'] as Map<String, dynamic>;
+          expect(input['prompt'], contains('anime art style'));
+          return http.Response(
+            jsonEncode({
+              'id': 'pred-1',
+              'status': 'succeeded',
+              'output': ['https://replicate.delivery/generated.png'],
+            }),
+            200,
+          );
+        }
+        if (request.url.host == 'replicate.delivery') {
+          return http.Response.bytes(
+            [0x89, 0x50, 0x4e, 0x47, 0, 0, 0, 0],
+            200,
+            headers: {'content-type': 'image/png'},
+          );
+        }
+        return http.Response('unexpected', 404);
+      });
+
+      final result = await ImageGenService.generateImage(
+        'a cyberpunk waifu portrait',
+        provider: ImageGenProvider.replicate,
+        // Simulates the comma-separated REPLICATE_API_KEY list in .env.
+        apiKeyOverride: 'test-key,second-key',
+      );
+
+      expect(result, isNotNull);
+      expect(result!.provider, ImageGenProvider.replicate);
+      expect(result.url, 'https://replicate.delivery/generated.png');
+      expect(requests, hasLength(2));
     },
   );
 

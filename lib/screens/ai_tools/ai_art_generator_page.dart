@@ -69,6 +69,7 @@ class _AiArtGeneratorPageState extends State<AiArtGeneratorPage>
       ImageGenProvider.novita,
       ImageGenProvider.fal,
       ImageGenProvider.stability,
+      ImageGenProvider.replicate,
     ]) {
       final configured = await ImageGenService.isConfigured(provider);
       if (mounted) setState(() => _configuredProviders[provider] = configured);
@@ -81,6 +82,7 @@ class _AiArtGeneratorPageState extends State<AiArtGeneratorPage>
       ImageGenProvider.novita,
       ImageGenProvider.fal,
       ImageGenProvider.stability,
+      ImageGenProvider.replicate,
     ]) {
       controllers[provider] = TextEditingController(
         text: await AppConfig().readSecret(provider.keyName!),
@@ -113,7 +115,7 @@ class _AiArtGeneratorPageState extends State<AiArtGeneratorPage>
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Image providers',
+                  'Image providers (Replicate also powers AI Music & Video)',
                   style: GoogleFonts.outfit(
                     color: Colors.white,
                     fontSize: 22,
@@ -130,6 +132,7 @@ class _AiArtGeneratorPageState extends State<AiArtGeneratorPage>
                   ImageGenProvider.novita,
                   ImageGenProvider.fal,
                   ImageGenProvider.stability,
+                  ImageGenProvider.replicate,
                 ]) ...[
                   TextField(
                     controller: controllers[provider],

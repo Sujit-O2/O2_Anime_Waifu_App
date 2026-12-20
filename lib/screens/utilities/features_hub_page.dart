@@ -9,6 +9,7 @@ import 'package:anime_waifu/core/providers/chat_provider.dart';
 import 'package:anime_waifu/widgets/premium_ui_kit.dart';
 // ── Recommendations ──
 import 'package:anime_waifu/screens/ai_tools/ai_art_generator_page.dart';
+import 'package:anime_waifu/screens/ai_tools/replicate_media_page.dart';
 import 'package:anime_waifu/screens/ai_tools/ai_debug_panel_page.dart';
 import 'package:anime_waifu/screens/ai_tools/ai_personality_modes_page.dart';
 import 'package:anime_waifu/screens/ai_tools/dream_interpreter_page.dart';
@@ -509,6 +510,11 @@ class _FeaturesHubPageState extends State<FeaturesHubPage>
           label: 'AI Art Generator',
           icon: Icons.brush_rounded,
           builder: (_) => const AiArtGeneratorPage(),
+        ),
+        _HubItem(
+          label: 'AI Music & Video (Replicate)',
+          icon: Icons.music_note_rounded,
+          builder: (_) => const ReplicateMediaPage(),
         ),
         _HubItem(
           label: 'Manga Translator',

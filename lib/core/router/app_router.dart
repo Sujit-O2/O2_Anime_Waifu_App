@@ -3,6 +3,7 @@ import 'package:anime_waifu/debug/wakeword_debug.dart';
 import 'package:anime_waifu/screens/chat/chat_home_page.dart';
 
 import 'package:anime_waifu/screens/ai_tools/ai_art_generator_page.dart';
+import 'package:anime_waifu/screens/ai_tools/replicate_media_page.dart';
 import 'package:anime_waifu/screens/ai_advanced/ai_chef_page.dart';
 import 'package:anime_waifu/screens/ai_advanced/ai_fashion_stylist_page.dart';
 import 'package:anime_waifu/screens/ai_advanced/ai_therapist_page.dart';
@@ -318,6 +319,7 @@ class AppRouter {
   static const String achievementsGallery = '/achievements-gallery';
   static const String advancedSettings = '/advanced-settings';
   static const String aiArtGenerator = '/ai-art-generator';
+  static const String replicateMedia = '/replicate-media';
   static const String aiImageJournal = '/ai-image-journal';
 
   static const String animeCalendar = '/anime-calendar';
@@ -590,6 +592,7 @@ class AppRouter {
     achievementsGallery: (_) => const AchievementsGalleryPage(),
     advancedSettings: (_) => const AdvancedSettingsPage(),
     aiArtGenerator: (_) => const AiArtGeneratorPage(),
+    replicateMedia: (_) => const ReplicateMediaPage(),
     aiImageJournal: (_) => const AiImageJournalPage(),
     animeCalendar: (_) => const AnimeCalendarPage(),
     airingCalendar: (_) => const AiringCalendarPage(),

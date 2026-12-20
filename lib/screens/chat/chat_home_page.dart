@@ -76,6 +76,7 @@ import 'package:anime_waifu/services/user_profile/life_events_service.dart';
 import 'package:anime_waifu/services/user_profile/relationship_progression_service.dart';
 import 'package:anime_waifu/services/utilities_core/home_widget_service.dart';
 import 'package:anime_waifu/services/utilities_core/image_gen_service.dart';
+import 'package:anime_waifu/services/utilities_core/replicate_media_service.dart';
 import 'package:anime_waifu/services/utilities_core/master_state_object.dart';
 import 'package:anime_waifu/services/utilities_core/presence_message_generator.dart';
 import 'package:anime_waifu/services/utilities_core/proactive_engine_service.dart';
@@ -4090,6 +4091,52 @@ class _ChatHomePageState extends State<ChatHomePage>
       if (MiniGameService.hasPendingTTT()) {
         final result = MiniGameService.playTTT(text);
         _appendMessage(ChatMessage(role: 'assistant', content: result));
+        _isSubmittingText = false;
+        if (mounted) setState(() => _isBusy = false);
+        return;
+      }
+
+      // AI generation: "give me a ... sound/music" / "make a video of ..."
+      // — Replicate (MusicGen / zeroscope), played inline in the chat
+      // bubble via ChatMessage.audioUrl/videoUrl. Runs before the local
+      // "play ..." rule below so generation requests are not hijacked.
+      final mediaRequest = ReplicateMediaService.parseChatGenerationRequest(
+        text,
+      );
+      if (mediaRequest != null) {
+        final isMusic = mediaRequest.kind == ReplicateMediaKind.music;
+        _appendMessage(
+          ChatMessage(
+            role: 'assistant',
+            content: isMusic
+                ? '🎵 Creating your music…'
+                : '🎬 Creating your video…',
+          ),
+        );
+        try {
+          final result = isMusic
+              ? await ReplicateMediaService.generateMusic(
+                  mediaRequest.prompt,
+                )
+              : await ReplicateMediaService.generateVideo(
+                  mediaRequest.prompt,
+                );
+          _appendMessage(
+            ChatMessage(
+              role: 'assistant',
+              content: isMusic
+                  ? '🎵 Here is your music, ${WaifuProfiles.currentPetName}~'
+                  : '🎬 Here is your video, ${WaifuProfiles.currentPetName}~',
+              audioUrl: isMusic ? result.url : null,
+              videoUrl: isMusic ? null : result.url,
+            ),
+          );
+        } catch (e, st) {
+          AppLogger.error('ReplicateMedia', 'chat generation failed', e, st);
+          _appendMessage(
+            ChatMessage(role: 'assistant', content: '⚠️ ${e.toString()}'),
+          );
+        }
         _isSubmittingText = false;
         if (mounted) setState(() => _isBusy = false);
         return;

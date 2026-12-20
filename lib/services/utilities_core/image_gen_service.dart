@@ -6,7 +6,7 @@ import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
-enum ImageGenProvider { automatic, novita, fal, stability, pollinations }
+enum ImageGenProvider { automatic, novita, fal, stability, replicate, pollinations }
 
 extension ImageGenProviderInfo on ImageGenProvider {
   String get label => switch (this) {
@@ -14,6 +14,7 @@ extension ImageGenProviderInfo on ImageGenProvider {
     ImageGenProvider.novita => 'Novita',
     ImageGenProvider.fal => 'fal.ai',
     ImageGenProvider.stability => 'Stability AI',
+    ImageGenProvider.replicate => 'Replicate',
     ImageGenProvider.pollinations => 'Pollinations',
   };
 
@@ -21,6 +22,7 @@ extension ImageGenProviderInfo on ImageGenProvider {
     ImageGenProvider.novita => 'NOVITA_API_KEY',
     ImageGenProvider.fal => 'FAL_API_KEY',
     ImageGenProvider.stability => 'STABILITY_API_KEY',
+    ImageGenProvider.replicate => 'REPLICATE_API_KEY',
     _ => null,
   };
 
@@ -29,6 +31,7 @@ extension ImageGenProviderInfo on ImageGenProvider {
     ImageGenProvider.novita => 'FLUX.1 Schnell image generation.',
     ImageGenProvider.fal => 'FLUX Schnell image generation.',
     ImageGenProvider.stability => 'Stable Image Core generation.',
+    ImageGenProvider.replicate => 'FLUX Schnell on Replicate (also powers AI Music & Video).',
     ImageGenProvider.pollinations => 'Free fallback; no API key required.',
   };
 }
@@ -42,6 +45,7 @@ class ImageGenService {
   static final Random _random = Random();
   static const _defaultModels = <String>['flux', 'turbo'];
   static const _falModel = 'fal-ai/flux/schnell';
+  static const _replicateImageModel = 'black-forest-labs/flux-schnell';
 
   static Future<bool> isConfigured(ImageGenProvider provider) async {
     final keyName = provider.keyName;
@@ -54,6 +58,7 @@ class ImageGenService {
       ImageGenProvider.novita,
       ImageGenProvider.fal,
       ImageGenProvider.stability,
+      ImageGenProvider.replicate,
     ]) {
       if (await isConfigured(provider)) return provider;
     }
@@ -87,11 +92,26 @@ class ImageGenService {
         'Add a ${selected.label} API key in provider settings.',
       );
     }
+    // REPLICATE_API_KEY may hold a comma-separated key list in .env; the
+    // provider-settings field stores a single key. Use the first entry.
+    final effectiveKey = selected == ImageGenProvider.replicate
+        ? (key.split(',').map((part) => part.trim()).firstWhere(
+            (part) => part.isNotEmpty,
+            orElse: () => key,
+          ))
+        : key;
 
     return switch (selected) {
-      ImageGenProvider.novita => _generateNovita(enhancedPrompt, key),
-      ImageGenProvider.fal => _generateFal(enhancedPrompt, key),
-      ImageGenProvider.stability => _generateStability(enhancedPrompt, key),
+      ImageGenProvider.novita => _generateNovita(enhancedPrompt, effectiveKey),
+      ImageGenProvider.fal => _generateFal(enhancedPrompt, effectiveKey),
+      ImageGenProvider.stability => _generateStability(
+        enhancedPrompt,
+        effectiveKey,
+      ),
+      ImageGenProvider.replicate => _generateReplicate(
+        enhancedPrompt,
+        effectiveKey,
+      ),
       _ => _generatePollinations(enhancedPrompt),
     };
   }
@@ -238,6 +258,94 @@ class ImageGenService {
       bytes: response.bodyBytes,
       provider: ImageGenProvider.stability,
     );
+  }
+
+  static Future<ImageGenResult> _generateReplicate(
+    String prompt,
+    String key,
+  ) async {
+    final headers = {
+      'Authorization': 'Bearer $key',
+      'Content-Type': 'application/json',
+      // Ask Replicate to wait for completion so most calls finish in one
+      // request; the poll loop below covers long-running predictions.
+      'Prefer': 'wait',
+    };
+    final submitted = await client
+        .post(
+          Uri.parse(
+            'https://api.replicate.com/v1/models/$_replicateImageModel/predictions',
+          ),
+          headers: headers,
+          body: jsonEncode({
+            'input': {'prompt': prompt, 'aspect_ratio': '1:1'},
+          }),
+        )
+        .timeout(const Duration(seconds: 60));
+    _checkStatus(submitted.statusCode, submitted.body, 'Replicate');
+
+    var prediction = _decodePrediction(submitted.body);
+    for (var attempt = 0; attempt < 60; attempt++) {
+      final status = prediction['status']?.toString() ?? '';
+      if (status == 'succeeded') break;
+      if (status == 'failed' || status == 'canceled') {
+        throw const ImageGenException(
+          'Replicate could not generate this image.',
+        );
+      }
+      final pollUrl = _predictionPollUrl(prediction);
+      if (pollUrl == null) break;
+      await Future<void>.delayed(const Duration(seconds: 2));
+      final poll = await client
+          .get(Uri.parse(pollUrl), headers: headers)
+          .timeout(const Duration(seconds: 20));
+      _checkStatus(poll.statusCode, poll.body, 'Replicate');
+      prediction = _decodePrediction(poll.body);
+    }
+    if ((prediction['status']?.toString() ?? '') != 'succeeded') {
+      throw const ImageGenException('Replicate generation timed out.');
+    }
+    final url = _firstOutputUrl(prediction['output']);
+    if (url == null || url.isEmpty) {
+      throw const ImageGenException('Replicate returned no image.');
+    }
+    return _download(url, ImageGenProvider.replicate);
+  }
+
+  static Map<String, dynamic> _decodePrediction(String body) {
+    final decoded = jsonDecode(body);
+    return decoded is Map
+        ? Map<String, dynamic>.from(decoded)
+        : <String, dynamic>{};
+  }
+
+  static String? _predictionPollUrl(Map<String, dynamic> prediction) {
+    final urls = prediction['urls'];
+    if (urls is Map) {
+      final get = urls['get']?.toString();
+      if (get != null && get.isNotEmpty) return get;
+    }
+    final id = prediction['id']?.toString();
+    return (id == null || id.isEmpty)
+        ? null
+        : 'https://api.replicate.com/v1/predictions/$id';
+  }
+
+  static String? _firstOutputUrl(dynamic output) {
+    if (output is String && output.isNotEmpty) return output;
+    if (output is List) {
+      for (final item in output) {
+        final url = _firstOutputUrl(item);
+        if (url != null) return url;
+      }
+    }
+    if (output is Map) {
+      for (final value in output.values) {
+        final url = _firstOutputUrl(value);
+        if (url != null) return url;
+      }
+    }
+    return null;
   }
 
   static Future<ImageGenResult?> _generatePollinations(String prompt) async {
