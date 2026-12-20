@@ -7,7 +7,7 @@ import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/services/ai/ai_request_context_limiter.dart';
-import 'package:anime_waifu/services/ai/kilo_gateway_service.dart';
+import 'package:anime_waifu/services/ai/groq_chat_service.dart';
 
 const String _zeroTwoSystemExtra = '';
 
@@ -165,7 +165,7 @@ Speak directly to me as "${WaifuProfiles.currentPetName}". You are possessive, l
 Keep your response under 25 words. Do not use asterisks or actions.
 $_zeroTwoSystemExtra''';
 
-      final resp = await KiloGatewayService.instance.postChatCompletion({
+      final resp = await GroqChatService.instance.postChatCompletion({
         'messages': AiRequestContextLimiter.limitConversationText([
                 {'role': 'system', 'content': sysPrompt},
                 {'role': 'user', 'content': prompt},

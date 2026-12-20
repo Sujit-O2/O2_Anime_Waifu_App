@@ -8,7 +8,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 import 'package:anime_waifu/services/ai/ai_request_context_limiter.dart';
-import 'package:anime_waifu/services/ai/kilo_gateway_service.dart';
+import 'package:anime_waifu/services/ai/groq_chat_service.dart';
 
 class LongTermMemoryDb {
   static Database? _database;
@@ -96,7 +96,7 @@ User: $userMessage
 AI: $aiResponse
 """;
 
-      final resp = await KiloGatewayService.instance.postChatCompletion({
+      final resp = await GroqChatService.instance.postChatCompletion({
         'messages': [
                 {
                   'role': 'user',

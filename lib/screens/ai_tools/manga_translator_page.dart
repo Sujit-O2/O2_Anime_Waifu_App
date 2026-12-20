@@ -7,7 +7,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
 import 'package:anime_waifu/services/ai/ai_request_context_limiter.dart';
-import 'package:anime_waifu/services/ai/kilo_gateway_service.dart';
+import 'package:anime_waifu/services/ai/groq_chat_service.dart';
 
 /// AI Manga Translator — Pick or capture manga panels, OCR + GPT translates.
 class MangaTranslatorPage extends StatefulWidget {
@@ -70,7 +70,7 @@ class _MangaTranslatorPageState extends State<MangaTranslatorPage> {
       final bytes = await imageFile.readAsBytes();
       final base64Img = base64Encode(bytes);
 
-      final resp = await KiloGatewayService.instance.postChatCompletion({
+      final resp = await GroqChatService.instance.postChatCompletion({
         'messages': AiRequestContextLimiter.limitConversationText([
                 {
                   'role': 'user',

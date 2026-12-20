@@ -20,7 +20,9 @@ class ApiConfig {
 
   static const String kiloChatUrl =
       'https://ai-gateway.kilo.ai/api/v1/chat/completions';
-  static String get defaultApiUrl => kiloChatUrl;
+  // Groq is the default chat endpoint; Kilo stays available as the keyless
+  // fallback (see KiloGatewayService / GroqChatService).
+  static String get defaultApiUrl => groqChatUrl;
 
   static String _configuredValue(String value, String fallback) {
     final trimmed = value.trim();

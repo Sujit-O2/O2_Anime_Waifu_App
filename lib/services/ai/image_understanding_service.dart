@@ -10,6 +10,7 @@ import 'package:anime_waifu/models/chat_message.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/services/ai/ai_request_context_limiter.dart';
 import 'package:anime_waifu/services/ai/kilo_gateway_service.dart';
+import 'package:anime_waifu/services/ai/groq_chat_service.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 @lazySingleton
@@ -27,11 +28,11 @@ class ImageUnderstandingService {
 
   static const String _apiKeyStorageKey = 'openai_api_key';
 
-  /// Kilo vision model used for every image-understanding request.
+  /// Kilo fallback vision model (Groq vision models are tried first).
   static const String defaultVisionModel = KiloGatewayService.defaultModel;
 
   /// Legacy environment key retained for compatibility. Image requests are
-  /// pinned to Kilo's vision model.
+  /// pinned to the Groq-first vision path (Kilo vision fallback).
   static const String visionModelEnvKey = 'VISION_MODEL';
 
   /// Ceiling for the whole vision round-trip (multipart upload plus response
@@ -71,7 +72,7 @@ class ImageUnderstandingService {
   Duration get requestTimeout => _requestTimeout;
 
   /// Runtime timeout hook. [visionModel] is accepted for compatibility but
-  /// ignored so image understanding always remains on Kilo.
+  /// ignored so image understanding always uses the Groq-first vision path.
   void configure({String? visionModel, Duration? requestTimeout}) {
     if (requestTimeout != null) _requestTimeout = requestTimeout;
   }
@@ -130,7 +131,7 @@ class ImageUnderstandingService {
     final image = await _prepareImage(imageBytes);
 
     try {
-      final response = await KiloGatewayService.instance.postChatCompletion({
+      final response = await GroqChatService.instance.postChatCompletion({
         'messages': AiRequestContextLimiter.limitConversationText([
           {
             'role': 'user',
@@ -162,12 +163,12 @@ class ImageUnderstandingService {
         );
         if (response.statusCode == 401) {
           throw app_errors.UnauthorizedException(
-            message: 'Image analysis failed: Kilo rejected the request.',
+            message: 'Image analysis failed: the AI service rejected the request.',
           );
         }
         if (response.statusCode == 403) {
           throw app_errors.ForbiddenException(
-            message: 'Image analysis is not permitted by Kilo.',
+            message: 'Image analysis is not permitted by the AI service.',
           );
         }
         throw app_errors.AppException(
@@ -351,7 +352,7 @@ class ImageUnderstandingService {
   }
 }
 
-/// Image bytes and the MIME type used by the Kilo vision request.
+/// Image bytes and the MIME type used by the vision request.
 class _PreparedImage {
   final Uint8List bytes;
   final String mimeType;

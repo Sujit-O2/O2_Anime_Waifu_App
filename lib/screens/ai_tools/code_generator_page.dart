@@ -10,7 +10,7 @@ import 'package:anime_waifu/widgets/premium_ui_kit.dart';
 import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
 import 'package:anime_waifu/services/ai/ai_request_context_limiter.dart';
-import 'package:anime_waifu/services/ai/kilo_gateway_service.dart';
+import 'package:anime_waifu/services/ai/groq_chat_service.dart';
 
 class CodeGeneratorPage extends StatefulWidget {
   // TODO: Ensure TextEditingController is disposed
@@ -223,7 +223,7 @@ class _CodeGeneratorPageState extends State<CodeGeneratorPage>
     HapticGate.run(HapticFeedback.mediumImpact);
 
     try {
-      final resp = await KiloGatewayService.instance.postChatCompletion({
+      final resp = await GroqChatService.instance.postChatCompletion({
         'messages': AiRequestContextLimiter.limitConversationText([
                 {
                   'role': 'system',

@@ -16,7 +16,7 @@ import 'package:anime_waifu/config/app_themes.dart';
 
 import 'package:anime_waifu/core/async/safe_async.dart';
 import 'package:anime_waifu/services/ai/ai_request_context_limiter.dart';
-import 'package:anime_waifu/services/ai/kilo_gateway_service.dart';
+import 'package:anime_waifu/services/ai/groq_chat_service.dart';
 
 class RecipeRecommenderPage extends StatefulWidget {
 
@@ -102,7 +102,7 @@ class _RecipeRecommenderPageState extends State<RecipeRecommenderPage>
       _aiRecipe = '';
     });
     try {
-      final resp = await KiloGatewayService.instance.postChatCompletion({
+      final resp = await GroqChatService.instance.postChatCompletion({
         'messages': AiRequestContextLimiter.limitConversationText([
                 {
                   'role': 'system',
@@ -149,7 +149,7 @@ class _RecipeRecommenderPageState extends State<RecipeRecommenderPage>
       final prompt =
           'User uploaded a photo of ingredients/dish. Describe what you see and suggest 2 quick ${_selectedDiet != 'None' ? _selectedDiet : ''} recipes using it, respecting prefs diet=$_selectedDiet cuisine=$_selectedCuisine time=$_selectedTime. Keep daily-use friendly.';
       // For now without vision API, ask AI to assume photo contains common ingredients and still help
-      final resp = await KiloGatewayService.instance.postChatCompletion({
+      final resp = await GroqChatService.instance.postChatCompletion({
         'messages': AiRequestContextLimiter.limitConversationText([
                 {
                   'role': 'system',

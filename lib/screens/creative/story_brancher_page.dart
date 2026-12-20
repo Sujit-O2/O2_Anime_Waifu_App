@@ -8,7 +8,7 @@ import 'package:anime_waifu/widgets/premium_ui_kit.dart';
 import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/services/profile/profile_service.dart';
 import 'package:anime_waifu/services/ai/ai_request_context_limiter.dart';
-import 'package:anime_waifu/services/ai/kilo_gateway_service.dart';
+import 'package:anime_waifu/services/ai/groq_chat_service.dart';
 
 class StoryBrancherPage extends StatefulWidget {
   const StoryBrancherPage({super.key});
@@ -77,7 +77,7 @@ class _StoryBrancherPageState extends State<StoryBrancherPage>
       final profileStyle = await ProfileService.instance
           .getActiveConversationStyle();
       final profileContext = profileStyle == null ? '' : '\n\n$profileStyle';
-      final resp = await KiloGatewayService.instance.postChatCompletion({
+      final resp = await GroqChatService.instance.postChatCompletion({
         'messages': AiRequestContextLimiter.limitConversationText([
                 {
                   'role': 'system',
@@ -153,7 +153,7 @@ class _StoryBrancherPageState extends State<StoryBrancherPage>
           .getActiveConversationStyle();
       final profileContext = profileStyle == null ? '' : '\n\n$profileStyle';
       final storySoFar = _storyNodes.map((n) => n['text'] as String).join('\n');
-      final resp = await KiloGatewayService.instance.postChatCompletion({
+      final resp = await GroqChatService.instance.postChatCompletion({
         'messages': AiRequestContextLimiter.limitConversationText([
                 {
                   'role': 'system',

@@ -9,7 +9,7 @@ import 'package:anime_waifu/core/services/haptic_gate.dart';
 import 'package:anime_waifu/widgets/ai_disclaimer_banner.dart';
 import 'package:anime_waifu/services/profile/profile_service.dart';
 import 'package:anime_waifu/services/ai/ai_request_context_limiter.dart';
-import 'package:anime_waifu/services/ai/kilo_gateway_service.dart';
+import 'package:anime_waifu/services/ai/groq_chat_service.dart';
 
 class AiTherapistPage extends StatefulWidget {
   const AiTherapistPage({super.key});
@@ -92,7 +92,7 @@ class _AiTherapistPageState extends State<AiTherapistPage>
           },
         ),
       ]);
-      final resp = await KiloGatewayService.instance.postChatCompletion({
+      final resp = await GroqChatService.instance.postChatCompletion({
         'messages': aiMessages,
         'temperature': 0.7,
         'max_tokens': 500,

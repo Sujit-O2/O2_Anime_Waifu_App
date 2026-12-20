@@ -11,10 +11,10 @@ import 'package:anime_waifu/services/database_storage/app_db.dart';
 import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
 import 'package:anime_waifu/services/ai/ai_request_context_limiter.dart';
-import 'package:anime_waifu/services/ai/kilo_gateway_service.dart';
+import 'package:anime_waifu/services/ai/groq_chat_service.dart';
 
-/// AI Writing Coach — Analyze and improve your writing with Kilo AI feedback.
-/// Falls back to local heuristics when Kilo is unavailable.
+/// AI Writing Coach — Analyze and improve your writing with AI feedback.
+/// Falls back to local heuristics when the AI service is unavailable.
 class AIWritingCoachPage extends StatefulWidget {
   const AIWritingCoachPage({super.key});
   @override
@@ -103,7 +103,7 @@ class _AIWritingCoachPageState extends State<AIWritingCoachPage>
     await p.setString('writing_coach_history', jsonEncode(_history));
   }
 
-  // ── Main analyze: tries Kilo first, falls back to local heuristics ──
+  // ── Main analyze: tries AI chat first, falls back to local heuristics ──
 
   Future<void> _analyze() async {
     final text = _inputCtrl.text.trim();
@@ -147,7 +147,7 @@ class _AIWritingCoachPageState extends State<AIWritingCoachPage>
     await _saveHistory();
   }
 
-  // ── Kilo API call ────────────────────────────────────────────────────────
+  // ── AI chat call ────────────────────────────────────────────────────────
 
   Future<Map<String, dynamic>> _callAiApi(String text, String mode) async {
     final modeInstructions = {
@@ -187,7 +187,7 @@ Score guidelines:
 
 Keep suggestions and strengths to 2-4 items each. Be specific and actionable.''';
 
-    final response = await KiloGatewayService.instance.postChatCompletion({
+    final response = await GroqChatService.instance.postChatCompletion({
       'messages': AiRequestContextLimiter.limitConversationText([
               {'role': 'system', 'content': systemPrompt},
               {'role': 'user', 'content': text},

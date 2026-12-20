@@ -11,7 +11,7 @@ import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
 import 'package:anime_waifu/services/profile/profile_service.dart';
 import 'package:anime_waifu/services/ai/ai_request_context_limiter.dart';
-import 'package:anime_waifu/services/ai/kilo_gateway_service.dart';
+import 'package:anime_waifu/services/ai/groq_chat_service.dart';
 
 class AiPenPalPage extends StatefulWidget {
   const AiPenPalPage({super.key});
@@ -136,7 +136,7 @@ class _AiPenPalPageState extends State<AiPenPalPage>
           'You are $_selectedCharacter, a warm anime pen pal. Reply affectionately in 1-3 sentences, staying in character.',
           ?profileStyle,
         ].join('\n\n');
-        final resp = await KiloGatewayService.instance.postChatCompletion({
+        final resp = await GroqChatService.instance.postChatCompletion({
           'messages': AiRequestContextLimiter.limitConversationText([
                   {'role': 'system', 'content': systemPrompt},
                   {'role': 'user', 'content': userMsg},

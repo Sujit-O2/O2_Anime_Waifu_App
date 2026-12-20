@@ -10,7 +10,7 @@ import 'package:anime_waifu/widgets/premium_ui_kit.dart';
 import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
 import 'package:anime_waifu/services/ai/ai_request_context_limiter.dart';
-import 'package:anime_waifu/services/ai/kilo_gateway_service.dart';
+import 'package:anime_waifu/services/ai/groq_chat_service.dart';
 
 class AiFashionStylistPage extends StatefulWidget {
   const AiFashionStylistPage({super.key});
@@ -71,7 +71,7 @@ class _AiFashionStylistPageState extends State<AiFashionStylistPage>
     _resultRevealCtrl.reset();
 
     try {
-      final resp = await KiloGatewayService.instance.postChatCompletion({
+      final resp = await GroqChatService.instance.postChatCompletion({
         'messages': AiRequestContextLimiter.limitConversationText([
                 {
                   'role': 'system',

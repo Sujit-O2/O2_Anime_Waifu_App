@@ -232,8 +232,9 @@ class ApiService {
     }
   }
 
-  /// Streams assistant text chunks from Kilo Gateway. If Kilo is unavailable,
-  /// this fails visibly instead of silently switching providers mid-session.
+  /// Streams assistant text chunks. Groq is the default provider; Kilo is
+  /// tried first only for an explicit `AI_PROVIDER=kilo`, otherwise Kilo is
+  /// the keyless fallback after Groq.
   Stream<String> streamConversation(
     List<Map<String, dynamic>> messages, {
     String? modelOverride,
@@ -320,7 +321,10 @@ class ApiService {
       }
     }
 
-    if (config.preferKiloGateway || keys.isEmpty) {
+    // Groq is the default: Kilo streams first only when explicitly chosen.
+    // In Groq mode Kilo is attempted after the Groq block below (and also
+    // covers the no-key case, since the Groq block is skipped then).
+    if (config.preferKiloGateway) {
       final buf = StringBuffer();
       await for (final chunk in tryKilo()) {
         if (isCancelled?.call() == true) return;
@@ -336,8 +340,9 @@ class ApiService {
       AppLogger.warn('API', 'Kilo Gateway stream unavailable');
     }
 
-    // Direct NVIDIA NIM (key-based) is the fallback after Kilo.
-    if (config.hasNvidiaApiKey) {
+    // Direct NVIDIA NIM (key-based) is the fallback after an explicitly
+    // chosen Kilo. In Groq-default mode NIM runs after Groq below.
+    if (config.preferKiloGateway && config.hasNvidiaApiKey) {
       final buf = StringBuffer();
       await for (final chunk in NvidiaNimService.instance.streamComplete(
         preparedMessages,
@@ -357,21 +362,8 @@ class ApiService {
       AppLogger.warn('API', 'NVIDIA NIM stream unavailable');
     }
 
-    if (!config.preferOpenRouter && OpenRouterService.instance.isConfigured) {
-      final buf = StringBuffer();
-      await for (final chunk in tryOpenRouter()) {
-        if (isCancelled?.call() == true) return;
-        buf.write(chunk);
-        shortBuf.write(chunk);
-        yield chunk;
-        if (shortLimitReached()) break;
-      }
-      if (buf.isNotEmpty) {
-        await recordSuccess(buf.toString());
-        return;
-      }
-    }
-
+    // OpenRouter fallback now runs after Groq (below) so Groq stays the
+    // default ahead of it in Groq mode.
     if (keys.isNotEmpty) {
       final groqPrep = await _buildGroqPayload(
         preparedMessages,
@@ -491,6 +483,58 @@ class ApiService {
           }
           AppLogger.error('API', 'Fallback stream $fallback failed', e, st);
         }
+      }
+    }
+
+    // Groq-default fallbacks: keyless Kilo first, then NIM, then OpenRouter.
+    if (!config.preferKiloGateway) {
+      final buf = StringBuffer();
+      await for (final chunk in tryKilo()) {
+        if (isCancelled?.call() == true) return;
+        buf.write(chunk);
+        shortBuf.write(chunk);
+        yield chunk;
+        if (shortLimitReached()) break;
+      }
+      if (buf.isNotEmpty) {
+        await recordSuccess(buf.toString());
+        return;
+      }
+      AppLogger.warn('API', 'Kilo Gateway stream unavailable');
+    }
+
+    if (!config.preferKiloGateway && config.hasNvidiaApiKey) {
+      final buf = StringBuffer();
+      await for (final chunk in NvidiaNimService.instance.streamComplete(
+        preparedMessages,
+        model: modelOverride ?? NvidiaNimService.inkling2Small,
+        isCancelled: isCancelled,
+      )) {
+        if (isCancelled?.call() == true) return;
+        buf.write(chunk);
+        shortBuf.write(chunk);
+        yield chunk;
+        if (shortLimitReached()) break;
+      }
+      if (buf.isNotEmpty) {
+        await recordSuccess(buf.toString());
+        return;
+      }
+      AppLogger.warn('API', 'NVIDIA NIM stream unavailable');
+    }
+
+    if (!config.preferOpenRouter && OpenRouterService.instance.isConfigured) {
+      final buf = StringBuffer();
+      await for (final chunk in tryOpenRouter()) {
+        if (isCancelled?.call() == true) return;
+        buf.write(chunk);
+        shortBuf.write(chunk);
+        yield chunk;
+        if (shortLimitReached()) break;
+      }
+      if (buf.isNotEmpty) {
+        await recordSuccess(buf.toString());
+        return;
       }
     }
 
@@ -645,7 +689,9 @@ class ApiService {
         .join('\n');
     if (conversationContext.trim().isEmpty) return '';
 
-    final modelKey = 'kilo:${KiloGatewayService.instance.effectiveModel}';
+    final modelKey = AppConfig().preferGroqGateway
+        ? 'groq:${AppConfig().aiModel}'
+        : 'kilo:${KiloGatewayService.instance.effectiveModel}';
     return '${conversationContext.hashCode}_${modelKey.hashCode}';
   }
 
@@ -807,7 +853,9 @@ class ApiService {
         .where((message) => message['role'] == 'system')
         .map((message) => message['content']?.toString() ?? '')
         .join('\n');
-    final modelKey = KiloGatewayService.instance.effectiveModel;
+    final modelKey = AppConfig().preferGroqGateway
+        ? 'groq:${modelOverride ?? _effectiveModel}'
+        : KiloGatewayService.instance.effectiveModel;
     final cacheKey = lastContent.isNotEmpty
         ? '${lastContent.hashCode}_${systemContext.hashCode}_${modelKey.hashCode}'
         : '';
@@ -850,13 +898,15 @@ class ApiService {
     }
 
     // AI_PROVIDER=openrouter puts Dolphin (Venice edition) first; otherwise
-    // Kilo stays primary for speed and OpenRouter is the fallback below.
+    // Groq is the default and Kilo is the keyless fallback after Groq (and
+    // after Horde when no Groq key is configured). An explicit
+    // AI_PROVIDER=kilo keeps the old Kilo-first chain below.
     if (config.preferOpenRouter) {
       final orReply = await viaOpenRouter();
       if (orReply != null) return orReply;
     }
 
-    if (config.preferKiloGateway || keys.isEmpty) {
+    if (config.preferKiloGateway) {
       final kiloReply = await KiloGatewayService.instance.complete(messages);
       if (kiloReply != null && kiloReply.isNotEmpty) {
         final userMsg = messages.last['content']?.toString() ?? '';
@@ -872,9 +922,10 @@ class ApiService {
       AppLogger.warn('API', 'Kilo Gateway unavailable');
     }
 
-    // Direct NVIDIA NIM (key-based) is the fallback after Kilo: accurate but
-    // slower, so it only runs when Kilo produced nothing.
-    if (config.hasNvidiaApiKey) {
+    // Direct NVIDIA NIM (key-based) is the fallback after an explicitly
+    // chosen Kilo: accurate but slower, so it only runs when Kilo produced
+    // nothing. In Groq-default mode NIM runs after Groq below.
+    if (config.preferKiloGateway && config.hasNvidiaApiKey) {
       final nimReply = await NvidiaNimService.instance.complete(
         messages,
         model: modelOverride ?? NvidiaNimService.inkling2Small,
@@ -893,21 +944,49 @@ class ApiService {
       AppLogger.warn('API', 'NVIDIA NIM unavailable');
     }
 
-    final openRouterReply = await viaOpenRouter();
-    if (openRouterReply != null) return openRouterReply;
+    if (config.preferKiloGateway) {
+      final openRouterReply = await viaOpenRouter();
+      if (openRouterReply != null) return openRouterReply;
+    }
 
-    // Last cloud resort: keyless AI Horde (slow/variable, but fully free).
-    final hordeReply = await AiHordeService.instance.complete(messages);
-    if (hordeReply != null && hordeReply.isNotEmpty) {
-      final userMsg = messages.last['content']?.toString() ?? '';
-      if (userMsg.isNotEmpty) {
-        unawaited(_updateBrainArchitecture(userMsg));
-        unawaited(LongTermMemoryDb.extractAndSave(userMsg, hordeReply));
+    // Keyless cloud resort before the Groq block only when Groq cannot run
+    // (no key) or Kilo was explicitly chosen. With a Groq key present the
+    // Groq block below runs first and Horde is retried after it.
+    if (keys.isEmpty || config.preferKiloGateway) {
+      // No Groq key: keyless Kilo is the first fallback (Groq cannot run).
+      if (keys.isEmpty && !config.preferKiloGateway) {
+        final kiloReply = await KiloGatewayService.instance.complete(messages);
+        if (kiloReply != null && kiloReply.isNotEmpty) {
+          final userMsg = messages.last['content']?.toString() ?? '';
+          if (userMsg.isNotEmpty) {
+            unawaited(_updateBrainArchitecture(userMsg));
+            unawaited(LongTermMemoryDb.extractAndSave(userMsg, kiloReply));
+          }
+          if (cacheKey.isNotEmpty) {
+            _responseCache[cacheKey] = _CachedResponse(
+              kiloReply,
+              DateTime.now(),
+            );
+          }
+          return kiloReply;
+        }
+        AppLogger.warn('API', 'Kilo Gateway unavailable');
       }
-      if (cacheKey.isNotEmpty) {
-        _responseCache[cacheKey] = _CachedResponse(hordeReply, DateTime.now());
+      final hordeReply = await AiHordeService.instance.complete(messages);
+      if (hordeReply != null && hordeReply.isNotEmpty) {
+        final userMsg = messages.last['content']?.toString() ?? '';
+        if (userMsg.isNotEmpty) {
+          unawaited(_updateBrainArchitecture(userMsg));
+          unawaited(LongTermMemoryDb.extractAndSave(userMsg, hordeReply));
+        }
+        if (cacheKey.isNotEmpty) {
+          _responseCache[cacheKey] = _CachedResponse(
+            hordeReply,
+            DateTime.now(),
+          );
+        }
+        return hordeReply;
       }
-      return hordeReply;
     }
 
     if (keys.isEmpty) {
@@ -1268,6 +1347,53 @@ class ApiService {
         if (_isConnectionError(e)) _clientManager.refresh();
         AppLogger.error('API', 'Fallback model $fallback failed', e, st);
       }
+    }
+
+    // Groq-default fallbacks after every Groq key/model failed: keyless
+    // Kilo, then NIM, then OpenRouter, then Horde (skipped where already
+    // tried above on the explicit-Kilo / no-key paths).
+    Future<String?> rememberFallbackReply(String? reply) async {
+      if (reply == null || reply.isEmpty) return null;
+      final userMsg = messages.last['content']?.toString() ?? '';
+      if (userMsg.isNotEmpty) {
+        unawaited(_updateBrainArchitecture(userMsg));
+        unawaited(LongTermMemoryDb.extractAndSave(userMsg, reply));
+      }
+      if (cacheKey.isNotEmpty) {
+        _responseCache[cacheKey] = _CachedResponse(reply, DateTime.now());
+      }
+      return reply;
+    }
+
+    if (!config.preferKiloGateway) {
+      final kiloReply = await rememberFallbackReply(
+        await KiloGatewayService.instance.complete(messages),
+      );
+      if (kiloReply != null) return kiloReply;
+      AppLogger.warn('API', 'Kilo Gateway unavailable');
+
+      if (config.hasNvidiaApiKey) {
+        final nimReply = await rememberFallbackReply(
+          await NvidiaNimService.instance.complete(
+            messages,
+            model: modelOverride ?? NvidiaNimService.inkling2Small,
+          ),
+        );
+        if (nimReply != null) return nimReply;
+        AppLogger.warn('API', 'NVIDIA NIM unavailable');
+      }
+    }
+
+    if (!config.preferOpenRouter) {
+      final openRouterReply = await viaOpenRouter();
+      if (openRouterReply != null) return openRouterReply;
+    }
+
+    if (keys.isNotEmpty && !config.preferKiloGateway) {
+      final hordeReply = await rememberFallbackReply(
+        await AiHordeService.instance.complete(messages),
+      );
+      if (hordeReply != null) return hordeReply;
     }
 
     // --- Offline AI Fallback ---

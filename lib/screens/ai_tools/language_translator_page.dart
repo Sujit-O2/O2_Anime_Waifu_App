@@ -6,7 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'dart:convert';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:anime_waifu/widgets/waifu_background.dart';
-import 'package:anime_waifu/services/ai/kilo_gateway_service.dart';
+import 'package:anime_waifu/services/ai/groq_chat_service.dart';
 
 class LanguageTranslatorPage extends StatefulWidget {
 
@@ -90,7 +90,7 @@ class _LanguageTranslatorPageState extends State<LanguageTranslatorPage>
       _error = null;
     });
     try {
-      final response = await KiloGatewayService.instance.postChatCompletion({
+      final response = await GroqChatService.instance.postChatCompletion({
         'messages': [
           {
             'role': 'system',
@@ -107,18 +107,18 @@ class _LanguageTranslatorPageState extends State<LanguageTranslatorPage>
         final result =
             data['choices']?[0]?['message']?['content']?.toString().trim() ??
             '';
-        if (result.isEmpty) throw StateError('Kilo returned no translation.');
+        if (result.isEmpty) throw StateError('The AI returned no translation.');
         _fadeCtrl.reset();
         if (!mounted) return;
         setState(() => _translated = result);
         _fadeCtrl.forward();
       } else {
-        throw StateError('Kilo translation failed (${response.statusCode}).');
+        throw StateError('Translation failed (${response.statusCode}).');
       }
     } catch (e, st) {
       AppLogger.error('Error', 'Exception caught', e, st);
       if (mounted) {
-        setState(() => _error = 'Kilo could not translate this text. Retry.');
+        setState(() => _error = 'Could not translate this text. Retry.');
       }
     }
     if (mounted) setState(() => _loading = false);

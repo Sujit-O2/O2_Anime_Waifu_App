@@ -18,7 +18,7 @@ void main() {
       );
       final body = req.toGroqBody();
       expect(body['model'], isNotNull);
-      expect(body['max_tokens'], 1500);
+      expect(body['max_completion_tokens'], 1500);
       expect(body['temperature'], 0.6);
       final messages = body['messages'] as List;
       expect(messages.length, 2);
@@ -209,7 +209,7 @@ void main() {
       );
     });
 
-    test('blank API key still reaches anonymous Kilo endpoint', () async {
+    test('blank API key still reaches anonymous Kilo fallback endpoint', () async {
       var called = false;
       final client = MockClient((request) async {
         called = true;

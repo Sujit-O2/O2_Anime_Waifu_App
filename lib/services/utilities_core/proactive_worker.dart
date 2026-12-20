@@ -12,7 +12,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/services/smart_features/morning_briefing_service.dart';
 import 'package:anime_waifu/services/ai/ai_request_context_limiter.dart';
-import 'package:anime_waifu/services/ai/kilo_gateway_service.dart';
+import 'package:anime_waifu/services/ai/groq_chat_service.dart';
 
 const String proactiveTaskName = 'proactiveAiCheckinTask';
 const String proactiveTaskUniqueName = 'proactive-ai-checkin';
@@ -160,7 +160,7 @@ void callbackDispatcher() {
       http.Response? resp;
       for (int attempt = 0; attempt < _maxApiRetries; attempt++) {
         try {
-          resp = await KiloGatewayService.instance.postChatCompletion({
+          resp = await GroqChatService.instance.postChatCompletion({
             'messages': AiRequestContextLimiter.limitConversationText([
               {'role': 'system', 'content': activeSysPrompt},
               {'role': 'user', 'content': prompt},

@@ -9,7 +9,7 @@ import 'package:anime_waifu/widgets/premium_ui_kit.dart';
 import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
 import 'package:anime_waifu/services/ai/ai_request_context_limiter.dart';
-import 'package:anime_waifu/services/ai/kilo_gateway_service.dart';
+import 'package:anime_waifu/services/ai/groq_chat_service.dart';
 
 class MultiTurnReasoningPage extends StatefulWidget {
   // TODO: Ensure TextEditingController is disposed
@@ -84,7 +84,7 @@ class _MultiTurnReasoningPageState extends State<MultiTurnReasoningPage>
         ),
       ]);
 
-      final resp = await KiloGatewayService.instance.postChatCompletion({
+      final resp = await GroqChatService.instance.postChatCompletion({
         'messages': apiMessages,
         'temperature': 0.4,
         'max_tokens': 2000,
