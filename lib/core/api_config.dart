@@ -42,7 +42,7 @@ class ApiConfig {
 
   static String get defaultModel => _configuredValue(
     const String.fromEnvironment('GROQ_MODEL'),
-    'openai/gpt-oss-120b',
+    'qwen/qwen3.8-27b',
   );
   static String get brevoApiUrl => _configuredValue(
     const String.fromEnvironment('BREVO_API_URL'),
@@ -58,7 +58,7 @@ class ApiConfig {
   );
 
   static const List<String> fallbackModels = [
-    'openai/gpt-oss-120b',
+    'qwen/qwen3.8-27b',
     'openai/gpt-oss-20b',
     'meta-llama/llama-4-maverick-17b-128e-instruct',
     'meta-llama/llama-4-scout-17b-16e-instruct',

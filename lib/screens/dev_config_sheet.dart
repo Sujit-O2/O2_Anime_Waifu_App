@@ -46,9 +46,9 @@ class _DevConfigSheetState extends State<DevConfigSheet> {
   late final TextEditingController _ttsVoiceController;
   late final TextEditingController _brevoApiController;
 
-  // Popular Groq-compatible models — default 120b first in all areas
+  // Popular Groq-compatible models — qwen3.8-27b first in all areas
   static const _quickModels = [
-    'openai/gpt-oss-120b',
+    'qwen/qwen3.8-27b',
     'openai/gpt-oss-20b',
     'meta-llama/llama-4-maverick-17b-128e-instruct',
     'meta-llama/llama-4-scout-17b-16e-instruct',
@@ -275,7 +275,7 @@ class _DevConfigSheetState extends State<DevConfigSheet> {
               style: const TextStyle(color: Colors.white, fontSize: 13),
               decoration: _dec(
                 'Custom model name',
-                'Type any model ID, e.g. openai/gpt-oss-120b',
+                'Type any model ID, e.g. qwen/qwen3.8-27b',
               ),
               onChanged: (_) => setState(() {}), // refresh chip highlight
             ),

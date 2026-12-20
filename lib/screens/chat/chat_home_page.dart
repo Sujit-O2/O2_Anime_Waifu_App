@@ -170,7 +170,7 @@ class _ChatHomePageState extends State<ChatHomePage>
         // delegated to ChatSendCoordinator below.
         ChatControllerDelegateMixin<ChatHomePage> {
   Timer? _fastPathSafetyTimer;
-  static const _defaultModel = 'openai/gpt-oss-120b';
+  static const _defaultModel = 'qwen/qwen3.8-27b';
   static final _defaultApiUrl = ApiConfig.defaultApiUrl;
 
   // ── Chat state now delegated to ChatProvider ─────────────────────────────

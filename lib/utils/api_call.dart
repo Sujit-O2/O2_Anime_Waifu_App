@@ -158,7 +158,7 @@ class ApiService {
 
   String get _effectiveModel {
     if (_modelOverride.trim().isNotEmpty) return _modelOverride.trim();
-    return 'openai/gpt-oss-120b';
+    return 'qwen/qwen3.8-27b';
   }
 
   String get _effectiveUrl {
@@ -213,7 +213,7 @@ class ApiService {
   }
 
   static const List<String> _groqFallbackModels = [
-    'openai/gpt-oss-120b',
+    'qwen/qwen3.8-27b',
     'openai/gpt-oss-20b',
     'meta-llama/llama-4-maverick-17b-128e-instruct',
     'meta-llama/llama-4-scout-17b-16e-instruct',
@@ -1259,7 +1259,7 @@ class ApiService {
     // --- Model Fallback: try backup model before going offline ---
     final usedModel = modelOverride ?? _effectiveModel;
     const fallbackModels = [
-      'openai/gpt-oss-120b',
+      'qwen/qwen3.8-27b',
       'openai/gpt-oss-20b',
       'meta-llama/llama-4-maverick-17b-128e-instruct',
       'meta-llama/llama-4-scout-17b-16e-instruct',

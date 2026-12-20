@@ -375,7 +375,7 @@ class _DebugPanelState extends State<DebugPanel> {
                         : Colors.redAccent,
                     icon: Icons.cloud_outlined,
                     extra:
-                        'Model: ${_devModelOverride.isNotEmpty ? _devModelOverride : "openai/gpt-oss-120b"} | Busy: $_isBusy',
+                        'Model: ${_devModelOverride.isNotEmpty ? _devModelOverride : "qwen/qwen3.8-27b"} | Busy: $_isBusy',
                   ),
 
                   _debugStatusCard(

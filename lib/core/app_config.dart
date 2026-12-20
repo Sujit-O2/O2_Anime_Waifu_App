@@ -24,7 +24,7 @@ class AppConfig {
   /// C3: immutable ordered fallback chain for AI models. The first entry is
   /// the default used when `MODEL` is unset. Consumers should prefer reading
   /// [fallbackAiModels] instead of building ad-hoc concatenated fallbacks.
-  static const String defaultAiModel = 'openai/gpt-oss-120b';
+  static const String defaultAiModel = 'qwen/qwen3.8-27b';
   static const List<String> fallbackAiModels = <String>[
     defaultAiModel,
     'openai/gpt-oss-20b',

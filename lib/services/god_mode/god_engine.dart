@@ -184,7 +184,7 @@ class GodEngine {
     if (diff == null || diff.isEmpty) score += 5;
     score = score.clamp(0, 100).toDouble();
 
-    // AI summary via gpt-oss-120b (fallback to template if no key)
+    // AI summary via qwen3.8-27b (fallback to template if no key)
     final summary = await _aiSummarize(
       why: why,
       life: life,
