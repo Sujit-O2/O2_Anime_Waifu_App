@@ -9,6 +9,7 @@ import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/core/app_config.dart';
 import 'package:http/http.dart' as http;
 
+import 'package:anime_waifu/services/ai/groq_chat_service.dart';
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
@@ -621,14 +622,55 @@ class EmailService {
   /// configured sender ([configuredSenderEmail]). When no sender is
   /// configured, [sendMail] validation rejects the empty destination.
   Future<EmailSendResult> sendTestMail({String? recipient}) async {
+    final body = await _aiTestMailBody();
     return sendMail(
       to: recipient ?? configuredSenderEmail,
       subject: '💌 ${WaifuProfiles.current.name} — Email Test ✨',
-      body:
-          'Heya ${WaifuProfiles.currentPetName} 💘 This is a test email. '
-          'If you received this, the email system is working perfectly!',
+      body: body,
       skipRateLimit: true,
     );
+  }
+
+  /// Generates a short, friendly test-email body via the default AI
+  /// (Groq-first) chat service. Falls back to a static line when the AI
+  /// call fails or returns nothing.
+  Future<String> _aiTestMailBody() async {
+    try {
+      final resp = await GroqChatService.instance.postChatCompletion({
+        'messages': [
+          {
+            'role': 'system',
+            'content':
+                'You write short friendly test email bodies for an app companion. '
+                'Keep it to one or two sentences, do not claim the email was '
+                'received, and do not invent details.',
+          },
+          {
+            'role': 'user',
+            'content':
+                'Write a short friendly follow-up message for an email test '
+                'sent by the app assistant.',
+          },
+        ],
+        'temperature': 0.7,
+        'max_completion_tokens': 120,
+      });
+      if (resp.statusCode == 200) {
+        final data = jsonDecode(resp.body) as Map<String, dynamic>;
+        final choices = data['choices'] as List?;
+        if (choices != null && choices.isNotEmpty) {
+          final msg = (choices[0] as Map)['message'] as Map?;
+          final content = msg?['content']?.toString().trim();
+          if (content != null && content.isNotEmpty) {
+            return content;
+          }
+        }
+      }
+    } catch (_) {
+      // fall through to the static fallback
+    }
+    return 'Heya Darling 💘 This is a test email. '
+        'If you received this, the email system is working perfectly!';
   }
 
   // ── Outbox queue (AF1) ──────────────────────────────────────────────────
