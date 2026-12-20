@@ -100,7 +100,7 @@ class AiChefRequest {
       },
     ]),
     'temperature': 0.6,
-    if (groq) 'max_completion_tokens': 1500 else 'max_tokens': 1500,
+    if (groq) 'max_completion_tokens': 400 else 'max_tokens': 400,
   };
 
   /// Serializes to the Kilo `/chat/completions` body.
