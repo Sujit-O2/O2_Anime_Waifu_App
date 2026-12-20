@@ -878,7 +878,7 @@ class _SettingsPageState extends State<SettingsPage> {
                                       ),
                                     ] else ...[
                                       Text(
-                                        'Random pool: ${_proactiveRandomIntervalOptionsSeconds.map(_formatCheckInDuration).join(" /* TODO(i18n): extract string */, ")}',
+                                        'Random pool: ${_proactiveRandomIntervalOptionsSeconds.map(_formatCheckInDuration).join(', ')}',
                                         style: GoogleFonts.outfit(
                                           color: Colors.white.withValues(
                                             alpha: 0.7,
@@ -1253,7 +1253,7 @@ class _SettingsPageState extends State<SettingsPage> {
                           ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(
                               content: Text(
-                                'Go to chat and say " /* TODO(i18n): extract string */Good morning" to start!',
+                                'Go to chat and say "Good morning" to start!',
                               ),
                               duration: Duration(seconds: 3),
                             ),
@@ -1271,7 +1271,7 @@ class _SettingsPageState extends State<SettingsPage> {
                           ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(
                               content: Text(
-                                'Go to chat and say " /* TODO(i18n): extract string */Good night" to start!',
+                                'Go to chat and say "Good night" to start!',
                               ),
                               duration: Duration(seconds: 3),
                             ),
@@ -1288,7 +1288,7 @@ class _SettingsPageState extends State<SettingsPage> {
                           ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(
                               content: Text(
-                                'Say " /* TODO(i18n): extract string */Wake me up at [time]" in chat to set a dynamic alarm!',
+                                'Say "Wake me up at [time]" in chat to set a dynamic alarm!',
                               ),
                             ),
                           );
@@ -1560,7 +1560,7 @@ class _SettingsPageState extends State<SettingsPage> {
                                           style: TextStyle(color: Colors.white),
                                         ),
                                         content: Text(
-                                          'This will erase all AI memory facts. She won\' /* TODO(i18n): extract string */t remember anything about you.',
+                                          'This will erase all AI memory facts. She won\'t remember anything about you.',
                                           style: TextStyle(
                                             color: Colors.white.withValues(
                                               alpha: 0.7,
@@ -1979,7 +1979,7 @@ class _SettingsPageState extends State<SettingsPage> {
                           ],
                         ),
                       ),
-                      // Chat Model (Kilo free) chooser
+                      // Chat Model chooser (Groq default; Kilo fallback / NIM)
                       Container(
                         margin: const EdgeInsets.symmetric(
                           horizontal: 8,
@@ -2024,7 +2024,7 @@ class _SettingsPageState extends State<SettingsPage> {
                             for (final entry in const [
                               (
                                 KiloGatewayService.defaultModel,
-                                'Super VL — Default, best instruction following',
+                                'Super VL (Kilo fallback) — best instruction following',
                               ),
                               (
                                 'nvidia/nemotron-3-ultra-550b-a55b:free',
@@ -2114,7 +2114,7 @@ class _SettingsPageState extends State<SettingsPage> {
                               ),
                             const SizedBox(height: 4),
                             Text(
-                              'Kilo models are free with no key. NVIDIA NIM models need NVIDIA_API_KEY in .env and fall back to Kilo on failure.',
+                              'Chat uses Groq by default (needs API_KEY/GROQ_API_KEY in .env). Kilo models below are the free keyless fallback; NVIDIA NIM models need NVIDIA_API_KEY and run when picked.',
                               style: GoogleFonts.outfit(
                                 color: Colors.white.withValues(alpha: 0.38),
                                 fontSize: 10.5,
@@ -3070,7 +3070,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     'Permissions required' /* TODO(i18n): extract string */,
                   ),
                   content: const Text(
-                    'Call Monitor needs " /* TODO(i18n): extract string */Phone & call logs" and "SMS" for full '
+                    'Call Monitor needs "Phone & call logs" and "SMS" for full '
                     'missed-call detection. On Android 11+ these are restricted. '
                     'Enabling Notification Access adds a backup that reads the '
                     'missed-call notification directly.',
@@ -4191,12 +4191,12 @@ class _SettingsPageState extends State<SettingsPage> {
             ),
           if (msg.isNotEmpty)
             Text(
-              'Last message: ${msg.length > 70 ? ' /* TODO(i18n): extract string */${msg.substring(0, 70)}…' : msg}',
+              'Last message: ${msg.length > 70 ? '${msg.substring(0, 70)}…' : msg}',
               style: GoogleFonts.outfit(color: tokens.textSoft, fontSize: 11),
             ),
           if (lastError.isNotEmpty)
             Text(
-              'Last error: ${lastError.length > 80 ? ' /* TODO(i18n): extract string */${lastError.substring(0, 80)}…' : lastError}',
+              'Last error: ${lastError.length > 80 ? '${lastError.substring(0, 80)}…' : lastError}',
               style: GoogleFonts.outfit(color: Colors.redAccent, fontSize: 11),
             ),
         ],
@@ -5875,7 +5875,7 @@ class _SettingsPageState extends State<SettingsPage> {
         SizedBox(
           width: 44,
           child: Text(
-            '${currentHour.toString().padLeft(2, ' /* TODO(i18n): extract string */0')}:00',
+            '${currentHour.toString().padLeft(2, '0')}:00',
             textAlign: TextAlign.end,
             style: GoogleFonts.outfit(
               color: Colors.white,
@@ -6166,7 +6166,7 @@ class _CallMonitorTestPanelState extends State<_CallMonitorTestPanel> {
               'Permissions required' /* TODO(i18n): extract string */,
             ),
             content: const Text(
-              'Call Monitor needs " /* TODO(i18n): extract string */Phone & call logs" and "SMS" access. '
+              'Call Monitor needs "Phone & call logs" and "SMS" access. '
               'On Android 11+ these are restricted. Enabling Notification Access '
               'adds a backup that reads the missed-call notification directly.',
             ),

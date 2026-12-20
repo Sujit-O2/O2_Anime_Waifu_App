@@ -541,7 +541,7 @@ class _ParkingSpotSaverPageState extends State<ParkingSpotSaverPage>
                                           ),
                                         ),
                                         Text(
-                                          '${_timeAgo(spot[' /* TODO(i18n): extract string */time'] as int)} • ${_formatDistance(dist)}',
+                                          '${_timeAgo(spot['time'] as int)} • ${_formatDistance(dist)}',
                                           style: GoogleFonts.outfit(
                                             color: Colors.white.withValues(
                                               alpha: 0.30,
@@ -607,7 +607,7 @@ class _ParkingSpotSaverPageState extends State<ParkingSpotSaverPage>
                                   false) ...[
                                 const SizedBox(height: 8),
                                 Text(
-                                  '📝 ${spot[' /* TODO(i18n): extract string */note']}',
+                                  '📝 ${spot['note']}',
                                   style: GoogleFonts.outfit(
                                     color: Colors.white.withValues(alpha: 0.54),
                                     fontSize: 12,
@@ -631,7 +631,7 @@ class _ParkingSpotSaverPageState extends State<ParkingSpotSaverPage>
                               // GPS coords
                               const SizedBox(height: 6),
                               Text(
-                                '${(spot[' /* TODO(i18n): extract string */lat'] as num).toStringAsFixed(6)}, ${(spot['lng'] as num).toStringAsFixed(6)}',
+                                '${(spot['lat'] as num).toStringAsFixed(6)}, ${(spot['lng'] as num).toStringAsFixed(6)}',
                                 style: GoogleFonts.firaCode(
                                   color: Colors.white.withValues(alpha: 0.24),
                                   fontSize: 9,

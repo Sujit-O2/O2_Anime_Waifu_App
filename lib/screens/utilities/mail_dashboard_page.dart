@@ -11,10 +11,25 @@ class MailDashboardPage extends StatefulWidget {
 
 class _MailDashboardPageState extends State<MailDashboardPage> {
   bool _sending = false;
+  late final TextEditingController _receiverController;
+
+  @override
+  void initState() {
+    super.initState();
+    _receiverController = TextEditingController(
+      text: UserProfileService.instance.assistantOwnerEmail,
+    );
+  }
+
+  @override
+  void dispose() {
+    _receiverController.dispose();
+    super.dispose();
+  }
 
   Future<void> _sendTest() async {
     setState(() => _sending = true);
-    final recipient = UserProfileService.instance.assistantOwnerEmail;
+    final recipient = _receiverController.text.trim();
     final result = await EmailService.instance.sendTestMail(
       recipient: recipient.isEmpty ? null : recipient,
     );
@@ -35,7 +50,6 @@ class _MailDashboardPageState extends State<MailDashboardPage> {
     final email = EmailService.instance;
     final stats = email.stats;
     final history = email.recentDeliveries;
-    final receiver = UserProfileService.instance.assistantOwnerEmail;
     final scheme = Theme.of(context).colorScheme;
 
     return Scaffold(
@@ -71,10 +85,10 @@ class _MailDashboardPageState extends State<MailDashboardPage> {
                     color: scheme.primary,
                   ),
                   const SizedBox(height: 12),
-                  _IdentityRow(
+                  _EditableIdentityRow(
                     icon: Icons.inbox_rounded,
                     label: 'Receiver',
-                    value: receiver,
+                    controller: _receiverController,
                     color: Colors.cyanAccent,
                   ),
                 ],
@@ -140,10 +154,8 @@ class _MailDashboardPageState extends State<MailDashboardPage> {
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
                 : const Icon(Icons.send_rounded),
-            label: Text(
-              receiver.isEmpty
-                  ? 'Send test email'
-                  : 'Send test email to $receiver',
+            label: const Text(
+              'Send test email',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
@@ -191,6 +203,64 @@ class _MailDashboardPageState extends State<MailDashboardPage> {
   static String _time(DateTime time) =>
       '${time.day}/${time.month} ${time.hour.toString().padLeft(2, '0')}:'
       '${time.minute.toString().padLeft(2, '0')}';
+}
+
+class _EditableIdentityRow extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final TextEditingController controller;
+  final Color color;
+
+  const _EditableIdentityRow({
+    required this.icon,
+    required this.label,
+    required this.controller,
+    required this.color,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Container(
+          width: 34,
+          height: 34,
+          decoration: BoxDecoration(
+            color: color.withValues(alpha: 0.14),
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Icon(icon, size: 17, color: color),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 10,
+                  color: Theme.of(
+                    context,
+                  ).colorScheme.onSurface.withValues(alpha: 0.55),
+                ),
+              ),
+              const SizedBox(height: 2),
+              TextField(
+                controller: controller,
+                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                decoration: const InputDecoration(
+                  isDense: true,
+                  border: InputBorder.none,
+                  contentPadding: EdgeInsets.zero,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 class _IdentityRow extends StatelessWidget {
@@ -432,7 +502,8 @@ class _MailTile extends StatelessWidget {
           children: [
             const SizedBox(height: 2),
             Text(
-              '${item.from.isEmpty ? 'Sender not set' : item.from} → ${item.to}',
+              '${item.from.isEmpty ? 'Sender not set' : item.from} → '
+              '${item.to.isEmpty ? 'Receiver not set' : item.to}',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
