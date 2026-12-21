@@ -90,7 +90,6 @@ class _StoryBrancherPageState extends State<StoryBrancherPage>
                 },
         ]),
         'temperature': 0.8,
-        'max_tokens': 400,
       });
 
       if (resp.statusCode == 200) {
@@ -166,7 +165,6 @@ class _StoryBrancherPageState extends State<StoryBrancherPage>
                 },
         ]),
         'temperature': 0.8,
-        'max_tokens': 400,
       });
 
       if (resp.statusCode == 200) {

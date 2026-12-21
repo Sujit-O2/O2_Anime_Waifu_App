@@ -243,6 +243,7 @@ class SettingsProvider extends ChangeNotifier {
   bool idleTimerEnabled = true;
   bool proactiveEnabled = true;
   bool proactiveRandomEnabled = true;
+  bool moodAutoActionsEnabled = false;
   bool proactiveRandomInterval = true; // 1-5 hour random interval
   bool trueBackgroundProactiveEnabled = false;
   int backgroundLastRunEpochMs = 0;
@@ -261,17 +262,6 @@ class SettingsProvider extends ChangeNotifier {
         return 16.0;
       default:
         return 14.0;
-    }
-  }
-
-  String get responseLengthInstruction {
-    switch (responseLengthMode) {
-      case 'Short':
-        return ' Keep replies brief (1-2 short sentences).';
-      case 'Detailed':
-        return ' Give a detailed, thorough response when helpful.';
-      default:
-        return '';
     }
   }
 
@@ -419,6 +409,15 @@ class SettingsProvider extends ChangeNotifier {
         );
     proactiveRandomInterval =
         prefs.getBool(_proactiveRandomIntervalPrefKey) ?? true;
+    moodAutoActionsEnabled =
+        prefs.getBool(PrefsKeys.moodAutoActionsEnabled) ?? false;
+  }
+
+  Future<void> setMoodAutoActionsEnabled(bool v) async {
+    if (moodAutoActionsEnabled == v) return;
+    moodAutoActionsEnabled = v;
+    notifyListeners();
+    await _prefs().setBool(PrefsKeys.moodAutoActionsEnabled, v);
   }
 
   Future<void> loadOutfitPreference() async {

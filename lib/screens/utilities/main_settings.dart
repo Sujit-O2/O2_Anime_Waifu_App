@@ -165,6 +165,7 @@ class _SettingsPageState extends State<SettingsPage> {
   double get _ttsSpeed => _sp.ttsSpeed;
   bool get _soundOnWake => _sp.soundOnWake;
   bool get _showChatHint => _sp.showChatHint;
+  bool get _moodAutoActionsEnabled => _sp.moodAutoActionsEnabled;
   double get _wallpaperBrightness => _sp.wallpaperBrightness;
   bool get _wakePopupEnabled => _sp.wakePopupEnabled;
   bool get _wakeWordEnabledByUser => _vp.wakeWordEnabledByUser;
@@ -323,6 +324,8 @@ class _SettingsPageState extends State<SettingsPage> {
   Future<void> _toggleWakePopupEnabled() => _sp.toggleWakePopupEnabled();
   Future<void> _toggleSoundOnWake() => _sp.toggleSoundOnWake();
   Future<void> _toggleShowChatHint() => _sp.toggleShowChatHint();
+  Future<void> _toggleMoodAutoActions() =>
+      _sp.setMoodAutoActionsEnabled(!_sp.moodAutoActionsEnabled);
   Future<void> _setResponseLength(String v) => _sp.setResponseLength(v);
   Future<void> _setChatTextSize(String v) => _sp.setChatTextSize(v);
   Future<void> _setTtsSpeed(double v) async {
@@ -1800,6 +1803,16 @@ class _SettingsPageState extends State<SettingsPage> {
                         value: _showChatHint,
                         onChanged: (_) => unawaited(_toggleShowChatHint()),
                         activeColor: Colors.yellowAccent,
+                      ),
+                      _settingsTile(
+                        icon: Icons.auto_awesome_rounded,
+                        label: 'Mood Auto Actions',
+                        subtitle: _moodAutoActionsEnabled
+                            ? 'Angry/sad -> music/video, coming -> maps'
+                            : 'Off',
+                        value: _moodAutoActionsEnabled,
+                        onChanged: (_) => unawaited(_toggleMoodAutoActions()),
+                        activeColor: Colors.pinkAccent,
                       ),
                       // Wallpaper Brightness slider
                       Container(

@@ -43,6 +43,7 @@ import 'package:anime_waifu/services/ai_personalization/personality_evolution_se
 import 'package:anime_waifu/services/ai_personalization/multi_agent_brain.dart';
 import 'package:anime_waifu/services/ai_personalization/personal_world_builder.dart';
 import 'package:anime_waifu/services/ai_personalization/personality_engine.dart';
+import 'package:anime_waifu/services/ai_personalization/mood_auto_action.dart';
 import 'package:anime_waifu/services/ai_personalization/mood_service.dart'
     as mood_service;
 import 'package:anime_waifu/services/ui/mood_theme_service.dart' as mood_theme;
@@ -1149,6 +1150,8 @@ class _ChatHomePageState extends State<ChatHomePage>
   DateTime? _lastPhase2Refresh;
   static const int _phase2TtlSeconds = 300; // 5 minutes
   int _lastPhase2MsgCount = 0;
+  DateTime? _lastMoodActionAt;
+  String _lastMoodActionKey = '';
 
   /// Rebuilds the full context extras block — called before every LLM API call.
   /// Gathers: personality traits, emotional memories, RAG retrieval, context awareness,
@@ -1283,8 +1286,48 @@ class _ChatHomePageState extends State<ChatHomePage>
         await PersonalityEngine.instance.onUserInteracted(wasFlirty: true);
         await LifeEventsService.instance.recordFirstLoveYou();
       }
+      await _maybeRunMoodAutoAction(lastUserMsg.content);
     } catch (e) {
       if (kDebugMode) AppLogger.debug('Phase2', 'after-reply error: $e');
+    }
+  }
+
+  /// Opt-in mood/intent auto-actions (Settings -> Mood Auto Actions).
+  /// Cooldown 5 min. Never sends location/message silently: maps opens Maps
+  /// search for "my location" so user decides what to share.
+  Future<void> _maybeRunMoodAutoAction(String userText) async {
+    if (!_sp.moodAutoActionsEnabled || !mounted) return;
+    final decision = MoodAutoAction.decide(userText);
+    if (decision == null) return;
+    final now = DateTime.now();
+    if (!MoodAutoAction.shouldAllow(
+      key: decision.key,
+      lastKey: _lastMoodActionKey,
+      lastAt: _lastMoodActionAt,
+      now: now,
+    )) {
+      return;
+    }
+    _lastMoodActionKey = decision.key;
+    _lastMoodActionAt = now;
+    try {
+      OpenAppActionResult? result;
+      switch (decision.key) {
+        case 'maps':
+          result = await OpenAppService.handleMapsAction(decision.syntheticAction);
+          break;
+        case 'angry-music':
+          result = await OpenAppService.handleMusicAction(decision.syntheticAction);
+          break;
+        case 'sad-video':
+          result = await OpenAppService.handleYoutubeAction(decision.syntheticAction);
+          break;
+      }
+      if (kDebugMode) {
+        AppLogger.debug('MoodAction', '${decision.key} -> ${result?.assistantMessage}');
+      }
+    } catch (e) {
+      if (kDebugMode) AppLogger.debug('MoodAction', 'failed: $e');
     }
   }
 

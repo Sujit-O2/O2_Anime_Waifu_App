@@ -72,7 +72,7 @@ class VoiceProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  bool _wakeWordEnabledByUser = true;
+  bool _wakeWordEnabledByUser = false;
   bool get wakeWordEnabledByUser => _wakeWordEnabledByUser;
   set wakeWordEnabledByUser(bool v) {
     if (_wakeWordEnabledByUser == v) return;

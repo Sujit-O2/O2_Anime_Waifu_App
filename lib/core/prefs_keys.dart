@@ -41,6 +41,7 @@ class PrefsKeys {
   static const String showChatHint = 'flutter.show_chat_hint';
   static const String wallpaperBrightness = 'flutter.wallpaper_brightness';
   static const String responseLengthMode = 'flutter.response_length_mode';
+  static const String moodAutoActionsEnabled = 'mood_auto_actions_enabled_v1';
   static const String chatTextSize = 'flutter.chat_text_size';
   static const String autoScrollChat = 'flutter.auto_scroll_chat';
   static const String ttsSpeed = 'flutter.tts_speed';

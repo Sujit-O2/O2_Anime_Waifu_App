@@ -43,7 +43,7 @@ ChatSettingsSnapshot loadChatSettings({
   required String personaPrefKey,
 }) {
   final prefs = PrefsCache.instance;
-  final enabled = prefs.getBool(PrefsKeys.wakeWordEnabled) ?? true;
+  final enabled = prefs.getBool(PrefsKeys.wakeWordEnabled) ?? false;
   final idleEnabled = prefs.getBool(PrefsKeys.idleTimerEnabled) ?? true;
   final idleDuration = prefs.getInt(PrefsKeys.idleDurationSeconds) ?? 600;
   final proactiveInterval =
