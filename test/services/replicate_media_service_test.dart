@@ -19,10 +19,14 @@ void main() {
     ReplicateMediaService.client = MockClient((request) async {
       expect(request.method, 'POST');
       expect(request.url.host, 'api.replicate.com');
-      expect(request.url.path, '/v1/models/meta/musicgen/predictions');
+      expect(request.url.path, '/v1/predictions');
       expect(request.headers['authorization'], 'Bearer test-key');
       expect(request.headers['prefer'], 'wait');
       final body = jsonDecode(request.body) as Map<String, dynamic>;
+      expect(
+        body['version'],
+        ReplicateMediaService.musicModelVersion,
+      );
       final input = body['input'] as Map<String, dynamic>;
       expect(input['prompt'], 'lo-fi anime piano');
       expect(input['duration'], 10);
@@ -50,10 +54,7 @@ void main() {
     var polls = 0;
     ReplicateMediaService.client = MockClient((request) async {
       if (request.method == 'POST') {
-        expect(
-          request.url.path,
-          '/v1/models/anotherjesse/zeroscope-v2-xl/predictions',
-        );
+        expect(request.url.path, '/v1/predictions');
         final body = jsonDecode(request.body) as Map<String, dynamic>;
         final input = body['input'] as Map<String, dynamic>;
         expect(input['prompt'], 'anime girl in cherry blossoms');

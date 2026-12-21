@@ -25,6 +25,14 @@ class ReplicateMediaService {
   static const String musicModel = 'meta/musicgen';
   static const String videoModel = 'anotherjesse/zeroscope-v2-xl';
 
+  /// Pinned latest versions. The `/v1/models/{model}/predictions` shortcut
+  /// returns 404 for these models, so predictions are created via
+  /// `POST /v1/predictions` with a version string instead.
+  static const String musicModelVersion =
+      'meta/musicgen:671ac645ce5e552cc63a54a2bbff63fcf798043055d2dac5fc9e36a837eedcfb';
+  static const String videoModelVersion =
+      'anotherjesse/zeroscope-v2-xl:9f747673945c62801b13b84701c783929c0ee784e4748ec062204894dda1a351';
+
   static const String _keyName = 'REPLICATE_API_KEY';
   static const Duration _pollInterval = Duration(seconds: 3);
   static const int _maxPollAttempts = 100;
@@ -121,6 +129,7 @@ class ReplicateMediaService {
     final duration = durationSeconds.clamp(1, 30);
     final url = await _runPrediction(
       model: musicModel,
+      version: musicModelVersion,
       input: {'prompt': cleanPrompt, 'duration': duration},
       key: key,
       onStatus: onStatus,
@@ -156,6 +165,7 @@ class ReplicateMediaService {
     }
     final url = await _runPrediction(
       model: videoModel,
+      version: videoModelVersion,
       input: {
         'prompt': cleanPrompt,
         'width': width,
@@ -177,6 +187,7 @@ class ReplicateMediaService {
 
   static Future<String> _runPrediction({
     required String model,
+    required String version,
     required Map<String, dynamic> input,
     required String key,
     void Function(String status)? onStatus,
@@ -189,9 +200,9 @@ class ReplicateMediaService {
     onStatus?.call('Starting $model…');
     final submitted = await client
         .post(
-          Uri.parse('https://api.replicate.com/v1/models/$model/predictions'),
+          Uri.parse('https://api.replicate.com/v1/predictions'),
           headers: headers,
-          body: jsonEncode({'input': input}),
+          body: jsonEncode({'version': version, 'input': input}),
         )
         .timeout(const Duration(seconds: 60));
     _checkStatus(submitted.statusCode, submitted.body);
