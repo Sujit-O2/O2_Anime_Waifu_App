@@ -67,8 +67,6 @@ class _AiArtGeneratorPageState extends State<AiArtGeneratorPage>
   Future<void> _loadProviderStatus() async {
     for (final provider in const [
       ImageGenProvider.novita,
-      ImageGenProvider.fal,
-      ImageGenProvider.stability,
       ImageGenProvider.replicate,
     ]) {
       final configured = await ImageGenService.isConfigured(provider);
@@ -80,8 +78,6 @@ class _AiArtGeneratorPageState extends State<AiArtGeneratorPage>
     final controllers = <ImageGenProvider, TextEditingController>{};
     for (final provider in const [
       ImageGenProvider.novita,
-      ImageGenProvider.fal,
-      ImageGenProvider.stability,
       ImageGenProvider.replicate,
     ]) {
       controllers[provider] = TextEditingController(
@@ -130,8 +126,6 @@ class _AiArtGeneratorPageState extends State<AiArtGeneratorPage>
                 const SizedBox(height: 16),
                 for (final provider in const [
                   ImageGenProvider.novita,
-                  ImageGenProvider.fal,
-                  ImageGenProvider.stability,
                   ImageGenProvider.replicate,
                 ]) ...[
                   TextField(

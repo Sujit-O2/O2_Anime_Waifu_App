@@ -143,8 +143,6 @@ class AppConfig {
       'SALTEDGE_SECRET': String.fromEnvironment('SALTEDGE_SECRET'),
       'NVIDIA_API_KEY': String.fromEnvironment('NVIDIA_API_KEY'),
       'OPENROUTER_API_KEY': String.fromEnvironment('OPENROUTER_API_KEY'),
-      'FAL_API_KEY': String.fromEnvironment('FAL_API_KEY'),
-      'STABILITY_API_KEY': String.fromEnvironment('STABILITY_API_KEY'),
       'DEAPI_API_KEY': String.fromEnvironment('DEAPI_API_KEY'),
       'REPLICATE_API_KEY': String.fromEnvironment('REPLICATE_API_KEY'),
       'OPENSNDBOX_API_KEY': String.fromEnvironment('OPENSNDBOX_API_KEY'),

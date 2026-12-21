@@ -14,7 +14,6 @@
   "DEFAULT_CITY": "Bhubaneswar",
   "DEAPI_API_KEY": "",
   "EDGE_TTS_VOICE": "",
-  "FAL_API_KEY": "",
   "GROQ_API_KEY": "",
   "GROQ_API_URL": "https://api.groq.com/openai/v1",
   "GROQ_MODEL": "qwen/qwen3.8-27b",
@@ -36,7 +35,6 @@
   "SALTEDGE_APP_ID": "",
   "SALTEDGE_SECRET": "",
   "SENDER_EMAIL": "",
-  "STABILITY_API_KEY": "",
   "TTS_PROVIDER": "edge",
   "VAULT_KEY": "",
   "WAKE_WORD_KEY": ""
