@@ -11,10 +11,9 @@ void main() {
         template: template,
       );
 
-      expect(message, contains("Hi, I'm Zero Two, Sujit's wife"));
+      expect(message, contains("Hi, this is Zero Two, Sujit's wife"));
       expect(message, contains('Sujit missed your call'));
-      expect(message, contains('What happened?'));
-      expect(message, contains('anything you need'));
+      expect(message, contains('Did you need something from Sujit?'));
       expect(message, isNot(contains('Is Sujit okay')));
       expect(message, contains(template.emojiPreview));
       expect(message.toLowerCase(), isNot(contains('waifu')));
@@ -54,16 +53,17 @@ void main() {
       );
 
       expect(system, contains("You are Zero Two, Sujit's wife"));
-      expect(system, contains('Ask the caller what happened'));
+      expect(system, contains("Introduce yourself as Zero Two (Sujit's wife)"));
+      expect(system, contains('ask if they needed something from Sujit or what happened'));
       expect(system, contains('Do not ask whether Sujit is okay'));
       expect(system, contains('use he/him pronouns'));
       expect(user, contains("Write as Zero Two, Sujit's wife"));
       expect(user, contains('The caller is Maya'));
-      expect(user, contains('ask what happened or what the caller needs'));
+      expect(user, contains('kindly ask what happened or if they needed something from Sujit'));
       expect(user, contains('Do not ask if Sujit is okay'));
       expect(user, contains('use he/him pronouns'));
       expect(user, contains(template.title));
-      expect(user, contains('fresh, natural version each time'));
+      expect(user, contains('fresh, natural, cute version each time'));
     });
 
     test(

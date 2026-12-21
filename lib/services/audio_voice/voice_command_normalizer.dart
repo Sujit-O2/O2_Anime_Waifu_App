@@ -217,11 +217,13 @@ class VoiceCommandNormalizer {
 
   // ── 1. SEND MAIL ───────────────────────────────────────────────────────────
 
+  static const String _mailWord = r'(?:e[\s-]?mail|mail|makle|mial|maile|emial)';
+
   static String? _trySendMail(String t) {
     final pattern = RegExp(
-      r'^(?:send\s+(?:an?\s+)?(?:email|mail)\s+to|email\s+to|mail\s+to)\s+'
-      r'([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})\s+'
-      r'(?:saying|with\s+body|body|about)\s+(.+)$',
+      '^(?:send\\s+(?:an?\\s+)?$_mailWord\\s+to|$_mailWord\\s+to)\\s+'
+      r'([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})'
+      r'(?:\s+(?:saying|with\s+body|body|about)\s+(.+))?$',
       caseSensitive: false,
     );
     final match = pattern.firstMatch(t);
@@ -231,12 +233,15 @@ class VoiceCommandNormalizer {
       if (recipient.isNotEmpty && body.isNotEmpty) {
         return 'Action: SEND_MAIL\nMail: $recipient\nSubject: ${WaifuProfiles.current.name}\nBody: $body';
       }
+      if (recipient.isNotEmpty) {
+        return 'Action: SEND_MAIL\nMail: $recipient';
+      }
     }
 
     final toMe = RegExp(
-      r'^(?:send\s+me\s+(?:an?\s+)?(?:email|mail)|'
-      r'(?:email|mail)\s+me|'
-      r'send\s+(?:an?\s+)?(?:email|mail)\s+to\s+me)\b'
+      '^(?:send\\s+me\\s+(?:an?\\s+)?$_mailWord|'
+      '$_mailWord\\s+me|'
+      'send\\s+(?:an?\\s+)?$_mailWord\\s+to\\s+me)\\b'
       r'(?:\s+(?:saying|with\s+body|body|about)\s+(.+))?$',
       caseSensitive: false,
     ).firstMatch(t);
@@ -246,8 +251,38 @@ class VoiceCommandNormalizer {
       if (recipient.isNotEmpty && body.isNotEmpty) {
         return 'Action: SEND_MAIL\nMail: $recipient\nSubject: ${WaifuProfiles.current.name}\nBody: $body';
       }
+      if (recipient.isNotEmpty) {
+        return 'Action: SEND_MAIL\nMail: $recipient';
+      }
+      return 'Action: SEND_MAIL';
     }
-    // Recipient only: let the handler ask what to write.
+
+    // "send mail to <name/this mail>" without a parseable address — still trigger.
+    final generic = RegExp(
+      '^(?:(?:please\\s+)?(?:can\\s+you\\s+)?(?:send|write)\\s+(?:an?\\s+)?$_mailWord\\b|'
+      '(?:please\\s+)?$_mailWord\\s+(?:to|me)\\b)',
+      caseSensitive: false,
+    ).firstMatch(t);
+    if (generic != null) {
+      final bodyMatch = RegExp(
+        r'\b(?:saying|with\s+body|body|about)\s+(.+)$',
+        caseSensitive: false,
+      ).firstMatch(t);
+      final body = _stripNoise(bodyMatch?.group(1) ?? '');
+      final ownerEmail = UserProfileService.instance.assistantOwnerEmail.trim();
+      final isToMe = RegExp(
+        r'\b(?:to\s+me|me)\b',
+        caseSensitive: false,
+      ).hasMatch(t);
+      final recipient = isToMe && ownerEmail.isNotEmpty ? ownerEmail : '';
+      if (recipient.isNotEmpty && body.isNotEmpty) {
+        return 'Action: SEND_MAIL\nMail: $recipient\nSubject: ${WaifuProfiles.current.name}\nBody: $body';
+      }
+      if (recipient.isNotEmpty) {
+        return 'Action: SEND_MAIL\nMail: $recipient';
+      }
+      return 'Action: SEND_MAIL';
+    }
     return null;
   }
 

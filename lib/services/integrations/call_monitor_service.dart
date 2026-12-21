@@ -44,7 +44,7 @@ class CallMonitorReplyPromptBuilder {
       'formal' => 'Use a polished, respectful voice.',
       'casual' => 'Use a warm, friendly, conversational voice.',
       _ =>
-        'Use a cute, warm, gentle voice. Keep it respectful, not overly possessive.',
+        'Use a cute, sweet, warm voice with light affectionate charm. Keep it respectful and natural.',
     };
     final name = ownerName.trim();
     final ownerLabel = name.isEmpty ? 'the owner' : name;
@@ -55,8 +55,8 @@ class CallMonitorReplyPromptBuilder {
         ? 'You are $companion, the owner\'s wife and companion.'
         : 'You are $companion, $name\'s wife and companion.';
     return '$identity $voicePrompt '
-        'Speak warmly as $companion, never impersonate $ownerLabel. '
-        '$ownerLabel missed the caller\'s call. Ask the caller what happened and whether they need anything. '
+        'Speak cutely and warmly as $companion, never impersonate $ownerLabel. '
+        'Introduce yourself as $companion ($ownerLabel\'s wife) in a natural way, say $ownerLabel missed their call, and ask if they needed something from $ownerLabel or what happened. '
         'Do not ask whether $ownerLabel is okay; the caller called them. '
         '${_genderHint(ownerGender)} '
         'Never say you are a waifu, anime character, AI, or bot. '
@@ -81,10 +81,12 @@ class CallMonitorReplyPromptBuilder {
         ? 'The caller is $callerName.'
         : 'The caller is known only by this number: $number.';
     return '$callerContext\n'
-        'Write as $companion, $ownerPossessive wife, not as $owner. Say $owner missed the call and ask what happened or what the caller needs. Do not ask if $owner is okay.\n'
+        'Write as $companion, $ownerPossessive wife, not as $owner. '
+        'Example vibe (adapt naturally, do not copy exactly): "Hi, this is $companion, $owner\'s wife~ $owner missed your call. Did you need something from $owner?"\n'
+        'Say $owner missed the call and kindly ask what happened or if they needed something from $owner. Do not ask if $owner is okay.\n'
         '${_genderHint(ownerGender)}\n'
         'Use the selected reply template, "${template.title}": ${template.instruction}\n'
-        'Write a fresh, natural version each time. Keep it brief. Do not invent why the owner missed the call, claim you passed on a message, or promise an exact callback time. '
+        'Write a fresh, natural, cute version each time. Keep it brief. Do not invent why the owner missed the call, claim you passed on a message, or promise an exact callback time. '
         'Do not mention waifu, anime, AI, or bot. Return only the message text.';
   }
 
@@ -98,12 +100,14 @@ class CallMonitorReplyPromptBuilder {
         ? 'your companion'
         : companionName.trim();
     final introduction = name.isEmpty
-        ? 'Hi, I\'m $companion.'
-        : 'Hi, I\'m $companion, $name\'s wife.';
+        ? 'Hi, this is $companion~'
+        : 'Hi, this is $companion, $name\'s wife~';
     final missedCall = name.isEmpty
-        ? 'The call was missed.'
-        : '$name missed your call.';
-    const checkIn = 'What happened? Is there anything you need?';
+        ? 'They missed your call just now.'
+        : '$name missed your call just now.';
+    final checkIn = name.isEmpty
+        ? 'Did you need something?'
+        : 'Did you need something from $name?';
     final emojis = template.emojiPreview.trim();
     return '$introduction $missedCall $checkIn${emojis.isEmpty ? '' : ' $emojis'}';
   }

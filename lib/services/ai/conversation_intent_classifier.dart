@@ -1,6 +1,7 @@
 import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/services/audio_voice/voice_command_normalizer.dart';
 import 'package:anime_waifu/services/launcher/app_registry_service.dart';
+import 'package:anime_waifu/services/user_profile/user_profile_service.dart';
 
 enum IntentCategory {
   generalConversation('GENERAL_CONVERSATION'),
@@ -63,8 +64,8 @@ class ConversationIntentClassifier {
 
   static final RegExp _sendMailCommand = RegExp(
     r'^(?:(?:hey|ok|okay)\s+)?(?:(?:can|could|would|will)\s+you\s+)?'
-    r'(?:please\s+)?(?:send\s+(?:me\s+)?(?:an?\s+)?(?:email|mail)\b|'
-    r'(?:email|mail)\s+(?:to|me)\b)',
+    r'(?:please\s+)?(?:send\s+(?:me\s+)?(?:an?\s+)?(?:e[\s-]?mail|mail|makle|mial|maile|emial)\b|'
+    r'(?:e[\s-]?mail|mail|makle|mial|maile|emial)\s+(?:to|me)\b)',
     caseSensitive: false,
   );
 
@@ -225,8 +226,17 @@ class ConversationIntentClassifier {
         r'\b(?:all|everyone|everybody|all\s+contacts|all\s+selected\s+recipients)\b',
       ).hasMatch(recipientText);
       final hasAddress = _emailAddress.hasMatch(normalized);
+      final isToMe = RegExp(
+        r'\b(?:send\s+me\s+(?:an?\s+)?(?:email|mail)|(?:email|mail)\s+me|send\s+(?:an?\s+)?(?:email|mail)\s+to\s+me|to\s+me\b)\b',
+        caseSensitive: false,
+      ).hasMatch(recipientText);
+      final ownerEmail = UserProfileService.instance.assistantOwnerEmail.trim();
       final clarification = requestsMultipleRecipients
           ? 'Email currently supports one recipient at a time. Please give me one email address and the message body.'
+          : isToMe && ownerEmail.isNotEmpty
+          ? 'What should I write in the email to you?'
+          : isToMe
+          ? 'I don\'t have your email saved. Please tell me your email address and the message body.'
           : hasAddress
           ? 'What should I write in the email?'
           : 'Please give me one recipient email address and the message body.';
