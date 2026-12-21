@@ -20,6 +20,7 @@ abstract final class BannedAssetSecrets {
     'SALTEDGE_SECRET',
     'DEAPI_API_KEY',
     'REPLICATE_API_KEY',
+    'OPENSNDBOX_API_KEY',
     'FAL_API_KEY',
     'STABILITY_API_KEY',
     'RUNWAY_API_KEY',

@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:anime_waifu/core/app_config.dart';
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
@@ -34,6 +35,9 @@ class ReplicateMediaService {
       'anotherjesse/zeroscope-v2-xl:9f747673945c62801b13b84701c783929c0ee784e4748ec062204894dda1a351';
 
   static const String _keyName = 'REPLICATE_API_KEY';
+  static const String _openSoundBoxKeyName = 'OPENSNDBOX_API_KEY';
+  static const String _openSoundBoxBaseUrl = 'https://opensoundbox.com/api/v1';
+  static const String openSoundBoxModel = 'opensoundbox';
   static const Duration _pollInterval = Duration(seconds: 3);
   static const int _maxPollAttempts = 100;
 
@@ -52,6 +56,17 @@ class ReplicateMediaService {
 
   static Future<bool> isConfigured({String? apiKeyOverride}) async =>
       (await resolveKey(apiKeyOverride: apiKeyOverride)).isNotEmpty;
+
+  /// Free OpenSoundBox key (20 songs/day) from secure storage / `.env`,
+  /// or empty when unset. When set, music generation uses OpenSoundBox
+  /// instead of Replicate.
+  static Future<String> resolveOpenSoundBoxKey({
+    String? openSoundBoxKeyOverride,
+  }) async {
+    final override = openSoundBoxKeyOverride?.trim() ?? '';
+    if (override.isNotEmpty) return override;
+    return (await AppConfig().readSecret(_openSoundBoxKeyName)).trim();
+  }
 
   static final RegExp _generationVerb = RegExp(
     r'\b(?:give|make|create|generate|compose|produce)\b',
@@ -114,16 +129,35 @@ class ReplicateMediaService {
     String prompt, {
     int durationSeconds = 10,
     String? apiKeyOverride,
+    String? openSoundBoxKeyOverride,
     void Function(String status)? onStatus,
   }) async {
     final cleanPrompt = prompt.trim();
     if (cleanPrompt.isEmpty) {
       throw const ReplicateMediaException('Describe the music first.');
     }
+    // Free OpenSoundBox (20 songs/day) is preferred when configured; the
+    // Replicate path below remains as fallback (needs billing credit).
+    final soundBoxKey = await resolveOpenSoundBoxKey(
+      openSoundBoxKeyOverride: openSoundBoxKeyOverride,
+    );
+    if (soundBoxKey.isNotEmpty) {
+      final url = await _generateMusicOpenSoundBox(
+        cleanPrompt,
+        soundBoxKey,
+        onStatus: onStatus,
+      );
+      return ReplicateMediaResult(
+        url: url,
+        model: openSoundBoxModel,
+        prompt: cleanPrompt,
+        kind: ReplicateMediaKind.music,
+      );
+    }
     final key = await resolveKey(apiKeyOverride: apiKeyOverride);
     if (key.isEmpty) {
       throw const ReplicateMediaException(
-        'Add a Replicate API key in provider settings.',
+        'Add an OpenSoundBox or Replicate API key in provider settings.',
       );
     }
     final duration = durationSeconds.clamp(1, 30);
@@ -183,6 +217,67 @@ class ReplicateMediaService {
       prompt: cleanPrompt,
       kind: ReplicateMediaKind.video,
     );
+  }
+
+  /// Creates a song on OpenSoundBox and polls until it is ready.
+  /// Prompt is capped to the API's 600-char limit; duration uses the
+  /// API minimum (60s) since free songs run 45–120s.
+  static Future<String> _generateMusicOpenSoundBox(
+    String prompt,
+    String key, {
+    void Function(String status)? onStatus,
+  }) async {
+    final headers = {
+      'Authorization': 'Bearer $key',
+      'Content-Type': 'application/json',
+      'Idempotency-Key': DateTime.now().millisecondsSinceEpoch.toString() +
+          Random.secure().nextInt(1 << 32).toString(),
+    };
+    onStatus?.call('Starting $openSoundBoxModel…');
+    final truncated = prompt.length > 600 ? prompt.substring(0, 600) : prompt;
+    final submitted = await client
+        .post(
+          Uri.parse('$_openSoundBoxBaseUrl/songs'),
+          headers: headers,
+          body: jsonEncode({
+            'prompt': truncated,
+            'duration_seconds': 60,
+          }),
+        )
+        .timeout(const Duration(seconds: 30));
+    _checkStatus(submitted.statusCode, submitted.body);
+    var song = _decode(submitted.body);
+    final id = song['id']?.toString() ?? '';
+    if (id.isEmpty) {
+      throw const ReplicateMediaException('OpenSoundBox returned no song id.');
+    }
+    for (var attempt = 0; attempt < 40; attempt++) {
+      final status = song['status']?.toString() ?? '';
+      if (status == 'ready') break;
+      onStatus?.call(
+        'Generating… (${status.isEmpty ? 'queued' : status})',
+      );
+      await Future<void>.delayed(_pollInterval);
+      final poll = await client
+          .get(
+            Uri.parse('$_openSoundBoxBaseUrl/songs/$id'),
+            headers: headers,
+          )
+          .timeout(const Duration(seconds: 20));
+      _checkStatus(poll.statusCode, poll.body);
+      song = _decode(poll.body);
+    }
+    if ((song['status']?.toString() ?? '') != 'ready') {
+      throw const ReplicateMediaException(
+        'OpenSoundBox generation timed out. Try again.',
+      );
+    }
+    final url = (song['audio_url'] ?? song['download_url'])?.toString();
+    if (url == null || url.isEmpty) {
+      throw const ReplicateMediaException('OpenSoundBox returned no audio.');
+    }
+    onStatus?.call('Done.');
+    return url;
   }
 
   static Future<String> _runPrediction({

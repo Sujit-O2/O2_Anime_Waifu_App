@@ -30,6 +30,7 @@
   "OPENWEATHER_API_KEY": "",
   "OPENWEATHER_API_URL": "https://api.openweathermap.org/data/2.5/weather",
   "REPLICATE_API_KEY": "",
+  "OPENSNDBOX_API_KEY": "",
   "RESEND_API_KEY": "",
   "SAFEBOORU_API_URL": "https://safebooru.org/index.php",
   "SALTEDGE_APP_ID": "",

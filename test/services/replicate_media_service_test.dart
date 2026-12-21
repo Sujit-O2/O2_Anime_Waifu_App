@@ -50,6 +50,44 @@ void main() {
     expect(result.model, ReplicateMediaService.musicModel);
   });
 
+  test('generateMusic uses OpenSoundBox when its key is configured', () async {
+    var polls = 0;
+    ReplicateMediaService.client = MockClient((request) async {
+      if (request.method == 'POST') {
+        expect(request.url.host, 'opensoundbox.com');
+        expect(request.url.path, '/api/v1/songs');
+        expect(request.headers['authorization'], 'Bearer test-osb-key');
+        expect(request.headers['idempotency-key'], isNotEmpty);
+        final body = jsonDecode(request.body) as Map<String, dynamic>;
+        expect(body['prompt'], 'lo-fi anime piano');
+        expect(body['duration_seconds'], 60);
+        return http.Response(
+          jsonEncode({'id': 'song-1', 'status': 'writing_lyrics'}),
+          202,
+        );
+      }
+      polls++;
+      return http.Response(
+        jsonEncode({
+          'id': 'song-1',
+          'status': 'ready',
+          'audio_url': 'https://opensoundbox.com/audio/song.mp3',
+        }),
+        200,
+      );
+    });
+
+    final result = await ReplicateMediaService.generateMusic(
+      'lo-fi anime piano',
+      openSoundBoxKeyOverride: 'test-osb-key',
+    );
+
+    expect(result.kind, ReplicateMediaKind.music);
+    expect(result.url, 'https://opensoundbox.com/audio/song.mp3');
+    expect(result.model, ReplicateMediaService.openSoundBoxModel);
+    expect(polls, 1);
+  });
+
   test('generateVideo polls until succeeded and returns clip URL', () async {
     var polls = 0;
     ReplicateMediaService.client = MockClient((request) async {

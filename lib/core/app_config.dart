@@ -147,6 +147,7 @@ class AppConfig {
       'STABILITY_API_KEY': String.fromEnvironment('STABILITY_API_KEY'),
       'DEAPI_API_KEY': String.fromEnvironment('DEAPI_API_KEY'),
       'REPLICATE_API_KEY': String.fromEnvironment('REPLICATE_API_KEY'),
+      'OPENSNDBOX_API_KEY': String.fromEnvironment('OPENSNDBOX_API_KEY'),
       'NOVITA_API_KEY': String.fromEnvironment('NOVITA_API_KEY'),
       'WAKE_WORD_KEY': String.fromEnvironment('WAKE_WORD_KEY'),
     },
@@ -256,6 +257,7 @@ class AppConfig {
   String get gmailSmtpAppPassword => _read('GMAIL_SMTP_APP_PASSWORD');
   String get cloudinaryApiKey => _read('CLOUDINARY_API_KEY');
   String get cloudinaryApiSecret => _read('CLOUDINARY_API_SECRET');
+  String get openSoundBoxApiKey => _read('OPENSNDBOX_API_KEY');
   String get cloudinaryCloudName => _read('CLOUDINARY_CLOUD_NAME');
   String get cloudinaryUploadPreset => _read('CLOUDINARY_UPLOAD_PRESET');
   String get cloudinaryFolder => _read('CLOUDINARY_FOLDER');
