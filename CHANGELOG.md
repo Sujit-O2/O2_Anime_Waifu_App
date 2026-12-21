@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [v1.2.1] — 2026-12-21
+
+### Fixed
+- **Voice/text mail command detection**: recognizes `mail/email/e-mail` and common speech typos (`makle`, `mial`, `maile`, `emial`), so phrases like "send me a mail" or "send makle..." now trigger the send-mail flow instead of being ignored.
+- **"Send me a mail"** resolves to the saved owner email and asks for the message body when missing; vague requests like "send mail to this mail" now prompt for a recipient and body.
+
+### Changed
+- **Missed-call auto-reply (Call Monitor)**: replies are written in a cute, warm voice as the companion (owner's wife) introducing herself, telling the caller the owner missed the call, and asking if they needed something (e.g. "Hi, this is Zero Two, Sujit's wife~ ... Did you need something from Sujit?"). Keeps replies respectful and never claims to be an AI/bot/waifu.
+
+---
+
 ## [v1.2.0] — LEO — 2026-12-20
 
 ### Major Release

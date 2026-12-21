@@ -1,7 +1,7 @@
 name: anime_waifu
 description: A Voice AI assistant with continuous listening, TTS, STT, and conversation memory.
 publish_to: "none"
-version: 1.2.0+5
+version: 1.2.1+6
 
 environment:
   sdk: ">=3.8.0 <4.0.0"

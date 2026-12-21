@@ -1,7 +1,6 @@
 import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/services/audio_voice/voice_command_normalizer.dart';
 import 'package:anime_waifu/services/launcher/app_registry_service.dart';
-import 'package:anime_waifu/services/user_profile/user_profile_service.dart';
 
 enum IntentCategory {
   generalConversation('GENERAL_CONVERSATION'),
@@ -63,14 +62,10 @@ class ConversationIntentClassifier {
   );
 
   static final RegExp _sendMailCommand = RegExp(
-    r'^(?:(?:hey|ok|okay)\s+)?(?:(?:can|could|would|will)\s+you\s+)?'
-    r'(?:please\s+)?(?:send\s+(?:me\s+)?(?:an?\s+)?(?:e[\s-]?mail|mail|makle|mial|maile|emial)\b|'
+    r'^(?:(?:hey|ok|okay|bro)\s+)?(?:(?:can|could|would|will)\s+(?:you|u)\s+)?'
+    r'(?:please\s+|plz\s+)?(?:send\s+(?:me\s+)?(?:an?\s+)?(?:e[\s-]?mail|mail|makle|mial|maile|emial)\b|'
     r'(?:e[\s-]?mail|mail|makle|mial|maile|emial)\s+(?:to|me)\b)',
     caseSensitive: false,
-  );
-
-  static final RegExp _emailAddress = RegExp(
-    r'\b[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}\b',
   );
 
   static final RegExp _appSearchCommand = RegExp(
@@ -216,35 +211,26 @@ class ConversationIntentClassifier {
         );
       }
 
-      final bodyMarker = RegExp(
-        r'\b(?:saying|with\s+body|body|about)\b',
-      ).firstMatch(normalized);
-      final recipientText = bodyMarker == null
-          ? normalized
-          : normalized.substring(0, bodyMarker.start);
+      final recipientText = normalized;
       final requestsMultipleRecipients = RegExp(
         r'\b(?:all|everyone|everybody|all\s+contacts|all\s+selected\s+recipients)\b',
       ).hasMatch(recipientText);
-      final hasAddress = _emailAddress.hasMatch(normalized);
-      final isToMe = RegExp(
-        r'\b(?:send\s+me\s+(?:an?\s+)?(?:email|mail)|(?:email|mail)\s+me|send\s+(?:an?\s+)?(?:email|mail)\s+to\s+me|to\s+me\b)\b',
-        caseSensitive: false,
-      ).hasMatch(recipientText);
-      final ownerEmail = UserProfileService.instance.assistantOwnerEmail.trim();
-      final clarification = requestsMultipleRecipients
-          ? 'Email currently supports one recipient at a time. Please give me one email address and the message body.'
-          : isToMe && ownerEmail.isNotEmpty
-          ? 'What should I write in the email to you?'
-          : isToMe
-          ? 'I don\'t have your email saved. Please tell me your email address and the message body.'
-          : hasAddress
-          ? 'What should I write in the email?'
-          : 'Please give me one recipient email address and the message body.';
+      if (requestsMultipleRecipients) {
+        return ClassifiedIntent(
+          category: IntentCategory.deviceControl,
+          confidence: 0.98,
+          normalizedText: normalized,
+          clarification:
+              'Email currently supports one recipient at a time. Please give me one email address and the message body.',
+        );
+      }
+
+      // No complete action (missing body/recipient details) — let the LLM
+      // compose the mail content and emit the SEND_MAIL action block.
       return ClassifiedIntent(
         category: IntentCategory.deviceControl,
-        confidence: 0.98,
+        confidence: 0.75,
         normalizedText: normalized,
-        clarification: clarification,
       );
     }
 
@@ -254,20 +240,20 @@ class ConversationIntentClassifier {
       final resolution = query.isEmpty
           ? null
           : await AppRegistryService.instance.resolve(query);
-      final message = resolution == null
-          ? 'Which app should I look for?'
-          : switch (resolution.status) {
-              AppResolutionStatus.found =>
-                'Yes, ${resolution.entry!.label} is installed.',
-              AppResolutionStatus.ambiguous => resolution.message,
-              AppResolutionStatus.notFound =>
-                'I couldn\'t find "$query" in your installed apps.',
-            };
+      if (resolution != null && resolution.status == AppResolutionStatus.found) {
+        return ClassifiedIntent(
+          category: IntentCategory.appSearch,
+          confidence: 0.95,
+          normalizedText: normalized,
+          clarification: 'Yes, ${resolution.entry!.label} is installed.',
+          appQuery: query.isEmpty ? null : query,
+        );
+      }
+      // Unknown/ambiguous: let the LLM decide.
       return ClassifiedIntent(
         category: IntentCategory.appSearch,
-        confidence: 0.9,
+        confidence: 0.75,
         normalizedText: normalized,
-        clarification: message,
         appQuery: query.isEmpty ? null : query,
       );
     }
@@ -354,31 +340,11 @@ class ConversationIntentClassifier {
           action: 'Action: OPEN_APP\nApp: ${resolution.entry!.label}',
         );
       case AppResolutionStatus.ambiguous:
-        return ClassifiedIntent(
-          category: IntentCategory.appLaunch,
-          confidence: confidence,
-          normalizedText: normalized,
-          appQuery: query,
-          clarification: resolution.message,
-        );
       case AppResolutionStatus.notFound:
-        if (resolution.candidates.isNotEmpty || resolution.message != null) {
-          return ClassifiedIntent(
-            category: IntentCategory.appLaunch,
-            confidence: confidence,
-            normalizedText: normalized,
-            appQuery: query,
-            clarification:
-                resolution.message ??
-                'I couldn\'t find "$query". Can you say the app name another way?',
-          );
-        }
-        // Unknown app ("open the water bottle"): emit no action here. The
-        // LLM decides from context and the action-protocol rules whether
-        // this is a real device command or ordinary conversation.
+        // Let the LLM decide/emit OPEN_APP from context (same philosophy as mail).
         return ClassifiedIntent(
           category: IntentCategory.appLaunch,
-          confidence: confidence,
+          confidence: 0.6,
           normalizedText: normalized,
           appQuery: query,
         );

@@ -15,7 +15,6 @@ library;
 /// affectionate talk, or casual phrases NEVER trigger false positive device actions.
 /// ─────────────────────────────────────────────────────────────────────────────
 import 'package:anime_waifu/models/waifu_profile.dart';
-import 'package:anime_waifu/services/user_profile/user_profile_service.dart';
 
 class VoiceCommandNormalizer {
   VoiceCommandNormalizer._();
@@ -220,68 +219,23 @@ class VoiceCommandNormalizer {
   static const String _mailWord = r'(?:e[\s-]?mail|mail|makle|mial|maile|emial)';
 
   static String? _trySendMail(String t) {
+    final clean = t.replaceAll(RegExp(r'[?.!]+$'), '').trim();
+
+    // Only fast-path when the user gave an explicit email address AND body.
+    // Otherwise return null so the LLM composes the mail content naturally.
     final pattern = RegExp(
       '^(?:send\\s+(?:an?\\s+)?$_mailWord\\s+to|$_mailWord\\s+to)\\s+'
-      r'([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})'
-      r'(?:\s+(?:saying|with\s+body|body|about)\s+(.+))?$',
+      r'([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})\s+'
+      r'(?:saying|with\s+body|body|about)\s+(.+)$',
       caseSensitive: false,
     );
-    final match = pattern.firstMatch(t);
+    final match = pattern.firstMatch(clean);
     if (match != null) {
       final recipient = _stripNoise(match.group(1) ?? '');
       final body = _stripNoise(match.group(2) ?? '');
       if (recipient.isNotEmpty && body.isNotEmpty) {
         return 'Action: SEND_MAIL\nMail: $recipient\nSubject: ${WaifuProfiles.current.name}\nBody: $body';
       }
-      if (recipient.isNotEmpty) {
-        return 'Action: SEND_MAIL\nMail: $recipient';
-      }
-    }
-
-    final toMe = RegExp(
-      '^(?:send\\s+me\\s+(?:an?\\s+)?$_mailWord|'
-      '$_mailWord\\s+me|'
-      'send\\s+(?:an?\\s+)?$_mailWord\\s+to\\s+me)\\b'
-      r'(?:\s+(?:saying|with\s+body|body|about)\s+(.+))?$',
-      caseSensitive: false,
-    ).firstMatch(t);
-    if (toMe != null) {
-      final recipient = UserProfileService.instance.assistantOwnerEmail.trim();
-      final body = _stripNoise(toMe.group(1) ?? '');
-      if (recipient.isNotEmpty && body.isNotEmpty) {
-        return 'Action: SEND_MAIL\nMail: $recipient\nSubject: ${WaifuProfiles.current.name}\nBody: $body';
-      }
-      if (recipient.isNotEmpty) {
-        return 'Action: SEND_MAIL\nMail: $recipient';
-      }
-      return 'Action: SEND_MAIL';
-    }
-
-    // "send mail to <name/this mail>" without a parseable address — still trigger.
-    final generic = RegExp(
-      '^(?:(?:please\\s+)?(?:can\\s+you\\s+)?(?:send|write)\\s+(?:an?\\s+)?$_mailWord\\b|'
-      '(?:please\\s+)?$_mailWord\\s+(?:to|me)\\b)',
-      caseSensitive: false,
-    ).firstMatch(t);
-    if (generic != null) {
-      final bodyMatch = RegExp(
-        r'\b(?:saying|with\s+body|body|about)\s+(.+)$',
-        caseSensitive: false,
-      ).firstMatch(t);
-      final body = _stripNoise(bodyMatch?.group(1) ?? '');
-      final ownerEmail = UserProfileService.instance.assistantOwnerEmail.trim();
-      final isToMe = RegExp(
-        r'\b(?:to\s+me|me)\b',
-        caseSensitive: false,
-      ).hasMatch(t);
-      final recipient = isToMe && ownerEmail.isNotEmpty ? ownerEmail : '';
-      if (recipient.isNotEmpty && body.isNotEmpty) {
-        return 'Action: SEND_MAIL\nMail: $recipient\nSubject: ${WaifuProfiles.current.name}\nBody: $body';
-      }
-      if (recipient.isNotEmpty) {
-        return 'Action: SEND_MAIL\nMail: $recipient';
-      }
-      return 'Action: SEND_MAIL';
     }
     return null;
   }
