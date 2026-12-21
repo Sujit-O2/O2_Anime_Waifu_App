@@ -88,6 +88,43 @@ void main() {
     expect(polls, 1);
   });
 
+  test('generateMusic rotates to next OpenSoundBox key on quota error', () async {
+    var posts = 0;
+    ReplicateMediaService.client = MockClient((request) async {
+      if (request.method == 'POST') {
+        posts++;
+        if (request.headers['authorization'] == 'Bearer key-one') {
+          return http.Response(
+            jsonEncode({'detail': 'Daily quota exceeded'}),
+            429,
+          );
+        }
+        expect(request.headers['authorization'], 'Bearer key-two');
+        return http.Response(
+          jsonEncode({'id': 'song-2', 'status': 'ready',
+              'audio_url': 'https://opensoundbox.com/audio/s2.mp3'}),
+          202,
+        );
+      }
+      return http.Response(
+        jsonEncode({
+          'id': 'song-2',
+          'status': 'ready',
+          'audio_url': 'https://opensoundbox.com/audio/s2.mp3',
+        }),
+        200,
+      );
+    });
+
+    final result = await ReplicateMediaService.generateMusic(
+      'lo-fi anime piano',
+      openSoundBoxKeyOverride: 'key-one,key-two',
+    );
+
+    expect(result.url, 'https://opensoundbox.com/audio/s2.mp3');
+    expect(posts, 2);
+  });
+
   test('generateVideo polls until succeeded and returns clip URL', () async {
     var polls = 0;
     ReplicateMediaService.client = MockClient((request) async {

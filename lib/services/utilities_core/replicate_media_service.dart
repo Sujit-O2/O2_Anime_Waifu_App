@@ -57,15 +57,31 @@ class ReplicateMediaService {
   static Future<bool> isConfigured({String? apiKeyOverride}) async =>
       (await resolveKey(apiKeyOverride: apiKeyOverride)).isNotEmpty;
 
-  /// Free OpenSoundBox key (20 songs/day) from secure storage / `.env`,
-  /// or empty when unset. When set, music generation uses OpenSoundBox
-  /// instead of Replicate.
-  static Future<String> resolveOpenSoundBoxKey({
+  /// All configured OpenSoundBox keys (comma-separated in `.env`), for
+  /// rotating past each key's daily quota. Empty when unset.
+  static Future<List<String>> resolveOpenSoundBoxKeys({
     String? openSoundBoxKeyOverride,
   }) async {
     final override = openSoundBoxKeyOverride?.trim() ?? '';
-    if (override.isNotEmpty) return override;
-    return (await AppConfig().readSecret(_openSoundBoxKeyName)).trim();
+    final raw = override.isNotEmpty
+        ? override
+        : (await AppConfig().readSecret(_openSoundBoxKeyName)).trim();
+    if (raw.isEmpty) return const [];
+    return raw
+        .split(',')
+        .map((part) => part.trim())
+        .where((part) => part.isNotEmpty)
+        .toList();
+  }
+
+  /// First configured OpenSoundBox key, or empty when unset.
+  static Future<String> resolveOpenSoundBoxKey({
+    String? openSoundBoxKeyOverride,
+  }) async {
+    final keys = await resolveOpenSoundBoxKeys(
+      openSoundBoxKeyOverride: openSoundBoxKeyOverride,
+    );
+    return keys.isEmpty ? '' : keys.first;
   }
 
   static final RegExp _generationVerb = RegExp(
@@ -136,23 +152,40 @@ class ReplicateMediaService {
     if (cleanPrompt.isEmpty) {
       throw const ReplicateMediaException('Describe the music first.');
     }
-    // Free OpenSoundBox (20 songs/day) is preferred when configured; the
-    // Replicate path below remains as fallback (needs billing credit).
-    final soundBoxKey = await resolveOpenSoundBoxKey(
+    // Free OpenSoundBox (20 songs/day per key) is preferred when
+    // configured; rotate through comma-separated keys when one hits its
+    // quota. The Replicate path below remains as fallback (needs credit).
+    final soundBoxKeys = await resolveOpenSoundBoxKeys(
       openSoundBoxKeyOverride: openSoundBoxKeyOverride,
     );
-    if (soundBoxKey.isNotEmpty) {
-      final url = await _generateMusicOpenSoundBox(
-        cleanPrompt,
-        soundBoxKey,
-        onStatus: onStatus,
-      );
-      return ReplicateMediaResult(
-        url: url,
-        model: openSoundBoxModel,
-        prompt: cleanPrompt,
-        kind: ReplicateMediaKind.music,
-      );
+    if (soundBoxKeys.isNotEmpty) {
+      Object? lastError;
+      for (final soundBoxKey in soundBoxKeys) {
+        try {
+          final url = await _generateMusicOpenSoundBox(
+            cleanPrompt,
+            soundBoxKey,
+            onStatus: onStatus,
+          );
+          return ReplicateMediaResult(
+            url: url,
+            model: openSoundBoxModel,
+            prompt: cleanPrompt,
+            kind: ReplicateMediaKind.music,
+          );
+        } catch (e) {
+          lastError = e;
+          final msg = e.toString().toLowerCase();
+          final quotaIssue =
+              msg.contains('429') ||
+              msg.contains('quota') ||
+              msg.contains('limit') ||
+              msg.contains('too many');
+          if (!quotaIssue) rethrow;
+        }
+      }
+      throw lastError ??
+          const ReplicateMediaException('OpenSoundBox generation failed.');
     }
     final key = await resolveKey(apiKeyOverride: apiKeyOverride);
     if (key.isEmpty) {
