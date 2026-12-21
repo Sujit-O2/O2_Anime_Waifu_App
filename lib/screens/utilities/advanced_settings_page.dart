@@ -25,7 +25,7 @@ class AdvancedSettingsPage extends StatefulWidget {
 }
 
 class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
-  int _memoryLimit = 15;
+  int _memoryLimit = 50;
   bool _debugLogs = false;
   bool _strictWake = false;
   CacheStatistics? _cacheStats;
@@ -43,7 +43,7 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
     final prefs = PrefsCache.instance;
     if (!mounted) return;
     setState(() {
-      _memoryLimit = prefs.getInt('flutter.advanced_memory_limit') ?? 15;
+      _memoryLimit = prefs.getInt('flutter.advanced_memory_limit') ?? 50;
       _debugLogs = prefs.getBool('flutter.advanced_debug_logs') ?? false;
       _strictWake = prefs.getBool('flutter.advanced_strict_wake') ?? false;
       _lastMaintenanceEpochMs =
@@ -249,7 +249,7 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
                       ),
                       const SizedBox(width: 16),
                       ProgressRing(
-                        progress: _memoryLimit / 40,
+                        progress: _memoryLimit / 50,
                         foreground: V2Theme.secondaryColor,
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
@@ -379,9 +379,9 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
                         ),
                         child: Slider(
                           value: _memoryLimit.toDouble(),
-                          min: 5,
-                          max: 40,
-                          divisions: 35,
+                          min: 10,
+                          max: 50,
+                          divisions: 40,
                           onChanged: _saveMemoryLimit,
                         ),
                       ),

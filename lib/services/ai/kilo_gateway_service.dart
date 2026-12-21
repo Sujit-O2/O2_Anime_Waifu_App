@@ -293,7 +293,6 @@ class KiloGatewayService {
             'model': candidate,
             'messages': requestMessages,
             'temperature': 0.4,
-            'max_tokens': 400,
             'top_p': 1,
           },
           connectTimeout: candidateTimeout,

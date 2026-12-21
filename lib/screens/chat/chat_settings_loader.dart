@@ -58,7 +58,7 @@ ChatSettingsSnapshot loadChatSettings({
   final appLockEnabled = prefs.getBool('app_lock_enabled') ?? false;
 
   final advancedMemoryLimit =
-      prefs.getInt('flutter.advanced_memory_limit') ?? 15;
+      prefs.getInt('flutter.advanced_memory_limit') ?? 50;
   final advancedDebugLogs =
       prefs.getBool('flutter.advanced_debug_logs') ?? false;
   final advancedStrictWake =

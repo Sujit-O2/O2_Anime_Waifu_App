@@ -217,7 +217,7 @@ class SettingsProvider extends ChangeNotifier {
   int dualVoiceTurn = 0;
 
   // ── Advanced ────────────────────────────────────────────────────────────
-  int advancedMemoryLimit = 15;
+  int advancedMemoryLimit = 50;
   bool advancedDebugLogs = false;
   bool advancedStrictWake = false;
 
@@ -267,9 +267,9 @@ class SettingsProvider extends ChangeNotifier {
   String get responseLengthInstruction {
     switch (responseLengthMode) {
       case 'Short':
-        return ' STRICT LIMIT: reply in ONE short sentence under 12 words. No lists, no summaries, no explanations unless explicitly asked.';
+        return ' Keep replies brief (1-2 short sentences).';
       case 'Detailed':
-        return ' Provide a detailed response, up to 100 words.';
+        return ' Give a detailed, thorough response when helpful.';
       default:
         return '';
     }
@@ -892,7 +892,7 @@ class SettingsProvider extends ChangeNotifier {
   }
 
   void _loadAdvancedSettingsFromPrefs(SettingsRepository prefs) {
-    advancedMemoryLimit = prefs.getInt(_advancedMemoryLimitPrefKey) ?? 15;
+    advancedMemoryLimit = prefs.getInt(_advancedMemoryLimitPrefKey) ?? 50;
     advancedDebugLogs = prefs.getBool(_advancedDebugLogsPrefKey) ?? false;
     advancedStrictWake = prefs.getBool(_advancedStrictWakePrefKey) ?? false;
   }

@@ -232,7 +232,7 @@ class _DevConfigPageState extends State<DevConfigPage> {
                   _devInfoCard(
                     'Context Memory (Tokens)',
                     '$_advancedMemoryLimit max messages retained',
-                    _advancedMemoryLimit != 15,
+                    _advancedMemoryLimit != 50,
                   ),
                   _devInfoCard(
                     'Debug Logs (Console)',

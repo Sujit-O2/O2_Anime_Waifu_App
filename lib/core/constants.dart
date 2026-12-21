@@ -19,9 +19,8 @@ class AppLimits {
   /// prompt assembly under ~8k tokens for the default persona + history).
   static const int maxConversationMessages = 50;
 
-  /// Messages forwarded to the LLM per request (20 balances context quality
-  /// against per-call cost/latency on mobile networks).
-  static const int maxPayloadMessages = 20;
+  /// Messages forwarded to the LLM per request.
+  static const int maxPayloadMessages = 50;
 
   /// Short-term memory messages scanned for fact extraction (15 covers a
   /// typical back-and-forth without re-reading the whole session).

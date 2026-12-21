@@ -776,7 +776,6 @@ class ApiService {
         'model': modelOverride ?? _effectiveModel,
         'messages': payloadMessages,
         'temperature': 0.8,
-        'max_completion_tokens': 400,
         'top_p': 1,
       },
       lastUserMsg: lastUserMsg,
@@ -1059,7 +1058,6 @@ class ApiService {
       'model': modelOverride ?? _effectiveModel,
       'messages': payloadMessages,
       'temperature': 0.8,
-      'max_completion_tokens': 400,
       'top_p': 1,
     };
 

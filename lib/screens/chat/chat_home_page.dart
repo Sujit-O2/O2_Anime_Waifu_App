@@ -295,7 +295,6 @@ class _ChatHomePageState extends State<ChatHomePage>
       waifuPromptOverride: _waifuPromptOverride,
       phase2PromptExtras: _phase2PromptExtras,
       devSystemQuery: _devSystemQuery,
-      responseLengthInstruction: _responseLengthInstruction,
     );
     final profileProvider = context.read<CompanionProfileProvider>();
     final activeProfile = profileProvider.active;
@@ -349,7 +348,7 @@ class _ChatHomePageState extends State<ChatHomePage>
   static const Duration _wakeDetectCooldown = Duration(seconds: 4);
   int _consecutiveWakeMisses = 0;
   bool _lastWakeResultHadCommand = false;
-  static const int _maxPayloadMessages = 20;
+  static const int _maxPayloadMessages = 50;
   bool get _wakeWordReady => _vp.wakeWordReady;
   set _wakeWordReady(bool v) => _vp.wakeWordReady = v;
   bool get _wakeInitInProgress => _vp.wakeInitInProgress;
@@ -440,7 +439,6 @@ class _ChatHomePageState extends State<ChatHomePage>
   static const String _lastSummaryDatePrefKey = PrefsKeys.lastSummaryDate;
 
   double get _chatFontSize => _sp.chatFontSize;
-  String get _responseLengthInstruction => _sp.responseLengthInstruction;
 
   List<Map<String, String>> get _notifHistory => _cp.notifHistory;
   set _notifHistory(List<Map<String, String>> v) => _cp.notifHistory = v;
@@ -3262,9 +3260,9 @@ class _ChatHomePageState extends State<ChatHomePage>
     }
     final now = DateTime.now();
 
-    // Keep the most recent 40 messages visible immediately to prevent the
+    // Keep the most recent 50 messages visible immediately to prevent the
     // "blank screen" effect on a new day. Older messages go to _pastMessages.
-    const recentLimit = 40;
+    const recentLimit = 50;
     if (saved.length > recentLimit) {
       _pastMessages.addAll(saved.sublist(0, saved.length - recentLimit));
       _messages.addAll(saved.sublist(saved.length - recentLimit));
