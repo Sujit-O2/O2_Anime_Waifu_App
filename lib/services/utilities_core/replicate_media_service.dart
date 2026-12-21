@@ -175,13 +175,12 @@ class ReplicateMediaService {
           );
         } catch (e) {
           lastError = e;
-          final msg = e.toString().toLowerCase();
-          final quotaIssue =
-              msg.contains('429') ||
-              msg.contains('quota') ||
-              msg.contains('limit') ||
-              msg.contains('too many');
-          if (!quotaIssue) rethrow;
+          // Rotate to the next key on any per-key failure (quota, invalid/
+          // revoked key); prompt/validation errors would fail on every key
+          // too, but continuing is harmless and keeps the last error final.
+          if (soundBoxKeys.indexOf(soundBoxKey) == soundBoxKeys.length - 1) {
+            rethrow;
+          }
         }
       }
       throw lastError ??

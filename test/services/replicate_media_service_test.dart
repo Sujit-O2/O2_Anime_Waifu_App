@@ -125,6 +125,43 @@ void main() {
     expect(posts, 2);
   });
 
+  test('generateMusic rotates past an invalid first key (401)', () async {
+    var posts = 0;
+    ReplicateMediaService.client = MockClient((request) async {
+      if (request.method == 'POST') {
+        posts++;
+        if (request.headers['authorization'] == 'Bearer bad-key') {
+          return http.Response(
+            jsonEncode({'detail': 'Invalid authentication token'}),
+            401,
+          );
+        }
+        expect(request.headers['authorization'], 'Bearer good-key');
+        return http.Response(
+          jsonEncode({'id': 'song-3', 'status': 'ready',
+              'audio_url': 'https://opensoundbox.com/audio/s3.mp3'}),
+          202,
+        );
+      }
+      return http.Response(
+        jsonEncode({
+          'id': 'song-3',
+          'status': 'ready',
+          'audio_url': 'https://opensoundbox.com/audio/s3.mp3',
+        }),
+        200,
+      );
+    });
+
+    final result = await ReplicateMediaService.generateMusic(
+      'lo-fi anime piano',
+      openSoundBoxKeyOverride: 'bad-key,good-key',
+    );
+
+    expect(result.url, 'https://opensoundbox.com/audio/s3.mp3');
+    expect(posts, 2);
+  });
+
   test('generateVideo polls until succeeded and returns clip URL', () async {
     var polls = 0;
     ReplicateMediaService.client = MockClient((request) async {
